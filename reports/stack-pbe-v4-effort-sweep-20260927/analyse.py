@@ -15,9 +15,9 @@ HERE = Path(__file__).parent
 REPORTS = HERE.parent
 BUCKETS = ((1, 10), (11, 20), (21, 40), (41, 1000))
 PROMPT_TOKENS = 1300
-PRICE = {  # $ per 1M input, output; Sonnet 5.5 verified 2026-09-28, 6.1 Sol 2026-09-29
+PRICE = {  # $ per 1M input, output
     "gpt-6.1-terra": (1, 5),  # vendor standard list price, checked 2026-10-27
-    "gpt-6.1-sol": (2, 10),
+    "gpt-6.1-sol": (2, 10),  # verified 2026-09-29
     "gpt-6.2-sol": (2, 10),  # OpenAI standard list price, checked 2026-11-17
     "gpt-6-astra": (10, 50),
     "gpt-6.2-astra": (8, 40),  # OpenAI standard list price, checked 2026-11-17
@@ -28,7 +28,7 @@ PRICE = {  # $ per 1M input, output; Sonnet 5.5 verified 2026-09-28, 6.1 Sol 202
     "gpt-5.6-luna": (0.2, 1.2),
     "claude-opus-5": (5, 25),
     "claude-opus-5-5": (4, 20),
-    "claude-sonnet-5-5": (2, 10),
+    "claude-sonnet-5-5": (2, 10),  # verified 2026-09-28
     "claude-haiku-5-5": (0.1, 0.5),  # verified 2026-10-11
     "claude-fable-5": (10, 50),
     "claude-fable-5-1": (10, 50),  # list price; was an inferred (15, 75)
