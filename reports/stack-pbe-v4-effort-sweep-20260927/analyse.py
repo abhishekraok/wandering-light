@@ -23,7 +23,7 @@ PRICE = {  # $ per 1M input, output; Sonnet 5.5 verified 2026-09-28, 6.1 Sol 202
     "gpt-6.2-astra": (8, 40),  # OpenAI standard list price, checked 2026-11-17
     "gpt-6-sol": (2, 10),
     "gpt-6-luna": (0.1, 0.5),
-    "gpt-5.6-sol": (4, 20),
+    "gpt-5.6-sol": (5, 30),  # OpenAI Standard list price, checked 2026-12-03
     "gpt-5.6-terra": (2, 12),
     "gpt-5.6-luna": (0.2, 1.2),
     "claude-opus-5": (5, 25),

@@ -183,11 +183,11 @@ Sonnet 5.5 timings below are sums of call seconds; tasks ran sequentially within
 | beam 64 × depth 48, 10m policy, seed 0 | trained on v4 train, LR 3.1e-5, cuda | sample 40 | 6 (15.0%) | 0 | 146 | same program on both devices | `…/timing/10m-s0-cuda.json` |
 | beam 64 × depth 48, 10m policy, seed 1 | trained on v4 train, LR 3.1e-5, cpu (8 threads) | sample 40 | 8 (20.0%) | 0 | 290 |  | `…/timing/10m-s1-cpu.json` |
 | beam 64 × depth 48, 10m policy, seed 1 | trained on v4 train, LR 3.1e-5, cuda | sample 40 | 8 (20.0%) | 0 | 146 | same program on both devices | `…/timing/10m-s1-cuda.json` |
-| `gpt-5.6-sol` | effort low, via `codex exec` (effort-sweep-5x) | sample 40 | 21 (52.5%) | 12 | | ~$0.0232/task at list price | `stack-pbe-v4-effort-sweep-20260927/sol56_low_v4_sample40.json` |
-| `gpt-5.6-sol` | effort medium, via `codex exec` (effort-sweep-5x) | sample 40 | 20 (50.0%) | 13 | | ~$0.0288/task at list price | `stack-pbe-v4-effort-sweep-20260927/sol56_medium_v4_sample40.json` |
-| `gpt-5.6-sol` | effort high, via `codex exec` (effort-sweep-5x) | sample 40 | 22 (55.0%) | 14 | | ~$0.0363/task at list price | `stack-pbe-v4-effort-sweep-20260927/sol56_high_v4_sample40.json` |
-| `gpt-5.6-sol` | effort xhigh, via `codex exec` (effort-sweep-5x) | sample 40 | 23 (57.5%) | 13 | | ~$0.0319/task at list price | `stack-pbe-v4-effort-sweep-20260927/sol56_xhigh_v4_sample40.json` |
-| `gpt-5.6-sol` | effort max, via `codex exec` (effort-sweep-5x) | sample 40 | 25 (62.5%) | 15 | | ~$0.0575/task at list price | `stack-pbe-v4-effort-sweep-20260927/sol56_max_v4_sample40.json` |
+| `gpt-5.6-sol` | effort low, via `codex exec` (effort-sweep-5x) | sample 40 | 21 (52.5%) | 12 | | ~$0.0334/task at list price | `stack-pbe-v4-effort-sweep-20260927/sol56_low_v4_sample40.json` |
+| `gpt-5.6-sol` | effort medium, via `codex exec` (effort-sweep-5x) | sample 40 | 20 (50.0%) | 13 | | ~$0.0419/task at list price | `stack-pbe-v4-effort-sweep-20260927/sol56_medium_v4_sample40.json` |
+| `gpt-5.6-sol` | effort high, via `codex exec` (effort-sweep-5x) | sample 40 | 22 (55.0%) | 14 | | ~$0.0532/task at list price | `stack-pbe-v4-effort-sweep-20260927/sol56_high_v4_sample40.json` |
+| `gpt-5.6-sol` | effort xhigh, via `codex exec` (effort-sweep-5x) | sample 40 | 23 (57.5%) | 13 | | ~$0.0465/task at list price | `stack-pbe-v4-effort-sweep-20260927/sol56_xhigh_v4_sample40.json` |
+| `gpt-5.6-sol` | effort max, via `codex exec` (effort-sweep-5x) | sample 40 | 25 (62.5%) | 15 | | ~$0.0850/task at list price | `stack-pbe-v4-effort-sweep-20260927/sol56_max_v4_sample40.json` |
 | `gpt-5.6-terra` | effort low, via `codex exec` (effort-sweep-5x) | sample 40 | 15 (37.5%) | 3 | | ~$0.0176/task at list price | `stack-pbe-v4-effort-sweep-20260927/terra56_low_v4_sample40.json` |
 | `gpt-5.6-terra` | effort medium, via `codex exec` (effort-sweep-5x) | sample 40 | 13 (32.5%) | 6 | | ~$0.0182/task at list price | `stack-pbe-v4-effort-sweep-20260927/terra56_medium_v4_sample40.json` |
 | `gpt-5.6-terra` | effort xhigh, via `codex exec` (effort-sweep-5x) | sample 40 | 14 (35.0%) | 5 | | ~$0.0239/task at list price | `stack-pbe-v4-effort-sweep-20260927/terra56_xhigh_v4_sample40.json` |
