@@ -323,7 +323,7 @@ def beam_solve(
     max_state_atoms: int | None = None,
     deadline: float | None = None,
     budget_unit: str = "executions",
-    ops: Sequence[Op] = OPS,
+    ops: Sequence[Op] | None = None,
 ) -> BeamResult:
     """Search one task. The cyclic collector is off for the duration.
 
@@ -376,8 +376,10 @@ def _beam_solve(
     max_state_atoms: int | None = None,
     deadline: float | None = None,
     budget_unit: str = "executions",
-    ops: Sequence[Op] = OPS,
+    ops: Sequence[Op] | None = None,
 ) -> BeamResult:
+    if ops is None:  # read at call time, so a patched OPS is the one searched
+        ops = OPS
     started = time.perf_counter()
     spent_in(budget_unit, 0, 0)  # refuse an unknown unit before any work
     by_executions = budget_unit == "executions"
