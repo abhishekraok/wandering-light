@@ -19,6 +19,10 @@
       "skeletons": 466
     }
   },
+  "pinned_by": {
+    "stack_pbe_v4 train": "sha256:13450717aadfce2ec16e890f3e9509514cf4c82bdff3d1199006854fe80c683b",
+    "experiments/staged_witnesses/v4.jsonl": "sha256:19b60e8410a34b95d06eb13b31ed97011cd8751c26f96aeb9961c1be1d6e3c3b"
+  },
   "train_behaviours": 522,
   "dev_behaviours": 258,
   "fit_behaviours": 264,
@@ -349,5 +353,5 @@
     "mbpp-929": "program of codearc-103 is in v4 train or staged",
     "mbpp-972": "program of mbpp-750 is in v4 train or staged"
   },
-  "commit": "e017ffc"
+  "commit": "93f79a7"
 }
