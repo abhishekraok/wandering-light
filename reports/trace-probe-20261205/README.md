@@ -42,7 +42,7 @@ Over the 724, operators and subscripts are 4,116 of 7,435 applications (55%) and
 
 ## Caveats
 
-- The probes were written and run by subagents in one evening. The tables were regenerated from the saved traces; the scripts were not reviewed line by line, and two Codex passes found the errors corrected above (chains, the operator share, function coverage).
+- The probes were written and run by subagents in one evening. The tables were regenerated from the saved traces; the scripts were not reviewed line by line, and three Codex passes found the errors corrected above (chains, the operator share, function coverage).
 - The more-itertools counts are for the recorded calls: five tests (prime and factor loops) ran past the cap.
 - Identity matching misses data passed through `list()` or `sorted()` and all scalar results.
 - The static walk does not enter a local function passed as a callback (`filter(f, xs)`). 9 of the 724 solutions do that, 7 of them classed as pipelines, so the pipeline share is about one point high at most and those solutions' lengths are low.

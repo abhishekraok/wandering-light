@@ -41,9 +41,13 @@
       "wall_seconds": 88,
       "applications": 19168990,
       "fuel": 20218363,
-      "eval_sha256": [
+      "solve_eval_sha256": [
         "sha256:4748bf1375b93c88065eead295ad20f1abbf6fe382fb6965d6667c9847f5778a",
         "manifest at the cell's commit c41d7a1"
+      ],
+      "deficit_eval_sha256": [
+        "unknown",
+        "the cell recorded no provenance"
       ],
       "workers": 4,
       "length": 149.5,
@@ -69,9 +73,13 @@
       "wall_seconds": 89,
       "applications": 18359943,
       "fuel": 19253564,
-      "eval_sha256": [
+      "solve_eval_sha256": [
         "sha256:4748bf1375b93c88065eead295ad20f1abbf6fe382fb6965d6667c9847f5778a",
         "manifest at the cell's commit c41d7a1"
+      ],
+      "deficit_eval_sha256": [
+        "unknown",
+        "the cell recorded no provenance"
       ],
       "workers": 4,
       "length": 149.5,
@@ -97,9 +105,13 @@
       "wall_seconds": 94,
       "applications": 18581319,
       "fuel": 19716141,
-      "eval_sha256": [
+      "solve_eval_sha256": [
         "sha256:4748bf1375b93c88065eead295ad20f1abbf6fe382fb6965d6667c9847f5778a",
         "manifest at the cell's commit c41d7a1"
+      ],
+      "deficit_eval_sha256": [
+        "unknown",
+        "the cell recorded no provenance"
       ],
       "workers": 4,
       "length": 149.5,
@@ -125,9 +137,13 @@
       "wall_seconds": 1805,
       "applications": 86643141,
       "fuel": 5289350577,
-      "eval_sha256": [
+      "solve_eval_sha256": [
         "sha256:4748bf1375b93c88065eead295ad20f1abbf6fe382fb6965d6667c9847f5778a",
         "manifest at the cell's commit 01dbb59"
+      ],
+      "deficit_eval_sha256": [
+        "unknown",
+        "the cell recorded no provenance"
       ],
       "workers": 6,
       "length": 28.5,
@@ -156,9 +172,13 @@
       "wall_seconds": 4441,
       "applications": 96052038,
       "fuel": 5638230773,
-      "eval_sha256": [
+      "solve_eval_sha256": [
         "sha256:4748bf1375b93c88065eead295ad20f1abbf6fe382fb6965d6667c9847f5778a",
         "manifest at the cell's commit c41d7a1"
+      ],
+      "deficit_eval_sha256": [
+        "unknown",
+        "the cell recorded no provenance"
       ],
       "workers": 5,
       "length": 28.5,
@@ -186,9 +206,13 @@
       "wall_seconds": 3511,
       "applications": 90608900,
       "fuel": 5431601913,
-      "eval_sha256": [
+      "solve_eval_sha256": [
         "sha256:4748bf1375b93c88065eead295ad20f1abbf6fe382fb6965d6667c9847f5778a",
         "manifest at the cell's commit c41d7a1"
+      ],
+      "deficit_eval_sha256": [
+        "unknown",
+        "the cell recorded no provenance"
       ],
       "workers": 5,
       "length": 28.5,

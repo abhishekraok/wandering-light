@@ -715,7 +715,7 @@ Where the nats go along the macro-form witnesses, epoch 5, seeds 0 and 1 (`steps
 | 1 | macro in 5-19 | 60 | 3.2% | 5.61 | 0.0% | 32 | 7.6% |
 | 1 | macro in under 5 | 10 | 0.5% | 8.02 | 0.0% | 55 | 1.8% |
 
-Caveats: 44 tasks, and the same three or four in every seed. The baseline has no fuel cap on single actions; no eval witness is refused by the macro arm's. 6 of 44 eval witnesses contain a written-out span equal to a macro body. The macro library was written alongside the corpus, eval included. Leaving `codearc-26` out of seed 0 was decided after seeing it hang. The search cells' `provenance` block lists only the v4 manifest; each cell's eval digest, from the manifest at its recorded commit, is in the report's `summary.json`.
+Caveats: 44 tasks, and the same three or four in every seed. The baseline has no fuel cap on single actions; no eval witness is refused by the macro arm's. 6 of 44 eval witnesses contain a written-out span equal to a macro body. The macro library was written alongside the corpus, eval included. Leaving `codearc-26` out of seed 0 was decided after seeing it hang. The search cells' `provenance` block lists only the v4 manifest; each one's eval digest, from the manifest at its recorded commit, is in the report's `summary.json`. The deficit cells recorded none.
 
 ## Where a search decomposition would pay: the budget law per segment and per body (#160, #156)
 

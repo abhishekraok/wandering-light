@@ -68,7 +68,8 @@ def rows() -> list[dict]:
                     "wall_seconds": round(summary["wall_seconds"]),
                     "applications": summary["executions"],
                     "fuel": sum(r["fuel"] for r in solve["rows"]),
-                    "eval_sha256": eval_digest(solve),
+                    "solve_eval_sha256": eval_digest(solve),
+                    "deficit_eval_sha256": eval_digest(deficit),
                     "workers": solve["workers"],
                     "length": deficit["length"]["median"],
                     "per_step": deficit["per_step_deficit"]["median"],
@@ -203,18 +204,22 @@ def figure(data: list[dict], out: Path) -> None:
 MANIFEST = "wandering_light/evals/data/stack_pbe_world_v3/manifest.json"
 
 
-def eval_digest(solve: dict) -> tuple[str, str]:
-    """The world-v3 eval split a search cell ran on, and where that reading comes from.
+def eval_digest(cell: dict) -> tuple[str, str]:
+    """The world-v3 eval split a cell ran on, and where that reading comes from.
 
-    A cell written before the driver recorded it lists only the v4 manifest;
-    for those, the manifest as it stood at the cell's recorded commit.
+    A cell written before the driver recorded it has no world-v3 block. For a
+    clean one, the manifest as it stood at its recorded commit; otherwise
+    unknown, with the committed digest named as a candidate.
     """
-    recorded = solve["provenance"]
+    recorded = cell.get("provenance")
+    if not recorded:
+        return "unknown", "the cell recorded no provenance"
     for block in recorded.get("corpora", []):
         if block["name"] == "stack_pbe_world_v3":
             return block["splits"]["eval"], "cell provenance"
+    commit = recorded["commit"]
     shown = subprocess.run(
-        ["git", "show", f"{recorded['commit']}:{MANIFEST}"],
+        ["git", "show", f"{commit}:{MANIFEST}"],
         cwd=REPO,
         capture_output=True,
         text=True,
@@ -223,7 +228,12 @@ def eval_digest(solve: dict) -> tuple[str, str]:
     if shown.returncode:
         return "unknown", "not recorded, and the cell's commit is not in this checkout"
     digest = json.loads(shown.stdout)["splits"]["eval"]["sha256"]
-    return digest, f"manifest at the cell's commit {recorded['commit'][:7]}"
+    if recorded.get("dirty"):
+        return (
+            "unknown",
+            f"not recorded; dirty tree at {commit[:7]}, where it was {digest}",
+        )
+    return digest, f"manifest at the cell's commit {commit[:7]}"
 
 
 def main() -> None:
@@ -254,6 +264,12 @@ def main() -> None:
     (HERE / "steps.md").write_text(step_table())
     figure(data, HERE / "figure.png")
     print(table(data))
+    for r in data:
+        digests = {r["solve_eval_sha256"][0], r["deficit_eval_sha256"][0]}
+        if len(digests - {"unknown"}) > 1:
+            print(
+                f"caveat: {r['arm']} seed {r['seed']}: solve and deficit eval splits differ"
+            )
 
 
 if __name__ == "__main__":

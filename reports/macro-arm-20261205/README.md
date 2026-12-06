@@ -41,7 +41,7 @@ Deficit is the nats by which the policy ranks the witness's action below its top
 - The macro library was written alongside the whole corpus, eval included. Every macro an eval witness uses appears in at least one fit task.
 - The beam gives each top-level macro its own fuel and the grader charges the whole program against one limit: one fitting program (seed 2, `mbpp-203`) was illegal when graded and counts as unsolved.
 - Validation cross-entropy is not comparable across the two action spaces and selected nothing.
-- The six search cells' `provenance` block lists only the v4 manifest, and the deficit cells have none: those stages did not set the corpus state before recording it. The tasks are world-v3's eval split; `summary.json` gives each cell's digest, read from the manifest at the cell's recorded commit, and the driver records it in new cells.
+- The six search cells' `provenance` block lists only the v4 manifest, and the deficit cells have none: those stages did not set the corpus state before recording it. The tasks are world-v3's eval split; `summary.json` gives each search cell's digest, read from the manifest at the cell's recorded commit (all six ran on a clean tree), and marks the deficit cells' unknown; the driver records both in new cells.
 - The driver (380 lines) is larger than the module it drives (266) and repeats the world arm's training loop with W&B logging added; folding the two together would change `experiments/world_arm.py` and was left for a second macro arm, if there is one.
 - An independent read of the branch (a second Claude session) replayed all 8,800 v4 and 566 world-v3 witnesses in macro form against base ops with no mismatch.
 

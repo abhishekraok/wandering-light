@@ -257,7 +257,7 @@ def analyze(lib):
     def paths(key):
         c = by_key[key]
         feeds = [(c["test"], s) for s in c["src"] if (c["test"], s) in topk]
-        feeds = [k for k in feeds if k != key]
+        feeds = [k for k in dict.fromkeys(feeds) if k != key]  # combine(x, x): one edge
         if not feeds:
             return [(c["fn"],)]
         return [(*p, c["fn"]) for k in feeds for p in paths(k)]
