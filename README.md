@@ -34,8 +34,8 @@ search solve PBE tasks more cheaply than blind search or a frontier LLM?
   failed attempts included ([cost to clear](docs/metrics.md)).
 - **Tools.** Four pages open in a browser, with nothing to install:
   - [The Guarded Stack](https://abhishekraok.github.io/wandering-light/stack-machine/): run a stack program one op at a
-    time and see which ops the machine allows next (pictured; it shows the
-    52-op basis, the corpora use the 28-op one).
+    time and see which ops the machine allows next (it shows the 52-op basis;
+    the corpora use the 28-op one).
   - [`stack_pbe_v4` corpus overview](https://abhishekraok.github.io/wandering-light/): what the 8,800 tasks contain, with a
     filterable table of the 220 behaviours.
   - [Luna and Astra Part Ways](https://abhishekraok.github.io/wandering-light/run-comparison/): two frontier models on the
@@ -51,8 +51,6 @@ search solve PBE tasks more cheaply than blind search or a frontier LLM?
   (two programs for one behaviour, replayed side by side). A graph-first corpus
   explorer, two debuggers that replay the search one expansion at a time, and a
   results dashboard run locally ([guide](docs/GUIDE.md#evaluation)).
-
-[![The stack machine explorer part-way through a program: two numbers and a quoted program on the stack, 40 of 52 ops legal](docs/img/stack-explorer.png)](https://abhishekraok.github.io/wandering-light/stack-machine/)
 
 ## What it found
 
