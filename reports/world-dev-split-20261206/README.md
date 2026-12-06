@@ -52,6 +52,8 @@ Caveats:
   `experiments/compute_optimal_mark28.py`'s `split_tasks`, which now leaves the
   dev behaviours out (0 of 258 in fit, against 223 before);
   `WL_FULL_WORLD_TRAIN=1` restores the old row set to reproduce those arms.
+  The frame gate's commitment counts (`frame_gate.py`) follow the same switch;
+  no other driver that reads world-v3 train fits a model outside `split_tasks`.
   A run directory from before the split still holds full-train snapshots, and
   `world_arm.py` and `macro_arm.py` warn when they skip over them.
 - The dev split was not checked against the unmerged synthetic corpus of

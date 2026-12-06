@@ -232,6 +232,11 @@ def world_dev_held_out() -> bool:
     return os.environ.get(FULL_WORLD_TRAIN_ENV) != "1"
 
 
+def world_dev() -> frozenset[str]:
+    """The dev behaviours nothing is fitted on; empty under `WL_FULL_WORLD_TRAIN=1`."""
+    return dev_ids() if world_dev_held_out() else frozenset()
+
+
 def train_selection() -> dict[str, Any]:
     """What `split_tasks` keeps out of training in this process.
 
@@ -283,9 +288,7 @@ def snapshot_note(run_dir: Path, arm: str, seed: int) -> str:
 
 def held_out_behaviours() -> frozenset[str]:
     """What no training set may contain: the drop list and the world-v3 dev split."""
-    return frozenset(DROP_BEHAVIOURS) | (
-        dev_ids() if world_dev_held_out() else frozenset()
-    )
+    return frozenset(DROP_BEHAVIOURS) | world_dev()
 
 
 def split_tasks(tasks: list[Task]) -> tuple[list[Task], list[Task]]:
@@ -489,10 +492,13 @@ def train(run_dir: Path, tasks, device, arms, seeds, chosen, use_wandb, log) -> 
     for arm in arms:
         for seed in seeds:
             out = run_dir / "policies" / f"{arm}-s{seed}"
+            note = snapshot_note(run_dir, arm, seed)
             if out.exists():
-                if note := snapshot_note(run_dir, arm, seed):
+                if note:
                     log(f"skip train {arm} s{seed} (policy exists{note})")
                 continue
+            if note:
+                log(f"train {arm} s{seed}: earlier snapshots are kept{note}")
             rows = rows or training_rows(tasks)
             lr = chosen[arm]
             model, state, url = _fit(

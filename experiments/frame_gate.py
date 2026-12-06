@@ -176,7 +176,10 @@ class CommitmentModel:
     def fit(cls, corpus: str) -> CommitmentModel:
         tasks = load(fetch_corpus(DATA / corpus / "manifest.json"))
         counts = Counter()
-        for _behaviour, program, inputs in witnesses(tasks, "train"):
+        dev = co.world_dev()  # fitted counts, so the dev split stays out
+        for behaviour, program, inputs in witnesses(tasks, "train"):
+            if behaviour in dev:
+                continue
             for shape, choice in commitments(program, inputs[0]).values():
                 counts[shape, choice] += 1
         return cls(counts)

@@ -9,6 +9,7 @@
   "cells": {
     "best": {
       "checkpoint": "/home/abhishekrao/.cache/wandering-light/stack-policy/abhishekraok__wandering-light-stack-policy/e5a0b1391c5268c3ae04a49e6862f19a30779bb2",
+      "checkpoint_is_best": true,
       "system": {
         "beam_width": 64,
         "guard": "both",
@@ -67,6 +68,7 @@
     },
     "novelty-m2-s0-c3": {
       "checkpoint": "/home/abhishekrao/repos/wandering-light/checkpoints/novelty-reduction/m2-s0/cycle-3/policy",
+      "checkpoint_is_best": false,
       "system": {
         "beam_width": 64,
         "guard": "both",
@@ -74,10 +76,6 @@
         "max_depth": 48,
         "max_segments": 12,
         "max_state_atoms": 16384,
-        "measured": "best-system-command (#158), this exact configuration on the #101 300-task v4 cohort, UltraDesk CPU: 180 tasks graded, 18 of 43 behaviours graded, 16 verified, 154 s. Library off it is 143 tasks and the same 16, which is staged-witness-reauthoring (#155)'s own cell for this checkpoint",
-        "name": "staged-s0-e3",
-        "repo_id": "abhishekraok/wandering-light-stack-policy",
-        "revision": "e5a0b1391c5268c3ae04a49e6862f19a30779bb2",
         "roots": 16,
         "scoring": "cumulative",
         "search": "flat",
@@ -120,6 +118,7 @@
     },
     "novelty-m3-control-c3": {
       "checkpoint": "/home/abhishekrao/repos/wandering-light/checkpoints/novelty-reduction/m3-control/cycle-3/policy",
+      "checkpoint_is_best": false,
       "system": {
         "beam_width": 64,
         "guard": "both",
@@ -127,10 +126,6 @@
         "max_depth": 48,
         "max_segments": 12,
         "max_state_atoms": 16384,
-        "measured": "best-system-command (#158), this exact configuration on the #101 300-task v4 cohort, UltraDesk CPU: 180 tasks graded, 18 of 43 behaviours graded, 16 verified, 154 s. Library off it is 143 tasks and the same 16, which is staged-witness-reauthoring (#155)'s own cell for this checkpoint",
-        "name": "staged-s0-e3",
-        "repo_id": "abhishekraok/wandering-light-stack-policy",
-        "revision": "e5a0b1391c5268c3ae04a49e6862f19a30779bb2",
         "roots": 16,
         "scoring": "cumulative",
         "search": "flat",
@@ -176,6 +171,7 @@
     },
     "staged-s1-e3": {
       "checkpoint": "/home/abhishekrao/repos/wandering-light/checkpoints/staged-arms-20260920/policies/staged-s1-e3",
+      "checkpoint_is_best": false,
       "system": {
         "beam_width": 64,
         "guard": "both",
@@ -183,10 +179,6 @@
         "max_depth": 48,
         "max_segments": 12,
         "max_state_atoms": 16384,
-        "measured": "best-system-command (#158), this exact configuration on the #101 300-task v4 cohort, UltraDesk CPU: 180 tasks graded, 18 of 43 behaviours graded, 16 verified, 154 s. Library off it is 143 tasks and the same 16, which is staged-witness-reauthoring (#155)'s own cell for this checkpoint",
-        "name": "staged-s0-e3",
-        "repo_id": "abhishekraok/wandering-light-stack-policy",
-        "revision": "e5a0b1391c5268c3ae04a49e6862f19a30779bb2",
         "roots": 16,
         "scoring": "cumulative",
         "search": "flat",
@@ -234,6 +226,7 @@
     },
     "staged-s2-e3": {
       "checkpoint": "/home/abhishekrao/repos/wandering-light/checkpoints/staged-arms-20260920/policies/staged-s2-e3",
+      "checkpoint_is_best": false,
       "system": {
         "beam_width": 64,
         "guard": "both",
@@ -241,10 +234,6 @@
         "max_depth": 48,
         "max_segments": 12,
         "max_state_atoms": 16384,
-        "measured": "best-system-command (#158), this exact configuration on the #101 300-task v4 cohort, UltraDesk CPU: 180 tasks graded, 18 of 43 behaviours graded, 16 verified, 154 s. Library off it is 143 tasks and the same 16, which is staged-witness-reauthoring (#155)'s own cell for this checkpoint",
-        "name": "staged-s0-e3",
-        "repo_id": "abhishekraok/wandering-light-stack-policy",
-        "revision": "e5a0b1391c5268c3ae04a49e6862f19a30779bb2",
         "roots": 16,
         "scoring": "cumulative",
         "search": "flat",

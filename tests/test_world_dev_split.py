@@ -27,10 +27,10 @@ def _module():
 dev_split = _module()
 
 
-def _task(behaviour: str, program: str, length: int | None = None):
+def _task(behaviour: str, program: str, length: int | None = None, skeleton=""):
     ops = tuple(program.split())
     return SimpleNamespace(
-        behaviour=behaviour, program=ops, skeleton="", length=length or len(ops)
+        behaviour=behaviour, program=ops, skeleton=skeleton, length=length or len(ops)
     )
 
 
@@ -38,8 +38,10 @@ def test_a_shared_skeleton_or_program_joins_behaviours() -> None:
     tasks = [
         _task("mbpp-1", "[ 0 eq? ] filter"),
         _task("mbpp-2", "[ 0 lt? ] filter"),  # same skeleton as mbpp-1
-        _task("mbpp-3", "dup mul"),
-        _task("codearc-9", "dup mul"),  # same program as mbpp-3
+        # Same program as each other; the stored skeletons differ, so only
+        # the program rule can join them.
+        _task("mbpp-3", "dup mul", skeleton="square-a"),
+        _task("codearc-9", "dup mul", skeleton="square-b"),
         _task("mbpp-4", "swap drop"),
     ]
     found = sorted(sorted(t.behaviour for t in g) for g in dev_split.groups(tasks))

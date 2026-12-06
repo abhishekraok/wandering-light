@@ -23,6 +23,8 @@ PAYLOAD = "stack_pbe_world_v3_dev.jsonl.gz"
 LABELS = [f"{lo}+" if hi is None else f"{lo}-{hi}" for lo, hi in BANDS]
 # Ordinal blue ramp, light to dark.
 COLOURS = ["#84b9f3", "#1757ac", "#0e3d7e"]
+# `system` keys that describe the pinned checkpoint rather than the search.
+PINNED = ("name", "repo_id", "revision", "measured")
 
 
 def read(run_dir: Path) -> dict:
@@ -53,7 +55,14 @@ def read(run_dir: Path) -> dict:
             check = "digest" if recorded == digest else "differs"
         cells[path.name.removesuffix("-dev.json")] = {
             "checkpoint": run["checkpoint"],
-            "system": run["system"],
+            "checkpoint_is_best": run["checkpoint_is_best"],
+            # Every cell shares the search settings; the pinned checkpoint's
+            # name, revision and benchmark stay only on the cell that loaded it.
+            "system": {
+                k: v
+                for k, v in run["system"].items()
+                if run["checkpoint_is_best"] or k not in PINNED
+            },
             "commit": run["commit"],
             "dirty": run.get("dirty"),
             "host": run["host"],
