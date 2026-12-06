@@ -729,7 +729,7 @@ Caveats: 44 tasks, and the same three or four in every seed. The baseline has no
 | `novelty-m2-s0-c3` | its own goals (the #171 M3 start policy) | 6 | 0 | 0 | **6** | 1 | 97,132,137 |
 | `novelty-m3-control-c3` | its own goals, three cycles later (control, seed 0) | 9 | 0 | 0 | **9** | 2 | 97,956,962 |
 
-- Seed floor: any two staged seeds share 9 or 10 solved tasks and differ by 1 or 2 each way; union 14, intersection 9.
+- Seed disagreement: any two staged seeds share 9 or 10 solved tasks and differ by 1 or 2 each way; union 14, intersection 9. Not a gain threshold; compare a change on matched seeds.
 - The novelty-loop policy gains `mbpp-234`, `mbpp-257` and `mbpp-35` and loses none; all nine solves have a witness of 8 ops or fewer. One seed, unregistered.
 
 Caveats: not draw-tested; clocks contended (cells ran two at a time), so none is reported; `best` ran at `4fd4a48` with the split script uncommitted, the others at `e017ffc`; no policy has been trained on fit alone.

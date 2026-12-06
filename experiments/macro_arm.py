@@ -109,6 +109,7 @@ def train(run_dir: Path, device: str, seeds, use_wandb: bool, log) -> None:
             "learning_rate": wa.LEARNING_RATE,
             "seed": seed,
             "dropped_behaviours": sorted(wa.CONTAMINATED),
+            "world_dev_held_out": wa.dev_held_out(),
             "provenance": co.provenance(),
         }
         run = co.wandb_run(

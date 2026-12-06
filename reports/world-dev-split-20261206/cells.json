@@ -1,5 +1,5 @@
 {
-  "payload_sha256": "e414322d618cbf9c3b43ce0dfda5c071e186eaa48ba84ee6af9b801677572ed3",
+  "payload_rows_sha256": "39b1bddab9cb4285fe2e039bafc5f6fbc416be4f70a292116ac880fde74a31cc",
   "tasks": 258,
   "band_sizes": {
     "1-20": 43,
@@ -9,6 +9,22 @@
   "cells": {
     "best": {
       "checkpoint": "/home/abhishekrao/.cache/wandering-light/stack-policy/abhishekraok__wandering-light-stack-policy/e5a0b1391c5268c3ae04a49e6862f19a30779bb2",
+      "system": {
+        "beam_width": 64,
+        "guard": "both",
+        "library": true,
+        "max_depth": 48,
+        "max_segments": 12,
+        "max_state_atoms": 16384,
+        "measured": "best-system-command (#158), this exact configuration on the #101 300-task v4 cohort, UltraDesk CPU: 180 tasks graded, 18 of 43 behaviours graded, 16 verified, 154 s. Library off it is 143 tasks and the same 16, which is staged-witness-reauthoring (#155)'s own cell for this checkpoint",
+        "name": "staged-s0-e3",
+        "repo_id": "abhishekraok/wandering-light-stack-policy",
+        "revision": "e5a0b1391c5268c3ae04a49e6862f19a30779bb2",
+        "roots": 16,
+        "scoring": "cumulative",
+        "search": "flat",
+        "segment_depth": 12
+      },
       "commit": "4fd4a48",
       "host": {
         "cuda_device": null,
@@ -18,6 +34,8 @@
         "threads": 8,
         "torch": "2.10.0+cu128"
       },
+      "tasks_sha256": null,
+      "payload_matches": null,
       "summary": {
         "executions": 93466192,
         "from_library": 2,
@@ -47,6 +65,22 @@
     },
     "novelty-m2-s0-c3": {
       "checkpoint": "/home/abhishekrao/repos/wandering-light/checkpoints/novelty-reduction/m2-s0/cycle-3/policy",
+      "system": {
+        "beam_width": 64,
+        "guard": "both",
+        "library": true,
+        "max_depth": 48,
+        "max_segments": 12,
+        "max_state_atoms": 16384,
+        "measured": "best-system-command (#158), this exact configuration on the #101 300-task v4 cohort, UltraDesk CPU: 180 tasks graded, 18 of 43 behaviours graded, 16 verified, 154 s. Library off it is 143 tasks and the same 16, which is staged-witness-reauthoring (#155)'s own cell for this checkpoint",
+        "name": "staged-s0-e3",
+        "repo_id": "abhishekraok/wandering-light-stack-policy",
+        "revision": "e5a0b1391c5268c3ae04a49e6862f19a30779bb2",
+        "roots": 16,
+        "scoring": "cumulative",
+        "search": "flat",
+        "segment_depth": 12
+      },
       "commit": "e017ffc",
       "host": {
         "cuda_device": null,
@@ -56,6 +90,8 @@
         "threads": 8,
         "torch": "2.10.0+cu128"
       },
+      "tasks_sha256": null,
+      "payload_matches": null,
       "summary": {
         "executions": 97132137,
         "from_library": 1,
@@ -80,6 +116,22 @@
     },
     "novelty-m3-control-c3": {
       "checkpoint": "/home/abhishekrao/repos/wandering-light/checkpoints/novelty-reduction/m3-control/cycle-3/policy",
+      "system": {
+        "beam_width": 64,
+        "guard": "both",
+        "library": true,
+        "max_depth": 48,
+        "max_segments": 12,
+        "max_state_atoms": 16384,
+        "measured": "best-system-command (#158), this exact configuration on the #101 300-task v4 cohort, UltraDesk CPU: 180 tasks graded, 18 of 43 behaviours graded, 16 verified, 154 s. Library off it is 143 tasks and the same 16, which is staged-witness-reauthoring (#155)'s own cell for this checkpoint",
+        "name": "staged-s0-e3",
+        "repo_id": "abhishekraok/wandering-light-stack-policy",
+        "revision": "e5a0b1391c5268c3ae04a49e6862f19a30779bb2",
+        "roots": 16,
+        "scoring": "cumulative",
+        "search": "flat",
+        "segment_depth": 12
+      },
       "commit": "e017ffc",
       "host": {
         "cuda_device": null,
@@ -89,6 +141,8 @@
         "threads": 8,
         "torch": "2.10.0+cu128"
       },
+      "tasks_sha256": null,
+      "payload_matches": null,
       "summary": {
         "executions": 97956962,
         "from_library": 1,
@@ -116,6 +170,22 @@
     },
     "staged-s1-e3": {
       "checkpoint": "/home/abhishekrao/repos/wandering-light/checkpoints/staged-arms-20260920/policies/staged-s1-e3",
+      "system": {
+        "beam_width": 64,
+        "guard": "both",
+        "library": true,
+        "max_depth": 48,
+        "max_segments": 12,
+        "max_state_atoms": 16384,
+        "measured": "best-system-command (#158), this exact configuration on the #101 300-task v4 cohort, UltraDesk CPU: 180 tasks graded, 18 of 43 behaviours graded, 16 verified, 154 s. Library off it is 143 tasks and the same 16, which is staged-witness-reauthoring (#155)'s own cell for this checkpoint",
+        "name": "staged-s0-e3",
+        "repo_id": "abhishekraok/wandering-light-stack-policy",
+        "revision": "e5a0b1391c5268c3ae04a49e6862f19a30779bb2",
+        "roots": 16,
+        "scoring": "cumulative",
+        "search": "flat",
+        "segment_depth": 12
+      },
       "commit": "e017ffc",
       "host": {
         "cuda_device": null,
@@ -125,6 +195,8 @@
         "threads": 8,
         "torch": "2.10.0+cu128"
       },
+      "tasks_sha256": null,
+      "payload_matches": null,
       "summary": {
         "executions": 96881729,
         "from_library": 1,
@@ -154,6 +226,22 @@
     },
     "staged-s2-e3": {
       "checkpoint": "/home/abhishekrao/repos/wandering-light/checkpoints/staged-arms-20260920/policies/staged-s2-e3",
+      "system": {
+        "beam_width": 64,
+        "guard": "both",
+        "library": true,
+        "max_depth": 48,
+        "max_segments": 12,
+        "max_state_atoms": 16384,
+        "measured": "best-system-command (#158), this exact configuration on the #101 300-task v4 cohort, UltraDesk CPU: 180 tasks graded, 18 of 43 behaviours graded, 16 verified, 154 s. Library off it is 143 tasks and the same 16, which is staged-witness-reauthoring (#155)'s own cell for this checkpoint",
+        "name": "staged-s0-e3",
+        "repo_id": "abhishekraok/wandering-light-stack-policy",
+        "revision": "e5a0b1391c5268c3ae04a49e6862f19a30779bb2",
+        "roots": 16,
+        "scoring": "cumulative",
+        "search": "flat",
+        "segment_depth": 12
+      },
       "commit": "e017ffc",
       "host": {
         "cuda_device": null,
@@ -163,6 +251,8 @@
         "threads": 8,
         "torch": "2.10.0+cu128"
       },
+      "tasks_sha256": null,
+      "payload_matches": null,
       "summary": {
         "executions": 98007640,
         "from_library": 2,

@@ -28,6 +28,8 @@ from __future__ import annotations
 
 import argparse
 import gc
+import gzip
+import hashlib
 import json
 import platform
 import socket
@@ -403,6 +405,19 @@ def commit() -> str | None:
         return None
 
 
+def tasks_digest(path: Path) -> str | None:
+    """sha256 of a payload's rows, uncompressed, so a re-gzipped copy matches.
+
+    None for a corpus directory, whose manifest carries its own digests.
+    """
+    if path.is_dir():
+        return None
+    raw = path.read_bytes()
+    if raw[:2] == b"\x1f\x8b":
+        raw = gzip.decompress(raw)
+    return hashlib.sha256(raw).hexdigest()
+
+
 def write_table(rows: Sequence[Row], out: TextIO) -> None:
     width = max((len(r.task.behaviour) for r in rows), default=9)
     width = max(width, len("behaviour"))
@@ -468,6 +483,7 @@ def solve_file(
             "host": fingerprint,
             "commit": head,
             "tasks_file": str(path),
+            "tasks_sha256": tasks_digest(path),
             "recorded_at_utc": datetime.now(UTC).isoformat(),
             "summary": asdict(summary),
             "rows": [row.record() for row in rows],

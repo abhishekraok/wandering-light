@@ -7,6 +7,10 @@ import json
 import sys
 from pathlib import Path
 from types import SimpleNamespace
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -63,3 +67,12 @@ def test_committed_manifest_is_consistent() -> None:
     assert not set(dev) & set(manifest["pinned"])
     assert sum(c["dev"] for c in manifest["counts"].values()) == len(dev)
     assert dev_split.dev_ids() == frozenset(dev)
+
+
+def test_training_leaves_dev_out_unless_asked(monkeypatch: pytest.MonkeyPatch) -> None:
+    import experiments.world_arm as wa
+
+    monkeypatch.delenv(wa.FULL_WORLD_TRAIN_ENV, raising=False)
+    assert wa.dev_held_out()
+    monkeypatch.setenv(wa.FULL_WORLD_TRAIN_ENV, "1")
+    assert not wa.dev_held_out()

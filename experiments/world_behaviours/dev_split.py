@@ -205,8 +205,13 @@ def write_payloads(directory: Path) -> dict[str, int]:
             side = "dev" if json.loads(line)["behaviour"] in ids else "fit"
             rows[side].append(line)
     for side, lines in rows.items():
-        with gzip.open(directory / f"stack_pbe_world_v3_{side}.jsonl.gz", "wt") as out:
-            out.writelines(lines)
+        path = directory / f"stack_pbe_world_v3_{side}.jsonl.gz"
+        # mtime=0 and no name, so the same rows always give the same bytes.
+        with (
+            open(path, "wb") as raw,
+            gzip.GzipFile(filename="", fileobj=raw, mode="wb", mtime=0) as out,
+        ):
+            out.write("".join(lines).encode())
     return {side: len(lines) for side, lines in rows.items()}
 
 

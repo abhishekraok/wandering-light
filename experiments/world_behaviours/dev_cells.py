@@ -9,7 +9,6 @@ RUN_DIR holds `<cell>-dev.json` files and the dev payload `dev_split.py
 from __future__ import annotations
 
 import gzip
-import hashlib
 import json
 import sys
 from pathlib import Path
@@ -18,10 +17,11 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 
 from experiments.world_behaviours.dev_split import BANDS, band  # noqa: E402
+from wandering_light.solve import tasks_digest  # noqa: E402
 
 PAYLOAD = "stack_pbe_world_v3_dev.jsonl.gz"
 LABELS = [f"{lo}+" if hi is None else f"{lo}-{hi}" for lo, hi in BANDS]
-# Ordinal blue ramp, light to dark; the longest band has no solves to draw.
+# Ordinal blue ramp, light to dark.
 COLOURS = ["#84b9f3", "#1757ac", "#0e3d7e"]
 
 
@@ -33,6 +33,7 @@ def read(run_dir: Path) -> dict:
     sizes = dict.fromkeys(LABELS, 0)
     for task in tasks:
         sizes[band(task["length"])] += 1
+    digest = tasks_digest(payload)
     cells = {}
     for path in sorted(run_dir.glob("*-dev.json")):
         run = json.loads(path.read_text())
@@ -40,16 +41,22 @@ def read(run_dir: Path) -> dict:
         by_band = dict.fromkeys(LABELS, 0)
         for behaviour in solved:
             by_band[band(length[behaviour])] += 1
+        # A run from before `solve` recorded the digest has None here: its
+        # payload cannot be checked against the one in RUN_DIR now.
+        recorded = run.get("tasks_sha256")
         cells[path.name.removesuffix("-dev.json")] = {
             "checkpoint": run["checkpoint"],
+            "system": run["system"],
             "commit": run["commit"],
             "host": run["host"],
+            "tasks_sha256": recorded,
+            "payload_matches": None if recorded is None else recorded == digest,
             "summary": run["summary"],
             "solved_by_band": by_band,
             "solved": solved,
         }
     return {
-        "payload_sha256": hashlib.sha256(payload.read_bytes()).hexdigest(),
+        "payload_rows_sha256": digest,
         "tasks": len(tasks),
         "band_sizes": sizes,
         "cells": cells,
@@ -74,7 +81,8 @@ def figure(table: dict, names: dict[str, str], out: Path) -> None:
                 left += counts[label]
         ax.text(left + 0.2, y, str(left), va="center", color="#191919", fontsize=10)
     ax.set_yticks(range(len(rows)), [names[n] for n in rows])
-    ax.set_xlim(0, 14)
+    most = max(sum(table["cells"][n]["solved_by_band"].values()) for n in rows)
+    ax.set_xlim(0, max(most * 1.25, 1))
     ax.set_xlabel(f"tasks solved of {table['tasks']}", color="#666666")
     ax.tick_params(axis="x", colors="#666666", length=0)
     ax.tick_params(axis="y", colors="#191919", length=0)
@@ -84,19 +92,24 @@ def figure(table: dict, names: dict[str, str], out: Path) -> None:
         ax.spines[side].set_visible(False)
     ax.spines["bottom"].set_color("#c2c2c2")
     sizes = table["band_sizes"]
-    handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in COLOURS[:2]]
-    ax.legend(
+    handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in COLOURS]
+    fig.legend(
         handles,
-        [f"witness {label} ops ({sizes[label]} tasks)" for label in LABELS[:2]],
-        frameon=False, loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2,
-        fontsize=9, labelcolor="#191919", borderaxespad=0.2,
+        [f"witness {label} ops ({sizes[label]} tasks)" for label in LABELS],
+        frameon=False, loc="upper left", bbox_to_anchor=(0.02, 0.91), ncol=3,
+        fontsize=9, labelcolor="#191919", borderaxespad=0,
     )  # fmt: skip
+    longest = max(table["cells"][n]["solved_by_band"][LABELS[-1]] for n in rows)
+    claim = (
+        f"no cell solves any of the {sizes[LABELS[-1]]} tasks"
+        if longest == 0
+        else f"at most {longest} of the {sizes[LABELS[-1]]} tasks solved"
+    )
     fig.suptitle(
-        f"World-v3 dev split: no cell solves any of the {sizes[LABELS[2]]} "
-        "tasks with a witness over 100 ops",
+        f"World-v3 dev split: {claim} with a witness over 100 ops",
         x=0.02, ha="left", fontsize=10.5, color="#191919",
     )  # fmt: skip
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0, 1, 0.84))
     fig.savefig(out)
 
 
