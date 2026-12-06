@@ -323,8 +323,13 @@ def beam_solve(
     max_state_atoms: int | None = None,
     deadline: float | None = None,
     budget_unit: str = "executions",
+    ops: Sequence[Op] = OPS,
 ) -> BeamResult:
     """Search one task. The cyclic collector is off for the duration.
+
+    ``ops`` is the action space, in the order the scorer's head scores it; the
+    default is the basis, and `macro_actions.actions()` adds the macro library
+    (#162). The program that comes back names actions from ``ops``.
 
     Every object the expansion loop makes -- a product tuple per op per example,
     a program tuple per legal successor, the visited set's keys -- is acyclic,
@@ -352,6 +357,7 @@ def beam_solve(
             max_state_atoms=max_state_atoms,
             deadline=deadline,
             budget_unit=budget_unit,
+            ops=ops,
         )
     finally:
         if collecting:
@@ -370,6 +376,7 @@ def _beam_solve(
     max_state_atoms: int | None = None,
     deadline: float | None = None,
     budget_unit: str = "executions",
+    ops: Sequence[Op] = OPS,
 ) -> BeamResult:
     started = time.perf_counter()
     spent_in(budget_unit, 0, 0)  # refuse an unknown unit before any work
@@ -411,11 +418,11 @@ def _beam_solve(
     for depth in range(max_depth):
         remaining = max_depth - depth - 1
         successors = []  # (node index, op index, product, program)
-        legal = np.zeros((len(beam), len(OPS)), dtype=bool)
+        legal = np.zeros((len(beam), len(ops)), dtype=bool)
         watch.layer_started(depth, beam)
         for node, (product, program, _) in enumerate(beam):
             expansions += 1
-            for index, op in enumerate(OPS):
+            for index, op in enumerate(ops):
                 if budget is not None and (
                     executions >= budget
                     if by_executions

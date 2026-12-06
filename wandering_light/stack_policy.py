@@ -451,6 +451,7 @@ def train_policy(
     epoch_callback: Callable[[dict[str, Any]], None] | None = None,
     epoch_end: Callable[[int, StackPairPolicy, dict[str, Any]], None] | None = None,
     encoding: str = MACHINE,
+    actions: Sequence[str] = OP_NAMES,
 ) -> tuple[StackPairPolicy, dict[str, Any]]:
     """Plain Adam at a constant LR; the lowest-validation-CE weights come back.
 
@@ -459,13 +460,14 @@ def train_policy(
     them. Selecting the best-validation weights alone confounds a comparison
     between runs with how long the selected weights trained (#134).
     ``encoding`` is the model's item layout; the rows must be built in it
-    (``witness_rows(tasks, encoding)``).
+    (``witness_rows(tasks, encoding)``). ``actions`` is the space the rows'
+    labels index (`macro_actions.action_names()` for macro-form rows).
     """
     if not train or not validation:
         raise ValueError("train and validation rows must both be non-empty")
     seed_everything(seed)
     target = torch.device(device)
-    model = StackPairPolicy(architecture, encoding=encoding).to(target)
+    model = StackPairPolicy(architecture, actions, encoding).to(target)
     optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate)
     order = list(range(len(train)))
     rng = random.Random(seed)
@@ -522,6 +524,7 @@ def train_policy(
         "device": str(target),
         "parameters": model.parameter_count,
         "encoding": encoding,
+        "actions": len(model.actions),
     }
 
 
