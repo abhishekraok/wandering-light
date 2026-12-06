@@ -416,6 +416,7 @@ correction lands in one place instead of being chased across comment threads.
 ## Where things live
 
 - `docs/RESULTS.md` — headline numbers; `docs/RESULTS_DETAILED.md` — every run, one row per measurement, copied from `reports/`
+- `docs/GUIDE.md` — installation, tests, project layout, usage, evaluation, training, data credits
 - `docs/metrics.md` — how cost and success are measured: units, cost to clear (the objective), its AUC solve-cost slice, the Kt bridge, calibration constants
 - `wandering_light/program_embedding.py` — program/I/O vectors and a persistent nearest-neighbor index; [report and usage](../reports/program-embeddings-20261024/README.md)
 - `wandering_light/stack_machine.py` — the machine
