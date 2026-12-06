@@ -63,8 +63,10 @@ def rows() -> list[dict]:
                     "not_run": solve.get("not_run", []),
                     "memorised": summary["memorised"],
                     "max_depth": summary["terminations"].get("max_depth", 0),
-                    "search_seconds": round(summary["seconds"]),
-                    "executions": summary["executions"],
+                    "task_seconds": round(summary["seconds"]),
+                    "wall_seconds": round(summary["wall_seconds"]),
+                    "attempts": summary["executions"],
+                    "fuel": sum(r["fuel"] for r in solve["rows"]),
                     "workers": solve["workers"],
                     "length": deficit["length"]["median"],
                     "per_step": deficit["per_step_deficit"]["median"],
@@ -84,13 +86,16 @@ def rows() -> list[dict]:
 def table(data: list[dict]) -> str:
     lines = [
         "| arm | seed | solved | memorised | witness length | deficit per step | "
-        "accumulated | within ln 64 | top-1 | search s | executions |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "accumulated | within ln 64 | top-1 | summed task s | wall s | workers | "
+        "action attempts | fuel |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     lines += [
-        f"| {r['arm']} | {r['seed']} | {r['solved']} of {r['tasks']} | {r['memorised']} | {r['length']} | "
-        f"{r['per_step']:.3f} | {r['accumulated']:.1f} | {r['within_budget']}/{r['witnesses']} | "
-        f"{r['top1']:.2f} | {r['search_seconds']:,} | {r['executions']:,} |"
+        f"| {r['arm']} | {r['seed']} | {r['solved']} of {r['tasks']} | {r['memorised']} | "
+        f"{r['length']} | {r['per_step']:.3f} | {r['accumulated']:.1f} | "
+        f"{r['within_budget']}/{r['witnesses']} | {r['top1']:.2f} | "
+        f"{r['task_seconds']:,} | {r['wall_seconds']:,} | {r['workers']} | "
+        f"{r['attempts']:,} | {r['fuel']:,} |"
         for r in data
     ]
     return "\n".join(lines) + "\n"
@@ -193,8 +198,21 @@ def figure(data: list[dict], out: Path) -> None:
     fig.savefig(out)
 
 
+def evaluated() -> dict:
+    """The corpus every cell was measured on, from the manifest in this checkout."""
+    path = REPO / "wandering_light/evals/data/stack_pbe_world_v3/manifest.json"
+    manifest = json.loads(path.read_text())
+    return {
+        "corpus": manifest["corpus"],
+        "hub": manifest.get("hub"),
+        "eval_sha256": manifest["splits"]["eval"]["sha256"],
+    }
+
+
 def main() -> None:
     data = rows()
+    if len(data) != len(ARMS) * len(SEEDS):
+        raise SystemExit(f"{len(data)} of {len(ARMS) * len(SEEDS)} cells under {RUN}")
     (HERE / "table.md").write_text(table(data))
     by_arm = {
         label: {
@@ -206,7 +224,15 @@ def main() -> None:
         if any(r["arm"] == label for r in data)
     }
     (HERE / "summary.json").write_text(
-        json.dumps({"run_dir": str(RUN), "arms": by_arm, "cells": data}, indent=2)
+        json.dumps(
+            {
+                "run_dir": str(RUN),
+                "evaluated": evaluated(),
+                "arms": by_arm,
+                "cells": data,
+            },
+            indent=2,
+        )
         + "\n"
     )
     (HERE / "steps.md").write_text(step_table())

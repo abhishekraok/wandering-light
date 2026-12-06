@@ -6,16 +6,16 @@
 
 Seed 0's cell is 43 tasks: its search on `codearc-26` never returns from one action (below), so that task is recorded as not run and counted neither way. Its 4 clears the bar without it.
 
-| arm | seed | solved | memorised | witness length | deficit per step | accumulated | within ln 64 | top-1 | search s | executions |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 28 ops, epoch 3 | 0 | 1 of 44 | 0 | 149.5 | 0.776 | 124.6 | 2/44 | 0.71 | 290 | 19,168,990 |
-| 28 ops, epoch 3 | 1 | 1 of 44 | 0 | 149.5 | 0.735 | 118.3 | 0/44 | 0.70 | 295 | 18,359,943 |
-| 28 ops, epoch 3 | 2 | 0 of 44 | 0 | 149.5 | 0.657 | 106.6 | 0/44 | 0.71 | 312 | 18,581,319 |
-| 161 actions, epoch 5 | 0 | 4 of 43 | 3 | 28.5 | 2.077 | 56.2 | 2/44 | 0.37 | 10,161 | 86,643,141 |
-| 161 actions, epoch 5 | 1 | 3 of 44 | 3 | 28.5 | 2.381 | 56.1 | 0/44 | 0.35 | 21,470 | 96,052,038 |
-| 161 actions, epoch 5 | 2 | 4 of 44 | 3 | 28.5 | 2.184 | 59.5 | 1/44 | 0.34 | 16,350 | 90,608,900 |
+| arm | seed | solved | memorised | witness length | deficit per step | accumulated | within ln 64 | top-1 | summed task s | wall s | workers | action attempts | fuel |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 28 ops, epoch 3 | 0 | 1 of 44 | 0 | 149.5 | 0.776 | 124.6 | 2/44 | 0.71 | 290 | 88 | 4 | 19,168,990 | 20,218,363 |
+| 28 ops, epoch 3 | 1 | 1 of 44 | 0 | 149.5 | 0.735 | 118.3 | 0/44 | 0.70 | 295 | 89 | 4 | 18,359,943 | 19,253,564 |
+| 28 ops, epoch 3 | 2 | 0 of 44 | 0 | 149.5 | 0.657 | 106.6 | 0/44 | 0.71 | 312 | 94 | 4 | 18,581,319 | 19,716,141 |
+| 161 actions, epoch 5 | 0 | 4 of 43 | 3 | 28.5 | 2.077 | 56.2 | 2/44 | 0.37 | 10,161 | 1,805 | 6 | 86,643,141 | 5,289,350,577 |
+| 161 actions, epoch 5 | 1 | 3 of 44 | 3 | 28.5 | 2.381 | 56.1 | 0/44 | 0.35 | 21,470 | 4,441 | 5 | 96,052,038 | 5,638,230,773 |
+| 161 actions, epoch 5 | 2 | 4 of 44 | 3 | 28.5 | 2.184 | 59.5 | 1/44 | 0.34 | 16,350 | 3,511 | 5 | 90,608,900 | 5,431,601,913 |
 
-Deficit is the nats by which the policy ranks the witness's action below its top legal choice, summed along the witness; the beam (width 64) can absorb `ln 64 = 4.16`.
+Deficit is the nats by which the policy ranks the witness's action below its top legal choice, summed along the witness; the beam (width 64) can absorb `ln 64 = 4.16`. Summed task seconds add each task's own search time across worker processes; action attempts count one per action tried, a macro included, and fuel counts the base ops actually run.
 
 ## What was run
 
@@ -28,7 +28,7 @@ Deficit is the nats by which the policy ranks the witness's action below its top
 - **One macro choice costs about the whole budget** (not registered; seeds 0 and 1, `steps.md`). Macro steps are 24% of witness steps and 43% of the nats: 4.0-4.25 nats each, the policy's top choice 2-4% of the time, against 1.65-1.75 nats and 43-44% for base-op steps.
 - **More examples per macro help slowly.** A macro in under 5 fit tasks costs 7.8-8.0 nats, in 5-19 tasks 4.9-5.6, in 20-79 tasks 4.2, in 80 or more 3.7-3.9. That is the number that bears on trace-library-data (#204): more usage data of this kind would not bring a named choice near 1 nat.
 - **The authored witness undercounts what search can find.** Seed 1 has no witness within budget and solves 3: `codearc-147`'s witness is 12 actions and the program found is 2.
-- **It is expensive.** A cell costs 10,161-21,470 CPU-seconds against about 300 for the baseline: 35x for seed 0, the one cell run on an otherwise idle machine, and 52-73x for the two run under contention. Executions are 4.5-5.2x.
+- **It is expensive.** The macro search runs **262-293x the fuel** (5.3-5.6 billion base-op steps a cell against about 20 million) for 4.5-5.2x the action attempts. Summed task time is 35x the baseline's for seed 0, the one cell run on an otherwise idle machine, and 52-73x for the two run under contention, where waiting for a core is in the number.
 - **One search does not terminate, and fuel is why.** Seed 0's beam on `codearc-26` reaches `range [ sq swap sq add ] 0 swap fold` at depth 9. The fold squares its accumulator each iteration, so the integer doubles in size per step: 837 fuel builds an 85-million-bit result in 30 s at n = 28, and the task's next input is 45. This is stack-machine-quotation-growth (#172) through integer size; the state cap counts it as one atom and a deadline is only checked between actions. Reproduction on [the issue](https://github.com/abhishekraok/wandering-light/issues/172#issuecomment-7454433806).
 
 ## Caveats
@@ -41,6 +41,8 @@ Deficit is the nats by which the policy ranks the witness's action below its top
 - The macro library was written alongside the whole corpus, eval included. Every macro an eval witness uses appears in at least one fit task.
 - The beam gives each top-level macro its own fuel and the grader charges the whole program against one limit: one fitting program (seed 2, `mbpp-203`) was illegal when graded and counts as unsolved.
 - Validation cross-entropy is not comparable across the two action spaces and selected nothing.
+- The six search cells' `provenance` block lists only the v4 manifest, and the deficit cells have none: those stages did not set the corpus state before recording it. The tasks are world-v3's eval split at the manifest in the same commit; `summary.json` records its digest, and the driver now records it in new cells.
+- The driver (380 lines) is larger than the module it drives (266) and repeats the world arm's training loop with W&B logging added; folding the two together would change `experiments/world_arm.py` and was left for a second macro arm, if there is one.
 - An independent read of the branch (a second Claude session) replayed all 8,800 v4 and 566 world-v3 witnesses in macro form against base ops with no mismatch.
 
 `analyse.py` rebuilds the table, `steps.md` and the figure from the run directory; `step_breakdown.py` writes the per-step rows.

@@ -11,10 +11,14 @@ tokens and the machine are unchanged.
     uv run python experiments/macro_arm.py rows
     uv run python experiments/macro_arm.py train   --run-dir checkpoints/macro-arm-<date>
     uv run python experiments/macro_arm.py deficit --run-dir ...
-    uv run python experiments/macro_arm.py solve   --run-dir ... --seed 0 --epoch 5
+    systemd-run --user --scope -p MemoryMax=12G -p MemorySwapMax=0 -- \
+        uv run python experiments/macro_arm.py solve --run-dir ... --seed 0 --epoch 5
 
-`solve --policies checkpoints/world-arm-20260922` searches a 28-action
-checkpoint through the same loop, which is the baseline cell.
+`solve` executes generated programs, so it runs under the memory cap
+(stack-machine-quotation-growth #172); one action there is bounded by neither
+fuel nor the state cap. `solve --policies checkpoints/world-arm-20260922`
+searches a 28-action checkpoint through the same loop, which is the baseline
+cell.
 """
 
 from __future__ import annotations
@@ -66,6 +70,13 @@ TOLERANCE = math.log(wa.TOLERANCE_WIDTH)
 # 20,000 under which at least 98% of world-v3 TRAIN witnesses still replay:
 # 518 of 522. Base ops are not capped.
 MACRO_FUEL = 5_000
+# What `deficit` and `solve` measure on, whatever `co.EVAL_CORPUS` says: the
+# world arm's own eval corpus is v4, and this driver's is not.
+EVALUATED = {
+    "corpus": "stack_pbe_world_v3",
+    "split": "eval",
+    "one_task_per": "behaviour",
+}
 
 
 def updates(rows: int) -> int:
@@ -157,10 +168,15 @@ def train(run_dir: Path, device: str, seeds, use_wandb: bool, log) -> None:
 
 
 def action_space(model) -> tuple:
-    """What the search may choose: the basis, or it plus the fuel-capped macros."""
-    if len(model.actions) == len(OPS):
+    """What the search may choose, in the order the checkpoint's head scores it.
+
+    The basis for a 28-action checkpoint; otherwise each saved action name
+    resolved to its op, macros fuel-capped.
+    """
+    if tuple(model.actions) == tuple(op.name for op in OPS):
         return OPS
-    return (*OPS, *ma.capped(ma.macro_ops(), MACRO_FUEL))
+    by_name = {op.name: op for op in (*OPS, *ma.capped(ma.macro_ops(), MACRO_FUEL))}
+    return tuple(by_name[name] for name in model.actions)
 
 
 def score(program, task, scorer: PolicyScorer, ops) -> dict | None:
@@ -196,6 +212,7 @@ def deficit(run_dir: Path, policies: Path, seeds, epochs, log) -> None:
     """Per-step deficit along world-v3 eval witnesses, in the policy's own action space."""
     out = run_dir / f"deficit-{policies.name}.json"
     known = json.loads(out.read_text()) if out.exists() else {}
+    wa.configure()
     tasks = wa.world_eval()
     for seed in seeds:
         for epoch in epochs:
@@ -216,6 +233,9 @@ def deficit(run_dir: Path, policies: Path, seeds, epochs, log) -> None:
                 "refused_by_fuel_cap": sorted(
                     t.behaviour for t, got in scored if not got
                 ),
+                "policy": str(path),
+                "evaluated": EVALUATED,
+                "provenance": co.provenance(),
             }
             out.write_text(json.dumps(known, indent=2, sort_keys=True) + "\n")
             log(
@@ -287,6 +307,7 @@ def solve(
         log(f"skip {out.name}")
         return
     path = hs.policy_dir(policies, ARM, seed, epoch)
+    wa.configure()  # so `co.provenance()` lists both manifests, world-v3's digests included
     threads = co.CPU_THREADS if workers == 1 else 1
     started = time.perf_counter()
     rows = []
@@ -320,6 +341,7 @@ def solve(
             "max_depth": BEST.max_depth,
             "workers": workers,
             "not_run": sorted(skip),
+            "evaluated": EVALUATED,
             "summary": summary,
             "rows": rows,
             "host": co.host(),

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Usage: ./run.sh <lib> [traced|plain]. Runs the lib's tests + doctests (pinned source in src-*), writes raw/<lib>.jsonl.
-set -e
+set -eo pipefail
 D=$(cd "$(dirname "$0")" && pwd)
 LIB=$1; MODE=${2:-traced}
 case $LIB in

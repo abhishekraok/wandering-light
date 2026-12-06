@@ -59,7 +59,7 @@ def render(c):
 
 
 def analyze(lib):
-    calls, meta, tests = [], None, 0
+    calls, meta, tests, dropped = [], None, 0, []
     for line in open(D / "raw" / f"{lib}.jsonl"):
         r = json.loads(line)
         if r.get("meta"):
@@ -68,6 +68,8 @@ def analyze(lib):
             calls.append(r)
         elif "test_end" in r:
             tests += 1
+        elif "dropped" in r:
+            dropped.append(r["dropped"])
     by_key = {(c["test"], c["id"]): c for c in calls}
 
     def out_int(c):
@@ -242,7 +244,36 @@ def analyze(lib):
         f"int-only in+out {len(int_only)} ({len(int_only) / n:.0%}); +callable args {len(int_cb)} ({len(int_cb) / n:.0%}); "
         f"+opaque iterator args {len(int_iter)} ({len(int_iter) / n:.0%})"
     )
-    print(f"distinct fns with any int-only call: {len({c['fn'] for c in int_cb})}")
+    print(
+        f"distinct fns with any int-only call: strict {len({c['fn'] for c in int_only})}, "
+        f"allowing callable args {len({c['fn'] for c in int_cb})}"
+    )
+    print(
+        f"calls past the per-test cap, not recorded: {sum(dropped)} in {len(dropped)} tests"
+    )
+
+    # A component is a connected group; a directed chain needs each call's
+    # result to reach the next. Longest result-to-argument path per call:
+    longest = {}
+
+    def path(key):
+        if key not in longest:
+            c = by_key[key]
+            feeds = [(c["test"], s) for s in c["src"] if (c["test"], s) in topk]
+            best = max((path(k) for k in feeds if k != key), key=len, default=())
+            longest[key] = (*best, c["fn"])
+        return longest[key]
+
+    fed = {(c["test"], s) for c in top for s in c["src"]}
+    ends = [path((c["test"], c["id"])) for c in top if (c["test"], c["id"]) not in fed]
+    by_length = collections.Counter(min(len(p), 6) for p in ends)
+    directed3 = sorted({p for p in ends if len(p) >= 3})
+    print(
+        "(a') directed chains among top-level calls, length 1/2/3/4/5/6+: "
+        f"{[by_length[i] for i in range(1, 7)]}; distinct of 3+: {len(directed3)}"
+    )
+    for p in directed3:
+        print("     ", " -> ".join(p))
     print(
         f"callable arg {len(with_cb)} ({len(with_cb) / n:.0%}); iterator results {len(iter_res)}, not exhausted {unexhausted}, never pulled {never_pulled}"
     )
@@ -250,7 +281,7 @@ def analyze(lib):
         f"(a) dataflow components among top-level calls, size 1/2/3/4/5/6+: {[chain_sizes[i] for i in range(1, 7)]}"
     )
     print(
-        f"    distinct 3+ chains {len(distinct3)}, of which all-int(+callable) {len(distinct3_int)}"
+        f"    distinct components of 3+ calls {len(distinct3)}, of which all-int(+callable) {len(distinct3_int)}"
     )
     print(
         f"(b) internal trees (top-level calls with traced descendants) size 2/3/4/5/6+: {[tree_sizes[i] for i in range(2, 7)]}"
@@ -273,7 +304,7 @@ if __name__ == "__main__":
     for lib in sys.argv[1:]:
         d3, d3i = analyze(lib)
         allc[lib] = (d3, d3i)
-    print("\n## sample 3+ chains (int-only preferred)")
+    print("\n## sample components of 3+ calls (int-only preferred)")
     for lib, (d3, d3i) in allc.items():
         pool = list(d3i.items()) or list(d3.items())
         for key, members in random.sample(pool, min(4, len(pool))):
