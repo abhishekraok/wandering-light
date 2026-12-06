@@ -70,9 +70,22 @@ def test_committed_manifest_is_consistent() -> None:
 
 
 def test_training_leaves_dev_out_unless_asked(monkeypatch: pytest.MonkeyPatch) -> None:
-    import experiments.world_arm as wa
+    import experiments.compute_optimal_mark28 as co
 
-    monkeypatch.delenv(wa.FULL_WORLD_TRAIN_ENV, raising=False)
-    assert wa.dev_held_out()
-    monkeypatch.setenv(wa.FULL_WORLD_TRAIN_ENV, "1")
-    assert not wa.dev_held_out()
+    dev = sorted(dev_split.dev_ids())[0]
+    tasks = [
+        SimpleNamespace(behaviour=dev, split="train", skeleton="a"),
+        SimpleNamespace(behaviour="not-a-dev-task", split="train", skeleton="b"),
+    ]
+
+    def trained_on() -> set[str]:
+        fit, held = co.split_tasks(tasks)
+        return {t.behaviour for t in fit + held}
+
+    monkeypatch.setattr(co, "VALIDATION_CORPUS", None)
+    monkeypatch.delenv(co.FULL_WORLD_TRAIN_ENV, raising=False)
+    assert trained_on() == {"not-a-dev-task"}
+    monkeypatch.setenv(co.FULL_WORLD_TRAIN_ENV, "false")  # only "1" opts in
+    assert trained_on() == {"not-a-dev-task"}
+    monkeypatch.setenv(co.FULL_WORLD_TRAIN_ENV, "1")
+    assert trained_on() == {dev, "not-a-dev-task"}

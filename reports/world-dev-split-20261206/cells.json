@@ -26,6 +26,7 @@
         "segment_depth": 12
       },
       "commit": "4fd4a48",
+      "dirty": null,
       "host": {
         "cuda_device": null,
         "device": "cpu",
@@ -34,6 +35,7 @@
         "threads": 8,
         "torch": "2.10.0+cu128"
       },
+      "tasks": 258,
       "tasks_sha256": null,
       "payload_matches": null,
       "summary": {
@@ -82,6 +84,7 @@
         "segment_depth": 12
       },
       "commit": "e017ffc",
+      "dirty": null,
       "host": {
         "cuda_device": null,
         "device": "cpu",
@@ -90,6 +93,7 @@
         "threads": 8,
         "torch": "2.10.0+cu128"
       },
+      "tasks": 258,
       "tasks_sha256": null,
       "payload_matches": null,
       "summary": {
@@ -133,6 +137,7 @@
         "segment_depth": 12
       },
       "commit": "e017ffc",
+      "dirty": null,
       "host": {
         "cuda_device": null,
         "device": "cpu",
@@ -141,6 +146,7 @@
         "threads": 8,
         "torch": "2.10.0+cu128"
       },
+      "tasks": 258,
       "tasks_sha256": null,
       "payload_matches": null,
       "summary": {
@@ -187,6 +193,7 @@
         "segment_depth": 12
       },
       "commit": "e017ffc",
+      "dirty": null,
       "host": {
         "cuda_device": null,
         "device": "cpu",
@@ -195,6 +202,7 @@
         "threads": 8,
         "torch": "2.10.0+cu128"
       },
+      "tasks": 258,
       "tasks_sha256": null,
       "payload_matches": null,
       "summary": {
@@ -243,6 +251,7 @@
         "segment_depth": 12
       },
       "commit": "e017ffc",
+      "dirty": null,
       "host": {
         "cuda_device": null,
         "device": "cpu",
@@ -251,6 +260,7 @@
         "threads": 8,
         "torch": "2.10.0+cu128"
       },
+      "tasks": 258,
       "tasks_sha256": null,
       "payload_matches": null,
       "summary": {

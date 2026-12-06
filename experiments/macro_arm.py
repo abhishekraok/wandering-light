@@ -99,7 +99,9 @@ def train(run_dir: Path, device: str, seeds, use_wandb: bool, log) -> None:
     fit, held = rows_report(log)
     for seed in seeds:
         if hs.policy_dir(run_dir, ARM, seed, EPOCHS).exists():
-            log(f"skip train s{seed} (snapshots exist)")
+            log(
+                f"skip train s{seed} (snapshots exist{wa.snapshot_note(run_dir, seed)})"
+            )
             continue
         manifest = {
             "arm": ARM,
@@ -109,7 +111,6 @@ def train(run_dir: Path, device: str, seeds, use_wandb: bool, log) -> None:
             "learning_rate": wa.LEARNING_RATE,
             "seed": seed,
             "dropped_behaviours": sorted(wa.CONTAMINATED),
-            "world_dev_held_out": wa.dev_held_out(),
             "provenance": co.provenance(),
         }
         run = co.wandb_run(

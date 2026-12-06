@@ -32,7 +32,6 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import os
 import sys
 import time
 from pathlib import Path
@@ -47,7 +46,6 @@ import experiments.compute_optimal_mark28 as co  # noqa: E402
 import experiments.hindsight_subtargets as hs  # noqa: E402
 from experiments.staged_transfer import score  # noqa: E402
 from experiments.witness_deficit import summarise  # noqa: E402
-from experiments.world_behaviours.dev_split import dev_ids  # noqa: E402
 from wandering_light.corpus_hub import fetch_corpus  # noqa: E402
 from wandering_light.solve import (  # noqa: E402
     BEST,
@@ -74,13 +72,21 @@ BATCH, VAL_BATCH = 256, 512
 # world-plus-v4-policy (#134): their witness equals a v4 eval behaviour's.
 CONTAMINATED = {"codearc-128", "mbpp-404", "mbpp-970"}
 TOLERANCE_WIDTH = 64
-# The world-v3 dev split (#206) is held out of training. Set this to 1 only to
-# reproduce a run from before the split existed (#134, #161, #162).
-FULL_WORLD_TRAIN_ENV = "WL_FULL_WORLD_TRAIN"
 
 
-def dev_held_out() -> bool:
-    return os.environ.get(FULL_WORLD_TRAIN_ENV, "0") in ("", "0")
+def snapshot_note(run_dir: Path, seed: int) -> str:
+    """A warning when a seed's saved snapshots were trained under the other dev setting."""
+    manifest = hs.policy_dir(run_dir, ARM, seed, EPOCHS) / "training_manifest.json"
+    try:
+        saved = json.loads(manifest.read_text())["provenance"]
+    except (OSError, KeyError, ValueError):
+        return "; WARNING: no provenance to say what they were trained on"
+    # A snapshot from before the split existed has no field: it saw dev.
+    was = saved.get("world_dev_held_out", False)
+    now = co.world_dev_held_out()
+    if was == now:
+        return ""
+    return f"; WARNING: they were trained with world dev held out {was}, not {now}"
 
 
 def configure() -> list:
@@ -89,7 +95,7 @@ def configure() -> list:
         DATA / "stack_pbe_v4" / "manifest.json",
         DATA / "stack_pbe_world_v3" / "manifest.json",
     ]
-    co.DROP_BEHAVIOURS = set(CONTAMINATED) | (dev_ids() if dev_held_out() else set())
+    co.DROP_BEHAVIOURS = set(CONTAMINATED)
     co.VALIDATION_CORPUS = "stack_pbe_v4"
     co.EVAL_CORPUS = "stack_pbe_v4"
     return co.corpus()
@@ -117,11 +123,11 @@ def train(run_dir: Path, device: str, seeds: Sequence[int], log) -> None:
     log(
         f"RESULT rows: fit {len(fit)} validation {len(held)} "
         f"over {len({t.behaviour for t in tasks})} behaviours, "
-        f"dropped {sorted(CONTAMINATED)}, world dev held out {dev_held_out()}"
+        f"dropped {sorted(CONTAMINATED)}, world dev held out {co.world_dev_held_out()}"
     )
     for seed in seeds:
         if hs.policy_dir(run_dir, ARM, seed, EPOCHS).exists():
-            log(f"skip train s{seed} (snapshots exist)")
+            log(f"skip train s{seed} (snapshots exist{snapshot_note(run_dir, seed)})")
             continue
         manifest = {
             "arm": ARM,
@@ -130,7 +136,6 @@ def train(run_dir: Path, device: str, seeds: Sequence[int], log) -> None:
             "learning_rate": LEARNING_RATE,
             "seed": seed,
             "dropped_behaviours": sorted(CONTAMINATED),
-            "world_dev_held_out": dev_held_out(),
             "provenance": co.provenance(),
         }
         started = time.perf_counter()

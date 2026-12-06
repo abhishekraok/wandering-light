@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import platform
 import random
 import socket
@@ -39,6 +40,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import torch
 
+from experiments.world_behaviours.dev_split import dev_ids
 from wandering_light.compute_optimal import log_budget_auc, wall_clock_auc
 from wandering_light.corpus_hub import fetch_corpus
 from wandering_light.rollout_policy import PolicyArchitecture
@@ -57,6 +59,9 @@ from wandering_light.stack_policy import (
 
 REPO = Path(__file__).resolve().parents[1]
 CORPUS_MANIFEST = REPO / "wandering_light/evals/data/stack_pbe_v4/manifest.json"
+# The world-v3 dev split (#206) is never trained on. Set this to exactly 1 only
+# to reproduce a run from before the split existed (#134, #161, #162).
+FULL_WORLD_TRAIN_ENV = "WL_FULL_WORLD_TRAIN"
 # world-plus-v4-policy (#134): the driver can load several corpora at once. The
 # first is the primary: its eval split is the default cohort and its name the
 # default validation corpus. Behaviour names are the corpus key (Task has no
@@ -144,6 +149,7 @@ def provenance() -> dict[str, Any]:
         "eval_corpus": EVAL_CORPUS or corpora[0]["name"],
         "validation_corpus": VALIDATION_CORPUS,
         "dropped_behaviours": sorted(DROP_BEHAVIOURS),
+        "world_dev_held_out": world_dev_held_out(),
         "recorded_at_utc": datetime.now(UTC).isoformat(),
     }
 
@@ -221,18 +227,29 @@ def cohort(tasks: list[Task], eval_corpus: str | None = None) -> list[tuple[int,
 TRAIN_TASK_CAP = 0
 
 
+def world_dev_held_out() -> bool:
+    return os.environ.get(FULL_WORLD_TRAIN_ENV) != "1"
+
+
+def held_out_behaviours() -> frozenset[str]:
+    """What no training set may contain: the drop list and the world-v3 dev split."""
+    return frozenset(DROP_BEHAVIOURS) | (
+        dev_ids() if world_dev_held_out() else frozenset()
+    )
+
+
 def split_tasks(tasks: list[Task]) -> tuple[list[Task], list[Task]]:
     """(fit, validation) tasks over the train splits of every loaded corpus.
 
     ``DROP_BEHAVIOURS`` removes behaviours before either set is built (the
-    eval-overlap filter). ``VALIDATION_CORPUS`` restricts model selection to
+    eval-overlap filter), and so does the world-v3 dev split
+    (`held_out_behaviours`). ``VALIDATION_CORPUS`` restricts model selection to
     one corpus's holdout, which is what makes two runs over different corpus
     mixes report the same quantity as ``best_validation_cross_entropy``; the
     other corpora's holdout tasks then enter neither set and stay a holdout.
     """
-    train = [
-        t for t in tasks if t.split == "train" and t.behaviour not in DROP_BEHAVIOURS
-    ]
+    held_out = held_out_behaviours()
+    train = [t for t in tasks if t.split == "train" and t.behaviour not in held_out]
     if TRAIN_TASK_CAP:
         train = random.Random(COHORT_SEED).sample(train, TRAIN_TASK_CAP)
     fit = [t for t in train if not validation_skeleton(t)]
