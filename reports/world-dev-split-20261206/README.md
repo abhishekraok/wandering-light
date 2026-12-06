@@ -52,8 +52,17 @@ Caveats:
   `experiments/compute_optimal_mark28.py`'s `split_tasks`, which now leaves the
   dev behaviours out (0 of 258 in fit, against 223 before);
   `WL_FULL_WORLD_TRAIN=1` restores the old row set to reproduce those arms.
-  The frame gate's commitment counts (`frame_gate.py`) follow the same switch;
-  no other driver that reads world-v3 train fits a model outside `split_tasks`.
+  The frame gate's commitment counts (`frame_gate.py`) follow the same switch.
+  A run directory from before the split can also hold caches built from all of
+  train (the inverse-dynamics `triples.pkl`, for one): start a fresh run
+  directory rather than resume an old one.
+- **A system that searches macros gets some dev tasks from its vocabulary.**
+  11 of the 258 dev witnesses are a single macro, 7 of them over 100 ops
+  (`codearc-106` `popcount`, `codearc-153` `digit-sum`, `mbpp-388`
+  `highest-pow2`, `mbpp-687` `gcd`, `mbpp-93` `pow`, ...), and 6 of those
+  macros also occur in a fit witness. The five cells here search `mark-28` ops
+  and solve none of the 11. Report them separately for any macro-action system;
+  the split was not re-carved around them.
   A run directory from before the split still holds full-train snapshots, and
   `world_arm.py` and `macro_arm.py` warn when they skip over them.
 - The dev split was not checked against the unmerged synthetic corpus of

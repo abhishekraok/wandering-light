@@ -56,7 +56,7 @@ def test_split_keeps_seen_shapes_in_fit_and_dev_under_half() -> None:
     seen_shapes = {dev_split.skeleton(["[", "1", "lt?", "]", "filter"])}
     dev, pinned = dev_split.split(tasks, set(), seen_shapes)
     assert "mbpp-99" in pinned and "mbpp-99" not in dev
-    assert len(dev) <= len(tasks) // 2
+    assert len(dev) == 5  # half of the stratum, not merely at most half
     assert dev == sorted(dev)
     assert dev_split.split(tasks, set(), seen_shapes)[0] == dev  # deterministic
 

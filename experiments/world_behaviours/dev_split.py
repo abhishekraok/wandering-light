@@ -178,6 +178,14 @@ def build() -> dict:
             "hub": world_manifest.get("hub"),
             "train": world_manifest["splits"]["train"],
         },
+        # The two inputs that decide which groups are pinned to fit.
+        "pinned_by": {
+            "stack_pbe_v4 train": json.loads((V4 / "manifest.json").read_text())[
+                "splits"
+            ]["train"]["sha256"],
+            str(STAGED.relative_to(REPO)): "sha256:"
+            + hashlib.sha256(STAGED.read_bytes()).hexdigest(),
+        },
         "train_behaviours": len(train),
         "dev_behaviours": len(dev),
         "fit_behaviours": len(train) - len(dev),
