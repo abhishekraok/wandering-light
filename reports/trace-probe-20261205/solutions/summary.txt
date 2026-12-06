@@ -1,0 +1,75 @@
+pool 732; executable on all tests 724; all pass 719
+not executable: Counter({'timeout': 4, 'load': 2, 'test-errors': 2})
+
+== shape by source (executable) ==
+mbpp 381 {'pipeline': '36%', 'other': '61%', 'pipeline+cond': '4%'} {'loop': '49%', 'if': '46%', 'ifexp': '1%', 'comp': '13%', 'lambda': '5%', 'recursive': '6%', 'mutator_calls': '9%', 'augassign': '23%', 'reassigned': '42%'}
+  static named n=381 p25=0 med=1 p75=2
+  static L     n=381 p25=4 med=7 p75=13
+  static L+lv  n=381 p25=10 med=19 p75=31
+  exec named   n=381 p25=0 med=1 p75=3
+  exec L       n=381 p25=4 med=12 p75=26 censored 0
+    pipeline       L n=136 p25=2 med=4.0 p75=5
+    pipeline+cond  L n=14 p25=2 med=4.0 p75=7
+    other          L n=231 p25=7 med=11 p75=17
+codearc 265 {'other': '48%', 'pipeline': '43%', 'pipeline+cond': '10%'} {'loop': '43%', 'if': '37%', 'ifexp': '8%', 'comp': '31%', 'lambda': '5%', 'recursive': '2%', 'mutator_calls': '12%', 'augassign': '26%', 'reassigned': '30%'}
+  static named n=265 p25=1 med=2 p75=4
+  static L     n=265 p25=4 med=8 p75=13
+  static L+lv  n=265 p25=11 med=18 p75=30
+  exec named   n=261 p25=1.0 med=3.0 p75=7.0
+  exec L       n=261 p25=6.0 med=13.0 p75=31.5 censored 4
+    pipeline       L n=113 p25=3 med=4 p75=7
+    pipeline+cond  L n=26 p25=7 med=8.0 p75=14
+    other          L n=126 p25=7 med=11.0 p75=20
+leetcode 78 {'other': '73%', 'pipeline': '17%', 'pipeline+cond': '10%'} {'loop': '67%', 'if': '49%', 'ifexp': '18%', 'comp': '18%', 'lambda': '0%', 'recursive': '14%', 'mutator_calls': '13%', 'augassign': '49%', 'reassigned': '60%'}
+  static named n=78 p25=0 med=2.0 p75=3
+  static L     n=78 p25=6 med=10.0 p75=16
+  static L+lv  n=78 p25=16 med=26.0 p75=43
+  exec named   n=65 p25=0.0 med=2.0 p75=7
+  exec L       n=65 p25=11 med=30.0 p75=275.0 censored 13
+    pipeline       L n=13 p25=2 med=5 p75=7
+    pipeline+cond  L n=8 p25=6 med=8.5 p75=15
+    other          L n=57 p25=8 med=11 p75=21
+all 724 {'other': '57%', 'pipeline': '36%', 'pipeline+cond': '7%'} {'loop': '49%', 'if': '43%', 'ifexp': '6%', 'comp': '20%', 'lambda': '4%', 'recursive': '6%', 'mutator_calls': '11%', 'augassign': '27%', 'reassigned': '40%'}
+  static named n=724 p25=1 med=2.0 p75=3
+  static L     n=724 p25=4 med=8.0 p75=13
+  static L+lv  n=724 p25=11 med=20.0 p75=31
+  exec named   n=707 p25=0 med=2.0 p75=5.0
+  exec L       n=707 p25=5 med=13 p75=32 censored 17
+    pipeline       L n=262 p25=3 med=4.0 p75=6
+    pipeline+cond  L n=48 p25=5 med=7.5 p75=13
+    other          L n=414 p25=8 med=11.0 p75=18
+leetcode easy 44 {'other': '59%', 'pipeline': '27%', 'pipeline+cond': '14%'} L n=44 p25=5 med=8.0 p75=12
+leetcode medium 29 {'other': '90%', 'pipeline+cond': '7%', 'pipeline': '3%'} L n=29 p25=9 med=12 p75=22
+leetcode hard 5 {'other': '100%'} L n=5 p25=25 med=35 p75=38
+
+== world-v3 join ==
+world-v3 behaviours 566; with executable reference 564; missing ['leetcode-distribute-money-to-maximum-children', 'leetcode-egg-drop-with-2-eggs-and-n-floors']
+mbpp     n=275 named 1 L 7 L+leaves 18 execL 11 execNamed 1 macro 15 mark28 120 pipe 36% pipe+cond 4%
+   pipeline       n=98 L 3.5 macro 6.0 mark28 33.5
+   pipeline+cond  n=11 L 4 macro 14 mark28 45
+   other          n=166 L 11.0 macro 26.0 mark28 167.5
+codearc  n=226 named 2.0 L 7.0 L+leaves 18.0 execL 13.0 execNamed 2.5 macro 22.5 mark28 163.0 pipe 47% pipe+cond 9%
+   pipeline       n=106 L 4.0 macro 11.0 mark28 118.0
+   pipeline+cond  n=21 L 10 macro 21 mark28 69
+   other          n=99 L 11 macro 39 mark28 269
+leetcode n=63 named 1 L 10 L+leaves 24 execL 30.0 execNamed 1.5 macro 29 mark28 131 pipe 21% pipe+cond 13%
+   pipeline       n=13 L 5 macro 5 mark28 72
+   pipeline+cond  n=8 L 8.5 macro 23.5 mark28 38.5
+   other          n=42 L 10.0 macro 37.0 mark28 155.0
+all      n=564 named 2.0 L 7.0 L+leaves 18.0 execL 13.0 execNamed 2.0 macro 20.0 mark28 136.0 pipe 38% pipe+cond 7%
+   pipeline       n=217 L 4 macro 9 mark28 76
+   pipeline+cond  n=40 L 8.0 macro 20.0 mark28 62.0
+   other          n=307 L 11 macro 29 mark28 198
+eval44   n=43 named 2 L 9 L+leaves 24 execL 12.0 execNamed 2.0 macro 28 mark28 150 pipe 33% pipe+cond 5%
+   pipeline       n=14 L 5.0 macro 13.5 mark28 126.5
+   pipeline+cond  n=2 L 6.5 macro 26.0 mark28 77.5
+   other          n=27 L 11 macro 30 mark28 238
+ratio macro/L median 2.42; mark28/L median 15.56
+world medians all 566: macro 20.0 mark28 136.0
+world medians eval 44: macro 28.5 mark28 149.5
+spearman L~macro 0.61 L~mark28 0.54
+
+== callables (static call sites, executable pool) ==
+call sites 1505; distinct 96; distinct covering 90% 30; unresolved methods 5
+[('range', 344), ('len', 158), ('int', 107), ('max', 86), ('sum', 81), ('str', 66), ('min', 59), ('list.append', 52), ('list', 48), ('set', 39), ('map', 39), ('enumerate', 28), ('sorted', 27), ('zip', 27), ('list.sort', 21), ('tuple', 19), ('list.count', 18), ('next', 17), ('abs', 14), ('math.sqrt', 13), ('filter', 12), ('str.join', 11), ('float', 10), ('math.gcd', 10), ('bin', 9), ('math.pow', 9), ('set.add', 9), ('list.pop', 8), ('list.index', 8), ('divmod', 7)]
+operator/subscript sites 4116 vs named call sites 1505
