@@ -1,0 +1,65 @@
+"""The world-v3 dev split: shapes stay on one side, and dev is at most half."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _module():
+    path = ROOT / "experiments" / "world_behaviours" / "dev_split.py"
+    spec = importlib.util.spec_from_file_location("dev_split", path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["dev_split"] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+dev_split = _module()
+
+
+def _task(behaviour: str, program: str, length: int | None = None):
+    ops = tuple(program.split())
+    return SimpleNamespace(
+        behaviour=behaviour, program=ops, skeleton="", length=length or len(ops)
+    )
+
+
+def test_a_shared_skeleton_or_program_joins_behaviours() -> None:
+    tasks = [
+        _task("mbpp-1", "[ 0 eq? ] filter"),
+        _task("mbpp-2", "[ 0 lt? ] filter"),  # same skeleton as mbpp-1
+        _task("mbpp-3", "dup mul"),
+        _task("codearc-9", "dup mul"),  # same program as mbpp-3
+        _task("mbpp-4", "swap drop"),
+    ]
+    found = sorted(sorted(t.behaviour for t in g) for g in dev_split.groups(tasks))
+    assert found == [["codearc-9", "mbpp-3"], ["mbpp-1", "mbpp-2"], ["mbpp-4"]]
+
+
+def test_split_keeps_seen_shapes_in_fit_and_dev_under_half() -> None:
+    tasks = [
+        *(_task(f"mbpp-{i}", f"{i} swap cons dup") for i in range(2, 12)),
+        _task("mbpp-99", "[ 0 eq? ] filter"),
+    ]
+    seen_shapes = {dev_split.skeleton(["[", "1", "lt?", "]", "filter"])}
+    dev, pinned = dev_split.split(tasks, set(), seen_shapes)
+    assert "mbpp-99" in pinned and "mbpp-99" not in dev
+    assert len(dev) <= len(tasks) // 2
+    assert dev == sorted(dev)
+    assert dev_split.split(tasks, set(), seen_shapes)[0] == dev  # deterministic
+
+
+def test_committed_manifest_is_consistent() -> None:
+    manifest = json.loads(dev_split.MANIFEST.read_text())
+    dev = manifest["dev"]
+    assert dev == sorted(set(dev))
+    assert len(dev) == manifest["dev_behaviours"] <= manifest["train_behaviours"] // 2
+    assert not set(dev) & set(manifest["pinned"])
+    assert sum(c["dev"] for c in manifest["counts"].values()) == len(dev)
+    assert dev_split.dev_ids() == frozenset(dev)
