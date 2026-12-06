@@ -89,8 +89,10 @@ change settles:
 - **The sample-40 model sweeps** (new-models-sample40 (#173) and its
   extensions) are for the owner's own view of how agents are progressing, not a
   project result: keep them cheap, and do not run Fable at max.
-- **Do not tune against the 44 world-v3 tasks** (owner, 2026-09-22); a smaller
-  world eval may replace them.
+- **Do not tune against the 44 world-v3 eval tasks** (owner, 2026-09-22). Tune
+  on the dev half of world-v3 train instead (`dev_split_v1.json` beside the
+  corpus manifest; owner, 2026-12-06), and train nothing on it
+  (`WL_FULL_WORLD_TRAIN=1` only to reproduce a run from before the split).
 - **When a campaign ends, do not block on the owner.** Post the report, start
   the recommended next step that needs no permission, and ask any gated
   question as a message to the owner, or to the session the owner has named

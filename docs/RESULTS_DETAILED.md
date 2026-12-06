@@ -717,6 +717,23 @@ Where the nats go along the macro-form witnesses, epoch 5, seeds 0 and 1 (`steps
 
 Caveats: 44 tasks, and the same three or four in every seed. The baseline has no fuel cap on single actions; no eval witness is refused by the macro arm's. 6 of 44 eval witnesses contain a written-out span equal to a macro body. The macro library was written alongside the corpus, eval included. Leaving `codearc-26` out of seed 0 was decided after seeing it hang. The search cells' `provenance` block lists only the v4 manifest; each one's eval digest, from the manifest at its recorded commit, is in the report's `summary.json`. The deficit cells recorded none.
 
+## World-v3 dev split: policies that never saw world data (#206)
+
+`experiments/world_behaviours/dev_split.py` holds out 258 of `stack_pbe_world_v3` train's 522 behaviours as a dev set (ids in `dev_split_v1.json`; 264 left as fit). Each cell is `uv run python -m wandering_light.solve` on the dev payload with one checkpoint (beam 64 x depth 48, guard `both`, library on), `UltraDesk` CPU, one process per cell, run dir `checkpoints/world-dev-split-20261206`. Solved is held-out graded. [report](../reports/world-dev-split-20261206/README.md), `cells.json`
+
+| cell | trained on | witness 1-20 ops (43) | 21-100 (54) | 101+ (161) | solved of 258 | memorised | executions |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `best` (`staged-s0-e3`) | v4 staged witnesses | 9 | 2 | 0 | **11** | 5 | 93,466,192 |
+| `staged-s1-e3` | the same, seed 1 | 9 | 2 | 0 | **11** | 2 | 96,881,729 |
+| `staged-s2-e3` | the same, seed 2 | 9 | 2 | 0 | **11** | 3 | 98,007,640 |
+| `novelty-m2-s0-c3` | its own goals (the #171 M3 start policy) | 6 | 0 | 0 | **6** | 1 | 97,132,137 |
+| `novelty-m3-control-c3` | its own goals, three cycles later (control, seed 0) | 9 | 0 | 0 | **9** | 2 | 97,956,962 |
+
+- Seed disagreement: any two staged seeds share 9 or 10 solved tasks and differ by 1 or 2 each way; union 14, intersection 9. Not a gain threshold; compare a change on matched seeds.
+- The novelty-loop policy gains `mbpp-234`, `mbpp-257` and `mbpp-35` and loses none; all nine solves have a witness of 8 ops or fewer. One seed, unregistered.
+
+Caveats: not draw-tested; clocks contended (cells ran two at a time), so none is reported; `best` ran at `4fd4a48` with the split script uncommitted, the others at `e017ffc`; no policy has been trained on fit alone.
+
 ## Where a search decomposition would pay: the budget law per segment and per body (#160, #156)
 
 `experiments/segment_composite.py`, CPU. Each witness walked under a policy as `staged_transfer.score` does, one per behaviour, eval splits; each sub-search is charged the **actual** summed per-step deficit of the ops in it against `ln 64`. *flat* is the whole witness (reproduces `witness_deficit.py`'s `within_budget` exactly); *segmented* cuts after every top-level combinator, bodies inside their segment; *quotations* gives every quotation body its own budget; *both* adds the segment cuts. [report](../reports/segment-composite-20260922/README.md)

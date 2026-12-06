@@ -108,12 +108,15 @@ def train(run_dir: Path, device: str, seeds: Sequence[int], log) -> None:
     log(
         f"RESULT rows: fit {len(fit)} validation {len(held)} "
         f"over {len({t.behaviour for t in tasks})} behaviours, "
-        f"dropped {sorted(CONTAMINATED)}"
+        f"dropped {sorted(CONTAMINATED)}, world dev held out {co.world_dev_held_out()}"
     )
     for seed in seeds:
+        note = co.snapshot_note(run_dir, ARM, seed)
         if hs.policy_dir(run_dir, ARM, seed, EPOCHS).exists():
-            log(f"skip train s{seed} (snapshots exist)")
+            log(f"skip train s{seed} (snapshots exist{note})")
             continue
+        if note:
+            log(f"train s{seed}: earlier snapshots are kept, not rewritten{note}")
         manifest = {
             "arm": ARM,
             "corpora": ["stack_pbe_v4", "stack_pbe_world_v3"],

@@ -98,9 +98,12 @@ def rows_report(log) -> tuple[list, list]:
 def train(run_dir: Path, device: str, seeds, use_wandb: bool, log) -> None:
     fit, held = rows_report(log)
     for seed in seeds:
+        note = co.snapshot_note(run_dir, ARM, seed)
         if hs.policy_dir(run_dir, ARM, seed, EPOCHS).exists():
-            log(f"skip train s{seed} (snapshots exist)")
+            log(f"skip train s{seed} (snapshots exist{note})")
             continue
+        if note:
+            log(f"train s{seed}: earlier snapshots are kept, not rewritten{note}")
         manifest = {
             "arm": ARM,
             "actions": "mark-28 + macros.txt",

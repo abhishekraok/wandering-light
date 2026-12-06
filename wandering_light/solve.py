@@ -28,6 +28,8 @@ from __future__ import annotations
 
 import argparse
 import gc
+import gzip
+import hashlib
 import json
 import platform
 import socket
@@ -403,6 +405,35 @@ def commit() -> str | None:
         return None
 
 
+def dirty() -> bool | None:
+    """Whether tracked files differ from the commit; None if git cannot say."""
+    try:
+        return bool(
+            subprocess.run(
+                ["git", "status", "--porcelain", "--untracked-files=no"],
+                cwd=REPO,
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout.strip()
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def tasks_digest(path: Path) -> str | None:
+    """sha256 of a payload's rows, uncompressed, so a re-gzipped copy matches.
+
+    None for a corpus directory, whose manifest carries its own digests.
+    """
+    if path.is_dir():
+        return None
+    raw = path.read_bytes()
+    if raw[:2] == b"\x1f\x8b":
+        raw = gzip.decompress(raw)
+    return hashlib.sha256(raw).hexdigest()
+
+
 def write_table(rows: Sequence[Row], out: TextIO) -> None:
     width = max((len(r.task.behaviour) for r in rows), default=9)
     width = max(width, len("behaviour"))
@@ -431,6 +462,7 @@ def solve_file(
     log = sys.stderr if log is None else log
     path = Path(path)
     tasks = load(path)
+    digest = tasks_digest(path)  # now, not after the search: the file may change
     policy_dir = (
         Path(checkpoint)
         if checkpoint is not None
@@ -467,7 +499,9 @@ def solve_file(
             "checkpoint_is_best": checkpoint is None,
             "host": fingerprint,
             "commit": head,
+            "dirty": dirty(),
             "tasks_file": str(path),
+            "tasks_sha256": digest,
             "recorded_at_utc": datetime.now(UTC).isoformat(),
             "summary": asdict(summary),
             "rows": [row.record() for row in rows],

@@ -176,7 +176,10 @@ class CommitmentModel:
     def fit(cls, corpus: str) -> CommitmentModel:
         tasks = load(fetch_corpus(DATA / corpus / "manifest.json"))
         counts = Counter()
-        for _behaviour, program, inputs in witnesses(tasks, "train"):
+        dev = co.world_dev()  # fitted counts, so the dev split stays out
+        for behaviour, program, inputs in witnesses(tasks, "train"):
+            if behaviour in dev:
+                continue
             for shape, choice in commitments(program, inputs[0]).values():
                 counts[shape, choice] += 1
         return cls(counts)
@@ -601,9 +604,12 @@ def train(
     log(f"RESULT rows ({encoding}): fit {len(fit)} validation {len(held)}")
     out_dir = arm_dir(run_dir, encoding, learning_rate)
     for seed in seeds:
+        note = co.snapshot_note(out_dir, wa.ARM, seed)
         if hs.policy_dir(out_dir, wa.ARM, seed, wa.EPOCHS).exists():
-            log(f"skip train {encoding} s{seed} (snapshots exist)")
+            log(f"skip train {encoding} s{seed} (snapshots exist{note})")
             continue
+        if note:
+            log(f"train {encoding} s{seed}: earlier snapshots are kept{note}")
         manifest = {
             "arm": wa.ARM,
             "encoding": f"{encoding} (experiments/frame_rows.py)",
@@ -716,7 +722,12 @@ def measure(
             paths.append(out)
             continue
         path = hs.policy_dir(source, wa.ARM, seed, epoch)
-        log(f"measure {label} s{seed}-e{epoch}: {path}")
+        # The world baseline predates the dev split; an arm trained since does
+        # not share its rows unless WL_FULL_WORLD_TRAIN=1 was set for both.
+        log(
+            f"measure {label} s{seed}-e{epoch}: {path}"
+            f"{co.snapshot_note(source, wa.ARM, seed)}"
+        )
         report_ = {
             "policy": str(path),
             "arm": arm,

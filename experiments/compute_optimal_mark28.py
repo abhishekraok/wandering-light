@@ -21,7 +21,9 @@ Difficulty is witness length, an upper bound -- v4 has no certified distance.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import os
 import platform
 import random
 import socket
@@ -39,6 +41,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import torch
 
+from experiments.world_behaviours.dev_split import dev_ids
 from wandering_light.compute_optimal import log_budget_auc, wall_clock_auc
 from wandering_light.corpus_hub import fetch_corpus
 from wandering_light.rollout_policy import PolicyArchitecture
@@ -57,6 +60,9 @@ from wandering_light.stack_policy import (
 
 REPO = Path(__file__).resolve().parents[1]
 CORPUS_MANIFEST = REPO / "wandering_light/evals/data/stack_pbe_v4/manifest.json"
+# The world-v3 dev split (#206) is never trained on. Set this to exactly 1 only
+# to reproduce a run from before the split existed (#134, #161, #162).
+FULL_WORLD_TRAIN_ENV = "WL_FULL_WORLD_TRAIN"
 # world-plus-v4-policy (#134): the driver can load several corpora at once. The
 # first is the primary: its eval split is the default cohort and its name the
 # default validation corpus. Behaviour names are the corpus key (Task has no
@@ -144,6 +150,7 @@ def provenance() -> dict[str, Any]:
         "eval_corpus": EVAL_CORPUS or corpora[0]["name"],
         "validation_corpus": VALIDATION_CORPUS,
         "dropped_behaviours": sorted(DROP_BEHAVIOURS),
+        "train_selection": train_selection(),
         "recorded_at_utc": datetime.now(UTC).isoformat(),
     }
 
@@ -221,18 +228,81 @@ def cohort(tasks: list[Task], eval_corpus: str | None = None) -> list[tuple[int,
 TRAIN_TASK_CAP = 0
 
 
+def world_dev_held_out() -> bool:
+    return os.environ.get(FULL_WORLD_TRAIN_ENV) != "1"
+
+
+def world_dev() -> frozenset[str]:
+    """The dev behaviours nothing is fitted on; empty under `WL_FULL_WORLD_TRAIN=1`."""
+    return dev_ids() if world_dev_held_out() else frozenset()
+
+
+def train_selection() -> dict[str, Any]:
+    """What `split_tasks` keeps out of training in this process.
+
+    In an evaluation artifact this describes the process, not the checkpoint
+    it loaded: what that saw is in its own `training_manifest.json`.
+    """
+    held_out = world_dev_held_out()
+    ids = "\n".join(sorted(dev_ids())).encode() if held_out else None
+    return {
+        "world_dev_held_out": held_out,
+        # Which ids: a manifest edited in a dirty worktree is a different split.
+        "world_dev_ids_sha256": hashlib.sha256(ids).hexdigest() if ids else None,
+    }
+
+
+# What a snapshot from before the split recorded: nothing, and it saw dev.
+PRE_SPLIT = {"world_dev_held_out": False, "world_dev_ids_sha256": None}
+
+
+def snapshot_note(run_dir: Path, arm: str, seed: int) -> str:
+    """A warning naming a seed's saved policies trained on another row selection.
+
+    Every epoch is checked: the snapshot writers keep a directory that already
+    exists, so a run restarted after the split can hold both kinds. A policy
+    whose manifest lists no world-v3 corpus is passed over: no dev behaviour
+    was among its rows either way.
+    """
+    now, odd = train_selection(), []
+    policies = run_dir / "policies"
+    saved = {policies / f"{arm}-s{seed}", *policies.glob(f"{arm}-s{seed}-e*")}
+    for path in sorted(p for p in saved if p.exists()):
+        try:
+            manifest = json.loads((path / "training_manifest.json").read_text())
+            trained = manifest["provenance"]
+        except (OSError, KeyError, ValueError):
+            odd.append(f"{path.name} (no provenance)")
+            continue
+        corpora = {c.get("name") for c in trained.get("corpora", [])}
+        was = trained.get("train_selection", PRE_SPLIT)
+        if "stack_pbe_world_v3" in corpora and was != now:
+            odd.append(path.name)
+    if not odd:
+        return ""
+    return (
+        f"; WARNING: {', '.join(odd)} trained on another row selection than "
+        f"this process's {now}"
+    )
+
+
+def held_out_behaviours() -> frozenset[str]:
+    """What no training set may contain: the drop list and the world-v3 dev split."""
+    return frozenset(DROP_BEHAVIOURS) | world_dev()
+
+
 def split_tasks(tasks: list[Task]) -> tuple[list[Task], list[Task]]:
     """(fit, validation) tasks over the train splits of every loaded corpus.
 
     ``DROP_BEHAVIOURS`` removes behaviours before either set is built (the
-    eval-overlap filter). ``VALIDATION_CORPUS`` restricts model selection to
+    eval-overlap filter), and so does the world-v3 dev split
+    (`held_out_behaviours`). ``VALIDATION_CORPUS`` restricts model selection to
     one corpus's holdout, which is what makes two runs over different corpus
     mixes report the same quantity as ``best_validation_cross_entropy``; the
     other corpora's holdout tasks then enter neither set and stay a holdout.
     """
-    train = [
-        t for t in tasks if t.split == "train" and t.behaviour not in DROP_BEHAVIOURS
-    ]
+    held_out = held_out_behaviours()
+    train = [t for t in tasks if t.split == "train" and t.behaviour not in held_out]
     if TRAIN_TASK_CAP:
         train = random.Random(COHORT_SEED).sample(train, TRAIN_TASK_CAP)
     fit = [t for t in train if not validation_skeleton(t)]
@@ -422,8 +492,13 @@ def train(run_dir: Path, tasks, device, arms, seeds, chosen, use_wandb, log) -> 
     for arm in arms:
         for seed in seeds:
             out = run_dir / "policies" / f"{arm}-s{seed}"
+            note = snapshot_note(run_dir, arm, seed)
             if out.exists():
+                if note:
+                    log(f"skip train {arm} s{seed} (policy exists{note})")
                 continue
+            if note:
+                log(f"train {arm} s{seed}: earlier snapshots are kept{note}")
             rows = rows or training_rows(tasks)
             lr = chosen[arm]
             model, state, url = _fit(
