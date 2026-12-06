@@ -74,29 +74,6 @@ CONTAMINATED = {"codearc-128", "mbpp-404", "mbpp-970"}
 TOLERANCE_WIDTH = 64
 
 
-# What a snapshot from before the split recorded: nothing, and it saw dev.
-PRE_SPLIT = {"world_dev_held_out": False, "world_dev_ids_sha256": None}
-
-
-def snapshot_note(run_dir: Path, seed: int) -> str:
-    """A warning naming a seed's snapshots trained on another row selection.
-
-    Every epoch is checked: the snapshot writers keep a directory that already
-    exists, so a run restarted after the split can hold both kinds.
-    """
-    now, odd = co.train_selection(), []
-    for path in sorted((run_dir / "policies").glob(f"{ARM}-s{seed}-e*")):
-        try:
-            saved = json.loads((path / "training_manifest.json").read_text())
-            was = saved["provenance"].get("train_selection", PRE_SPLIT)
-        except (OSError, KeyError, ValueError):
-            odd.append(f"{path.name} has no provenance")
-            continue
-        if was != now:
-            odd.append(f"{path.name} was trained with {was}")
-    return f"; WARNING: {'; '.join(odd)}; this process uses {now}" if odd else ""
-
-
 def configure() -> list:
     """Point `compute_optimal_mark28`'s module state at both corpora."""
     co.CORPUS_MANIFESTS = [
@@ -134,7 +111,7 @@ def train(run_dir: Path, device: str, seeds: Sequence[int], log) -> None:
         f"dropped {sorted(CONTAMINATED)}, world dev held out {co.world_dev_held_out()}"
     )
     for seed in seeds:
-        note = snapshot_note(run_dir, seed)
+        note = co.snapshot_note(run_dir, ARM, seed)
         if hs.policy_dir(run_dir, ARM, seed, EPOCHS).exists():
             log(f"skip train s{seed} (snapshots exist{note})")
             continue

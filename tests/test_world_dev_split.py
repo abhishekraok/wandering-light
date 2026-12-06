@@ -95,18 +95,22 @@ def test_snapshot_note_names_each_epoch_trained_on_another_selection(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     import experiments.compute_optimal_mark28 as co
-    import experiments.world_arm as wa
 
     monkeypatch.delenv(co.FULL_WORLD_TRAIN_ENV, raising=False)
     now = co.train_selection()
     assert now["world_dev_held_out"] and now["world_dev_ids_sha256"]
-    # Epoch 3 from before the split (no field), epoch 6 from this process.
-    for epoch, provenance in ((3, {}), (6, {"train_selection": now})):
-        path = tmp_path / "policies" / f"{wa.ARM}-s0-e{epoch}"
+    world = [{"name": "stack_pbe_v4"}, {"name": "stack_pbe_world_v3"}]
+    saved = {
+        "a-s0-e3": {"corpora": world},  # before the split: no field, saw dev
+        "a-s0-e6": {"corpora": world, "train_selection": now},
+        "a-s1-e3": {"corpora": world[:1]},  # v4 alone: no dev rows either way
+    }
+    for name, provenance in saved.items():
+        path = tmp_path / "policies" / name
         path.mkdir(parents=True)
         manifest = {"provenance": provenance}
         (path / "training_manifest.json").write_text(json.dumps(manifest))
-    note = wa.snapshot_note(tmp_path, 0)
-    assert f"{wa.ARM}-s0-e3 was trained with" in note
-    assert f"{wa.ARM}-s0-e6" not in note
-    assert wa.snapshot_note(tmp_path, 1) == ""
+    note = co.snapshot_note(tmp_path, "a", 0)
+    assert "a-s0-e3" in note
+    assert "a-s0-e6" not in note
+    assert co.snapshot_note(tmp_path, "a", 1) == ""

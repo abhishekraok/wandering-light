@@ -44,7 +44,7 @@ Caveats:
   code unchanged; the other cells at `e017ffc`.
 - These five runs predate `solve` recording a digest of its task file and a
   dirty flag (`tasks_sha256: null`, `dirty: null` in `cells.json`). Each run's
-  rows match the payload by behaviour id and witness length
+  rows match the payload, in order, by behaviour id and witness length
   (`payload_check: "ids and lengths"`); the examples were not re-checked. The
   payload was written before the first cell started and has not been rewritten.
 - No policy has been trained on fit alone, so the arms that trained on world

@@ -33,7 +33,7 @@ def read(run_dir: Path) -> dict:
     for task in tasks:
         sizes[band(task["length"])] += 1
     digest = tasks_digest(payload)
-    expected = sorted((t["behaviour"], t["length"]) for t in tasks)
+    expected = [(t["behaviour"], t["length"]) for t in tasks]
     cells = {}
     for path in sorted(run_dir.glob("*-dev.json")):
         run = json.loads(path.read_text())
@@ -43,11 +43,10 @@ def read(run_dir: Path) -> dict:
         for row in run["rows"]:
             by_band[band(row["length"])] += bool(row["solved"])
         # A run from before `solve` recorded the digest can only be checked
-        # by the behaviours and witness lengths in its rows.
+        # by the behaviours and witness lengths in its rows, in solve order:
+        # the library carries programs from earlier tasks to later ones.
         recorded = run.get("tasks_sha256")
-        same_rows = (
-            sorted((r["behaviour"], r["length"]) for r in run["rows"]) == expected
-        )
+        same_rows = [(r["behaviour"], r["length"]) for r in run["rows"]] == expected
         if recorded is None:
             check = "ids and lengths" if same_rows else "differs"
         else:

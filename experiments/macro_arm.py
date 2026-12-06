@@ -98,7 +98,7 @@ def rows_report(log) -> tuple[list, list]:
 def train(run_dir: Path, device: str, seeds, use_wandb: bool, log) -> None:
     fit, held = rows_report(log)
     for seed in seeds:
-        note = wa.snapshot_note(run_dir, seed)
+        note = co.snapshot_note(run_dir, ARM, seed)
         if hs.policy_dir(run_dir, ARM, seed, EPOCHS).exists():
             log(f"skip train s{seed} (snapshots exist{note})")
             continue

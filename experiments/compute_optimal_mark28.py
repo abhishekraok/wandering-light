@@ -247,6 +247,40 @@ def train_selection() -> dict[str, Any]:
     }
 
 
+# What a snapshot from before the split recorded: nothing, and it saw dev.
+PRE_SPLIT = {"world_dev_held_out": False, "world_dev_ids_sha256": None}
+
+
+def snapshot_note(run_dir: Path, arm: str, seed: int) -> str:
+    """A warning naming a seed's saved policies trained on another row selection.
+
+    Every epoch is checked: the snapshot writers keep a directory that already
+    exists, so a run restarted after the split can hold both kinds. A policy
+    whose manifest lists no world-v3 corpus is passed over: no dev behaviour
+    was among its rows either way.
+    """
+    now, odd = train_selection(), []
+    policies = run_dir / "policies"
+    saved = {policies / f"{arm}-s{seed}", *policies.glob(f"{arm}-s{seed}-e*")}
+    for path in sorted(p for p in saved if p.exists()):
+        try:
+            manifest = json.loads((path / "training_manifest.json").read_text())
+            trained = manifest["provenance"]
+        except (OSError, KeyError, ValueError):
+            odd.append(f"{path.name} (no provenance)")
+            continue
+        corpora = {c.get("name") for c in trained.get("corpora", [])}
+        was = trained.get("train_selection", PRE_SPLIT)
+        if "stack_pbe_world_v3" in corpora and was != now:
+            odd.append(path.name)
+    if not odd:
+        return ""
+    return (
+        f"; WARNING: {', '.join(odd)} trained on another row selection than "
+        f"this process's {now}"
+    )
+
+
 def held_out_behaviours() -> frozenset[str]:
     """What no training set may contain: the drop list and the world-v3 dev split."""
     return frozenset(DROP_BEHAVIOURS) | (
@@ -456,6 +490,8 @@ def train(run_dir: Path, tasks, device, arms, seeds, chosen, use_wandb, log) -> 
         for seed in seeds:
             out = run_dir / "policies" / f"{arm}-s{seed}"
             if out.exists():
+                if note := snapshot_note(run_dir, arm, seed):
+                    log(f"skip train {arm} s{seed} (policy exists{note})")
                 continue
             rows = rows or training_rows(tasks)
             lr = chosen[arm]

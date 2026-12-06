@@ -198,9 +198,18 @@ def write_payloads(directory: Path) -> dict[str, int]:
     ensure(WORLD)
     world_manifest = json.loads((WORLD / "manifest.json").read_text())
     ids = dev_ids()
+    train = WORLD / world_manifest["splits"]["train"]["path"]
+    pinned = json.loads(MANIFEST.read_text())["source"]["train"]["sha256"]
+    actual = "sha256:" + hashlib.sha256(train.read_bytes()).hexdigest()
+    if actual != pinned:
+        print(
+            f"WARNING: {train.name} is {actual}, not the {pinned} the dev "
+            "manifest was built from; these payloads are not the pinned split",
+            file=sys.stderr,
+        )
     directory.mkdir(parents=True, exist_ok=True)
     rows: dict[str, list[str]] = {"dev": [], "fit": []}
-    with gzip.open(WORLD / world_manifest["splits"]["train"]["path"], "rt") as handle:
+    with gzip.open(train, "rt") as handle:
         for line in handle:
             side = "dev" if json.loads(line)["behaviour"] in ids else "fit"
             rows[side].append(line)
