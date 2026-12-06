@@ -1,4 +1,4 @@
-name: Deploy stack PBE overview
+name: Deploy pages
 
 on:
   push:
@@ -6,6 +6,9 @@ on:
     paths:
       - '.github/workflows/deploy-stack-pbe-overview.yml'
       - 'reports/stack-pbe-v4-20260830/**'
+      - 'docs/stack_machine_explorer.html'
+      - 'reports/stack-pbe-v4-run-comparison-20260913/index.html'
+      - 'reports/stack-machine-basis/what-the-basis-reaches.html'
   workflow_dispatch:
 
 permissions:
@@ -29,10 +32,18 @@ jobs:
       uses: actions/checkout@v6
     - name: Configure Pages
       uses: actions/configure-pages@v5
-    - name: Upload report
+    - name: Assemble site
+      # The v4 overview stays at the site root, where it has always been.
+      run: |
+        mkdir -p _site/stack-machine _site/run-comparison _site/basis
+        cp reports/stack-pbe-v4-20260830/index.html _site/index.html
+        cp docs/stack_machine_explorer.html _site/stack-machine/index.html
+        cp reports/stack-pbe-v4-run-comparison-20260913/index.html _site/run-comparison/index.html
+        cp reports/stack-machine-basis/what-the-basis-reaches.html _site/basis/index.html
+    - name: Upload site
       uses: actions/upload-pages-artifact@v4
       with:
-        path: reports/stack-pbe-v4-20260830
+        path: _site
     - name: Deploy to GitHub Pages
       id: deployment
       uses: actions/deploy-pages@v4

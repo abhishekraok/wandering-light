@@ -426,4 +426,5 @@ correction lands in one place instead of being chased across comment threads.
 - `reports/` — every measurement, one directory per run
 - `experiments/` — the scripts that produced them
 - `checkpoints/` and `.drafts/` in the main checkout — gitignored run directories and scratch that reports cite; UltraDesk only
+- Published pages (GitHub Pages, assembled by `.github/workflows/deploy-stack-pbe-overview.yml` on a push to `main`): <https://abhishekraok.github.io/wandering-light/> is the `stack_pbe_v4` overview; `stack-machine/` is `docs/stack_machine_explorer.html`; `run-comparison/` is `reports/stack-pbe-v4-run-comparison-20260913/index.html`; `basis/` is `reports/stack-machine-basis/what-the-basis-reaches.html`. The debuggers, the graph explorer and the dashboard need a local server and are not published.
 - Owner-facing explainers (claude.ai artifacts): Staged Witness Stepper for #155, https://claude.ai/artifact/U24qR8VcCyE2cAvikWkdUK; Where-Routes-Meet for #164, https://claude.ai/artifact/X6jnExYmg6oP4fKuM6EtF2; Submarine Log for novelty-reduction (#171), https://claude.ai/artifact/3qVqMmsq3WCRnSnptKgPze
