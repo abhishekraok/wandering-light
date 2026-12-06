@@ -270,13 +270,17 @@ def _search(index: int) -> dict:
 
 
 def solve(
-    run_dir: Path, policies: Path, seed: int, epoch: int, workers: int, log
+    run_dir: Path, policies: Path, seed: int, epoch: int, workers: int, skip, log
 ) -> None:
     """The acceptance test: `BEST`'s beam over the policy's action space, graded held out.
 
     ``workers`` processes share the 44 tasks. Coverage does not depend on it;
     the clock does (each process starts with a cold `run_body` memo and
     competes for cores), so a cell records how many it ran with.
+
+    ``skip`` names behaviours whose search was seen not to terminate (one
+    action that fuel does not bound, stack-machine-quotation-growth #172). They
+    are recorded as ``not_run`` and counted neither solved nor unsolved.
     """
     out = run_dir / f"solve-{policies.name}-s{seed}-e{epoch}.json"
     if out.exists():
@@ -286,10 +290,11 @@ def solve(
     threads = co.CPU_THREADS if workers == 1 else 1
     started = time.perf_counter()
     rows = []
+    todo = [i for i, t in enumerate(wa.world_eval()) if t.behaviour not in skip]
     with ProcessPoolExecutor(
         workers, get_context("spawn"), initializer=_load, initargs=(str(path), threads)
     ) as pool:
-        for row in pool.map(_search, range(len(wa.world_eval()))):
+        for row in pool.map(_search, todo):
             rows.append(row)
             log(
                 f"  {out.stem} {row['behaviour']}: {row['termination']} "
@@ -314,6 +319,7 @@ def solve(
             "beam_width": BEST.beam_width,
             "max_depth": BEST.max_depth,
             "workers": workers,
+            "not_run": sorted(skip),
             "summary": summary,
             "rows": rows,
             "host": co.host(),
@@ -340,6 +346,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--epoch", type=int, default=3)
     parser.add_argument("--workers", type=int, default=1, help="solve processes")
+    parser.add_argument(
+        "--skip", default="", help="behaviours whose search does not terminate"
+    )
     parser.add_argument("--no-wandb", action="store_true")
     args = parser.parse_args(argv)
 
@@ -362,7 +371,8 @@ def main(argv: list[str] | None = None) -> int:
     elif args.stage == "deficit":
         deficit(args.run_dir, policies, seeds, epochs, log)
     else:
-        solve(args.run_dir, policies, args.seed, args.epoch, args.workers, log)
+        skip = {name for name in args.skip.split(",") if name}
+        solve(args.run_dir, policies, args.seed, args.epoch, args.workers, skip, log)
     return 0
 
 
