@@ -236,11 +236,24 @@ def eval_digest(cell: dict) -> tuple[str, str]:
     return digest, f"manifest at the cell's commit {commit[:7]}"
 
 
+def caveats(data: list[dict]) -> list[str]:
+    """Said in the saved report, never enforced: the cells must share one eval split."""
+    stages = ("solve_eval_sha256", "deficit_eval_sha256")
+    known = {r[k][0] for r in data for k in stages} - {"unknown"}
+    if len(known) < 2:
+        return []
+    return [
+        f"The cells ran on {len(known)} different world-v3 eval splits "
+        "(`summary.json`, per cell): the rows are not one comparison."
+    ]
+
+
 def main() -> None:
     data = rows()
     if len(data) != len(ARMS) * len(SEEDS):
         raise SystemExit(f"{len(data)} of {len(ARMS) * len(SEEDS)} cells under {RUN}")
-    (HERE / "table.md").write_text(table(data))
+    notes = caveats(data)
+    (HERE / "table.md").write_text(table(data) + "".join(f"\n{n}\n" for n in notes))
     by_arm = {
         label: {
             "solved": [r["solved"] for r in data if r["arm"] == label],
@@ -255,6 +268,7 @@ def main() -> None:
             {
                 "run_dir": str(RUN),
                 "arms": by_arm,
+                "caveats": notes,
                 "cells": data,
             },
             indent=2,
@@ -263,13 +277,7 @@ def main() -> None:
     )
     (HERE / "steps.md").write_text(step_table())
     figure(data, HERE / "figure.png")
-    print(table(data))
-    for r in data:
-        digests = {r["solve_eval_sha256"][0], r["deficit_eval_sha256"][0]}
-        if len(digests - {"unknown"}) > 1:
-            print(
-                f"caveat: {r['arm']} seed {r['seed']}: solve and deficit eval splits differ"
-            )
+    print(table(data), *notes, sep="\n")
 
 
 if __name__ == "__main__":
