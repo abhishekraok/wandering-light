@@ -21,6 +21,7 @@ Difficulty is witness length, an upper bound -- v4 has no certified distance.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import platform
@@ -149,7 +150,7 @@ def provenance() -> dict[str, Any]:
         "eval_corpus": EVAL_CORPUS or corpora[0]["name"],
         "validation_corpus": VALIDATION_CORPUS,
         "dropped_behaviours": sorted(DROP_BEHAVIOURS),
-        "world_dev_held_out": world_dev_held_out(),
+        "train_selection": train_selection(),
         "recorded_at_utc": datetime.now(UTC).isoformat(),
     }
 
@@ -229,6 +230,21 @@ TRAIN_TASK_CAP = 0
 
 def world_dev_held_out() -> bool:
     return os.environ.get(FULL_WORLD_TRAIN_ENV) != "1"
+
+
+def train_selection() -> dict[str, Any]:
+    """What `split_tasks` keeps out of training in this process.
+
+    In an evaluation artifact this describes the process, not the checkpoint
+    it loaded: what that saw is in its own `training_manifest.json`.
+    """
+    held_out = world_dev_held_out()
+    ids = "\n".join(sorted(dev_ids())).encode() if held_out else None
+    return {
+        "world_dev_held_out": held_out,
+        # Which ids: a manifest edited in a dirty worktree is a different split.
+        "world_dev_ids_sha256": hashlib.sha256(ids).hexdigest() if ids else None,
+    }
 
 
 def held_out_behaviours() -> frozenset[str]:

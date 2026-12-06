@@ -33,6 +33,7 @@ def read(run_dir: Path) -> dict:
     for task in tasks:
         sizes[band(task["length"])] += 1
     digest = tasks_digest(payload)
+    expected = sorted((t["behaviour"], t["length"]) for t in tasks)
     cells = {}
     for path in sorted(run_dir.glob("*-dev.json")):
         run = json.loads(path.read_text())
@@ -41,9 +42,16 @@ def read(run_dir: Path) -> dict:
         by_band = dict.fromkeys(LABELS, 0)
         for row in run["rows"]:
             by_band[band(row["length"])] += bool(row["solved"])
-        # A run from before `solve` recorded the digest has None here: its
-        # payload cannot be checked against the one in RUN_DIR now.
+        # A run from before `solve` recorded the digest can only be checked
+        # by the behaviours and witness lengths in its rows.
         recorded = run.get("tasks_sha256")
+        same_rows = (
+            sorted((r["behaviour"], r["length"]) for r in run["rows"]) == expected
+        )
+        if recorded is None:
+            check = "ids and lengths" if same_rows else "differs"
+        else:
+            check = "digest" if recorded == digest else "differs"
         cells[path.name.removesuffix("-dev.json")] = {
             "checkpoint": run["checkpoint"],
             "system": run["system"],
@@ -52,7 +60,7 @@ def read(run_dir: Path) -> dict:
             "host": run["host"],
             "tasks": len(run["rows"]),
             "tasks_sha256": recorded,
-            "payload_matches": None if recorded is None else recorded == digest,
+            "payload_check": check,
             "summary": run["summary"],
             "solved_by_band": by_band,
             "solved": sorted(r["behaviour"] for r in run["rows"] if r["solved"]),
@@ -66,19 +74,23 @@ def read(run_dir: Path) -> dict:
 
 
 def figure(table: dict, names: dict[str, str], out: Path) -> None:
+    # A cell that ran on other rows is not comparable; it stays in cells.json
+    # and out of the picture.
+    rows = [
+        n
+        for n in names
+        if n in table["cells"] and table["cells"][n]["payload_check"] != "differs"
+    ][::-1]
+    if not rows:
+        out.unlink(missing_ok=True)  # an older chart would contradict cells.json
+        print("no named cell ran on this payload: no figure")
+        return
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
     fig, ax = plt.subplots(figsize=(8, 3.6), dpi=160)
-    # A cell known to have run on other rows is not comparable; it stays in
-    # cells.json and out of the picture.
-    rows = [
-        n
-        for n in names
-        if n in table["cells"] and table["cells"][n]["payload_matches"] is not False
-    ][::-1]
     for y, name in enumerate(rows):
         left = 0
         counts = table["cells"][name]["solved_by_band"]
@@ -137,7 +149,9 @@ def main(argv: list[str]) -> int:
     (report / "cells.json").write_text(json.dumps(table, indent=2) + "\n")
     figure(table, NAMES, report / "figure.png")
     for name, cell in table["cells"].items():
-        note = " PAYLOAD DIFFERS, not drawn" if cell["payload_matches"] is False else ""
+        note = (
+            " PAYLOAD DIFFERS, not drawn" if cell["payload_check"] == "differs" else ""
+        )
         print(name, cell["solved_by_band"], cell["summary"]["memorised"], note)
     return 0
 

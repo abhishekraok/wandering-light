@@ -43,10 +43,10 @@ Caveats:
 - `best` ran at `4fd4a48` with the split script uncommitted and the solver
   code unchanged; the other cells at `e017ffc`.
 - These five runs predate `solve` recording a digest of its task file and a
-  dirty flag, so `cells.json` marks both unknown (`payload_matches: null`,
-  `dirty: null`). The
-  payload in the run directory was written before the first cell started and
-  has not been rewritten.
+  dirty flag (`tasks_sha256: null`, `dirty: null` in `cells.json`). Each run's
+  rows match the payload by behaviour id and witness length
+  (`payload_check: "ids and lengths"`); the examples were not re-checked. The
+  payload was written before the first cell started and has not been rewritten.
 - No policy has been trained on fit alone, so the arms that trained on world
   data (#134, #161, #162) have no dev number. Training rows are chosen in
   `experiments/compute_optimal_mark28.py`'s `split_tasks`, which now leaves the

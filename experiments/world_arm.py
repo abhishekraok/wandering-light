@@ -74,19 +74,27 @@ CONTAMINATED = {"codearc-128", "mbpp-404", "mbpp-970"}
 TOLERANCE_WIDTH = 64
 
 
+# What a snapshot from before the split recorded: nothing, and it saw dev.
+PRE_SPLIT = {"world_dev_held_out": False, "world_dev_ids_sha256": None}
+
+
 def snapshot_note(run_dir: Path, seed: int) -> str:
-    """A warning when a seed's saved snapshots were trained under the other dev setting."""
-    manifest = hs.policy_dir(run_dir, ARM, seed, EPOCHS) / "training_manifest.json"
-    try:
-        saved = json.loads(manifest.read_text())["provenance"]
-    except (OSError, KeyError, ValueError):
-        return "; WARNING: no provenance to say what they were trained on"
-    # A snapshot from before the split existed has no field: it saw dev.
-    was = saved.get("world_dev_held_out", False)
-    now = co.world_dev_held_out()
-    if was == now:
-        return ""
-    return f"; WARNING: they were trained with world dev held out {was}, not {now}"
+    """A warning naming a seed's snapshots trained on another row selection.
+
+    Every epoch is checked: the snapshot writers keep a directory that already
+    exists, so a run restarted after the split can hold both kinds.
+    """
+    now, odd = co.train_selection(), []
+    for path in sorted((run_dir / "policies").glob(f"{ARM}-s{seed}-e*")):
+        try:
+            saved = json.loads((path / "training_manifest.json").read_text())
+            was = saved["provenance"].get("train_selection", PRE_SPLIT)
+        except (OSError, KeyError, ValueError):
+            odd.append(f"{path.name} has no provenance")
+            continue
+        if was != now:
+            odd.append(f"{path.name} was trained with {was}")
+    return f"; WARNING: {'; '.join(odd)}; this process uses {now}" if odd else ""
 
 
 def configure() -> list:
@@ -126,9 +134,12 @@ def train(run_dir: Path, device: str, seeds: Sequence[int], log) -> None:
         f"dropped {sorted(CONTAMINATED)}, world dev held out {co.world_dev_held_out()}"
     )
     for seed in seeds:
+        note = snapshot_note(run_dir, seed)
         if hs.policy_dir(run_dir, ARM, seed, EPOCHS).exists():
-            log(f"skip train s{seed} (snapshots exist{snapshot_note(run_dir, seed)})")
+            log(f"skip train s{seed} (snapshots exist{note})")
             continue
+        if note:
+            log(f"train s{seed}: earlier snapshots are kept, not rewritten{note}")
         manifest = {
             "arm": ARM,
             "corpora": ["stack_pbe_v4", "stack_pbe_world_v3"],
