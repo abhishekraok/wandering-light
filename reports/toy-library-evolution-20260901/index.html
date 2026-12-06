@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Library evolution, a toy (#95 / #96)</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface:#fcfcfb; --page:#f9f9f7; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+  --grid:#e1e0d9; --axis:#c3c2b7; --border:rgba(11,11,11,.10);
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --s6:#008300; --s7:#4a3aa7; --s8:#e34948;
+  --s1-soft:#86b6ef;
+  --r1:#f0efec; --r2:#e1e0d9; --r3:#d2d1c8; --r4:#bfbdb2; --r5:#a8a69a;
+  --good:#006300; --critical:#d03b3b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --surface:#1a1a19; --page:#0d0d0d; --ink:#ffffff; --ink2:#c3c2b7; --muted:#898781;
+    --grid:#2c2c2a; --axis:#383835; --border:rgba(255,255,255,.10);
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#008300; --s7:#9085e9; --s8:#e66767;
+    --s1-soft:#1c5cab;
+    --r1:#262624; --r2:#33332f; --r3:#41413c; --r4:#4f4f49; --r5:#5f5f58;
+    --good:#0ca30c; --critical:#e66767;
+  }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--ink); font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; }
+header { padding:14px 20px 8px; }
+h1 { font-size:18px; margin:0 0 4px; font-weight:600; }
+.sub { color:var(--ink2); font-size:13px; max-width:1180px; }
+.sub b { color:var(--ink); font-weight:600; }
+.controls { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:flex-end; padding:8px 20px; border-top:1px solid var(--grid); border-bottom:1px solid var(--grid); background:var(--surface); position:sticky; top:0; z-index:5; }
+.ctl { display:flex; flex-direction:column; gap:2px; font-size:11px; color:var(--ink2); }
+.ctl select, .ctl input { font:13px system-ui,sans-serif; padding:3px 6px; border:1px solid var(--axis); border-radius:4px; background:var(--surface); color:var(--ink); width:5.5em; }
+.ctl select { width:auto; }
+button { font:13px system-ui,sans-serif; padding:5px 12px; border:1px solid var(--axis); border-radius:4px; background:var(--surface); color:var(--ink); cursor:pointer; }
+button:hover { border-color:var(--ink2); }
+#status { font-size:12px; color:var(--ink2); min-width:12em; }
+main { display:grid; grid-template-columns:minmax(0,1fr) 400px; gap:14px; padding:12px 20px 0; align-items:start; }
+.left { display:flex; flex-direction:column; gap:14px; min-width:0; }
+@media (max-width: 1100px) { main { grid-template-columns:1fr; } }
+.card { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:12px 14px; }
+.card h2 { font-size:12px; font-weight:600; letter-spacing:.02em; text-transform:uppercase; color:var(--ink2); margin:0 0 8px; }
+aside { display:flex; flex-direction:column; gap:14px; }
+.scrub { display:flex; gap:10px; align-items:center; margin-bottom:6px; }
+.scrub input[type=range] { flex:1; }
+.scrub .lbl { font-variant-numeric:tabular-nums; font-size:13px; min-width:16em; }
+svg { display:block; width:100%; height:auto; }
+svg text { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+.keys { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:12px; color:var(--ink2); margin-top:8px; align-items:center; }
+.keys span { display:inline-flex; align-items:center; gap:5px; }
+.sw { display:inline-block; width:12px; height:12px; border-radius:2px; }
+.metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+@media (max-width: 1400px) { .metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width: 700px) { .metrics { grid-template-columns:1fr; } }
+table { border-collapse:collapse; width:100%; font-size:12px; }
+td, th { padding:3px 6px; text-align:left; border-bottom:1px solid var(--grid); vertical-align:top; }
+th { color:var(--ink2); font-weight:600; }
+td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+.scroll { max-height:260px; overflow:auto; }
+.chip { display:inline-block; width:10px; height:10px; border-radius:2px; vertical-align:-1px; margin-right:5px; }
+.mono { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px; }
+.tok { display:inline-block; padding:1px 5px; margin:2px 2px 2px 0; border-radius:3px; border:1px solid var(--axis); font-family:ui-monospace,Menlo,monospace; font-size:11px; color:var(--ink); background:var(--surface); }
+.tok.macro { border-width:2px; }
+.tok.dim { opacity:.35; }
+.kv { display:grid; grid-template-columns:auto 1fr; gap:2px 12px; font-size:12px; }
+.kv dt { color:var(--ink2); } .kv dd { margin:0; font-variant-numeric:tabular-nums; }
+.tip { position:fixed; pointer-events:none; background:var(--surface); color:var(--ink); border:1px solid var(--border); border-radius:6px; padding:6px 9px; font-size:12px; box-shadow:0 2px 10px rgba(0,0,0,.14); display:none; z-index:20; max-width:340px; line-height:1.4; }
+.tip .t { color:var(--ink2); }
+.pass { color:var(--good); } .fail { color:var(--critical); }
+.macro-row { display:flex; align-items:center; gap:8px; padding:3px 4px; border-radius:4px; cursor:default; font-size:12px; }
+.macro-row:hover, .macro-row.hot { background:var(--r1); }
+.macro-row .n { color:var(--ink2); min-width:1.6em; text-align:right; font-variant-numeric:tabular-nums; }
+.macro-row .uses { margin-left:auto; color:var(--ink2); font-variant-numeric:tabular-nums; }
+.note { font-size:12px; color:var(--ink2); margin-top:6px; }
+.footer { padding:0 20px 24px; font-size:12px; color:var(--ink2); }
+a { color:var(--s1); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Library evolution, a toy</h1>
+  <div class="sub">
+    A mental-model check for <b>define-cost-to-clear (#95)</b> and <b>highway-construction (#96)</b>.
+    States are points on the integer half-plane; <b>y</b> is stack depth, <b>x</b> is progress. Four primitives move one cell
+    (N push, S pop, E/W transform); S is guarded by y&nbsp;&ge;&nbsp;1, so a macro that dips <i>m</i> cells is guarded by y&nbsp;&ge;&nbsp;<i>m</i>.
+    Every task starts at the black dot and names a target. Witnesses are authored from hidden idioms plus noise, never shortest.
+    BFS to the depth cap in library space is the solver; a task is covered iff BFS reaches its target. Cost is fuel: a macro charges the primitive steps it runs.
+    Scrub rounds, hover targets and macros, click a target to pin it, click a chart to jump.
+  </div>
+</header>
+
+<div class="controls">
+  <label class="ctl">policy
+    <select id="policy">
+      <option value="search_cost">search-cost estimate (#96)</option>
+      <option value="measured_gate">measured pair gate (#95)</option>
+      <option value="mdl">mdl (#41)</option>
+    </select></label>
+  <label class="ctl">corpus
+    <select id="corpus">
+      <option value="embedded">embedded (seed 0, matches the PNGs)</option>
+      <option value="seed">generate from seed</option>
+    </select></label>
+  <label class="ctl">seed <input id="seed" type="number" value="1" min="0"></label>
+  <label class="ctl">train <input id="ntrain" type="number" value="300" min="20" step="10"></label>
+  <label class="ctl">val <input id="nval" type="number" value="150" min="10" step="10"></label>
+  <label class="ctl">depth cap <input id="depth" type="number" value="5" min="2" max="8"></label>
+  <label class="ctl">top-k <input id="topk" type="number" value="25" min="1"></label>
+  <label class="ctl">max tokens <input id="maxtok" type="number" value="8" min="2"></label>
+  <label class="ctl">max prims <input id="maxprim" type="number" value="16" min="2"></label>
+  <label class="ctl">rounds <input id="rounds" type="number" value="30" min="1"></label>
+  <button id="run">Run</button>
+  <span id="status">starting…</span>
+</div>
+
+<main>
+  <div class="left">
+  <section class="card">
+    <div class="scrub">
+      <button id="play" title="space">&#9654;</button>
+      <input id="round" type="range" min="0" max="0" value="0">
+      <span class="lbl" id="roundlabel"></span>
+    </div>
+    <svg id="map" role="img" aria-label="Reach map"></svg>
+    <div class="keys" id="mapkeys"></div>
+  </section>
+  <section class="metrics" id="metrics"></section>
+  </div>
+  <aside>
+    <div class="card" id="rounddetail"><h2>Round</h2></div>
+    <div class="card" id="taskcard"><h2>Task</h2></div>
+    <div class="card" id="macrocard"><h2>Library</h2></div>
+  </aside>
+</main>
+<div class="footer" style="padding-top:20px">Static companion: <a href="README.md">README.md</a> and the PNGs beside this file. Source: <span class="mono">experiments/toy_library_evolution.py</span> (Python) and this page (the same algorithms, ported).</div>
+<div class="tip" id="tip"></div>
+
+<script id="corpus-data" type="application/json">{"train": ["EEEEEEEEEEEEEEENNESESESEW", "EEEEEEEENNEEEEEEEEEEEEEEEENENENENENENEW", "NNEESSSNNNNNNEESSNNNNEESSNNEESSENNE", "ENNENNNNNEEEEEEENNEEEEEEE", "EEEEEEENNEESSEEEEEEEEEEEEEENNEESSNENENEEEEEEEE", "EEEEEEENENENEENNE", "EEEEEEEENNENN", "NENENEEEEEEEE", "NNNEEEEEEENNEESSNNNNEESSSESESENNEESS", "NNEEEEEEEENNENNENNEEEEEEEENENNESNNEESS", "NENENESNNEESSEEEEEEENENENESNNNNEESSW", "EEEEEEENENENEEEEEEEEENNES", "NENENEEEEEEEENNEESSNNEESSENNENEEEEEEENNEESSEEEEEEE", "ENNEENNENENENEEEEEEEENNEESSNN", "NNEESSEEEEEEE", "ENNENNEESSEEEEEEENNEESSEEEEEEE", "ENNEEEEEEEESESESE", "ENNENNEESSENNEENNE", "EEEEEEEEEEEEEENNEESSNENENEENENENE", "EEEEEEEWNENENESESESEWNENENEEEEEEEENNEESSNNE", "EEEEEEESENNEEEEEEEEEEEEEEEENNE", "NENENESNENENENNEEEEEEENENENENNNEESSSESESEEEEEEEE", "NNEESSEEEEEEESNENENESEEEEEEE", "NNEESSENNEENNEENNEESSEEEEEEEENNESESESENNEESS", "NENENEENNESESESEEEEEEEEEEEEEEENNEESSNNN", "NNEESSEEEEEEE", "NENENEENNENENENESESESESESESE", "NNEESSEEEEEEEEEEEEEE", "NENENEEEEEEEENNEESSNENENEENNE", "NNEESSEEEEEEENENENEENENENESESESE", "NENENEWEEEEEEE", "EEEEEEEWNENENEEENNE", "NNEESSEEEEEEE", "NNEESSNENENENENENENENENENNEESSNNEESSNENENENENENE", "NNEESSEEEEEEENNEEEEEEEEEEEEEESESESE", "NNEESSNENENE", "NNENNEEEEEEEENENENEENNEESSNENENE", "ENNENN", "NNEESSENNENENNESESESENNEESSEEEEEEEEEEEEEE", "EEEEEEENENENESESESEW", "EEEEEEEWEEEEEEEEEEEEEE", "NNEESSNNEESSEEEEEEENNEESSNENENE", "EEEEEEEENNENENENESEEEEEEENNSESESEENNE", "NNEESSEEEEEEESENNENENENENENENEW", "EEEEEEEWNNEESSENNEESSNNEESSEEEEEEENNENENE", "EEEEEEEENNENNNEESSENNENNSEEEEEEEENNE", "NNEESSEEEEEEEWEEEEEEEEEEEEEE", "NNEESSENNEEEEEEEEWENNESESESEEEEEEEENNEESS", "EEEEEEENNEESSNNEESSEEEEEEENNEESSEEEEEEEEEEEEEE", "NENENENNEESSNNEESSENNENNEEEEEEEW", "NNEESSNNEESSEEEEEEEENENENEWEEEEEEE", "EEEEEEEEEEEEEEENNESESESEWENNENNEESS", "NNEESSWNNEEEEEEE", "NENENEENNE", "NENENENEEEEEEEE", "EEEEEEEEEEEEEENNEESSNNEESS", "NNEEEEEEE", "ENNEEEEEEEENNEESSSESESE", "NENENEEEEEEEENNEESS", "NENENEENNENNEESS", "EEEEEEEWEEEEEEEEEEEEEEEEEEEEENNEESS", "EEEEEEENENENEEEEEEEESESESEENNEENNEENNEEEEEEEE", "NNEESSNNEESSWNNEESSNNEESSEEEEEEENENENENNNN", "ENNEEEEEEEEEEEEEEENENENEEEEEEEE", "NENENENNEESSEEEEEEEEEEEEEENENENEWENNENNEESS", "EEEEEEENNEESSNENENEW", "EEEEEEEENNEENNES", "EEEEEEEEEEEEEENNEESSNENENEEEEEEEE", "NNEESSNNEESSNENENEEEEEEEEENENENENENENE", "NENENEENNENENENENENENESESESESESESEN", "ENNEEEEEEEEENNENNEESS", "NENENEEEEEEEEEEEEEEEEEEEEEENNEESSNENENE", "EEEEEEEEEEEEEE", "NNEESSEEEEEEEE", "NENENENENENENNEESSEEEEEEENENENE", "EEEEEEEEEEEEEEE", "NENENENNEESSSEEEEEEENNEESSSESESE", "EEEEEEEEEEEEEEEW", "ENNEEEEEEEENNEESSNN", "EEEEEEENNEESSSNNEESS", "EEEEEEENNEESSNNEESSNNENNE", "NNWEEEEEEEENNE", "EEEEEEESNNEESSNENENEEEEEEEENNEESS", "NNWNNEESSEEEEEEE", "NENENESESESE", "NNEESSSNNEESSNNNNEESSEEEEEEEE", "NNEESSNNEESSNNEESSN", "EEEEEEESEEEEEEEEEEEEEEEEEEEEENNEESSNNEEEEEEEENNE", "ENNENNENENEEEEEEEEENNENENENE", "NNNENENENNNNNEESSEEEEEEENNSNENENE", "ENNESEEEEEEENNEESSWNNEESSNNEESSNENENENNEESSEEEEEEES", "EEEEEEENEEEEEEENEEEEEEEEEEEEEEEEEEEEEENNENENEENNE", "NNEESSNNEESSEEEEEEENENENESENNENENENEN", "EEEEEEENNEESS", "EEEEEEEENNENNEESSENNEEEEEEEE", "NNNNNEESSNNNNNNEESSNENENENENENENNEESS", "NNWSESESE", "NNWSESESE", "NENENENENENEW", "ENNESESESENNEESSNNEESSEEEEEEEEEEEEEEWNENENE", "ENNESESESENEEEEEEENENENESNNEESSNNEESSEEEEEEE", "EEEEEEENNEESS", "EEEEEEEEEEEEEEE", "EEEEEEEWENNENNNNEESSENNEENENENE", "ENNEWENNENENENEEEEEEEE", "EEEEEEEENENENEEEEEEEENNEESSNENENENN", "NENENENNEESS", "NENENEEEEEEEEWNNEEEEEEENEEEEEEEEEEEEEE", "NNWNNEESSNNEESSSESESEENNW", "ENNENNEESSWEEEEEEE", "NNEESSNNEESSNNEESSEEEEEEESNN", "NNEESSNNEEEEEEESESESENNEESS", "NNEESSEEEEEEENNENNEENNEEEEEEEEESESESEEEEEEEEE", "EEEEEEEEEEEEEE", "EEEEEEENENENEEEEEEEEENNEWEEEEEEE", "EEEEEEENENENEN", "NNEESSEEEEEEEEEEEEEE", "ENNEEEEEEEE", "EEEEEEENNEESSNNEESSS", "NENENENNEESSWEEEEEEE", "NENENENENENENNNEEEEEEEENNE", "NENENENNEESSSESESENEEEEEEEENNEW", "NENENESESESENENENEEEEEEEEENNENNEESSSESESEEEEEEEE", "ENNENNNNEEEEEEE", "EEEEEEENNEESSNNNENENENNEESSEEEEEEENNEESS", "EEEEEEESNENENEWENNENNNNEESSENNEESSEEEEEEE", "EEEEEEEEEEEEEEEEEEEEEEEEEEEEN", "EEEEEEEEEEEEEENNEESSWENNEEEEEEEE", "NNEESSNNENENE", "EEEEEEEWNNNNEESSSNNEESSNNEESSENNE", "EEEEEEENNEESSEEEEEEEWNNEESS", "NENENEEEEEEEENNNEESSEEEEEEE", "EEEEEEENNEESSNNNEESSEEEEEEENNEESSENNENNEESS", "NNEESSEEEEEEEENENENENNEESSEEEEEEENEEEEEEEEEEEEEE", "ENNENNNNEEEEEEENNEESSEEEEEEEWSESESEEEEEEEE", "ENNEEEEEEEENNEEEEEEEEEEEEEENENENEEEEEEEES", "NENENEEEEEEEEEEEEEEENENENEEEEEEEE", "EEEEEEEENENENESEEEEEEEWEEEEEEEEEEEEEESESESE", "NNEESSWNNEESSEEEEEEESNNEESSNENENENNEESSNNEESSNNEESSW", "NNWEEEEEEEEEEEEEENENENEWNNEESSEEEEEEEEEEEEEES", "NNEESSEEEEEEEEEEEEEEENNEEEEEEEENNEESSEEEEEEEENNEESS", "NNEESSNNEESSE", "EEEEEEENENENEEEEEEEEEEEEEEENNEESSEEEEEEE", "NNEESSENNEN", "EEEEEEENNEESSNNEESSENNENENENEENNEEEEEEEEENN", "NENENENEEEEEEENENENESESESENNSEEEEEEENNEESSS", "EEEEEEENNENENENENENEEEEEEEENENENE", "NNEESSNNW", "NNEESSEEEEEEEENNEEEEEEEENENENESESESEEEEEEEENNEESSW", "ENNENNEESSNNEESSNENENE", "NENENENNNEESSNENENEWNNNENENEEEEEEEEW", "EEEEEEEENNENNEESSWEEEEEEENNEESS", "NNEESSNNEESSENNEEEEEEEE", "NENENEENNENNNEESS", "NNEESSEEEEEEEE", "EEEEEEENNS", "NNEESSWNNEEEEEEENNEESSNNEESSNENNE", "NENENENNEESSNENENEEEEEEEEEEEEEEENNEESS", "ENNEEEEEEEEENNEESSNENENENNEESS", "NENENENNEESSNNEESSNENENEN", "NNEESSNEEEEEEENENENEEEEEEEESESESEEEEEEEE", "NNNSESESE", "EEEEEEENNEESSEEEEEEEEEEEEEEENNENNE", "NNEESSEEEEEEENNEESS", "ENNENNEESSEEEEEEEENNEESSEEEEEEENNNN", "ENNEEEEEEEEEEEEEEEENNEESSNNEESSEEEEEEENNEESSNENENE", "EEEEEEENENENE", "NNEESSEEEEEEENENENESESESENENENEENNESESESE", "NNENNEESSEEEEEEEEEEEEEE", "NNEESSNNEESSNNEESSNENENEEEEEEEEWEEEEEEENN", "NENENEEEEEEEEESESESEE", "NNEESSNNEESSWENNEENNEESS", "EEEEEEEWEEEEEEEWEEEEEEENNENENEENNEWEEEEEEENNEESSNN", "NNEESSEEEEEEEW", "EEEEEEEEEEEEEENNEEEEEEE", "NENENENNEESSEEEEEEEEENNEESSSNENENE", "EEEEEEEEEEEEEENNENNEN", "NNEESSNENENEEEEEEEENNEESSNEEEEEEE", "NENENEEEEEEEENENENENNEESSNNEESSN", "NNEESSNNNEESSEEEEEEE", "NENENENNEESSENNENNEESSNENENESNNEESSEEEEEEEENNE", "NNEESSEEEEEEEEEEEEEEENNEW", "EEEEEEEEEEEEEENNEESSEEEEEEEENNEESSNNEESSNNEESSEEEEEEE", "NNEESSNNEESSEEEEEEEEEEEEEENENENEEEEEEEESNNEESS", "EEEEEEEEEEEEEES", "EEEEEEEEEEEEEENENENEEEEEEEEE", "NNEESSEEEEEEE", "NNEESSEEEEEEEEEEEEEEENNEESS", "NNEESSNENENENNEESSSESESENENENEWEEEEEEE", "NNEESSENNEEEEEEEESESESENNNEESSNNEESS", "ENNEEEEEEEEENNEESSNENENENNEESSEEEEEEESESESEW", "NENENESESESENEEEEEEEEEEEEEENEEEEEEENNEESSNENENENENENE", "EEEEEEEEEEEEEENENENEENNENNEESSNNEESS", "NNEESSNEEEEEEENENENENNEESSW", "NENENENENENEEEEEEEEENNEEEEEEEE", "EEEEEEENNNNEESSNNEESSNNEESSNNEESSENNENENENE", "NNEESSEEEEEEE", "NENENENNEESSNNNNNEESSENNE", "EEEEEEEWNENENENNEESS", "NENENENNENNEESSEEEEEEEEEEEEEENNEESSENNENNEESSE", "EEEEEEENENENEEEEEEEEENNEE", "NNEESSNENENE", "NENENEEENNESNNSNNEESSSESESENENENEENNEWNNEESS", "NNEESSEEEEEEENNNENNNNEESSNNENENENNN", "EEEEEEENNEESSSEEEEEEEEEEEEEENENENEWEEEEEEENNEESS", "NNEESSNNNEESSSEEEEEEE", "NNEESSENNESESESEENNEESSEENNENENENEENNE", "NNEESSNNEESSEEEEEEEEEEEEEEE", "ENNESENNESESESENENENENNEESSEEEEEEENNEESSENNE", "NNEESSNNEESS", "NENENENEEEEEEEEEEEEEEENNE", "EEEEEEEENNESEEEEEEEENNEENNEENNENNEESS", "NNEEEEEEEEEEEEEENEEEEEEENNEESSNENENE", "EEEEEEENNEESS", "EEEEEEEEEEEEEENNEESSNENENEEEEEEEENNEESSNENENEEEEEEEEW", "ENNENENENE", "ENNENNEESSEEEEEEENNEESSNNEESSNNEESSS", "NNEEEEEEE", "NNEESSNENENEENNENNEESSWNENENE", "EEEEEEEEEEEEEENNEESSNENENEEEEEEEEEEEEEEENENENENENENE", "NNEESSNENENESESESENNEESS", "NNEESSNNNENENENENENEENENENE", "NNNENENENNEESSSESESEN", "EEEEEEENENENENENENESESESEEEEEEEENENENEEEEEEEEEEEEEEEE", "NENENEEEEEEEEEEEEEEESNNEESS", "NNEESSNNENENESESESENNNNEESSENNEESS", "ENNENNEESSNSESESEENNE", "NENENENNEESSEEEEEEEEEEEEEEEEEEEEEEEENNESNNEESS", "ENNEENNEESSNNEESSSESESENENENENN", "NNEEEEEEEEEEEEEENNN", "NENENESENNEEEEEEEE", "NNWNNEESS", "EEEEEEENNEEEEEEEEENNESNNEEEEEEE", "NNEESSNNEEEEEEEEEEEEEEENNEN", "NNEESSNNENNEESSENNEWEEEEEEENN", "ENNENNEESSNNNNEESSNNEESSNEEEEEEE", "NNEESSEEEEEEEEEEEEEEENENENENNEESSNNEESSNNEESSNENENEE", "EEEEEEEENNE", "ENNEEEEEEEE", "ENNESESESENNEESSWNNEESS", "NNNENNENNNEESSSESESEESESESEEEEEEEEENNE", "NENENENNEESSNNEESSNNEESSENNENNEESSEEEEEEENNEESS", "EEEEEEENENENEENNWEEEEEEEEEEEEEESNNEESS", "NNNNEESS", "NNEESSEEEEEEENNEESSNENENE", "NNEEEEEEENNEEEEEEESESESEW", "NNSESESENENENEWEEEEEEEEEEEEEENENNE", "EEEEEEEEEEEEEEEEEEEEENNEESSENNEEEEEEEENENENENENNEW", "EEEEEEEEEEEEEENENENEEEEEEEE", "EEEEEEEEEEEEEENENNE", "EEEEEEEENNENNEESSEEEEEEENENENE", "NNEESSEEEEEEEEEEEEEE", "EEEEEEEEEEEEEESEEEEEEEENNEESS", "EEEEEEENNENENENNEESSSESESENENENEEEEEEEENNEESS", "EEEEEEEENNEESSNENENESESESE", "EEEEEEENNEESSEEEEEEENNEESSNENENESNENENENNEEEEEEE", "EEEEEEENENENEEEEEEEEEEEEEEEE", "NNEESSSENNENENENEEEEEEEEEENNEENNE", "ENNENNEESSEEEEEEENENENEEEEEEEEEEEEEEE", "ENNENENENEEEEEEEENNEESSNN", "EEEEEEENNEESSEEEEEEENENENE", "NENENENNNNEESSNNNNNEESSEEEEEEEENNE", "NENENEEEEEEEEEEEEEEEEENNEESSENNESESESEENENENE", "EEEEEEENNNENENENNEESSE", "NENENEEEEEEEENENENE", "NENENEEEEEEEEENNEESSEEEEEEEE", "ENNEEEEEEEENNNEESSW", "EEEEEEEEEEEEEENNEESSNENENEWNNEESSEEEEEEE", "EEEEEEEWNENENEWEEEEEEEEEEEEEEWNENENEEEEEEEEWNNENNES", "NNNNEESS", "NENENEENNENNEESSNENENEEEEEEEE", "ENNENENENENNEESSNNEESSENNENENENE", "NENENEENNENNEESSSSESESES", "EEEEEEENENENENENENENENENENNEEEEEEEW", "EEEEEEENNEESSNNEESSNNEESSNENENEEEEEEEENNENENE", "NNEESSEEEEEEEENNENENENENNSESESEWEEEEEEENNEESS", "NNEESSEENNENNEESSEEEEEEENENENENNEESSS", "NENENESESESENNEESSEEEEEEENENENESEEEEEEEEEEEEEENN", "NNEESSSNNEESSNNEESSWNNEESSENNE", "EEEEEEEEEEEEEESENNENNEESSNNEESSNNEESSSNNEESSN", "NNEESSNENENENENENENENENEENNENNEESS", "NENENENNSENNEEEEEEEENNEESSEEEEEEE", "NENENENNEEEEEEENENENE", "NNEESSEEEEEEEEEEEEEENNEESSENNEENENENEEENNEENNE", "EEEEEEEEEEEEEE", "NNWNENENEEEEEEEENNEESSEEEEEEENNN", "NNEEEEEEEEEEEEEEEEEEEEEENNENN", "EEEEEEESENNEENNEEEEEEEE", "NNNN", "ENNENENENENENENEWNNEESS", "EEEEEEEEEEEEEENNNEESSENNEEEEEEEENENENEENNE", "NNEESSEENNE", "NNEEEEEEESNNEESSEEEEEEENENENENNEESS", "NNEESSNNEESSNNNNENENEEEEEEEENNEESSE", "NENENEEEEEEEENNEESSENNEN", "NNNNEESSNNEESSWSESESEEEEEEEENENENE", "NNEESSNNENENEEEEEEEESESESE", "NNEESSSNNEEEEEEEEEEEEEEEEEEEEENEEEEEEEEEEEEEE", "EEEEEEENENENEEEEEEEEEEEEEEE", "NNEESSNNENENENENENE"], "val": ["NNSESESENNEESSE", "EEEEEEENNEESSNENENENENENEENNENNEESSSNNE", "NENENEEEEEEEENNNENENE", "NENENEENNEWEEEEEEESESESENENENEENNEESS", "NENENESESESE", "NENENENNEEEEEEE", "NNNNEESSEEEEEEENENENESESESEEEEEEEEEEEEEEEE", "EEEEEEEWEEEEEEEEEEEEEEEENNNENENEWNNEESSENNEEEEEEEE", "EEEEEEENNEEEEEEENENENENN", "EEEEEEENNNENENEEEEEEEEENNENNEESSEEEEEEE", "ENNENENENEEEEEEEE", "EEEEEEEEEEEEEENNEESSNENENE", "EEEEEEEEEEEEEENNEESSSENNE", "EEEEEEENENENENENENEEEEEEEENNEESSNNEESSW", "NNEEEEEEEEEEEEEEE", "NNEESSSNENENENNEESSENNNENENES", "EEEEEEEEEEEEEENENENEENNENNEESSEEEEEEEEENNEEEEEEEE", "NENENENNNEESSWNNEESSNENENENENENEEEEEEEENNEESSE", "NENENENNEESSNENENENNEESSNNENNE", "EEEEEEENEEEEEEEENN", "EEEEEEENNEESSNNEESSNNNNENNEEEEEEEEW", "EEEEEEEEEEEEEENENENENN", "EEEEEEEENNEEEEEEEESESESEENNEEEEEEEEEEEEEEEN", "EEEEEEEWNENENEENNEENNENNEESSWEEEEEEESESESE", "NNENNEEEEEEEESESESE", "ENNENNEESSNENENEEEEEEEEEEEEEEESESESEWSESESEEEEEEEEN", "NENENENENENEE", "NNEESSNENENENNEESSEEEEEEENENENEEEEEEEES", "NNNNEESS", "NNEESSNENENESESESEEEEEEEENNEESSWNNEESS", "EEEEEEEWEEEEEEEEEEEEEENENENEEEEEEEEEEEEEEEENNE", "NNEESSEEEEEEENNEESSWNNEESSEEEEEEEENNEESSNEEEEEEE", "NENENENNNEESSNNEESSEEEEEEESNNNENENENNEESS", "NNEESSNNNNNEEEEEEEEEEEEEEEEEEEEE", "NNWEEEEEEEEEEEEEESESESENNEESS", "NENENEEEEEEEENNEESSNENENEEEEEEEEEEEEEEEE", "NNNNEESSEEEEEEENENENENN", "ENNENENENEEEEEEEE", "ENNENNEESSNNENENENNEESSEEEEEEE", "EEEEEEENENENEENNEENNENNEESSEEEEEEEEEEEEEEEEEEEEEW", "NNEESSNNEESSEEEEEEEENNENNEESSSEEEEEEE", "EEEEEEEEEEEEEENENENE", "NNNSESESESNNEESS", "NNEESSNENENENNS", "ENNENENENENNEESSNNNNEESSSNNEESSEEEEEEEWNENENE", "NENENESESESEENNEESSNNEESSNNEESSW", "EEEEEEENENENENNEESSNNEESSEEEEEEENEEEEEEENNEESSNNEESS", "NNEESSNNEESSNENENENNEESSENENENEEEEEEEEEEEEEEENNEESS", "NENENESNENENENENNEEEEEEEE", "EEEEEEEEEEEEEEEEEEEEEENNE", "NNEESSNENNENENENEENNENNEESSSSESESEENNEENNE", "EEEEEEENNEESSNNEESSNNEESSEEEEEEEENNEESS", "ENNENENENENENENENNEESS", "ENNENNEESSNNNNEESSE", "EEEEEEEENNENNEESSNENENENNEESSNNEESSNNEESS", "EEEEEEEENNE", "ENNEEEEEEEEENNEEEEEEEENNEESSNENENEE", "NNEESSNENENESESESENENNEENNENNNEESSNENENE", "NNEESSNNSESESEE", "EEEEEEENENENESNENENESESESEENNEEEEEEEE", "ENNEEEEEEEENNNEEEEEEEENNEENNWSESESESESESE", "NNEESSNENENEEEEEEEEEEEEEEEENNENENENENNEESS", "NNEESSNENENEWNNEESSS", "NNEESSEEEEEEEEEEEEEEENNENNEESS", "EEEEEEENNEESSENNEESSEEEEEEENENENEEEEEEEEE", "EEEEEEEEEEEEEES", "NNEESSNNEESS", "ENNESESESEWNNEESSNNNNEESS", "EEEEEEEEEEEEEEEEEEEEEENNEN", "NNEESSNNNEESSEEEEEEENNEESSNNENENEEEEEEEEEEEEEEENNENENE", "EEEEEEEEEEEEEENENENENENENEEEEEEEESESESES", "ENNENENENENENENENNNNEESS", "EEEEEEEEEEEEEEEEEEEEENENENEWNNEESSEEEEEEENNEESSS", "EEEEEEEWNENENE", "EEEEEEENENENE", "NNNNEESSENNENNEESSNENENENENENEENNE", "EEEEEEEWNENENENNEESSENNE", "EEEEEEENENENESNNEESSWNNEESSNNEESSNENENE", "EEEEEEEEEEEEEEN", "NNEESSEEEEEEE", "EEEEEEEEEEEEEEEENNENNEESSNNEESSNENENEEEEEEEE", "NNNNEESSNNEESSNNEESSEEEEEEENNEESSSESESE", "NNEESSNNEESSNENENENNEESSSESESEN", "NENENEEEEEEEENNEESS", "NNEESSNENENE", "NENENENNNEESSNNEESSENNEESSEEEEEEEEEEEEEESESESE", "NENENENNEESSNENENE", "NNEESSWENNE", "EEEEEEENNEESSEEEEEEENENENE", "EEEEEEENENENENNEESSEEEEEEENNEESSENNEESSWNENENE", "ENNEENNEEEEEEEE", "NENENENNEESS", "NNWNENENENNEESSEEEEEEEEEEEEEE", "EEEEEEEWNNEESSEEEEEEEENNENNEESSNN", "EEEEEEENNEESSNNESESESE", "NNEESSENNENNEEEEEEENNEESS", "NENENEEEEEEEENNEESSNNEESS", "NNEESSNENENE", "NNEESSNNEEEEEEE", "NNEESSSNNEESSEEEEEEENNEESSNNEESSWEEEEEEE", "NENENESNNEESSNNEESSEEEEEEENENNESEEEEEEEENNESESESE", "NENENEEEEEEEEENNENENENENENENEEEEEEEEENENENE", "EEEEEEEWEEEEEEENENENESESESENNENNENNEESSENNE", "NNEESSWEEEEEEEW", "NENENEEEEEEEEEEEEEEE", "NNEESSNENENENNEESSEEEEEEEENENENENENNE", "ENNEEEEEEEENNNEESSNENENEEEEEEEEEEEEEEEEEEEEEEEEE", "NENENENNNNEEEEEEESESESENNNNEESSNNEESS", "NENENEEEEEEEEENNEEEEEEEEWNNEESSNENENEENNE", "NENENENNEESSNENENENENENEEEEEEEE", "EEEEEEENNEESSNNEESSNENENENNEESSSESESENNEESSNEEEEEEE", "ENNEEEEEEEEE", "EEEEEEENENENENENENENNNNEESSNENENE", "NENENEEEEEEEEWEEEEEEENENENENENENENNEESS", "ENNEEEEEEEENNEESSEEEEEEESESESENNEESSENNEN", "ENNENENENEENNEESSNNNENENEEEEEEEEEEEEEEENENENE", "EEEEEEEENNE", "NNEESSWENNEEEEEEEEEENNENNEEEEEEE", "EEEEEEEEEEEEEEENNEWNENENENENENENNEEEEEEENNEESS", "ENNENNNEESSWNNEESSNENENE", "NNNNEESSNNEESSNENENEENNESESESEEEEEEEENNEESSS", "EEEEEEEEEEEEEEENENENEWNNNENENEEEEEEEEENENENE", "EEEEEEEEEEEEEEEEEEEEEENNESNNEESSEEEEEEEEEEEEEES", "EEEEEEENNNEESSEEEEEEESNNEESSEEEEEEENNNNEESS", "NNNNEESS", "NNEESSWNNEESSEEEEEEEE", "EEEEEEENNNNEESS", "NNEESSNENENEEEEEEEEEEEEEEESESESEEEEEEEEEEEEEEEWEEEEEEEW", "EEEEEEEEEEEEEEENNEEEEEEEESESESEEEEEEEENNEESS", "ENNESENNEEEEEEEEEEEEEEENNEESSSESESE", "NENENESESESE", "NNEESSWEEEEEEENEEEEEEEWNNNNNNEESSNNEESSNNEESS", "EEEEEEEEEEEEEENNEESSEEEEEEEEEEEEEE", "EEEEEEEEEEEEEEW", "EEEEEEEEEEEEEE", "NNEESSENNEENNESNNEESSENNEESSS", "NNEESSNNEESS", "NNEESSENENENEEENNEEEEEEEEEEEEEEEENNENENENEWEEEEEEEW", "NENENENENENE", "NENENENNEESSNNEESS", "NNEESSNNENENESENNEEEEEEEEEEEEEEENNEESSNNEESSW", "NENENEENNEESSNNEESSENNEENNENNWEEEEEEE", "NNEESSEEEEEEEEEEEEEE", "NENENENNEESSEEEEEEEEEEEEEEENNEESSNNEESSNNEESSS", "EEEEEEEENNEEEEEEEENENENEEEEEEEEWNNEESS", "ENNEWNNEEEEEEENNENENENNEESSEEEEEEE", "ENNENNSESESENNEESSEEEEEEENNWEEEEEEE", "ENNENEEEEEEENNSESESESESESEENNEWENNESESESE", "NNEESSNENENENENENENNENNESESESE", "NNEESSSNNEESS"]}</script>
+
+<script id="sim-src">
+// === sim begin ===
+// A line-for-line port of experiments/toy_library_evolution.py. Runs in a
+// Worker for the acceptance loops and on the main thread for rendering.
+const PRIM = {N:[0,1], E:[1,0], S:[0,-1], W:[-1,0]};
+const PRIMITIVES = ["N","E","S","W"];
+const START = [0,1];
+const IDIOMS = [["run","EEEEEEE",0.30],["dip","NNEESS",0.25],["stair","NENENE",0.15],["hook","ENNE",0.12],["descent","SESESE",0.10],["push2","NN",0.08]];
+
+function makeEntry(prog){
+  let x=0, y=0; const lows=[];
+  for (const ch of prog){ x+=PRIM[ch][0]; y+=PRIM[ch][1]; lows.push(y); }
+  let mn=Infinity; for (const v of lows) if (v<mn) mn=v;
+  const dip=Math.max(0,-mn);
+  const fail=[];
+  for (let y0=0; y0<dip; y0++){ let k=0; for (let i=0;i<lows.length;i++){ if (y0+lows[i]<0){ k=i+1; break; } } fail.push(k); }
+  return {prog, dx:x, dy:y, dip, fail};
+}
+function walk(state, prog){ let x=state[0], y=state[1]; for (const ch of prog){ x+=PRIM[ch][0]; y+=PRIM[ch][1]; if (y<0) return null; } return [x,y]; }
+function points(state, prog){ const pts=[state]; let x=state[0], y=state[1]; for (const ch of prog){ x+=PRIM[ch][0]; y+=PRIM[ch][1]; pts.push([x,y]); } return pts; }
+function key(s){ return s[0]+","+s[1]; }
+
+function tokenize(prog, library){
+  const n=prog.length; const best=new Array(n+1).fill(Infinity); best[0]=0; const back=new Array(n+1).fill(null);
+  for (let i=0;i<n;i++){ if (best[i]===Infinity) continue;
+    for (let idx=0; idx<library.length; idx++){ const s=library[idx]; const j=i+s.length;
+      if (j<=n && prog.startsWith(s,i) && best[i]+1<best[j]){ best[j]=best[i]+1; back[j]=[i,idx]; } } }
+  const toks=[]; let j=n; while (j>0){ const b=back[j]; toks.push(b[1]); j=b[0]; }
+  return toks.reverse();
+}
+
+function bfs(library, depth){
+  const entries=library.map(makeEntry);
+  const k0=key(START);
+  const dist=new Map([[k0,0]]), foundAt=new Map([[k0,0]]), parent=new Map([[k0,null]]);
+  let frontier=[START], fuel=0, legal=0, expansions=0; const yHist=new Map();
+  for (let d=0; d<depth; d++){ const nxt=[];
+    for (const s of frontier){ expansions++; yHist.set(s[1], (yHist.get(s[1])||0)+1);
+      for (let idx=0; idx<entries.length; idx++){ const e=entries[idx]; let t, used;
+        if (s[1]>=e.dip){ t=[s[0]+e.dx, s[1]+e.dy]; used=e.prog.length; } else { t=null; used=e.fail[s[1]]; }
+        fuel+=used; if (t===null) continue; legal++;
+        const k=key(t); if (!dist.has(k)){ dist.set(k,d+1); foundAt.set(k,fuel); parent.set(k,[s,idx]); nxt.push(t); } } }
+    frontier=nxt; }
+  const out={dist, foundAt, parent, fuel, legal, expansions, yHist, bEff:legal/expansions};
+  out.path=function(target){ const toks=[]; let k=key(target); while (parent.get(k)!==null){ const p=parent.get(k); toks.push(p[1]); k=key(p[0]); } return toks.reverse(); };
+  return out;
+}
+
+function bEffFromHist(library, yHist){
+  let total=0; for (const c of yHist.values()) total+=c;
+  let b=0;
+  for (const prog of library){ const dip=makeEntry(prog).dip; let c=0; for (const [y,cnt] of yHist) if (y>=dip) c+=cnt; b+=c/total; }
+  return b;
+}
+function estimate(library, train, yHist){ const b=bEffFromHist(library,yHist); let s=0; for (const w of train) s+=Math.pow(b, tokenize(w,library).length); return s; }
+
+function median(a){ const s=[...a].sort((x,y)=>x-y); const m=s.length>>1; return s.length%2 ? s[m] : (s[m-1]+s[m])/2; }
+
+function measure(library, train, val, construction, baseCovered, depth){
+  const search=bfs(library, depth);
+  const targets=val.map(w=>walk(START,w));
+  const covered=targets.map(t=>search.dist.has(key(t)));
+  const dTrain=train.map(w=>tokenize(w,library).length);
+  const dVal=val.map(w=>tokenize(w,library).length);
+  let costCov=0; targets.forEach((t,i)=>{ if (covered[i]) costCov+=search.foundAt.get(key(t)); });
+  if (!baseCovered) baseCovered=covered;
+  let costBase=0, nBase=0; targets.forEach((t,i)=>{ if (baseCovered[i] && covered[i]){ costBase+=search.foundAt.get(key(t)); nBase++; } });
+  const nCov=covered.filter(Boolean).length, nFail=covered.length-nCov;
+  let est=0; for (const d of dTrain) est+=Math.pow(search.bEff, d);
+  return {library_size:library.length, macros:library.length-PRIMITIVES.length, b_eff:search.bEff, ball_states:search.dist.size,
+    coverage:nCov/covered.length, covered, cost_covered:costCov, cost_per_covered:costCov/Math.max(1,nCov),
+    cost_on_baseline_set:costBase, cost_per_baseline_task:costBase/Math.max(1,nBase), cost_failed:nFail*search.fuel,
+    construction, median_d_train:median(dTrain), frac_d_le_depth_val:dVal.filter(d=>d<=depth).length/dVal.length, estimate:est};
+}
+function gate(row, base){
+  if (row.coverage<base.coverage) return "fail: coverage fell";
+  if (row.coverage>base.coverage) return "pass: coverage rose";
+  if (row.cost_covered<base.cost_covered) return "pass: cost fell";
+  return "fail: neither";
+}
+function record(history, library, train, val, construction, baseCovered, depth){
+  const row=measure(library, train, val, construction, baseCovered, depth);
+  row.library=library.slice();
+  row.gate=history.length ? gate(row, history[history.length-1]) : "baseline";
+  history.push(row); return row;
+}
+function mineRuns(toks, library, maxTokens, maxPrims){
+  const cands=new Map();
+  for (const tk of toks){ const n=tk.length; for (let i=0;i<n;i++){ const hi=Math.min(n,i+maxTokens); for (let j=i+2;j<=hi;j++){ const k=tk.slice(i,j).join(","); cands.set(k,(cands.get(k)||0)+1); } } }
+  const scored=new Map();
+  for (const [k,cnt] of cands){ const run=k.split(",").map(Number); const s=run.map(i=>library[i]).join("");
+    if (s.length>maxPrims || library.includes(s)) continue;
+    const hops=cnt*(run.length-1); const cur=scored.get(s); if (!cur || hops>cur.hops) scored.set(s,{hops,cnt}); }
+  return [...scored].sort((a,b)=>b[1].hops-a[1].hops);
+}
+
+function runSearchCost(train, val, p, tick){
+  const library=PRIMITIVES.slice(), history=[]; let construction=0; const corpusPrims=train.reduce((a,w)=>a+w.length,0);
+  const base=record(history, library, train, val, construction, null, p.depth); const baseCovered=base.covered;
+  for (let r=0; r<p.rounds; r++){
+    const toks=train.map(w=>tokenize(w,library));
+    const yHist=bfs(library,p.depth).yHist;
+    const est=estimate(library,train,yHist);
+    const ranked=mineRuns(toks,library,p.maxTokens,p.maxPrims).slice(0,p.topK);
+    let best=null; const table=[];
+    for (const [s,{hops,cnt}] of ranked){ construction+=corpusPrims; const e=estimate([...library,s],train,yHist);
+      table.push({s,hops,cnt,estimate:e}); if (e<est && (best===null || e<best.e)) best={s,e,hops,cnt}; }
+    if (best===null){ const last=history[history.length-1]; last.note="converged: no candidate lowers the estimate"; last.rejected=table.map(t=>({...t, verdict:"estimate rises"})); last.estBefore=est; break; }
+    for (const t of table) t.verdict = t.s===best.s ? "accepted" : (t.estimate<est ? "lowers, not most" : "estimate rises");
+    library.push(best.s);
+    const row=record(history, library, train, val, construction, baseCovered, p.depth);
+    row.accepted={s:best.s, hops:best.hops, cnt:best.cnt, estBefore:est, estAfter:best.e}; row.candidates=table;
+    if (tick) tick(r);
+  }
+  return history;
+}
+function runMdl(train, val, p, tick){
+  const library=PRIMITIVES.slice(), history=[]; let construction=0; const corpusPrims=train.reduce((a,w)=>a+w.length,0);
+  const base=record(history, library, train, val, construction, null, p.depth); const baseCovered=base.covered;
+  for (let r=0; r<p.rounds; r++){
+    const toks=train.map(w=>tokenize(w,library));
+    const nTokens=toks.reduce((a,t)=>a+t.length,0), bSize=library.length;
+    const digrams=new Map();
+    for (const tk of toks){ let i=0; while (i+1<tk.length){ const k=tk[i]+","+tk[i+1]; digrams.set(k,(digrams.get(k)||0)+1); i += (i+2<tk.length && tk[i+2]===tk[i]) ? 2 : 1; } }
+    const ranked=[...digrams].sort((a,b)=>b[1]-a[1]).slice(0,p.topK);
+    let accepted=null; const table=[];
+    for (const [k,freq] of ranked){ const ab=k.split(",").map(Number); const s=library[ab[0]]+library[ab[1]]; if (library.includes(s)) continue;
+      construction+=corpusPrims; const before=nTokens*Math.log2(bSize), after=(nTokens-freq)*Math.log2(bSize+1)+2*Math.log2(bSize);
+      table.push({s, cnt:freq, bits:before-after, verdict: after<before ? "accepted" : "MDL rises"});
+      if (after<before){ accepted={s,freq,bits:before-after}; break; } }
+    if (accepted===null){ const last=history[history.length-1]; last.note="converged: no digram clears the MDL bar"; last.rejected=table; break; }
+    library.push(accepted.s);
+    const row=record(history, library, train, val, construction, baseCovered, p.depth);
+    row.accepted={s:accepted.s, cnt:accepted.freq, bits:accepted.bits}; row.candidates=table;
+    if (tick) tick(r);
+  }
+  return history;
+}
+function runMeasuredGate(train, val, p, tick){
+  const library=PRIMITIVES.slice(), history=[]; let construction=0; const corpusPrims=train.reduce((a,w)=>a+w.length,0);
+  const base=record(history, library, train, val, construction, null, p.depth); const baseCovered=base.covered;
+  for (let r=0; r<p.rounds; r++){
+    const toks=train.map(w=>tokenize(w,library));
+    const ranked=mineRuns(toks,library,p.maxTokens,p.maxPrims).slice(0,p.topK);
+    let accepted=null; const table=[]; const current=history[history.length-1];
+    for (const [s,{hops,cnt}] of ranked){ construction+=corpusPrims; const trial=measure([...library,s],train,val,construction,baseCovered,p.depth); const g=gate(trial,current);
+      table.push({s,hops,cnt,coverage:trial.coverage,cost_per_covered:trial.cost_per_covered,gate:g, verdict: g.startsWith("pass") ? "accepted" : g});
+      if (g.startsWith("pass")){ accepted={s,hops,cnt}; break; } }
+    if (accepted===null){ const last=history[history.length-1]; last.note="converged: no candidate passes the measured gate"; last.rejected=table; break; }
+    library.push(accepted.s);
+    const row=record(history, library, train, val, construction, baseCovered, p.depth);
+    row.accepted={s:accepted.s, hops:accepted.hops, cnt:accepted.cnt}; row.candidates=table;
+    if (tick) tick(r);
+  }
+  return history;
+}
+
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function makeWitness(rnd){
+  const weights=IDIOMS.map(i=>i[2]); const tot=weights.reduce((a,b)=>a+b,0);
+  for (;;){ const k=2+Math.floor(rnd()*7); const parts=[];
+    for (let i=0;i<k;i++){ let u=rnd()*tot, idx=0; while (idx<IDIOMS.length-1 && u>=weights[idx]){ u-=weights[idx]; idx++; } parts.push(IDIOMS[idx][1]); if (rnd()<0.2) parts.push(PRIMITIVES[Math.floor(rnd()*4)]); }
+    const prog=parts.join(""); const end=walk(START,prog); if (end!==null && !(end[0]===START[0] && end[1]===START[1])) return prog; }
+}
+function makeCorpus(seed, nTrain, nVal){ const rnd=mulberry32(seed*2654435761+1); const train=[], val=[]; for (let i=0;i<nTrain;i++) train.push(makeWitness(rnd)); for (let i=0;i<nVal;i++) val.push(makeWitness(rnd)); return {train,val}; }
+// === sim end ===
+</script>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const SVGNS="http://www.w3.org/2000/svg";
+  const CAT=["var(--s1)","var(--s2)","var(--s3)","var(--s4)","var(--s5)","var(--s6)","var(--s7)","var(--s8)"];
+  const RAMP=["var(--r1)","var(--r2)","var(--r3)","var(--r4)","var(--r5)"];
+  const POLICIES={search_cost:{label:"search-cost estimate (#96)", color:"var(--s1)"}, mdl:{label:"mdl (#41)", color:"var(--s2)"}, measured_gate:{label:"measured pair gate (#95)", color:"var(--s3)"}};
+  const macroColor=idx=>{ const k=idx-PRIMITIVES.length; return k<CAT.length ? CAT[k] : "var(--muted)"; };
+  const fmtInt=v=>Math.round(v).toLocaleString("en-US");
+  const fmtExp=v=>v>=1e6 ? v.toExponential(2) : fmtInt(v);
+  const pct=v=>(v*100).toFixed(0)+"%";
+
+  const state={results:null, corpus:null, params:null, policy:"search_cost", round:0, pinned:null, hover:null, hotMacro:null, playing:null, bfsCache:new Map(), tokCache:new Map()};
+
+  function el(tag, attrs, parent){ const e=document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  function h(tag, attrs, html){ const e=document.createElement(tag); if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]); if (html!=null) e.innerHTML=html; return e; }
+  const tip=$("tip");
+  function showTip(html, x, y){ tip.innerHTML=html; tip.style.display="block"; const w=tip.offsetWidth, hh=tip.offsetHeight; let lx=x+14, ly=y+14; if (lx+w>window.innerWidth-8) lx=x-w-10; if (ly+hh>window.innerHeight-8) ly=y-hh-10; tip.style.left=lx+"px"; tip.style.top=ly+"px"; }
+  function hideTip(){ tip.style.display="none"; }
+
+  // ---------- running ----------
+  function params(){ return {depth:+$("depth").value, topK:+$("topk").value, maxTokens:+$("maxtok").value, maxPrims:+$("maxprim").value, rounds:+$("rounds").value}; }
+  const simSrc=$("sim-src").textContent;
+  const glue=`self.onmessage=function(e){ const {train,val,params}=e.data; const out={};
+    out.search_cost=runSearchCost(train,val,params,r=>postMessage({progress:"search-cost round "+(r+1)}));
+    postMessage({progress:"measured gate…"});
+    out.measured_gate=runMeasuredGate(train,val,params,r=>postMessage({progress:"measured gate round "+(r+1)}));
+    postMessage({progress:"mdl…"});
+    out.mdl=runMdl(train,val,params,r=>postMessage({progress:"mdl round "+(r+1)}));
+    postMessage({done:true, results:out}); };`;
+  let worker=null;
+  function run(){
+    const p=params();
+    const corpus = $("corpus").value==="embedded" ? JSON.parse($("corpus-data").textContent) : makeCorpus(+$("seed").value, +$("ntrain").value, +$("nval").value);
+    state.corpus=corpus; state.params=p; state.results=null; state.bfsCache.clear(); state.tokCache.clear(); state.pinned=null; state.hover=null;
+    $("status").textContent="running…"; $("run").disabled=true;
+    const finish=results=>{ state.results=results; state.round=0; $("run").disabled=false; $("status").textContent=`done: ${corpus.train.length} train / ${corpus.val.length} val witnesses`; state.pinned=defaultTask(); renderAll(); };
+    try {
+      if (worker) worker.terminate();
+      worker=new Worker(URL.createObjectURL(new Blob([simSrc, glue], {type:"text/javascript"})));
+      worker.onmessage=e=>{ if (e.data.progress) $("status").textContent="running: "+e.data.progress; if (e.data.done) finish(e.data.results); };
+      worker.onerror=()=>{ worker=null; finish(runSync(corpus,p)); };
+      worker.postMessage({train:corpus.train, val:corpus.val, params:p});
+    } catch (err){ finish(runSync(corpus,p)); }
+  }
+  function runSync(corpus,p){ return {search_cost:runSearchCost(corpus.train,corpus.val,p), measured_gate:runMeasuredGate(corpus.train,corpus.val,p), mdl:runMdl(corpus.train,corpus.val,p)}; }
+
+  // ---------- derived ----------
+  const hist=()=>state.results[state.policy];
+  const row=()=>hist()[state.round];
+  function search(policy, round){ const k=policy+":"+round; if (!state.bfsCache.has(k)) state.bfsCache.set(k, bfs(state.results[policy][round].library, state.params.depth)); return state.bfsCache.get(k); }
+  function toks(w, library){ const k=library.length+"|"+w; if (!state.tokCache.has(k)) state.tokCache.set(k, tokenize(w, library)); return state.tokCache.get(k); }
+  function targets(){ return state.corpus.val.map(w=>walk(START,w)); }
+  function defaultTask(){
+    // The task the search-cost policy covers latest, at the two-thirds mark of that ordering: the informative one.
+    const t=targets(); const H=state.results.search_cost; const first=[];
+    t.forEach((tg,i)=>{ let r=H.length; for (let j=0;j<H.length;j++){ if (search("search_cost",j).dist.has(key(tg))){ r=j; break; } } first.push([r,i]); });
+    first.sort((a,b)=>a[0]-b[0] || a[1]-b[1]); return first[Math.floor(first.length*2/3)][1];
+  }
+  function extent(){ const t=targets(); const xs=t.map(p=>p[0]), ys=t.map(p=>p[1]); return {x0:Math.min(0,...xs)-2, x1:Math.max(...xs)+2, y0:-1, y1:Math.max(...ys)+2}; }
+
+  // ---------- map ----------
+  const C=15, ML=30, MT=18, MB=22, MR=8;
+  let mapCtx=null;
+  function renderMap(){
+    const svg=$("map"); svg.innerHTML="";
+    const ex=extent(); const W=(ex.x1-ex.x0+1)*C+ML+MR, Hh=(ex.y1-ex.y0+1)*C+MT+MB;
+    svg.setAttribute("viewBox",`0 0 ${W} ${Hh}`);
+    const sx=x=>ML+(x-ex.x0+0.5)*C, sy=y=>MT+(ex.y1-y+0.5)*C;
+    const S=search(state.policy,state.round);
+    const gCells=el("g",{},svg);
+    for (const [k,d] of S.dist){ if (d<1) continue; const [x,y]=k.split(",").map(Number); if (x<ex.x0||x>ex.x1||y>ex.y1) continue; el("rect",{x:sx(x)-C/2, y:sy(y)-C/2, width:C, height:C, style:`fill:${RAMP[Math.min(d,5)-1]}`},gCells); }
+    const gAx=el("g",{},svg);
+    el("line",{x1:ML, x2:W-MR, y1:sy(-0.5), y2:sy(-0.5), style:"stroke:var(--axis);stroke-width:1"},gAx);
+    for (let x=Math.ceil(ex.x0/5)*5; x<=ex.x1; x+=5){ const t=el("text",{x:sx(x), y:Hh-6, "text-anchor":"middle", style:"font-size:9px;fill:var(--muted)"},gAx); t.textContent=x; }
+    for (let y=0; y<=ex.y1; y+=2){ const t=el("text",{x:ML-6, y:sy(y)+3, "text-anchor":"end", style:"font-size:9px;fill:var(--muted)"},gAx); t.textContent=y; }
+    const tl=el("text",{x:ML-6, y:9, "text-anchor":"end", style:"font-size:9px;fill:var(--muted)"},gAx); tl.textContent="depth";
+    const gPath=el("g",{},svg);
+    const gT=el("g",{},svg);
+    const targetEls=[];
+    targets().forEach((t,i)=>{ const cov=S.dist.has(key(t));
+      const c=el("circle",{cx:sx(t[0]), cy:sy(t[1]), r:3.2},gT); targetEls.push({c,cov});
+      const hit=el("circle",{cx:sx(t[0]), cy:sy(t[1]), r:8, style:"fill:transparent;cursor:pointer"},gT);
+      hit.addEventListener("mouseenter",ev=>{ state.hover=i; renderPaths(); renderTask(); showTip(taskTip(i), ev.clientX, ev.clientY); });
+      hit.addEventListener("mousemove",ev=>showTip(taskTip(i), ev.clientX, ev.clientY));
+      hit.addEventListener("mouseleave",()=>{ state.hover=null; hideTip(); renderPaths(); renderTask(); });
+      hit.addEventListener("click",()=>{ state.pinned = state.pinned===i ? null : i; renderPaths(); renderTask(); });
+    });
+    el("circle",{cx:sx(START[0]), cy:sy(START[1]), r:4.5, style:"fill:var(--ink);stroke:var(--surface);stroke-width:1.5"},svg);
+    mapCtx={sx,sy,gPath,targetEls,S};
+    renderPaths();
+    $("mapkeys").innerHTML = `<span>reach ${[1,2,3,4,5].map((d,i)=>`<i class="sw" style="background:${RAMP[i]}"></i>`).join("")} 1&hellip;${state.params.depth} hops</span>
+      <span><i class="sw" style="background:var(--ink);border-radius:50%"></i> covered target</span>
+      <span><i class="sw" style="border:1px solid var(--muted);border-radius:50%"></i> unreached</span>
+      <span><i class="sw" style="height:1px;background:var(--ink2)"></i> authored witness</span>
+      <span><i class="sw" style="height:4px;background:var(--s2)"></i> macro token</span>
+      <span><i class="sw" style="height:0;border-top:2px dotted var(--ink)"></i> BFS shortest in L</span>`;
+  }
+  function renderPaths(){
+    if (!mapCtx) return;
+    const {sx,sy,gPath,targetEls,S}=mapCtx; const lib=row().library;
+    gPath.innerHTML="";
+    const shown = state.hover!=null ? state.hover : state.pinned;
+    targetEls.forEach((o,i)=>{ const on=i===shown; o.c.setAttribute("r", on?5:3.2);
+      o.c.setAttribute("style", o.cov ? (on?"fill:var(--ink);stroke:var(--s2);stroke-width:2":"fill:var(--ink);stroke:var(--surface);stroke-width:1") : (on?"fill:none;stroke:var(--s2);stroke-width:2":"fill:none;stroke:var(--muted);stroke-width:1")); });
+    if (shown==null) return;
+    const w=state.corpus.val[shown]; const pts=points(START,w);
+    el("polyline",{points:pts.map(p=>sx(p[0])+","+sy(p[1])).join(" "), style:"fill:none;stroke:var(--ink2);stroke-width:1"},gPath);
+    const tk=toks(w,lib); let pos=START;
+    for (const idx of tk){ const s=lib[idx];
+      if (idx>=PRIMITIVES.length){ const seg=points(pos,s); const dim = state.hotMacro!=null && state.hotMacro!==idx;
+        el("polyline",{points:seg.map(p=>sx(p[0])+","+sy(p[1])).join(" "), style:`fill:none;stroke:${macroColor(idx)};stroke-width:${dim?2:3.5};stroke-linecap:round;stroke-linejoin:round;opacity:${dim?0.25:1}`},gPath); }
+      pos=walk(pos,s); }
+    const tg=targets()[shown];
+    if (S.dist.has(key(tg))){ const p=S.path(tg); let cur=START; const path=[cur]; for (const idx of p){ cur=walk(cur,lib[idx]); path.push(cur); }
+      const pp=path.map(q=>sx(q[0])+","+sy(q[1])).join(" ");
+      el("polyline",{points:pp, style:"fill:none;stroke:var(--surface);stroke-width:4;stroke-linecap:round"},gPath);
+      el("polyline",{points:pp, style:"fill:none;stroke:var(--ink);stroke-width:1.6;stroke-dasharray:2 3;stroke-linecap:round"},gPath);
+      for (const q of path) el("circle",{cx:sx(q[0]), cy:sy(q[1]), r:3, style:"fill:var(--ink);stroke:var(--surface);stroke-width:1.5"},gPath); }
+  }
+  function taskTip(i){ const S=search(state.policy,state.round), lib=row().library; const w=state.corpus.val[i]; const t=targets()[i]; const k=key(t);
+    const reach = S.dist.has(k) ? `BFS ${S.dist.get(k)} hops in L, ${fmtInt(S.foundAt.get(k))} fuel to find` : `not reached at depth ${state.params.depth}`;
+    return `<b>task ${i}</b> &rarr; (${t[0]}, ${t[1]})<br><span class="t">witness</span> ${w.length} ops &rarr; ${toks(w,lib).length} tokens<br><span class="t">primitive shortest</span> ${Math.abs(t[0]-START[0])+Math.abs(t[1]-START[1])}<br>${reach}<br><span class="t">click to ${state.pinned===i?"unpin":"pin"}</span>`; }
+
+  // ---------- task card ----------
+  function chips(tokIdx, lib){ return tokIdx.map(idx=>{ const m=idx>=PRIMITIVES.length; const dim=state.hotMacro!=null && state.hotMacro!==idx; return `<span class="tok ${m?"macro":""} ${dim?"dim":""}" style="${m?`border-color:${macroColor(idx)}`:""}" data-idx="${idx}">${lib[idx]}</span>`; }).join(""); }
+  function renderTask(){
+    const card=$("taskcard"); const i = state.hover!=null ? state.hover : state.pinned;
+    if (i==null){ card.innerHTML="<h2>Task</h2><div class='note'>Hover a target on the map; click to pin it.</div>"; return; }
+    const S=search(state.policy,state.round), lib=row().library; const w=state.corpus.val[i]; const t=targets()[i]; const k=key(t); const tk=toks(w,lib);
+    let bfsHtml = `not reached at depth ${state.params.depth}`;
+    if (S.dist.has(k)){ const p=S.path(t); bfsHtml=`${p.length} hops, ${fmtInt(S.foundAt.get(k))} fuel to find<br>${chips(p,lib)}`; }
+    card.innerHTML=`<h2>Task ${i} ${state.pinned===i?"(pinned)":""}</h2>
+      <dl class="kv"><dt>target</dt><dd>(${t[0]}, ${t[1]}), primitive shortest ${Math.abs(t[0])+Math.abs(t[1]-1)}</dd>
+      <dt>witness</dt><dd>${w.length} ops &rarr; ${tk.length} tokens in L</dd></dl>
+      <div style="margin:6px 0 2px">${chips(tk,lib)}</div>
+      <div class="note">BFS shortest in L: ${bfsHtml}</div>`;
+    card.querySelectorAll(".tok.macro").forEach(e=>{ e.addEventListener("mouseenter",()=>{ state.hotMacro=+e.dataset.idx; renderPaths(); renderMacros(); }); e.addEventListener("mouseleave",()=>{ state.hotMacro=null; renderPaths(); renderMacros(); }); });
+  }
+
+  // ---------- round card ----------
+  function renderRound(){
+    const r=row(), H=hist(); const card=$("rounddetail"); const last=H.length-1;
+    $("round").max=last; $("round").value=state.round;
+    $("roundlabel").textContent=`round ${state.round} / ${last}: ${r.macros} macros`;
+    let head="";
+    if (r.accepted){ const a=r.accepted; const idx=r.library.indexOf(a.s);
+      head=`<div><span class="chip" style="background:${macroColor(idx)}"></span><b class="mono">${a.s}</b> accepted`+
+        (a.hops!=null?`, hops saved ${fmtInt(a.hops)}, count ${fmtInt(a.cnt)}`:`, count ${fmtInt(a.cnt)}, saves ${a.bits.toFixed(0)} bits`)+
+        (a.estBefore!=null?`<br>estimate ${a.estBefore.toExponential(2)} &rarr; ${a.estAfter.toExponential(2)}`:"")+`</div>`; }
+    else head=`<div>baseline: primitives only</div>`;
+    const g=r.gate; const gcls=g.startsWith("pass")?"pass":(g==="baseline"?"":"fail");
+    let kv=`<dl class="kv" style="margin:8px 0">
+      <dt>gate vs previous</dt><dd class="${gcls}">${g}</dd>
+      <dt>|L| / b_eff</dt><dd>${r.library_size} / ${r.b_eff.toFixed(2)}</dd>
+      <dt>coverage</dt><dd>${pct(r.coverage)} (${r.covered.filter(Boolean).length} of ${r.covered.length})</dd>
+      <dt>fuel per covered</dt><dd>${fmtInt(r.cost_per_covered)}</dd>
+      <dt>fuel per task covered at 0</dt><dd>${fmtInt(r.cost_per_baseline_task)}</dd>
+      <dt>ball states</dt><dd>${fmtInt(r.ball_states)}</dd>
+      <dt>median d' (train)</dt><dd>${r.median_d_train}</dd>
+      <dt>closed-form estimate</dt><dd>${r.estimate.toExponential(2)}</dd>
+      <dt>construction so far</dt><dd>${fmtExp(r.construction)} prim scans</dd></dl>`;
+    let table="";
+    const cands = r.candidates || r.rejected;
+    if (cands){ const isMdl=state.policy==="mdl", isMeas=state.policy==="measured_gate";
+      const cols = isMdl ? "<th>candidate</th><th class=num>count</th><th class=num>bits saved</th><th>verdict</th>"
+        : isMeas ? "<th>candidate</th><th class=num>hops</th><th class=num>coverage</th><th class=num>fuel/cov</th><th>verdict</th>"
+        : "<th>candidate</th><th class=num>hops</th><th class=num>count</th><th class=num>estimate</th><th>verdict</th>";
+      const rows=cands.map(c=>{ const acc=c.verdict==="accepted"; const cell = isMdl ? `<td class=num>${fmtInt(c.cnt)}</td><td class=num>${c.bits.toFixed(0)}</td>`
+          : isMeas ? `<td class=num>${fmtInt(c.hops)}</td><td class=num>${pct(c.coverage)}</td><td class=num>${fmtInt(c.cost_per_covered)}</td>`
+          : `<td class=num>${fmtInt(c.hops)}</td><td class=num>${fmtInt(c.cnt)}</td><td class=num>${c.estimate.toExponential(2)}</td>`;
+        return `<tr style="${acc?"font-weight:600":""}"><td class="mono">${c.s}</td>${cell}<td class="${acc?"pass":""}">${c.verdict}</td></tr>`; }).join("");
+      table=`<div class="note">${r.candidates ? "candidates evaluated this round" : "candidates evaluated and rejected after this round"} (${cands.length}${state.policy!=="mdl"?", ranked by hops saved":", ranked by digram frequency"})</div><div class="scroll"><table><tr>${cols}</tr>${rows}</table></div>`; }
+    card.innerHTML=`<h2>Round ${state.round} &middot; ${POLICIES[state.policy].label}</h2>${head}${kv}${r.note?`<div class="note fail">${r.note}</div>`:""}${table}`;
+  }
+
+  // ---------- macro card ----------
+  function renderMacros(){
+    const r=row(), lib=r.library, H=hist(); const card=$("macrocard");
+    const uses=new Array(lib.length).fill(0); for (const w of state.corpus.train) for (const idx of toks(w,lib)) uses[idx]++;
+    let html=`<h2>Library at round ${state.round}: ${lib.length} entries</h2>`;
+    html+=`<div class="macro-row"><span class="n"></span><span class="mono">N E S W</span><span class="uses">${fmtInt(uses.slice(0,4).reduce((a,b)=>a+b,0))} uses in train</span></div>`;
+    for (let idx=PRIMITIVES.length; idx<lib.length; idx++){ const rnd=H.findIndex(x=>x.library.length>idx);
+      html+=`<div class="macro-row ${state.hotMacro===idx?"hot":""}" data-idx="${idx}"><span class="n">${idx-PRIMITIVES.length+1}</span><span class="chip" style="background:${macroColor(idx)}"></span><span class="mono">${lib[idx]}</span><span class="t" style="color:var(--ink2);font-size:11px">round ${rnd}, ${lib[idx].length} ops</span><span class="uses">${fmtInt(uses[idx])} uses</span></div>`; }
+    if (lib.length===PRIMITIVES.length) html+="<div class='note'>No macros yet.</div>";
+    html+=`<div class="note">Uses: tokens in the fewest-token parse of the training witnesses. Hover a macro to isolate it on the map.</div>`;
+    card.innerHTML=html;
+    card.querySelectorAll(".macro-row[data-idx]").forEach(e=>{ e.addEventListener("mouseenter",()=>{ state.hotMacro=+e.dataset.idx; renderPaths(); renderTask(); e.classList.add("hot"); }); e.addEventListener("mouseleave",()=>{ state.hotMacro=null; renderPaths(); renderTask(); e.classList.remove("hot"); }); });
+  }
+
+  // ---------- metrics ----------
+  const PANELS=[
+    {key:"b_eff", title:"effective branching b_eff", log:false},
+    {key:"coverage", title:"validation coverage at depth cap", log:false, proxy:"frac_d_le_depth_val", proxyLabel:"proxy: witness d' ≤ depth", y:[0,1]},
+    {key:"median_d_train", title:"median compressed witness length d'", log:false},
+    {key:"cost_per_covered", title:"measured fuel per covered task", log:true, proxy:"cost_per_baseline_task", proxyLabel:"same, on tasks covered at 0 macros"},
+    {key:"estimate", title:"closed-form estimate  Σ b_eff^d'", log:true},
+    {key:"ball_states", title:"states in the depth ball", log:true},
+  ];
+  function renderMetrics(){
+    const box=$("metrics"); box.innerHTML="";
+    const maxX=Math.max(...Object.values(state.results).map(H=>H.length-1));
+    for (const P of PANELS){
+      const card=h("div",{class:"card"}); card.appendChild(h("h2",null,P.title));
+      const W=380, Hh=190, ml=44, mr=10, mt=8, mb=26;
+      const svg=el("svg",{viewBox:`0 0 ${W} ${Hh}`}); card.appendChild(svg);
+      const series=[];
+      for (const pk in POLICIES){ const H=state.results[pk]; series.push({name:POLICIES[pk].label, color:POLICIES[pk].color, pts:H.map((r,i)=>[i,r[P.key]]), main:pk===state.policy, pk}); }
+      if (P.proxy){ const H=hist(); series.push({name:P.proxyLabel, color:"var(--s1-soft)", pts:H.map((r,i)=>[i,r[P.proxy]]), dashed:true, main:true, pk:state.policy}); }
+      let ys=series.flatMap(s=>s.pts.map(p=>p[1])).filter(v=>Number.isFinite(v) && (!P.log || v>0));
+      let y0=P.y?P.y[0]:Math.min(...ys), y1=P.y?P.y[1]:Math.max(...ys); if (P.log){ y0=Math.max(y0,1); } if (y0===y1) y1=y0+1;
+      const tx=x=>ml+(x/Math.max(1,maxX))*(W-ml-mr);
+      const ty=v=>{ const a=P.log?Math.log10(Math.max(v,1)):v, lo=P.log?Math.log10(y0):y0, hi=P.log?Math.log10(y1):y1; return mt+(1-(a-lo)/(hi-lo))*(Hh-mt-mb); };
+      // grid + ticks
+      const ticks = P.log ? (()=>{ const t=[]; for (let e=Math.floor(Math.log10(y0)); e<=Math.ceil(Math.log10(y1)); e++) t.push(Math.pow(10,e)); const f=t.filter(v=>v>=y0&&v<=y1); const step=Math.ceil(f.length/6); return f.filter((v,i)=>i%step===0); })() : (()=>{ const t=[]; const step=niceStep((y1-y0)/4); for (let v=Math.ceil(y0/step)*step; v<=y1+1e-9; v+=step) t.push(v); return t; })();
+      for (const v of ticks){ el("line",{x1:ml,x2:W-mr,y1:ty(v),y2:ty(v),style:"stroke:var(--grid);stroke-width:0.6"},svg); const t=el("text",{x:ml-5,y:ty(v)+3,"text-anchor":"end",style:"font-size:9px;fill:var(--muted)"},svg); t.textContent=P.log?("1e"+Math.round(Math.log10(v))):(P.key==="coverage"?pct(v):(+v.toFixed(2)).toString()); }
+      el("line",{x1:ml,x2:W-mr,y1:Hh-mb,y2:Hh-mb,style:"stroke:var(--axis);stroke-width:1"},svg);
+      for (let x=0;x<=maxX;x+=Math.max(1,Math.ceil(maxX/8))){ const t=el("text",{x:tx(x),y:Hh-mb+12,"text-anchor":"middle",style:"font-size:9px;fill:var(--muted)"},svg); t.textContent=x; }
+      const xl=el("text",{x:(ml+W-mr)/2,y:Hh-2,"text-anchor":"middle",style:"font-size:9px;fill:var(--muted)"},svg); xl.textContent="accepted macros";
+      // cursor
+      el("line",{x1:tx(state.round),x2:tx(state.round),y1:mt,y2:Hh-mb,style:"stroke:var(--axis);stroke-width:1"},svg);
+      // lines
+      for (const s of series){ const pts=s.pts.filter(p=>Number.isFinite(p[1]) && (!P.log||p[1]>0));
+        el("polyline",{points:pts.map(p=>tx(p[0])+","+ty(p[1])).join(" "), style:`fill:none;stroke:${s.color};stroke-width:${s.main?2.2:1.4};opacity:${s.main?1:0.45};stroke-linejoin:round${s.dashed?";stroke-dasharray:4 3":""}`},svg);
+        if (s.main && !s.dashed) for (const p of pts) el("circle",{cx:tx(p[0]),cy:ty(p[1]),r:2.4,style:`fill:${s.color};stroke:var(--surface);stroke-width:1`},svg); }
+      // hover layer
+      const hover=el("rect",{x:ml,y:mt,width:W-ml-mr,height:Hh-mt-mb,style:"fill:transparent;cursor:crosshair"},svg);
+      const marker=el("line",{x1:0,x2:0,y1:mt,y2:Hh-mb,style:"stroke:var(--ink2);stroke-width:1;display:none"},svg);
+      const xAt=ev=>{ const r=svg.getBoundingClientRect(); const px=(ev.clientX-r.left)/r.width*W; return Math.max(0,Math.min(maxX,Math.round((px-ml)/(W-ml-mr)*maxX))); };
+      hover.addEventListener("mousemove",ev=>{ const x=xAt(ev); marker.setAttribute("x1",tx(x)); marker.setAttribute("x2",tx(x)); marker.style.display="block";
+        const lines=series.map(s=>{ const p=s.pts[x]; return p ? `<span class="chip" style="background:${s.color}"></span>${s.name}: <b>${P.key==="coverage"||P.key==="frac_d_le_depth_val"?pct(p[1]):(P.log?fmtExp(p[1]):(+p[1].toFixed(2)))}</b>` : null; }).filter(Boolean);
+        showTip(`<span class="t">${x} accepted macros</span><br>${lines.join("<br>")}`, ev.clientX, ev.clientY); });
+      hover.addEventListener("mouseleave",()=>{ marker.style.display="none"; hideTip(); });
+      hover.addEventListener("click",ev=>{ const x=xAt(ev); setRound(Math.min(x, hist().length-1)); });
+      // legend
+      const leg=h("div",{class:"keys"}); for (const s of series) leg.appendChild(h("span",null,`<i class="sw" style="height:${s.dashed?0:3}px;${s.dashed?"border-top:2px dashed "+s.color:"background:"+s.color}"></i>${s.name}`)); card.appendChild(leg);
+      box.appendChild(card);
+    }
+  }
+  function niceStep(raw){ const p=Math.pow(10,Math.floor(Math.log10(raw))); const f=raw/p; return (f<1.5?1:f<3?2:f<7?5:10)*p; }
+
+  // ---------- orchestration ----------
+  function renderAll(){ if (!state.results) return; renderRound(); renderMap(); renderTask(); renderMacros(); renderMetrics(); }
+  function setRound(r){ state.round=Math.max(0,Math.min(hist().length-1,r)); renderAll(); }
+  $("round").addEventListener("input",e=>setRound(+e.target.value));
+  $("policy").addEventListener("change",e=>{ state.policy=e.target.value; setRound(state.round); });
+  $("run").addEventListener("click",run);
+  $("corpus").addEventListener("change",e=>{ const s=e.target.value==="seed"; for (const id of ["seed","ntrain","nval"]) $(id).disabled=!s; });
+  $("corpus").dispatchEvent(new Event("change"));
+  function togglePlay(){ if (state.playing){ clearInterval(state.playing); state.playing=null; $("play").innerHTML="&#9654;"; return; }
+    if (state.round>=hist().length-1) setRound(0);
+    $("play").innerHTML="&#10074;&#10074;"; state.playing=setInterval(()=>{ if (state.round>=hist().length-1){ togglePlay(); return; } setRound(state.round+1); }, 900); }
+  $("play").addEventListener("click",togglePlay);
+  document.addEventListener("keydown",e=>{ if (e.target.tagName==="INPUT"||e.target.tagName==="SELECT") return; if (e.key==="ArrowRight"){ setRound(state.round+1); e.preventDefault(); } else if (e.key==="ArrowLeft"){ setRound(state.round-1); e.preventDefault(); } else if (e.key===" "){ togglePlay(); e.preventDefault(); } });
+  run();
+})();
+</script>
+</body>
+</html>
