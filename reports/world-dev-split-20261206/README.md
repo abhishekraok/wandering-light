@@ -62,7 +62,7 @@ Caveats:
   `base-digit-sum`, `mod`), 7 of them over 100 ops, and 6 of the 11 use a
   macro that also occurs in a fit witness. The five cells here search
   `mark-28` ops and solve none of the 11. Report them separately for any
-  macro-action system; the split was not re-carved around them.
+  macro-action system; the split was landed as carved (owner, 2026-12-06).
   A run directory from before the split still holds full-train snapshots, and
   `world_arm.py` and `macro_arm.py` warn when they skip over them.
 - The dev split was not checked against the unmerged synthetic corpus of
