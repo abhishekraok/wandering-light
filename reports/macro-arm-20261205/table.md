@@ -1,4 +1,4 @@
-| arm | seed | solved | memorised | witness length | deficit per step | accumulated | within ln 64 | top-1 | summed task s | wall s | workers | action attempts | fuel |
+| arm | seed | solved | memorised | witness length | deficit per step | accumulated | within ln 64 | top-1 | summed task s | wall s | workers | stack applications | fuel charged |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 28 ops, epoch 3 | 0 | 1 of 44 | 0 | 149.5 | 0.776 | 124.6 | 2/44 | 0.71 | 290 | 88 | 4 | 19,168,990 | 20,218,363 |
 | 28 ops, epoch 3 | 1 | 1 of 44 | 0 | 149.5 | 0.735 | 118.3 | 0/44 | 0.70 | 295 | 89 | 4 | 18,359,943 | 19,253,564 |

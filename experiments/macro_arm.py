@@ -70,13 +70,7 @@ TOLERANCE = math.log(wa.TOLERANCE_WIDTH)
 # 20,000 under which at least 98% of world-v3 TRAIN witnesses still replay:
 # 518 of 522. Base ops are not capped.
 MACRO_FUEL = 5_000
-# What `deficit` and `solve` measure on, whatever `co.EVAL_CORPUS` says: the
-# world arm's own eval corpus is v4, and this driver's is not.
-EVALUATED = {
-    "corpus": "stack_pbe_world_v3",
-    "split": "eval",
-    "one_task_per": "behaviour",
-}
+WORLD_V3 = wa.DATA / "stack_pbe_world_v3" / "manifest.json"
 
 
 def updates(rows: int) -> int:
@@ -167,6 +161,15 @@ def train(run_dir: Path, device: str, seeds, use_wandb: bool, log) -> None:
         log(f"RESULT train s{seed}: [{curve}] {state['training_seconds']:.0f}s {url}")
 
 
+def eval_provenance() -> dict:
+    """`co.provenance()` for what `deficit` and `solve` measure on: world-v3 only.
+
+    The world arm's own eval corpus is v4, and neither stage here loads it.
+    """
+    co.CORPUS_MANIFESTS, co.EVAL_CORPUS = [WORLD_V3], "stack_pbe_world_v3"
+    return co.provenance()
+
+
 def action_space(model) -> tuple:
     """What the search may choose, in the order the checkpoint's head scores it.
 
@@ -212,7 +215,6 @@ def deficit(run_dir: Path, policies: Path, seeds, epochs, log) -> None:
     """Per-step deficit along world-v3 eval witnesses, in the policy's own action space."""
     out = run_dir / f"deficit-{policies.name}.json"
     known = json.loads(out.read_text()) if out.exists() else {}
-    wa.configure()
     tasks = wa.world_eval()
     for seed in seeds:
         for epoch in epochs:
@@ -234,8 +236,7 @@ def deficit(run_dir: Path, policies: Path, seeds, epochs, log) -> None:
                     t.behaviour for t, got in scored if not got
                 ),
                 "policy": str(path),
-                "evaluated": EVALUATED,
-                "provenance": co.provenance(),
+                "provenance": eval_provenance(),
             }
             out.write_text(json.dumps(known, indent=2, sort_keys=True) + "\n")
             log(
@@ -307,7 +308,6 @@ def solve(
         log(f"skip {out.name}")
         return
     path = hs.policy_dir(policies, ARM, seed, epoch)
-    wa.configure()  # so `co.provenance()` lists both manifests, world-v3's digests included
     threads = co.CPU_THREADS if workers == 1 else 1
     started = time.perf_counter()
     rows = []
@@ -341,11 +341,10 @@ def solve(
             "max_depth": BEST.max_depth,
             "workers": workers,
             "not_run": sorted(skip),
-            "evaluated": EVALUATED,
             "summary": summary,
             "rows": rows,
             "host": co.host(),
-            "provenance": co.provenance(),
+            "provenance": eval_provenance(),
         },
     )
     log(f"RESULT solve {policies.name} s{seed} e{epoch}: {summary}")

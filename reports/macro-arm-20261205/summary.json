@@ -1,14 +1,5 @@
 {
   "run_dir": "/home/abhishekrao/repos/wandering-light/checkpoints/macro-arm-20261205",
-  "evaluated": {
-    "corpus": "stack_pbe_world_v3",
-    "hub": {
-      "repo_id": "abhishekraok/wandering-light-stack-pbe-world-v3",
-      "repo_type": "dataset",
-      "revision": "3c05f5700548e2f9f42b5a7a19e09910627caaa9"
-    },
-    "eval_sha256": "sha256:4748bf1375b93c88065eead295ad20f1abbf6fe382fb6965d6667c9847f5778a"
-  },
   "arms": {
     "28 ops, epoch 3": {
       "solved": [
@@ -48,8 +39,12 @@
       "max_depth": 43,
       "task_seconds": 290,
       "wall_seconds": 88,
-      "attempts": 19168990,
+      "applications": 19168990,
       "fuel": 20218363,
+      "eval_sha256": [
+        "sha256:4748bf1375b93c88065eead295ad20f1abbf6fe382fb6965d6667c9847f5778a",
+        "manifest at the cell's commit c41d7a1"
+      ],
       "workers": 4,
       "length": 149.5,
       "per_step": 0.7762,
@@ -72,8 +67,12 @@
       "max_depth": 43,
       "task_seconds": 295,
       "wall_seconds": 89,
-      "attempts": 18359943,
+      "applications": 18359943,
       "fuel": 19253564,
+      "eval_sha256": [
+        "sha256:4748bf1375b93c88065eead295ad20f1abbf6fe382fb6965d6667c9847f5778a",
+        "manifest at the cell's commit c41d7a1"
+      ],
       "workers": 4,
       "length": 149.5,
       "per_step": 0.7353,
@@ -96,8 +95,12 @@
       "max_depth": 44,
       "task_seconds": 312,
       "wall_seconds": 94,
-      "attempts": 18581319,
+      "applications": 18581319,
       "fuel": 19716141,
+      "eval_sha256": [
+        "sha256:4748bf1375b93c88065eead295ad20f1abbf6fe382fb6965d6667c9847f5778a",
+        "manifest at the cell's commit c41d7a1"
+      ],
       "workers": 4,
       "length": 149.5,
       "per_step": 0.6568,
@@ -120,8 +123,12 @@
       "max_depth": 36,
       "task_seconds": 10161,
       "wall_seconds": 1805,
-      "attempts": 86643141,
+      "applications": 86643141,
       "fuel": 5289350577,
+      "eval_sha256": [
+        "sha256:4748bf1375b93c88065eead295ad20f1abbf6fe382fb6965d6667c9847f5778a",
+        "manifest at the cell's commit 01dbb59"
+      ],
       "workers": 6,
       "length": 28.5,
       "per_step": 2.0769,
@@ -147,8 +154,12 @@
       "max_depth": 38,
       "task_seconds": 21470,
       "wall_seconds": 4441,
-      "attempts": 96052038,
+      "applications": 96052038,
       "fuel": 5638230773,
+      "eval_sha256": [
+        "sha256:4748bf1375b93c88065eead295ad20f1abbf6fe382fb6965d6667c9847f5778a",
+        "manifest at the cell's commit c41d7a1"
+      ],
       "workers": 5,
       "length": 28.5,
       "per_step": 2.3808,
@@ -173,8 +184,12 @@
       "max_depth": 37,
       "task_seconds": 16350,
       "wall_seconds": 3511,
-      "attempts": 90608900,
+      "applications": 90608900,
       "fuel": 5431601913,
+      "eval_sha256": [
+        "sha256:4748bf1375b93c88065eead295ad20f1abbf6fe382fb6965d6667c9847f5778a",
+        "manifest at the cell's commit c41d7a1"
+      ],
       "workers": 5,
       "length": 28.5,
       "per_step": 2.1843,

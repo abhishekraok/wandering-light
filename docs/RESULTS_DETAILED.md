@@ -684,7 +684,7 @@ Caveats: three seeds, one corpus, one recipe, one 44-task split. The lowest-defi
 
 `experiments/macro_arm.py`, run dir `checkpoints/macro-arm-20261205`, commits `c41d7a1` and `01dbb59`. The #161 world arm's recipe with the 133 authoring macros added to the 28 ops as actions (161): world-v3 witnesses as authored, v4's re-tokenised longest expansion first; **234,800 fit rows**, 918 updates per epoch against 429,078 and 1,677. Compared at matched updates, fixed before training: macro epoch 5 (4,590 updates) against baseline epoch 3 (5,031). Search is `BEST`'s beam (64 x 48) over the policy's own actions, with a 5,000-fuel cap on one top-level macro application; a found program is expanded to base ops and graded held out. Both arms through the same loop on the 44 world-v3 eval tasks. [report](../reports/macro-arm-20261205/README.md), [registration](https://github.com/abhishekraok/wandering-light/issues/162#issuecomment-7452329047)
 
-| arm | seed | solved | memorised | witness length | deficit per step | accumulated | within ln 64 | top-1 | summed task s | wall s | workers | action attempts | fuel |
+| arm | seed | solved | memorised | witness length | deficit per step | accumulated | within ln 64 | top-1 | summed task s | wall s | workers | stack applications | fuel charged |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 28 ops, epoch 3 | 0 | 1 of 44 | 0 | 149.5 | 0.776 | 124.6 | 2/44 | 0.71 | 290 | 88 | 4 | 19,168,990 | 20,218,363 |
 | 28 ops, epoch 3 | 1 | 1 of 44 | 0 | 149.5 | 0.735 | 118.3 | 0/44 | 0.70 | 295 | 89 | 4 | 18,359,943 | 19,253,564 |
@@ -696,7 +696,7 @@ Caveats: three seeds, one corpus, one recipe, one 44-task split. The lowest-defi
 - **Registered reading MOVES** (4 or more of 44 in at least two of three seeds). Solved: `codearc-147`, `mbpp-221` and `mbpp-672` in every seed, `mbpp-436` in seeds 0 and 2; the baseline solves `mbpp-672` only. Every solve is 12 actions or fewer.
 - Seed 0's cell is 43 tasks. Its search on `codearc-26` does not return from `range [ sq swap sq add ] 0 swap fold` at depth 9 (integer size doubling per iteration, stack-machine-quotation-growth (#172)); the task is recorded as `not_run`.
 - Accumulated deficit is 13.5-14.3x over `ln 64`, against 25.6-30.0x for the baseline. Registered prediction: 1.0-2.0 nats per step, about 43 accumulated, 2-4 solved.
-- Fuel is 262-293x the baseline's for 4.5-5.2x the action attempts (an attempt is one action tried, a macro included). Summed task seconds are 35x for seed 0 (idle machine) and 52-73x for seeds 1 and 2 (cells overlapping, so waiting for a core is included).
+- Fuel charged is 262-293x the baseline's for 4.5-5.2x the stack applications (an action applied to one example's stack without refusal, a macro counting once; work before a refusal or a cap is in neither). Summed task seconds are 35x for seed 0 (idle machine) and 52-73x for seeds 1 and 2 (cells overlapping, so waiting for a core is included).
 
 Where the nats go along the macro-form witnesses, epoch 5, seeds 0 and 1 (`steps.md`; not registered). A fit task counts once per action it uses, over 6,833 fit tasks:
 
@@ -715,7 +715,7 @@ Where the nats go along the macro-form witnesses, epoch 5, seeds 0 and 1 (`steps
 | 1 | macro in 5-19 | 60 | 3.2% | 5.61 | 0.0% | 32 | 7.6% |
 | 1 | macro in under 5 | 10 | 0.5% | 8.02 | 0.0% | 55 | 1.8% |
 
-Caveats: 44 tasks, and the same three or four in every seed. The baseline has no fuel cap on single actions; no eval witness is refused by the macro arm's. 6 of 44 eval witnesses contain a written-out span equal to a macro body. The macro library was written alongside the corpus, eval included. Leaving `codearc-26` out of seed 0 was decided after seeing it hang. The search cells' `provenance` block lists only the v4 manifest; the eval split's digest is in the report's `summary.json`.
+Caveats: 44 tasks, and the same three or four in every seed. The baseline has no fuel cap on single actions; no eval witness is refused by the macro arm's. 6 of 44 eval witnesses contain a written-out span equal to a macro body. The macro library was written alongside the corpus, eval included. Leaving `codearc-26` out of seed 0 was decided after seeing it hang. The search cells' `provenance` block lists only the v4 manifest; each cell's eval digest, from the manifest at its recorded commit, is in the report's `summary.json`.
 
 ## Where a search decomposition would pay: the budget law per segment and per body (#160, #156)
 

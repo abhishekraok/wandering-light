@@ -253,24 +253,31 @@ def analyze(lib):
     )
 
     # A component is a connected group; a directed chain needs each call's
-    # result to reach the next. Longest result-to-argument path per call:
-    longest = {}
-
-    def path(key):
-        if key not in longest:
-            c = by_key[key]
-            feeds = [(c["test"], s) for s in c["src"] if (c["test"], s) in topk]
-            best = max((path(k) for k in feeds if k != key), key=len, default=())
-            longest[key] = (*best, c["fn"])
-        return longest[key]
+    # result to reach the next. Every maximal result-to-argument path:
+    def paths(key):
+        c = by_key[key]
+        feeds = [(c["test"], s) for s in c["src"] if (c["test"], s) in topk]
+        feeds = [k for k in feeds if k != key]
+        if not feeds:
+            return [(c["fn"],)]
+        return [(*p, c["fn"]) for k in feeds for p in paths(k)]
 
     fed = {(c["test"], s) for c in top for s in c["src"]}
-    ends = [path((c["test"], c["id"])) for c in top if (c["test"], c["id"]) not in fed]
+    ends = [
+        p
+        for c in top
+        if (c["test"], c["id"]) not in fed
+        for p in paths((c["test"], c["id"]))
+    ]
     by_length = collections.Counter(min(len(p), 6) for p in ends)
     directed3 = sorted({p for p in ends if len(p) >= 3})
     print(
-        "(a') directed chains among top-level calls, length 1/2/3/4/5/6+: "
+        "(a') maximal directed chains among top-level calls, length 1/2/3/4/5/6+: "
         f"{[by_length[i] for i in range(1, 7)]}; distinct of 3+: {len(directed3)}"
+    )
+    print(
+        "     (identity links: a call that returns its own argument makes a "
+        "false link to the next call given that object)"
     )
     for p in directed3:
         print("     ", " -> ".join(p))

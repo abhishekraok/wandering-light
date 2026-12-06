@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import math
+import subprocess
 import sys
 from pathlib import Path
 from statistics import mean, median
@@ -65,8 +66,9 @@ def rows() -> list[dict]:
                     "max_depth": summary["terminations"].get("max_depth", 0),
                     "task_seconds": round(summary["seconds"]),
                     "wall_seconds": round(summary["wall_seconds"]),
-                    "attempts": summary["executions"],
+                    "applications": summary["executions"],
                     "fuel": sum(r["fuel"] for r in solve["rows"]),
+                    "eval_sha256": eval_digest(solve),
                     "workers": solve["workers"],
                     "length": deficit["length"]["median"],
                     "per_step": deficit["per_step_deficit"]["median"],
@@ -87,7 +89,7 @@ def table(data: list[dict]) -> str:
     lines = [
         "| arm | seed | solved | memorised | witness length | deficit per step | "
         "accumulated | within ln 64 | top-1 | summed task s | wall s | workers | "
-        "action attempts | fuel |",
+        "stack applications | fuel charged |",
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     lines += [
@@ -95,7 +97,7 @@ def table(data: list[dict]) -> str:
         f"{r['length']} | {r['per_step']:.3f} | {r['accumulated']:.1f} | "
         f"{r['within_budget']}/{r['witnesses']} | {r['top1']:.2f} | "
         f"{r['task_seconds']:,} | {r['wall_seconds']:,} | {r['workers']} | "
-        f"{r['attempts']:,} | {r['fuel']:,} |"
+        f"{r['applications']:,} | {r['fuel']:,} |"
         for r in data
     ]
     return "\n".join(lines) + "\n"
@@ -198,15 +200,30 @@ def figure(data: list[dict], out: Path) -> None:
     fig.savefig(out)
 
 
-def evaluated() -> dict:
-    """The corpus every cell was measured on, from the manifest in this checkout."""
-    path = REPO / "wandering_light/evals/data/stack_pbe_world_v3/manifest.json"
-    manifest = json.loads(path.read_text())
-    return {
-        "corpus": manifest["corpus"],
-        "hub": manifest.get("hub"),
-        "eval_sha256": manifest["splits"]["eval"]["sha256"],
-    }
+MANIFEST = "wandering_light/evals/data/stack_pbe_world_v3/manifest.json"
+
+
+def eval_digest(solve: dict) -> tuple[str, str]:
+    """The world-v3 eval split a search cell ran on, and where that reading comes from.
+
+    A cell written before the driver recorded it lists only the v4 manifest;
+    for those, the manifest as it stood at the cell's recorded commit.
+    """
+    recorded = solve["provenance"]
+    for block in recorded.get("corpora", []):
+        if block["name"] == "stack_pbe_world_v3":
+            return block["splits"]["eval"], "cell provenance"
+    shown = subprocess.run(
+        ["git", "show", f"{recorded['commit']}:{MANIFEST}"],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if shown.returncode:
+        return "unknown", "not recorded, and the cell's commit is not in this checkout"
+    digest = json.loads(shown.stdout)["splits"]["eval"]["sha256"]
+    return digest, f"manifest at the cell's commit {recorded['commit'][:7]}"
 
 
 def main() -> None:
@@ -227,7 +244,6 @@ def main() -> None:
         json.dumps(
             {
                 "run_dir": str(RUN),
-                "evaluated": evaluated(),
                 "arms": by_arm,
                 "cells": data,
             },

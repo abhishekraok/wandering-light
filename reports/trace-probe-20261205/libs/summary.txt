@@ -3,7 +3,8 @@ calls 1072 (top-level 635, internal 437); raised 20
 int-only in+out 145 (14%); +callable args 197 (18%); +opaque iterator args 222 (21%)
 distinct fns with any int-only call: strict 27, allowing callable args 35
 calls past the per-test cap, not recorded: 0 in 0 tests
-(a') directed chains among top-level calls, length 1/2/3/4/5/6+: [600, 19, 0, 0, 0, 0]; distinct of 3+: 0
+(a') maximal directed chains among top-level calls, length 1/2/3/4/5/6+: [600, 20, 0, 0, 0, 0]; distinct of 3+: 0
+     (identity links: a call that returns its own argument makes a false link to the next call given that object)
 callable arg 361 (34%); iterator results 224, not exhausted 23, never pulled 12
 (a) dataflow components among top-level calls, size 1/2/3/4/5/6+: [600, 12, 1, 2, 0, 0]
     distinct components of 3+ calls 3, of which all-int(+callable) 0
@@ -17,7 +18,8 @@ calls 33935 (top-level 21302, internal 12633); raised 137
 int-only in+out 10323 (30%); +callable args 11541 (34%); +opaque iterator args 12772 (38%)
 distinct fns with any int-only call: strict 101, allowing callable args 120
 calls past the per-test cap, not recorded: 710982 in 5 tests
-(a') directed chains among top-level calls, length 1/2/3/4/5/6+: [21211, 44, 1, 0, 0, 0]; distinct of 3+: 1
+(a') maximal directed chains among top-level calls, length 1/2/3/4/5/6+: [21211, 44, 1, 0, 0, 0]; distinct of 3+: 1
+     (identity links: a call that returns its own argument makes a false link to the next call given that object)
       iterate -> extract -> take
 callable arg 5650 (17%); iterator results 23400, not exhausted 772, never pulled 49
 (a) dataflow components among top-level calls, size 1/2/3/4/5/6+: [21211, 44, 1, 0, 0, 0]
@@ -35,7 +37,8 @@ calls 1484 (top-level 662, internal 822); raised 20
 int-only in+out 95 (6%); +callable args 153 (10%); +opaque iterator args 305 (21%)
 distinct fns with any int-only call: strict 34, allowing callable args 50
 calls past the per-test cap, not recorded: 0 in 0 tests
-(a') directed chains among top-level calls, length 1/2/3/4/5/6+: [596, 31, 2, 0, 0, 0]; distinct of 3+: 1
+(a') maximal directed chains among top-level calls, length 1/2/3/4/5/6+: [596, 31, 2, 0, 0, 0]; distinct of 3+: 1
+     (identity links: a call that returns its own argument makes a false link to the next call given that object)
       del_in -> del_in -> del_in
 callable arg 695 (47%); iterator results 199, not exhausted 21, never pulled 3
 (a) dataflow components among top-level calls, size 1/2/3/4/5/6+: [596, 31, 0, 1, 0, 0]
@@ -50,20 +53,20 @@ callable arg 695 (47%); iterator results 199, not exhausted 21, never pulled 3
       walk(iteritems,map(make_func))
 
 ## sample components of 3+ calls (int-only preferred)
-[toolz] compose(compose());compose(compose());compose(compose())   (test_compose)
-    #665 compose(inc) -> inc
-    #666 compose(double, inc) -> double_of_inc
-    #667 compose(str, iseven, inc, double) -> str_of_iseven_of_inc_of_double
-    #669 compose(str, inc, add_then_multiply) -> str_of_inc_of_add_then_multiply
+[toolz] compose(compose(),compose())   (test_compose_annotations)
+    #697 compose(g, f) -> g_of_f
+    #698 compose(f, h) -> f_of_h
+    #699 compose(g_of_f, f_of_h) -> g_of_f_of_f_of_h
 [toolz] compose_left(compose_left());compose_left(compose_left());compose_left(compose_left())   (test_compose_left)
     #709 compose_left(inc) -> inc
     #711 compose_left(inc, double) -> double_of_inc
     #713 compose_left(double, inc, iseven, str) -> str_of_iseven_of_inc_of_double
     #717 compose_left(add_then_multiply, inc, str) -> str_of_inc_of_add_then_multiply
-[toolz] compose(compose(),compose())   (test_compose_annotations)
-    #697 compose(g, f) -> g_of_f
-    #698 compose(f, h) -> f_of_h
-    #699 compose(g_of_f, f_of_h) -> g_of_f_of_f_of_h
+[toolz] compose(compose());compose(compose());compose(compose())   (test_compose)
+    #665 compose(inc) -> inc
+    #666 compose(double, inc) -> double_of_inc
+    #667 compose(str, iseven, inc, double) -> str_of_iseven_of_inc_of_double
+    #669 compose(str, inc, add_then_multiply) -> str_of_inc_of_add_then_multiply
 [more_itertools] take(extract(iterate()))   (test_monotonic)
     #12736 iterate(<lambda>, 42) -> iter[42,21,64,32,16,8,...]
     #12737 extract(<#12736>, <count>, monotonic=true) -> iter[42,64,16,...]
