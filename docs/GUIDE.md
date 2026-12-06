@@ -37,7 +37,7 @@ Note: pip won't respect `uv.lock`, so transitive versions may drift.
 
 ```bash
 uv run pytest              # offline; excludes the tests marked `network`
-uv run pytest -m network   # model downloads; the rollout-debugger replay tests also need a Hub token for the private policy checkpoint
+uv run pytest -m network   # downloads corpora and policy checkpoints from the Hub; no token needed
 uv run ./lint.sh ci        # what CI runs: ruff check + ruff format --check
 ```
 
@@ -88,7 +88,7 @@ over every task attempted, solved or not. Programs solved earlier in the run
 are replayed before each search, inside the clock. What "the best system" is
 lives in one record, `BEST` in `wandering_light/solve.py`: a checkpoint pinned
 to a Hub revision (fetched once, into `~/.cache/wandering-light/`; the repo is
-private, so `hf auth login` first) and the search it runs under. It changes
+public, so no token is needed) and the search it runs under. It changes
 only with a cohort measurement on
 [best-system-command (#158)](https://github.com/abhishekraok/wandering-light/issues/158).
 
@@ -207,8 +207,8 @@ Watch the learned-policy beam search on `deep-corpus-v1` one expansion at a time
 uv run python -m wandering_light.rollout_debugger.cli serve --port 8000
 ```
 
-It fetches the published policy checkpoint from the Hub on first use (a Hub
-token is needed) or takes `--checkpoint DIR`. Keys and what makes the replay
+It fetches the published policy checkpoint from the Hub on first use (no token
+is needed) or takes `--checkpoint DIR`. Keys and what makes the replay
 trustworthy are in [its README](../wandering_light/rollout_debugger/README.md).
 
 ### Stack debugger

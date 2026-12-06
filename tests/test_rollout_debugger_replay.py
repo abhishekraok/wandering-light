@@ -1,6 +1,6 @@
 """The acceptance criterion: a replay is the CLI solver's run, not a lookalike.
 
-Marked ``network`` because it needs the published corpus and the private
+Marked ``network`` because it needs the published corpus and the published
 issue-55 checkpoint. It is the test that would catch the failure the whole
 design is arranged to prevent -- a debugger that displays a search subtly
 unlike the one being debugged.

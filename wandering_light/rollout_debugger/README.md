@@ -6,9 +6,9 @@ Watch the materialized-state rollout solver think, one expansion at a time.
 uv run python -m wandering_light.rollout_debugger.cli serve --port 8000
 ```
 
-Then open <http://127.0.0.1:8000>. The private issue-55 checkpoint is fetched
-from the Hub on first use and cached, so `HF_TOKEN` or an `hf auth login` token
-must be available. `--checkpoint DIR` uses a local one instead.
+Then open <http://127.0.0.1:8000>. The issue-55 checkpoint is fetched from the
+Hub on first use and cached; it is public, so no token is needed.
+`--checkpoint DIR` uses a local one instead.
 
 To dump one trace without the UI:
 

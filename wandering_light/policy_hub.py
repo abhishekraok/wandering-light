@@ -62,7 +62,8 @@ def fetch_policy_checkpoint(
 
     Authentication is whatever ``huggingface_hub`` already resolves -- an
     ``HF_TOKEN`` in the environment or the token cache written by ``hf auth
-    login``.  The private issue-55 checkpoint needs one of those to be present.
+    login``.  The issue-55 checkpoint is public and needs neither; a private repo
+    needs one of them.
     """
 
     from huggingface_hub import hf_hub_download
