@@ -6,33 +6,113 @@
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 
 Programming by example (PBE) as a training ground for solvers that learn from
-the outcome of their own actions. A task is a set of input/output pairs; a
-solution is a program over a fixed basis of pure functions that maps every
-input to its output. The repository holds two substrates, the corpora
-generated on them, search and learned-policy solvers, and the measurements
-that compare them on one objective, **cost to clear** a task set.
+the outcome of their own actions.
 
-## What is here
+**The question:** can a small model that learns from the results of its own
+search solve PBE tasks more cheaply than blind search or a frontier LLM?
 
-- **Two substrates.** `wl-core-v1`: 118 single-argument pure functions over
-  typed lists (`TypedList`, `FunctionDef`, `Executor`). The stack machine
-  (`stack_machine.py`): a guarded concatenative machine with quotations and
-  combinators, in three named bases, `executable-26`, `full-52` and `mark-28`.
-  Basis sets are versioned and content-addressed under `basis_sets/`.
-- **Corpora on the Hugging Face Hub**, with only their manifests in git.
-  `deep-corpus-v1`/`v2`: certified shortest-path tasks on `wl-core-v1` at
-  distances 1–8. `stack_pbe_v3`/`v4`: behaviour-first PBE tasks on `mark-28`
-  over 40 and 220 hand-written behaviours, each task carrying 8 held-out
-  examples so a candidate program is graded on data it was never shown.
-- **Solvers.** Random, BFS, LLM (OpenAI, Anthropic, Gemini, Ollama, local HF
-  checkpoints), and learned next-op policies of 90K–10M parameters
-  (`rollout_policy.py`, `stack_policy.py`) driving materialised-state beam
-  search (`RolloutPredictor`, `stack_beam.py`).
+![Accuracy against cost on the stack_pbe_v4 40-task sample](reports/stack-pbe-v4-effort-sweep-20260927/accuracy_vs_cost.png)
+
+*Tasks solved of 40 against dollars per task. The best 1M-parameter policy (top
+star) solves 14 at about $0.0001. The best frontier LLMs solve 24–27 at
+$0.005–0.03. Blind search solves 6. The policy was trained on this task family;
+the LLMs saw the language for the first time
+([details](reports/stack-pbe-v4-effort-sweep-20260927/README.md)).*
+
+## What it is
+
+- **Tasks.** A task is a few input/output pairs. A solution is a program over a
+  fixed set of pure functions that maps every input to its output. There are
+  two languages: `wl-core-v1`, 118 single-argument functions over typed lists,
+  and a guarded stack machine with quotations and combinators, whose default
+  basis `mark-28` has 28 ops.
+- **Every task is generated with a solution that runs.** `deep-corpus-v1`
+  holds 31,350 typed-list tasks with a shortest distance of 1–8, certified by
+  exhaustive search. `stack_pbe_v4` holds 8,800 stack tasks over 220 authored
+  behaviours, each checked against an independent Python reference. Corpora
+  live on the Hugging Face Hub, with their manifests in git.
+- **Grading uses examples the solver never saw.** A stack task shows 3–6 pairs
+  and holds out 8. Train and eval share no behaviour and no program shape.
+- **One measure for every solver.** Breadth-first search, LLMs (hosted and
+  local) and learned next-op policies of 90K–10M parameters that steer a beam
+  search over executed states are compared on tasks solved and total compute,
+  failed attempts included ([cost to clear](docs/metrics.md)).
 - **Tools.** A graph-first corpus explorer, a rollout debugger that replays
   the production search one expansion at a time, a Streamlit results
   dashboard, and a single-file stack-machine explorer.
-- 1,000+ tests, ruff-clean, CI on GitHub Actions. Everything runs on a single
-  machine; a GPU is optional.
+- One person built this, mostly by directing coding agents
+  ([`AGENTS.md`](AGENTS.md)). 1,000+ tests, ruff-clean, CI on GitHub Actions.
+  Everything runs on a single machine; a GPU is optional.
+
+## What it found
+
+1. **Held-out grading changes the LLM result.** The best frontier model fits
+   the shown examples on 94.9% of 1,800 tasks but solves 55.3%. On the other
+   714 its program fails the held-out examples. That happens on 52.6% of tasks
+   with 3 shown pairs and 29.6% with 6
+   ([codex-exec-frontier-effort-curve (#123)](https://github.com/abhishekraok/wandering-light/issues/123)).
+2. **A small policy needs a tenth of the executions blind search does.** On
+   typed lists a 90K-parameter policy solves 12 of 48 tasks at distance 5–8.
+   Search on the same budget solves 1
+   ([report](reports/materialized-rollout-20260829/README.md)).
+3. **Long programs are the wall.** On 44 tasks converted from MBPP, CodeARC and
+   LeetCode (median solution 150 ops) the system solves 1, and searching 8x
+   deeper solves no more. Even for policies trained on that task family, the
+   correct steps trail the top choices by 107–125 nats over a solution (the
+   shortfall). A beam of width 64 absorbs about 4.2
+   ([clear-world-v3 (#161)](https://github.com/abhishekraok/wandering-light/issues/161)).
+4. **A library shortens programs but not search.** 65 recurring loop patterns
+   cover 59.8% of training ops and shorten held-out programs 1.72x, yet cut the
+   shortfall only 1.01–1.02x: 61–67% of it sits in the glue between patterns
+   ([mine-v4-library (#148)](https://github.com/abhishekraok/wandering-light/issues/148)).
+   Offering 133 macros as actions makes the long tasks 5x shorter and lifts
+   solves from 0–1 to 3–4 of 44, but a macro costs 4.0–4.25 nats to pick
+   against 1.65–1.75 for a base op
+   ([macro-action-space (#162)](https://github.com/abhishekraok/wandering-light/issues/162)).
+5. **A learned task proposer was not worth keeping.** 91 of 98 of its length-5
+   tasks had a shorter solution. Enumeration with certified distances replaced
+   it
+   ([drop-the-proposer (#27)](https://github.com/abhishekraok/wandering-light/issues/27)).
+6. **Validation loss picks the wrong checkpoint.** Selecting on it gives 52.3
+   verified solves of 300; the best fixed epoch gives 85.3
+   ([epoch-selection-in-behaviours (#154)](https://github.com/abhishekraok/wandering-light/issues/154)).
+
+These numbers are as of 2026-12-06. [`docs/RESULTS.md`](docs/RESULTS.md) has
+the headline numbers and [`docs/RESULTS_DETAILED.md`](docs/RESULTS_DETAILED.md)
+every run, including the earlier induction/proposer line whose checkpoints
+remain on the Hub. [`docs/STATUS.md`](docs/STATUS.md) says what the numbers
+establish, lists every withdrawn claim, and says whether the project is
+currently active. Those files win on any difference. A campaign registers the
+result that would falsify it before it runs.
+
+Per-model sweeps behind the figure:
+[Sonnet 5.5](reports/stack-pbe-v4-sonnet55-20260928/README.md),
+[GPT-6.1 Sol](reports/stack-pbe-v4-sol61-20260929/README.md),
+[Haiku 5.5](reports/stack-pbe-v4-haiku55-20261011/README.md),
+[GPT-6.1 Terra](reports/stack-pbe-v4-terra61-20261027/README.md),
+[Fable 5.2](reports/stack-pbe-v4-fable52-20261110/README.md),
+[GPT-6.2 Sol](reports/stack-pbe-v4-sol62-20261117/README.md) and
+[GPT-6.2 Astra](reports/stack-pbe-v4-astra62-20261117/README.md). Training
+curves for the earlier line are in
+[WandB](https://wandb.ai/abhishekraok-na/wandering-light-rl_proposer/reports/Initial-Wandering-Light-project-report--VmlldzoxNjExOTQ3Mg?accessToken=21hou3g702spnui44p3bn1arsplg4t0m0yvbcrchn9hfe8b6gdzn8ncq8wpe5721).
+
+## Open questions
+
+- When does a library make search cheaper, and not only programs shorter?
+- How should a solver choose its next sub-goal, the glue where most of the cost
+  sits?
+- Does growing a library beat context memory or weight updates for continual
+  learning, at equal compute? Not measured here yet.
+
+## Closest prior work
+
+[CrossBeam](https://arxiv.org/abs/2203.10452),
+[LambdaBeam](https://arxiv.org/abs/2306.02049) and
+[ExeDec](https://arxiv.org/abs/2307.13883) (learned policies over executed
+states); [DreamCoder](https://arxiv.org/abs/2006.08381) and
+[Stitch](https://arxiv.org/abs/2211.16605) (library learning);
+[Is Programming by Example solved by LLMs?](https://arxiv.org/abs/2406.08316);
+[Absolute Zero](https://arxiv.org/abs/2505.03335) (self-proposed tasks).
 
 ## Motivation
 Currently LLMs are trained to imitate text on the internet.
@@ -83,21 +163,6 @@ now come from generators, a certified-shortest sweep on the typed-list
 side and a hand-written behaviour catalogue on the stack machine, so each task
 carries a certified distance or an authored witness rather than an estimate.
 
-## Results
-
-![Accuracy against cost on the stack_pbe_v4 40-task sample](reports/stack-pbe-v4-effort-sweep-20260927/accuracy_vs_cost.png)
-
-Solved of 40 on a fixed `stack_pbe_v4` eval sample against dollars per task, for hosted LLMs at each reasoning effort, local LLMs, BFS and this repo's 1m-parameter learned policy ([details](reports/stack-pbe-v4-effort-sweep-20260927/README.md)). Includes [Sonnet 5.5 at five efforts](reports/stack-pbe-v4-sonnet55-20260928/README.md), [GPT-6.1 Sol at four](reports/stack-pbe-v4-sol61-20260929/README.md), [Haiku 5.5 at five](reports/stack-pbe-v4-haiku55-20261011/README.md), [GPT-6.1 Terra at five verified efforts](reports/stack-pbe-v4-terra61-20261027/README.md), [Fable 5.2 at low only](reports/stack-pbe-v4-fable52-20261110/README.md), [GPT-6.2 Sol at three efforts](reports/stack-pbe-v4-sol62-20261117/README.md), and [GPT-6.2 Astra at three efforts](reports/stack-pbe-v4-astra62-20261117/README.md).
-
-[`docs/RESULTS.md`](docs/RESULTS.md) has the headline numbers for language
-models, search and the learned policies on both substrates, and
-[`docs/RESULTS_DETAILED.md`](docs/RESULTS_DETAILED.md) every run, including the
-earlier induction/proposer line whose checkpoints remain on the Hub.
-[`docs/STATUS.md`](docs/STATUS.md) says what those numbers establish and
-whether the project is currently active. Training curves for the earlier line
-are in
-[WandB](https://wandb.ai/abhishekraok-na/wandering-light-rl_proposer/reports/Initial-Wandering-Light-project-report--VmlldzoxNjExOTQ3Mg?accessToken=21hou3g702spnui44p3bn1arsplg4t0m0yvbcrchn9hfe8b6gdzn8ncq8wpe5721).
-
 ## Installation
 Python 3.12 or later (CI pins 3.12.8). We use [uv](https://docs.astral.sh/uv/);
 the committed `uv.lock` pins every transitive dependency, and `torch` comes from
@@ -112,7 +177,8 @@ uv sync --extra dev --extra experiments   # what CI installs; both extras are ne
 Then either activate the venv (`source .venv/bin/activate`) or prefix commands with `uv run`.
 The two browser tests need `uv run playwright install chromium` once and skip themselves without it.
 
-Corpus payloads live on the Hub and are fetched, digest-checked, from their tracked manifest:
+Corpus payloads live on the Hub and are fetched, digest-checked, from their tracked manifest.
+The Hub repos are private for now, so this needs access:
 
 ```bash
 uv run python -c "from wandering_light.corpus_hub import fetch_corpus; fetch_corpus('wandering_light/evals/data/stack_pbe_v4/manifest.json')"
