@@ -9,8 +9,8 @@
   checks that refuse to run or load on a mismatch; report it as a caveat. In
   review, an experiment driver much larger than the module it drives is a
   finding.
-- `README.md` is for a first-time human visitor (what, why, how to run); agent
-  conventions go here.
+- `README.md` is for a first-time human visitor (what it is, what it found);
+  how to run it goes in `docs/GUIDE.md`; agent conventions go here.
 - Interactive tools (debuggers, explorers) must feel instant: navigate
   client-side over precomputed data, keep models warm in one long-lived
   process, no page reloads.

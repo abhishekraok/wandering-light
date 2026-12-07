@@ -9,8 +9,9 @@ and not whatever a branch points at today. `publish_stack_policy` is the
 other direction: one commit carrying the checkpoint and a model card, whose
 commit id is the revision a record then pins.
 
-The policy repos are private, like the rollout-policy ones of `policy_hub`,
-so both directions need the token `hf auth login` writes.
+The repo `solve.BEST` pins is public, so fetching it needs no token. A new
+repo is created private: publishing, and fetching from a repo that is still
+private, need the token `hf auth login` writes.
 """
 
 from __future__ import annotations
