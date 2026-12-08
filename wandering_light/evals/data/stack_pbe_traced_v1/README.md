@@ -22,7 +22,7 @@ program.
 | Split | Tasks | Use |
 |---|---|---|
 | `dev` | 600, 100 per step band (0–1, 2, 3, 4–5, 6–8, 9+) | tune on it; train nothing on it |
-| `train` | 2,927 | training; no solution here, or copy of one, also gave a `dev` task |
+| `train` | 2,744 | training; no solution here, or copy of one, also gave a `dev` task |
 
 Rows are `wandering_light.stack_pbe` task records with six shown examples and
 the rest held out. `summary` is the Python expression; `tags` are the source
@@ -35,7 +35,8 @@ Baseline on `dev`, the repository's pinned recipe
 
 The tracked `manifest.json` pins the payloads and records how they were built
 (`experiments/traced_values/`). Values of a world-v3 eval solution are in
-neither split, and values of a world-v3 dev solution are not in `train`. See
+neither split, and values of a world-v3 dev solution are not in `train`: the
+same expression, or one that gives the same outputs on that value's inputs. See
 https://github.com/abhishekraok/wandering-light/issues/207.
 
 ## Sources and licence
