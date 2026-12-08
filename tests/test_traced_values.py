@@ -186,14 +186,14 @@ def test_carve_splits_by_solution_and_leaves_eval_values_out(
     assert "kodcode-1@0" not in {t["id"] for t in (*dev.values(), *train.values())}
 
 
-def test_carve_keeps_copies_and_world_dev_values_out_of_training(
+def test_carve_keeps_copies_and_world_dev_tasks_out_of_training(
     monkeypatch: pytest.MonkeyPatch,
 ):
     monkeypatch.setattr(carve, "PER_BAND", 1)
     tasks = [
         _task("outside-v3", "mbpp-1", 0, "sum(a0) + 1"),  # the one dev task
         _task("kodcode", "kodcode-1_I", 0, "min(a0) + 1"),  # a copy of mbpp-1
-        _task("kodcode", "kodcode-2_I", 0, "max(a0) + 1"),  # a world-v3 dev value
+        _task("kodcode", "kodcode-2_I", 0, "max(a0) + 1"),  # a world-v3 dev task
         _task("kodcode", "kodcode-3_I", 0, "len(a0) + 1"),
     ]
     dev, train, _, left = carve.carve(

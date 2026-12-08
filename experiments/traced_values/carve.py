@@ -13,16 +13,16 @@ made public is a release and needs --public, which is the owner's call. Without
 A task is one closed expression over one argument-type signature, each bound
 variable renamed in its own scope (`[x for x in a0]` and `[n for n in a0]` are
 one task). Of several instances the hand-written one is kept before CodeI/O's
-before KodCode's, then the first in sha1(id) order. A task that is also a
-graded value of a world-v3 eval solution, or that eval task itself, is left
-out of both sets: the same expression, or one that gives the value's outputs on
-its traced inputs, or the task's on its examples (see reference()).
+before KodCode's, then the first in sha1(id) order. A task that is a world-v3
+eval task is left out of both sets: it gives that task's outputs on its examples
+(see reference()). A value a world-v3 solution only passes through on the way,
+such as `len(a0)`, is not left out (owner, 2026-12-08).
 
 Dev takes PER_BAND tasks per step band, a third from each family (hand-written
 benchmarks, CodeI/O, KodCode) in sha1(id) order, a short family's share going
 to the others in turn. Training is every other task, except those whose
-solution also gave a dev task and those that are a graded value of a world-v3
-dev solution, in the same sense (train nothing on world-v3 dev). Copies of one solution
+solution also gave a dev task and those that are a world-v3 dev task, in the
+same sense (train nothing on world-v3 dev). Copies of one solution
 count as one: the same code once layout, comments and docstrings are set
 aside, or KodCode's instruct (_I) and complete (_C) forms of one question.
 """
@@ -300,7 +300,7 @@ def solution_groups(sources):
 
 
 def carve(tasks, eval_keys, dev_keys=frozenset(), groups=None):
-    """(dev, train, left out as eval values, why the rest were left out of training)."""
+    """(dev, train, left out as eval tasks, why the rest were left out of training)."""
     groups = groups or {}
 
     def solution(t):
@@ -417,7 +417,7 @@ def main():
 
     tasks = [t for g in FAMILY for t in read(g)]
     own = world_tasks()
-    world = {g: reference(read(g) + own[g], tasks) for g in WORLD}
+    world = {g: reference(own[g], tasks) for g in WORLD}
     (eval_keys, _), (dev_keys, _), (fit_keys, _) = (world[g] for g in WORLD)
     undecided = sum(n for _, n in world.values())
     if undecided:
@@ -505,17 +505,17 @@ def main():
                 }
                 for g in WORLD
             },
-            "left_out_as_a_world_v3_eval_value": dict(
+            "left_out_as_a_world_v3_eval_task": dict(
                 Counter(FAMILY[t["group"]] for t in dropped.values())
             ),
             "left_out_of_training_as_sharing_a_solution_with_a_dev_task": why[
                 "sibling"
             ],
-            "left_out_of_training_as_a_world_v3_dev_value": why["world-dev"],
+            "left_out_of_training_as_a_world_v3_dev_task": why["world-dev"],
             "world_v3_tasks_checked": {g: len(own[g]) for g in WORLD},
             "world_v3_checks_undecided_and_left_out": undecided,
-            "also_a_world_v3_dev_value": {"dev": sum(k in dev_keys for k in dev)},
-            "also_a_world_v3_fit_value": {
+            "also_a_world_v3_dev_task": {"dev": sum(k in dev_keys for k in dev)},
+            "also_a_world_v3_fit_task": {
                 "dev": sum(k in fit_keys for k in dev),
                 "train": sum(k in fit_keys for k in train),
             },
