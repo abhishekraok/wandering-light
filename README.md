@@ -93,13 +93,7 @@ the LLMs saw the language for the first time
    verified solves of 300; the best fixed epoch gives 85.3
    ([epoch-selection-in-behaviours (#154)](https://github.com/abhishekraok/wandering-light/issues/154)).
 
-These numbers are as of 2026-12-06. [`docs/RESULTS.md`](docs/RESULTS.md) has
-the headline numbers and [`docs/RESULTS_DETAILED.md`](docs/RESULTS_DETAILED.md)
-every run, including the earlier induction/proposer line whose checkpoints
-remain on the Hub. [`docs/STATUS.md`](docs/STATUS.md) says what the numbers
-establish, lists every withdrawn claim, and says whether the project is
-currently active. Those files win on any difference. A campaign registers the
-result that would falsify it before it runs.
+These numbers are as of 2026-12-06. Browse the [experiment records](hypotheses/) for what was tried, what worked and the supporting evidence. The [project status](docs/STATUS.md) lists current claims and corrections. The [historical tables](docs/RESULTS_DETAILED.md) include the earlier induction and proposer runs.
 
 Per-model sweeps behind the figure:
 [Sonnet 5.5](reports/stack-pbe-v4-sonnet55-20260928/README.md),

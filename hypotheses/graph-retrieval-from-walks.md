@@ -1,0 +1,3 @@
+# Will a persistent execution graph retrieve reusable destinations?
+
+**A uniform-walk probe found little reuse.** Each tested root produced 300 distinct endpoints from 300 undirected walks, so those walks did not build a useful retrieval index. Later [directed beam reconvergence](branch-and-check-closed-states.md) found repeated closed states and strengthens the case for collecting directed paths. It did not test using a persistent graph to retrieve programs or measure an end-to-end gain. [Learning-algorithm brainstorm](../reports/learning-algorithm-brainstorm-20260920/README.md), [stack walk collapse](../reports/walk-collapse-stack-20260908/README.md), [beam reconvergence](../reports/seen-set-collisions-20260922/README.md).

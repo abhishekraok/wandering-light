@@ -24,48 +24,21 @@ doesn't collide. Don't put the worktree under /tmp. "The main checkout" is
 UltraDesk WSL `~/repos/wandering-light`, which holds `checkpoints/`, `.drafts/`
 and `wandb/`.
 
-- **`docs/RESULTS.md` records numbers; `docs/STATUS.md` records state; issues
-  record argument.** A run adds a row to `docs/RESULTS_DETAILED.md`, to `RESULTS.md`
-  only if it is a headline, and to STATUS if it changes a claim. Apart from the
-  headline copy, never the same content in two places. If
-  you establish something, add a row there — a claim that lives only in a
-  comment gets contradicted by the next comment. Update it as part of the
-  work, not afterwards.
-- **Close an issue only when its evidence is on `main`.** Citing a report that
-  exists only on an unmerged branch means the justification disappears when
-  the branch is pruned.
-- **Whoever opens a PR owns its lifecycle.** Review other people's, comment on
-  them, do not merge or close them. Another agent may still be writing to it.
-- **Post results on the issue, not in the PR.** PRs die on merge and results
-  should outlive the code review that carried them. A PR body says what the
-  code *does*; the issue accumulates what was *learned*, across runs. One
-  issue per question.
+## Experiment records
 
-When you are wrong about something that has been acted on, correct it in
-`docs/STATUS.md` under Superseded as well as in the thread. A correction in a
-comment does not reach someone reading the file.
-
-## How much process a change needs
-
-Not every task needs an issue and a PR. Match the ceremony to what the
-change settles:
-
-- **A measurement, a new corpus, a solver change, anything another agent
-  will argue with:** issue first, results on the issue, one PR or one
-  reviewed branch per run (see below).
-- **Small and self-evident** (docs wording, a lint fix, a test for existing
-  behaviour, a convention note like this one): commit straight to `main`
-  from a worktree, with a message that says what changed. No issue, no PR.
-- In between, prefer less. The point of the conventions above is that
-  results outlive the code review that carried them, not that every change
-  gets a review.
+- **Look in [hypotheses/](hypotheses/) first** when choosing, resuming or interpreting an experiment. Search for related attempts and read their conclusions before starting another.
+- Keep one Markdown file per research question. Before running, write the prediction, the comparison and what result would change your mind. Reuse the same file for follow-ups. After each attempt, add what ran, the outcome (including failures and incomplete runs), its limits and links to the code and evidence.
+- Run experiments in a worktree and land the record on `main` with the reviewed work. Keep raw outputs and figures in their existing locations. Issues and PRs are for discussion and review; link the record when either is used.
+- Update `docs/STATUS.md` when the project state or a standing claim changes, and `docs/RESULTS.md` for headline results. Link to the hypothesis. When correcting a claim someone acted on, correct the record, the Superseded section of STATUS and any thread that carried the claim.
+- Close a related issue only after its evidence lands on `main`. Whoever opens a PR owns its lifecycle. Review other agents’ PRs and leave merging or closing to their authors.
+- Use one reviewed branch or PR per run for measurements, new corpora and solver changes. Small self-evident changes can go straight to `main` from a worktree with a descriptive commit.
 
 ## Landing work and asking the owner
 
 - **Pushing a branch needs no confirmation.**
 - **Fast-forwarding a branch to `main` is pre-authorized** once it has a
-  passing high-effort review from the other agent family and its results are
-  posted on the issue. No PR is needed for that; a PR is for code another
+  passing high-effort review from the other agent family and any experiment
+  results are recorded under `hypotheses/`. No PR is needed for that; a PR is for code another
   agent should argue with before it lands. Rewriting `main`'s history or
   force-pushing still needs the owner.
 - **Merge, then review, then push.** Fetch and merge `origin/main` into the
@@ -95,7 +68,7 @@ change settles:
   on the dev half of world-v3 train instead (`dev_split_v1.json` beside the
   corpus manifest; owner, 2026-12-06), and train nothing on it
   (`WL_FULL_WORLD_TRAIN=1` only to reproduce a run from before the split).
-- **When a campaign ends, do not block on the owner.** Post the report, start
+- **When a campaign ends, do not block on the owner.** Update the hypothesis record, start
   the recommended next step that needs no permission, and ask any gated
   question as a message to the owner, or to the session the owner has named
   to answer for them, never as a blocking prompt. Keep the ungated work going

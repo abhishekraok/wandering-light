@@ -1,0 +1,3 @@
+# Would predicting an action's landing state make search cheaper?
+
+**Set aside after a small profiling probe.** In eight v4 tasks with a 2m policy on CPU, at beam 64 × depth 12, scoring took 73.7% of wall clock and action execution took 19–26%. A separately learned model of the landing state would add another forward pass to approximate that smaller component. The probe executed one op per candidate. A solver executing whole programs per candidate could face a different cost split. No landing predictor was trained and no end-to-end timing effect was measured. [Learning-algorithm brainstorm](../reports/learning-algorithm-brainstorm-20260920/README.md).

@@ -1,11 +1,6 @@
 # Results, detailed
 
-**Every measured number, one row per run.** The headline subset is in
-[`RESULTS.md`](RESULTS.md); this file is the full ledger. Rows are copied from
-the report artifact they cite, no argument. `STATUS.md` says what the numbers
-mean; issues say why; `metrics.md` says how they are measured. A new run adds
-a row here as part of the work, with its JSON under `reports/`, and to
-`RESULTS.md` only if it is a headline.
+Historical measurement tables through the world-v3 dev split. For the question behind a run, its outcome and subsequent experiments, start in [hypotheses/](../hypotheses/). The tables below preserve original measurements and links to supporting artifacts.
 
 Conventions: solve counts are graded on **held-out** examples unless a row
 says otherwise; "sample 40" is the seed-17 40-task eval sample the baseline

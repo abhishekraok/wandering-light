@@ -1,0 +1,5 @@
+# Do witnesses move through closed states or write code and run it once?
+
+**Measured on each distinct witness's first shown input.** In v4, 84% of the operations write inside an open mark, 127 of 220 witnesses run a quotation once, and 60% of runs occur in the last tenth of the witness. A typical v4 witness has five closed states with neither an open mark nor executable code on the stack. Combinators spend 57% of the fuel within bodies, where the ordinary trajectory has no intermediate state. World-v3 executes more quotations (mean 3.63 versus 1.57), as authored macro calls often expand into separate cycles. 176 of 526 world-v3 witnesses still spend at least 80% of steps writing and execute at most twice.
+
+These are witness counts under one input per behaviour. The controlled [staged-witness training](staged-witness-training.md) and [executing quotation bodies](inner-frame-conditioning.md) experiments test what happens when training or execution exposes more intermediate states. [witness-trajectory-shape (#150)](https://github.com/abhishekraok/wandering-light/issues/150), [trajectory report](../reports/witness-trajectory-shape-20260919/README.md).

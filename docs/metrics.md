@@ -2,9 +2,7 @@
 
 **This file defines the yardsticks. It carries no measurements.**
 
-`STATUS.md` says what is true; issues say why; this file says *how any of it is
-measured*. Numbers belong in the other two — if a constant appears here it has
-gone stale.
+The [experiment records](../hypotheses/) give the measurements and conclusions that use these definitions.
 
 There is one objective, **cost to clear**. Everything else here is a
 diagnostic: a slice of it under conditions that make it easier to read.
@@ -216,4 +214,4 @@ before paying for a measured cost to clear.
 - Report both cost units, the host, and the device.
 - Complete and seal every timed cell before observer replay or oracle labeling;
   untimed analysis must not alter the load between primary timing cells.
-- Findings go on the issue and, once merged, as a `STATUS.md` row — not here.
+- Record findings with the corresponding hypothesis. Link it from STATUS if the project claim changes.

@@ -65,7 +65,8 @@ Run the linter through `uv run` so the pinned ruff is used rather than one on `P
 │   ├── stack_debugger/              # the same for the mark-28 beam on stack_pbe_v4
 │   ├── evals/                       # run_evaluation, trajectory_graph_app, dashboard, explorer, data manifests
 │   └── training/                    # sft.py, rl_grpo.py, deep-corpus tokenizer and data
-├── experiments/                     # the scripts behind every report
+├── hypotheses/                      # research questions, attempts and outcomes
+├── experiments/                     # the scripts behind the measurements
 ├── reports/                         # one directory per measured run
 ├── docs/                            # STATUS, RESULTS, RESULTS_DETAILED, metrics, stack_machine_explorer.html
 ├── web/trajectory-graph/            # Vite/TypeScript client for the graph explorer
