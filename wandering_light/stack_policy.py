@@ -102,15 +102,27 @@ WANDB_LINK_FILE = "wandb_run.url"
 # ---------------------------------------------------------------------------
 
 
-def _encode_value(value: Value, out: list[int]) -> None:
+def _encode_value(value: Value, out: list[int], cap: int | None = None) -> None:
+    """Append ``value``'s tokens; ``cap`` is how many of a stream's last tokens are kept."""
     if isinstance(value, Int):
-        if abs(value.value) <= SMALL_INT:
+        magnitude = abs(value.value)
+        if magnitude <= SMALL_INT:
             out.append(INT_BASE + value.value + SMALL_INT)
             return
         out.append(BIG)
         if value.value < 0:
             out.append(NEG)
-        out.extend(DIGIT_BASE + int(digit) for digit in str(abs(value.value)))
+        if cap is not None and magnitude.bit_length() > 4 * cap:
+            # Over 4 * cap bits is over ``cap`` digits (16**cap > 10**cap), and a
+            # stream keeps its last ``cap`` tokens, so only the low ``cap`` digits
+            # can survive: the tokens are the ones every digit would have left.
+            # The remainder is linear in the integer's size. ``str`` of the whole
+            # integer is not, and CPython refuses it past 4,300 digits, which
+            # killed a solve run on one beam state (huge-int-encode-crash, #208).
+            digits = str(magnitude % 10**cap).zfill(cap)
+        else:
+            digits = str(magnitude)
+        out.extend(DIGIT_BASE + int(digit) for digit in digits)
     elif isinstance(value, Bool):
         out.append(TRUE_TOKEN if value.value else FALSE_TOKEN)
     elif isinstance(value, Sym):
@@ -120,7 +132,7 @@ def _encode_value(value: Value, out: list[int]) -> None:
     elif isinstance(value, Lst):
         out.append(OPEN)
         for item in value.items:
-            _encode_value(item, out)
+            _encode_value(item, out, cap)
         out.append(CLOSE)
     else:  # pragma: no cover - the Value union is closed
         raise TypeError(f"cannot encode {value!r}")
@@ -130,7 +142,7 @@ def encode_stack(stack: Sequence[Value], cap: int) -> list[int]:
     """Bottom-to-top tokens; an overflowing stack keeps its top ``cap`` tokens."""
     out: list[int] = []
     for value in stack:
-        _encode_value(value, out)
+        _encode_value(value, out, cap)
     return out[-cap:] if len(out) > cap else out
 
 
