@@ -20,7 +20,7 @@ Beam width, depth, policy size and world training data were each called flat ([v
 
 ## World-v3 dev half (December 8)
 
-Each cell ran under `best_system_cells.py` at `6874747` (search cells) or `58a7db8` (size cells). The two commits differ only in records and in the analysis scripts. BEST's own row is `world-dev-split-20261206/best-dev.json`.
+Each cell ran under `best_system_cells.py`, one after another, in clean trees. The commit recorded in a cell's JSON is HEAD when its rows were written: `6874747` for b128 and `58a7db8` for the rest. Between the two only the records and the scripts under `experiments/traced_search_train/` changed, and no cell imports them. BEST's own row is `world-dev-split-20261206/best-dev.json`.
 
 | cell | solved /258 | gained | lost | net | ≤20 ops (43) | 21–100 (54) | >100 (161) |
 |---|---|---|---|---|---|---|---|
