@@ -1,0 +1,360 @@
+"""Trace every solution in sources.jsonl and keep the intermediate values that have a checked reference.
+
+    cd ~/repos/wandering-light
+    RUN=checkpoints/traced-values-20261207
+    uv run python experiments/traced_values/trace_values.py $RUN [group ...]
+        # -> $RUN/graded-<group>.jsonl, $RUN/traced-<group>.jsonl
+    WL_RESUME=1 keeps what an interrupted run wrote; WL_LIMIT=N traces a sample; WL_WORKERS sets the pool.
+
+Per solution: its given inputs plus inputs drawn the way world-v3 extends tests
+(extract.mutate under extract.infer_invariants), run under trace_child.py until
+40 calls return. A value becomes a task (the function's arguments -> the value)
+if it is in the world-v3 domain on every evaluation, has at least 10 examples,
+is not an argument, and takes at least 3 distinct values with none over half
+the examples; one task per distinct value vector of a solution.
+
+A task is graded when its expression, with the solution's single-assignment
+top-level locals inlined, depends on the arguments alone and reproduces every
+recorded value. `steps` counts the distinct applications in that expression
+(calls, operators, subscripts, comprehension clauses): the reference's count,
+so an upper bound on the shortest program. Ungraded tasks are counted, not
+written. Calls are cut off by a one-second alarm, so a slow solution's tasks
+can differ between runs; carve.py's manifest pins what was built.
+"""
+
+import ast
+import builtins
+import copy
+import hashlib
+import json
+import os
+import random
+import subprocess
+import sys
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT / "experiments" / "world_behaviours"))
+import extract  # noqa: E402
+
+GROUPS = [
+    "outside-v3",
+    "output-rejected",
+    "kodcode",
+    "codeio",
+    "world-eval",
+    "world-fit",
+]
+
+SEED, WANT, MIN_EXAMPLES = 17, 40, 10
+WORKERS = int(os.environ.get("WL_WORKERS", "12"))
+APP = (
+    ast.Call,
+    ast.BinOp,
+    ast.UnaryOp,
+    ast.Compare,
+    ast.BoolOp,
+    ast.Subscript,
+    ast.IfExp,
+)
+COMPS = (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
+VERIFY = r"""
+import json, signal, sys
+def stop(*_): raise TimeoutError
+signal.signal(signal.SIGALRM, stop)
+out = []
+for job in json.load(sys.stdin):
+    try:
+        code = compile(job["expr"], "<expr>", "eval")
+        good = True
+        for ex in job["examples"]:
+            signal.alarm(1)
+            r = eval(code, {f"a{i}": a for i, a in enumerate(json.loads(json.dumps(ex["args"])))})
+            signal.alarm(0)
+            r = list(r) if isinstance(r, tuple) else r
+            if isinstance(r, bool) or r != ex["out"]:
+                good = False
+                break
+    except BaseException:
+        signal.alarm(0)
+        good = False
+    out.append(good)
+print(json.dumps(out))
+"""
+
+
+def child(script_args, payload, timeout):
+    try:
+        p = subprocess.run(
+            [sys.executable, "-I", *script_args],
+            input=json.dumps(payload),
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            cwd=HERE,
+            check=False,
+        )
+        return (
+            json.loads(p.stdout.strip().splitlines()[-1]) if p.stdout.strip() else None
+        )
+    except (subprocess.TimeoutExpired, json.JSONDecodeError):
+        return None
+
+
+def inputs(item):
+    """Given inputs, then fresh draws: 58 under every inferred property, 38 with one relaxed."""
+    rng = random.Random(f"{SEED}:{item['id']}")
+    given = item["given"]
+    specs = extract.infer_invariants(given)
+    holding = extract.holding_properties(specs)
+    out, seen = [], set()
+    for n in range(len(given) + 96):
+        try:
+            if n < len(given):
+                args = given[n]
+            elif n < len(given) + 58 or not holding:
+                args = extract.mutate(rng, rng.choice(given), specs)
+            else:
+                args = extract.mutate(
+                    rng,
+                    rng.choice(given),
+                    extract.relax(specs, holding[n % len(holding)]),
+                )
+        except (ValueError, IndexError, KeyError, TypeError, OverflowError):
+            continue  # e.g. a list element past 2**63: only the given inputs are used
+        key = json.dumps(args)
+        if key not in seen and all(extract.in_domain(a) for a in args):
+            seen.add(key)
+            out.append({"args": args})
+    return out
+
+
+def candidates(item, traced, funnel):
+    """One task per distinct in-domain, non-trivial value vector of a solution."""
+    tests, best = traced["tests"], {}
+    for node in traced["nodes"]:
+        nid = str(node["nid"])
+        seen = [
+            (i, t["values"][nid]) for i, t in enumerate(tests) if nid in t["values"]
+        ]
+        if not seen:
+            continue
+        funnel["evaluated"] += 1
+        if any(isinstance(v, str) for _, v in seen):
+            funnel["out of domain"] += 1
+        elif len(seen) < MIN_EXAMPLES:
+            funnel["fewer than 10 examples"] += 1
+        elif any(
+            all(len(tests[i]["args"]) > k and tests[i]["args"][k] == v for i, v in seen)
+            for k in range(3)
+        ):
+            funnel["equals an argument"] += 1
+        else:
+            shares = Counter(json.dumps(v) for _, v in seen)
+            if len(shares) < 3 or shares.most_common(1)[0][1] > len(seen) / 2:
+                funnel["nearly constant"] += 1
+                continue
+            key = json.dumps(seen)
+            task = {
+                "id": f"{item['id']}@{nid}",
+                "parent": item["id"],
+                "group": item["group"],
+                "source": item["source"],
+                "text": node["text"],
+                "line": node["line"],
+                "evaluated_once": all(tests[i]["counts"][nid] == 1 for i, _ in seen),
+                "whole": all(tests[i]["ret"] == v for i, v in seen),
+                "examples": [{"args": tests[i]["args"], "out": v} for i, v in seen],
+            }
+            if key not in best or node["steps"] < best[key][0]:
+                best[key] = (node["steps"], task)
+    return [t for _, t in best.values()]
+
+
+def definitions(fn, params):
+    """Locals assigned exactly once, by a plain top-level `name = expr`."""
+    stores = Counter(
+        n.id
+        for n in ast.walk(fn)
+        if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)
+    )
+    stores.update(
+        a.arg for n in ast.walk(fn) if isinstance(n, ast.arguments) for a in n.args
+    )
+    defs = {}
+    for s in fn.body:
+        target = None
+        if (
+            isinstance(s, ast.Assign)
+            and len(s.targets) == 1
+            and isinstance(s.targets[0], ast.Name)
+        ):
+            target = s.targets[0].id
+        elif (
+            isinstance(s, ast.AnnAssign)
+            and isinstance(s.target, ast.Name)
+            and s.value is not None
+        ):
+            target = s.target.id
+        if target and stores[target] == 1 and target not in params:
+            defs[target] = (s.value, s.lineno)
+    return defs
+
+
+def bound(e):
+    names = {
+        n.id
+        for n in ast.walk(e)
+        if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)
+    }
+    return names | {
+        a.arg for n in ast.walk(e) if isinstance(n, ast.Lambda) for a in n.args.args
+    }
+
+
+def inline(e, defs, line, depth=0):
+    skip = bound(e)
+
+    class Sub(ast.NodeTransformer):
+        def visit_Name(self, n):
+            if (
+                n.id in defs
+                and n.id not in skip
+                and defs[n.id][1] < line
+                and depth < 12
+            ):
+                value, at = defs[n.id]
+                return inline(copy.deepcopy(value), defs, at, depth + 1)
+            return n
+
+    return Sub().visit(e)
+
+
+def steps(e):
+    apps = {ast.dump(n) for n in ast.walk(e) if isinstance(n, APP)}
+    return len(apps) + sum(
+        1 + len(g.ifs)
+        for n in ast.walk(e)
+        if isinstance(n, COMPS)
+        for g in n.generators
+    )
+
+
+def close(task, fn):
+    params = [a.arg for a in fn.args.args if a.arg != "self"]
+    e = inline(
+        ast.parse(task["text"], mode="eval").body, definitions(fn, params), task["line"]
+    )
+    free = {
+        n.id
+        for n in ast.walk(e)
+        if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)
+    } - bound(e)
+    if not all(v in params or hasattr(builtins, v) for v in free):
+        return None
+    for n in ast.walk(e):
+        if isinstance(n, ast.Name) and n.id in params and n.id not in bound(e):
+            n.id = f"a{params.index(n.id)}"
+    return ast.unparse(e), steps(e)
+
+
+def one(item):
+    funnel = Counter()
+    job = {
+        "src": item["solution"],
+        "entry": item["entry"],
+        "tests": inputs(item),
+        "want": WANT,
+    }
+    traced = child([str(HERE / "trace_child.py")], job, 90)
+    summary = {"id": item["id"], "group": item["group"], "source": item["source"]}
+    if not traced or not traced.get("ok"):
+        return {
+            **summary,
+            "ok": False,
+            "error": (traced or {}).get("error", "crash or timeout"),
+        }, []
+    tasks = candidates(item, traced, funnel)
+    name = item["entry"].rsplit(".", 1)[-1].strip("()")
+    fn = [
+        n
+        for n in ast.walk(ast.parse(item["solution"]))
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == name
+    ][-1]
+    jobs = []
+    for t in tasks:
+        try:
+            closed = close(t, fn)
+        except (RecursionError, SyntaxError, ValueError):
+            closed = None
+        if closed:
+            jobs.append({**t, "expr": closed[0], "steps": closed[1]})
+    good = (child(["-c", VERIFY], jobs, 120) or [False] * len(jobs)) if jobs else []
+    graded = [j for j, ok in zip(jobs, good, strict=True) if ok]
+    summary.update(
+        ok=True,
+        steps_total=traced["steps_total"],
+        passing=len(traced["tests"]),
+        tried=traced["tried"],
+        funnel=dict(funnel),
+        tasks=len(tasks),
+        once=sum(t["evaluated_once"] for t in tasks),
+        closed=len(jobs),
+        graded=len(graded),
+    )
+    return summary, graded
+
+
+def one_or_error(item):
+    try:
+        return one(item)
+    except Exception as e:
+        return {
+            "id": item["id"],
+            "group": item["group"],
+            "source": item["source"],
+            "ok": False,
+            "error": f"tracer:{type(e).__name__}:{e}"[:200],
+        }, []
+
+
+def main():
+    run = Path(sys.argv[1]).resolve()
+    groups = sys.argv[2:] or GROUPS
+    items = [json.loads(line) for line in (run / "sources.jsonl").open()]
+    for group in groups:
+        todo = [it for it in items if it["group"] == group]
+        if os.environ.get(
+            "WL_LIMIT"
+        ):  # a sample: the first N solutions in sha1(id) order
+            todo = sorted(
+                todo, key=lambda it: hashlib.sha1(it["id"].encode()).hexdigest()
+            )[: int(os.environ["WL_LIMIT"])]
+        mode = "w"
+        if os.environ.get(
+            "WL_RESUME"
+        ):  # keep what an interrupted run wrote and trace the rest
+            done = {
+                json.loads(line)["id"]
+                for line in (run / f"traced-{group}.jsonl").open()
+            }
+            todo, mode = [it for it in todo if it["id"] not in done], "a"
+        with (
+            (run / f"traced-{group}.jsonl").open(mode) as log,
+            (run / f"graded-{group}.jsonl").open(mode) as out,
+            ThreadPoolExecutor(WORKERS) as ex,
+        ):
+            n = 0
+            for summary, graded in ex.map(one_or_error, todo):
+                log.write(json.dumps(summary) + "\n")
+                for t in graded:
+                    out.write(json.dumps(t) + "\n")
+                n += len(graded)
+        print(f"{group}: {len(todo)} solutions, {n} graded tasks", flush=True)
+
+
+if __name__ == "__main__":
+    main()
