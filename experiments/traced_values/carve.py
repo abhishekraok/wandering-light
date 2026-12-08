@@ -152,7 +152,7 @@ def fingerprint(code):
 
 def solution_groups(sources):
     """Solution id -> one id for every copy of that solution (see the module docstring)."""
-    root = {}
+    sources, root = list(sources), {}
 
     def find(x):
         while root.setdefault(x, x) != x:

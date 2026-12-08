@@ -88,16 +88,20 @@ def test_copies_of_one_solution_are_one_group():
         return {"id": sid, "group": group, "solution": code}
 
     groups = carve.solution_groups(
-        [
-            source("kodcode-Taco_1_I", "kodcode", "def f(a):\n    return a + 1\n"),
-            source("kodcode-Taco_1_C", "kodcode", "def f(a):\n    return a + 2\n"),
-            source("kodcode-Leet_9_I", "kodcode", "def g(a):\n    return sum(a)\n"),
-            # the same code under another id, with a docstring and other layout
-            source(
-                "mbpp-7", "outside-v3", 'def g(a):\n    """Sum."""\n    return sum( a )'
-            ),
-            source("mbpp-8", "outside-v3", "def g(a):\n    return max(a)\n"),
-        ]
+        iter(  # read once from a file
+            [
+                source("kodcode-Taco_1_I", "kodcode", "def f(a):\n    return a + 1\n"),
+                source("kodcode-Taco_1_C", "kodcode", "def f(a):\n    return a + 2\n"),
+                source("kodcode-Leet_9_I", "kodcode", "def g(a):\n    return sum(a)\n"),
+                # the same code under another id, with a docstring and other layout
+                source(
+                    "mbpp-7",
+                    "outside-v3",
+                    'def g(a):\n    """Sum."""\n    return sum( a )',
+                ),
+                source("mbpp-8", "outside-v3", "def g(a):\n    return max(a)\n"),
+            ]
+        )
     )
     assert groups["kodcode-Taco_1_I"] == groups["kodcode-Taco_1_C"]
     assert groups["kodcode-Leet_9_I"] == groups["mbpp-7"]
