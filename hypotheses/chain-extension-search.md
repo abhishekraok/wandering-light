@@ -33,7 +33,7 @@ The extended program is the prefix followed by the beam's find, graded on the la
   - By step gap: 16 at one step, 6 at two, and 4 at zero, where the larger task only wraps the smaller value in a list or tuple.
   - By arm: 15 from extend alone, 4 from extend_args alone, and 7 from both.
   - Examples: `dup mul` then `1 add` for `int(a0) ** 2 + 1`; a filter-and-sum for `sum([v for v in a1 if v % 2 == 0])`; `abs(sum(a1) - a2)` from `sum(a1) - a2`.
-- **The losses.** One pair has three arguments, so extend_args was skipped. Two are tuple outputs built around the smaller value, which the restart found with a 9-op program from the arguments. One is a library fit of a 5-op program.
+- **The losses.** Three of the four are in band 6–8, where extension solved 2 pairs against the restart's 4. One pair has three arguments, so extend_args was skipped. Two are tuple outputs built around the smaller value, which the restart found with a 9-op program from the arguments. One is a library fit of a 5-op program.
 - **Limits.**
   - The prefix is free against depth. The suffixes are short and the restart failed well inside depth 48, so depth does not explain the gains.
   - Extension ran with the library off and the restart with it on.
@@ -43,7 +43,7 @@ The extended program is the prefix followed by the beam's find, graded on the la
 
 **What this suggests for the loop.** The 26 programs are training tasks BEST cannot solve from the arguments, 11 of them in bands 4–5 and above. Adding extension to the harvest would put longer programs into round two's training data. That is a new arm, to be registered in [traced-search-then-train](traced-search-then-train.md) before it trains.
 
-Output: `checkpoints/traced-search-train-20261207/extend/extend-train.json`.
+Output: `checkpoints/traced-search-train-20261207/extend/extend-train.json`, with its figure, `extend-train.png`, beside it. The run started at `5b72e28`. The JSON records `24de47b` because the commit is read at the end of the run, and those two commits differ only in a hypothesis file.
 
 ## Code and evidence
 

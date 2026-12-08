@@ -3,6 +3,7 @@
     systemd-run --user --scope -p MemoryMax=12G -p MemorySwapMax=0 -- \
         uv run python experiments/traced_search_train/extend.py PAYLOAD OUT.json \
         --solve SOLVE.json [MORE.json ...] [--checkpoint DIR]
+    uv run python experiments/traced_search_train/extend.py --replot OUT.json
 
 Pairs are two tasks from one reference solution (``behaviour`` is
 ``<solution id>@<node>``) where the smaller's expression is a strict AST
@@ -36,7 +37,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from harvest import NAMES, band, nested, solution, steps  # noqa: E402
+from harvest import (  # noqa: E402
+    INK,
+    MUTED,
+    NAMES,
+    SERIES,
+    band,
+    nested,
+    plt,
+    solution,
+    steps,
+    style,
+)
 
 from wandering_light.solve import BEST, commit, dirty, tasks_digest  # noqa: E402
 from wandering_light.stack_beam import beam_solve, step_all_quiet  # noqa: E402
@@ -107,7 +119,52 @@ def pairs_of(tasks, rows):
                     yield small, large
 
 
+def figure(summary, out):
+    """Pairs solved by restart and by either extension, by the larger task's band."""
+    fig, ax = plt.subplots(figsize=(6.4, 4.0))
+    x = range(len(NAMES))
+    cells = [summary["by_large_band"][n] for n in NAMES]
+    for offset, key, label, colour in (
+        (-0.17, "restart", "search from the arguments", SERIES["hand-written"]),
+        (0.17, "either_extend", "extend the smaller task's program", SERIES["codeio"]),
+    ):
+        heights = [c.get(key, 0) for c in cells]
+        ax.bar(
+            [i + offset for i in x], heights, 0.32, color=colour, label=label, zorder=2
+        )
+        for i, h in zip(x, heights, strict=True):
+            if h:
+                ax.text(
+                    i + offset,
+                    h,
+                    str(h),
+                    ha="center",
+                    va="bottom",
+                    fontsize=8,
+                    color=INK,
+                )
+    ax.set_xticks(
+        list(x),
+        [f"{n}\n{c.get('pairs', 0)} pairs" for n, c in zip(NAMES, cells, strict=True)],
+    )
+    a = summary["all"]
+    style(
+        ax,
+        f"Extending solves {a['extend_only']} larger tasks a fresh search misses, "
+        f"and misses {a['restart_only']}",
+    )
+    ax.set_xlabel("larger task's Python steps", fontsize=9, color=MUTED)
+    ax.set_ylabel("pairs whose larger task is solved", fontsize=9, color=MUTED)
+    ax.legend(frameon=False, fontsize=9, labelcolor=INK)
+    fig.tight_layout()
+    fig.savefig(out, dpi=160)
+
+
 def main(argv=None):
+    if argv is None and sys.argv[1:2] == ["--replot"]:
+        path = Path(sys.argv[2])
+        figure(json.loads(path.read_text())["summary"], path.with_suffix(".png"))
+        return
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("tasks", type=Path)
     parser.add_argument("out", type=Path)
@@ -213,6 +270,7 @@ def main(argv=None):
         )
         + "\n"
     )
+    figure(summary, args.out.with_suffix(".png"))
     print(json.dumps(summary, indent=1))
 
 
