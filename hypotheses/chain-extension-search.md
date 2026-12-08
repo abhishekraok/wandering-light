@@ -1,6 +1,6 @@
 # Does searching from the previous step's program reach the next step of a chain?
 
-**Composes on the training chains (December 8), as registered.** Over 124 pairs the smaller task's program had solved, extending it solved the larger task in **26 pairs that a search from the arguments missed**, and missed 4 that the restart solved. The registered bar was at least 10 gains and at least twice the losses, and the prediction was 15–30 gains with at most 5 losses. The suffixes the beam added are short: median 2 ops, at most 22. On 24 of the 26 gained tasks, the restart ran out at depth 48 looking for a program of about 12 ops. Dev pairs are not read yet.
+**Composes on the training chains (December 8), as registered.** Over 124 pairs the smaller task's program had solved, extending it solved the larger task in **26 pairs that a search from the arguments missed**, and missed 4 that the restart solved. The registered bar was at least 10 gains and at least twice the losses, and the prediction was 15–30 gains with at most 5 losses. The suffixes the beam added are short: median 2 ops, at most 22. On 24 of the 26 gained tasks, the restart ran out at depth 48 looking for a program of about 12 ops. On the final dev split's 12 pairs it gains 1 and loses 1, below the registered 2–5 (below). Dev has too few chains to say more.
 
 A traced reference solution gives tasks along one computation. One task's expression is often an AST subtree of another's, such as `a1 - a2` inside `a0 - (abs(a1 - a2) + 1)`. When BEST has solved the smaller one with a program `p`, starting the search for the larger one from where `p` leaves the stack tests composition directly. The search then needs only the remaining steps. This record measures how many larger tasks that start reaches that a search from the arguments misses. Item 2 of the traced search-then-train brief.
 
@@ -22,6 +22,19 @@ The extended program is the prefix followed by the beam's find, graded on the la
 ## Registration: dev pairs (December 8, before running)
 
 On the final carve's dev split, BEST's baseline (`traced-values-20261207/best-dev.json`, 89/600) solves the smaller task in **12 nested pairs**: 10 with only the smaller solved and 2 with both. 11 larger tasks are distinct. By the larger task's band: 2: 1, 3: 3, 4–5: 7, 9+: 1. By step gap: 4 at one step, 1 at two, 5 at three, 1 at four and 1 at eleven. The pairs and arms are as above, with BEST's dev rows as `restart`. Extension can gain at most 10, so the 10-gain bar cannot apply. The dev reading is reported, not gated. **Prediction:** 2–5 gains and at most 1 loss. Fewer pairs are one step apart here than on train, and gains fall with the gap.
+
+## Dev pairs (December 8)
+
+`extend.py` ran on the final carve's dev split against BEST's baseline rows, at `81fb213`, under the 12 GB cap (`extend/extend-dev.json`).
+
+| | pairs | restart | extend | extend_args | either extend | gains | losses |
+|---|---|---|---|---|---|---|---|
+| all | 12 | 2 | 2 | 0 (2 run) | 2 | **1** | **1** |
+| one step apart | 4 | 1 | 2 | 0 | 2 | 1 | 0 |
+
+- **Below the prediction** (2–5 gains). The gain is `a0 - (abs(a1 - a2) + 1) + 2`, extended one step from `a0 - (abs(a1 - a2) + 1)`. The loss is `a0 - (abs(a1 - a2) + 1)` itself, from a prefix three steps back that consumes `a0`, which the larger task needs again.
+- **Why dev says little.** Seven of the 12 pairs come from one solution (`count-the-number-of-houses-at-a-certain-distance-ii`). Ten have three arguments, so extend_args cannot run on them. Eight are three or more steps apart. On train, gains fell with the gap: 16 at one step, 6 at two.
+- **For the loop:** extension needs a way to keep the arguments a later step uses. extend_args covers one or two arguments; three-argument tasks need a general `dup`/`pick` prefix.
 
 ## Training chains (December 8)
 
