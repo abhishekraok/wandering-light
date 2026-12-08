@@ -3,7 +3,8 @@
 python -m wandering_light.stack_debugger.cli trace --task 359
 python -m wandering_light.stack_debugger.cli trace --behaviour min_pair --seed 3 --json out.json
 python -m wandering_light.stack_debugger.cli serve --port 8010
-python -m wandering_light.stack_debugger.cli serve --traced   # the traced dev split under solve.BEST
+systemd-run --user --scope -p MemoryMax=12G -p MemorySwapMax=0 -- \
+  python -m wandering_light.stack_debugger.cli serve --traced   # traced dev under solve.BEST
 """
 
 from __future__ import annotations

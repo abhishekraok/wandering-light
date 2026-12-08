@@ -278,7 +278,7 @@ function look(t) {   // a square's colour, its strength, and whether it is drawn
   return { c: st.col.unsolved, a: 1 };
 }
 const dimmed = (i) => (st.match && !st.match.has(i)) || (st.fam >= 0 && T[i].f !== st.fam);
-const verdictShort = (t) => ["not solved", "solved", "solved from the library", "fits shown examples only"][t.v] || "training split";
+const verdictShort = (t) => (t.v === -2 ? "not scored by this baseline" : ["not solved", "solved", "solved from the library", "fits shown examples only"][t.v] || "training split");
 function rr(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
 
 function draw() {
@@ -361,7 +361,7 @@ function select(i, o = {}) {
   ensure(i).then(() => { if (st.sel === i) renderSheet(i, o.scroll); });
   for (const d of [-1, 1]) if (T[i + d * D.chunk]) ensure(i + d * D.chunk);
   flyTask(i, o.minK);
-  try { history.replaceState(null, "", "#t" + i); } catch (e) {}
+  try { history.replaceState(null, "", "#" + encodeURIComponent(T[i].id)); } catch (e) {}
 }
 function step(dx, dy) {   // the neighbouring square, across blocks and columns
   const t = T[st.sel]; let b = t.b, s = t.s, j = cell[b][s].indexOf(st.sel), c = j % C, r = Math.floor(j / C);
@@ -383,7 +383,7 @@ function markLine(line, src) {   // the traced expression inside its source line
 }
 function renderSheet(i, scrollTo) {
   const t = T[i], sh = $("#sheet"), c = loaded(i), d = c && c.tasks[i], sol = d && c.sols[d.p], kinds = t.k.split(",");
-  const verdict = t.v < 0 ? (D.baseline ? `<b>Training split.</b> The baseline is scored on dev only.` : "")
+  const verdict = t.v === -2 ? `<b>Not scored by this baseline.</b> Its result file has no row for this task.` : t.v < 0 ? (D.baseline ? `<b>Training split.</b> The baseline is scored on dev only.` : "")
     : t.v === 1 ? `<b>Solved by the baseline search</b>${d && d.prog ? `, in ${d.prog.length} stack op${d.prog.length === 1 ? "" : "s"}:` : "."}`
     : t.v === 2 ? `<b>Solved from the baseline's library</b> of programs it found on earlier tasks:`
     : t.v === 3 ? `<b>Not solved.</b> This program fits the ${D.shown} shown examples and fails the held-out ones:`
@@ -428,7 +428,7 @@ function searchSection(t, d) {
   const b = d.beam, k = D.shown, link = `${D.debugger}/?behaviour=${encodeURIComponent(t.id)}`, S = (b && b.settings) || {};
   let h = `<h3 id="search-h">What the baseline search did</h3>`;
   if (b) {
-    const r = b.result, found = r.program ? (r.solved ? "found a program that passes the held-out examples" : "found a program that fits the shown examples only") : "found no program";
+    const r = b.result, found = !r.program ? "found no program" : r.solved ? "found a program that passes the held-out examples" : r.shown === false ? "found a program the beam accepted that fails grading on the shown examples (the grader charges fuel for the whole program, the beam per op)" : "found a program that fits the shown examples only";
     h += `<p class="note">Rerun through the stack debugger, it ${found}: it ended at ${esc(r.termination.replace("_", " "))}, depth ${r.depth}, after ${fmt.format(r.expansions)} node expansions in ${r.seconds} s. ${t.lib ? "The scored run took its program from its library of earlier finds; this rerun searches from scratch." : b.matches_baseline === null ? "The baseline file has no row for this task." : b.matches_baseline ? "Same depth and expansions as the scored run." : `<b>Differs from the scored run:</b> ${esc(JSON.stringify(b.differs))}.`}${b.stale.length ? ` <b>Caveat:</b> ${esc(b.stale.join("; "))}.` : ""}</p>`;
     if (r.program) h += `<div class="verdict">The rerun's own program, ${r.program.length} op${r.program.length === 1 ? "" : "s"}, found at depth ${r.depth}, one op deeper than the table reaches (its parent need not be the row shown there):<code>${esc(r.program.join(" "))}</code></div>`;
     h += b.first_ops.length ? `<p class="note">The policy's first move, of ${b.legal_first_ops} legal ops: ${b.first_ops.map(([o, q]) => `<code>${esc(o)}</code> ${Math.round(q * 100)}%`).join(", ")}.</p>` : `<p class="note">The search fit on its first op, before the policy ranked anything.</p>`;
@@ -573,11 +573,13 @@ fetch("data/map.json").then((r) => { if (!r.ok) throw new Error(r.status); retur
   D = m; T = m.tasks; $("#load").hidden = true;
   if (!D.baseline) $("#m-baseline").hidden = true;
   legend(); buildWorld(); cam.x = W0 / 2; cam.y = H0 / 2; cam.k = fitK();
-  const dev = T.filter((t) => !t.s).length, sols = (D.splits.dev.solutions || 0) + (D.splits.train.solutions || 0);
+  const dev = T.filter((t) => !t.s).length;
   const won = T.filter((t) => t.v === 1 || t.v === 2).length;
-  $("#totals").textContent = `${fmt.format(dev)} dev tasks, ${D.sample.per_band} per column, of ${fmt.format(D.sample.dev)}${sols ? ` · cut from ${fmt.format(sols)} Python solutions` : ""} · baseline solves ${won} of these, ${D.baseline.solved} of all ${D.baseline.tasks}${D.baseline.stale ? " (scored on an earlier payload)" : ""}`;
+  $("#totals").textContent = `${fmt.format(dev)} dev tasks, ${D.sample.per_band} per column, of ${fmt.format(D.sample.dev)}${D.sample.solutions ? ` · from ${fmt.format(D.sample.solutions)} Python solutions` : ""} · baseline solves ${won} of these, ${D.baseline.solved} of all ${D.baseline.tasks}${D.baseline.stale ? " (scored on an earlier payload)" : ""}`;
   if (innerWidth >= 1500) toggleIndex(true); else renderIndex();
-  const h = /^#t(\d+)$/.exec(location.hash); if (h && T[+h[1]]) select(+h[1], { minK: 128 });
+  // a link names its task; the old #tN positions are not followed, since the sample moved them
+  const want = decodeURIComponent(location.hash.slice(1)), at = T.findIndex((t) => t.id === want);
+  if (at >= 0) select(at, { minK: 128 });
   redraw();
 }).catch(() => { $("#load").textContent = "The task map did not load (data/map.json). Build it with experiments/traced_values/atlas.py."; $("#totals").textContent = ""; });
 </script>

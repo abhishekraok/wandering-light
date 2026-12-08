@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(HERE))
-from atlas import sample  # noqa: E402
+from atlas import file_sha256, recorded, sample  # noqa: E402
 from trace_values import git_head  # noqa: E402
 
 from wandering_light.solve import BEST  # noqa: E402
@@ -91,6 +91,7 @@ def summary(payload, row, recorded):
                 "expansions",
                 "seconds",
                 "program",
+                "shown",
                 "solved",
             )
         },
@@ -110,7 +111,7 @@ def main():
     rows = baseline["rows"]
     by_id = {r["behaviour"]: r for r in rows}
     out = run / "atlas-beams.jsonl"
-    done = {json.loads(line)["id"] for line in out.open()} if out.exists() else set()
+    done = {row["id"] for row in recorded(out)}
     context = DebugContext.load(
         corpus_manifest=TRACED_MANIFEST,
         split="dev",
@@ -153,7 +154,7 @@ def main():
                 by_id.get(context.tasks[index].behaviour),
                 {
                     "dev_sha256": context.provenance["corpus"]["sha256"],
-                    "baseline_tasks_sha256": baseline["tasks_sha256"],
+                    "baseline_sha256": file_sha256(run / "best-dev.json"),
                     "settings": settings.to_dict(),
                 },
             )

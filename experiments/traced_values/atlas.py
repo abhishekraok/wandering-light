@@ -43,6 +43,30 @@ PINNED = ("kodcode-Filter_38770_I@3",)
 DEBUGGER = "http://127.0.0.1:8010"
 
 
+def file_sha256(path):
+    import hashlib
+
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def recorded(path):
+    """The complete rows of a JSONL file; a torn last line (an interrupted
+    append) is dropped, and the file is cut back to the complete rows."""
+    if not path.exists():
+        return []
+    lines = path.read_text().splitlines(keepends=True)
+    rows = []
+    for n, line in enumerate(lines):
+        try:
+            rows.append(json.loads(line))
+        except json.JSONDecodeError:
+            if n != len(lines) - 1:
+                raise
+            print(f"CAVEAT: dropped a torn last line of {path.name}")
+            path.write_text("".join(lines[:n]))
+    return rows
+
+
 def sample(dev, rows):
     """Dev payload indices for the atlas, in band order.
 
@@ -103,12 +127,8 @@ def main():
     }
     dev = load(OUT / f"{NAME}_dev.jsonl.gz")
     chosen = {dev[i].behaviour: i for i in sample(dev, result["rows"])}
-    beams_file = run / "atlas-beams.jsonl"
-    beams = (
-        {b["id"]: b for b in map(json.loads, beams_file.open())}
-        if beams_file.exists()
-        else {}
-    )
+    beams = {b["id"]: b for b in recorded(run / "atlas-beams.jsonl")}
+    baseline_sha = file_sha256(Path(sys.argv[2]))
     dev_sha = json.loads((OUT / "manifest.json").read_text())["splits"]["dev"]["sha256"]
 
     def beam_of(behaviour):
@@ -119,7 +139,7 @@ def main():
         stale = []
         if b.get("dev_sha256") != dev_sha:
             stale.append("it was recorded on a different dev payload")
-        if b.get("baseline_tasks_sha256") != result["tasks_sha256"]:
+        if b.get("baseline_sha256") != baseline_sha:
             stale.append("it was compared with a different baseline file")
         return {**b, "stale": stale}
 
@@ -171,8 +191,10 @@ def main():
 
     def solved(t):
         r = verdict.get(t["id"])
-        if split[t["id"]] != "dev" or r is None:
+        if split[t["id"]] != "dev":
             return -1
+        if r is None:  # a dev task this baseline file has no row for
+            return -2
         if r["solved"]:
             return 2 if r["source"] == "library" else 1
         return 3 if r["shown_fit"] else 0
@@ -259,6 +281,7 @@ def main():
                     "solved_cap": SOLVED,
                     "seed": SEED,
                     "dev": len(dev),
+                    "solutions": len(parents),
                 },
                 "debugger": DEBUGGER,
                 "tasks": light,

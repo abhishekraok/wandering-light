@@ -324,3 +324,12 @@ def test_atlas_sample_takes_twenty_per_band_caps_solves_and_keeps_the_pinned_tas
             part = picked[b * atlas.PER_BAND : (b + 1) * atlas.PER_BAND]
             assert all(low <= int(dev[i].tags[3][6:]) <= high for i in part)
             assert sum(rows[i]["solved"] for i in part) == atlas.SOLVED
+
+
+def test_recorded_drops_a_torn_last_line_and_cuts_the_file_back(tmp_path):
+    atlas = _module("atlas")
+    path = tmp_path / "beams.jsonl"
+    path.write_text('{"id": "a"}\n{"id": "b"}\n{"id": "c", "le')
+    assert [r["id"] for r in atlas.recorded(path)] == ["a", "b"]
+    assert path.read_text() == '{"id": "a"}\n{"id": "b"}\n'
+    assert atlas.recorded(tmp_path / "missing.jsonl") == []
