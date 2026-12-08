@@ -13,14 +13,16 @@ made public is a release and needs --public, which is the owner's call. Without
 A task is one closed expression over one argument-type signature, each bound
 variable renamed in its own scope (`[x for x in a0]` and `[n for n in a0]` are
 one task). Of several instances the hand-written one is kept before CodeI/O's
-before KodCode's, then the first in sha1(id) order. A task whose expression is
-also a graded value of a world-v3 eval solution is left out of both sets.
+before KodCode's, then the first in sha1(id) order. A task that is also a
+graded value of a world-v3 eval solution is left out of both sets: the same
+expression, or the same outputs on at least MATCH shared inputs and different
+outputs on none.
 
 Dev takes PER_BAND tasks per step band, a third from each family (hand-written
 benchmarks, CodeI/O, KodCode) in sha1(id) order, a short family's share going
 to the others in turn. Training is every other task, except those whose
-solution also gave a dev task and those whose expression is a graded value of
-a world-v3 dev solution (train nothing on world-v3 dev). Copies of one solution
+solution also gave a dev task and those that are a graded value of a world-v3
+dev solution, in the same sense (train nothing on world-v3 dev). Copies of one solution
 count as one: the same code once layout, comments and docstrings are set
 aside, or KodCode's instruct (_I) and complete (_C) forms of one question.
 """
@@ -33,7 +35,7 @@ import re
 import subprocess
 import sys
 import warnings
-from collections import Counter
+from collections import Counter, defaultdict
 from dataclasses import asdict
 from pathlib import Path
 
@@ -52,6 +54,7 @@ NAME = "stack_pbe_traced_v1"
 OUT = ROOT / "wandering_light/evals/data" / NAME
 REPO_ID = "abhishekraok/wandering-light-stack-pbe-traced-v1"
 PER_BAND, SHOWN = 100, 6
+MATCH = 3  # shared inputs on which two values agree, and differ on none, to be one
 BANDS = [
     ("0-1", 0, 1),
     ("2", 2, 2),
@@ -82,9 +85,9 @@ def band(steps):
 COMPS = (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
 
 
-def key(expr, args):
-    """The expression with each bound variable renamed in its own scope, plus the argument types."""
-    tree, fresh = ast.parse(expr, mode="eval"), iter(range(10**6))
+def rename(tree):
+    """Give each bound variable a fresh name `_vN` in its own scope, in place."""
+    fresh = iter(range(10**6))
 
     def visit(node, env):
         if isinstance(node, COMPS):
@@ -117,11 +120,45 @@ def key(expr, args):
                 visit(child, env)
 
     visit(tree, {})
+    return tree
+
+
+def key(expr, args):
+    """The expression with each bound variable renamed in its own scope, plus the argument types."""
     return (
-        ast.unparse(tree)
+        ast.unparse(rename(ast.parse(expr, mode="eval")))
         + " | "
         + ",".join("list" if isinstance(a, list) else "int" for a in args)
     )
+
+
+def reference(rows):
+    """World-v3 graded values: their keys, and every input's output by value id."""
+    keys, outputs = set(), defaultdict(list)
+    for r in rows:
+        keys.add(key(r["expr"], r["examples"][0]["args"]))
+        for e in r["examples"]:
+            outputs[json.dumps(e["args"])].append((r["id"], json.dumps(e["out"])))
+    return keys, outputs
+
+
+NONE = (frozenset(), {})
+
+
+def matches(t, k, ref):
+    """Whether a task is one of the reference values (see the module docstring)."""
+    keys, outputs = ref
+    if k in keys:
+        return True
+    agree, differ = Counter(), set()
+    for e in t["examples"]:
+        out = json.dumps(e["out"])
+        for rid, o in outputs.get(json.dumps(e["args"]), ()):
+            if o == out:
+                agree[rid] += 1
+            else:
+                differ.add(rid)
+    return any(n >= MATCH and rid not in differ for rid, n in agree.items())
 
 
 def order(t):
@@ -168,7 +205,7 @@ def solution_groups(sources):
     return {s["id"]: find(s["id"]) for s in sources}
 
 
-def carve(tasks, eval_keys, dev_keys=frozenset(), groups=None):
+def carve(tasks, evals=NONE, devs=NONE, groups=None):
     """(dev, train, left out as eval values, why the rest were left out of training)."""
     groups = groups or {}
 
@@ -180,7 +217,8 @@ def carve(tasks, eval_keys, dev_keys=frozenset(), groups=None):
         tasks, key=lambda t: (FAMILIES.index(FAMILY[t["group"]]), order(t))
     ):
         k = key(t["expr"], t["examples"][0]["args"])
-        (dropped if k in eval_keys else distinct).setdefault(k, t)
+        if k not in distinct and k not in dropped:
+            (dropped if matches(t, k, evals) else distinct)[k] = t
     dev = {}
     for name, _, _ in BANDS:
         pools = {
@@ -209,7 +247,9 @@ def carve(tasks, eval_keys, dev_keys=frozenset(), groups=None):
     held = {solution(t) for t in dev.values()}
     rest = {k: t for k, t in distinct.items() if k not in dev}
     train = {
-        k: t for k, t in rest.items() if solution(t) not in held and k not in dev_keys
+        k: t
+        for k, t in rest.items()
+        if solution(t) not in held and not matches(t, k, devs)
     }
     left = Counter(
         "sibling" if solution(t) in held else "world-dev"
@@ -284,17 +324,10 @@ def main():
     def digest(name):
         return "sha256:" + hashlib.sha256((run / name).read_bytes()).hexdigest()
 
-    def keys(group):
-        return {key(t["expr"], t["examples"][0]["args"]) for t in read(group)}
-
-    eval_keys, dev_keys, fit_keys = (
-        keys("world-eval"),
-        keys("world-dev"),
-        keys("world-fit"),
-    )
+    evals, devs, fits = (reference(read(g)) for g in WORLD)
     groups = solution_groups(map(json.loads, (run / "sources.jsonl").open()))
     dev, train, dropped, left = carve(
-        [t for g in FAMILY for t in read(g)], eval_keys, dev_keys, groups
+        [t for g in FAMILY for t in read(g)], evals, devs, groups
     )
     OUT.mkdir(parents=True, exist_ok=True)
     traced = {
@@ -331,6 +364,7 @@ def main():
         },
         "config": {
             "per_band": PER_BAND,
+            "match_shared_inputs": MATCH,
             "shown": SHOWN,
             "bands": [b[0] for b in BANDS],
             "input_seed": 17,
@@ -368,10 +402,12 @@ def main():
                 "sibling"
             ],
             "left_out_of_training_as_a_world_v3_dev_value": left["world-dev"],
-            "also_a_world_v3_dev_value": {"dev": sum(k in dev_keys for k in dev)},
+            "also_a_world_v3_dev_value": {
+                "dev": sum(matches(t, k, devs) for k, t in dev.items())
+            },
             "also_a_world_v3_fit_value": {
-                "dev": sum(k in fit_keys for k in dev),
-                "train": sum(k in fit_keys for k in train),
+                split: sum(matches(t, k, fits) for k, t in tasks.items())
+                for split, tasks in (("dev", dev), ("train", train))
             },
         },
     }

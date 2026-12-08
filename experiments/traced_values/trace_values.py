@@ -5,11 +5,13 @@
     uv run --with sortedcontainers python experiments/traced_values/trace_values.py $RUN [group ...]
         # -> $RUN/graded-<group>.jsonl, $RUN/traced-<group>.jsonl
     WL_RESUME=1 keeps what an interrupted run wrote; WL_LIMIT=N traces a sample; WL_WORKERS sets the pool.
+    ... trace_values.py $RUN --regrade   # recount steps in the graded files after a change to steps()
 
-The solutions are downloaded code. Each runs in a child under bubblewrap when
-`bwrap` is installed: no network, a read-only filesystem, and no home directory
-beyond this Python and these scripts. Without it the child runs unconfined and
-every summary row says `"sandbox": "none"`. Some LeetCode solutions import
+The solutions are downloaded code. Each runs in a child under bubblewrap: no
+network, a read-only filesystem, and no home directory beyond this Python, its
+packages and these scripts (not the checkout, whose runs and drafts stay
+hidden). Without a working bwrap the tracer stops, unless WL_UNSANDBOXED=1, and
+then every summary row says `"sandbox": "none"`. Some LeetCode solutions import
 sortedcontainers, hence --with.
 
 Per solution: its given inputs plus inputs drawn the way world-v3 extends tests
@@ -22,8 +24,10 @@ the examples; one task per distinct value vector of a solution.
 A task is graded when its expression, with the solution's single-assignment
 top-level locals inlined, depends on the arguments alone and reproduces every
 recorded value. `steps` counts the distinct applications in that expression
-(calls, operators, subscripts, comprehension clauses): the reference's count,
-so an upper bound on the shortest program. Ungraded tasks are counted, not
+(calls, operators, subscripts, comprehension clauses; see steps()): the
+reference's count, so an upper bound on the shortest program. Of several
+expressions with one value vector only the one with the fewest steps before
+inlining is graded, so a vector is lost when that one does not close. Ungraded tasks are counted, not
 written. Calls are cut off by a one-second alarm, so a slow solution's tasks
 can differ between runs; carve.py's manifest pins what was built.
 """
@@ -45,7 +49,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "experiments" / "world_behaviours"))
+sys.path.insert(0, str(HERE))
 import extract  # noqa: E402
+from carve import rename  # noqa: E402
 
 GROUPS = [
     "outside-v3",
@@ -118,7 +124,12 @@ def sandbox():
     if not bwrap:
         return []
     need = {sys.executable, sys.prefix, sys.base_prefix, sys.exec_prefix, str(HERE)}
-    need |= {p for p in sys.path if p and Path(p).is_dir()}
+    # not the checkout an editable install puts on the path: its runs and drafts stay hidden
+    need |= {
+        p
+        for p in sys.path
+        if p and Path(p).is_dir() and Path(p).resolve() != ROOT.resolve()
+    }
     hide = [d for d in ("/home", "/root", "/mnt", "/media", "/tmp") if Path(d).is_dir()]
     binds = sorted(p for p in exposed(need) if any(p.startswith(d + "/") for d in hide))
     return [
@@ -130,7 +141,7 @@ def sandbox():
     ]
 
 
-SANDBOX = sandbox()
+SANDBOX = []  # set in main, once the sandbox is known to work
 
 
 def child(script_args, payload, timeout):
@@ -282,13 +293,54 @@ def inline(e, defs, line, depth=0):
 
 
 def steps(e):
-    apps = {ast.dump(n) for n in ast.walk(e) if isinstance(n, APP)}
-    return len(apps) + sum(
-        1 + len(g.ifs)
-        for n in ast.walk(e)
-        if isinstance(n, COMPS)
-        for g in n.generators
-    )
+    """Applications plus comprehension clauses, each distinct computation counted once.
+
+    Two subtrees are one computation when they match once the variables bound
+    inside them are numbered by position. A variable bound outside keeps its
+    binder's own name, so `x % 2` under two different `for x` counts twice.
+    """
+    e, seen, count = rename(copy.deepcopy(e)), set(), 0
+
+    def canon(n):
+        local = {}
+        for m in ast.walk(n):
+            if isinstance(m, ast.Name) and isinstance(m.ctx, ast.Store):
+                local.setdefault(m.id, f"_l{len(local)}")
+            elif isinstance(m, ast.arg):
+                local.setdefault(m.arg, f"_l{len(local)}")
+        n = copy.deepcopy(n)
+        for m in ast.walk(n):
+            if isinstance(m, ast.Name) and m.id in local:
+                m.id = local[m.id]
+            elif isinstance(m, ast.arg) and m.arg in local:
+                m.arg = local[m.arg]
+        return ast.dump(n)
+
+    def visit(n):
+        nonlocal count
+        if isinstance(n, (*APP, *COMPS)):
+            c = canon(n)
+            if c in seen:
+                return
+            seen.add(c)
+            count += (
+                1 if isinstance(n, APP) else sum(1 + len(g.ifs) for g in n.generators)
+            )
+        for child in ast.iter_child_nodes(n):
+            visit(child)
+
+    visit(e)
+    return count
+
+
+def regrade(run):
+    """Recount `steps` in the graded files from their expressions, after a change to steps()."""
+    for path in sorted(run.glob("graded-*.jsonl")):
+        rows = [json.loads(line) for line in path.open()]
+        for t in rows:
+            t["steps"] = steps(ast.parse(t["expr"], mode="eval").body)
+        path.write_text("".join(json.dumps(t) + "\n" for t in rows))
+    (run / "regrade-commit.txt").write_text(git_head() + "\n")
 
 
 def close(task, fn):
@@ -386,9 +438,36 @@ def whole_lines(path):
     return rows
 
 
+def git_head():
+    done = subprocess.run(
+        ["git", "rev-parse", "--short", "HEAD"],
+        capture_output=True,
+        text=True,
+        cwd=ROOT,
+        check=False,
+    )
+    return done.stdout.strip()
+
+
 def main():
     run = Path(sys.argv[1]).resolve()
+    if sys.argv[2:] == ["--regrade"]:
+        return regrade(run)
     groups = sys.argv[2:] or GROUPS
+    SANDBOX[:] = sandbox()
+    works = (
+        SANDBOX
+        and not subprocess.run(
+            [*SANDBOX, sys.executable, "-I", "-c", "pass"],
+            capture_output=True,
+            check=False,
+        ).returncode
+    )
+    if not works and os.environ.get("WL_UNSANDBOXED") != "1":
+        sys.exit(
+            "no working bubblewrap sandbox: install bwrap, or set WL_UNSANDBOXED=1 to run"
+            " the downloaded solutions with this user's access"
+        )
     items = [json.loads(line) for line in (run / "sources.jsonl").open()]
     for group in groups:
         todo = [it for it in items if it["group"] == group]

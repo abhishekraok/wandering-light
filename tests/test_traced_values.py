@@ -52,6 +52,20 @@ def test_close_inlines_single_assignment_locals_and_counts_steps():
     assert _close("len(nums)", 3) == ("len(a0)", 1)
 
 
+def test_steps_count_a_computation_once_whatever_its_variables_are_called():
+    def steps(expr):
+        return trace_values.steps(ast.parse(expr, mode="eval").body)
+
+    # two `% 2` under two binders are two applications, however the binders are named
+    assert steps("[x % 2 for x in a0] + [x % 2 for x in a1]") == steps(
+        "[x % 2 for x in a0] + [y % 2 for y in a1]"
+    )
+    # an inlined local used twice is computed once: sum, len, *, %, ==, for, if
+    evens = "[n for n in a0 if n % 2 == 0]"
+    assert steps(f"sum({evens}) * len({evens})") == 7
+    assert steps("f(g(a0)) + g(a0)") == 3
+
+
 def test_close_refuses_a_local_that_is_reassigned():
     # `count` is stored twice, so its value depends on the loop, not on one expression
     assert _close("count + k", 8) is None
@@ -137,8 +151,8 @@ def test_carve_splits_by_solution_and_leaves_eval_values_out(
             "kodcode", "kodcode-5", 0, "sum(a0) - 1"
         ),  # also an eval solution's value
     ]
-    eval_keys = {carve.key("sum(a0) - 1", [[0]])}
-    dev, train, dropped, left = carve.carve(tasks, eval_keys)
+    evals = carve.reference([_task("world-eval", "mbpp-9", 0, "sum(a0) - 1")])
+    dev, train, dropped, left = carve.carve(tasks, evals)
     ids = {t["id"] for t in dev.values()}
     assert len(ids & {"mbpp-1@0", "mbpp-1@1"}) == 1  # a third of the band per family
     assert "codeio-1@0" in ids
@@ -164,13 +178,33 @@ def test_carve_keeps_copies_and_world_dev_values_out_of_training(
     ]
     dev, train, _, left = carve.carve(
         tasks,
-        eval_keys=set(),
-        dev_keys={carve.key("max(a0) + 1", [[0]])},
+        devs=carve.reference([_task("world-dev", "mbpp-9", 0, "max(a0) + 1")]),
         groups={"mbpp-1": "g", "kodcode-1_I": "g"},
     )
     assert [t["id"] for t in dev.values()] == ["mbpp-1@0"]
     assert [t["id"] for t in train.values()] == ["kodcode-3_I@0"]
     assert left == {"sibling": 1, "world-dev": 1}
+
+
+def test_a_value_matches_a_world_v3_value_by_its_outputs_on_shared_inputs():
+    def value(expr, pairs):
+        return {
+            "id": expr,
+            "expr": expr,
+            "examples": [{"args": [a], "out": out} for a, out in pairs],
+        }
+
+    ref = carve.reference([value("a0 * a0 * a0", [(1, 1), (2, 8), (3, 27), (4, 64)])])
+
+    def matches(expr, pairs):
+        t = value(expr, pairs)
+        return carve.matches(t, carve.key(expr, [1]), ref)
+
+    assert matches("a0 ** 3", [(2, 8), (3, 27), (4, 64), (9, 729)])
+    assert not matches("a0 ** 3", [(2, 8), (3, 27), (9, 729)])  # two shared inputs
+    assert not matches(
+        "a0 * 4", [(1, 4), (2, 8), (3, 12), (4, 16)]
+    )  # differs on 1, 3, 4
 
 
 def test_manifest_counts_agree_and_dev_is_per_band():

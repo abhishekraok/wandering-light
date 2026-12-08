@@ -47,6 +47,11 @@ def main():
         print(
             "CAVEAT: the result was scored on a different dev payload than the one here"
         )
+    unscored = sum(t.behaviour not in rows for t in sets["dev"])
+    if unscored:
+        print(
+            f"CAVEAT: {unscored} dev tasks have no verdict in the result: unsolved here"
+        )
 
     def where(split, name, family=None):
         return [
@@ -58,8 +63,9 @@ def main():
 
     def solved(tasks, source=None):
         return sum(
-            rows[t.behaviour]["solved"]
-            and source in (None, rows[t.behaviour]["source"])
+            bool(r := rows.get(t.behaviour))
+            and r["solved"]
+            and source in (None, r["source"])
             for t in tasks
         )
 
@@ -68,6 +74,7 @@ def main():
         "result": Path(sys.argv[1]).name,
         "tasks_sha256": result["tasks_sha256"],
         "scored_on_this_payload": same,
+        "dev_tasks_without_a_verdict": unscored,
         "commit": result["commit"],
         "dirty": result["dirty"],
         "checkpoint": result["checkpoint"],
