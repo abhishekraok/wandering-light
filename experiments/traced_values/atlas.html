@@ -398,8 +398,8 @@ function renderSheet(i, scrollTo) {
       const [e, n, line, args, out, where, go] = v, me = go === i && (where === "dev" || where === "train");
       const w = me ? "<b>this task</b>" : where === "dev" ? "<b>a dev task</b>" : where === "train" ? "<b>a training task</b>"
         : where === "same" ? "left out here: <b>the same expression is kept from another solution</b>"
-        : where === "eval" ? "left out: also a value of a world-v3 eval solution"
-        : where === "wdev" ? "left out of training: also a value of a world-v3 dev solution" : "left out of training: its solution also gave a dev task";
+        : where === "eval" ? "left out: it computes a world-v3 eval task"
+        : where === "wdev" ? "left out of training: it computes a world-v3 dev task" : "left out of training: the solution kept for this expression also gave a dev task";
       h += `<button class="val${me ? " cur" : ""}"${go >= 0 && !me ? ` data-go="${go}"` : ""}><span class="n">${n}</span><span class="x">${esc(e)}</span><span class="o">→ ${esc(out)}${args.join("\u0001") === first ? "" : ` &nbsp;(on ${esc(args.map((a, j) => `a${j} = ${a}`).join(", "))})`}</span><span class="w">line ${line} · ${w}</span></button>`;
     }
     h += `</div>`;

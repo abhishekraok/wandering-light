@@ -5,11 +5,13 @@
     uv run --with sortedcontainers python experiments/traced_values/trace_values.py $RUN [group ...]
         # -> $RUN/graded-<group>.jsonl, $RUN/traced-<group>.jsonl
     WL_RESUME=1 keeps what an interrupted run wrote; WL_LIMIT=N traces a sample; WL_WORKERS sets the pool.
+    ... trace_values.py $RUN --regrade   # recount steps in the graded files after a change to steps()
 
-The solutions are downloaded code. Each runs in a child under bubblewrap when
-`bwrap` is installed: no network, a read-only filesystem, and no home directory
-beyond this Python and these scripts. Without it the child runs unconfined and
-every summary row says `"sandbox": "none"`. Some LeetCode solutions import
+The solutions are downloaded code. Each runs in a child under bubblewrap: no
+network, a read-only filesystem, and no home directory beyond this Python, its
+packages and these scripts (not the checkout, whose runs and drafts stay
+hidden). Without a working bwrap the tracer stops, unless WL_UNSANDBOXED=1, and
+then every summary row says `"sandbox": "none"`. Some LeetCode solutions import
 sortedcontainers, hence --with.
 
 Per solution: its given inputs plus inputs drawn the way world-v3 extends tests
@@ -22,8 +24,10 @@ the examples; one task per distinct value vector of a solution.
 A task is graded when its expression, with the solution's single-assignment
 top-level locals inlined, depends on the arguments alone and reproduces every
 recorded value. `steps` counts the distinct applications in that expression
-(calls, operators, subscripts, comprehension clauses): the reference's count,
-so an upper bound on the shortest program. Ungraded tasks are counted, not
+(calls, operators, subscripts, comprehension clauses; see steps()): the
+reference's count, so an upper bound on the shortest program. Of several
+expressions with one value vector only the one with the fewest steps before
+inlining is graded, so a vector is lost when that one does not close. Ungraded tasks are counted, not
 written. Calls are cut off by a one-second alarm, so a slow solution's tasks
 can differ between runs; carve.py's manifest pins what was built.
 """
@@ -38,6 +42,7 @@ import random
 import shutil
 import subprocess
 import sys
+import tempfile
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -45,7 +50,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "experiments" / "world_behaviours"))
+sys.path.insert(0, str(HERE))
 import extract  # noqa: E402
+from carve import rename  # noqa: E402
 
 GROUPS = [
     "outside-v3",
@@ -70,22 +77,38 @@ APP = (
 )
 COMPS = (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
 VERIFY = r"""
-import json, signal, sys
+import json, resource, signal, sys
+resource.setrlimit(resource.RLIMIT_AS, (1 << 30, 1 << 30))
 def stop(*_): raise TimeoutError
 signal.signal(signal.SIGALRM, stop)
 out = []
+SLOW = (TimeoutError, MemoryError, RecursionError)
 for job in json.load(sys.stdin):
+    # lenient: skip examples too slow to run; a match needs 3 that agree and none that differ
+    lenient, agreed = job.get("lenient"), 0
     try:
         code = compile(job["expr"], "<expr>", "eval")
         good = True
         for ex in job["examples"]:
-            signal.alarm(1)
-            r = eval(code, {f"a{i}": a for i, a in enumerate(json.loads(json.dumps(ex["args"])))})
-            signal.alarm(0)
+            try:
+                signal.alarm(1)
+                r = eval(code, {f"a{i}": a for i, a in enumerate(json.loads(json.dumps(ex["args"])))})
+                signal.alarm(0)
+            except SLOW:
+                signal.alarm(0)
+                if not lenient:
+                    raise
+                continue
             r = list(r) if isinstance(r, tuple) else r
             if isinstance(r, bool) or r != ex["out"]:
                 good = False
                 break
+            agreed += 1
+        if good and lenient and agreed < 3:
+            good = None  # undecided
+    except SLOW:
+        signal.alarm(0)
+        good = None  # undecided
     except BaseException:
         signal.alarm(0)
         good = False
@@ -95,61 +118,87 @@ print(json.dumps(out))
 
 
 def exposed(paths):
-    """The directories to bind so each path opens under its own name, links on the way included."""
-    out, todo = set(), [Path(p) for p in paths]
+    """What makes each path open under its own name: directories to bind, and links on the way."""
+    dirs, links, todo = set(), {}, [Path(p) for p in paths]
     while todo:
         p = todo.pop()
         for part in [*reversed(p.parents), p]:
             if (
                 part.is_symlink()
-            ):  # bind the link's directory, then follow where it points
-                out.add(str(part.parent))
+            ):  # recreate the link alone, then follow where it points
+                links[str(part)] = os.readlink(part)
                 target = part.parent / os.readlink(part) / p.relative_to(part)
                 todo.append(Path(os.path.normpath(target)))
                 break
         else:
-            out.add(str(p if p.is_dir() else p.parent))
-    return out
+            dirs.add(str(p if p.is_dir() else p.parent))
+    return dirs, links
+
+
+def under(path, dirs):
+    return any(path == d or path.startswith(d + "/") for d in dirs)
+
+
+SYSTEM = ("/usr", "/bin", "/sbin", "/lib", "/lib32", "/lib64", "/etc")
 
 
 def sandbox():
-    """A bubblewrap prefix: no network, read-only files, homes hidden but for Python and HERE."""
+    """A bubblewrap prefix: no network, and of the files only the system's, Python's and HERE, read-only."""
     bwrap = shutil.which("bwrap")
     if not bwrap:
         return []
+    # Python, its packages (not other path entries, such as the checkout an editable
+    # install adds) and these scripts
     need = {sys.executable, sys.prefix, sys.base_prefix, sys.exec_prefix, str(HERE)}
-    need |= {p for p in sys.path if p and Path(p).is_dir()}
-    hide = [d for d in ("/home", "/root", "/mnt", "/media", "/tmp") if Path(d).is_dir()]
-    binds = sorted(p for p in exposed(need) if any(p.startswith(d + "/") for d in hide))
+    need |= {
+        p
+        for p in sys.path
+        if Path(p).is_dir() and Path(p).name in ("site-packages", "dist-packages")
+    }
+    system = [d for d in SYSTEM if Path(d).exists()]
+    dirs, links = exposed(need)
+    binds = [*system, *sorted(p for p in dirs if not under(p, system))]
+    links = sorted((p, to) for p, to in links.items() if not under(p, binds))
     return [
         bwrap,
-        *("--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc"),
-        *(arg for d in hide for arg in ("--tmpfs", d)),
         *(arg for p in binds for arg in ("--ro-bind", p, p)),
+        *(arg for p, to in links for arg in ("--symlink", to, p)),
+        *("--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp"),
         *("--unshare-net", "--unshare-pid", "--die-with-parent"),
     ]
 
 
-SANDBOX = sandbox()
+SANDBOX = []  # set in main, once the sandbox is known to work
+
+
+OUTPUT_CAP = 64 << 20  # bytes a child may write: more kills it, a failed trace
 
 
 def child(script_args, payload, timeout):
-    try:
-        p = subprocess.run(
-            [*SANDBOX, sys.executable, "-I", *script_args],
-            input=json.dumps(payload),
-            capture_output=True,
-            text=True,
-            timeout=timeout,
-            cwd=HERE,
-            env={"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"},
-            check=False,
-        )
-        return (
-            json.loads(p.stdout.strip().splitlines()[-1]) if p.stdout.strip() else None
-        )
-    except (subprocess.TimeoutExpired, json.JSONDecodeError):
-        return None
+    with tempfile.TemporaryFile() as out:
+        try:
+            subprocess.run(
+                [
+                    *SANDBOX,
+                    "/usr/bin/prlimit",
+                    f"--fsize={OUTPUT_CAP}",
+                    sys.executable,
+                    "-I",
+                    *script_args,
+                ],
+                input=json.dumps(payload).encode(),
+                stdout=out,
+                stderr=subprocess.DEVNULL,
+                timeout=timeout,
+                cwd=HERE,
+                env={"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"},
+                check=False,
+            )
+            out.seek(0)
+            text = out.read(OUTPUT_CAP + 1).decode(errors="replace").strip()
+            return json.loads(text.splitlines()[-1]) if text else None
+        except (subprocess.TimeoutExpired, json.JSONDecodeError):
+            return None
 
 
 def inputs(item):
@@ -282,13 +331,60 @@ def inline(e, defs, line, depth=0):
 
 
 def steps(e):
-    apps = {ast.dump(n) for n in ast.walk(e) if isinstance(n, APP)}
-    return len(apps) + sum(
-        1 + len(g.ifs)
-        for n in ast.walk(e)
-        if isinstance(n, COMPS)
-        for g in n.generators
-    )
+    """Applications plus comprehension clauses, each distinct computation counted once.
+
+    Two subtrees are one computation when they match once the variables bound
+    inside them are numbered by position. A variable bound outside keeps its
+    binder's own name, so `x % 2` under two different `for x` counts twice.
+    """
+    e, seen, count = rename(copy.deepcopy(e)), set(), 0
+
+    def canon(n):
+        local = {}
+        for m in ast.walk(n):
+            if isinstance(m, ast.Name) and isinstance(m.ctx, ast.Store):
+                local.setdefault(m.id, f"_l{len(local)}")
+            elif isinstance(m, ast.arg):
+                local.setdefault(m.arg, f"_l{len(local)}")
+        n = copy.deepcopy(n)
+        for m in ast.walk(n):
+            if isinstance(m, ast.Name) and m.id in local:
+                m.id = local[m.id]
+            elif isinstance(m, ast.arg) and m.arg in local:
+                m.arg = local[m.arg]
+        return ast.dump(n)
+
+    def visit(n):
+        nonlocal count
+        if isinstance(n, (*APP, *COMPS)):
+            c = canon(n)
+            if c in seen:
+                return
+            seen.add(c)
+            count += (
+                len(n.ops)  # a <= x <= b is two comparisons
+                if isinstance(n, ast.Compare)
+                else len(n.values) - 1  # a and b and c is two
+                if isinstance(n, ast.BoolOp)
+                else 1
+                if isinstance(n, APP)
+                else sum(1 + len(g.ifs) for g in n.generators)
+            )
+        for child in ast.iter_child_nodes(n):
+            visit(child)
+
+    visit(e)
+    return count
+
+
+def regrade(run):
+    """Recount `steps` in the graded files from their expressions, after a change to steps()."""
+    for path in sorted(run.glob("graded-*.jsonl")):
+        rows = [json.loads(line) for line in path.open()]
+        for t in rows:
+            t["steps"] = steps(ast.parse(t["expr"], mode="eval").body)
+        path.write_text("".join(json.dumps(t) + "\n" for t in rows))
+    (run / "regrade-commit.txt").write_text(git_head() + "\n")
 
 
 def close(task, fn):
@@ -386,10 +482,56 @@ def whole_lines(path):
     return rows
 
 
+def git_head():
+    """The short commit, and "dirty" when tracked files differ from it."""
+
+    def git(*args):
+        done = subprocess.run(
+            ["git", *args], capture_output=True, text=True, cwd=ROOT, check=False
+        )
+        return done.stdout.strip()
+
+    dirty = git("status", "--porcelain", "--untracked-files=no")
+    return git("rev-parse", "--short", "HEAD") + (" dirty" if dirty else "")
+
+
 def main():
     run = Path(sys.argv[1]).resolve()
+    if sys.argv[2:] == ["--regrade"]:
+        return regrade(run)
     groups = sys.argv[2:] or GROUPS
+    require_sandbox()
     items = [json.loads(line) for line in (run / "sources.jsonl").open()]
+    with (run / "trace-commit.txt").open("a") as f:  # one line per trace run
+        f.write(f"{git_head()} {' '.join(groups)}\n")
+    trace(run, groups, items)
+
+
+def starts(prefix):
+    """Whether a sandbox prefix can start Python here."""
+    return bool(prefix) and not (
+        subprocess.run(
+            [*prefix, sys.executable, "-I", "-c", "pass"],
+            capture_output=True,
+            check=False,
+        ).returncode
+    )
+
+
+def require_sandbox():
+    """Set SANDBOX, or stop if it does not start (WL_UNSANDBOXED=1 runs without one)."""
+    SANDBOX[:] = sandbox()
+    if starts(SANDBOX):
+        return
+    SANDBOX.clear()
+    if os.environ.get("WL_UNSANDBOXED") != "1":
+        sys.exit(
+            "no working bubblewrap sandbox: install bwrap, or set WL_UNSANDBOXED=1 to run"
+            " the downloaded solutions with this user's access"
+        )
+
+
+def trace(run, groups, items):
     for group in groups:
         todo = [it for it in items if it["group"] == group]
         if os.environ.get(
@@ -409,8 +551,10 @@ def main():
             kept = whole_lines(log_path)
             done = {s["id"] for s in kept}
             rows = [t for t in whole_lines(out_path) if t["parent"] in done]
-            log_path.write_text("".join(json.dumps(s) + "\n" for s in kept))
-            out_path.write_text("".join(json.dumps(t) + "\n" for t in rows))
+            for path, lines in ((out_path, rows), (log_path, kept)):
+                part = path.with_suffix(".part")
+                part.write_text("".join(json.dumps(x) + "\n" for x in lines))
+                part.replace(path)  # atomic: an interrupt leaves the old file whole
             todo, mode = [it for it in todo if it["id"] not in done], "a"
         with (
             log_path.open(mode) as log,

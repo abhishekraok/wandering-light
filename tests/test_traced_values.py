@@ -52,6 +52,23 @@ def test_close_inlines_single_assignment_locals_and_counts_steps():
     assert _close("len(nums)", 3) == ("len(a0)", 1)
 
 
+def test_steps_count_a_computation_once_whatever_its_variables_are_called():
+    def steps(expr):
+        return trace_values.steps(ast.parse(expr, mode="eval").body)
+
+    # two `% 2` under two binders are two applications, however the binders are named
+    assert steps("[x % 2 for x in a0] + [x % 2 for x in a1]") == steps(
+        "[x % 2 for x in a0] + [y % 2 for y in a1]"
+    )
+    # an inlined local used twice is computed once: sum, len, *, %, ==, for, if
+    evens = "[n for n in a0 if n % 2 == 0]"
+    assert steps(f"sum({evens}) * len({evens})") == 7
+    assert steps("f(g(a0)) + g(a0)") == 3
+    # one comparison per operator in a chain, one per `and` / `or`
+    assert steps("[x for x in a1 if a0 <= x <= a2]") == 4
+    assert steps("a0 > 1 and a0 < 9 and a1") == 4
+
+
 def test_close_refuses_a_local_that_is_reassigned():
     # `count` is stored twice, so its value depends on the loop, not on one expression
     assert _close("count + k", 8) is None
@@ -81,6 +98,27 @@ def test_key_renames_each_bound_variable_in_its_own_scope():
         "[(lambda y: y + 1)(x) for x in a0]"
     )
     assert key("[x for x in a0 if x in a1]") != key("[x for x in a1 if x in a0]")
+
+
+def test_relabel_swaps_free_arguments_and_leaves_bound_names_runnable():
+    assert (
+        carve.relabel("(lambda x: x * a1)(x=a0)", (1, 0)) == "(lambda x: x * a0)(x=a1)"
+    )
+    # a bound name that shadows an argument is not the argument
+    assert carve.relabel("[a1 for a1 in a0]", (1, 0)) == "[_v0 for _v0 in a1]"
+    # nor does a bound name capture an argument renamed to it
+    assert carve.relabel("sum(a0 + a1 for a0 in [1, 2])", (1,)) == (
+        "sum((_v0 + a0 for _v0 in [1, 2]))"
+    )
+
+
+def test_sandbox_recreates_a_link_instead_of_binding_its_directory(tmp_path):
+    (tmp_path / "real" / "py").mkdir(parents=True)
+    (tmp_path / "other").mkdir()
+    (tmp_path / "link").symlink_to("real")
+    dirs, links = trace_values.exposed([str(tmp_path / "link" / "py")])
+    assert dirs == {str(tmp_path / "real" / "py")}
+    assert links == {str(tmp_path / "link"): "real"}
 
 
 def test_copies_of_one_solution_are_one_group():
@@ -145,21 +183,21 @@ def test_carve_splits_by_solution_and_leaves_eval_values_out(
     assert len(ids & {"kodcode-2@0", "kodcode-3@0", "kodcode-4@0"}) == 1
     assert len(dev) == 3 and len(train) == 2
     assert [t["id"] for t in dropped.values()] == ["kodcode-5@0"]
-    assert left == {"sibling": 1}  # mbpp-1@1 is in neither set
+    assert list(left.values()) == ["sibling"]  # mbpp-1@1 is in neither set
     assert not {t["parent"] for t in dev.values()} & {
         t["parent"] for t in train.values()
     }
     assert "kodcode-1@0" not in {t["id"] for t in (*dev.values(), *train.values())}
 
 
-def test_carve_keeps_copies_and_world_dev_values_out_of_training(
+def test_carve_keeps_copies_and_world_dev_tasks_out_of_training(
     monkeypatch: pytest.MonkeyPatch,
 ):
     monkeypatch.setattr(carve, "PER_BAND", 1)
     tasks = [
         _task("outside-v3", "mbpp-1", 0, "sum(a0) + 1"),  # the one dev task
         _task("kodcode", "kodcode-1_I", 0, "min(a0) + 1"),  # a copy of mbpp-1
-        _task("kodcode", "kodcode-2_I", 0, "max(a0) + 1"),  # a world-v3 dev value
+        _task("kodcode", "kodcode-2_I", 0, "max(a0) + 1"),  # a world-v3 dev task
         _task("kodcode", "kodcode-3_I", 0, "len(a0) + 1"),
     ]
     dev, train, _, left = carve.carve(
@@ -170,7 +208,55 @@ def test_carve_keeps_copies_and_world_dev_values_out_of_training(
     )
     assert [t["id"] for t in dev.values()] == ["mbpp-1@0"]
     assert [t["id"] for t in train.values()] == ["kodcode-3_I@0"]
-    assert left == {"sibling": 1, "world-dev": 1}
+    assert sorted(left.values()) == ["sibling", "world-dev"]
+
+
+@pytest.mark.skipif(
+    not trace_values.starts(trace_values.sandbox()), reason="needs a bwrap that starts"
+)
+def test_a_task_that_reproduces_a_world_v3_value_takes_its_place():
+    def value(expr, pairs):
+        return {
+            "id": expr,
+            "expr": expr,
+            "examples": [{"args": [a], "out": out} for a, out in pairs],
+        }
+
+    cube = value("a0 * a0 * a0", [(1, 1), (2, 8), (3, 27)])
+    # a world-v3 task with no expression of its own: only its examples
+    double = {  # and it ignores its second argument
+        "id": "double",
+        "expr": None,
+        "examples": [{"args": [a, 0], "out": 2 * a} for a in (1, 2, 3)],
+    }
+    tasks = [
+        value("a0 ** 3", [(5, 125), (6, 216), (7, 343)]),  # the same function
+        value("a0 ** 3 + (a0 > 2)", [(5, 126), (6, 217), (7, 344)]),  # not at 3
+        value("a0 * 4", [(5, 20), (6, 24), (7, 28)]),
+        value("a0 + a0", [(5, 10), (6, 12), (7, 14)]),  # the task's function
+        {  # the cube on its second of two arguments
+            "id": "a1 ** 3",
+            "expr": "a1 ** 3",
+            "examples": [{"args": [0, a], "out": a**3} for a in (5, 6, 7)],
+        },
+        value(
+            "sum(x for x in range(10 ** (a0 + 8)))", [(0, 0)] * 3
+        ),  # too slow to check
+    ]
+    keys, undecided = carve.reference([cube, double], tasks)
+    assert undecided == 2  # the slow one, against each value
+    assert keys == {
+        *(
+            carve.key(e, [1])
+            for e in (
+                "a0 * a0 * a0",
+                "a0 ** 3",
+                "a0 + a0",
+                "sum(x for x in range(10 ** (a0 + 8)))",
+            )
+        ),
+        carve.key("a1 ** 3", [0, 1]),
+    }
 
 
 def test_manifest_counts_agree_and_dev_is_per_band():

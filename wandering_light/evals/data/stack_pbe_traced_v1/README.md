@@ -22,7 +22,7 @@ program.
 | Split | Tasks | Use |
 |---|---|---|
 | `dev` | 600, 100 per step band (0–1, 2, 3, 4–5, 6–8, 9+) | tune on it; train nothing on it |
-| `train` | 3,022 | training; shares no source solution with `dev` |
+| `train` | 2,867 | training; no solution here, or copy of one, also gave a `dev` task |
 
 Rows are `wandering_light.stack_pbe` task records with six shown examples and
 the rest held out. `summary` is the Python expression; `tags` are the source
@@ -30,12 +30,15 @@ dataset, `traced`, the family (`hand-written`, `codeio`, `kodcode`) and
 `steps-N`. There are no mark-28 witness programs: `program` is empty.
 
 Baseline on `dev`, the repository's pinned recipe
-(`python -m wandering_light.solve`, beam 64 × depth 48, CPU): **86 of 600**,
-38 / 23 / 12 / 8 / 4 / 1 per 100 across the six bands.
+(`python -m wandering_light.solve`, beam 64 × depth 48, CPU): **89 of 600**,
+39 / 25 / 12 / 8 / 4 / 1 per 100 across the six bands.
 
 The tracked `manifest.json` pins the payloads and records how they were built
-(`experiments/traced_values/`). Values of a world-v3 eval solution are in
-neither split. See https://github.com/abhishekraok/wandering-light/issues/207.
+(`experiments/traced_values/`). A world-v3 eval task is in neither split and a
+world-v3 dev task is not in `train`: the same expression, or one that gives the
+same outputs on that task's examples. Values a world-v3 solution only passes
+through on the way, such as `len(a0)`, are kept. See
+https://github.com/abhishekraok/wandering-light/issues/207.
 
 ## Sources and licence
 

@@ -47,19 +47,24 @@ def main():
         print(
             "CAVEAT: the result was scored on a different dev payload than the one here"
         )
+    unscored = sum(t.behaviour not in rows for t in sets["dev"])
+    if unscored:
+        print(f"CAVEAT: {unscored} dev tasks have no verdict: left out of the rates")
 
-    def where(split, name, family=None):
+    def where(split, name, family=None):  # dev: only the tasks with a verdict
         return [
             t
             for t in sets[split]
             if band(int(t.tags[3].removeprefix("steps-"))) == name
             and family in (None, t.tags[2])
+            and (split == "train" or t.behaviour in rows)
         ]
 
     def solved(tasks, source=None):
         return sum(
-            rows[t.behaviour]["solved"]
-            and source in (None, rows[t.behaviour]["source"])
+            bool(r := rows.get(t.behaviour))
+            and r["solved"]
+            and source in (None, r["source"])
             for t in tasks
         )
 
@@ -68,6 +73,7 @@ def main():
         "result": Path(sys.argv[1]).name,
         "tasks_sha256": result["tasks_sha256"],
         "scored_on_this_payload": same,
+        "dev_tasks_without_a_verdict": unscored,
         "commit": result["commit"],
         "dirty": result["dirty"],
         "checkpoint": result["checkpoint"],
@@ -89,7 +95,7 @@ def main():
     bands = ladder["bands"]
     ticks = [name.replace("-", "\N{EN DASH}") for name in names]
     fig, (left, right) = plt.subplots(1, 2, figsize=(11, 4.4), dpi=160)
-    rates = [100 * bands[n]["solved"] / bands[n]["dev"] for n in names]
+    rates = [100 * bands[n]["solved"] / max(bands[n]["dev"], 1) for n in names]
     left.bar(ticks, rates, width=0.5, color=BLUE, zorder=2)
     for x, n, rate in zip(ticks, names, rates, strict=True):
         left.text(
@@ -105,7 +111,8 @@ def main():
     left.set_yticks([0, 25, 50, 75, 100])
     left.set_ylabel("% solved by the pinned recipe", fontsize=10, color=MUTED)
     total = sum(b["solved"] for b in bands.values())
-    style(left, f"Dev set: {total} of {len(sets['dev'])} solved")
+    scored = sum(b["dev"] for b in bands.values())
+    style(left, f"Dev set: {total} of {scored} solved")
     counts = [bands[n]["train"] for n in names]
     right.bar(ticks, counts, width=0.5, color=BLUE, zorder=2)
     for x, n in zip(ticks, counts, strict=True):
