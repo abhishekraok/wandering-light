@@ -2,7 +2,7 @@
 
 ![Dev solve rate and training supply by Python steps](figure.png)
 
-The pinned recipe solves **86 of 600** dev tasks, falling from 38 per 100 at
+The pinned recipe solves **89 of 600** dev tasks, falling from 39 per 100 at
 0–1 Python steps to 1 per 100 at nine or more. 2,867 tasks are left for
 training. The record is
 [hypotheses/traced-library-data.md](../../hypotheses/traced-library-data.md);
@@ -11,17 +11,17 @@ the owner-facing map of every task is the
 
 | Python steps | 0–1 | 2 | 3 | 4–5 | 6–8 | 9+ | all |
 |---|---|---|---|---|---|---|---|
-| dev solved | 38/100 | 23/100 | 12/100 | 8/100 | 4/100 | 1/100 | **86/600** |
-| of those, from the library | 5 | 2 | 2 | 1 | 0 | 0 | 10 |
-| hand-written | 18/34 | 9/34 | 3/34 | 1/34 | 1/17 | 0/1 | 32/154 |
-| CodeI/O | 11/33 | 5/33 | 2/33 | 1/33 | 0/42 | 0/43 | 19/217 |
-| KodCode | 9/33 | 9/33 | 7/33 | 6/33 | 3/41 | 1/56 | 35/229 |
+| dev solved | 39/100 | 25/100 | 12/100 | 8/100 | 4/100 | 1/100 | **89/600** |
+| of those, from the library | 6 | 2 | 1 | 1 | 1 | 0 | 11 |
+| hand-written | 18/34 | 10/34 | 3/34 | 1/34 | 1/17 | 0/1 | 33/154 |
+| CodeI/O | 12/33 | 5/33 | 2/33 | 1/33 | 0/42 | 0/41 | 20/215 |
+| KodCode | 9/33 | 10/33 | 7/33 | 6/33 | 3/41 | 1/58 | 36/231 |
 | training tasks | 498 | 780 | 516 | 689 | 316 | 68 | 2,867 |
 
 A task is the arguments of a Python reference solution and one value the
 solution computes on the way to its answer. "Steps" are the calls, operators,
 subscripts and comprehension clauses in the Python expression that reproduces
-the value from the arguments alone, each distinct computation counted once. 27 more dev tasks got a program that fits
+the value from the arguments alone, each distinct computation counted once. 28 more dev tasks got a program that fits
 the six shown examples and fails the held-out ones; they count as unsolved.
 
 ## How it was built

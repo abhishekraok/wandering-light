@@ -1,30 +1,31 @@
 {
  "result": "best-dev.json",
- "tasks_sha256": "a5d20b913fcc783777e20cc2e97ef7184c520fd4fd2b291854b65d145e635560",
+ "tasks_sha256": "519cb0e951231f166d90b2bd2989bf3d54aab9086592ac582a763be8fc9a1d4d",
  "scored_on_this_payload": true,
- "commit": "8985837",
- "dirty": true,
+ "dev_tasks_without_a_verdict": 0,
+ "commit": "9d5c14b",
+ "dirty": false,
  "checkpoint": "/home/abhishekrao/.cache/wandering-light/stack-policy/abhishekraok__wandering-light-stack-policy/e5a0b1391c5268c3ae04a49e6862f19a30779bb2",
  "summary": {
-  "executions": 188978537,
-  "from_library": 10,
-  "memorised": 27,
-  "seconds": 1148.9051937974873,
-  "solved": 86,
+  "executions": 188074133,
+  "from_library": 11,
+  "memorised": 28,
+  "seconds": 1911.1506429217989,
+  "solved": 89,
   "tasks": 600
  },
  "bands": {
   "0-1": {
-   "solved": 38,
+   "solved": 39,
    "dev": 100,
-   "from_library": 5,
+   "from_library": 6,
    "by_family": {
     "hand-written": [
      18,
      34
     ],
     "codeio": [
-     11,
+     12,
      33
     ],
     "kodcode": [
@@ -32,15 +33,15 @@
      33
     ]
    },
-   "train": 494
+   "train": 498
   },
   "2": {
-   "solved": 23,
+   "solved": 25,
    "dev": 100,
    "from_library": 2,
    "by_family": {
     "hand-written": [
-     9,
+     10,
      34
     ],
     "codeio": [
@@ -48,16 +49,16 @@
      33
     ],
     "kodcode": [
-     9,
+     10,
      33
     ]
    },
-   "train": 786
+   "train": 780
   },
   "3": {
    "solved": 12,
    "dev": 100,
-   "from_library": 2,
+   "from_library": 1,
    "by_family": {
     "hand-written": [
      3,
@@ -72,7 +73,7 @@
      33
     ]
    },
-   "train": 532
+   "train": 516
   },
   "4-5": {
    "solved": 8,
@@ -92,12 +93,12 @@
      33
     ]
    },
-   "train": 698
+   "train": 689
   },
   "6-8": {
    "solved": 4,
    "dev": 100,
-   "from_library": 0,
+   "from_library": 1,
    "by_family": {
     "hand-written": [
      1,
@@ -112,7 +113,7 @@
      41
     ]
    },
-   "train": 333
+   "train": 316
   },
   "9+": {
    "solved": 1,
@@ -125,14 +126,14 @@
     ],
     "codeio": [
      0,
-     43
+     41
     ],
     "kodcode": [
      1,
-     56
+     58
     ]
    },
-   "train": 84
+   "train": 68
   }
  }
 }

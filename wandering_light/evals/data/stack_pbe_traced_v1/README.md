@@ -30,8 +30,8 @@ dataset, `traced`, the family (`hand-written`, `codeio`, `kodcode`) and
 `steps-N`. There are no mark-28 witness programs: `program` is empty.
 
 Baseline on `dev`, the repository's pinned recipe
-(`python -m wandering_light.solve`, beam 64 × depth 48, CPU): **86 of 600**,
-38 / 23 / 12 / 8 / 4 / 1 per 100 across the six bands.
+(`python -m wandering_light.solve`, beam 64 × depth 48, CPU): **89 of 600**,
+39 / 25 / 12 / 8 / 4 / 1 per 100 across the six bands.
 
 The tracked `manifest.json` pins the payloads and records how they were built
 (`experiments/traced_values/`). A world-v3 eval task is in neither split and a
