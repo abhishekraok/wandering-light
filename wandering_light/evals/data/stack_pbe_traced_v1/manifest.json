@@ -16,9 +16,12 @@
   },
   "corpus": "stack_pbe_traced_v1",
   "counts": {
-    "also_a_world_v3_training_half_value": {
+    "also_a_world_v3_dev_value": {
+      "dev": 32
+    },
+    "also_a_world_v3_fit_value": {
       "dev": 31,
-      "train": 57
+      "train": 44
     },
     "by_band_and_family": {
       "dev": {
@@ -55,82 +58,96 @@
       },
       "train": {
         "0-1": {
-          "codeio": 183,
-          "hand-written": 82,
-          "kodcode": 269
+          "codeio": 173,
+          "hand-written": 67,
+          "kodcode": 254
         },
         "2": {
-          "codeio": 201,
-          "hand-written": 23,
-          "kodcode": 578
+          "codeio": 195,
+          "hand-written": 21,
+          "kodcode": 570
         },
         "3": {
-          "codeio": 71,
+          "codeio": 70,
           "hand-written": 3,
-          "kodcode": 473
+          "kodcode": 459
         },
         "4-5": {
-          "codeio": 41,
+          "codeio": 40,
           "hand-written": 4,
-          "kodcode": 667
+          "kodcode": 654
         },
         "6-8": {
           "codeio": 6,
           "hand-written": 0,
-          "kodcode": 333
+          "kodcode": 327
         },
         "9+": {
           "codeio": 0,
           "hand-written": 0,
-          "kodcode": 88
+          "kodcode": 84
         }
       }
     },
     "left_out_as_a_world_v3_eval_value": {
       "codeio": 4,
-      "hand-written": 18,
+      "hand-written": 19,
       "kodcode": 5
     },
-    "left_out_as_sharing_a_solution_with_a_dev_task": 444,
+    "left_out_of_training_as_a_world_v3_dev_value": 64,
+    "left_out_of_training_as_sharing_a_solution_with_a_dev_task": 473,
     "solutions_traced": {
       "codeio": 7659,
       "kodcode": 29184,
       "output-rejected": 478,
       "outside-v3": 164
     },
-    "tasks": 3622,
+    "tasks": 3527,
     "values_graded": {
-      "codeio": 3505,
-      "kodcode": 38476,
+      "codeio": 3514,
+      "kodcode": 38478,
       "output-rejected": 598,
       "outside-v3": 181
     },
     "values_traced": {
-      "codeio": 19872,
-      "kodcode": 176508,
-      "output-rejected": 1894,
-      "outside-v3": 754
+      "codeio": 19952,
+      "kodcode": 176537,
+      "output-rejected": 1893,
+      "outside-v3": 755
+    },
+    "world_v3_solutions": {
+      "world-dev": {
+        "not_traced": [],
+        "traced": 258,
+        "values_graded": 362
+      },
+      "world-eval": {
+        "not_traced": [],
+        "traced": 44,
+        "values_graded": 59
+      },
+      "world-fit": {
+        "not_traced": [],
+        "traced": 264,
+        "values_graded": 348
+      }
     }
   },
   "generator": "experiments/traced_values/carve.py",
-  "generator_description": "A task is one closed expression over one argument-type signature, bound\nvariables renamed (`[x for x in a0]` and `[n for n in a0]` are one task). Of\nseveral instances the hand-written one is kept before CodeI/O's before\nKodCode's, then the first in sha1(id) order. A task whose expression is also a\ngraded value of a world-v3 eval solution is left out of both sets.\n\nDev takes PER_BAND tasks per step band, a third from each family (hand-written\nbenchmarks, CodeI/O, KodCode) in sha1(id) order, a short family's share going\nto the others in turn. Training is every other task whose source solution gave\nno dev task. Values of the world-v3 dev solutions are not here: they can only\never be dev (checkpoints/trace-values-20261207).",
-  "hub": {
-    "repo_id": "abhishekraok/wandering-light-stack-pbe-traced-v1",
-    "repo_type": "dataset",
-    "revision": "cddc6cd37b042a47626af15aaf12a80a5cbaf94e"
-  },
+  "generator_description": "A task is one closed expression over one argument-type signature, each bound\nvariable renamed in its own scope (`[x for x in a0]` and `[n for n in a0]` are\none task). Of several instances the hand-written one is kept before CodeI/O's\nbefore KodCode's, then the first in sha1(id) order. A task whose expression is\nalso a graded value of a world-v3 eval solution is left out of both sets.\n\nDev takes PER_BAND tasks per step band, a third from each family (hand-written\nbenchmarks, CodeI/O, KodCode) in sha1(id) order, a short family's share going\nto the others in turn. Training is every other task, except those whose\nsolution also gave a dev task and those whose expression is a graded value of\na world-v3 dev solution (train nothing on world-v3 dev). Copies of one solution\ncount as one: the same code once layout, comments and docstrings are set\naside, or KodCode's instruct (_I) and complete (_C) forms of one question.",
   "issue": "https://github.com/abhishekraok/wandering-light/issues/207",
   "provenance": {
-    "commit": "681faf0",
+    "commit": "406d2bb",
     "dirty": false,
     "inputs": {
-      "graded-codeio.jsonl": "sha256:71a96f8d872423f59c9d4ad35424d1385d6e2d75126f0170358afa736949f426",
-      "graded-kodcode.jsonl": "sha256:e944f591e17c8d07db0558c03f0fe5b88002c1987228700bb5f98367c88de5e0",
-      "graded-output-rejected.jsonl": "sha256:84b0ad54a1c6833da0d2699b3642272db180427d412d9e05c035c3bc7dcdc3ba",
-      "graded-outside-v3.jsonl": "sha256:c1a0f3349c777e51d33efe17833061b3c00d31451d5c822136951601b24bc99d",
-      "graded-world-eval.jsonl": "sha256:25260af5d5f4e50b70a715f614429236471f7717f108a38e190cc564ee71969a",
+      "graded-codeio.jsonl": "sha256:fc26577ca11284e674d179c282c1065eb6a3e463bae097867b56f2dc2141292b",
+      "graded-kodcode.jsonl": "sha256:d6b37f0a5496644792365387b297e2bfb4a260fbcb083ece21d40cb0362c3bd1",
+      "graded-output-rejected.jsonl": "sha256:18cc3a9bcf15a4b9d92aea6a356aad0b20ef9553c8e93c50e67447c440b5b2f9",
+      "graded-outside-v3.jsonl": "sha256:8c3ffb8ebe778d3d1136d9bbdc17a70b49641a7b9d71da36939c8e16248165e6",
+      "graded-world-dev.jsonl": "sha256:2f3e918bc98f4b45e96e40bc34e99957972315e1ce2815a8e3ac50d75478e3be",
+      "graded-world-eval.jsonl": "sha256:86536320f84f09ac8beb9f7bb8ba080454cec3f0087a4ea02b04f2383215ed17",
       "graded-world-fit.jsonl": "sha256:a21b4fa93cc8d69463421d0d060256d40e7f79bd3fc0e3bef489105a9bf70794",
-      "sources.jsonl": "sha256:447a4bd7e59dad6a4dc510edb8ffedff5bd3459141b1070f6b0a652a47148a72"
+      "sources.jsonl": "sha256:0aa799d3ea646b098f879979aee61c52c51dc13e0ea8fb942c9dc70881b7d70f"
     },
     "raw": [
       "0b888fd8cefa4f96e343b940609de82a9b2d67af05a2221a8e5f199ceb7509a7  codeio-raw-first-200MiB.jsonl",
@@ -139,7 +156,10 @@
       "b57e9d45f0e97fa96cd1caabc5e472bba379d7f88f08f7e0d822cdd5d816d4a3  kodcode-train-00009-of-00015.parquet"
     ],
     "run_dir": "checkpoints/traced-values-20261207",
-    "traced_at_commit": "bf08d6c",
+    "sandbox": [
+      "bwrap"
+    ],
+    "traced_at_commit": "f1519d2",
     "upstream": {
       "codeio": "hkust-nlp/CodeIO-PyEdu-Reasoning-Raw@413a78caa01e634318ef8aa0e84f5ff242f25807, ODC-By",
       "hand-written": "MBPP (CC BY 4.0), CodeARC (Apache-2.0), LeetCodeDataset (Apache-2.0)",
@@ -149,18 +169,18 @@
   "schema_version": 2,
   "splits": {
     "dev": {
-      "bytes": 195685,
+      "bytes": 195807,
       "path": "stack_pbe_traced_v1_dev.jsonl.gz",
       "records": 600,
-      "sha256": "sha256:4dd7118aa46510c710fab0cc4d5e6599dd30427d6bb72c0b6dbd1f25c5d5f5f3",
-      "solutions": 462
+      "sha256": "sha256:ab5dd41ebb4108f78f6224acab5fdba243b8196c59e830cf6e5499fe8b6aacb5",
+      "solutions": 459
     },
     "train": {
-      "bytes": 1087251,
+      "bytes": 1057641,
       "path": "stack_pbe_traced_v1_train.jsonl.gz",
-      "records": 3022,
-      "sha256": "sha256:fad4248098931274c10377108acddbe9a5b2651f58f385185b7ee963b889ccb4",
-      "solutions": 2164
+      "records": 2927,
+      "sha256": "sha256:2423a1af9c3b74b98d25966461910ac5b43f6dd894d84c11ba81d35533cead68",
+      "solutions": 1982
     }
   }
 }
