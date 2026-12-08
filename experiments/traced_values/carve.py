@@ -30,6 +30,7 @@ aside, or KodCode's instruct (_I) and complete (_C) forms of one question.
 import ast
 import gzip
 import hashlib
+import itertools
 import json
 import re
 import subprocess
@@ -142,6 +143,35 @@ def types(t):
     return key("0", t["examples"][0]["args"])
 
 
+def reads(expr):
+    """The argument indices an expression reads."""
+    return sorted(
+        {
+            int(n.id[1:])
+            for n in ast.walk(rename(ast.parse(expr, mode="eval")))
+            if isinstance(n, ast.Name) and re.fullmatch(r"a\d+", n.id)
+        }
+    )
+
+
+def relabel(expr, order):
+    """The expression with argument a{order[j]} renamed a{j}."""
+    new = {f"a{i}": f"a{j}" for j, i in enumerate(order)}
+    tree = rename(ast.parse(expr, mode="eval"))
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Name) and n.id in new:
+            n.id = new[n.id]
+    return ast.unparse(tree)
+
+
+def narrow(r):
+    """A value's examples on the arguments its expression reads; a task's on all of them."""
+    idx = reads(r["expr"]) if r["expr"] else range(len(r["examples"][0]["args"]))
+    return [
+        {"args": [e["args"][i] for i in idx], "out": e["out"]} for e in r["examples"]
+    ]
+
+
 def plain(v):
     return [plain(x) for x in v.items] if hasattr(v, "items") else v.value
 
@@ -177,21 +207,26 @@ def reference(rows, tasks=()):
 
     A task reproduces a value when its expression, run in the tracer's sandbox
     on the value's examples, gives the value's outputs on at least three and
-    differs on none. Examples too slow to run (a second, 1 GB) are skipped; a
+    differs on none. Only the arguments each expression reads count, in any
+    order: `sorted(a0)` over three lists can be a one-list value's `sorted(a0)`. Examples too slow to run (a second, 1 GB) are skipped; a
     check with fewer than three left is undecided and counts as a match.
     Returns the keys and the number of undecided checks.
     """
     keys = {key(r["expr"], r["examples"][0]["args"]) for r in rows if r["expr"]}
     by_types = {}
     for r in rows:
-        by_types.setdefault(types(r), []).append(r)
+        examples = narrow(r)
+        by_types.setdefault(types({"examples": examples}), []).append(examples)
     reps = {key(t["expr"], t["examples"][0]["args"]): t for t in tasks}
-    jobs = [
-        (k, {"expr": t["expr"], "examples": r["examples"], "lenient": True})
-        for k, t in reps.items()
-        if k not in keys
-        for r in by_types.get(types(t), ())
-    ]
+    jobs = []
+    for k, t in reps.items():
+        if k in keys:
+            continue
+        first = t["examples"][0]["args"]
+        for order in itertools.permutations(reads(t["expr"])):
+            expr = relabel(t["expr"], order)
+            for examples in by_types.get(key("0", [first[i] for i in order]), ()):
+                jobs.append((k, {"expr": expr, "examples": examples, "lenient": True}))
     if not jobs:
         return keys, 0
     import trace_values  # here, not at the top: it imports this module
@@ -422,6 +457,13 @@ def main():
                     "sources.jsonl",
                     *(f"graded-{g}.jsonl" for g in (*FAMILY, *WORLD)),
                 )
+            },
+            "world_v3_inputs": {
+                p.name: "sha256:" + hashlib.sha256(p.read_bytes()).hexdigest()
+                for p in [
+                    *sorted(WORLD_V3.glob("*.jsonl.gz")),
+                    WORLD_V3 / "dev_split_v1.json",
+                ]
             },
             "sandbox": sorted(
                 {r.get("sandbox", "none") for rows in traced.values() for r in rows}

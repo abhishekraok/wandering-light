@@ -64,6 +64,9 @@ def test_steps_count_a_computation_once_whatever_its_variables_are_called():
     evens = "[n for n in a0 if n % 2 == 0]"
     assert steps(f"sum({evens}) * len({evens})") == 7
     assert steps("f(g(a0)) + g(a0)") == 3
+    # one comparison per operator in a chain, one per `and` / `or`
+    assert steps("[x for x in a1 if a0 <= x <= a2]") == 4
+    assert steps("a0 > 1 and a0 < 9 and a1") == 4
 
 
 def test_close_refuses_a_local_that_is_reassigned():
@@ -206,6 +209,11 @@ def test_a_task_that_reproduces_a_world_v3_value_takes_its_place():
         value("a0 ** 3 + (a0 > 2)", [(5, 126), (6, 217), (7, 344)]),  # not at 3
         value("a0 * 4", [(5, 20), (6, 24), (7, 28)]),
         value("a0 + a0", [(5, 10), (6, 12), (7, 14)]),  # the task's function
+        {  # the cube on its second of two arguments
+            "id": "a1 ** 3",
+            "expr": "a1 ** 3",
+            "examples": [{"args": [0, a], "out": a**3} for a in (5, 6, 7)],
+        },
         value(
             "sum(x for x in range(10 ** (a0 + 8)))", [(0, 0)] * 3
         ),  # too slow to check
@@ -213,13 +221,16 @@ def test_a_task_that_reproduces_a_world_v3_value_takes_its_place():
     keys, undecided = carve.reference([cube, double], tasks)
     assert undecided == 2  # the slow one, against each value
     assert keys == {
-        carve.key(e, [1])
-        for e in (
-            "a0 * a0 * a0",
-            "a0 ** 3",
-            "a0 + a0",
-            "sum(x for x in range(10 ** (a0 + 8)))",
-        )
+        *(
+            carve.key(e, [1])
+            for e in (
+                "a0 * a0 * a0",
+                "a0 ** 3",
+                "a0 + a0",
+                "sum(x for x in range(10 ** (a0 + 8)))",
+            )
+        ),
+        carve.key("a1 ** 3", [0, 1]),
     }
 
 

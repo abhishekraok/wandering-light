@@ -42,6 +42,7 @@ import random
 import shutil
 import subprocess
 import sys
+import tempfile
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -134,30 +135,30 @@ def exposed(paths):
     return out
 
 
+SYSTEM = ("/usr", "/bin", "/sbin", "/lib", "/lib32", "/lib64", "/etc")
+
+
 def sandbox():
-    """A bubblewrap prefix: no network, read-only files, homes hidden but for Python and HERE."""
+    """A bubblewrap prefix: no network, and of the files only the system's, Python's and HERE, read-only."""
     bwrap = shutil.which("bwrap")
     if not bwrap:
         return []
+    # Python, its packages (not other path entries, such as the checkout an editable
+    # install adds) and these scripts
     need = {sys.executable, sys.prefix, sys.base_prefix, sys.exec_prefix, str(HERE)}
-    # not the checkout an editable install puts on the path: its runs and drafts stay hidden
     need |= {
         p
         for p in sys.path
-        if p and Path(p).is_dir() and Path(p).resolve() != ROOT.resolve()
+        if Path(p).is_dir() and Path(p).name in ("site-packages", "dist-packages")
     }
-    # /run too: its sockets reach host services without a network
-    hide = [
-        d
-        for d in ("/home", "/root", "/mnt", "/media", "/tmp", "/run")
-        if Path(d).is_dir()
-    ]
-    binds = sorted(p for p in exposed(need) if any(p.startswith(d + "/") for d in hide))
+    system = [d for d in SYSTEM if Path(d).exists()]
+    binds = sorted(
+        p for p in exposed(need) if not any(p.startswith(d + "/") for d in system)
+    )
     return [
         bwrap,
-        *("--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc"),
-        *(arg for d in hide for arg in ("--tmpfs", d)),
-        *(arg for p in binds for arg in ("--ro-bind", p, p)),
+        *(arg for p in (*system, *binds) for arg in ("--ro-bind", p, p)),
+        *("--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp"),
         *("--unshare-net", "--unshare-pid", "--die-with-parent"),
     ]
 
@@ -165,23 +166,34 @@ def sandbox():
 SANDBOX = []  # set in main, once the sandbox is known to work
 
 
+OUTPUT_CAP = 64 << 20  # bytes a child may write: more kills it, a failed trace
+
+
 def child(script_args, payload, timeout):
-    try:
-        p = subprocess.run(
-            [*SANDBOX, sys.executable, "-I", *script_args],
-            input=json.dumps(payload),
-            capture_output=True,
-            text=True,
-            timeout=timeout,
-            cwd=HERE,
-            env={"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"},
-            check=False,
-        )
-        return (
-            json.loads(p.stdout.strip().splitlines()[-1]) if p.stdout.strip() else None
-        )
-    except (subprocess.TimeoutExpired, json.JSONDecodeError):
-        return None
+    with tempfile.TemporaryFile() as out:
+        try:
+            subprocess.run(
+                [
+                    *SANDBOX,
+                    "/usr/bin/prlimit",
+                    f"--fsize={OUTPUT_CAP}",
+                    sys.executable,
+                    "-I",
+                    *script_args,
+                ],
+                input=json.dumps(payload).encode(),
+                stdout=out,
+                stderr=subprocess.DEVNULL,
+                timeout=timeout,
+                cwd=HERE,
+                env={"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"},
+                check=False,
+            )
+            out.seek(0)
+            text = out.read(OUTPUT_CAP + 1).decode(errors="replace").strip()
+            return json.loads(text.splitlines()[-1]) if text else None
+        except (subprocess.TimeoutExpired, json.JSONDecodeError):
+            return None
 
 
 def inputs(item):
@@ -345,7 +357,13 @@ def steps(e):
                 return
             seen.add(c)
             count += (
-                1 if isinstance(n, APP) else sum(1 + len(g.ifs) for g in n.generators)
+                len(n.ops)  # a <= x <= b is two comparisons
+                if isinstance(n, ast.Compare)
+                else len(n.values) - 1  # a and b and c is two
+                if isinstance(n, ast.BoolOp)
+                else 1
+                if isinstance(n, APP)
+                else sum(1 + len(g.ifs) for g in n.generators)
             )
         for child in ast.iter_child_nodes(n):
             visit(child)
