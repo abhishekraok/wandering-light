@@ -24,6 +24,10 @@ CARD_MANIFEST_PAIRS = (
         "wandering_light/training/data/deep_corpus_v2/README.md",
         "wandering_light/training/data/deep_corpus_v2/manifest.json",
     ),
+    (
+        "wandering_light/evals/data/stack_pbe_traced_v1/README.md",
+        "wandering_light/evals/data/stack_pbe_traced_v1/manifest.json",
+    ),
 )
 
 

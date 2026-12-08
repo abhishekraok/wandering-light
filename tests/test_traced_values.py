@@ -1,0 +1,139 @@
+"""Traced values: the closed-expression grade, and the dev / training carve."""
+
+from __future__ import annotations
+
+import ast
+import hashlib
+import importlib.util
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+from wandering_light.stack_pbe import load
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "wandering_light/evals/data/stack_pbe_traced_v1"
+
+
+def _module(name: str):
+    path = ROOT / "experiments" / "traced_values" / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(f"traced_values_{name}", path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+trace_values = _module("trace_values")
+carve = _module("carve")
+
+SOLUTION = """
+def f(nums, k):
+    evens = [n for n in nums if n % 2 == 0]
+    total = sum(evens)
+    count = 0
+    for n in nums:
+        count += 1
+    return total * k
+"""
+
+
+def _close(text: str, line: int):
+    return trace_values.close({"text": text, "line": line}, ast.parse(SOLUTION).body[0])
+
+
+def test_close_inlines_single_assignment_locals_and_counts_steps():
+    # total -> sum(evens) -> sum([...]); applications: *, sum(), %, ==, and the
+    # comprehension's `for` and `if`
+    assert _close("total * k", 8) == ("sum([n for n in a0 if n % 2 == 0]) * a1", 6)
+    assert _close("len(nums)", 3) == ("len(a0)", 1)
+
+
+def test_close_refuses_a_local_that_is_reassigned():
+    # `count` is stored twice, so its value depends on the loop, not on one expression
+    assert _close("count + k", 8) is None
+
+
+def test_key_ignores_bound_variable_names_but_not_argument_types():
+    one = carve.key("[x for x in a0 if x > a1]", [[1, 2], 3])
+    assert one == carve.key("[n for n in a0 if n > a1]", [[4], 0])
+    assert one != carve.key("[x for x in a0 if x > a1]", [[1, 2], [3]])
+    assert carve.key("a0 + a1", [1, 2]) != carve.key("a0 + a1", [[1], [2]])
+
+
+def _task(group: str, parent: str, node: int, expr: str, steps: int = 2):
+    return {
+        "id": f"{parent}@{node}",
+        "parent": parent,
+        "group": group,
+        "source": group,
+        "expr": expr,
+        "steps": steps,
+        "examples": [{"args": [[1, 2]], "out": 0}],
+    }
+
+
+def test_carve_splits_by_solution_and_leaves_eval_values_out(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    monkeypatch.setattr(carve, "PER_BAND", 3)
+    tasks = [
+        # one expression from two families: the hand-written instance is kept
+        _task("kodcode", "kodcode-1", 0, "sum(a0) + 1"),
+        _task("outside-v3", "mbpp-1", 0, "sum(a0) + 1"),
+        _task("outside-v3", "mbpp-1", 1, "len(a0) + 1"),  # a sibling of a dev task
+        _task("codeio", "codeio-1", 0, "max(a0) + 1"),
+        _task("kodcode", "kodcode-2", 0, "min(a0) + 1"),
+        _task("kodcode", "kodcode-3", 0, "min(a0) + 2"),
+        _task("kodcode", "kodcode-4", 0, "min(a0) + 3"),
+        _task(
+            "kodcode", "kodcode-5", 0, "sum(a0) - 1"
+        ),  # also an eval solution's value
+    ]
+    eval_keys = {carve.key("sum(a0) - 1", [[0]])}
+    dev, train, dropped, siblings = carve.carve(tasks, eval_keys)
+    ids = {t["id"] for t in dev.values()}
+    assert len(ids & {"mbpp-1@0", "mbpp-1@1"}) == 1  # a third of the band per family
+    assert "codeio-1@0" in ids
+    assert len(ids & {"kodcode-2@0", "kodcode-3@0", "kodcode-4@0"}) == 1
+    assert len(dev) == 3 and len(train) == 2
+    assert [t["id"] for t in dropped.values()] == ["kodcode-5@0"]
+    assert siblings == 1  # mbpp-1@1 is in neither set
+    assert not {t["parent"] for t in dev.values()} & {
+        t["parent"] for t in train.values()
+    }
+    assert "kodcode-1@0" not in {t["id"] for t in (*dev.values(), *train.values())}
+
+
+def test_manifest_counts_agree_and_dev_is_per_band():
+    manifest = json.loads((DATA / "manifest.json").read_text())
+    by_band = manifest["counts"]["by_band_and_family"]
+    for split, entry in manifest["splits"].items():
+        assert entry["records"] == sum(
+            sum(row.values()) for row in by_band[split].values()
+        )
+    per_band = {sum(row.values()) for row in by_band["dev"].values()}
+    assert per_band == {manifest["config"]["per_band"]}
+    assert manifest["counts"]["tasks"] == sum(
+        e["records"] for e in manifest["splits"].values()
+    )
+
+
+def test_fetched_payloads_keep_dev_and_training_solutions_apart():
+    manifest = json.loads((DATA / "manifest.json").read_text())
+    paths = {split: DATA / entry["path"] for split, entry in manifest["splits"].items()}
+    if not all(path.exists() for path in paths.values()):
+        pytest.skip("payloads are on the Hub, not in git: corpus_hub.fetch_corpus")
+    parents = {}
+    for split, path in paths.items():
+        entry = manifest["splits"][split]
+        assert (
+            "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest() == entry["sha256"]
+        )
+        tasks = load(path)
+        assert len(tasks) == entry["records"]
+        assert {t.split for t in tasks} == {split}
+        parents[split] = {t.behaviour.rsplit("@", 1)[0] for t in tasks}
+    assert not parents["dev"] & parents["train"]

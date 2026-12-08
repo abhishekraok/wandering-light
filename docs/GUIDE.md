@@ -295,3 +295,17 @@ were extended and their programs re-authored as stack programs.
 | [BIG-bench `list_functions`](https://github.com/google/BIG-bench/tree/main/bigbench/benchmark_tasks/list_functions); its canary string is kept | Apache-2.0 |
 | [DreamCoder list tasks](https://github.com/ellisk42/ec) | MIT |
 | LambdaBeam's handwritten tasks, from the [AbstractBeam](https://github.com/jzenkner/AbstractBeam) fork | Apache-2.0 |
+
+`abhishekraok/wandering-light-stack-pbe-traced-v1` on the Hub
+(traced-values-dev-set (#207); manifest and card in
+`wandering_light/evals/data/stack_pbe_traced_v1/`) holds
+tasks derived from MBPP, CodeARC and LeetCodeDataset above and from the two
+sets below: the values their reference solutions compute, with a Python
+expression that reproduces each. A task's first tag names its source. **The
+dataset as a whole is CC BY-NC 4.0, because its KodCode-derived tasks are:
+non-commercial use only, with attribution.**
+
+| Source | Licence |
+|---|---|
+| [KodCode-V1](https://huggingface.co/datasets/KodCode/KodCode-V1); solutions and tests written by GPT-4o | CC BY-NC 4.0 |
+| [CodeI/O PyEdu, raw](https://huggingface.co/datasets/hkust-nlp/CodeIO-PyEdu-Reasoning-Raw); functions rewritten from public GitHub code | ODC-By |

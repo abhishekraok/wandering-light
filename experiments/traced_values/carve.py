@@ -1,8 +1,12 @@
 """Carve the graded traced tasks into a dev set and a training set, split by source solution.
 
     cd ~/repos/wandering-light
-    uv run python experiments/traced_values/carve.py checkpoints/traced-values-20261207
+    uv run python experiments/traced_values/carve.py checkpoints/traced-values-20261207 [--publish]
         # -> wandering_light/evals/data/stack_pbe_traced_v1/{*_dev,*_train}.jsonl.gz, manifest.json
+
+The payloads are not in git: --publish uploads them with the manifest and the
+card to the Hub dataset (private; making it public is the owner's call) and
+records the revision in the manifest, as the other corpora do (corpus_hub).
 
 A task is one closed expression over one argument-type signature, bound
 variables renamed (`[x for x in a0]` and `[n for n in a0]` are one task). Of
@@ -29,6 +33,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+from wandering_light import corpus_hub  # noqa: E402
 from wandering_light.stack_machine import Config, format_stack  # noqa: E402
 from wandering_light.stack_pbe import (  # noqa: E402
     Task,
@@ -39,6 +44,7 @@ from wandering_light.stack_pbe import (  # noqa: E402
 
 NAME = "stack_pbe_traced_v1"
 OUT = ROOT / "wandering_light/evals/data" / NAME
+REPO_ID = "abhishekraok/wandering-light-stack-pbe-traced-v1"
 PER_BAND, SHOWN = 100, 6
 BANDS = [
     ("0-1", 0, 1),
@@ -159,15 +165,14 @@ def write(split, tasks):
     path = OUT / f"{NAME}_{split}.jsonl.gz"
     with gzip.GzipFile(path, "wb", mtime=0) as fh:
         for t in tasks:
-            fh.write(
-                (
-                    json.dumps(asdict(payload_row(t, split)), sort_keys=True) + "\n"
-                ).encode()
-            )
+            row = json.dumps(asdict(payload_row(t, split)), sort_keys=True)
+            fh.write((row + "\n").encode())
     return {
         "path": path.name,
-        "tasks": len(tasks),
-        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "records": len(tasks),
+        "solutions": len({t["parent"] for t in tasks}),
+        "bytes": path.stat().st_size,
+        "sha256": "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest(),
     }
 
 
@@ -181,35 +186,60 @@ def counts(tasks):
     }
 
 
+def git(*args):
+    done = subprocess.run(
+        ["git", *args], capture_output=True, text=True, cwd=ROOT, check=False
+    )
+    return done.stdout.strip()
+
+
 def main():
     run = Path(sys.argv[1]).resolve()
-    read = lambda g: [json.loads(line) for line in (run / f"graded-{g}.jsonl").open()]  # noqa: E731
+
+    def read(group):
+        return [json.loads(line) for line in (run / f"graded-{group}.jsonl").open()]
+
+    def digest(name):
+        return "sha256:" + hashlib.sha256((run / name).read_bytes()).hexdigest()
+
     eval_keys = {key(t["expr"], t["examples"][0]["args"]) for t in read("world-eval")}
     fit_keys = {key(t["expr"], t["examples"][0]["args"]) for t in read("world-fit")}
     dev, train, dropped, siblings = carve(
         [t for g in FAMILY for t in read(g)], eval_keys
     )
     OUT.mkdir(parents=True, exist_ok=True)
-
-    def git(*args):
-        done = subprocess.run(
-            ["git", *args], capture_output=True, text=True, cwd=ROOT, check=False
-        )
-        return done.stdout.strip()
-
-    digest = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()  # noqa: E731
     traced = {
         g: [json.loads(line) for line in (run / f"traced-{g}.jsonl").open()]
         for g in FAMILY
     }
+    sums = run / "raw" / "SHA256SUMS"
     manifest = {
-        "name": NAME,
+        "corpus": NAME,
+        "schema_version": 2,
+        "basis": "mark-28",
         "issue": "https://github.com/abhishekraok/wandering-light/issues/207",
         "generator": "experiments/traced_values/carve.py",
-        "run_dir": f"checkpoints/{run.name}",
-        "commit": git("rev-parse", "--short", "HEAD"),
-        "dirty": bool(git("status", "--porcelain", "--untracked-files=no")),
-        "rule": __doc__.split("\n\n", 2)[2].strip(),
+        "generator_description": __doc__.split("\n\n", 3)[3].strip(),
+        "provenance": {
+            "run_dir": f"checkpoints/{run.name}",
+            "commit": git("rev-parse", "--short", "HEAD"),
+            "dirty": bool(git("status", "--porcelain", "--untracked-files=no")),
+            "traced_at_commit": (run / "trace-commit.txt").read_text().strip()
+            if (run / "trace-commit.txt").exists()
+            else None,
+            "upstream": UPSTREAM,
+            "raw": sums.read_text().splitlines() if sums.exists() else None,
+            "inputs": {
+                name: digest(name)
+                for name in (
+                    "sources.jsonl",
+                    *(
+                        f"graded-{g}.jsonl"
+                        for g in (*FAMILY, "world-eval", "world-fit")
+                    ),
+                )
+            },
+        },
         "config": {
             "per_band": PER_BAND,
             "shown": SHOWN,
@@ -217,49 +247,48 @@ def main():
             "input_seed": 17,
             "passing_calls_per_solution": 40,
         },
-        "upstream": UPSTREAM,
-        "raw": (run / "raw" / "SHA256SUMS").read_text().split("\n")
-        if (run / "raw" / "SHA256SUMS").exists()
-        else None,
-        "inputs": {
-            f"graded-{g}.jsonl": digest(run / f"graded-{g}.jsonl")
-            for g in (*FAMILY, "world-eval", "world-fit")
-        }
-        | {"sources.jsonl": digest(run / "sources.jsonl")},
-        "solutions_traced": {g: len(rows) for g, rows in traced.items()},
-        "tasks_traced": {
-            g: sum(r.get("tasks", 0) for r in rows) for g, rows in traced.items()
-        },
-        "tasks_graded": {
-            g: sum(r.get("graded", 0) for r in rows) for g, rows in traced.items()
-        },
         "splits": {
             "dev": write("dev", list(dev.values())),
             "train": write("train", list(train.values())),
         },
-        "counts": {"dev": counts(dev.values()), "train": counts(train.values())},
-        "solutions": {
-            "dev": len({t["parent"] for t in dev.values()}),
-            "train": len({t["parent"] for t in train.values()}),
-        },
-        "left_out": {
-            "also_a_world_v3_eval_value": dict(
+        "counts": {
+            "tasks": len(dev) + len(train),
+            "by_band_and_family": {
+                "dev": counts(dev.values()),
+                "train": counts(train.values()),
+            },
+            "solutions_traced": {g: len(rows) for g, rows in traced.items()},
+            "values_traced": {
+                g: sum(r.get("tasks", 0) for r in rows) for g, rows in traced.items()
+            },
+            "values_graded": {
+                g: sum(r.get("graded", 0) for r in rows) for g, rows in traced.items()
+            },
+            "left_out_as_a_world_v3_eval_value": dict(
                 Counter(FAMILY[t["group"]] for t in dropped.values())
             ),
-            "shares_a_solution_with_a_dev_task": siblings,
-        },
-        "also_a_world_v3_training_half_value": {
-            "dev": sum(k in fit_keys for k in dev),
-            "train": sum(k in fit_keys for k in train),
+            "left_out_as_sharing_a_solution_with_a_dev_task": siblings,
+            "also_a_world_v3_training_half_value": {
+                "dev": sum(k in fit_keys for k in dev),
+                "train": sum(k in fit_keys for k in train),
+            },
         },
     }
-    (OUT / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n")
-    print(
-        json.dumps(
-            {k: manifest[k] for k in ("splits", "counts", "solutions", "left_out")},
-            indent=1,
+    path = OUT / corpus_hub.MANIFEST_NAME
+    path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", "utf-8")
+    corpus_hub.verify_corpus_files(OUT)
+    print(json.dumps({k: manifest[k] for k in ("splits", "counts")}, indent=1))
+    if "--publish" in sys.argv[2:]:
+        revision = corpus_hub.publish_corpus(
+            OUT,
+            repo_id=REPO_ID,
+            private=True,
+            extra_files=[OUT / "README.md"],
+            commit_message=f"Publish {NAME}",
         )
-    )
+        corpus_hub.verify_published_corpus(OUT, repo_id=REPO_ID, revision=revision)
+        corpus_hub.record_hub_location(OUT, repo_id=REPO_ID, revision=revision)
+        print(f"published {REPO_ID} @ {revision} (private)")
 
 
 if __name__ == "__main__":

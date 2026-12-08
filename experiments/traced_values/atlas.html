@@ -1,0 +1,547 @@
+<title>Traced Values Atlas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one full-bleed canvas is the map, one square per task, columns by Python steps.
+   A thin instrument bar on top, a legend bottom-left, an index drawer on the left, the task
+   sheet docked right (a bottom sheet on phones). Chrome is monochrome so the three source
+   colours are the only hues on the page. */
+:root {
+  --bg: #f5f6f8; --surface: #ffffff; --surface-2: #eceef2; --ink: #16181d; --ink-2: #545a66; --ink-3: #868c98;
+  --line: #e0e3e9; --line-2: #cbd0d8; --fam-0: #257de0; --fam-1: #f47230; --fam-2: #00b894;
+  --solved: #257de0; --unsolved: #aeb4be; --mark: #ffe7a3;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14161a; --surface: #1c1f24; --surface-2: #272b32; --ink: #eceef2; --ink-2: #a5abb6; --ink-3: #727986;
+    --line: #2b2f37; --line-2: #3c414b; --fam-0: #338ced; --fam-1: #e76624; --fam-2: #00a888;
+    --solved: #338ced; --unsolved: #4b515c; --mark: #5c4c12; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14161a; --surface: #1c1f24; --surface-2: #272b32; --ink: #eceef2; --ink-2: #a5abb6; --ink-3: #727986;
+  --line: #2b2f37; --line-2: #3c414b; --fam-0: #338ced; --fam-1: #e76624; --fam-2: #00a888;
+  --solved: #338ced; --unsolved: #4b515c; --mark: #5c4c12; color-scheme: dark;
+}
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.45 var(--sans); display: flex; flex-direction: column; overflow: hidden; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding-block: 8px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar h1 { font-size: 15px; font-weight: 600; margin: 0; letter-spacing: 0.01em; }
+.bar .totals { color: var(--ink-2); font-size: 13px; font-variant-numeric: tabular-nums; margin-right: auto; }
+.seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: 8px; overflow: hidden; }
+.seg span { padding: 5px 9px; color: var(--ink-3); font-size: 12px; border-right: 1px solid var(--line-2); }
+.seg button { border: 0; background: var(--surface); padding: 5px 10px; }
+.seg button + button { border-left: 1px solid var(--line-2); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.btn { border: 1px solid var(--line-2); background: var(--surface); border-radius: 8px; padding: 5px 10px; }
+.btn:hover, .seg button:hover:not([aria-pressed="true"]) { background: var(--surface-2); }
+.tools { display: flex; flex-wrap: wrap; gap: 6px; }
+
+main { position: relative; flex: 1; min-height: 0; --fl: 0px; --fr: 0px; --fb: 0px; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+canvas.drag { cursor: grabbing; }
+canvas.over { cursor: pointer; }
+#load { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink-2); }
+
+.legend { position: absolute; left: calc(var(--fl) + 12px); bottom: calc(var(--fb) + 12px); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 12px; color: var(--ink-2); max-width: min(520px, calc(100% - 24px)); }
+.legend .keys { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--ink); }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.legend i.pale { opacity: 0.36; }
+.legend i.hollow { background: none !important; box-shadow: inset 0 0 0 2px var(--solved); }
+
+.drawer, .sheet { position: absolute; top: 0; bottom: 0; background: var(--surface); overflow-y: auto; overscroll-behavior: contain; }
+.drawer { left: 0; width: min(320px, 100%); border-right: 1px solid var(--line); padding: 12px; }
+.sheet { right: 0; width: min(460px, 46%); border-left: 1px solid var(--line); padding: 14px 16px 28px; }
+.drawer input { width: 100%; padding: 7px 10px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--bg); font-family: var(--mono); font-size: 13px; }
+.drawer h2, .sheet h3 { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); margin: 18px 0 6px; }
+.row { display: flex; gap: 8px; align-items: baseline; width: 100%; text-align: left; border: 0; background: none; padding: 5px 6px; border-radius: 6px; min-width: 0; }
+.row:hover, .row[aria-current="true"] { background: var(--surface-2); }
+.row .e { font-family: var(--mono); font-size: 12px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.row .m { color: var(--ink-3); font-size: 11px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.row i { flex: none; width: 9px; height: 9px; border-radius: 2px; align-self: center; }
+.note { color: var(--ink-2); font-size: 12px; margin: 6px 2px; }
+
+.sheet .top { display: flex; gap: 6px; align-items: center; margin-bottom: 10px; }
+.sheet .top .sp { flex: 1; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; }
+.chip { border: 1px solid var(--line-2); border-radius: 999px; padding: 1px 9px; color: var(--ink-2); white-space: nowrap; }
+.chip i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; }
+.expr { font: 500 16px/1.45 var(--mono); margin: 12px 0 4px; overflow-wrap: anywhere; }
+.sub { color: var(--ink-2); font-size: 13px; margin: 0; }
+.verdict { margin: 12px 0 0; padding: 9px 11px; border-radius: 8px; background: var(--surface-2); font-size: 13px; }
+.verdict b { font-weight: 600; }
+.verdict code { display: block; margin-top: 6px; font: 12px/1.5 var(--mono); overflow-wrap: anywhere; color: var(--ink); }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; font: 12px/1.4 var(--mono); font-variant-numeric: tabular-nums; }
+th { text-align: left; font: 600 11px var(--sans); color: var(--ink-3); padding: 2px 14px 4px 0; }
+td { padding: 2px 14px 2px 0; vertical-align: top; white-space: nowrap; }
+td.out { color: var(--ink); font-weight: 600; }
+tr.held td { color: var(--ink-3); font-weight: 400; }
+tr.div td { font: 11px var(--sans); color: var(--ink-3); padding-top: 7px; }
+pre { margin: 0; padding: 8px 0; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.55 var(--mono); overflow: auto; max-height: 300px; counter-reset: ln; }
+pre span.l { display: block; padding: 0 10px 0 0; white-space: pre; counter-increment: ln; }
+pre span.l::before { content: counter(ln); display: inline-block; width: 30px; margin-right: 10px; text-align: right; color: var(--ink-3); }
+pre span.l.has::before { color: var(--ink); font-weight: 600; }
+pre span.l.cur { background: var(--surface-2); }
+mark { background: var(--mark); color: inherit; border-radius: 2px; }
+.vals { display: grid; gap: 2px; }
+.val { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 2px 8px; text-align: left; border: 0; background: none; padding: 5px 6px; border-radius: 6px; width: 100%; }
+.val[data-go]:hover { background: var(--surface-2); }
+.val.cur { background: var(--surface-2); }
+.val .n { font: 600 11px var(--mono); color: var(--ink-2); border: 1px solid var(--line-2); border-radius: 4px; text-align: center; align-self: start; padding: 1px 0; }
+.val .x { font: 12px/1.45 var(--mono); overflow-wrap: anywhere; }
+.val .o { grid-column: 2; font: 12px/1.45 var(--mono); color: var(--ink-2); overflow-wrap: anywhere; }
+.val .w { grid-column: 2; font-size: 11px; color: var(--ink-3); }
+.val .w b { color: var(--ink); font-weight: 600; }
+.id { margin-top: 18px; font: 11px var(--mono); color: var(--ink-3); overflow-wrap: anywhere; }
+
+.tour { position: absolute; left: calc(var(--fl) + 12px); right: calc(var(--fr) + 12px); bottom: calc(var(--fb) + 12px); margin: 0 auto; max-width: 620px; background: var(--ink); color: var(--bg); border-radius: 12px; padding: 12px 14px; }
+.tour p { margin: 0 0 10px; font-size: 14px; line-height: 1.5; text-wrap: pretty; }
+.tour .nav { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.tour .nav span { margin-right: auto; opacity: 0.7; }
+.tour button { border: 1px solid color-mix(in srgb, var(--bg) 40%, transparent); background: none; color: inherit; border-radius: 8px; padding: 4px 10px; }
+.tour button.go { background: var(--bg); color: var(--ink); }
+.help { position: absolute; right: 12px; top: 12px; background: var(--surface); border: 1px solid var(--line-2); border-radius: 10px; padding: 12px 16px; width: min(330px, calc(100% - 24px)); z-index: 3; }
+.help h2 { font-size: 13px; margin: 0 0 8px; }
+.help dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: 12px; }
+.help dt { color: var(--ink-2); white-space: nowrap; }
+.help dd { margin: 0; }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); border-radius: 8px; padding: 6px 9px; font-size: 12px; max-width: 340px; z-index: 4; }
+.tip code { font: 12px var(--mono); display: block; overflow-wrap: anywhere; }
+.tip span { opacity: 0.75; }
+@media (max-width: 899px) {
+  .bar .totals { flex-basis: 100%; order: 3; margin: 0; }
+  .sheet { left: 0; width: auto; top: auto; height: 58%; border-left: 0; border-top: 1px solid var(--line-2); border-radius: 14px 14px 0 0; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .drawer { width: 100%; z-index: 2; }
+  .seg span { display: none; }
+}
+</style>
+
+<header class="bar">
+  <h1>Traced Values Atlas</h1>
+  <span class="totals" id="totals">Loading the task map…</span>
+  <div class="seg" role="group" aria-label="Colour the squares by">
+    <span>colour</span><button id="m-source" aria-pressed="true">source</button><button id="m-baseline" aria-pressed="false">baseline</button>
+  </div>
+  <div class="tools">
+    <button class="btn" id="b-index">Index</button>
+    <button class="btn" id="b-random">Random task</button>
+    <button class="btn" id="b-tour">Tour</button>
+    <button class="btn" id="b-help" aria-label="Controls">?</button>
+  </div>
+</header>
+<main id="main">
+  <canvas id="map" tabindex="0" aria-label="Map of every task. Scroll to zoom, drag to pan, click a square to open the task."></canvas>
+  <div id="load">Loading the task map…</div>
+  <aside class="drawer" id="index" hidden>
+    <input id="q" type="search" placeholder="Find in expressions: sorted(, % 2, zip…" autocomplete="off" spellcheck="false" aria-label="Find tasks by expression, id or source">
+    <div id="index-body"></div>
+  </aside>
+  <aside class="sheet" id="sheet" hidden></aside>
+  <div class="legend" id="legend" hidden></div>
+  <div class="tour" id="tour" hidden><p id="tour-text"></p><div class="nav"><span id="tour-n"></span><button id="tour-back">Back</button><button class="go" id="tour-next">Next</button><button id="tour-close">Close</button></div></div>
+  <div class="help" id="help" hidden>
+    <h2>Controls</h2>
+    <dl>
+      <dt>Scroll or pinch</dt><dd>zoom at the pointer</dd>
+      <dt>Drag</dt><dd>pan</dd>
+      <dt>Click a square</dt><dd>open that task</dd>
+      <dt>Arrow keys</dt><dd>step to the next task when one is open, otherwise pan</dd>
+      <dt>/</dt><dd>find in expressions</dd>
+      <dt>R</dt><dd>random task</dd>
+      <dt>0</dt><dd>fit the whole map</dd>
+      <dt>Esc</dt><dd>close the task, then fit</dd>
+    </dl>
+  </div>
+  <div class="tip" id="tip" hidden></div>
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmt = new Intl.NumberFormat("en-US");
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const FAM = ["hand-written", "CodeI/O", "KodCode"];
+const FAMNOTE = ["MBPP, CodeARC and LeetCode reference solutions", "functions rewritten from public GitHub code", "problems and solutions written by GPT-4o"];
+const GAP = 2, HEAD = 5.6, SEP = 2.6, CARD = 56;
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ------------------------------------------------------------------ state */
+const cv = $("#map"), ctx = cv.getContext("2d"), main = $("#main");
+let D = null, T = [], C = 18, W0 = 100, H0 = 60, trainY = 0, cnt = [], cell = [];
+let VW = 0, VH = 0, DPR = 1;
+const cam = { x: 0, y: 0, k: 1 };
+const st = { mode: "source", sel: -1, hover: -1, q: "", fam: -1, match: null, anim: null, dirty: true, tour: -1, col: {}, font: {} };
+const chunks = new Map();
+const redraw = () => { st.dirty = true; };
+
+function theme() {
+  const cs = getComputedStyle(document.documentElement), g = (n) => cs.getPropertyValue(n).trim();
+  st.col = { bg: g("--bg"), surface: g("--surface"), surface2: g("--surface-2"), ink: g("--ink"), ink2: g("--ink-2"), ink3: g("--ink-3"), line: g("--line"), line2: g("--line-2"), fam: [g("--fam-0"), g("--fam-1"), g("--fam-2")], solved: g("--solved"), unsolved: g("--unsolved") };
+  st.font = { sans: g("--sans"), mono: g("--mono") };
+  redraw();
+}
+
+/* ------------------------------------------------------------------ data */
+function chunkOf(i) { return Math.floor(i / D.chunk); }
+function ensure(i) {
+  const c = chunkOf(i);
+  if (!chunks.has(c)) chunks.set(c, fetch(`data/c${String(c).padStart(3, "0")}.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((j) => { chunks.set(c, j); return j; }).catch(() => { chunks.delete(c); return null; }));
+  return Promise.resolve(chunks.get(c));
+}
+const loaded = (i) => { const c = chunks.get(chunkOf(i)); return c && !c.then ? c : null; };
+
+/* ------------------------------------------------------------------ layout */
+function freeRect() {
+  const wide = innerWidth >= 900, ix = $("#index"), sh = $("#sheet");
+  const l = !ix.hidden && wide ? ix.getBoundingClientRect().width : 0;
+  const r = !sh.hidden && wide ? sh.getBoundingClientRect().width : 0;
+  const b = !sh.hidden && !wide ? sh.getBoundingClientRect().height : 0;
+  return { l, r, b, w: Math.max(VW - l - r, 120), h: Math.max(VH - b, 120) };
+}
+const CX = () => { const f = freeRect(); return f.l + f.w / 2; };
+const CY = () => freeRect().h / 2;
+function insets() {
+  const f = freeRect();
+  main.style.setProperty("--fl", f.l + "px"); main.style.setProperty("--fr", f.r + "px"); main.style.setProperty("--fb", f.b + "px");
+  redraw();
+}
+function buildWorld() {
+  cnt = D.bands.map(() => [0, 0]);
+  for (const t of T) cnt[t.b][t.s]++;
+  const maxDev = Math.max(...cnt.map((c) => c[0])), maxTrain = Math.max(...cnt.map((c) => c[1]));
+  const f = freeRect(), asp = clamp(f.w / Math.max(f.h, 200), 0.42, 2.8), nb = D.bands.length;
+  let best = null;
+  for (let c = 5; c <= 46; c++) {
+    const W = nb * c + (nb - 1) * GAP, H = HEAD + Math.ceil(maxDev / c) + SEP + Math.ceil(maxTrain / c);
+    const err = Math.abs(Math.log(W / H / asp));
+    if (!best || err < best.err) best = { c, W, H, err };
+  }
+  C = best.c; W0 = best.W; H0 = best.H; trainY = HEAD + Math.ceil(maxDev / C) + SEP;
+  cell = D.bands.map(() => [[], []]);
+  T.forEach((t, i) => { const a = cell[t.b][t.s], j = a.length; a.push(i); t.x = t.b * (C + GAP) + (j % C); t.y = (t.s ? trainY : HEAD) + Math.floor(j / C); });
+}
+const fitK = () => { const f = freeRect(); return Math.min(f.w / W0, f.h / H0) * 0.95; };
+const SX = (x) => (x - cam.x) * cam.k + CX(), SY = (y) => (y - cam.y) * cam.k + CY();
+
+/* ------------------------------------------------------------------ camera */
+function fly(x, y, k, ms = 420) {
+  if (reduced || ms === 0) { cam.x = x; cam.y = y; cam.k = k; st.anim = null; return redraw(); }
+  st.anim = { t0: performance.now(), ms, from: { ...cam }, to: { x, y, k } };
+}
+const fitAll = (ms) => fly(W0 / 2, H0 / 2, fitK(), ms);
+function flyTask(i, minK) { const t = T[i]; fly(t.x + 0.5, t.y + 0.5, Math.max(cam.k, minK || 0)); }
+function flyBand(b) { const h = trainY + Math.ceil(cnt[b][1] / C), f = freeRect(); fly(b * (C + GAP) + C / 2, h / 2, Math.min(f.w / (C + 3), f.h / (h + 1)) * 0.95); }
+function zoomAt(mx, my, f) {
+  const k = clamp(cam.k * f, fitK() * 0.6, 420), wx = (mx - CX()) / cam.k + cam.x, wy = (my - CY()) / cam.k + cam.y;
+  cam.k = k; cam.x = wx - (mx - CX()) / k; cam.y = wy - (my - CY()) / k; st.anim = null; redraw();
+}
+
+/* ------------------------------------------------------------------ drawing */
+function text(str, x, y, px, o = {}) {
+  ctx.font = `${o.weight || 400} ${px}px ${st.font[o.font || "sans"]}`; ctx.fillStyle = o.color || st.col.ink; ctx.textAlign = o.align || "left"; ctx.textBaseline = "alphabetic";
+  ctx.fillText(str, x, y);
+}
+function fits(str, px, w, o = {}) { ctx.font = `${o.weight || 400} ${px}px ${st.font[o.font || "sans"]}`; return ctx.measureText(str).width <= w; }
+function wrap(str, n) {   // break an expression into lines of at most n characters, at spaces where it can
+  const out = []; let s = str;
+  while (s.length > n) { let c = s.lastIndexOf(" ", n); if (c < n * 0.5) c = n; out.push(s.slice(0, c)); s = s.slice(c).trimStart(); }
+  if (s) out.push(s);
+  return out;
+}
+function look(t) {   // a square's colour, its strength, and whether it is drawn hollow
+  if (st.mode === "source") return { c: st.col.fam[t.f], a: t.s ? 0.36 : 1 };
+  if (t.v < 0) return { c: st.col.line2, a: 0.6 };
+  if (t.v === 1 || t.v === 2) return { c: st.col.solved, a: 1 };
+  if (t.v === 3) return { c: st.col.solved, a: 1, hollow: 1 };
+  return { c: st.col.unsolved, a: 1 };
+}
+const dimmed = (i) => (st.match && !st.match.has(i)) || (st.fam >= 0 && T[i].f !== st.fam);
+const verdictShort = (t) => ["not solved", "solved", "solved from the library", "fits shown examples only"][t.v] || "training split";
+function rr(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
+
+function draw() {
+  const col = st.col, k = cam.k;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, VW, VH);
+  if (!D) return;
+  const wide = C * k, nb = D.bands.length;
+  // column headers: the band, what the baseline solves of its dev block, what is left for training
+  for (let b = 0; b < nb; b++) {
+    const x = SX(b * (C + GAP)), y = SY(0), f1 = clamp(1.55 * k, 11, 30), f2 = clamp(1.0 * k, 9.5, 18), name = D.bands[b].replace("-", "–");
+    const solved = T.reduce((a, t) => a + (t.b === b && !t.s && (t.v === 1 || t.v === 2)), 0);
+    text(fits(name + " steps", f1, wide, { weight: 600 }) ? name + (name === "0–1" || name !== "1" ? " steps" : " step") : name, x, y + f1, f1, { weight: 600 });
+    const a = D.baseline ? [`${solved} of ${cnt[b][0]} dev solved`, `${solved}/${cnt[b][0]} dev`, `${solved}/${cnt[b][0]}`] : [`${cnt[b][0]} dev tasks`, `${cnt[b][0]} dev`];
+    text(a.find((s) => fits(s, f2, wide)) || a[a.length - 1], x, y + f1 + f2 * 1.45, f2, { color: col.ink2 });
+    const c = [`${fmt.format(cnt[b][1])} left for training`, `${fmt.format(cnt[b][1])} train`, fmt.format(cnt[b][1])];
+    text(c.find((s) => fits(s, f2, wide)) || c[2], x, SY(trainY) - f2 * 0.55, f2, { color: col.ink2 });
+  }
+  const x0 = (0 - CX()) / k + cam.x - 1, x1 = (VW - CX()) / k + cam.x + 1, y0 = (0 - CY()) / k + cam.y - 1, y1 = (VH - CY()) / k + cam.y + 1;
+  const g = Math.max(0.5, k * 0.06), p = k - 2 * g;
+  for (let i = 0; i < T.length; i++) {
+    const t = T[i];
+    if (t.x < x0 || t.x > x1 || t.y < y0 || t.y > y1) continue;
+    const x = SX(t.x) + g, y = SY(t.y) + g, L = look(t), dim = dimmed(i);
+    if (k < CARD) {
+      ctx.globalAlpha = dim ? 0.1 : L.a;
+      if (L.hollow) { ctx.strokeStyle = L.c; ctx.lineWidth = Math.max(1, p * 0.16); ctx.strokeRect(x + ctx.lineWidth / 2, y + ctx.lineWidth / 2, p - ctx.lineWidth, p - ctx.lineWidth); }
+      else { ctx.fillStyle = L.c; if (p >= 9) { rr(x, y, p, p, p * 0.12); ctx.fill(); } else ctx.fillRect(x, y, p, p); }
+      ctx.globalAlpha = 1;
+    } else {   // close up a square becomes a card: steps, split, and the expression
+      ctx.globalAlpha = dim ? 0.25 : 1;
+      rr(x, y, p, p, 5); ctx.fillStyle = col.surface; ctx.fill();
+      ctx.globalAlpha *= 0.13; ctx.fillStyle = L.c; ctx.fill(); ctx.globalAlpha = dim ? 0.25 : 1;
+      ctx.lineWidth = t.s ? 1 : 2; ctx.strokeStyle = L.c; ctx.globalAlpha *= t.s ? 0.55 : 1; rr(x + 0.5, y + 0.5, p - 1, p - 1, 5); ctx.stroke(); ctx.globalAlpha = dim ? 0.25 : 1;
+      const f = clamp(p / 11.5, 6.5, 15), pad = f * 0.7, n = Math.floor((p - 2 * pad) / (f * 0.6));
+      ctx.fillStyle = L.c; ctx.globalAlpha *= t.s && st.mode === "source" ? 0.45 : 1; if (L.hollow) { ctx.lineWidth = 1.5; ctx.strokeRect(x + pad + 0.75, y + pad + 0.75, f * 0.75 - 1.5, f * 0.75 - 1.5); } else ctx.fillRect(x + pad, y + pad, f * 0.75, f * 0.75); ctx.globalAlpha = dim ? 0.25 : 1;
+      text(`${t.n} step${t.n === 1 ? "" : "s"} · ${t.s ? "train" : "dev"}`, x + pad + f * 1.15, y + pad + f * 0.72, f * 0.82, { color: col.ink2 });
+      const rows = wrap(t.e, n), room = Math.floor((p - pad * 2 - f * 1.6) / (f * 1.32));
+      rows.slice(0, room).forEach((s, j) => text(j === room - 1 && rows.length > room ? s.slice(0, n - 1) + "…" : s, x + pad, y + pad + f * 2.45 + j * f * 1.32, f, { font: "mono", weight: 500 }));
+      if (st.mode === "baseline" && t.v >= 0 && p > 150) text(verdictShort(t), x + pad, y + p - pad, f * 0.82, { color: col.ink2 });
+      ctx.globalAlpha = 1;
+    }
+  }
+  for (const [i, w] of [[st.hover, 1.5], [st.sel, 2.5]]) {
+    if (i < 0) continue;
+    const t = T[i], x = SX(t.x), y = SY(t.y);
+    ctx.strokeStyle = col.ink; ctx.lineWidth = w; rr(x + g - w, y + g - w, p + 2 * w, p + 2 * w, k < CARD ? 2 : 7); ctx.stroke();
+    if (i === st.sel && k < 16) { ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x + k / 2, y + k / 2, 12, 0, 7); ctx.stroke(); }
+  }
+}
+function frame(now) {
+  if (st.anim) {
+    const a = st.anim, u = clamp((now - a.t0) / a.ms, 0, 1), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+    cam.x = a.from.x + (a.to.x - a.from.x) * e; cam.y = a.from.y + (a.to.y - a.from.y) * e; cam.k = Math.exp(Math.log(a.from.k) + (Math.log(a.to.k) - Math.log(a.from.k)) * e);
+    if (u >= 1) st.anim = null; st.dirty = true;
+  }
+  if (st.dirty) { st.dirty = false; draw(); }
+  requestAnimationFrame(frame);
+}
+function resize() {
+  const r = main.getBoundingClientRect(); VW = r.width; VH = r.height; DPR = Math.min(devicePixelRatio || 1, 2.5);
+  cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR); insets();
+}
+
+/* ------------------------------------------------------------------ hit testing, selection */
+function hit(mx, my) {
+  const wx = (mx - CX()) / cam.k + cam.x, wy = (my - CY()) / cam.k + cam.y, b = Math.floor(wx / (C + GAP)), cx = Math.floor(wx - b * (C + GAP));
+  if (!D || b < 0 || b >= D.bands.length || cx < 0 || cx >= C) return -1;
+  const s = wy >= trainY ? 1 : 0, row = Math.floor(wy - (s ? trainY : HEAD));
+  if (row < 0) return -1;
+  const i = cell[b][s][row * C + cx];
+  return i === undefined ? -1 : i;
+}
+function select(i, o = {}) {
+  st.sel = i;
+  const sh = $("#sheet");
+  if (i < 0) { sh.hidden = true; insets(); try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} return; }
+  const was = sh.hidden; sh.hidden = false; renderSheet(i); if (was) insets();
+  ensure(i).then(() => { if (st.sel === i) renderSheet(i, o.scroll); });
+  for (const d of [-1, 1]) if (T[i + d * D.chunk]) ensure(i + d * D.chunk);
+  flyTask(i, o.minK);
+  try { history.replaceState(null, "", "#t" + i); } catch (e) {}
+}
+function step(dx, dy) {   // the neighbouring square, across blocks and columns
+  const t = T[st.sel]; let b = t.b, s = t.s, j = cell[b][s].indexOf(st.sel), c = j % C, r = Math.floor(j / C);
+  if (dy) { r += dy; if (r < 0 && s) { s = 0; r = Math.ceil(cell[b][0].length / C) - 1; } else if (r * C + c >= cell[b][s].length && !s && dy > 0) { s = 1; r = 0; } }
+  if (dx) { c += dx; if (c < 0) { b--; c = C - 1; } else if (c >= C) { b++; c = 0; } }
+  if (b < 0 || b >= D.bands.length || r < 0) return;
+  const a = cell[b][s], n = a[Math.min(r * C + c, a.length - 1)];
+  if (n !== undefined) select(n);
+}
+
+/* ------------------------------------------------------------------ the task sheet */
+const swatch = (f) => `<i style="background:var(--fam-${f})"></i>`;
+function markLine(line, src) {   // the traced expression inside its source line, spacing ignored
+  const e = esc(line);
+  if (!src) return e;
+  let at = line.indexOf(src), len = src.length;
+  if (at < 0) { try { const m = new RegExp([...src.replace(/\s+/g, "")].map((ch) => ch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s*")).exec(line); if (m) { at = m.index; len = m[0].length; } } catch (err) {} }
+  return at < 0 ? e : esc(line.slice(0, at)) + "<mark>" + esc(line.slice(at, at + len)) + "</mark>" + esc(line.slice(at + len));
+}
+function renderSheet(i, scrollTo) {
+  const t = T[i], sh = $("#sheet"), c = loaded(i), d = c && c.tasks[i], sol = d && c.sols[d.p], kinds = t.k.split(",");
+  const verdict = t.v < 0 ? (D.baseline ? `<b>Training split.</b> The baseline is scored on dev only.` : "")
+    : t.v === 1 ? `<b>Solved by the baseline search</b>${d && d.prog ? `, in ${d.prog.length} stack op${d.prog.length === 1 ? "" : "s"}:` : "."}`
+    : t.v === 2 ? `<b>Solved from the baseline's library</b> of programs it found on earlier tasks:`
+    : t.v === 3 ? `<b>Not solved.</b> This program fits the ${D.shown} shown examples and fails the held-out ones:`
+    : `<b>Not solved by the baseline.</b> The search ran out of depth.`;
+  let h = `<div class="top"><div class="chips"><span class="chip">${esc(D.bands[t.b].replace("-", "–"))} steps</span><span class="chip">${swatch(t.f)}${FAM[t.f]}</span><span class="chip">${t.s ? "train" : "dev"}</span></div><span class="sp"></span>
+    <button class="btn" id="s-prev" aria-label="Previous task">‹</button><button class="btn" id="s-next" aria-label="Next task">›</button><button class="btn" id="s-close" aria-label="Close">✕</button></div>
+    <p class="expr">${esc(t.e)}</p>
+    <p class="sub">${t.n} Python step${t.n === 1 ? "" : "s"} · ${kinds.map((k, j) => `a${j} is ${k === "list" ? "a list of ints" : "an int"}`).join(", ")}</p>`;
+  if (verdict) h += `<div class="verdict">${verdict}${d && d.prog && t.v > 0 ? `<code>${esc(d.prog.join(" "))}</code>` : ""}</div>`;
+  if (!d) { sh.innerHTML = h + `<p class="note">${chunks.has(chunkOf(i)) ? "Loading the examples and the source solution…" : "The examples did not load. Close and reopen the task to try again."}</p>`; wire(i); return; }
+  h += `<h3>What a row holds: examples and that expression</h3><div class="scroll"><table><tr>${kinds.map((_, j) => `<th>a${j}</th>`).join("")}<th>value</th></tr>`;
+  d.ex.forEach((e, j) => {
+    if (j === D.shown) h += `<tr class="div"><td colspan="${kinds.length + 1}">held out: the solver never sees these, the grader does</td></tr>`;
+    h += `<tr class="${j >= D.shown ? "held" : ""}">${e[0].map((a) => `<td>${esc(a)}</td>`).join("")}<td class="out">${esc(e[1])}</td></tr>`;
+  });
+  h += `</table></div><p class="note">${D.shown} shown to the solver${d.total > D.shown ? `, ${d.total - D.shown} held out` : ""}${d.total > d.ex.length ? ` (${d.total - d.ex.length} more not listed here)` : ""}. No stack program is stored with the task.</p>`;
+  if (sol) {
+    const lines = sol.code.split("\n"), has = new Set(sol.vals.map((v) => v[2]));
+    h += `<h3>Where it comes from</h3><p class="note">The value of <code style="font-family:var(--mono)">${esc(d.text)}</code> on line ${d.line} of <code style="font-family:var(--mono)">${esc(sol.entry)}</code>, a ${FAM[t.f]} solution (${esc(t.src)}).</p>
+      <pre id="code">${lines.map((l, j) => `<span class="l${has.has(j + 1) ? " has" : ""}${j + 1 === d.line ? " cur" : ""}">${j + 1 === d.line ? markLine(l, d.text) : esc(l) || " "}</span>`).join("")}</pre>
+      <h3 id="vals-h">Values traced from this solution</h3><p class="note">Each row is a value the solution computes, shown on the input ${esc(d.ex[0][0].map((a, j) => `a${j} = ${a}`).join(", "))}. A value that passed the filters became a task of its own. Bold line numbers above carry one.</p><div class="vals">`;
+    const first = d.ex[0][0].join("\u0001");
+    for (const v of sol.vals) {
+      const [e, n, line, args, out, where, go] = v, me = go === i && (where === "dev" || where === "train");
+      const w = me ? "<b>this task</b>" : where === "dev" ? "<b>a dev task</b>" : where === "train" ? "<b>a training task</b>"
+        : where === "same" ? "left out here: <b>the same expression is kept from another solution</b>"
+        : where === "eval" ? "left out: also a value of a world-v3 eval solution" : "left out: its copy shares a solution with a dev task";
+      h += `<button class="val${me ? " cur" : ""}"${go >= 0 && !me ? ` data-go="${go}"` : ""}><span class="n">${n}</span><span class="x">${esc(e)}</span><span class="o">→ ${esc(out)}${args.join("\u0001") === first ? "" : ` &nbsp;(on ${esc(args.map((a, j) => `a${j} = ${a}`).join(", "))})`}</span><span class="w">line ${line} · ${w}</span></button>`;
+    }
+    h += `</div>`;
+    if (sol.funnel) { const f = sol.funnel, rest = Object.entries(f).filter(([k2]) => k2 !== "evaluated").map(([k2, n]) => `${n} ${k2 === "out of domain" ? "not an int or a short list of ints" : k2}`); h += `<p class="note">${f.evaluated} expressions were recorded in this solution${rest.length ? `; dropped before grading: ${esc(rest.join(", "))}` : ""}. The rows above are the ones with a Python expression over the arguments alone.</p>`; }
+  }
+  h += `<p class="id">${esc(t.id)}</p>`;
+  const keep = scrollTo ? 0 : sh.dataset.i === String(i) ? sh.scrollTop : 0;
+  sh.innerHTML = h; sh.dataset.i = i; sh.scrollTop = keep; wire(i);
+  const cur = sh.querySelector("#code .cur"); if (cur) cur.parentNode.scrollTop = Math.max(0, cur.offsetTop - cur.parentNode.offsetTop - 60);
+  if (scrollTo) { const el = sh.querySelector(scrollTo); if (el) sh.scrollTop = el.offsetTop - 12; }
+}
+function wire(i) {
+  $("#s-close").onclick = () => select(-1);
+  $("#s-prev").onclick = () => { if (i > 0) select(i - 1); };
+  $("#s-next").onclick = () => { if (i < T.length - 1) select(i + 1); };
+  $("#sheet").querySelectorAll("[data-go]").forEach((b) => { b.onclick = () => select(+b.dataset.go, { minK: 90 }); });
+}
+
+/* ------------------------------------------------------------------ index, legend, tip */
+function renderIndex() {
+  const el = $("#index-body"), q = st.q;
+  if (q) {
+    const hits = [...st.match].slice(0, 250);
+    el.innerHTML = `<p class="note">${fmt.format(st.match.size)} task${st.match.size === 1 ? "" : "s"} match. The rest are dimmed on the map.</p>` + hits.map((i) => { const t = T[i]; return `<button class="row" data-i="${i}">${swatch(t.f)}<span class="e">${esc(t.e)}</span><span class="m">${t.n} · ${t.s ? "train" : "dev"}</span></button>`; }).join("") + (st.match.size > hits.length ? `<p class="note">Showing the first ${hits.length}.</p>` : "");
+  } else {
+    const fam = FAM.map((n, f) => { const a = T.filter((t) => t.f === f); return `<button class="row" data-f="${f}" aria-current="${st.fam === f}">${swatch(f)}<span class="e" style="font-family:var(--sans);font-size:13px">${n}</span><span class="m">${a.filter((t) => !t.s).length} dev · ${fmt.format(a.filter((t) => t.s).length)} train</span></button><p class="note" style="margin:-2px 2px 4px 23px">${FAMNOTE[f]}</p>`; }).join("");
+    const bands = D.bands.map((n, b) => { const s = T.filter((t) => t.b === b && !t.s && (t.v === 1 || t.v === 2)).length; return `<button class="row" data-b="${b}"><span class="e" style="font-family:var(--sans);font-size:13px">${n.replace("-", "–")} steps</span><span class="m">${D.baseline ? `${s}/${cnt[b][0]} solved · ` : ""}${fmt.format(cnt[b][1])} train</span></button>`; }).join("");
+    el.innerHTML = `<h2>Columns, by Python steps</h2>${bands}<h2>Sources</h2><p class="note">Click one to dim the others.</p>${fam}<h2>What a square is</h2><p class="note">One task: the arguments of a Python reference solution, and one value the solution computes on the way to its answer, on up to 40 inputs. Steps count the calls, operators, subscripts and comprehension clauses the reference needs to get that value from the arguments.</p><p class="note">Dev and training share no source solution. ${D.commit ? `Built at ${esc(D.commit)}.` : ""}</p>`;
+  }
+  el.querySelectorAll("[data-i]").forEach((b) => { b.onclick = () => { if (innerWidth < 900) toggleIndex(false); select(+b.dataset.i, { minK: 90 }); }; });
+  el.querySelectorAll("[data-b]").forEach((b) => { b.onclick = () => { if (innerWidth < 900) toggleIndex(false); flyBand(+b.dataset.b); }; });
+  el.querySelectorAll("[data-f]").forEach((b) => { b.onclick = () => { st.fam = st.fam === +b.dataset.f ? -1 : +b.dataset.f; renderIndex(); redraw(); }; });
+}
+function search(q) {
+  st.q = q.trim().toLowerCase();
+  st.match = st.q ? new Set(T.map((t, i) => ((t.e + " " + t.id + " " + t.src).toLowerCase().includes(st.q) ? i : -1)).filter((i) => i >= 0)) : null;
+  renderIndex(); redraw();
+}
+function toggleIndex(on) { const d = $("#index"); d.hidden = on === undefined ? !d.hidden : !on; $("#b-index").setAttribute("aria-pressed", String(!d.hidden)); insets(); if (!d.hidden) renderIndex(); }
+function legend() {
+  const base = st.mode === "baseline";
+  $("#legend").innerHTML = `<div class="keys">${base
+    ? `<span><i style="background:var(--solved)"></i>solved</span><span><i class="hollow"></i>fits shown examples only</span><span><i style="background:var(--unsolved)"></i>not solved</span><span><i class="pale" style="background:var(--ink-3)"></i>training, not scored</span>`
+    : FAM.map((n, f) => `<span><i style="background:var(--fam-${f})"></i>${n}</span>`).join("") + `<span><i style="background:var(--ink-2)"></i>dev</span><span><i class="pale" style="background:var(--ink-2)"></i>training</span>`}</div>
+    <div>One square is one task. Columns run from few Python steps to many; the top block of each is dev.</div>`;
+  $("#legend").hidden = false;
+}
+function setMode(m) { st.mode = m; $("#m-source").setAttribute("aria-pressed", String(m === "source")); $("#m-baseline").setAttribute("aria-pressed", String(m === "baseline")); legend(); redraw(); }
+function tip(i, mx, my) {
+  const el = $("#tip");
+  if (i < 0 || cam.k >= 150) { el.hidden = true; return; }
+  const t = T[i];
+  el.innerHTML = `<code>${esc(t.e.length > 110 ? t.e.slice(0, 109) + "…" : t.e)}</code><span>${t.n} step${t.n === 1 ? "" : "s"} · ${FAM[t.f]} · ${t.s ? "train" : "dev"}${D.baseline && t.v >= 0 ? " · " + verdictShort(t) : ""}</span>`;
+  el.hidden = false;
+  const r = el.getBoundingClientRect();
+  el.style.left = clamp(mx + 14, 8, VW - r.width - 8) + "px"; el.style.top = clamp(my + 16 + r.height > VH ? my - r.height - 10 : my + 16, 4, VH - r.height - 4) + "px";
+}
+
+/* ------------------------------------------------------------------ tour */
+function tourStops() {
+  const pick = (f) => T.findIndex(f), n = T.length, dev = T.filter((t) => !t.s).length;
+  const solvedIn = (b) => T.filter((t) => t.b === b && !t.s && (t.v === 1 || t.v === 2)).length, last = D.bands.length - 1;
+  let ex = pick((t) => t.id === "mbpp-503@9");
+  if (ex < 0) ex = pick((t) => t.f === 0 && t.n >= 4 && t.n <= 6 && t.e.length < 64 && t.e.includes(" for "));
+  if (ex < 0) ex = pick((t) => t.f === 0 && t.n >= 3);
+  const prog = T.reduce((a, t, i) => (t.v === 1 && (a < 0 || t.pl > T[a].pl) ? i : a), -1), shown = pick((t) => t.v === 3);
+  const stops = [
+    { say: `Every square is one task: ${fmt.format(n)} in all. A task gives the arguments of a Python reference solution and asks for one value the solution computes on the way to its answer.`, go: () => { setMode("source"); select(-1); fitAll(); } },
+    { say: `Columns count the Python steps the reference needs to get that value from the arguments, from 0–1 on the left to 9 or more on the right. The top block of each column is the dev set, ${cnt[0][0]} tasks per column. Below it is what is left for training.`, go: () => { select(-1); fitAll(); } },
+    { say: `Open a task and you see everything its row holds: input and output examples, and one Python expression that reproduces the output. There is no stack program and no chain of intermediate values in the row.`, go: () => select(ex, { minK: 96, scroll: ".expr" }) },
+    { say: `Further down is the solution it was cut from. Every value the solution computes was recorded on up to 40 inputs, and each one that passed the filters became a task of its own. So a solution's intermediate values are separate squares on this map.`, go: () => select(ex, { minK: 96, scroll: "#vals-h" }) },
+  ];
+  if (D.baseline) {
+    stops.push({ say: `Colour by baseline shows what the repository's pinned search recipe solves: ${solvedIn(0)} of ${cnt[0][0]} dev tasks in the first column, ${solvedIn(last)} of ${cnt[last][0]} in the last, ${D.baseline.solved} of ${dev} in all. Training tasks are not scored.`, go: () => { setMode("baseline"); select(-1); fitAll(); } });
+    if (prog >= 0) stops.push({ say: `When the search solves a task, its sheet shows the stack program it found. This is the only place stack ops appear: the data itself has none.`, go: () => { setMode("baseline"); select(prog, { minK: 96, scroll: ".expr" }); } });
+    if (shown >= 0) stops.push({ say: `A hollow square is a program that fits the six shown examples and fails the held-out ones. It counts as not solved.`, go: () => { setMode("baseline"); select(shown, { minK: 96, scroll: ".expr" }); } });
+  }
+  stops.push({ say: `Three sources feed the set. Hand-written benchmark solutions are short, so they thin out in the last columns, where the tasks are mostly CodeI/O and KodCode. Use Index to find an expression, or Random task to keep browsing.`, go: () => { setMode("source"); select(-1); flyBand(last); } });
+  return stops;
+}
+function tourGo(i) {
+  const s = st.stops || (st.stops = tourStops());
+  st.tour = clamp(i, 0, s.length - 1);
+  $("#tour").hidden = false; $("#legend").hidden = true; $("#tour-text").textContent = s[st.tour].say; $("#tour-n").textContent = `Stop ${st.tour + 1} of ${s.length}`;
+  $("#tour-back").disabled = st.tour === 0; $("#tour-next").textContent = st.tour === s.length - 1 ? "Done" : "Next";
+  s[st.tour].go();
+}
+function tourEnd() { st.tour = -1; $("#tour").hidden = true; $("#legend").hidden = false; }
+
+/* ------------------------------------------------------------------ input */
+const ptr = new Map(); let moved = 0, pinch = 0;
+cv.addEventListener("wheel", (e) => { e.preventDefault(); const d = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY, r = cv.getBoundingClientRect(); zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-d * (e.ctrlKey ? 0.011 : 0.0021))); }, { passive: false });
+cv.addEventListener("pointerdown", (e) => { cv.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; st.anim = null; $("#tip").hidden = true; if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
+cv.addEventListener("pointermove", (e) => {
+  const p = ptr.get(e.pointerId), r = cv.getBoundingClientRect();
+  if (!p) { const h = hit(e.clientX - r.left, e.clientY - r.top); if (h !== st.hover) { st.hover = h; redraw(); if (h >= 0) ensure(h); } cv.classList.toggle("over", h >= 0); if (e.pointerType === "mouse") tip(h, e.clientX - r.left, e.clientY - r.top); return; }
+  const dx = e.clientX - p[0], dy = e.clientY - p[1]; ptr.set(e.pointerId, [e.clientX, e.clientY]);
+  if (ptr.size === 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) zoomAt((a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top, d / pinch); pinch = d; moved = 99; return; }
+  moved += Math.abs(dx) + Math.abs(dy); if (moved > 5) { cam.x -= dx / cam.k; cam.y -= dy / cam.k; cv.classList.add("drag"); redraw(); }
+});
+const up = (e) => {
+  if (!ptr.has(e.pointerId)) return;
+  ptr.delete(e.pointerId); cv.classList.remove("drag");
+  if (e.type === "pointerup" && moved <= 5 && ptr.size === 0) { const r = cv.getBoundingClientRect(), h = hit(e.clientX - r.left, e.clientY - r.top); if (h >= 0) select(h); }
+  if (ptr.size < 2) pinch = 0;
+};
+cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+cv.addEventListener("pointerleave", () => { $("#tip").hidden = true; if (st.hover >= 0) { st.hover = -1; redraw(); } });
+addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT") { if (e.key === "Escape") { e.target.value = ""; search(""); e.target.blur(); } return; }
+  if (e.metaKey || e.ctrlKey || e.altKey || !D) return;
+  const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (arrows) { if (st.sel >= 0) step(arrows[0], arrows[1]); else { cam.x += (arrows[0] * 90) / cam.k; cam.y += (arrows[1] * 90) / cam.k; st.anim = null; redraw(); } }
+  else if (e.key === "Escape") { if (!$("#help").hidden) $("#help").hidden = true; else if (st.sel >= 0) select(-1); else fitAll(); }
+  else if (e.key === "0") fitAll();
+  else if (e.key === "+" || e.key === "=") zoomAt(CX(), CY(), 1.4);
+  else if (e.key === "-") zoomAt(CX(), CY(), 1 / 1.4);
+  else if (e.key === "r" || e.key === "R") randomTask();
+  else if (e.key === "/") { toggleIndex(true); $("#q").focus(); }
+  else return;
+  e.preventDefault();
+});
+function randomTask() { select(Math.floor(Math.random() * T.length), { minK: 96 }); }
+$("#b-index").onclick = () => toggleIndex();
+$("#b-random").onclick = randomTask;
+$("#b-tour").onclick = () => (st.tour >= 0 ? tourEnd() : tourGo(0));
+$("#b-help").onclick = () => { $("#help").hidden = !$("#help").hidden; };
+$("#tour-back").onclick = () => tourGo(st.tour - 1);
+$("#tour-next").onclick = () => (st.tour >= st.stops.length - 1 ? tourEnd() : tourGo(st.tour + 1));
+$("#tour-close").onclick = tourEnd;
+$("#m-source").onclick = () => setMode("source");
+$("#m-baseline").onclick = () => setMode("baseline");
+$("#q").addEventListener("input", (e) => search(e.target.value));
+addEventListener("resize", () => { const had = VW; resize(); if (D && Math.abs(VW - had) > 80) { buildWorld(); fitAll(0); if (st.sel >= 0) flyTask(st.sel); } });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", theme);
+new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(redraw);
+
+/* ------------------------------------------------------------------ start */
+theme(); resize(); requestAnimationFrame(frame);
+fetch("data/map.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((m) => {
+  D = m; T = m.tasks; $("#load").hidden = true;
+  if (!D.baseline) $("#m-baseline").hidden = true;
+  buildWorld(); cam.x = W0 / 2; cam.y = H0 / 2; cam.k = fitK();
+  const dev = T.filter((t) => !t.s).length, sols = (D.splits.dev.solutions || 0) + (D.splits.train.solutions || 0);
+  $("#totals").textContent = `${fmt.format(dev)} dev · ${fmt.format(T.length - dev)} training${sols ? ` · cut from ${fmt.format(sols)} Python solutions` : ""}${D.baseline ? ` · baseline solves ${D.baseline.solved} of ${dev} dev` : ""}`;
+  legend(); if (innerWidth >= 1500) toggleIndex(true); else renderIndex();
+  const h = /^#t(\d+)$/.exec(location.hash); if (h && T[+h[1]]) select(+h[1], { minK: 96 });
+  redraw();
+}).catch(() => { $("#load").textContent = "The task map did not load (data/map.json). Build it with experiments/traced_values/atlas.py."; $("#totals").textContent = ""; });
+</script>
