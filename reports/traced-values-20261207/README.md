@@ -35,7 +35,8 @@ the six shown examples and fails the held-out ones; they count as unsolved.
 | training tasks | 119 | 470 | 2,278 | 2,867 |
 
 Hand-written means MBPP, CodeARC and LeetCode solutions that are outside
-world-v3 (164) or were rejected there for their output type (478). The 42,771
+world-v3 (164) or left out of its pool though their inputs are in its domain
+(478, the group named output-rejected). The 42,771
 graded values are 4,092 distinct expressions. Three kinds are left out, and the
 rest are the 3,467 tasks:
 
@@ -81,7 +82,8 @@ traced and graded value, and the solver's output (`best-dev.json`).
 
 This is the seventh carve, the first under the tasks-only rule. Six Codex
 reviews (`codex-review-1.md` to `codex-review-6.md` in the run directory) found
-what the earlier ones let through:
+what the earlier ones let through; reviews 7 and 8 found nothing that changes
+the split:
 - copies of one solution on both sides of the split;
 - world-v3 dev values in training: first by expression, then by behaviour,
   then world-v3 tasks whose final output no traced expression reaches, then
@@ -118,3 +120,7 @@ every value a world-v3 solution computes, scored 77/600
   tasks' examples; the manifest pins the published files.
 - Copies of a solution are found by code text and by KodCode's question id.
   The same solution rewritten with other names is a different solution here.
+- Rebuilding is less safe than this build was. The sandbox caps each process,
+  not the whole sandbox; a rebuild replaces the pinned manifest before its
+  upload is verified; and `--publish` uploads the card unchanged.
+  `codex-review-8.md` lists these. None affects the published files.
