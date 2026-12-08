@@ -51,6 +51,20 @@ Read with `experiments/traced_search_train/ladders.py`. Cell rows: `ladders/worl
 
 **Prediction.** 19 to 21 solved: net +2 to +4 over b512, so at the bar or just under it. Gains stay at 20 ops or fewer, and the >100 band stays at 0. Executions about 15× BEST. Wall clock 3–5 h of task time, plus any task that stalls inside one op the way `mbpp-170` did at b512.
 
+## Registration: traced dev cells (December 8, before running)
+
+**Carve.** Final carve dev (`payloads-final-carve/`, 600 tasks, `tasks_sha256` `519cb0e9…`). BEST's reference row is `traced-values-20261207/best-dev.json`, 89/600. The floor R is the range of [traced-search-then-train](traced-search-then-train.md)'s retrained control over its three seeds on this dev split.
+
+**Cells**, each one setting away from BEST, under `best_system_cells.py` with a 600 s cap per task:
+- b128, b256 and b512 (b512 joins because width moved on world-v3 dev);
+- d96 and d192;
+- 2m-s0-e3 and 10m-s0-e3;
+- world data: `world-arm-20260922/policies/1m-s0-e3`, the September 1m recipe trained on v4 plus all of world-v3 train, at b64. Caveat: that arm saw the world-v3 dev half, and the final carve keeps traced dev tasks that match world-v3 dev values. Some of any gain may come from that overlap. Matching tasks are reported apart.
+
+**Reading** as above: a rung moves at a net of at least max(R, 6) over BEST, with each step band reported.
+
+**Prediction**, updated after world-v3 dev and before any traced dev cell. Width moves here too: b256 by +4 to +10 and b512 by +8 to +18, mostly in bands 2–4-5. Depth, size and world data stay flat, within ±5. This supersedes the earlier all-flat prediction for the width cells only.
+
 ## Code and evidence
 
 Run output: `checkpoints/traced-search-train-20261207/ladders/` in the main checkout.
