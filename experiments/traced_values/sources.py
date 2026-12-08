@@ -10,8 +10,9 @@ Groups:
   output-rejected  the same three datasets, problems the world loaders drop only for their output type
   kodcode          KodCode-V1, the train shards in $RUN/raw (kodcode-*.parquet)
   codeio           CodeI/O PyEdu raw, the leading byte range in $RUN/raw (codeio-raw-*.jsonl)
-  world-eval, world-fit   world-v3 eval and training-half solutions, traced only so carve.py can
-                   leave out new tasks that repeat one of their values
+  world-eval, world-dev, world-fit   world-v3 eval, dev and fit solutions, traced only so carve.py
+                   can leave out new tasks that repeat a value of an eval solution (both sets) or
+                   of a dev solution (training), and count the ones that repeat a fit value
 
 The pool is the earlier probe's `checkpoints/trace-probe-20261205/solutions/pool.jsonl`
 (trace-library-data #204), read beside $RUN.
@@ -128,7 +129,7 @@ def plain_args(args):
 
 
 def pooled(funnel):
-    """The pool by world-v3 membership: outside it, its eval split, its training half. Dev is skipped."""
+    """The pool by world-v3 membership: outside it, or its eval, dev or fit behaviours."""
     from wandering_light import corpus_hub
     from wandering_light.stack_pbe import load
 
@@ -137,7 +138,11 @@ def pooled(funnel):
     if not all((WORLD / s["path"]).exists() for s in manifest["splits"].values()):
         corpus_hub.fetch_corpus(WORLD / "manifest.json")
     world = {
-        t.behaviour: "world-eval" if t.split == "eval" else "world-fit"
+        t.behaviour: "world-eval"
+        if t.split == "eval"
+        else "world-dev"
+        if t.behaviour in dev
+        else "world-fit"
         for t in load(WORLD)
     }
     for it in map(json.loads, POOL.open()):
@@ -149,7 +154,7 @@ def pooled(funnel):
             for t in it["tests"]
             if all(extract.in_domain(x) for x in t["args"])
         ]
-        given = None if it["id"] in dev else inputs_ok(tests)
+        given = inputs_ok(tests)
         if given:
             yield {
                 "id": it["id"],

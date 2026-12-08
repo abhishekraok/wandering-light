@@ -2,9 +2,15 @@
 
     cd ~/repos/wandering-light
     RUN=checkpoints/traced-values-20261207
-    uv run python experiments/traced_values/trace_values.py $RUN [group ...]
+    uv run --with sortedcontainers python experiments/traced_values/trace_values.py $RUN [group ...]
         # -> $RUN/graded-<group>.jsonl, $RUN/traced-<group>.jsonl
     WL_RESUME=1 keeps what an interrupted run wrote; WL_LIMIT=N traces a sample; WL_WORKERS sets the pool.
+
+The solutions are downloaded code. Each runs in a child under bubblewrap when
+`bwrap` is installed: no network, a read-only filesystem, and no home directory
+beyond this Python and these scripts. Without it the child runs unconfined and
+every summary row says `"sandbox": "none"`. Some LeetCode solutions import
+sortedcontainers, hence --with.
 
 Per solution: its given inputs plus inputs drawn the way world-v3 extends tests
 (extract.mutate under extract.infer_invariants), run under trace_child.py until
@@ -29,6 +35,7 @@ import hashlib
 import json
 import os
 import random
+import shutil
 import subprocess
 import sys
 from collections import Counter
@@ -46,6 +53,7 @@ GROUPS = [
     "kodcode",
     "codeio",
     "world-eval",
+    "world-dev",
     "world-fit",
 ]
 
@@ -86,15 +94,55 @@ print(json.dumps(out))
 """
 
 
+def exposed(paths):
+    """The directories to bind so each path opens under its own name, links on the way included."""
+    out, todo = set(), [Path(p) for p in paths]
+    while todo:
+        p = todo.pop()
+        for part in [*reversed(p.parents), p]:
+            if (
+                part.is_symlink()
+            ):  # bind the link's directory, then follow where it points
+                out.add(str(part.parent))
+                target = part.parent / os.readlink(part) / p.relative_to(part)
+                todo.append(Path(os.path.normpath(target)))
+                break
+        else:
+            out.add(str(p if p.is_dir() else p.parent))
+    return out
+
+
+def sandbox():
+    """A bubblewrap prefix: no network, read-only files, homes hidden but for Python and HERE."""
+    bwrap = shutil.which("bwrap")
+    if not bwrap:
+        return []
+    need = {sys.executable, sys.prefix, sys.base_prefix, sys.exec_prefix, str(HERE)}
+    need |= {p for p in sys.path if p and Path(p).is_dir()}
+    hide = [d for d in ("/home", "/root", "/mnt", "/media", "/tmp") if Path(d).is_dir()]
+    binds = sorted(p for p in exposed(need) if any(p.startswith(d + "/") for d in hide))
+    return [
+        bwrap,
+        *("--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc"),
+        *(arg for d in hide for arg in ("--tmpfs", d)),
+        *(arg for p in binds for arg in ("--ro-bind", p, p)),
+        *("--unshare-net", "--unshare-pid", "--die-with-parent"),
+    ]
+
+
+SANDBOX = sandbox()
+
+
 def child(script_args, payload, timeout):
     try:
         p = subprocess.run(
-            [sys.executable, "-I", *script_args],
+            [*SANDBOX, sys.executable, "-I", *script_args],
             input=json.dumps(payload),
             capture_output=True,
             text=True,
             timeout=timeout,
             cwd=HERE,
+            env={"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"},
             check=False,
         )
         return (
@@ -270,7 +318,12 @@ def one(item):
         "want": WANT,
     }
     traced = child([str(HERE / "trace_child.py")], job, 90)
-    summary = {"id": item["id"], "group": item["group"], "source": item["source"]}
+    summary = {
+        "id": item["id"],
+        "group": item["group"],
+        "source": item["source"],
+        "sandbox": "bwrap" if SANDBOX else "none",
+    }
     if not traced or not traced.get("ok"):
         return {
             **summary,
@@ -321,6 +374,18 @@ def one_or_error(item):
         }, []
 
 
+def whole_lines(path):
+    """The rows of a file a killed run may have cut short in its last line."""
+    rows = []
+    if path.exists():
+        for line in path.open():
+            try:
+                rows.append(json.loads(line))
+            except json.JSONDecodeError:
+                break
+    return rows
+
+
 def main():
     run = Path(sys.argv[1]).resolve()
     groups = sys.argv[2:] or GROUPS
@@ -333,25 +398,32 @@ def main():
             todo = sorted(
                 todo, key=lambda it: hashlib.sha1(it["id"].encode()).hexdigest()
             )[: int(os.environ["WL_LIMIT"])]
+        log_path, out_path = (
+            run / f"traced-{group}.jsonl",
+            run / f"graded-{group}.jsonl",
+        )
         mode = "w"
-        if os.environ.get(
-            "WL_RESUME"
-        ):  # keep what an interrupted run wrote and trace the rest
-            done = {
-                json.loads(line)["id"]
-                for line in (run / f"traced-{group}.jsonl").open()
-            }
+        if os.environ.get("WL_RESUME"):
+            # Keep the solutions an interrupted run finished. A solution's graded rows are
+            # written before its summary, so rows without a summary are redone.
+            kept = whole_lines(log_path)
+            done = {s["id"] for s in kept}
+            rows = [t for t in whole_lines(out_path) if t["parent"] in done]
+            log_path.write_text("".join(json.dumps(s) + "\n" for s in kept))
+            out_path.write_text("".join(json.dumps(t) + "\n" for t in rows))
             todo, mode = [it for it in todo if it["id"] not in done], "a"
         with (
-            (run / f"traced-{group}.jsonl").open(mode) as log,
-            (run / f"graded-{group}.jsonl").open(mode) as out,
+            log_path.open(mode) as log,
+            out_path.open(mode) as out,
             ThreadPoolExecutor(WORKERS) as ex,
         ):
             n = 0
             for summary, graded in ex.map(one_or_error, todo):
-                log.write(json.dumps(summary) + "\n")
                 for t in graded:
                     out.write(json.dumps(t) + "\n")
+                out.flush()
+                log.write(json.dumps(summary) + "\n")
+                log.flush()
                 n += len(graded)
         print(f"{group}: {len(todo)} solutions, {n} graded tasks", flush=True)
 
