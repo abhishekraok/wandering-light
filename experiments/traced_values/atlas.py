@@ -18,10 +18,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
+from wandering_light.solve import tasks_digest  # noqa: E402
 from wandering_light.stack_pbe import load  # noqa: E402
 
 sys.path.insert(0, str(HERE))
-from carve import BANDS, FAMILIES, FAMILY, NAME, OUT, band, key  # noqa: E402
+from carve import (  # noqa: E402
+    BANDS,
+    FAMILIES,
+    FAMILY,
+    NAME,
+    OUT,
+    band,
+    key,
+    solution_groups,
+)
 
 CHUNK, SHOWN, HELD = 120, 6, 6
 
@@ -38,6 +48,13 @@ def main():
     run = Path(sys.argv[1]).resolve()
     result = json.loads(Path(sys.argv[2]).read_text()) if len(sys.argv) > 2 else None
     verdict = {r["behaviour"]: r for r in result["rows"]} if result else {}
+    stale = bool(result) and result["tasks_sha256"] != tasks_digest(
+        OUT / f"{NAME}_dev.jsonl.gz"
+    )
+    if stale:
+        print(
+            "CAVEAT: the result was scored on a different dev payload than the one here"
+        )
     split = {
         t.behaviour: s
         for s in ("dev", "train")
@@ -70,11 +87,10 @@ def main():
     index = {t["id"]: i for i, t in enumerate(tasks)}
     kept = {t["key"]: i for i, t in enumerate(tasks)}
     parents = {t["parent"] for t in tasks}
-    solutions = {
-        s["id"]: s
-        for s in map(json.loads, (run / "sources.jsonl").open())
-        if s["id"] in parents
-    }
+    sources = [json.loads(line) for line in (run / "sources.jsonl").open()]
+    solutions = {s["id"]: s for s in sources if s["id"] in parents}
+    groups = solution_groups(sources)
+    held = {groups[t["parent"]] for t in tasks if split[t["id"]] == "dev"}
     funnel = {
         r["id"]: r.get("funnel")
         for g in FAMILY
@@ -90,7 +106,7 @@ def main():
             return ["eval", -1]
         if t["key"] in kept:
             return ["same", kept[t["key"]]]
-        return ["sibling", -1]
+        return ["sibling" if groups[t["parent"]] in held else "wdev", -1]
 
     def solved(t):
         r = verdict.get(t["id"])
@@ -170,7 +186,7 @@ def main():
                 "splits": manifest["splits"],
                 "commit": manifest["provenance"]["commit"],
                 "baseline": result
-                and {**result["summary"], "commit": result["commit"]},
+                and {**result["summary"], "commit": result["commit"], "stale": stale},
                 "tasks": light,
             },
             separators=(",", ":"),

@@ -17,6 +17,7 @@ import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+from wandering_light.solve import tasks_digest  # noqa: E402
 from wandering_light.stack_pbe import load  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -41,6 +42,11 @@ def main():
     out = Path(sys.argv[2])
     rows = {r["behaviour"]: r for r in result["rows"]}
     sets = {s: load(OUT / f"{NAME}_{s}.jsonl.gz") for s in ("dev", "train")}
+    same = result["tasks_sha256"] == tasks_digest(OUT / f"{NAME}_dev.jsonl.gz")
+    if not same:
+        print(
+            "CAVEAT: the result was scored on a different dev payload than the one here"
+        )
 
     def where(split, name, family=None):
         return [
@@ -61,6 +67,7 @@ def main():
     ladder = {
         "result": Path(sys.argv[1]).name,
         "tasks_sha256": result["tasks_sha256"],
+        "scored_on_this_payload": same,
         "commit": result["commit"],
         "dirty": result["dirty"],
         "checkpoint": result["checkpoint"],
@@ -116,7 +123,8 @@ def main():
     style(right, f"Left for training: {len(sets['train']):,} tasks")
     fig.suptitle(
         f"A {len(sets['dev'])}-task dev set graded by Python steps, "
-        "with the rest of the traced tasks left for training",
+        "with the rest of the traced tasks left for training"
+        + ("" if same else "  (CAVEAT: scored on another payload)"),
         x=0.01,
         ha="left",
         fontsize=13,

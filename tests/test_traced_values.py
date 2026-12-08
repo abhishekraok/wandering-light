@@ -6,6 +6,7 @@ import ast
 import hashlib
 import importlib.util
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -63,6 +64,46 @@ def test_key_ignores_bound_variable_names_but_not_argument_types():
     assert carve.key("a0 + a1", [1, 2]) != carve.key("a0 + a1", [[1], [2]])
 
 
+def test_key_renames_each_bound_variable_in_its_own_scope():
+    def key(expr):
+        return carve.key(expr, [[1], [2]])
+
+    # one name reused by two comprehensions is the same task as two names
+    assert key("[d for d in a0] + [d for d in a1]") == key(
+        "[x for x in a0] + [y for y in a1]"
+    )
+    assert key("[x for x in a0 for y in a1 if x > y]") != key(
+        "[x for x in a0 for y in a1 if y > x]"
+    )
+    assert key("sorted(a0, key=lambda v: -v)") == key("sorted(a0, key=lambda w: -w)")
+    # the outer x is not the lambda's x
+    assert key("[(lambda x: x + 1)(x) for x in a0]") == key(
+        "[(lambda y: y + 1)(x) for x in a0]"
+    )
+    assert key("[x for x in a0 if x in a1]") != key("[x for x in a1 if x in a0]")
+
+
+def test_copies_of_one_solution_are_one_group():
+    def source(sid, group, code):
+        return {"id": sid, "group": group, "solution": code}
+
+    groups = carve.solution_groups(
+        [
+            source("kodcode-Taco_1_I", "kodcode", "def f(a):\n    return a + 1\n"),
+            source("kodcode-Taco_1_C", "kodcode", "def f(a):\n    return a + 2\n"),
+            source("kodcode-Leet_9_I", "kodcode", "def g(a):\n    return sum(a)\n"),
+            # the same code under another id, with a docstring and other layout
+            source(
+                "mbpp-7", "outside-v3", 'def g(a):\n    """Sum."""\n    return sum( a )'
+            ),
+            source("mbpp-8", "outside-v3", "def g(a):\n    return max(a)\n"),
+        ]
+    )
+    assert groups["kodcode-Taco_1_I"] == groups["kodcode-Taco_1_C"]
+    assert groups["kodcode-Leet_9_I"] == groups["mbpp-7"]
+    assert len(set(groups.values())) == 3
+
+
 def _task(group: str, parent: str, node: int, expr: str, steps: int = 2):
     return {
         "id": f"{parent}@{node}",
@@ -93,18 +134,39 @@ def test_carve_splits_by_solution_and_leaves_eval_values_out(
         ),  # also an eval solution's value
     ]
     eval_keys = {carve.key("sum(a0) - 1", [[0]])}
-    dev, train, dropped, siblings = carve.carve(tasks, eval_keys)
+    dev, train, dropped, left = carve.carve(tasks, eval_keys)
     ids = {t["id"] for t in dev.values()}
     assert len(ids & {"mbpp-1@0", "mbpp-1@1"}) == 1  # a third of the band per family
     assert "codeio-1@0" in ids
     assert len(ids & {"kodcode-2@0", "kodcode-3@0", "kodcode-4@0"}) == 1
     assert len(dev) == 3 and len(train) == 2
     assert [t["id"] for t in dropped.values()] == ["kodcode-5@0"]
-    assert siblings == 1  # mbpp-1@1 is in neither set
+    assert left == {"sibling": 1}  # mbpp-1@1 is in neither set
     assert not {t["parent"] for t in dev.values()} & {
         t["parent"] for t in train.values()
     }
     assert "kodcode-1@0" not in {t["id"] for t in (*dev.values(), *train.values())}
+
+
+def test_carve_keeps_copies_and_world_dev_values_out_of_training(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    monkeypatch.setattr(carve, "PER_BAND", 1)
+    tasks = [
+        _task("outside-v3", "mbpp-1", 0, "sum(a0) + 1"),  # the one dev task
+        _task("kodcode", "kodcode-1_I", 0, "min(a0) + 1"),  # a copy of mbpp-1
+        _task("kodcode", "kodcode-2_I", 0, "max(a0) + 1"),  # a world-v3 dev value
+        _task("kodcode", "kodcode-3_I", 0, "len(a0) + 1"),
+    ]
+    dev, train, _, left = carve.carve(
+        tasks,
+        eval_keys=set(),
+        dev_keys={carve.key("max(a0) + 1", [[0]])},
+        groups={"mbpp-1": "g", "kodcode-1_I": "g"},
+    )
+    assert [t["id"] for t in dev.values()] == ["mbpp-1@0"]
+    assert [t["id"] for t in train.values()] == ["kodcode-3_I@0"]
+    assert left == {"sibling": 1, "world-dev": 1}
 
 
 def test_manifest_counts_agree_and_dev_is_per_band():
@@ -135,5 +197,9 @@ def test_fetched_payloads_keep_dev_and_training_solutions_apart():
         tasks = load(path)
         assert len(tasks) == entry["records"]
         assert {t.split for t in tasks} == {split}
-        parents[split] = {t.behaviour.rsplit("@", 1)[0] for t in tasks}
+        # KodCode's _I and _C ids are two forms of one question
+        parents[split] = {
+            re.sub(r"^(kodcode-.*)_[IC]$", r"\1", t.behaviour.rsplit("@", 1)[0])
+            for t in tasks
+        }
     assert not parents["dev"] & parents["train"]

@@ -5,28 +5,34 @@
         # -> wandering_light/evals/data/stack_pbe_traced_v1/{*_dev,*_train}.jsonl.gz, manifest.json
 
 The payloads are not in git: --publish uploads them with the manifest and the
-card to the Hub dataset (private; making it public is the owner's call) and
-records the revision in the manifest, as the other corpora do (corpus_hub).
+card to the Hub dataset and records the revision in the manifest, as the other
+corpora do (corpus_hub). The dataset is private; a push to a repo that has been
+made public is a release and needs --public, which is the owner's call. Without
+--publish a rebuild whose payloads match the tracked manifest leaves it alone.
 
-A task is one closed expression over one argument-type signature, bound
-variables renamed (`[x for x in a0]` and `[n for n in a0]` are one task). Of
-several instances the hand-written one is kept before CodeI/O's before
-KodCode's, then the first in sha1(id) order. A task whose expression is also a
-graded value of a world-v3 eval solution is left out of both sets.
+A task is one closed expression over one argument-type signature, each bound
+variable renamed in its own scope (`[x for x in a0]` and `[n for n in a0]` are
+one task). Of several instances the hand-written one is kept before CodeI/O's
+before KodCode's, then the first in sha1(id) order. A task whose expression is
+also a graded value of a world-v3 eval solution is left out of both sets.
 
 Dev takes PER_BAND tasks per step band, a third from each family (hand-written
 benchmarks, CodeI/O, KodCode) in sha1(id) order, a short family's share going
-to the others in turn. Training is every other task whose source solution gave
-no dev task. Values of the world-v3 dev solutions are not here: they can only
-ever be dev (checkpoints/trace-values-20261207).
+to the others in turn. Training is every other task, except those whose
+solution also gave a dev task and those whose expression is a graded value of
+a world-v3 dev solution (train nothing on world-v3 dev). Copies of one solution
+count as one: the same code once layout, comments and docstrings are set
+aside, or KodCode's instruct (_I) and complete (_C) forms of one question.
 """
 
 import ast
 import gzip
 import hashlib
 import json
+import re
 import subprocess
 import sys
+import warnings
 from collections import Counter
 from dataclasses import asdict
 from pathlib import Path
@@ -61,6 +67,7 @@ FAMILY = {
     "kodcode": "kodcode",
 }
 FAMILIES = ["hand-written", "codeio", "kodcode"]
+WORLD = ["world-eval", "world-dev", "world-fit"]
 UPSTREAM = {
     "hand-written": "MBPP (CC BY 4.0), CodeARC (Apache-2.0), LeetCodeDataset (Apache-2.0)",
     "codeio": "hkust-nlp/CodeIO-PyEdu-Reasoning-Raw@413a78caa01e634318ef8aa0e84f5ff242f25807, ODC-By",
@@ -72,20 +79,44 @@ def band(steps):
     return next(name for name, lo, hi in BANDS if lo <= steps <= hi)
 
 
+COMPS = (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
+
+
 def key(expr, args):
-    """The expression with bound variables renamed, plus the argument types."""
-    tree, names = ast.parse(expr, mode="eval"), {}
-    for n in ast.walk(tree):
-        if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store):
-            names.setdefault(n.id, f"_v{len(names)}")
-        if isinstance(n, ast.Lambda):
-            for a in n.args.args:
-                names.setdefault(a.arg, f"_v{len(names)}")
-    for n in ast.walk(tree):
-        if isinstance(n, ast.Name) and n.id in names:
-            n.id = names[n.id]
-        if isinstance(n, ast.arg) and n.arg in names:
-            n.arg = names[n.arg]
+    """The expression with each bound variable renamed in its own scope, plus the argument types."""
+    tree, fresh = ast.parse(expr, mode="eval"), iter(range(10**6))
+
+    def visit(node, env):
+        if isinstance(node, COMPS):
+            env = dict(env)
+            for gen in node.generators:
+                visit(gen.iter, env)  # sees the enclosing scope and earlier clauses
+                for n in ast.walk(gen.target):
+                    if isinstance(n, ast.Name):
+                        env[n.id] = name = f"_v{next(fresh)}"
+                        n.id = name
+                for cond in gen.ifs:
+                    visit(cond, env)
+            for part in ("key", "value", "elt"):
+                if hasattr(node, part):
+                    visit(getattr(node, part), env)
+        elif isinstance(node, ast.Lambda):
+            a = node.args
+            for default in (*a.defaults, *(d for d in a.kw_defaults if d is not None)):
+                visit(default, env)
+            env = dict(env)
+            for arg in (*a.posonlyargs, *a.args, a.vararg, *a.kwonlyargs, a.kwarg):
+                if arg is not None:
+                    env[arg.arg] = name = f"_v{next(fresh)}"
+                    arg.arg = name
+            visit(node.body, env)
+        elif isinstance(node, ast.Name):
+            node.id = env.get(node.id, node.id)
+        else:
+            for child in ast.iter_child_nodes(node):
+                visit(child, env)
+
+    visit(tree, {})
     return (
         ast.unparse(tree)
         + " | "
@@ -97,8 +128,53 @@ def order(t):
     return hashlib.sha1(t["id"].encode()).hexdigest()
 
 
-def carve(tasks, eval_keys):
-    """(dev, train, left out as eval values, siblings dropped) from graded task rows."""
+def fingerprint(code):
+    """A solution's code with layout, comments and docstrings set aside."""
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", SyntaxWarning)  # stray escapes upstream
+            tree = ast.parse(code)
+        for n in ast.walk(tree):
+            body = getattr(n, "body", None)
+            if (
+                isinstance(body, list)
+                and body
+                and isinstance(body[0], ast.Expr)
+                and isinstance(body[0].value, ast.Constant)
+                and isinstance(body[0].value.value, str)
+            ):
+                n.body = body[1:] or [ast.Pass()]
+        code = ast.unparse(tree)
+    except (SyntaxError, ValueError, RecursionError):
+        pass
+    return "code:" + hashlib.sha1(code.encode()).hexdigest()
+
+
+def solution_groups(sources):
+    """Solution id -> one id for every copy of that solution (see the module docstring)."""
+    root = {}
+
+    def find(x):
+        while root.setdefault(x, x) != x:
+            root[x] = x = root[root[x]]
+        return x
+
+    for s in sources:
+        question = (
+            re.sub(r"_[IC]$", "", s["id"]) if s["group"] == "kodcode" else s["id"]
+        )
+        for other in ("question:" + question, fingerprint(s["solution"])):
+            root[find(s["id"])] = find(other)
+    return {s["id"]: find(s["id"]) for s in sources}
+
+
+def carve(tasks, eval_keys, dev_keys=frozenset(), groups=None):
+    """(dev, train, left out as eval values, why the rest were left out of training)."""
+    groups = groups or {}
+
+    def solution(t):
+        return groups.get(t["parent"], t["parent"])
+
     distinct, dropped = {}, {}
     for t in sorted(
         tasks, key=lambda t: (FAMILIES.index(FAMILY[t["group"]]), order(t))
@@ -130,11 +206,17 @@ def carve(tasks, eval_keys):
                     take[f] += 1
         for f in FAMILIES:
             dev.update(pools[f][: take[f]])
-    parents = {t["parent"] for t in dev.values()}
+    held = {solution(t) for t in dev.values()}
+    rest = {k: t for k, t in distinct.items() if k not in dev}
     train = {
-        k: t for k, t in distinct.items() if k not in dev and t["parent"] not in parents
+        k: t for k, t in rest.items() if solution(t) not in held and k not in dev_keys
     }
-    return dev, train, dropped, len(distinct) - len(dev) - len(train)
+    left = Counter(
+        "sibling" if solution(t) in held else "world-dev"
+        for k, t in rest.items()
+        if k not in train
+    )
+    return dev, train, dropped, left
 
 
 def payload_row(t, split):
@@ -161,7 +243,7 @@ def payload_row(t, split):
     )
 
 
-def write(split, tasks):
+def write(split, tasks, groups):
     path = OUT / f"{NAME}_{split}.jsonl.gz"
     with gzip.GzipFile(path, "wb", mtime=0) as fh:
         for t in tasks:
@@ -170,7 +252,7 @@ def write(split, tasks):
     return {
         "path": path.name,
         "records": len(tasks),
-        "solutions": len({t["parent"] for t in tasks}),
+        "solutions": len({groups.get(t["parent"], t["parent"]) for t in tasks}),
         "bytes": path.stat().st_size,
         "sha256": "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest(),
     }
@@ -202,15 +284,22 @@ def main():
     def digest(name):
         return "sha256:" + hashlib.sha256((run / name).read_bytes()).hexdigest()
 
-    eval_keys = {key(t["expr"], t["examples"][0]["args"]) for t in read("world-eval")}
-    fit_keys = {key(t["expr"], t["examples"][0]["args"]) for t in read("world-fit")}
-    dev, train, dropped, siblings = carve(
-        [t for g in FAMILY for t in read(g)], eval_keys
+    def keys(group):
+        return {key(t["expr"], t["examples"][0]["args"]) for t in read(group)}
+
+    eval_keys, dev_keys, fit_keys = (
+        keys("world-eval"),
+        keys("world-dev"),
+        keys("world-fit"),
+    )
+    groups = solution_groups(map(json.loads, (run / "sources.jsonl").open()))
+    dev, train, dropped, left = carve(
+        [t for g in FAMILY for t in read(g)], eval_keys, dev_keys, groups
     )
     OUT.mkdir(parents=True, exist_ok=True)
     traced = {
         g: [json.loads(line) for line in (run / f"traced-{g}.jsonl").open()]
-        for g in FAMILY
+        for g in (*FAMILY, *WORLD)
     }
     sums = run / "raw" / "SHA256SUMS"
     manifest = {
@@ -233,12 +322,12 @@ def main():
                 name: digest(name)
                 for name in (
                     "sources.jsonl",
-                    *(
-                        f"graded-{g}.jsonl"
-                        for g in (*FAMILY, "world-eval", "world-fit")
-                    ),
+                    *(f"graded-{g}.jsonl" for g in (*FAMILY, *WORLD)),
                 )
             },
+            "sandbox": sorted(
+                {r.get("sandbox", "none") for rows in traced.values() for r in rows}
+            ),
         },
         "config": {
             "per_band": PER_BAND,
@@ -248,8 +337,8 @@ def main():
             "passing_calls_per_solution": 40,
         },
         "splits": {
-            "dev": write("dev", list(dev.values())),
-            "train": write("train", list(train.values())),
+            "dev": write("dev", list(dev.values()), groups),
+            "train": write("train", list(train.values()), groups),
         },
         "counts": {
             "tasks": len(dev) + len(train),
@@ -257,28 +346,67 @@ def main():
                 "dev": counts(dev.values()),
                 "train": counts(train.values()),
             },
-            "solutions_traced": {g: len(rows) for g, rows in traced.items()},
+            "solutions_traced": {g: len(traced[g]) for g in FAMILY},
             "values_traced": {
-                g: sum(r.get("tasks", 0) for r in rows) for g, rows in traced.items()
+                g: sum(r.get("tasks", 0) for r in traced[g]) for g in FAMILY
             },
             "values_graded": {
-                g: sum(r.get("graded", 0) for r in rows) for g, rows in traced.items()
+                g: sum(r.get("graded", 0) for r in traced[g]) for g in FAMILY
+            },
+            "world_v3_solutions": {
+                g: {
+                    "traced": sum(r["ok"] for r in traced[g]),
+                    "not_traced": sorted(r["id"] for r in traced[g] if not r["ok"]),
+                    "values_graded": sum(r.get("graded", 0) for r in traced[g]),
+                }
+                for g in WORLD
             },
             "left_out_as_a_world_v3_eval_value": dict(
                 Counter(FAMILY[t["group"]] for t in dropped.values())
             ),
-            "left_out_as_sharing_a_solution_with_a_dev_task": siblings,
-            "also_a_world_v3_training_half_value": {
+            "left_out_of_training_as_sharing_a_solution_with_a_dev_task": left[
+                "sibling"
+            ],
+            "left_out_of_training_as_a_world_v3_dev_value": left["world-dev"],
+            "also_a_world_v3_dev_value": {"dev": sum(k in dev_keys for k in dev)},
+            "also_a_world_v3_fit_value": {
                 "dev": sum(k in fit_keys for k in dev),
                 "train": sum(k in fit_keys for k in train),
             },
         },
     }
     path = OUT / corpus_hub.MANIFEST_NAME
+    old = json.loads(path.read_text()) if path.exists() else {}
+    same = all(
+        old.get("splits", {}).get(s, {}).get("sha256") == entry["sha256"]
+        for s, entry in manifest["splits"].items()
+    )
+    print(json.dumps({k: manifest[k] for k in ("splits", "counts")}, indent=1))
+    publish = "--publish" in sys.argv[2:]
+    if same and "hub" in old and not publish:
+        print(
+            "payloads match the tracked manifest: left as it is, with its Hub revision"
+        )
+        return
+    if "hub" in old and not publish:
+        print(
+            "CAVEAT: payloads differ from the published ones; the manifest written now"
+        )
+        print("pins no Hub revision until `carve.py RUN --publish`")
     path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", "utf-8")
     corpus_hub.verify_corpus_files(OUT)
-    print(json.dumps({k: manifest[k] for k in ("splits", "counts")}, indent=1))
-    if "--publish" in sys.argv[2:]:
+    if publish:
+        from huggingface_hub import HfApi
+        from huggingface_hub.utils import RepositoryNotFoundError
+
+        try:
+            public = not HfApi().dataset_info(REPO_ID).private
+        except RepositoryNotFoundError:
+            public = False
+        if public and "--public" not in sys.argv[2:]:
+            sys.exit(
+                f"{REPO_ID} is public: a push is a release (owner's call, --public)"
+            )
         revision = corpus_hub.publish_corpus(
             OUT,
             repo_id=REPO_ID,
@@ -288,7 +416,7 @@ def main():
         )
         corpus_hub.verify_published_corpus(OUT, repo_id=REPO_ID, revision=revision)
         corpus_hub.record_hub_location(OUT, repo_id=REPO_ID, revision=revision)
-        print(f"published {REPO_ID} @ {revision} (private)")
+        print(f"published {REPO_ID} @ {revision} ({'public' if public else 'private'})")
 
 
 if __name__ == "__main__":

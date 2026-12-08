@@ -231,7 +231,8 @@ function buildWorld() {
   T.forEach((t, i) => { const a = cell[t.b][t.s], j = a.length; a.push(i); t.x = t.b * (C + GAP) + (j % C); t.y = (t.s ? trainY : HEAD) + Math.floor(j / C); });
 }
 const fitK = () => { const f = freeRect(); return Math.min(f.w / W0, f.h / H0) * 0.95; };
-const SX = (x) => (x - cam.x) * cam.k + CX(), SY = (y) => (y - cam.y) * cam.k + CY();
+let OX = 0, OY = 0; // the camera's screen centre, read from the layout once per draw
+const SX = (x) => (x - cam.x) * cam.k + OX, SY = (y) => (y - cam.y) * cam.k + OY;
 
 /* ------------------------------------------------------------------ camera */
 function fly(x, y, k, ms = 420) {
@@ -273,6 +274,7 @@ function draw() {
   const col = st.col, k = cam.k;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, VW, VH);
   if (!D) return;
+  OX = CX(); OY = CY();
   const wide = C * k, nb = D.bands.length;
   // column headers: the band, what the baseline solves of its dev block, what is left for training
   for (let b = 0; b < nb; b++) {
@@ -284,7 +286,7 @@ function draw() {
     const c = [`${fmt.format(cnt[b][1])} left for training`, `${fmt.format(cnt[b][1])} train`, fmt.format(cnt[b][1])];
     text(c.find((s) => fits(s, f2, wide)) || c[2], x, SY(trainY) - f2 * 0.55, f2, { color: col.ink2 });
   }
-  const x0 = (0 - CX()) / k + cam.x - 1, x1 = (VW - CX()) / k + cam.x + 1, y0 = (0 - CY()) / k + cam.y - 1, y1 = (VH - CY()) / k + cam.y + 1;
+  const x0 = (0 - OX) / k + cam.x - 1, x1 = (VW - OX) / k + cam.x + 1, y0 = (0 - OY) / k + cam.y - 1, y1 = (VH - OY) / k + cam.y + 1;
   const g = Math.max(0.5, k * 0.06), p = k - 2 * g;
   for (let i = 0; i < T.length; i++) {
     const t = T[i];
@@ -396,7 +398,8 @@ function renderSheet(i, scrollTo) {
       const [e, n, line, args, out, where, go] = v, me = go === i && (where === "dev" || where === "train");
       const w = me ? "<b>this task</b>" : where === "dev" ? "<b>a dev task</b>" : where === "train" ? "<b>a training task</b>"
         : where === "same" ? "left out here: <b>the same expression is kept from another solution</b>"
-        : where === "eval" ? "left out: also a value of a world-v3 eval solution" : "left out: its copy shares a solution with a dev task";
+        : where === "eval" ? "left out: also a value of a world-v3 eval solution"
+        : where === "wdev" ? "left out of training: also a value of a world-v3 dev solution" : "left out of training: its solution also gave a dev task";
       h += `<button class="val${me ? " cur" : ""}"${go >= 0 && !me ? ` data-go="${go}"` : ""}><span class="n">${n}</span><span class="x">${esc(e)}</span><span class="o">→ ${esc(out)}${args.join("\u0001") === first ? "" : ` &nbsp;(on ${esc(args.map((a, j) => `a${j} = ${a}`).join(", "))})`}</span><span class="w">line ${line} · ${w}</span></button>`;
     }
     h += `</div>`;
@@ -542,7 +545,7 @@ fetch("data/map.json").then((r) => { if (!r.ok) throw new Error(r.status); retur
   if (!D.baseline) $("#m-baseline").hidden = true;
   legend(); buildWorld(); cam.x = W0 / 2; cam.y = H0 / 2; cam.k = fitK();
   const dev = T.filter((t) => !t.s).length, sols = (D.splits.dev.solutions || 0) + (D.splits.train.solutions || 0);
-  $("#totals").textContent = `${fmt.format(dev)} dev · ${fmt.format(T.length - dev)} training${sols ? ` · cut from ${fmt.format(sols)} Python solutions` : ""}${D.baseline ? ` · baseline solves ${D.baseline.solved} of ${dev} dev` : ""}`;
+  $("#totals").textContent = `${fmt.format(dev)} dev · ${fmt.format(T.length - dev)} training${sols ? ` · cut from ${fmt.format(sols)} Python solutions` : ""}${D.baseline ? ` · baseline solves ${D.baseline.solved} of ${dev} dev${D.baseline.stale ? " (scored on an earlier payload)" : ""}` : ""}`;
   if (innerWidth >= 1500) toggleIndex(true); else renderIndex();
   const h = /^#t(\d+)$/.exec(location.hash); if (h && T[+h[1]]) select(+h[1], { minK: 128 });
   redraw();
