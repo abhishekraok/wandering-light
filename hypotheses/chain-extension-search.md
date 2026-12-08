@@ -38,7 +38,7 @@ The extended program is the prefix followed by the beam's find, graded on the la
   - The prefix is free against depth. The suffixes are short and the restart failed well inside depth 48, so depth does not explain the gains.
   - Extension ran with the library off and the restart with it on.
   - Pairs share solutions, but each of the 26 gains is a different larger task.
-  - In 7 pairs an extended program fit the shown examples and failed held-out.
+  - In 8 pairs an extended program fit the shown examples and failed held-out. In one of the 8 the other extension solved the task.
   - The tasks are training tasks, searched only: no policy trained on them.
 
 **What this suggests for the loop.** The 26 programs are training tasks BEST cannot solve from the arguments, 11 of them in bands 4–5 and above. Adding extension to the harvest would put longer programs into round two's training data. That is a new arm, to be registered in [traced-search-then-train](traced-search-then-train.md) before it trains.

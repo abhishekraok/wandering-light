@@ -20,7 +20,7 @@ Beam width, depth, policy size and world training data were each called flat ([v
 
 ## World-v3 dev half (December 8)
 
-Each cell ran under `best_system_cells.py`, one after another, in clean trees. The commit recorded in a cell's JSON is HEAD when its rows were written: `6874747` for b128 and `58a7db8` for the rest. Between the two only the records and the scripts under `experiments/traced_search_train/` changed, and no cell imports them. BEST's own row is `world-dev-split-20261206/best-dev.json`.
+Each cell ran under `best_system_cells.py` in a clean tree. The commit in a cell's JSON is HEAD at launch: `6874747` for b128, `24de47b` for d96, `58a7db8` for b256 and both sizes, and `d1d597e` for the capped d192 and b512. Code the cells import is identical across the first three. `d1d597e` adds only the optional per-task cap (`--seconds-cap`, recorded as `seconds_cap: 600`). BEST's own row is `world-dev-split-20261206/best-dev.json`.
 
 | cell | solved /258 | gained | lost | net | ≤20 ops (43) | 21–100 (54) | >100 (161) |
 |---|---|---|---|---|---|---|---|
@@ -33,13 +33,13 @@ Each cell ran under `best_system_cells.py`, one after another, in clean trees. T
 | 2m-s0-e3 | 11 | 2 | 2 | 0 | 8 | 3 | 0 |
 | 10m-s0-e3 | 10 | 0 | 1 | −1 | 8 | 2 | 0 |
 
-- **b256 meets the bar exactly.** It gains `mbpp-35`, `mbpp-66` and `mbpp-171`, all from search, and loses nothing. The prediction (width moves by at most +2) misses by one task. The search is deterministic for a fixed checkpoint, so this is not seed noise. But +3 is also the size of the seeds' own task-level disagreement (one or two each way). b128 gains `mbpp-66` and loses `mbpp-664`. b256 costs 3.8× BEST's executions (364M against about 95M).
+- **b256 meets the bar exactly.** It gains `mbpp-35`, `mbpp-66` and `mbpp-171`, all from search, and loses nothing. The prediction (width moves by at most +2) misses by one task. The search is deterministic for a fixed checkpoint, so this is not seed noise. But +3 is also the size of the seeds' own task-level disagreement (one or two each way). b128 gains `mbpp-66` and loses `mbpp-664`. b256 costs 3.9× BEST's executions (364M against 93M).
 - **b512 moves by +6, as registered once b256 moved.** It keeps b256's three gains and adds `mbpp-205` (invert each element), `mbpp-234` (volume of a cube), `mbpp-697` (count even elements) and `mbpp-710` (first and last element). It loses `mbpp-664`, which b128 and both larger policies also lose. All gains come from search. Re-grading each gained program with `stack_pbe_eval.grade` passes every held-out example. Six of the seven are at 20 witness ops or fewer, `mbpp-66` (23 ops) is the seventh, and the >100 band gains none. Memorised fits are 5 at BEST, 7 at b128, 6 at b256 and 7 at b512. Cost: 7.6× BEST's executions (711M against 93M). Wall clock is 6,597 s of task time against BEST's 641 s, leaving out 9,411 s spent on `mbpp-170` (below).
 - **What this changes.** Width was settled flat on 44 eval tasks where BEST solves 1. On v4 it was a gain at 6–7× the cost (#101). On world-v3 dev it climbs at every doubling from b128, by about 3 tasks per doubling at twice the cost each time. This reopens width for world tasks. Whether it is the best use of that compute (a wider beam against, say, restarts or a bigger policy at the same executions) is a separate question this record does not answer.
 - **Depth and size are flat**, as predicted. d96 and d192 solve exactly BEST's 11.
 - **Integer growth hangs the wider and deeper searches.** The first d192 and b512 runs each sat over 30 minutes at full CPU on one task. The slowest task either had finished took 98 s. d192 stuck on `mbpp-447` (`[ dup sq mul ] map`), b512 on `mbpp-170` (sum of a list between two indices). Fuel and the 12 GB cap do not bound integer size (stack-machine-quotation-growth (#172)). Which op grew on `mbpp-170` is not identified. Both were stopped and parked as not results (`ladders/world-dev/stopped-hang/`). Both were rerun from the start with a 600 s wall-clock cap per task (`best_system_cells.py --seconds-cap`, recorded in the JSON). d192's rerun stopped `mbpp-447` at 627 s. b512's rerun sat on `mbpp-170` for 9,411 s, because the cap is checked between ops and one op ran for hours. Both tasks count as unsolved in the table; BEST does not solve either. A second b512 run without `mbpp-234` was started on a misread task index and stopped. It is not a result.
 
-Read with `experiments/traced_search_train/ladders.py`. Cell rows: `ladders/world-dev/{search,size-2m,size-10m}/timing/*.json`.
+Read with `experiments/traced_search_train/ladders.py`. Cell rows: `ladders/world-dev/{search,search-d192-cap600,search-b512-cap600,size-2m,size-10m}/timing/*.json`, summed in `ladders/world-dev/ladders-world-dev.json` and drawn in `ladders-world-dev.png`.
 
 ## Registration: b1024 on world-v3 dev (December 8, before running)
 

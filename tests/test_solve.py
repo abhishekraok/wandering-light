@@ -146,6 +146,9 @@ def test_solve_file_passes_a_seconds_cap_and_records_it(tmp_path, checkpoint):
     assert record["seconds_cap"] == 0.0
     assert record["rows"][0]["termination"] == "wall_clock_cap"
     assert "cap     0 s of wall clock per task" in (tmp_path / "out.txt").read_text()
+    partial = [json.loads(line) for line in (tmp_path / "run.rows.jsonl").open()]
+    assert [r["behaviour"] for r in partial] == [task.behaviour]
+    assert partial[0]["graded"] is False and "solved" not in partial[0]
 
 
 def test_an_empty_program_is_the_identity_and_none_is_no_solution(monkeypatch):

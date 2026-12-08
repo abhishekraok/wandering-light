@@ -465,7 +465,9 @@ def solve_file(
     """Run ``system`` over the file's tasks; print the table to ``out``, progress to ``log``.
 
     ``seconds_cap`` caps each task's wall clock (see ``solve_tasks``); None is
-    the uncapped run BEST measures.
+    the uncapped run BEST measures. With ``json_path``, each task's row is also
+    appended, ungraded, to ``<json_path stem>.rows.jsonl`` as its clock stops,
+    so a run killed before the end can still be graded from its programs.
     """
     out = sys.stdout if out is None else out
     log = sys.stderr if log is None else log
@@ -501,7 +503,20 @@ def solve_file(
         out.write(f"cap     {seconds_cap:g} s of wall clock per task\n")
     out.flush()
 
+    partial = None if json_path is None else Path(json_path).with_suffix(".rows.jsonl")
+    if partial is not None:
+        partial.parent.mkdir(parents=True, exist_ok=True)
+        partial.write_text("")
+
     def progress(row: Row) -> None:
+        if partial is not None:
+            ungraded = {
+                k: v
+                for k, v in row.record().items()
+                if k not in ("solved", "shown_fit")
+            }
+            with partial.open("a") as handle:
+                handle.write(json.dumps(ungraded | {"graded": False}) + "\n")
         log.write(
             f"{row.index + 1}/{len(tasks)} {row.task.behaviour} {row.termination} "
             f"{row.seconds:.2f}s\n"

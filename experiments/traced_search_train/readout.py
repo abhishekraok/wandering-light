@@ -6,8 +6,13 @@
         [--arm library l.json] --pair treatment control [--found tasks.jsonl]
 
 Each JSON is `python -m wandering_light.solve DEV --json`. An arm's files are
-its seeds in order, and ``--pair`` contrasts seed i of one arm with seed i of
-the other. ``--found`` is the treatment's added training tasks: a dev solve
+its seeds in order, and ``--pair TREATMENT CONTROL`` contrasts seed i of the
+treatment with seed i of the control: a gain is solved by the treatment and not
+the control. With ``--pair`` it also prints the registered reading of
+traced-search-then-train: helps when the mean net gain is at least max(R, 6)
+and the treatment is ahead in every pair (R is the control's range over seeds),
+hurts when it is behind in every pair by a mean of at least that, null when the
+mean is within it, and mixed otherwise. ``--found`` is the treatment's added training tasks: a dev solve
 the treatment gains is counted as verbatim when its program is one of theirs.
 Writes ``readout.json`` and ``readout.png`` to OUT and prints a table.
 """
@@ -119,7 +124,7 @@ def main(argv=None):
     parser.add_argument(
         "--arm", nargs="+", action="append", required=True, metavar=("NAME", "JSON")
     )
-    parser.add_argument("--pair", nargs=2, metavar=("A", "B"))
+    parser.add_argument("--pair", nargs=2, metavar=("TREATMENT", "CONTROL"))
     parser.add_argument("--found", type=Path)
     args = parser.parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)
@@ -164,12 +169,35 @@ def main(argv=None):
     if args.pair:
         a, b = (arms[n] for n in args.pair)
         pairs = [contrast(x, y, bands, found) for x, y in zip(a, b, strict=False)]
-        record["pair"] = {"arms": args.pair, "by_seed": pairs}
+        nets = [p["net"] for p in pairs]
+        bar = max(record["arms_summary"][args.pair[1]]["range"], 6)
+        gain = mean(nets)
+        reading = (
+            "helps"
+            if gain >= bar and all(n > 0 for n in nets)
+            else "hurts"
+            if gain <= -bar and all(n < 0 for n in nets)
+            else "null"
+            if abs(gain) < bar
+            else "mixed"
+        )
+        record["pair"] = {
+            "arms": args.pair,
+            "by_seed": pairs,
+            "mean_net": gain,
+            "bar": bar,
+            "reading": reading,
+        }
         for i, p in enumerate(pairs):
             print(
                 f"seed {i}: {args.pair[0]} vs {args.pair[1]}: +{p['gained']} -{p['lost']} "
                 f"net {p['net']:+d}; gained by band {p['gained_by_band']}; "
                 f"{p['gained_verbatim']} gained with a program verbatim in --found"
+            )
+        if len(nets) > 1:
+            print(
+                f"registered reading: {reading} "
+                f"(mean net {gain:+.2f}, bar max(R, 6) = {bar})"
             )
     (args.out / "readout.json").write_text(
         json.dumps(record, indent=2, sort_keys=True) + "\n"
