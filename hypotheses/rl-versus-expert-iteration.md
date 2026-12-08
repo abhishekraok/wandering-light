@@ -1,6 +1,6 @@
 # Would plain RL from BEST get enough reward signal on the traced training tasks?
 
-**Draft, not registered: waiting for the owner's review. Nothing has run.**
+**Parked by the owner, December 8, before anything ran: "No need to do RL, I agree we need beam. Let's hold off on RL for now."** The draft below is kept as the design to start from if RL is reopened. It was reviewed three times by Codex but never registered.
 
 ## Question
 

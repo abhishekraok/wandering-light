@@ -59,7 +59,7 @@ BEST ran on the second carve's 2,927 training tasks at clean `8985837`, in 9,165
 
 Figure: `round1/harvest-full/harvest.png`. Counts: `round1/harvest-full/harvest.json` and `round1/harvest-sixth/harvest.json`.
 
-**Follow-up drafted (not registered):** [rl-versus-expert-iteration](rl-versus-expert-iteration.md) asks whether groups of programs sampled from BEST, as plain RL would collect them, get mixed rewards on enough training tasks to learn from, compared with the labels the beam yields. It is a 1–2 h CPU gate that runs before any RL training arm.
+**RL follow-up, parked (December 8):** [rl-versus-expert-iteration](rl-versus-expert-iteration.md) drafted a 1–2 h CPU gate asking whether groups of programs sampled from BEST get mixed rewards on enough training tasks for plain RL to learn from. The owner put RL on hold ("I agree we need beam"). Nothing ran.
 
 ## Code and evidence
 
