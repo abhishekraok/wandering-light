@@ -68,7 +68,7 @@ For each seed, by band (0–1 / 2 / 3 / 4–5 / 6–8 / 9+) and in total, as cou
 
 **What would change our mind:**
 
-- **Not enough signal:** the answer to the owner is "not plain policy-gradient RL from BEST now". The beam is what turns the sparse reward into labels, and EI uses it. Two limits:
+- **Not enough signal:** defer a 64-walker GRPO or RLOO pilot from BEST under these settings, and keep EI, whose beam is what turns the sparse reward into labels. Two limits:
   - BEST is held fixed. An RL loop sharpens its own policy, so this measures where RL would start, not where it could end up.
   - A better starting point may change the answer. The cheap next cell reruns the gate from round one's treatment seed 0, fixed now so that dev results play no part in choosing it, since round two already uses that seed: EI first and RL as a finisher is the usual recipe.
 - **Enough for a pilot:** register a small online RL pilot separately. It would be RLOO from BEST on training tasks only, with fresh groups after each update, against EI round two at matched search spend.
