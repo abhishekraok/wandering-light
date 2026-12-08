@@ -81,19 +81,31 @@ resource.setrlimit(resource.RLIMIT_AS, (1 << 30, 1 << 30))
 def stop(*_): raise TimeoutError
 signal.signal(signal.SIGALRM, stop)
 out = []
+SLOW = (TimeoutError, MemoryError, RecursionError)
 for job in json.load(sys.stdin):
+    # lenient: skip examples too slow to run; a match needs 3 that agree and none that differ
+    lenient, agreed = job.get("lenient"), 0
     try:
         code = compile(job["expr"], "<expr>", "eval")
         good = True
         for ex in job["examples"]:
-            signal.alarm(1)
-            r = eval(code, {f"a{i}": a for i, a in enumerate(json.loads(json.dumps(ex["args"])))})
-            signal.alarm(0)
+            try:
+                signal.alarm(1)
+                r = eval(code, {f"a{i}": a for i, a in enumerate(json.loads(json.dumps(ex["args"])))})
+                signal.alarm(0)
+            except SLOW:
+                signal.alarm(0)
+                if not lenient:
+                    raise
+                continue
             r = list(r) if isinstance(r, tuple) else r
             if isinstance(r, bool) or r != ex["out"]:
                 good = False
                 break
-    except (TimeoutError, MemoryError, RecursionError):
+            agreed += 1
+        if good and lenient and agreed < 3:
+            good = None  # undecided
+    except SLOW:
         signal.alarm(0)
         good = None  # undecided
     except BaseException:

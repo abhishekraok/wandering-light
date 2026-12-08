@@ -15,10 +15,8 @@ variable renamed in its own scope (`[x for x in a0]` and `[n for n in a0]` are
 one task). Of several instances the hand-written one is kept before CodeI/O's
 before KodCode's, then the first in sha1(id) order. A task that is also a
 graded value of a world-v3 eval solution, or that eval task itself, is left
-out of both sets: the same expression, or one that gives that value's outputs
-on every input it was traced on, or the task's on all its examples (run in the
-tracer's sandbox; a check that times out or runs out of memory counts as a
-match).
+out of both sets: the same expression, or one that gives the value's outputs on
+its traced inputs, or the task's on its examples (see reference()).
 
 Dev takes PER_BAND tasks per step band, a third from each family (hand-written
 benchmarks, CodeI/O, KodCode) in sha1(id) order, a short family's share going
@@ -178,8 +176,10 @@ def reference(rows, tasks=()):
     """Keys of the world-v3 values in rows, and of the tasks that reproduce one.
 
     A task reproduces a value when its expression, run in the tracer's sandbox
-    on every example of the value, gives the value's outputs. A check that does
-    not finish counts as a match. Returns the keys and how many checks did not.
+    on the value's examples, gives the value's outputs on at least three and
+    differs on none. Examples too slow to run (a second, 1 GB) are skipped; a
+    check with fewer than three left is undecided and counts as a match.
+    Returns the keys and the number of undecided checks.
     """
     keys = {key(r["expr"], r["examples"][0]["args"]) for r in rows if r["expr"]}
     by_types = {}
@@ -187,7 +187,7 @@ def reference(rows, tasks=()):
         by_types.setdefault(types(r), []).append(r)
     reps = {key(t["expr"], t["examples"][0]["args"]): t for t in tasks}
     jobs = [
-        (k, {"expr": t["expr"], "examples": r["examples"]})
+        (k, {"expr": t["expr"], "examples": r["examples"], "lenient": True})
         for k, t in reps.items()
         if k not in keys
         for r in by_types.get(types(t), ())
