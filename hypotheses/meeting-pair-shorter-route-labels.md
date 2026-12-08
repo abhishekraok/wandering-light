@@ -1,0 +1,5 @@
+# Can reconverging routes supply shortcut labels without another solver call?
+
+**The label gate passed, policy training remains open.** The world-trained beam yielded 5,127 product-state meetings in 288 v4 cohort tasks. After replay on 10 fresh draws from each behaviour's sampler, 84.8% of the 3,955 unequal-length meetings passed the equivalence gate, above the registered 80%. Equal-length meetings passed 92.7% and give no length preference. Passing unequal-length pairs saved a median 2 ops, meeting the predicted 2–4, and gave 2,767 distinct next-op labels.
+
+Labels are conditional on the state where routes meet. At 6% of divergence states, different meeting targets yielded opposite labels. Deep meetings were less reliable and aliases across a sampler's entire support pass the gate. Perturbed/dense replay and the three-seed policy training arm remain unrun. [meeting-pairs-shortcut-signal (#169)](https://github.com/abhishekraok/wandering-light/issues/169), [gate and pair verdicts](../reports/meeting-pairs-20260924/README.md), [original beam reconvergence](../reports/seen-set-collisions-20260922/README.md).

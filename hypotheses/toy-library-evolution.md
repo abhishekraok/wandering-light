@@ -1,0 +1,7 @@
+# Which macro acceptance rule improves coverage in a depth-capped toy?
+
+**Conclusion.** In this single-origin toy, charging measured coverage and cost grew a smaller full-coverage library than description length did. Coverage gains still made the average solved task much dearer. This is archived, unreviewed evidence outside main.
+
+A two-dimensional integer grid with four guarded move ops used 300 training witnesses built from hidden idioms and 150 validation targets. At BFS depth 5, no macros reached 4% coverage at 77 primitive-fuel units per covered task. A proxy summing branching raised to compressed witness length chose 7 macros, reached 69%, and paid 2,645 fuel per covered task. The measured coverage-first gate chose 12 macros, reached 100%, and paid 7,792. Description length chose 28, reached 100%, and paid 14,894. The six baseline-reachable targets cost about the same under the final policies. A library-space shortest path could also be shorter than a tokenized witness (5 hops vs. 7 in the example). These observations are scoped to one toy distribution and one solver cap.
+
+Sources [pinned toy report](https://github.com/abhishekraok/wandering-light/blob/b5c811b28c99262a0105eca960dc600af402a206/reports/toy-library-evolution-20260901/README.md) · [pinned summary data](https://github.com/abhishekraok/wandering-light/blob/b5c811b28c99262a0105eca960dc600af402a206/reports/toy-library-evolution-20260901/summary.json) · [certification and reuse on stack PBE](highways-library-for-certification.md).

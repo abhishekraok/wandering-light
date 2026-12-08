@@ -1,0 +1,7 @@
+# Which TypedList policy size minimizes solve cost?
+
+**Conclusion.** On this cohort, 90k won mean wall-clock AUC on CPU and 10m on CUDA. Relative to 90k, CUDA 10m clearly improved d6–7. The d8 estimate was small relative to its two-seed spread.
+
+The fixed-LR sweep was stopped after a restart and evidence that the 10m arm underfit at 2e-3. The final refreeze compared 90,374 / 724,022 / 6,504,310 parameters after a per-arm LR probe (2e-3 / 2e-3 / 5e-4). The nominal 40m arm was dropped. The final matrix had two seeds per size and CPU/CUDA, over the same 96 v2 validation tasks (12 per certified distance). Normalized wall-clock AUC averaged 0.550/0.538/0.479 on CPU and 0.548/0.562/0.594 on CUDA. Mean execution AUC was .394/.403/.420. CUDA 10m–90k paired wall AUC differences were +.124 (SD .018) at d6, +.141 (.001) at d7 and +.025 (.029) at d8. At the highest tested budget, mean d7 coverage was .12/.21/.38 and d8 .12/.12/.17. Beam 64 × depth 8 terminated before the 100k execution cap. CPU/CUDA outputs agreed on all 576 task-checkpoint pairs. Root action-label coverage was zero at d6–8, so there is no deep estimate of optimal-set prediction loss.
+
+Sources [find-compute-optimal-policy-size (#80)](https://github.com/abhishekraok/wandering-light/issues/80) · [sweep report](../reports/compute-optimal-20260903/README.md) · [frozen protocol and timing](../reports/compute-optimal-20260903/) · [annotator ceiling](persistent-certified-distance-store.md).

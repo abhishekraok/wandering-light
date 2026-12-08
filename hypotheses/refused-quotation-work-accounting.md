@@ -1,0 +1,3 @@
+# Can callers charge work already done by a refused quotation?
+
+**Unrun.** `run_body` exposes cost on success and loses it on a bare refusal reason. A non-fuel refusal after expensive work can therefore be uncharged. The proposal is to return cost alongside the failure and let callers supply the operation table instead of resolving through global `OP_BY_NAME`. A custom table would have to be represented in the memoization key or move behind a differently scoped cache. The exact-budget completion fix left this API unchanged. [return-cost-alongside (#149)](https://github.com/abhishekraok/wandering-light/issues/149), [stack-machine-fuel-boundary (#145)](https://github.com/abhishekraok/wandering-light/issues/145), [executor](../wandering_light/stack_machine.py).

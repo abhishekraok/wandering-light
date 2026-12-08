@@ -1,0 +1,9 @@
+# Do structural quotation marks add useful higher-order tasks?
+
+**Conclusion.** The old corpus failed as a higher-order benchmark and was retired. Adding `[` and `]` did little for its harvesting generator, but became necessary when new tasks stopped handing the solver code.
+
+The v2 generator harvested 1,857 certified programs from 17 input sets. It supplied quotations on 680 tasks, no witness built one, and 55.3% of witnesses only rearranged data. Its BFS 267/355 at 10,000 nodes (75.2%) describes search over those inputs, with no general PBE interpretation. At matched depth 5, moving from executable-26 to mark-28 raised combinator share 6.7→7.0% while generation rose 130→1,364 s. The rate of programs that ran code was unchanged at 12.4%. Of 61 new quotation builders, 59 never ran what they built. Depths 2–4 were identical. Shortest-label harvesting favours using an input quotation over building one.
+
+The structural marks reduced an even-square sum from 37→25 ops (118→106 fuel) versus full-52, and a recursive sum from 53→33 (149→129 fuel). On four data-only roots at depth 5, executable-26 found 6,058 quotations and 33,468 legal code-runner applications, with zero executable bodies or applications that executed an op. Mark-28 found 78,731 executable bodies and 2,289 applications executing an op. This established the basis floor for behaviour-first tasks.
+
+Sources [stack-corpus-contains-no-higher-order (#59)](https://github.com/abhishekraok/wandering-light/issues/59) · [solver-build-quotations (#60)](https://github.com/abhishekraok/wandering-light/issues/60) · [retired v2 BFS values](../reports/stack-machine-basis/bfs-baseline.md) · [mark-28 reproduction](../reports/mark-28-20260827/README.md) · [harvested-corpus probe](../reports/mark-28-corpus-20260828/README.md) · [data-only BFS counts](../reports/stack-pbe-v3-20260828/basis_floor.json).

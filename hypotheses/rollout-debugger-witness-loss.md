@@ -1,0 +1,5 @@
+# Where does the mark-28 beam lose the witness?
+
+**Built and used for diagnosis.** The stack rollout debugger replays, drives, or steps the authored or found program on v4 examples with the existing 2M policy. On the probed tasks it lost the witness at depth two, with the next witness op ranked fourth to sixth. This was a diagnostic sample, with no new training or representative witness-retention study. [stack-rollout-debugger (#115)](https://github.com/abhishekraok/wandering-light/issues/115) · [Debugger implementation](../wandering_light/stack_debugger/) · [Observer checks](../tests/test_stack_debugger_trace.py)
+
+Replaying two apparent long solves also found held-out false positives. The 44-op `bounds_cover_list_flag` checks only the head element, and the 28-op `all_positive` returns the list minimum. Follow-up draw tests verified a different 22-op `capped_sum` and, in the data ablation, a genuine 46-op `bounds_cover_list_flag`. The initial two programs remain shortcuts. [Correction](../docs/STATUS.md#superseded) · [Policy baseline report](../reports/compute-optimal-mark28-20260903/README.md) · [World-data ablation](world-witness-training.md)

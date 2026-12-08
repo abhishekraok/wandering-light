@@ -1,0 +1,5 @@
+# Can the state encoder identify the operation linking two stacks?
+
+**Comparison features helped.** Held-out inverse-dynamics triples label every legal op taking a start stack to the target in one step. At 10k / 100k / 1M training triples, the existing encoder scored 0.841 / 0.930 / 0.962 set accuracy, below the last registered 0.97 bar and classed inconclusive. Subtracting aligned state features gave 0.945 / 0.980 / 0.994. An explicit pairwise alignment gave 0.956 / 0.992 / 0.994. On deeper stacks the baseline scored 0.899, compared with 0.984 for the comparison variants. At 1M triples, the ordinary encoder still named a valid operation on 0.966 of 265 real last-op states, suggesting the earlier oracle miss was largely about training.
+
+The smaller difference encoding was chosen for the short-segment campaign, where it yielded no extra verified behaviour in the matched capped search. [inverse-dynamics-probe (#166)](https://github.com/abhishekraok/wandering-light/issues/166), [inverse dynamics](../reports/inverse-dynamics-20260923/README.md), [short-segment search](../reports/short-segment-20260924/README.md).

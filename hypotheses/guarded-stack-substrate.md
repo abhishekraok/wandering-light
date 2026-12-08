@@ -1,0 +1,7 @@
+# What does a guarded stack substrate buy over unary TypedList composition?
+
+**Conclusion.** Structural identity and explicit guards made search semantics reproducible. At matched step count the first-order stack basis produced almost the same behavioural growth while offering fewer actions, but equivalent integer programs took about twice as many steps.
+
+A four-root comparison and behaviour-space sweep measured first-order 18 at effective branching 11.14 (3.464 bits/step), versus 20.52 (4.292 bits) across 118 TypedList functions. Distinct behaviours grew 5.87× versus 5.77× per op through depth 6. The stack used roughly 73% of its choice bits for new behaviour versus 59% for TypedList. For 41 shared integer targets from 1, stack certificates were 2.00× as long at the median (1.97× mean). A later bounded reproduction gave effective branching 13.38/37.33 for executable-26/full-52, with growth 7.3×/32.4× on the one-list frontier. Structural keys were stable across three hash seeds. First-order ops charged one fuel and combinators charged body execution as well. The retired v2 corpus does not enter these measurements.
+
+Sources [replace-typedlist-states (#42)](https://github.com/abhishekraok/wandering-light/issues/42) · [original comparisons](https://github.com/abhishekraok/wandering-light/issues/42#issuecomment-5390502485) · [basis analysis](../reports/stack-machine-basis/what-the-basis-reaches.html) · [branching reproduction](../reports/mark-28-20260827/README.md).

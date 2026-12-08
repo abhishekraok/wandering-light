@@ -1,0 +1,3 @@
+# Can local edits repair a retrieved witness?
+
+**Set aside after exploratory probes.** By nearest training-witness edit distance, 17 of 45 v4 eval witnesses were within four edits and 27 within eight. On world-v3 these counts were 2 of 44 and 4 of 44, with 31 beyond 24 edits. Of 40 v4 witnesses corrupted by two edits, only 15 had any single edit that increased the count of exact example matches. With three corruptions it was 2 of 40. The probes concern authored witness text and a greedy exact-match signal under artificial corruption. A learned or non-greedy repair search and its verified coverage remain unmeasured. [Learning-algorithm brainstorm](../reports/learning-algorithm-brainstorm-20260920/README.md).
