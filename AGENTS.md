@@ -2,8 +2,10 @@
 
 - Keep saved checkpoints weights-only unless training resumption is explicitly planned. Preserve model/tokenizer/config, trainer metadata, and `wandb_run.url`; optimizer, scheduler, and RNG state are normally disposable.
 - `wandb_run.url` should point to the checkpoint's run in the personal W&B entity so model lineage remains recoverable.
-- Keep this project's Hugging Face datasets private by default. Public releases
-  require the owner's explicit approval.
+- A new Hugging Face repo (dataset or model) is private by default; making one
+  public needs the owner's explicit approval. Most corpus datasets and the two
+  policy checkpoints the commands fetch are public: check `private` before
+  pushing to a Hub repo, since a push to a public one is a release.
 - **Record provenance; do not enforce it.** Hobby project. Record commit, dirty
   flag, config, data digests, seed and W&B URL in every artifact. Never add
   checks that refuse to run or load on a mismatch; report it as a caveat. In
