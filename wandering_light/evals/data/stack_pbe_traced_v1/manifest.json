@@ -17,11 +17,11 @@
   "corpus": "stack_pbe_traced_v1",
   "counts": {
     "also_a_world_v3_dev_value": {
-      "dev": 62
+      "dev": 126
     },
     "also_a_world_v3_fit_value": {
-      "dev": 52,
-      "train": 110
+      "dev": 108,
+      "train": 157
     },
     "by_band_and_family": {
       "dev": {
@@ -47,8 +47,8 @@
         },
         "6-8": {
           "codeio": 42,
-          "hand-written": 16,
-          "kodcode": 42
+          "hand-written": 17,
+          "kodcode": 41
         },
         "9+": {
           "codeio": 41,
@@ -58,51 +58,51 @@
       },
       "train": {
         "0-1": {
-          "codeio": 169,
-          "hand-written": 60,
-          "kodcode": 245
+          "codeio": 88,
+          "hand-written": 23,
+          "kodcode": 154
         },
         "2": {
-          "codeio": 172,
-          "hand-written": 20,
-          "kodcode": 531
+          "codeio": 136,
+          "hand-written": 19,
+          "kodcode": 461
         },
         "3": {
-          "codeio": 62,
-          "hand-written": 3,
-          "kodcode": 424
+          "codeio": 59,
+          "hand-written": 4,
+          "kodcode": 387
         },
         "4-5": {
-          "codeio": 37,
+          "codeio": 38,
           "hand-written": 4,
-          "kodcode": 606
+          "kodcode": 581
         },
         "6-8": {
           "codeio": 5,
           "hand-written": 0,
-          "kodcode": 303
+          "kodcode": 299
         },
         "9+": {
           "codeio": 0,
           "hand-written": 0,
-          "kodcode": 69
+          "kodcode": 63
         }
       }
     },
     "left_out_as_a_world_v3_eval_value": {
-      "codeio": 26,
-      "hand-written": 21,
-      "kodcode": 49
+      "codeio": 70,
+      "hand-written": 58,
+      "kodcode": 99
     },
-    "left_out_of_training_as_a_world_v3_dev_value": 214,
-    "left_out_of_training_as_sharing_a_solution_with_a_dev_task": 472,
+    "left_out_of_training_as_a_world_v3_dev_value": 499,
+    "left_out_of_training_as_sharing_a_solution_with_a_dev_task": 445,
     "solutions_traced": {
       "codeio": 7659,
       "kodcode": 29184,
       "output-rejected": 478,
       "outside-v3": 164
     },
-    "tasks": 3310,
+    "tasks": 2921,
     "values_graded": {
       "codeio": 3514,
       "kodcode": 38478,
@@ -115,7 +115,7 @@
       "output-rejected": 1893,
       "outside-v3": 755
     },
-    "world_v3_checks_undecided_and_left_out": 21,
+    "world_v3_checks_undecided_and_left_out": 32,
     "world_v3_solutions": {
       "world-dev": {
         "not_traced": [],
@@ -143,16 +143,16 @@
   "generator_description": "A task is one closed expression over one argument-type signature, each bound\nvariable renamed in its own scope (`[x for x in a0]` and `[n for n in a0]` are\none task). Of several instances the hand-written one is kept before CodeI/O's\nbefore KodCode's, then the first in sha1(id) order. A task that is also a\ngraded value of a world-v3 eval solution, or that eval task itself, is left\nout of both sets: the same expression, or one that gives the value's outputs on\nits traced inputs, or the task's on its examples (see reference()).\n\nDev takes PER_BAND tasks per step band, a third from each family (hand-written\nbenchmarks, CodeI/O, KodCode) in sha1(id) order, a short family's share going\nto the others in turn. Training is every other task, except those whose\nsolution also gave a dev task and those that are a graded value of a world-v3\ndev solution, in the same sense (train nothing on world-v3 dev). Copies of one solution\ncount as one: the same code once layout, comments and docstrings are set\naside, or KodCode's instruct (_I) and complete (_C) forms of one question.",
   "issue": "https://github.com/abhishekraok/wandering-light/issues/207",
   "provenance": {
-    "commit": "82a7e5e",
+    "commit": "f4df0f6",
     "dirty": false,
     "inputs": {
-      "graded-codeio.jsonl": "sha256:fc26577ca11284e674d179c282c1065eb6a3e463bae097867b56f2dc2141292b",
-      "graded-kodcode.jsonl": "sha256:425a1dffa0d4d7d496c2bd947d0419a4c2cc77580932cb51106b294f0a3b286f",
+      "graded-codeio.jsonl": "sha256:c97b394a699727b7c24a25d50c6656e43cc1ae098b454ad2ff9acb933774a070",
+      "graded-kodcode.jsonl": "sha256:d83e840f919b09f1a555253be92e468cbd4126c78234c3823632f6a9484babbf",
       "graded-output-rejected.jsonl": "sha256:18cc3a9bcf15a4b9d92aea6a356aad0b20ef9553c8e93c50e67447c440b5b2f9",
       "graded-outside-v3.jsonl": "sha256:8c3ffb8ebe778d3d1136d9bbdc17a70b49641a7b9d71da36939c8e16248165e6",
-      "graded-world-dev.jsonl": "sha256:47bb3cf50f594ee1f890ad252fba0f3c9c15fa331e978ebddc945ccb2280cc25",
+      "graded-world-dev.jsonl": "sha256:7b960310f691de683cf76858d4abad3154ff45adb23df1cd697f771d52fae457",
       "graded-world-eval.jsonl": "sha256:86536320f84f09ac8beb9f7bb8ba080454cec3f0087a4ea02b04f2383215ed17",
-      "graded-world-fit.jsonl": "sha256:385926828677d3a0787cf1509419b2019c49e3a13f22b129653ebf963bf91a4c",
+      "graded-world-fit.jsonl": "sha256:f3d806cf192170952f068091d03d4fddac061e36ed6a1745fdf9f87f980a8a03",
       "sources.jsonl": "sha256:0aa799d3ea646b098f879979aee61c52c51dc13e0ea8fb942c9dc70881b7d70f"
     },
     "raw": [
@@ -170,23 +170,28 @@
       "codeio": "hkust-nlp/CodeIO-PyEdu-Reasoning-Raw@413a78caa01e634318ef8aa0e84f5ff242f25807, ODC-By",
       "hand-written": "MBPP (CC BY 4.0), CodeARC (Apache-2.0), LeetCodeDataset (Apache-2.0)",
       "kodcode": "KodCode/KodCode-V1@97d81f0695ddd7c5c02bfe16436db9a17a4a21e5, CC BY-NC 4.0"
+    },
+    "world_v3_inputs": {
+      "dev_split_v1.json": "sha256:dc0e35baf0b4100ddd0d1044b69cd48a0a604c0b0a45a807eb564ebab07fb8bf",
+      "stack_pbe_world_v3_eval.jsonl.gz": "sha256:4748bf1375b93c88065eead295ad20f1abbf6fe382fb6965d6667c9847f5778a",
+      "stack_pbe_world_v3_train.jsonl.gz": "sha256:27571d20b0a97b4d9e4d856745d005bdaadeaf95aec7555de0365dcc55d7fd2d"
     }
   },
   "schema_version": 2,
   "splits": {
     "dev": {
-      "bytes": 200117,
+      "bytes": 199503,
       "path": "stack_pbe_traced_v1_dev.jsonl.gz",
       "records": 600,
-      "sha256": "sha256:7ecee5eb07eed16eaf35ebc7e087fcc6e7c69db6bcfda53d2b7868ab7ae18d98",
-      "solutions": 461
+      "sha256": "sha256:afeba35103e32f9d17d3ffe05c5c915437bf5a8f6d84ae48e232be53d8e72d24",
+      "solutions": 454
     },
     "train": {
-      "bytes": 976552,
+      "bytes": 828364,
       "path": "stack_pbe_traced_v1_train.jsonl.gz",
-      "records": 2710,
-      "sha256": "sha256:a88ccf1dadfcb4e2cfe1d6f2eedf4d65db325c0dc6f4d93c2da08e019a496f57",
-      "solutions": 1852
+      "records": 2321,
+      "sha256": "sha256:e23c3039e02125b59e61c614ae9baee8ebbce4aee52ff54a97c239fd17111c6f",
+      "solutions": 1624
     }
   }
 }
