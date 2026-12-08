@@ -45,7 +45,7 @@ Read with `experiments/traced_search_train/ladders.py`. Cell rows: `ladders/worl
 
 **Why.** Width climbs at every doubling measured. One more doubling shows whether it saturates before cost rules it out.
 
-**Cell.** `best_system_cells.py run --cells b1024` (a new entry, `beam_width=1024`, otherwise BEST). Run on the 258 world-v3 dev tasks with a 600 s wall-clock cap per task, one process, under the 12 GB cap. It goes in `ladders/world-dev/search-b1024-cap600/`, read with `ladders.py` against BEST and b512.
+**Cell.** `best_system_cells.py run --cells b1024` (a new entry, `beam_width=1024`, otherwise BEST). Run on the 258 world-v3 dev tasks with a 600 s wall-clock cap per task, one process, under the 12 GB cap. It goes in `ladders/world-dev/search-b1024-cap600/`, read with `ladders.py` against BEST and b512. The first launch was stopped after 45 tasks and restarted at `4a69ba3`, which writes each task's ungraded row as it finishes (`timing/b1024.rows.jsonl`). The run sits inside a 12 h outer timeout, and a long single op could otherwise cost every row (`stopped-restart/`).
 
 **Reading.** b1024 moves past b512 when its net gain over b512, task by task, is at least 3. Otherwise width has flattened by b512.
 
