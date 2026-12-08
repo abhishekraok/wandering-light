@@ -1017,6 +1017,8 @@ document.addEventListener("keydown", (event) => {
   if (key === "?") { S.help = true; render(); return; }
   if (key === "n") {
     const next = params(); delete next.task; delete next.seed;
+    // a traced bookmark names one task; a new task drops that name
+    if (S.session && !S.session.task.bucket) delete next.behaviour;
     if (!next.behaviour && !next.bucket) next.cohort_only = "true";
     loadSession(next); return;
   }
