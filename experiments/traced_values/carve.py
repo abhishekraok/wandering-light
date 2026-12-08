@@ -14,9 +14,11 @@ A task is one closed expression over one argument-type signature, each bound
 variable renamed in its own scope (`[x for x in a0]` and `[n for n in a0]` are
 one task). Of several instances the hand-written one is kept before CodeI/O's
 before KodCode's, then the first in sha1(id) order. A task that is also a
-graded value of a world-v3 eval solution is left out of both sets: the same
-expression, or one that gives that value's outputs on every input it was traced
-on (run in the tracer's sandbox).
+graded value of a world-v3 eval solution, or that eval task itself, is left
+out of both sets: the same expression, or one that gives that value's outputs
+on every input it was traced on, or the task's on all its examples (run in the
+tracer's sandbox; a check that times out or runs out of memory counts as a
+match).
 
 Dev takes PER_BAND tasks per step band, a third from each family (hand-written
 benchmarks, CodeI/O, KodCode) in sha1(id) order, a short family's share going
@@ -43,10 +45,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from wandering_light import corpus_hub  # noqa: E402
-from wandering_light.stack_machine import Config, format_stack  # noqa: E402
+from wandering_light.stack_machine import (  # noqa: E402
+    Config,
+    format_stack,
+    parse_stack,
+)
 from wandering_light.stack_pbe import (  # noqa: E402
     Task,
     assign_task_hash_split,
+    load,
     to_stack,
     to_value,
 )
@@ -54,6 +61,7 @@ from wandering_light.stack_pbe import (  # noqa: E402
 NAME = "stack_pbe_traced_v1"
 OUT = ROOT / "wandering_light/evals/data" / NAME
 REPO_ID = "abhishekraok/wandering-light-stack-pbe-traced-v1"
+WORLD_V3 = ROOT / "wandering_light/evals/data/stack_pbe_world_v3"
 PER_BAND, SHOWN = 100, 6
 BANDS = [
     ("0-1", 0, 1),
@@ -136,14 +144,45 @@ def types(t):
     return key("0", t["examples"][0]["args"])
 
 
+def plain(v):
+    return [plain(x) for x in v.items] if hasattr(v, "items") else v.value
+
+
+def world_tasks():
+    """World-v3's own tasks by group, as values with every shown and held-out example."""
+    manifest = json.loads((WORLD_V3 / "manifest.json").read_text())
+    if not all((WORLD_V3 / s["path"]).exists() for s in manifest["splits"].values()):
+        corpus_hub.fetch_corpus(WORLD_V3 / "manifest.json")
+    dev = set(json.loads((WORLD_V3 / "dev_split_v1.json").read_text())["dev"])
+    out = {g: [] for g in WORLD}
+    for t in load(WORLD_V3):
+        group = (
+            "world-eval"
+            if t.split == "eval"
+            else "world-dev"
+            if t.behaviour in dev
+            else "world-fit"
+        )
+        ins, outs = (*t.inputs, *t.held_out_inputs), (*t.outputs, *t.held_out_outputs)
+        examples = []
+        for i, o in zip(ins, outs, strict=True):
+            (value,) = parse_stack(o)
+            examples.append(
+                {"args": [plain(a) for a in parse_stack(i)], "out": plain(value)}
+            )
+        out[group].append({"id": t.behaviour, "expr": None, "examples": examples})
+    return out
+
+
 def reference(rows, tasks=()):
     """Keys of the world-v3 values in rows, and of the tasks that reproduce one.
 
     A task reproduces a value when its expression, run in the tracer's sandbox
-    on every input the value was traced on, gives the value's outputs. Returns
-    the keys and how many checks could not be run.
+    on every example of the value, gives the value's outputs. A check that does
+    not finish counts as a match. Returns the keys and how many checks did not.
     """
-    keys, by_types = {key(r["expr"], r["examples"][0]["args"]) for r in rows}, {}
+    keys = {key(r["expr"], r["examples"][0]["args"]) for r in rows if r["expr"]}
+    by_types = {}
     for r in rows:
         by_types.setdefault(types(r), []).append(r)
     reps = {key(t["expr"], t["examples"][0]["args"]): t for t in tasks}
@@ -168,14 +207,13 @@ def reference(rows, tasks=()):
                 chunks,
             )
         )
-    found = {
-        k
+    verdicts = [
+        (k, ok)
         for c, res in zip(chunks, results, strict=True)
-        for (k, _), ok in zip(c, res or [False] * len(c), strict=True)
-        if ok
-    }
-    failed = sum(len(c) for c, res in zip(chunks, results, strict=True) if res is None)
-    return keys | found, failed
+        for (k, _), ok in zip(c, res or [None] * len(c), strict=True)
+    ]
+    found = {k for k, ok in verdicts if ok is not False}
+    return keys | found, sum(ok is None for _, ok in verdicts)
 
 
 def order(t):
@@ -265,11 +303,11 @@ def carve(tasks, eval_keys, dev_keys=frozenset(), groups=None):
     train = {
         k: t for k, t in rest.items() if solution(t) not in held and k not in dev_keys
     }
-    left = Counter(
-        "sibling" if solution(t) in held else "world-dev"
+    left = {
+        k: "sibling" if solution(t) in held else "world-dev"
         for k, t in rest.items()
         if k not in train
-    )
+    }
     return dev, train, dropped, left
 
 
@@ -339,16 +377,23 @@ def main():
         return "sha256:" + hashlib.sha256((run / name).read_bytes()).hexdigest()
 
     tasks = [t for g in FAMILY for t in read(g)]
-    world = {g: reference(read(g), tasks) for g in WORLD}
+    own = world_tasks()
+    world = {g: reference(read(g) + own[g], tasks) for g in WORLD}
     (eval_keys, _), (dev_keys, _), (fit_keys, _) = (world[g] for g in WORLD)
-    unchecked = sum(n for _, n in world.values())
-    if unchecked:
-        print(f"CAVEAT: {unchecked} checks against world-v3 values could not be run")
-    (run / "world-v3-keys.json").write_text(
-        json.dumps({g: sorted(world[g][0]) for g in WORLD}) + "\n"
-    )
+    undecided = sum(n for _, n in world.values())
+    if undecided:
+        print(f"CAVEAT: {undecided} checks against world-v3 did not finish: matches")
     groups = solution_groups(map(json.loads, (run / "sources.jsonl").open()))
     dev, train, dropped, left = carve(tasks, eval_keys, dev_keys, groups)
+    # why each distinct expression is where it is, for atlas.py
+    reasons = {
+        **dict.fromkeys(dropped, "eval"),
+        **left,
+        **dict.fromkeys(dev, "dev"),
+        **dict.fromkeys(train, "train"),
+    }
+    (run / "carve-keys.json").write_text(json.dumps(reasons, sort_keys=True) + "\n")
+    why = Counter(left.values())
     OUT.mkdir(parents=True, exist_ok=True)
     traced = {
         g: [json.loads(line) for line in (run / f"traced-{g}.jsonl").open()]
@@ -417,11 +462,12 @@ def main():
             "left_out_as_a_world_v3_eval_value": dict(
                 Counter(FAMILY[t["group"]] for t in dropped.values())
             ),
-            "left_out_of_training_as_sharing_a_solution_with_a_dev_task": left[
+            "left_out_of_training_as_sharing_a_solution_with_a_dev_task": why[
                 "sibling"
             ],
-            "left_out_of_training_as_a_world_v3_dev_value": left["world-dev"],
-            "world_v3_checks_not_run": unchecked,
+            "left_out_of_training_as_a_world_v3_dev_value": why["world-dev"],
+            "world_v3_tasks_checked": {g: len(own[g]) for g in WORLD},
+            "world_v3_checks_undecided_and_left_out": undecided,
             "also_a_world_v3_dev_value": {"dev": sum(k in dev_keys for k in dev)},
             "also_a_world_v3_fit_value": {
                 "dev": sum(k in fit_keys for k in dev),

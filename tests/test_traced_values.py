@@ -7,7 +7,6 @@ import hashlib
 import importlib.util
 import json
 import re
-import shutil
 import sys
 from pathlib import Path
 
@@ -160,7 +159,7 @@ def test_carve_splits_by_solution_and_leaves_eval_values_out(
     assert len(ids & {"kodcode-2@0", "kodcode-3@0", "kodcode-4@0"}) == 1
     assert len(dev) == 3 and len(train) == 2
     assert [t["id"] for t in dropped.values()] == ["kodcode-5@0"]
-    assert left == {"sibling": 1}  # mbpp-1@1 is in neither set
+    assert list(left.values()) == ["sibling"]  # mbpp-1@1 is in neither set
     assert not {t["parent"] for t in dev.values()} & {
         t["parent"] for t in train.values()
     }
@@ -185,10 +184,12 @@ def test_carve_keeps_copies_and_world_dev_values_out_of_training(
     )
     assert [t["id"] for t in dev.values()] == ["mbpp-1@0"]
     assert [t["id"] for t in train.values()] == ["kodcode-3_I@0"]
-    assert left == {"sibling": 1, "world-dev": 1}
+    assert sorted(left.values()) == ["sibling", "world-dev"]
 
 
-@pytest.mark.skipif(not shutil.which("bwrap"), reason="runs expressions in bwrap")
+@pytest.mark.skipif(
+    not trace_values.starts(trace_values.sandbox()), reason="needs a bwrap that starts"
+)
 def test_a_task_that_reproduces_a_world_v3_value_takes_its_place():
     def value(expr, pairs):
         return {
@@ -198,14 +199,28 @@ def test_a_task_that_reproduces_a_world_v3_value_takes_its_place():
         }
 
     cube = value("a0 * a0 * a0", [(1, 1), (2, 8), (3, 27)])
+    # a world-v3 task with no expression of its own: only its examples
+    double = {**value("", [(1, 2), (2, 4), (3, 6)]), "expr": None}
     tasks = [
         value("a0 ** 3", [(5, 125), (6, 216), (7, 343)]),  # the same function
         value("a0 ** 3 + (a0 > 2)", [(5, 126), (6, 217), (7, 344)]),  # not at 3
         value("a0 * 4", [(5, 20), (6, 24), (7, 28)]),
+        value("a0 + a0", [(5, 10), (6, 12), (7, 14)]),  # the task's function
+        value(
+            "sum(x for x in range(10 ** (a0 + 8)))", [(0, 0)] * 3
+        ),  # too slow to check
     ]
-    keys, unchecked = carve.reference([cube], tasks)
-    assert unchecked == 0
-    assert keys == {carve.key(e, [1]) for e in ("a0 * a0 * a0", "a0 ** 3")}
+    keys, undecided = carve.reference([cube, double], tasks)
+    assert undecided == 2  # the slow one, against each value
+    assert keys == {
+        carve.key(e, [1])
+        for e in (
+            "a0 * a0 * a0",
+            "a0 ** 3",
+            "a0 + a0",
+            "sum(x for x in range(10 ** (a0 + 8)))",
+        )
+    }
 
 
 def test_manifest_counts_agree_and_dev_is_per_band():

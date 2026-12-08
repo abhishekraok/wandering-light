@@ -30,7 +30,6 @@ from carve import (  # noqa: E402
     OUT,
     band,
     key,
-    solution_groups,
 )
 
 CHUNK, SHOWN, HELD = 120, 6, 6
@@ -64,8 +63,8 @@ def main():
         g: [json.loads(line) for line in (run / f"graded-{g}.jsonl").open()]
         for g in FAMILY
     }
-    # carve.py's world-v3 eval keys: their expressions and those that reproduce one
-    eval_keys = set(json.loads((run / "world-v3-keys.json").read_text())["world-eval"])
+    # why carve.py put each distinct expression where it is
+    reasons = json.loads((run / "carve-keys.json").read_text())
     rows = [t for g in FAMILY for t in graded[g]]
     by_parent = defaultdict(list)
     for t in rows:
@@ -88,8 +87,6 @@ def main():
     parents = {t["parent"] for t in tasks}
     sources = [json.loads(line) for line in (run / "sources.jsonl").open()]
     solutions = {s["id"]: s for s in sources if s["id"] in parents}
-    groups = solution_groups(sources)
-    held = {groups[t["parent"]] for t in tasks if split[t["id"]] == "dev"}
     funnel = {
         r["id"]: r.get("funnel")
         for g in FAMILY
@@ -101,11 +98,10 @@ def main():
         """Where one graded value of a solution went: its split, or why it was left out."""
         if t["id"] in index:
             return [split[t["id"]], index[t["id"]]]
-        if t["key"] in eval_keys:
-            return ["eval", -1]
-        if t["key"] in kept:
+        why = reasons.get(t["key"])
+        if why in ("dev", "train"):
             return ["same", kept[t["key"]]]
-        return ["sibling" if groups[t["parent"]] in held else "wdev", -1]
+        return [{"eval": "eval", "sibling": "sibling"}.get(why, "wdev"), -1]
 
     def solved(t):
         r = verdict.get(t["id"])

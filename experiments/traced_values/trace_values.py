@@ -76,7 +76,8 @@ APP = (
 )
 COMPS = (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
 VERIFY = r"""
-import json, signal, sys
+import json, resource, signal, sys
+resource.setrlimit(resource.RLIMIT_AS, (1 << 30, 1 << 30))
 def stop(*_): raise TimeoutError
 signal.signal(signal.SIGALRM, stop)
 out = []
@@ -92,6 +93,9 @@ for job in json.load(sys.stdin):
             if isinstance(r, bool) or r != ex["out"]:
                 good = False
                 break
+    except (TimeoutError, MemoryError, RecursionError):
+        signal.alarm(0)
+        good = None  # undecided
     except BaseException:
         signal.alarm(0)
         good = False
@@ -130,7 +134,12 @@ def sandbox():
         for p in sys.path
         if p and Path(p).is_dir() and Path(p).resolve() != ROOT.resolve()
     }
-    hide = [d for d in ("/home", "/root", "/mnt", "/media", "/tmp") if Path(d).is_dir()]
+    # /run too: its sockets reach host services without a network
+    hide = [
+        d
+        for d in ("/home", "/root", "/mnt", "/media", "/tmp", "/run")
+        if Path(d).is_dir()
+    ]
     binds = sorted(p for p in exposed(need) if any(p.startswith(d + "/") for d in hide))
     return [
         bwrap,
@@ -459,18 +468,24 @@ def main():
     trace(run, groups, items)
 
 
-def require_sandbox():
-    """Set SANDBOX, or stop if it does not work (unless WL_UNSANDBOXED=1)."""
-    SANDBOX[:] = sandbox()
-    works = (
-        SANDBOX
-        and not subprocess.run(
-            [*SANDBOX, sys.executable, "-I", "-c", "pass"],
+def starts(prefix):
+    """Whether a sandbox prefix can start Python here."""
+    return bool(prefix) and not (
+        subprocess.run(
+            [*prefix, sys.executable, "-I", "-c", "pass"],
             capture_output=True,
             check=False,
         ).returncode
     )
-    if not works and os.environ.get("WL_UNSANDBOXED") != "1":
+
+
+def require_sandbox():
+    """Set SANDBOX, or stop if it does not start (WL_UNSANDBOXED=1 runs without one)."""
+    SANDBOX[:] = sandbox()
+    if starts(SANDBOX):
+        return
+    SANDBOX.clear()
+    if os.environ.get("WL_UNSANDBOXED") != "1":
         sys.exit(
             "no working bubblewrap sandbox: install bwrap, or set WL_UNSANDBOXED=1 to run"
             " the downloaded solutions with this user's access"
@@ -497,8 +512,10 @@ def trace(run, groups, items):
             kept = whole_lines(log_path)
             done = {s["id"] for s in kept}
             rows = [t for t in whole_lines(out_path) if t["parent"] in done]
-            log_path.write_text("".join(json.dumps(s) + "\n" for s in kept))
-            out_path.write_text("".join(json.dumps(t) + "\n" for t in rows))
+            for path, lines in ((out_path, rows), (log_path, kept)):
+                part = path.with_suffix(".part")
+                part.write_text("".join(json.dumps(x) + "\n" for x in lines))
+                part.replace(path)  # atomic: an interrupt leaves the old file whole
             todo, mode = [it for it in todo if it["id"] not in done], "a"
         with (
             log_path.open(mode) as log,
