@@ -3,7 +3,7 @@
 ![Dev solve rate and training supply by Python steps](figure.png)
 
 The pinned recipe solves **86 of 600** dev tasks, falling from 38 per 100 at
-0–1 Python steps to 1 per 100 at nine or more. 3,022 tasks are left for
+0–1 Python steps to 1 per 100 at nine or more. 2,927 tasks are left for
 training. The record is
 [hypotheses/traced-library-data.md](../../hypotheses/traced-library-data.md);
 the owner-facing map of every task is the
@@ -16,7 +16,7 @@ the owner-facing map of every task is the
 | hand-written | 18/34 | 9/34 | 3/34 | 1/34 | 1/17 | 0/1 | 32/154 |
 | CodeI/O | 11/33 | 5/33 | 2/33 | 1/33 | 0/42 | 0/43 | 19/217 |
 | KodCode | 9/33 | 9/33 | 7/33 | 6/33 | 3/41 | 1/56 | 35/229 |
-| training tasks | 534 | 802 | 547 | 712 | 339 | 88 | 3,022 |
+| training tasks | 494 | 786 | 532 | 698 | 333 | 84 | 2,927 |
 
 A task is the arguments of a Python reference solution and one value the
 solution computes on the way to its answer. "Steps" are the calls, operators,
@@ -29,34 +29,54 @@ the six shown examples and fails the held-out ones; they count as unsolved.
 | Stage | Hand-written | CodeI/O | KodCode | All |
 |---|---|---|---|---|
 | solutions traced | 642 | 7,659 | 29,184 | 37,485 |
-| values kept by the value filters | 2,648 | 19,872 | 176,508 | 199,028 |
-| with an expression over the arguments | 779 | 3,505 | 38,476 | 42,760 |
+| values kept by the value filters | 2,648 | 19,952 | 176,537 | 199,137 |
+| with an expression over the arguments | 779 | 3,514 | 38,478 | 42,771 |
 | dev tasks | 154 | 217 | 229 | 600 |
-| training tasks | 112 | 502 | 2,408 | 3,022 |
+| training tasks | 95 | 484 | 2,348 | 2,927 |
 
 Hand-written means MBPP, CodeARC and LeetCode solutions that are outside
-world-v3 (164) or were rejected there for their output type (478). The 42,760
-graded values are 4,093 distinct expressions: 27 are left out because a
-world-v3 eval solution computes the same expression, 444 because their solution
-also gave a dev task, and the rest are the 3,622 tasks. Dev and training share
-no source solution. 31 dev and 57 training tasks share an expression with a
-value of a world-v3 training-half solution.
+world-v3 (164) or were rejected there for their output type (478). The 42,771
+graded values are 4,092 distinct expressions. Three kinds are left out, and the
+rest are the 3,527 tasks:
+
+- 28, from both splits, because a world-v3 eval solution computes the same
+  expression;
+- 473, from training, because their solution, or a copy of it, also gave a dev
+  task. A copy is the same code once layout, comments and docstrings are set
+  aside, or KodCode's two forms (`_I`, `_C`) of one question;
+- 64, from training, because a world-v3 dev solution computes the same
+  expression (nothing is trained on world-v3 dev). 32 dev tasks are such
+  values too.
+
+31 dev and 44 training tasks share an expression with a value of a world-v3
+training-half solution.
 
 ```
 RUN=checkpoints/traced-values-20261207          # in the main checkout
 HF_HUB_OFFLINE=1 uv run --with 'datasets>=4.0' python experiments/traced_values/sources.py $RUN
-uv run python experiments/traced_values/trace_values.py $RUN
+uv run --with sortedcontainers python experiments/traced_values/trace_values.py $RUN
 uv run python experiments/traced_values/carve.py $RUN            # --publish uploads to the Hub
-uv run python -m wandering_light.solve wandering_light/evals/data/stack_pbe_traced_v1/stack_pbe_traced_v1_dev.jsonl.gz --json $RUN/best-dev.json
+systemd-run --user --scope -p MemoryMax=12G -p MemorySwapMax=0 -- \
+  uv run python -m wandering_light.solve wandering_light/evals/data/stack_pbe_traced_v1/stack_pbe_traced_v1_dev.jsonl.gz --json $RUN/best-dev.json
 uv run python experiments/traced_values/figure.py $RUN/best-dev.json reports/traced-values-20261207
 ```
+
+The tracer runs each downloaded solution in a bubblewrap sandbox: no network,
+a read-only filesystem, the home directory hidden. The solve runs under the
+memory cap that stack-machine-quotation-growth (#172, generated stack programs
+can grow without bound) calls for.
 
 The payloads are on the Hub, private
 (`abhishekraok/wandering-light-stack-pbe-traced-v1`); the manifest that pins
 them is `wandering_light/evals/data/stack_pbe_traced_v1/manifest.json`. The run
 directory holds the downloaded sources (`raw/`, with `SHA256SUMS`), every
-traced and graded value, and the solver's output (`best-dev.json`, clean
-`e5d029c`, 1,443 s on a contended CPU).
+traced and graded value, and the solver's output (`best-dev.json`, at
+`8985837`, 1,149 s; its dirty flag is from the card and this report being
+edited while it ran). `first-carve/` holds the first carve's traces and
+baseline. That carve let copies of one solution sit on both sides of the split
+and world-v3 dev values into training; the review that found this is
+`codex-review-1.md`. Its dev set differs from this one in one task, and the
+baseline's verdicts agree on the other 599.
 
 ## Limits
 
@@ -70,6 +90,5 @@ traced and graded value, and the solver's output (`best-dev.json`, clean
 - A solution that runs longer than a second per call gets fewer examples, and
   how many depends on the machine's load. A second trace can differ in those
   tasks' examples; the manifest pins the published files.
-- The baseline ran before huge-int-encode-crash (#208, the solver died on an
-  integer over 4,300 digits) reached this branch, with
-  `PYTHONINTMAXSTRDIGITS=0` as the workaround.
+- Copies of a solution are found by code text and by KodCode's question id.
+  The same solution rewritten with other names is a different solution here.

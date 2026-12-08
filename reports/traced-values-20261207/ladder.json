@@ -1,14 +1,15 @@
 {
  "result": "best-dev.json",
- "tasks_sha256": "e6f9bf4ef6c8b093861952b629a5b33c1d968c196999105313ddd9f7ec3d0933",
- "commit": "e5d029c",
- "dirty": false,
+ "tasks_sha256": "a5d20b913fcc783777e20cc2e97ef7184c520fd4fd2b291854b65d145e635560",
+ "scored_on_this_payload": true,
+ "commit": "8985837",
+ "dirty": true,
  "checkpoint": "/home/abhishekrao/.cache/wandering-light/stack-policy/abhishekraok__wandering-light-stack-policy/e5a0b1391c5268c3ae04a49e6862f19a30779bb2",
  "summary": {
-  "executions": 189045355,
+  "executions": 188978537,
   "from_library": 10,
   "memorised": 27,
-  "seconds": 1443.4228037019493,
+  "seconds": 1148.9051937974873,
   "solved": 86,
   "tasks": 600
  },
@@ -31,7 +32,7 @@
      33
     ]
    },
-   "train": 534
+   "train": 494
   },
   "2": {
    "solved": 23,
@@ -51,7 +52,7 @@
      33
     ]
    },
-   "train": 802
+   "train": 786
   },
   "3": {
    "solved": 12,
@@ -71,7 +72,7 @@
      33
     ]
    },
-   "train": 547
+   "train": 532
   },
   "4-5": {
    "solved": 8,
@@ -91,7 +92,7 @@
      33
     ]
    },
-   "train": 712
+   "train": 698
   },
   "6-8": {
    "solved": 4,
@@ -111,7 +112,7 @@
      41
     ]
    },
-   "train": 339
+   "train": 333
   },
   "9+": {
    "solved": 1,
@@ -131,7 +132,7 @@
      56
     ]
    },
-   "train": 88
+   "train": 84
   }
  }
 }
