@@ -1,0 +1,137 @@
+{
+ "result": "best-dev.json",
+ "tasks_sha256": "e6f9bf4ef6c8b093861952b629a5b33c1d968c196999105313ddd9f7ec3d0933",
+ "commit": "e5d029c",
+ "dirty": false,
+ "checkpoint": "/home/abhishekrao/.cache/wandering-light/stack-policy/abhishekraok__wandering-light-stack-policy/e5a0b1391c5268c3ae04a49e6862f19a30779bb2",
+ "summary": {
+  "executions": 189045355,
+  "from_library": 10,
+  "memorised": 27,
+  "seconds": 1443.4228037019493,
+  "solved": 86,
+  "tasks": 600
+ },
+ "bands": {
+  "0-1": {
+   "solved": 38,
+   "dev": 100,
+   "from_library": 5,
+   "by_family": {
+    "hand-written": [
+     18,
+     34
+    ],
+    "codeio": [
+     11,
+     33
+    ],
+    "kodcode": [
+     9,
+     33
+    ]
+   },
+   "train": 534
+  },
+  "2": {
+   "solved": 23,
+   "dev": 100,
+   "from_library": 2,
+   "by_family": {
+    "hand-written": [
+     9,
+     34
+    ],
+    "codeio": [
+     5,
+     33
+    ],
+    "kodcode": [
+     9,
+     33
+    ]
+   },
+   "train": 802
+  },
+  "3": {
+   "solved": 12,
+   "dev": 100,
+   "from_library": 2,
+   "by_family": {
+    "hand-written": [
+     3,
+     34
+    ],
+    "codeio": [
+     2,
+     33
+    ],
+    "kodcode": [
+     7,
+     33
+    ]
+   },
+   "train": 547
+  },
+  "4-5": {
+   "solved": 8,
+   "dev": 100,
+   "from_library": 1,
+   "by_family": {
+    "hand-written": [
+     1,
+     34
+    ],
+    "codeio": [
+     1,
+     33
+    ],
+    "kodcode": [
+     6,
+     33
+    ]
+   },
+   "train": 712
+  },
+  "6-8": {
+   "solved": 4,
+   "dev": 100,
+   "from_library": 0,
+   "by_family": {
+    "hand-written": [
+     1,
+     17
+    ],
+    "codeio": [
+     0,
+     42
+    ],
+    "kodcode": [
+     3,
+     41
+    ]
+   },
+   "train": 339
+  },
+  "9+": {
+   "solved": 1,
+   "dev": 100,
+   "from_library": 0,
+   "by_family": {
+    "hand-written": [
+     0,
+     1
+    ],
+    "codeio": [
+     0,
+     43
+    ],
+    "kodcode": [
+     1,
+     56
+    ]
+   },
+   "train": 88
+  }
+ }
+}

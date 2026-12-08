@@ -29,6 +29,10 @@ the rest held out. `summary` is the Python expression; `tags` are the source
 dataset, `traced`, the family (`hand-written`, `codeio`, `kodcode`) and
 `steps-N`. There are no mark-28 witness programs: `program` is empty.
 
+Baseline on `dev`, the repository's pinned recipe
+(`python -m wandering_light.solve`, beam 64 × depth 48, CPU): **86 of 600**,
+38 / 23 / 12 / 8 / 4 / 1 per 100 across the six bands.
+
 The tracked `manifest.json` pins the payloads and records how they were built
 (`experiments/traced_values/`). Values of a world-v3 eval solution are in
 neither split. See https://github.com/abhishekraok/wandering-light/issues/207.
