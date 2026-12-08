@@ -1,6 +1,7 @@
 """The stack-token policy and the beam search it guides (compute-optimal-mark-28, #101)."""
 
 import random
+import sys
 
 import numpy as np
 import pytest
@@ -12,10 +13,17 @@ from wandering_light.stack_machine import Int, Lst, Mark, Sym, parse_stack
 from wandering_light.stack_pbe import BASIS, BY_NAME, OPS, build_task, draw_task
 from wandering_light.stack_pbe_eval import grade
 from wandering_light.stack_policy import (
+    BIG,
+    CLOSE,
+    DIGIT_BASE,
+    INT_BASE,
+    NEG,
     OP_NAMES,
     PAD,
     SEP,
+    SMALL_INT,
     STATE_CAP,
+    TARGET_CAP,
     VOCAB,
     PolicyScorer,
     StackPairPolicy,
@@ -50,6 +58,51 @@ def test_overflow_keeps_the_top_of_the_stack():
     tokens = encode_stack(stack, STATE_CAP)
     assert len(tokens) == STATE_CAP
     assert tokens == encode_stack(stack[40:], STATE_CAP)
+
+
+@pytest.fixture
+def default_int_str_limit():
+    """CPython's default, whatever ``PYTHONINTMAXSTRDIGITS`` the caller exported."""
+    previous = sys.get_int_max_str_digits()
+    sys.set_int_max_str_digits(4300)
+    yield
+    sys.set_int_max_str_digits(previous)
+
+
+def test_an_integer_past_the_str_limit_encodes_as_its_low_digits(default_int_str_limit):
+    # huge-int-encode-crash (#208): CPython refuses `str` of an integer over
+    # 4,300 digits, and one such beam state used to end a whole solve run.
+    huge = 10**5000 + 987654321
+    low = [DIGIT_BASE] * (STATE_CAP - 9) + [DIGIT_BASE + int(d) for d in "987654321"]
+    assert encode_stack((Int(huge),), STATE_CAP) == low
+    assert encode_stack((Int(-huge),), STATE_CAP) == low
+    assert encode_stack((Int(huge),), TARGET_CAP) == low[-TARGET_CAP:]
+    # Inside a list and under another value, as in the crash.
+    assert encode_stack((Lst((Int(-huge),)), Int(3)), STATE_CAP) == [
+        *low[2:],
+        CLOSE,
+        INT_BASE + 3 + SMALL_INT,
+    ]
+
+
+def test_low_digits_are_what_the_whole_integer_would_leave_under_the_cap(
+    default_int_str_limit,
+):
+    def spelled(n):  # the encoding before #208: every digit, then the cap
+        sign = [NEG] if n < 0 else []
+        return [BIG, *sign, *(DIGIT_BASE + int(d) for d in str(abs(n)))]
+
+    rng = random.Random(0)
+    sizes = (3, STATE_CAP - 1, STATE_CAP, STATE_CAP + 1, 192, 193, 194, 1000, 4300)
+    numbers = [rng.randrange(10 ** (size - 1), 10**size) for size in sizes]
+    numbers += [2 ** (4 * STATE_CAP) - 1, 2 ** (4 * STATE_CAP), 10**STATE_CAP]
+    seven = INT_BASE + 7 + SMALL_INT
+    for n in (*numbers, *(-n for n in numbers)):
+        for cap in (STATE_CAP, TARGET_CAP):
+            assert encode_stack((Int(n),), cap) == spelled(n)[-cap:]
+            assert encode_stack((Int(n), Int(7)), cap) == [*spelled(n), seven][-cap:]
+        # No cap to cut at: every digit, as before.
+        assert encode_stack((Int(n),), 0) == spelled(n)
 
 
 def test_item_is_state_sep_target():
