@@ -133,6 +133,7 @@ def main():
                 "line": t["line"],
                 "text": t["text"],
                 "prog": r.get("program"),
+                "term": r.get("termination"),
             }
             s = solutions[t["parent"]]
             sols[t["parent"]] = {
