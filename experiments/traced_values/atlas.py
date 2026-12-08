@@ -64,6 +64,10 @@ def recorded(path):
                 raise
             print(f"CAVEAT: dropped a torn last line of {path.name}")
             path.write_text("".join(lines[:n]))
+            return rows
+    if lines and not lines[-1].endswith("\n"):  # whole, but its newline unwritten
+        with path.open("a") as handle:
+            handle.write("\n")
     return rows
 
 
@@ -129,7 +133,8 @@ def main():
     chosen = {dev[i].behaviour: i for i in sample(dev, result["rows"])}
     beams = {b["id"]: b for b in recorded(run / "atlas-beams.jsonl")}
     baseline_sha = file_sha256(Path(sys.argv[2]))
-    dev_sha = json.loads((OUT / "manifest.json").read_text())["splits"]["dev"]["sha256"]
+    # the bytes this build reads, in the manifest's "sha256:<hex>" form
+    dev_sha = "sha256:" + file_sha256(OUT / f"{NAME}_dev.jsonl.gz")
 
     def beam_of(behaviour):
         """A recorded trace, with a caveat when its inputs differ from this build's."""

@@ -13,6 +13,7 @@ afresh here. Each line keeps the policy's first-op ranking, the leading node
 of every layer and whether the search matched the baseline's row.
 """
 
+import hashlib
 import json
 import math
 import sys
@@ -22,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(HERE))
-from atlas import file_sha256, recorded, sample  # noqa: E402
+from atlas import NAME, OUT, file_sha256, recorded, sample  # noqa: E402
 from trace_values import git_head  # noqa: E402
 
 from wandering_light.solve import BEST  # noqa: E402
@@ -107,7 +108,8 @@ def summary(payload, row, recorded):
 
 def main():
     run = Path(sys.argv[1]).resolve()
-    baseline = json.loads((run / "best-dev.json").read_text())
+    raw = (run / "best-dev.json").read_bytes()  # hash the bytes compared against
+    baseline, baseline_sha = json.loads(raw), hashlib.sha256(raw).hexdigest()
     rows = baseline["rows"]
     by_id = {r["behaviour"]: r for r in rows}
     out = run / "atlas-beams.jsonl"
@@ -118,6 +120,7 @@ def main():
         checkpoint=fetch_stack_policy(BEST.repo_id, BEST.revision),
         max_state_atoms=BEST.max_state_atoms,
     )
+    dev_sha = "sha256:" + file_sha256(OUT / f"{NAME}_dev.jsonl.gz")
     settings = SearchSettings(
         beam_width=BEST.beam_width,
         max_depth=BEST.max_depth,
@@ -153,8 +156,8 @@ def main():
                 session.to_dict(),
                 by_id.get(context.tasks[index].behaviour),
                 {
-                    "dev_sha256": context.provenance["corpus"]["sha256"],
-                    "baseline_sha256": file_sha256(run / "best-dev.json"),
+                    "dev_sha256": dev_sha,
+                    "baseline_sha256": baseline_sha,
                     "settings": settings.to_dict(),
                 },
             )

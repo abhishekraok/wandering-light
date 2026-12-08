@@ -321,7 +321,8 @@ function params() {
 function syncURL() {
   if (!S.session) return;
   const q = new URLSearchParams();
-  q.set("task", S.session.task.index);
+  // a task without a bucket (traced) is named, so a bookmark fails on another corpus
+  if (S.session.task.bucket) q.set("task", S.session.task.index); else q.set("behaviour", S.session.task.behaviour);
   const s = S.session.settings;
   q.set("beam_width", s.beam_width); q.set("max_depth", s.max_depth); q.set("guard", s.guard);
   if (s.budget !== null) q.set("budget", s.budget);

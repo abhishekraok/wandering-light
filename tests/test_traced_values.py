@@ -333,3 +333,6 @@ def test_recorded_drops_a_torn_last_line_and_cuts_the_file_back(tmp_path):
     assert [r["id"] for r in atlas.recorded(path)] == ["a", "b"]
     assert path.read_text() == '{"id": "a"}\n{"id": "b"}\n'
     assert atlas.recorded(tmp_path / "missing.jsonl") == []
+    path.write_text('{"id": "a"}\n{"id": "b"}')
+    assert [r["id"] for r in atlas.recorded(path)] == ["a", "b"]
+    assert path.read_text() == '{"id": "a"}\n{"id": "b"}\n'
