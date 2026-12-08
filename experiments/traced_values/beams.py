@@ -3,7 +3,8 @@
     cd ~/repos/wandering-light
     systemd-run --user --scope -p MemoryMax=12G -p MemorySwapMax=0 -- \
       uv run python experiments/traced_values/beams.py checkpoints/traced-values-20261207
-        # -> RUN/atlas-beams.jsonl, one line per sampled dev task; resumes
+        # -> RUN/atlas-beams.jsonl, one line per sampled dev task; resumes.
+        #    RUN/atlas-beams.provenance.jsonl gets one line per batch run.
 
 Runs `solve.BEST`'s search (its checkpoint, beam, depth, guard and state cap)
 under the debugger's observer, which reads and never steers. The library is
@@ -13,6 +14,7 @@ of every layer and whether the search matched the baseline's row.
 """
 
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -58,12 +60,16 @@ def summary(payload, row):
     if layers and layers[-1]["retained"]:
         last = layers[-1]["retained"][0]
         rows.append(lead(layers[-1]["depth"] + 1, last))
-    root = layers[0]["scores"][0] if layers and layers[0]["scores"] else []
+    # A search that fits on its first op returns before the policy scores the root.
+    root = layers[0]["scores"][0] if layers and layers[0]["scores"] else None
     first = sorted(
-        ((op, v) for op, v in zip(OP_NAMES, root, strict=True) if v is not None),
+        (
+            (op, v)
+            for op, v in zip(OP_NAMES, root or [None] * len(OP_NAMES), strict=True)
+            if v is not None
+        ),
         key=lambda item: -item[1],
     )
-    import math
 
     same = {
         k: (result[k], row[k])
@@ -84,6 +90,7 @@ def summary(payload, row):
                 "solved",
             )
         },
+        "baseline_source": row["source"],
         "matches_baseline": not same,
         "differs": same,
         "first_ops": [[op, round(math.exp(v), 4)] for op, v in first[:FIRST_OPS]],
@@ -95,9 +102,9 @@ def summary(payload, row):
 def main():
     run = Path(sys.argv[1]).resolve()
     rows = json.loads((run / "best-dev.json").read_text())["rows"]
-    by_index = {r["index"]: r for r in rows}
+    by_id = {r["behaviour"]: r for r in rows}
     out = run / "atlas-beams.jsonl"
-    done = {json.loads(line)["index"] for line in out.open()} if out.exists() else set()
+    done = {json.loads(line)["id"] for line in out.open()} if out.exists() else set()
     context = DebugContext.load(
         corpus_manifest=TRACED_MANIFEST,
         split="dev",
@@ -110,18 +117,19 @@ def main():
         guard=BEST.guard,
         max_state_atoms=BEST.max_state_atoms,
     )
-    (run / "atlas-beams.provenance.json").write_text(
-        json.dumps(
-            {
-                "commit": git_head(),
-                "system": BEST.describe(),
-                "settings": settings.to_dict(),
-                **context.provenance,
-            },
-            indent=1,
-        )
-    )
-    todo = [i for i in sample(context.tasks, rows) if i not in done]
+    todo = [
+        i for i in sample(context.tasks, rows) if context.tasks[i].behaviour not in done
+    ]
+    # One line per batch, so rows kept from an earlier batch keep their own record.
+    with (run / "atlas-beams.provenance.jsonl").open("a") as handle:
+        batch = {
+            "commit": git_head(),
+            "system": BEST.describe(),
+            "settings": settings.to_dict(),
+            **context.provenance,
+            "ids": [context.tasks[i].behaviour for i in todo],
+        }
+        handle.write(json.dumps(batch) + "\n")
     print(f"{len(todo)} tasks to search, {len(done)} already recorded", flush=True)
     with out.open("a") as handle:
         for n, index in enumerate(todo, 1):
@@ -132,7 +140,7 @@ def main():
                 settings=settings,
                 provenance=context.provenance,
             )
-            line = summary(session.to_dict(), by_index[index])
+            line = summary(session.to_dict(), by_id[context.tasks[index].behaviour])
             handle.write(json.dumps(line, separators=(",", ":")) + "\n")
             handle.flush()
             print(

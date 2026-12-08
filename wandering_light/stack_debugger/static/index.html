@@ -345,6 +345,7 @@ async function loadSession(query) {
   try {
     const session = await api("/api/session", query);
     S.session = session; S.depth = 0; S.node = 0; S.cursor = 0; S.panel = "actions"; S.state = null;
+    S.showWitness = session.task.length > 0;  // traced tasks have no authored witness
     focusFirstExecuted();
     syncURL();
   } catch (error) {
@@ -650,20 +651,20 @@ function renderAlive() {
   const host = $("alive"); const s = S.session;
   if (!s) { host.innerHTML = ""; return; }
   const total = s.settings.max_depth;
-  const overlay = s.witness_overlay;
+  const overlay = s.witness_overlay, none = !s.task.length;
   const cells = [];
   for (let d = 0; d < total; d += 1) {
     const o = overlay[d];
     let cls = "cell";
     if (!o) cls += " unreached";
     else if (s.result.termination === "fit" && d === overlay.length - 1) cls += " fit";
-    else cls += o.witnesses[0].survives ? " on" : " off";
+    else if (!none) cls += o.witnesses[0].survives ? " on" : " off";
     if (S.mode === "replay" && d === S.depth) cls += " cur";
     const title = o ? `depth ${d}: witness ${o.witnesses[0].survives ? "alive" : "gone"}${o.witnesses[0].rank ? ` · next ${o.witnesses[0].next} ranked ${o.witnesses[0].rank}/${o.witnesses[0].legal}` : ""}` : `depth ${d}: not reached`;
     cells.push(`<span class="${cls}" data-depth="${d}" title="${esc(title)}"></span>`);
   }
   const lastAlive = overlay.reduce((acc, o, d) => o.witnesses[0].survives ? d : acc, -1);
-  host.innerHTML = `<span class="label">witness in beam</span><span class="cells">${cells.join("")}</span><span>${lastAlive < 0 ? "never past depth 0" : `alive through depth ${lastAlive}`} of ${s.task.length} ops · <kbd>→</kbd> deeper <kbd>←</kbd> back</span>`;
+  host.innerHTML = none ? `<span class="label">depth</span><span class="cells">${cells.join("")}</span><span>no authored witness for this task</span>` : `<span class="label">witness in beam</span><span class="cells">${cells.join("")}</span><span>${lastAlive < 0 ? "never past depth 0" : `alive through depth ${lastAlive}`} of ${s.task.length} ops · <kbd>→</kbd> deeper <kbd>←</kbd> back</span>`;
   host.querySelectorAll(".cell").forEach((el) => el.addEventListener("click", () => { if (S.mode !== "replay") { S.mode = "replay"; } setDepth(Number(el.dataset.depth)); }));
 }
 
@@ -1036,7 +1037,7 @@ document.addEventListener("keydown", (event) => {
     if (key === "ArrowLeft" || key === "ArrowUp") { event.preventDefault(); playStep(-1); return; }
     if (key === "ArrowRight" || key === "ArrowDown") { event.preventDefault(); playStep(1); return; }
     if (key === "m" || key === "Escape") { exitPlay(); return; }
-    if (key === "p") { enterPlay("witness"); return; }
+    if (key === "p") { if (S.session && S.session.task.length) enterPlay("witness"); return; }
     if (key === "o") { enterPlay("found"); return; }
     return;
   }
@@ -1057,7 +1058,7 @@ document.addEventListener("keydown", (event) => {
   if (key === "v") { openPanel("logits"); return; }
   if (key === "e") { openPanel("encoding"); return; }
   if (key === "m") { enterDrive(); return; }
-  if (key === "p") { enterPlay("witness"); return; }
+  if (key === "p") { if (S.session && S.session.task.length) enterPlay("witness"); return; }
   if (key === "o") { enterPlay("found"); return; }
 });
 

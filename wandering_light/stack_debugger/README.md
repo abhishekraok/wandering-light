@@ -5,7 +5,8 @@ The stack-machine twin of the [rollout debugger](../rollout_debugger/README.md):
 the same instrument over a product of k example stacks instead of one typed list.
 
 ```bash
-uv run python -m wandering_light.stack_debugger.cli serve --port 8010
+systemd-run --user --scope -p MemoryMax=12G -p MemorySwapMax=0 -- \
+  uv run python -m wandering_light.stack_debugger.cli serve --port 8010
 ```
 
 Then open <http://127.0.0.1:8010>. The policy defaults to the
@@ -19,12 +20,18 @@ CPU for beam 64 × depth 48.
 baseline system `solve.BEST`: its Hub checkpoint and its state cap, with the
 same beam 64 × depth 48 and `both` guard as the page's defaults. The library
 is not replayed, so a task the baseline solved from its library is searched
-afresh. Traced tasks have no witness, so the witness strip is empty; play a
-program by driving it. The Traced Values Atlas links each of its tasks here.
+afresh. Traced tasks have no witness; try a program by driving it. The Traced
+Values Atlas links each of its tasks here by behaviour name.
 
 ```bash
-uv run python -m wandering_light.stack_debugger.cli serve --traced
+systemd-run --user --scope -p MemoryMax=12G -p MemorySwapMax=0 -- \
+  uv run python -m wandering_light.stack_debugger.cli serve --traced
 ```
+
+The memory cap is the one AGENTS.md asks of anything that runs generated stack
+programs; the state cap does not replace it, and drive mode runs ops directly.
+The witness strip becomes a plain depth strip, and drive mode shows no train
+prior, since the traced train split has no witnesses to count.
 
 To dump one trace without the UI:
 

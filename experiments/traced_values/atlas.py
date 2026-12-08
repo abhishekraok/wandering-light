@@ -50,19 +50,24 @@ def sample(dev, rows):
     """
     import random
 
-    solved = {r["index"] for r in rows if r["solved"]}
+    solved = {r["behaviour"] for r in rows if r["solved"]}
     rng = random.Random(SEED)
     picked = []
     for _name, low, high in BANDS:
         pool = [i for i, t in enumerate(dev) if low <= int(t.tags[3][6:]) <= high]
         rng.shuffle(pool)
         take = [i for i in pool if dev[i].behaviour in PINNED]
-        take += [i for i in pool if i in solved and i not in take][:SOLVED]
+        room = SOLVED - sum(dev[i].behaviour in solved for i in take)
+        take += [i for i in pool if dev[i].behaviour in solved and i not in take][
+            : max(room, 0)
+        ]
         rest = {
             f: [
                 i
                 for i in pool
-                if i not in take and i not in solved and dev[i].tags[2] == f
+                if i not in take
+                and dev[i].behaviour not in solved
+                and dev[i].tags[2] == f
             ]
             for f in FAMILIES
         }
@@ -171,6 +176,7 @@ def main():
             "v": solved(t),
             "pl": len((verdict.get(t["id"]) or {}).get("program") or ()),
             "ix": chosen[t["id"]],
+            "lib": (verdict.get(t["id"]) or {}).get("source") == "library",
         }
         for t in tasks
     ]
@@ -241,10 +247,16 @@ def main():
                     "dev": len(dev),
                 },
                 "debugger": DEBUGGER,
-                "search": beams_file.exists()
-                and json.loads((run / "atlas-beams.provenance.json").read_text())[
-                    "settings"
-                ],
+                # the beam settings of every batch that wrote a kept row
+                "search": [
+                    batch["settings"]
+                    for batch in map(
+                        json.loads, (run / "atlas-beams.provenance.jsonl").open()
+                    )
+                    if set(batch["ids"]) & set(chosen)
+                ]
+                if beams
+                else [],
                 "tasks": light,
             },
             separators=(",", ":"),

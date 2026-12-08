@@ -109,17 +109,22 @@ class DebugContext:
         if device == "cpu":
             torch.set_num_threads(threads)
         # The train split is loaded only for the prior the drive table shows.
-        corpus_dir = fetch_corpus(corpus_manifest, splits=[split, "train"])
+        corpus_dir = fetch_corpus(
+            corpus_manifest, splits=list(dict.fromkeys([split, "train"]))
+        )
         manifest = json.loads(Path(corpus_manifest).read_text())
         tasks = load(corpus_dir / manifest["splits"][split]["path"])
         prior = TrainPrior(load(corpus_dir / manifest["splits"]["train"]["path"]))
+        # A train split without witnesses (traced) says nothing about what the
+        # checkpoint saw; show no prior rather than "never seen" everywhere.
+        prior_or_none = prior if prior.counts else None
         path, policy_provenance = resolve_checkpoint(checkpoint, artifact=artifact)
         training = json.loads((path / MANIFEST_FILE).read_text())
         scorer = PolicyScorer(load_policy(path, device=device), device)
         return cls(
             tasks=tasks,
             scorer=scorer,
-            prior=prior,
+            prior=prior_or_none,
             max_state_atoms=max_state_atoms,
             provenance={
                 "corpus": {
@@ -128,7 +133,7 @@ class DebugContext:
                     "hub": manifest.get("hub", {}),
                     "sha256": manifest["splits"][split]["sha256"],
                     "tasks": len(tasks),
-                    "train_tasks_for_prior": prior.tasks,
+                    "train_tasks_for_prior": prior.tasks if prior_or_none else 0,
                 },
                 "policy": {
                     **policy_provenance,
