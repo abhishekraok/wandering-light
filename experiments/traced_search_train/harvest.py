@@ -1,10 +1,13 @@
 """What a search over the traced training split found, as training data.
 
-    uv run python experiments/traced_search_train/harvest.py SOLVE.json TRAIN.jsonl.gz OUT \
-        [--dev DEV_SOLVE.json DEV.jsonl.gz]
+    uv run python experiments/traced_search_train/harvest.py TRAIN.jsonl.gz OUT \
+        --solve SOLVE.json [MORE.json ...] [--dev DEV_SOLVE.json DEV.jsonl.gz]
 
-SOLVE.json is `python -m wandering_light.solve TRAIN.jsonl.gz --json SOLVE.json`.
-Writes to OUT:
+Each SOLVE.json is `python -m wandering_light.solve PAYLOAD --json SOLVE.json`
+over some of TRAIN's tasks, perhaps with others: rows join TRAIN's tasks by
+``behaviour``, so a solve of an earlier carve can be reused. A library fit of
+a program whose search ran on a task outside TRAIN is not counted as found, so
+nothing reaches training through a task the carve removed. Writes to OUT:
 
 - ``tasks.jsonl``: every training task whose program passes its held-out
   examples, with that program filled in, one `stack_pbe.Task` per line: the
@@ -68,19 +71,42 @@ def nested(small: str, large: str) -> bool:
     return any(ast.dump(node) == inner for node in ast.walk(outer) if node is not outer)
 
 
-def joined(tasks, result):
-    rows = result["rows"]
-    if len(rows) != len(tasks):
-        print(f"CAVEAT: {len(rows)} result rows for {len(tasks)} tasks")
+def joined(tasks, results):
+    """``(pairs, facts)``: each task with its row, joined by behaviour."""
+    rows, origin = {}, {}
+    for result in results:
+        for row in result["rows"]:
+            if row["behaviour"] in rows:
+                print(
+                    f"CAVEAT: {row['behaviour']} is in two results; the first is kept"
+                )
+                continue
+            rows[row["behaviour"]] = row
+            if row["source"] == "search" and row["program"] is not None:
+                origin.setdefault(tuple(row["program"]), row["behaviour"])
+    names = {t.behaviour for t in tasks}
+    facts = {
+        "rows_outside_payload": len(set(rows) - names),
+        "tasks_without_row": sorted(names - set(rows)),
+        "library_fits_found_outside_payload": [],
+    }
     pairs = []
-    for row in rows:
-        task = tasks[row["index"]]
-        if task.behaviour != row["behaviour"]:
-            print(
-                f"CAVEAT: row {row['index']} is {row['behaviour']}, task {task.behaviour}"
-            )
+    for task in tasks:
+        row = rows.get(task.behaviour)
+        if row is None:
+            continue
+        if (
+            row["solved"]
+            and row["source"] == "library"
+            and origin.get(tuple(row["program"])) not in names
+        ):
+            facts["library_fits_found_outside_payload"].append(task.behaviour)
+            row = row | {"solved": False, "shown_fit": False}
         pairs.append((task, row))
-    return pairs
+    for key in ("tasks_without_row", "library_fits_found_outside_payload"):
+        if facts[key]:
+            print(f"CAVEAT: {len(facts[key])} {key.replace('_', ' ')}")
+    return pairs, facts
 
 
 def by_band(pairs, keep=lambda task, row: True):
@@ -133,21 +159,27 @@ def chains(pairs):
     }
 
 
-def summarise(pairs, result, tasks_path):
+def summarise(pairs, facts, results, paths, tasks_path):
     found = [(t, r) for t, r in pairs if r["solved"]]
     lengths = defaultdict(list)
     for task, row in found:
         lengths[band(steps(task))].append(len(row["program"]))
     return {
-        "solve_json_commit": result.get("commit"),
-        "solve_json_dirty": result.get("dirty"),
-        "solve_json_tasks_sha256": result.get("tasks_sha256"),
+        "solves": [
+            {
+                "file": str(path),
+                "commit": result.get("commit"),
+                "dirty": result.get("dirty"),
+                "tasks_file": result.get("tasks_file"),
+                "tasks_sha256": result.get("tasks_sha256"),
+                "checkpoint": result.get("checkpoint"),
+                "summary": result.get("summary"),
+            }
+            for result, path in zip(results, paths, strict=True)
+        ],
+        "join": facts,
         "tasks_file": str(tasks_path),
         "tasks_sha256": tasks_digest(tasks_path),
-        "scored_on_this_payload": result.get("tasks_sha256")
-        == tasks_digest(tasks_path),
-        "checkpoint": result.get("checkpoint"),
-        "summary": result.get("summary"),
         "tasks": len(pairs),
         "found": len(found),
         "memorised": sum(r["shown_fit"] and not r["solved"] for _, r in pairs),
@@ -258,19 +290,21 @@ def figure(train, dev, out):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("solve", type=Path)
     parser.add_argument("tasks", type=Path)
     parser.add_argument("out", type=Path)
+    parser.add_argument("--solve", nargs="+", type=Path, required=True)
     parser.add_argument("--dev", nargs=2, type=Path, metavar=("DEV_SOLVE", "DEV_TASKS"))
     args = parser.parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)
     tasks = load(args.tasks)
-    pairs = joined(tasks, json.loads(args.solve.read_text()))
-    train = summarise(pairs, json.loads(args.solve.read_text()), args.tasks)
+    results = [json.loads(path.read_text()) for path in args.solve]
+    pairs, facts = joined(tasks, results)
+    train = summarise(pairs, facts, results, args.solve, args.tasks)
     dev = None
     if args.dev:
         dev_result = json.loads(args.dev[0].read_text())
-        dev = summarise(joined(load(args.dev[1]), dev_result), dev_result, args.dev[1])
+        dev_pairs, dev_facts = joined(load(args.dev[1]), [dev_result])
+        dev = summarise(dev_pairs, dev_facts, [dev_result], args.dev[:1], args.dev[1])
         train["dev_baseline"] = {
             k: dev[k] for k in ("tasks", "found", "by_band", "tasks_sha256")
         }

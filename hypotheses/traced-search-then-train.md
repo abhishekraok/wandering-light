@@ -1,10 +1,12 @@
 # Does training on the programs search finds on traced tasks raise coverage?
 
-**Registered December 7; round one is running.** BEST solves 86 of the 600 traced dev tasks ([traced-library-data](traced-library-data.md)). This record asks whether the programs it finds on the 2,927 traced training tasks, added to its policy's training data, make the retrained policy solve more dev tasks, in which step bands, and whether repeating the loop adds more. Nothing below is a result yet.
+**Registered December 7; round one is running.** BEST solves 86 of the 600 traced dev tasks of the second carve ([traced-library-data](traced-library-data.md)). This record asks whether the programs it finds on the traced training tasks (2,863 in the third carve), added to its policy's training data, make the retrained policy solve more dev tasks, in which step bands, and whether repeating the loop adds more. Nothing below is a result yet.
 
 ## Round one: registration
 
-**Harvest.** `python -m wandering_light.solve` (BEST: beam 64 × depth 48, guard both, library on, CPU) over `stack_pbe_traced_v1_train.jsonl.gz` (gz sha256 `2423a1af…`, Hub `abhishekraok/wandering-light-stack-pbe-traced-v1@7a299614`), at clean `8985837`, under the 12 GB cap. Every task whose program passes its held-out examples becomes a training task with that program (`experiments/traced_search_train/harvest.py`). Programs that fit only the shown examples are left out. Library fits that pass held-out are kept, and counted apart. At the dev rates by band, about 500 are expected.
+**Carve.** The registration was first written against the second carve (train gz sha256 `2423a1af…`, dev `ab5dd41e…`). A second Codex review of traced-values-dev-set (#207) then removed 82 training tasks, some of them the same function as a world-v3 dev value under other syntax, added 18, and swapped 12 dev tasks. The third carve (train `629b6fec…`, 2,863 tasks; dev `d952da5c…`, 600 tasks; `checkpoints/traced-values-20261207/payloads-third-carve/`) is the one used below. The switch came before any treatment training or dev readout.
+
+**Harvest.** `python -m wandering_light.solve` (BEST: beam 64 × depth 48, guard both, library on, CPU) ran at clean `8985837`, under the 12 GB cap, over the second carve's training file, which holds 2,845 of the third carve's tasks. The 18 added tasks were solved in a run of their own, so their library held only programs from those 18. `harvest.py` joins both runs to the third carve's training file by `behaviour`. A library fit counts only when the program came from a search on a third-carve training task, so nothing from the 82 removed tasks reaches training. Every task whose program passes its held-out examples becomes a training task with that program (`experiments/traced_search_train/harvest.py`). Programs that fit only the shown examples are left out. Library fits that pass held-out are kept, and counted apart. At the dev rates by band, about 500 are expected.
 
 **Arms.** Both are trained from scratch with `experiments/staged_arms.py`: the 1m policy, epoch 3 fixed in advance, 313,560 rows per epoch drawn task-uniform, batch 256, constant LR 1.25e-4, seeds 0–2, CUDA. The arms see the same rows per update, updates and LR schedule.
 
@@ -13,9 +15,9 @@
 - **Tokens:** both arms record `tokens_per_epoch`. A gap is reported. If it exceeds 2%, it is corrected before training by scaling the treatment's rows per update and per epoch together.
 - **Retrieval control, CPU only:** BEST with its library seeded with the harvested programs (`solve --library`), no retraining. It shows what reusing the found programs verbatim buys without any learning.
 
-**Readout.** Traced dev, 600 tasks graded on held-out examples, BEST's search with each arm's epoch-3 checkpoint, one process per cell. Results go to `checkpoints/traced-search-train-20261207/` in the main checkout. The primary number is dev tasks solved, compared treatment seed s against control seed s.
+**Readout.** Traced dev (third carve), 600 tasks graded on held-out examples, BEST's search with each arm's epoch-3 checkpoint, one process per cell. Results go to `checkpoints/traced-search-train-20261207/` in the main checkout. The primary number is dev tasks solved, compared treatment seed s against control seed s.
 
-**Noise floor.** The noise floor is the control's spread between seeds on traced dev. Same-seed reruns of this trainer are bitwise identical ([staged-policy-size](staged-policy-size.md)), so they carry no noise. The existing `staged-s{0,1,2}-e3` checkpoints give the floor before any GPU time: s0 is BEST's 86. Seeds 1 and 2 are being scored on CPU (`noise-floor/`); their totals fix R below.
+**Noise floor.** The noise floor is the control's spread between seeds on traced dev. Same-seed reruns of this trainer are bitwise identical ([staged-policy-size](staged-policy-size.md)), so they carry no noise. The existing `staged-s{0,1,2}-e3` checkpoints give the floor before any treatment GPU time. s0 is BEST, scored on the third-carve dev by the landing session, and seeds 1 and 2 are scored on CPU (`noise-floor/`). Their totals fix R below. A second-carve run of seed 1 was stopped at about 205 of 600 when the dev split changed, and is not a result.
 
 **Registered reading.**
 - **Helps:** treatment above control in all three seed pairs, and a mean gain of at least max(R, 6) tasks, where R is the control's range over seeds.
@@ -26,7 +28,7 @@
 
 **Secondary readings (reported, not gated):**
 - **Verbatim gains:** of the dev tasks the treatment gains over its same-seed control, how many use a program that is verbatim among the harvested ones. Dev and train share no expression text, so a verbatim gain is a different expression with the same values on these inputs.
-- **Retrieval control:** BEST plus the seeded library, against BEST's 86. Suppose the retrained gain is no larger than this, and mostly verbatim. Then the loop is acting as a cache, and training is not generalising.
+- **Retrieval control:** BEST plus the seeded library, against BEST alone on the same dev. Suppose the retrained gain is no larger than this, and mostly verbatim. Then the loop is acting as a cache, and training is not generalising.
 - **World-v3 dev half (258 tasks):** the control seeds score 11/11/11 ([world-v3-dev-split](world-v3-dev-split.md)). The prediction is that each treatment seed stays within 2 of 11. A mean below 9 means the traced rows dilute what v4 taught.
 
 **What would change the plan.**
