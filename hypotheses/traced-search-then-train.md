@@ -2,7 +2,7 @@
 
 **Round one harvested December 8; the retrain waits for the final carve.** BEST found programs that pass held-out examples for **468 of 2,927** traced training tasks (16%). 311 came from search and 157 from the in-run library, and 321 are distinct. The sixth carve's stricter world-v3 rule keeps 253 of its 2,321 training tasks. No retrained policy has been read yet.
 
-BEST solves 86 of the 600 traced dev tasks of the second carve ([traced-library-data](traced-library-data.md)). This record asks whether the programs it finds on the traced training tasks (2,710 in the fifth carve), added to its policy's training data, make the retrained policy solve more dev tasks, in which step bands, and whether repeating the loop adds more. Nothing below is a result yet.
+BEST solves 86 of the 600 traced dev tasks of the second carve ([traced-library-data](traced-library-data.md)). This record asks whether the programs it finds on the traced training tasks, added to its policy's training data, make the retrained policy solve more dev tasks, in which step bands, and whether repeating the loop adds more. Nothing below is a result yet.
 
 ## Round one: registration
 
@@ -14,10 +14,10 @@ BEST solves 86 of the 600 traced dev tasks of the second carve ([traced-library-
 
 - **Control `staged`:** BEST's own recipe, retrained in this harness (`train-r1/`, W&B `abhishekraok-na/wandering-light-rollout-policy`). Seed 0 was expected to reproduce BEST's weights byte for byte, as model-size-at-fixed-epoch (#159) did in September, and it did not. Train CE agrees to three decimals at every epoch: 1.1366, 0.5847 and 0.4503 against BEST's 1.1360, 0.5843 and 0.4504. Validation CE at epoch 3 is 2.605 against 2.676. The cause is not isolated. Code that the training path imports changed between `d55ed89` and `096d139`, including the encoder and the action head, and library versions are not recorded. The control is therefore the retrained seeds, not BEST.
 - **Treatment `staged_new_fixed --new-tasks <harvest>/tasks.jsonl`:** the same, plus each harvested task as a task group of its own. The draw is task-uniform, so a harvest of N tasks takes N/(6,360+N) of the rows, about 7% at N = 500, and v4 tasks are drawn that much less often.
-- **Tokens:** both arms record `tokens_per_epoch`. A gap is reported. If it exceeds 2%, it is corrected before training by scaling the treatment's rows per update and per epoch together.
+- **Tokens:** both arms record `tokens_per_epoch`. A gap is reported. If it exceeds 2%, it is corrected before training by scaling the treatment's rows per update and per epoch together. The control draws 26,946,378 tokens per epoch. On the sixth carve's harvest (253 tasks) the treatment draws 26,792,844, which is 0.57% fewer (`rows-check/sixth.out`). The final carve's harvest is checked the same way before training.
 - **Retrieval control, CPU only:** BEST with its library seeded with the harvested programs (`solve --library`), no retraining. It shows what reusing the found programs verbatim buys without any learning.
 
-**Readout.** Traced dev (fifth carve), 600 tasks graded on held-out examples, BEST's search with each arm's epoch-3 checkpoint, one process per cell. Results go to `checkpoints/traced-search-train-20261207/` in the main checkout. The primary number is dev tasks solved, compared treatment seed s against control seed s.
+**Readout.** Traced dev of the final carve (see **Carve**), 600 tasks graded on held-out examples, BEST's search with each arm's epoch-3 checkpoint, one process per cell. Results go to `checkpoints/traced-search-train-20261207/` in the main checkout. The primary number is dev tasks solved, compared treatment seed s against control seed s.
 
 **Noise floor.** The noise floor is the retrained control's spread between its three seeds on traced dev (`dev-r1/control-s{0,1,2}-dev.json`), read before the treatment trains. Same-seed reruns of this trainer were bitwise identical in September ([staged-policy-size](staged-policy-size.md)). They carry no noise, so the floor comes from different seeds. The plan was to take the floor from the September `staged-s{1,2}-e3` checkpoints next to BEST. Those runs were stopped part-way, when the dev split changed and when the retrained control turned out to differ from BEST, and none of them is a result (`noise-floor/stopped-*`).
 
@@ -31,7 +31,7 @@ BEST solves 86 of the 600 traced dev tasks of the second carve ([traced-library-
 **Secondary readings (reported, not gated):**
 - **Verbatim gains:** of the dev tasks the treatment gains over its same-seed control, how many use a program that is verbatim among the harvested ones. Dev and train share no expression text, so a verbatim gain is a different expression with the same values on these inputs.
 - **Retrieval control:** BEST plus the seeded library, against BEST alone on the same dev. Suppose the retrained gain is no larger than this, and mostly verbatim. Then the loop is acting as a cache, and training is not generalising.
-- **World-v3 dev half (258 tasks):** the control seeds score 11/11/11 ([world-v3-dev-split](world-v3-dev-split.md)). The prediction is that each treatment seed stays within 2 of 11. A mean below 9 means the traced rows dilute what v4 taught.
+- **World-v3 dev half (258 tasks):** the retrained control seeds score 11/12/12 (`world-dev/`), against 11/11/11 for the September seeds ([world-v3-dev-split](world-v3-dev-split.md)). The prediction is that each treatment seed stays within 2 of 11. A mean below 9 means the traced rows dilute what v4 taught.
 
 **What would change the plan.**
 - **Null:** the found programs teach nothing the v4 policy lacks. Round two is then worth running only if round one's harvest is a different mix from dev's baseline solves.
