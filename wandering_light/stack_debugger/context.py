@@ -91,6 +91,8 @@ class DebugContext:
     scorer: PolicyScorer
     provenance: dict[str, Any]
     prior: TrainPrior | None = None
+    # The baseline system (`solve.BEST`) caps state size; #101's search did not.
+    max_state_atoms: int | None = None
 
     @classmethod
     def load(
@@ -102,6 +104,7 @@ class DebugContext:
         artifact: str | None = None,
         device: str = "cpu",
         threads: int = DEFAULT_THREADS,
+        max_state_atoms: int | None = None,
     ) -> DebugContext:
         if device == "cpu":
             torch.set_num_threads(threads)
@@ -117,6 +120,7 @@ class DebugContext:
             tasks=tasks,
             scorer=scorer,
             prior=prior,
+            max_state_atoms=max_state_atoms,
             provenance={
                 "corpus": {
                     "name": manifest["corpus"],
@@ -133,6 +137,7 @@ class DebugContext:
                     "wandb_url": training.get("wandb_url"),
                     "parameters": scorer.model.parameter_count,
                 },
+                "max_state_atoms": max_state_atoms,
                 "device": device,
             },
         )

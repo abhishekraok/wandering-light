@@ -213,7 +213,11 @@ def create_app(context: DebugContext) -> FastAPI:
         except ValueError as error:
             raise HTTPException(status_code=400, detail=str(error)) from error
         settings = SearchSettings(
-            beam_width=beam_width, max_depth=max_depth, guard=guard, budget=budget
+            beam_width=beam_width,
+            max_depth=max_depth,
+            guard=guard,
+            budget=budget,
+            max_state_atoms=context.max_state_atoms,
         )
         session = build_session(
             context.scorer,

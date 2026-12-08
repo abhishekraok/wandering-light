@@ -101,6 +101,14 @@ mark { background: var(--mark); color: inherit; border-radius: 2px; }
 .val .o { grid-column: 2; font: 12px/1.45 var(--mono); color: var(--ink-2); overflow-wrap: anywhere; }
 .val .w { grid-column: 2; font-size: 11px; color: var(--ink-3); }
 .val .w b { color: var(--ink); font-weight: 600; }
+.lead { max-height: 340px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; background: var(--bg); }
+.lead td { white-space: normal; overflow-wrap: anywhere; }
+.lead td.p { min-width: 150px; }
+.lead td.k { color: var(--ink-3); }
+.lead tr.hit td.k { color: var(--ink); font-weight: 600; }
+.dbg { margin: 10px 2px 2px; font-size: 13px; }
+.dbg a { color: var(--ink); font-weight: 600; }
+.note code { font: 12px var(--mono); }
 .id { margin-top: 18px; font: 11px var(--mono); color: var(--ink-3); overflow-wrap: anywhere; }
 
 .tour { position: absolute; left: calc(var(--fl) + 12px); right: calc(var(--fr) + 12px); bottom: calc(var(--fb) + 12px); margin: 0 auto; max-width: 620px; background: var(--ink); color: var(--bg); border-radius: 12px; padding: 12px 14px; }
@@ -139,7 +147,7 @@ mark { background: var(--mark); color: inherit; border-radius: 2px; }
   </div>
 </header>
 <main id="main">
-  <canvas id="map" tabindex="0" aria-label="Map of every task. Scroll to zoom, drag to pan, click a square to open the task."></canvas>
+  <canvas id="map" tabindex="0" aria-label="Map of the sampled dev tasks. Scroll to zoom, drag to pan, click a square to open the task."></canvas>
   <div id="load">Loading the task map…</div>
   <aside class="drawer" id="index" hidden>
     <input id="q" type="search" placeholder="Find in expressions: sorted(, % 2, zip…" autocomplete="off" spellcheck="false" aria-label="Find tasks by expression, id or source">
@@ -283,6 +291,7 @@ function draw() {
     text(fits(name + " steps", f1, wide, { weight: 600 }) ? name + " steps" : name, x, y + f1, f1, { weight: 600 });
     const a = D.baseline ? [`${solved} of ${cnt[b][0]} dev solved`, `${solved}/${cnt[b][0]} dev`, `${solved}/${cnt[b][0]}`] : [`${cnt[b][0]} dev tasks`, `${cnt[b][0]} dev`];
     text(a.find((s) => fits(s, f2, wide)) || a[a.length - 1], x, y + f1 + f2 * 1.45, f2, { color: col.ink2 });
+    if (!cnt[b][1]) continue;
     const c = [`${fmt.format(cnt[b][1])} left for training`, `${fmt.format(cnt[b][1])} train`, fmt.format(cnt[b][1])];
     text(c.find((s) => fits(s, f2, wide)) || c[2], x, SY(trainY) - f2 * 0.55, f2, { color: col.ink2 });
   }
@@ -376,7 +385,7 @@ function renderSheet(i, scrollTo) {
     : t.v === 2 ? `<b>Solved from the baseline's library</b> of programs it found on earlier tasks:`
     : t.v === 3 ? `<b>Not solved.</b> This program fits the ${D.shown} shown examples and fails the held-out ones:`
     : `<b>Not solved by the baseline.</b>${d && d.term ? ` The search ended at ${esc(d.term.replace("_", " "))}.` : ""}`;
-  let h = `<div class="top"><div class="chips"><span class="chip">${esc(D.bands[t.b].replace("-", "–"))} steps</span><span class="chip">${swatch(t.f)}${FAM[t.f]}</span><span class="chip">${t.s ? "train" : "dev"}</span></div><span class="sp"></span>
+  let h = `<div class="top"><div class="chips"><span class="chip">${esc(D.bands[t.b].replace("-", "–"))} steps</span><span class="chip">${swatch(t.f)}${FAM[t.f]}</span><span class="chip">${t.s ? "train" : `dev ${t.ix}`}</span></div><span class="sp"></span>
     <button class="btn" id="s-prev" aria-label="Previous task">‹</button><button class="btn" id="s-next" aria-label="Next task">›</button><button class="btn" id="s-close" aria-label="Close">✕</button></div>
     <p class="expr">${esc(t.e)}</p>
     <p class="sub">${t.n} Python step${t.n === 1 ? "" : "s"} · ${kinds.map((k, j) => `a${j} is ${k === "list" ? "a list of ints" : "an int"}`).join(", ")}</p>`;
@@ -388,6 +397,7 @@ function renderSheet(i, scrollTo) {
     h += `<tr class="${j >= D.shown ? "held" : ""}">${e[0].map((a) => `<td>${esc(a)}</td>`).join("")}<td class="out">${esc(e[1])}</td></tr>`;
   });
   h += `</table></div><p class="note">${D.shown} shown to the solver${d.total > D.shown ? `, ${d.total - D.shown} held out` : ""}${d.total > d.ex.length ? ` (${d.total - d.ex.length} more not listed here)` : ""}. No stack program is stored with the task.</p>`;
+  h += searchSection(t, d);
   if (sol) {
     const lines = sol.code.split("\n"), has = new Set(sol.vals.map((v) => v[2]));
     h += `<h3>Where it comes from</h3><p class="note">The value of <code style="font-family:var(--mono)">${esc(d.text)}</code> on line ${d.line} of <code style="font-family:var(--mono)">${esc(sol.entry)}</code>, a ${FAM[t.f]} solution (${esc(t.src)}).</p>
@@ -395,8 +405,8 @@ function renderSheet(i, scrollTo) {
       <h3 id="vals-h">Values traced from this solution</h3><p class="note">Each row is a value the solution computes, shown on the input ${esc(d.ex[0][0].map((a, j) => `a${j} = ${a}`).join(", "))}. A value that passed the filters became a task of its own. Bold line numbers above carry one.</p><div class="vals">`;
     const first = d.ex[0][0].join("\u0001");
     for (const v of sol.vals) {
-      const [e, n, line, args, out, where, go] = v, me = go === i && (where === "dev" || where === "train");
-      const w = me ? "<b>this task</b>" : where === "dev" ? "<b>a dev task</b>" : where === "train" ? "<b>a training task</b>"
+      const [e, n, line, args, out, where, go] = v, me = go === i && (where === "dev" || where === "train"), away = go < 0 ? " (not in this sample)" : "";
+      const w = me ? "<b>this task</b>" : where === "dev" ? `<b>a dev task</b>${away}` : where === "train" ? "<b>a training task</b>"
         : where === "same" ? "left out here: <b>the same expression is kept from another solution</b>"
         : where === "eval" ? "left out: it computes a world-v3 eval task"
         : where === "wdev" ? "left out of training: it computes a world-v3 dev task" : "left out of training: the solution kept for this expression also gave a dev task";
@@ -410,6 +420,19 @@ function renderSheet(i, scrollTo) {
   sh.innerHTML = h; sh.dataset.i = i; sh.scrollTop = keep; wire(i);
   const cur = sh.querySelector("#code .cur"); if (cur) cur.parentNode.scrollTop = Math.max(0, cur.offsetTop - cur.parentNode.offsetTop - 60);
   if (scrollTo) { const el = sh.querySelector(scrollTo); if (el) sh.scrollTop = el.offsetTop - 12; }
+}
+function searchSection(t, d) {
+  const b = d.beam, k = D.shown, link = `${D.debugger}/?task=${t.ix}`, S = D.search || {};
+  let h = `<h3 id="search-h">What the baseline search did</h3>`;
+  if (b) {
+    const r = b.result, found = r.program ? (r.solved ? "found a program that passes the held-out examples" : "found a program that fits the shown examples only") : "found no program";
+    h += `<p class="note">Rerun through the stack debugger, it ${found}: it ended at ${esc(r.termination.replace("_", " "))}, depth ${r.depth}, after ${fmt.format(r.expansions)} node expansions in ${r.seconds} s. ${t.v === 2 ? "The scored run took its program from its library of earlier finds; this rerun searches from scratch." : b.matches_baseline ? "Same depth and expansions as the scored run." : `<b>Differs from the scored run:</b> ${esc(JSON.stringify(b.differs))}.`}</p>`;
+    h += `<p class="note">The policy's first move, of ${b.legal_first_ops} legal ops: ${b.first_ops.map(([o, q]) => `<code>${esc(o)}</code> ${Math.round(q * 100)}%`).join(", ")}.</p>`;
+    h += `<p class="note">The beam keeps the ${S.beam_width || 64} best-scored partial programs at each depth, up to ${S.max_depth || 48} ops. Each row is the best one at that depth and its stack on example 1, which wants <code>${esc(d.ex[0][1])}</code>. "Fit" counts the ${k} shown examples it already matches.</p>`;
+    h += `<div class="lead"><table><tr><th>depth</th><th>program</th><th>example 1 stack</th><th>fit</th></tr>${b.lead.map(([dep, prog, stack, hits]) => `<tr class="${hits === k ? "hit" : ""}"><td>${dep}</td><td class="p">${esc(prog) || "(start)"}</td><td>${esc(stack)}</td><td class="k">${hits}/${k}</td></tr>`).join("")}</table></div>`;
+  } else h += `<p class="note">Not recorded for this task.</p>`;
+  h += `<p class="dbg"><a href="${esc(link)}" target="_blank" rel="noopener">Step through it in the stack debugger ↗</a></p><p class="note">Opens dev task ${t.ix}, and works on UltraDesk while the debugger runs: <code>uv run python -m wandering_light.stack_debugger.cli serve --traced</code>. Replay walks every depth of this same search; drive (<code>m</code>) lets you pick the ops.</p>`;
+  return h;
 }
 function wire(i) {
   $("#s-close").onclick = () => select(-1);
@@ -425,9 +448,9 @@ function renderIndex() {
     const hits = [...st.match].slice(0, 250);
     el.innerHTML = `<p class="note">${fmt.format(st.match.size)} task${st.match.size === 1 ? "" : "s"} match. The rest are dimmed on the map.</p>` + hits.map((i) => { const t = T[i]; return `<button class="row" data-i="${i}">${swatch(t.f)}<span class="e">${esc(t.e)}</span><span class="m">${t.n} · ${t.s ? "train" : "dev"}</span></button>`; }).join("") + (st.match.size > hits.length ? `<p class="note">Showing the first ${hits.length}.</p>` : "");
   } else {
-    const fam = FAM.map((n, f) => { const a = T.filter((t) => t.f === f); return `<button class="row" data-f="${f}" aria-current="${st.fam === f}">${swatch(f)}<span class="e" style="font-family:var(--sans);font-size:13px">${n}</span><span class="m">${a.filter((t) => !t.s).length} dev · ${fmt.format(a.filter((t) => t.s).length)} train</span></button><p class="note" style="margin:-2px 2px 4px 23px">${FAMNOTE[f]}</p>`; }).join("");
-    const bands = D.bands.map((n, b) => { const s = T.filter((t) => t.b === b && !t.s && (t.v === 1 || t.v === 2)).length; return `<button class="row" data-b="${b}"><span class="e" style="font-family:var(--sans);font-size:13px">${n.replace("-", "–")} steps</span><span class="m">${D.baseline ? `${s}/${cnt[b][0]} solved · ` : ""}${fmt.format(cnt[b][1])} train</span></button>`; }).join("");
-    el.innerHTML = `<h2>Columns, by Python steps</h2>${bands}<h2>Sources</h2><p class="note">Click one to dim the others.</p>${fam}<h2>What a square is</h2><p class="note">One task: the arguments of a Python reference solution, and one value the solution computes on the way to its answer, on up to 40 inputs. Steps count the calls, operators, subscripts and comprehension clauses the reference needs to get that value from the arguments.</p><p class="note">Dev and training share no source solution. ${D.commit ? `Built at ${esc(D.commit)}.` : ""}</p>`;
+    const fam = FAM.map((n, f) => { const a = T.filter((t) => t.f === f); return `<button class="row" data-f="${f}" aria-current="${st.fam === f}">${swatch(f)}<span class="e" style="font-family:var(--sans);font-size:13px">${n}</span><span class="m">${a.filter((t) => !t.s).length} dev${a.some((t) => t.s) ? ` · ${fmt.format(a.filter((t) => t.s).length)} train` : ""}</span></button><p class="note" style="margin:-2px 2px 4px 23px">${FAMNOTE[f]}</p>`; }).join("");
+    const bands = D.bands.map((n, b) => { const s = T.filter((t) => t.b === b && !t.s && (t.v === 1 || t.v === 2)).length; return `<button class="row" data-b="${b}"><span class="e" style="font-family:var(--sans);font-size:13px">${n.replace("-", "–")} steps</span><span class="m">${D.baseline ? `${s}/${cnt[b][0]} solved` : ""}${cnt[b][1] ? ` · ${fmt.format(cnt[b][1])} train` : ""}</span></button>`; }).join("");
+    el.innerHTML = `<h2>Columns, by Python steps</h2>${bands}<h2>Sources</h2><p class="note">Click one to dim the others.</p>${fam}<h2>What a square is</h2><p class="note">One task: the arguments of a Python reference solution, and one value the solution computes on the way to its answer, on up to 40 inputs. Steps count the calls, operators, subscripts and comprehension clauses the reference needs to get that value from the arguments.</p><p class="note">${D.sample ? `This atlas shows ${T.length} of the ${D.sample.dev} dev tasks: ${D.sample.per_band} per column, up to ${D.sample.solved_cap} of them ones the baseline solved, the rest unsolved and spread over the three sources. ` : ""}Dev and training share no source solution. ${D.commit ? `Built at ${esc(D.commit)}.` : ""}</p>`;
   }
   el.querySelectorAll("[data-i]").forEach((b) => { b.onclick = () => { if (innerWidth < 900) toggleIndex(false); select(+b.dataset.i, { minK: 128 }); }; });
   el.querySelectorAll("[data-b]").forEach((b) => { b.onclick = () => { if (innerWidth < 900) toggleIndex(false); flyBand(+b.dataset.b); }; });
@@ -444,7 +467,7 @@ function legend() {
   $("#legend").innerHTML = `<div class="keys">${base
     ? `<span><i style="background:var(--solved)"></i>solved</span><span><i class="hollow"></i>fits shown examples only</span><span><i style="background:var(--unsolved)"></i>not solved</span><span><i class="pale" style="background:var(--ink-3)"></i>training, not scored</span>`
     : FAM.map((n, f) => `<span><i style="background:var(--fam-${f})"></i>${n}</span>`).join("") + `<span><i style="background:var(--ink-2)"></i>dev</span><span><i class="pale" style="background:var(--ink-2)"></i>training</span>`}</div>
-    <div>One square is one task. Columns run from few Python steps to many; the top block of each is dev.</div>`;
+    <div>One square is one task. Columns run from few Python steps to many${cnt.some((c) => c[1]) ? "; the top block of each is dev" : ""}.</div>`;
   $("#legend").hidden = st.tour >= 0 || (innerWidth < 900 && !$("#sheet").hidden);
 }
 function setMode(m) { st.mode = m; $("#m-source").setAttribute("aria-pressed", String(m === "source")); $("#m-baseline").setAttribute("aria-pressed", String(m === "baseline")); legend(); redraw(); }
@@ -460,20 +483,22 @@ function tip(i, mx, my) {
 
 /* ------------------------------------------------------------------ tour */
 function tourStops() {
-  const pick = (f) => T.findIndex(f), n = T.length, dev = T.filter((t) => !t.s).length;
+  const pick = (f) => T.findIndex(f), n = T.length;
   const solvedIn = (b) => T.filter((t) => t.b === b && !t.s && (t.v === 1 || t.v === 2)).length, last = D.bands.length - 1;
   let ex = pick((t) => t.id === "mbpp-503@9");
   if (ex < 0) ex = pick((t) => t.f === 0 && t.n >= 4 && t.n <= 6 && t.e.length < 64 && t.e.includes(" for "));
   if (ex < 0) ex = pick((t) => t.f === 0 && t.n >= 3);
   const prog = T.reduce((a, t, i) => (t.v === 1 && (a < 0 || t.pl > T[a].pl) ? i : a), -1), shown = pick((t) => t.v === 3);
   const stops = [
-    { say: `Every square is one task: ${fmt.format(n)} in all. A task gives the arguments of a Python reference solution and asks for one value the solution computes on the way to its answer.`, go: () => { setMode("source"); select(-1); fitAll(); } },
-    { say: `Columns count the Python steps the reference needs to get that value from the arguments, from 0–1 on the left to 9 or more on the right. The top block of each column is the dev set, ${cnt[0][0]} tasks per column. Below it is what is left for training.`, go: () => { select(-1); fitAll(); } },
+    { say: `Every square is one dev task: ${fmt.format(n)} here, ${D.sample.per_band} per column, sampled from the ${D.sample.dev} in the dev set. A task gives the arguments of a Python reference solution and asks for one value the solution computes on the way to its answer.`, go: () => { setMode("source"); select(-1); fitAll(); } },
+    { say: `Columns count the Python steps the reference needs to get that value from the arguments, from 0–1 on the left to 9 or more on the right.`, go: () => { select(-1); fitAll(); } },
     { say: `Open a task and you see everything its row holds: input and output examples, and one Python expression that reproduces the output. There is no stack program and no chain of intermediate values in the row.`, go: () => select(ex, { minK: 128, scroll: ".expr" }) },
-    { say: `Further down is the solution it was cut from. Every value the solution computes was recorded on up to 40 inputs, and each one that passed the filters became a task of its own. So a solution's intermediate values are separate squares on this map.`, go: () => select(ex, { minK: 128, scroll: "#vals-h" }) },
+    { say: `Further down is the solution it was cut from. Every value the solution computes was recorded on up to 40 inputs, and each one that passed the filters became a task of its own. So a solution's intermediate values are separate tasks; the ones in this sample link to each other.`, go: () => select(ex, { minK: 128, scroll: "#vals-h" }) },
   ];
   if (D.baseline) {
-    stops.push({ say: `Colour by baseline shows what the repository's pinned search recipe solves: ${solvedIn(0)} of ${cnt[0][0]} dev tasks in the first column, ${solvedIn(last)} of ${cnt[last][0]} in the last, ${D.baseline.solved} of ${dev} in all. Training tasks are not scored.`, go: () => { setMode("baseline"); select(-1); fitAll(); } });
+    stops.push({ say: `Colour by baseline shows what the repository's pinned search recipe solves: ${solvedIn(0)} of ${cnt[0][0]} here in the first column, ${solvedIn(last)} of ${cnt[last][0]} in the last. The sample keeps up to ${D.sample.solved_cap} solved tasks per column, so it shows more solves than the set has: over all ${D.baseline.tasks} dev tasks the baseline solves ${D.baseline.solved}.`, go: () => { setMode("baseline"); select(-1); fitAll(); } });
+    const easy = pick((t) => t.id === "kodcode-Filter_38770_I@3");
+    if (easy >= 0) stops.push({ say: `Each sheet shows what the search did: the policy's first move and the best-scored program at every depth. This one is a1 - a0 + 1 with an unused a2, which the 5-op program drop swap sub 1 add solves. The policy ranks drop 11th of 17 first moves (under 1%), the beam still holds drop and then drop swap, and cuts drop swap sub at depth 3; from there it drifts into building quotations. The link under the table opens the same search in the stack debugger, where drive mode lets you try that program.`, go: () => { setMode("baseline"); select(easy, { minK: 128, scroll: "#search-h" }); } });
     if (prog >= 0) stops.push({ say: `When the search solves a task, its sheet shows the stack program it found. This is the only place stack ops appear: the data itself has none.`, go: () => { setMode("baseline"); select(prog, { minK: 128, scroll: ".expr" }); } });
     if (shown >= 0) stops.push({ say: `A hollow square is a program that fits the six shown examples and fails the held-out ones. It counts as not solved.`, go: () => { setMode("baseline"); select(shown, { minK: 128, scroll: ".expr" }); } });
   }
@@ -545,7 +570,8 @@ fetch("data/map.json").then((r) => { if (!r.ok) throw new Error(r.status); retur
   if (!D.baseline) $("#m-baseline").hidden = true;
   legend(); buildWorld(); cam.x = W0 / 2; cam.y = H0 / 2; cam.k = fitK();
   const dev = T.filter((t) => !t.s).length, sols = (D.splits.dev.solutions || 0) + (D.splits.train.solutions || 0);
-  $("#totals").textContent = `${fmt.format(dev)} dev · ${fmt.format(T.length - dev)} training${sols ? ` · cut from ${fmt.format(sols)} Python solutions` : ""}${D.baseline ? ` · baseline solves ${D.baseline.solved} of ${dev} dev${D.baseline.stale ? " (scored on an earlier payload)" : ""}` : ""}`;
+  const won = T.filter((t) => t.v === 1 || t.v === 2).length;
+  $("#totals").textContent = `${fmt.format(dev)} dev tasks, ${D.sample.per_band} per column, of ${fmt.format(D.sample.dev)}${sols ? ` · cut from ${fmt.format(sols)} Python solutions` : ""} · baseline solves ${won} of these, ${D.baseline.solved} of all ${D.baseline.tasks}${D.baseline.stale ? " (scored on an earlier payload)" : ""}`;
   if (innerWidth >= 1500) toggleIndex(true); else renderIndex();
   const h = /^#t(\d+)$/.exec(location.hash); if (h && T[+h[1]]) select(+h[1], { minK: 128 });
   redraw();

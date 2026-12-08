@@ -293,3 +293,27 @@ def test_fetched_payloads_keep_dev_and_training_solutions_apart():
             for t in tasks
         }
     assert not parents["dev"] & parents["train"]
+
+
+def test_atlas_sample_takes_twenty_per_band_caps_solves_and_keeps_the_pinned_task():
+    from types import SimpleNamespace
+
+    atlas = _module("atlas")
+    families = ["hand-written", "codeio", "kodcode"]
+    dev = [
+        SimpleNamespace(
+            behaviour=f"t{i}",
+            tags=("src", "traced", families[i % 3], f"steps-{i % 12}"),
+        )
+        for i in range(600)
+    ]
+    dev[7].behaviour = atlas.PINNED[0]
+    rows = [{"index": i, "solved": i % 5 == 0} for i in range(600)]
+    picked = atlas.sample(dev, rows)
+    assert picked == atlas.sample(dev, rows)
+    assert len(set(picked)) == len(picked) == len(carve.BANDS) * atlas.PER_BAND
+    assert 7 in picked
+    for b, (_name, low, high) in enumerate(carve.BANDS):
+        part = picked[b * atlas.PER_BAND : (b + 1) * atlas.PER_BAND]
+        assert all(low <= int(dev[i].tags[3][6:]) <= high for i in part)
+        assert sum(rows[i]["solved"] for i in part) == atlas.SOLVED

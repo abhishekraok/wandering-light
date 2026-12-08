@@ -613,7 +613,7 @@ function renderHeader() {
   const s = S.session;
   if (!s) { if (S.error) $("taskline").innerHTML = `<span class="err">${esc(S.error)}</span>`; return; }
   const pol = s.provenance.policy || {};
-  $("taskline").textContent = `eval ${s.task.index} · ${s.task.behaviour} · bucket ${s.task.bucket}${s.task.in_cohort ? " · #101 cohort" : ""} · policy ${pol.arm || "?"}-s${pol.seed ?? "?"} · beam ${s.settings.beam_width} × depth ${s.settings.max_depth} · guard ${s.settings.guard}`;
+  $("taskline").textContent = `${(s.provenance.corpus || {}).split || "eval"} ${s.task.index} · ${s.task.behaviour} · ${s.task.bucket ? `bucket ${s.task.bucket}` : s.task.summary}${s.task.in_cohort ? " · #101 cohort" : ""} · policy ${pol.arm || "?"}-s${pol.seed ?? "?"} · beam ${s.settings.beam_width} × depth ${s.settings.max_depth} · guard ${s.settings.guard}`;
   const l = layer();
   $("r-depth").textContent = S.mode === "drive" ? `${S.driveHistory.length} driven` : (S.mode === "play" ? `${S.playStep} / ${S.play && S.play.steps ? S.play.steps.length - 1 : "?"}` : (l ? `${l.depth} / ${s.result.depth}` : "–"));
   $("r-exec").textContent = s.result.executions.toLocaleString();

@@ -15,6 +15,17 @@ the W&B model artifact the campaign archived (`--artifact` picks another arm;
 against the committed manifest. A first page load runs one search: 0.5–9 s on
 CPU for beam 64 × depth 48.
 
+`--traced` serves the `stack_pbe_traced_v1` dev split instead, under the
+baseline system `solve.BEST`: its Hub checkpoint and its state cap, with the
+same beam 64 × depth 48 and `both` guard as the page's defaults. The library
+is not replayed, so a task the baseline solved from its library is searched
+afresh. Traced tasks have no witness, so the witness strip is empty; play a
+program by driving it. The Traced Values Atlas links each of its tasks here.
+
+```bash
+uv run python -m wandering_light.stack_debugger.cli serve --traced
+```
+
 To dump one trace without the UI:
 
 ```bash

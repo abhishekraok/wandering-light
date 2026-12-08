@@ -3,6 +3,7 @@
 python -m wandering_light.stack_debugger.cli trace --task 359
 python -m wandering_light.stack_debugger.cli trace --behaviour min_pair --seed 3 --json out.json
 python -m wandering_light.stack_debugger.cli serve --port 8010
+python -m wandering_light.stack_debugger.cli serve --traced   # the traced dev split under solve.BEST
 """
 
 from __future__ import annotations
@@ -14,7 +15,9 @@ from pathlib import Path
 from wandering_light.debugger_http import is_loopback_host
 from wandering_light.stack_debugger.context import (
     DEFAULT_CORPUS_MANIFEST,
+    DEFAULT_SPLIT,
     DEFAULT_THREADS,
+    REPO,
     DebugContext,
 )
 from wandering_light.stack_debugger.session import (
@@ -26,9 +29,19 @@ from wandering_light.stack_debugger.session import (
     select_task,
 )
 
+TRACED_MANIFEST = REPO / "wandering_light/evals/data/stack_pbe_traced_v1/manifest.json"
+
 
 def add_shared_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--corpus-manifest", type=Path, default=DEFAULT_CORPUS_MANIFEST)
+    parser.add_argument(
+        "--split", default=None, help="default: eval, or dev with --traced"
+    )
+    parser.add_argument(
+        "--traced",
+        action="store_true",
+        help="stack_pbe_traced_v1 dev under solve.BEST: its checkpoint and state cap",
+    )
     parser.add_argument(
         "--checkpoint",
         type=Path,
@@ -68,12 +81,26 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.command == "serve" and not is_loopback_host(args.host):
         serve.error("--host must be a loopback address")
+    corpus, split, checkpoint, cap = (
+        args.corpus_manifest,
+        args.split or DEFAULT_SPLIT,
+        args.checkpoint,
+        None,
+    )
+    if args.traced:
+        from wandering_light.solve import BEST
+        from wandering_light.stack_policy_hub import fetch_stack_policy
+
+        corpus, split, cap = TRACED_MANIFEST, args.split or "dev", BEST.max_state_atoms
+        checkpoint = checkpoint or fetch_stack_policy(BEST.repo_id, BEST.revision)
     context = DebugContext.load(
-        corpus_manifest=args.corpus_manifest,
-        checkpoint=args.checkpoint,
+        corpus_manifest=corpus,
+        split=split,
+        checkpoint=checkpoint,
         artifact=args.artifact,
         device=args.device,
         threads=args.threads,
+        max_state_atoms=cap,
     )
 
     if args.command == "serve":
@@ -99,6 +126,7 @@ def main(argv: list[str] | None = None) -> int:
             max_depth=args.max_depth,
             guard=args.guard,
             budget=args.budget,
+            max_state_atoms=context.max_state_atoms,
         ),
         provenance={**context.provenance, "selection": selection},
     )
