@@ -21,6 +21,8 @@ BEST solves 89 of the 600 traced dev tasks of the final carve ([traced-library-d
 
 **Noise floor.** The noise floor is the retrained control's spread between its three seeds on traced dev (`dev-r1/control-s{0,1,2}-dev.json`), read before the treatment trains. Same-seed reruns of this trainer were bitwise identical in September ([staged-policy-size](staged-policy-size.md)). They carry no noise, so the floor comes from different seeds. The plan was to take the floor from the September `staged-s{1,2}-e3` checkpoints next to BEST. Those runs were stopped part-way, when the dev split changed and when the retrained control turned out to differ from BEST, and none of them is a result (`noise-floor/stopped-*`).
 
+**Floor, read December 8 before the treatment trained.** The retrained control solves **90, 83 and 80** of the final dev's 600 on seeds 0–2 (mean 84.3; `dev-r1/control-s{0,1,2}-dev.json`). So R = 10 and the bar is max(R, 6) = **10**. BEST, which is September's seed 0, solves 89.
+
 **Registered reading.**
 - **Helps:** treatment above control in all three seed pairs, and a mean gain of at least max(R, 6) tasks, where R is the control's range over seeds.
 - **Null:** a mean gain within ±max(R, 6).
