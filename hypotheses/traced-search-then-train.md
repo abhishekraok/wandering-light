@@ -1,6 +1,8 @@
 # Does training on the programs search finds on traced tasks raise coverage?
 
-**Registered December 7; round one is running.** BEST solves 86 of the 600 traced dev tasks of the second carve ([traced-library-data](traced-library-data.md)). This record asks whether the programs it finds on the traced training tasks (2,710 in the fifth carve), added to its policy's training data, make the retrained policy solve more dev tasks, in which step bands, and whether repeating the loop adds more. Nothing below is a result yet.
+**Round one harvested December 8; the retrain waits for the final carve.** BEST found programs that pass held-out examples for **468 of 2,927** traced training tasks (16%). 311 came from search and 157 from the in-run library, and 321 are distinct. The sixth carve's stricter world-v3 rule keeps 253 of its 2,321 training tasks. No retrained policy has been read yet.
+
+BEST solves 86 of the 600 traced dev tasks of the second carve ([traced-library-data](traced-library-data.md)). This record asks whether the programs it finds on the traced training tasks (2,710 in the fifth carve), added to its policy's training data, make the retrained policy solve more dev tasks, in which step bands, and whether repeating the loop adds more. Nothing below is a result yet.
 
 ## Round one: registration
 
@@ -37,6 +39,23 @@
 - **Helps, but mostly verbatim and matched by the retrieval control:** the next step is a library, not training.
 
 **Round two.** Treatment seed 0 (fixed now, not picked by dev) searches the training split again under BEST's search settings. The union of the two rounds' harvests trains a round-two treatment, with seeds and control as above. The round-two readout is registered here before it trains.
+
+## Round one: harvest (December 8)
+
+BEST ran on the second carve's 2,927 training tasks at clean `8985837`, in 9,165 s of task clock on a contended CPU. The JSON's `dirty: false` was taken at the end, against a later HEAD; `round1/commit.txt` and `dirty.txt` record the tree at launch. 468 tasks pass held out, and 132 more fit only the shown examples.
+
+| band (Python steps) | 0–1 | 2 | 3 | 4–5 | 6–8 | 9+ | all |
+|---|---|---|---|---|---|---|---|
+| found / tasks | 112/494 | 180/786 | 86/532 | 73/698 | 13/333 | 4/84 | **468/2,927** |
+| % (dev baseline, second carve) | 23 (38) | 23 (23) | 16 (12) | 10 (8) | 4 (4) | 5 (1) | 16 (14) |
+| median program length, ops | 5 | 7.5 | 11.5 | 12 | 10 | 11.5 | |
+
+- **By family:** hand-written 22/95, CodeI/O 83/484, KodCode 363/2,348. Train's 0–1 band is half KodCode. Dev's band takes a third from each family, and hand-written tasks are the easiest, which is why train's 0–1 rate sits below dev's.
+- **Chains:** 536 solutions give several tasks (1,370 tasks). 131 of those solutions have at least one task found: 103 give one program, 22 give two, 4 give three and 2 give four. 15 have every task found. Among nested pairs, both members are found in 17, only the smaller in 107, only the larger in 23, and neither in 663. The 107 are [chain-extension-search](chain-extension-search.md)'s targets.
+- **Library:** 157 of the 468 are library fits, programs found earlier in the run that also pass a later task's held-out examples. They give 321 distinct programs.
+- **Carves:** joined by `behaviour`, round one and two small top-up runs (`added-*-carve.jsonl`; 18, 1 and 5 tasks, 1 found) cover every task of the third to sixth carves. On the sixth carve 253 of 2,321 are found. The 0–1 band falls from 112 to 29 found, because the rule removes simple values such as `len(a1)` that some world-v3 solution also computes. 6 library fits there drop out because their program was first found on a removed task. Whether that rule stands is the owner's call (traced-values-dev-set (#207)). The treatment trains on the final carve's harvest.
+
+Figure: `round1/harvest-full/harvest.png`. Counts: `round1/harvest-full/harvest.json` and `round1/harvest-sixth/harvest.json`.
 
 ## Code and evidence
 
