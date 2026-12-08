@@ -62,11 +62,10 @@ def main():
     }
     graded = {
         g: [json.loads(line) for line in (run / f"graded-{g}.jsonl").open()]
-        for g in (*FAMILY, "world-eval")
+        for g in FAMILY
     }
-    eval_keys = {
-        key(t["expr"], t["examples"][0]["args"]) for t in graded.pop("world-eval")
-    }
+    # carve.py's world-v3 eval keys: their expressions and those that reproduce one
+    eval_keys = set(json.loads((run / "world-v3-keys.json").read_text())["world-eval"])
     rows = [t for g in FAMILY for t in graded[g]]
     by_parent = defaultdict(list)
     for t in rows:

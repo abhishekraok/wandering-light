@@ -454,6 +454,13 @@ def main():
     if sys.argv[2:] == ["--regrade"]:
         return regrade(run)
     groups = sys.argv[2:] or GROUPS
+    require_sandbox()
+    items = [json.loads(line) for line in (run / "sources.jsonl").open()]
+    trace(run, groups, items)
+
+
+def require_sandbox():
+    """Set SANDBOX, or stop if it does not work (unless WL_UNSANDBOXED=1)."""
     SANDBOX[:] = sandbox()
     works = (
         SANDBOX
@@ -468,7 +475,9 @@ def main():
             "no working bubblewrap sandbox: install bwrap, or set WL_UNSANDBOXED=1 to run"
             " the downloaded solutions with this user's access"
         )
-    items = [json.loads(line) for line in (run / "sources.jsonl").open()]
+
+
+def trace(run, groups, items):
     for group in groups:
         todo = [it for it in items if it["group"] == group]
         if os.environ.get(

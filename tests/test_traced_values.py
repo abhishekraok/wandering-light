@@ -7,6 +7,7 @@ import hashlib
 import importlib.util
 import json
 import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -151,8 +152,8 @@ def test_carve_splits_by_solution_and_leaves_eval_values_out(
             "kodcode", "kodcode-5", 0, "sum(a0) - 1"
         ),  # also an eval solution's value
     ]
-    evals = carve.reference([_task("world-eval", "mbpp-9", 0, "sum(a0) - 1")])
-    dev, train, dropped, left = carve.carve(tasks, evals)
+    eval_keys = {carve.key("sum(a0) - 1", [[0]])}
+    dev, train, dropped, left = carve.carve(tasks, eval_keys)
     ids = {t["id"] for t in dev.values()}
     assert len(ids & {"mbpp-1@0", "mbpp-1@1"}) == 1  # a third of the band per family
     assert "codeio-1@0" in ids
@@ -178,7 +179,8 @@ def test_carve_keeps_copies_and_world_dev_values_out_of_training(
     ]
     dev, train, _, left = carve.carve(
         tasks,
-        devs=carve.reference([_task("world-dev", "mbpp-9", 0, "max(a0) + 1")]),
+        eval_keys=set(),
+        dev_keys={carve.key("max(a0) + 1", [[0]])},
         groups={"mbpp-1": "g", "kodcode-1_I": "g"},
     )
     assert [t["id"] for t in dev.values()] == ["mbpp-1@0"]
@@ -186,7 +188,8 @@ def test_carve_keeps_copies_and_world_dev_values_out_of_training(
     assert left == {"sibling": 1, "world-dev": 1}
 
 
-def test_a_value_matches_a_world_v3_value_by_its_outputs_on_shared_inputs():
+@pytest.mark.skipif(not shutil.which("bwrap"), reason="runs expressions in bwrap")
+def test_a_task_that_reproduces_a_world_v3_value_takes_its_place():
     def value(expr, pairs):
         return {
             "id": expr,
@@ -194,17 +197,15 @@ def test_a_value_matches_a_world_v3_value_by_its_outputs_on_shared_inputs():
             "examples": [{"args": [a], "out": out} for a, out in pairs],
         }
 
-    ref = carve.reference([value("a0 * a0 * a0", [(1, 1), (2, 8), (3, 27), (4, 64)])])
-
-    def matches(expr, pairs):
-        t = value(expr, pairs)
-        return carve.matches(t, carve.key(expr, [1]), ref)
-
-    assert matches("a0 ** 3", [(2, 8), (3, 27), (4, 64), (9, 729)])
-    assert not matches("a0 ** 3", [(2, 8), (3, 27), (9, 729)])  # two shared inputs
-    assert not matches(
-        "a0 * 4", [(1, 4), (2, 8), (3, 12), (4, 16)]
-    )  # differs on 1, 3, 4
+    cube = value("a0 * a0 * a0", [(1, 1), (2, 8), (3, 27)])
+    tasks = [
+        value("a0 ** 3", [(5, 125), (6, 216), (7, 343)]),  # the same function
+        value("a0 ** 3 + (a0 > 2)", [(5, 126), (6, 217), (7, 344)]),  # not at 3
+        value("a0 * 4", [(5, 20), (6, 24), (7, 28)]),
+    ]
+    keys, unchecked = carve.reference([cube], tasks)
+    assert unchecked == 0
+    assert keys == {carve.key(e, [1]) for e in ("a0 * a0 * a0", "a0 ** 3")}
 
 
 def test_manifest_counts_agree_and_dev_is_per_band():

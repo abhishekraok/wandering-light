@@ -15,8 +15,8 @@ variable renamed in its own scope (`[x for x in a0]` and `[n for n in a0]` are
 one task). Of several instances the hand-written one is kept before CodeI/O's
 before KodCode's, then the first in sha1(id) order. A task that is also a
 graded value of a world-v3 eval solution is left out of both sets: the same
-expression, or the same outputs on at least MATCH shared inputs and different
-outputs on none.
+expression, or one that gives that value's outputs on every input it was traced
+on (run in the tracer's sandbox).
 
 Dev takes PER_BAND tasks per step band, a third from each family (hand-written
 benchmarks, CodeI/O, KodCode) in sha1(id) order, a short family's share going
@@ -35,7 +35,8 @@ import re
 import subprocess
 import sys
 import warnings
-from collections import Counter, defaultdict
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
 from pathlib import Path
 
@@ -54,7 +55,6 @@ NAME = "stack_pbe_traced_v1"
 OUT = ROOT / "wandering_light/evals/data" / NAME
 REPO_ID = "abhishekraok/wandering-light-stack-pbe-traced-v1"
 PER_BAND, SHOWN = 100, 6
-MATCH = 3  # shared inputs on which two values agree, and differ on none, to be one
 BANDS = [
     ("0-1", 0, 1),
     ("2", 2, 2),
@@ -132,33 +132,50 @@ def key(expr, args):
     )
 
 
-def reference(rows):
-    """World-v3 graded values: their keys, and every input's output by value id."""
-    keys, outputs = set(), defaultdict(list)
+def types(t):
+    return key("0", t["examples"][0]["args"])
+
+
+def reference(rows, tasks=()):
+    """Keys of the world-v3 values in rows, and of the tasks that reproduce one.
+
+    A task reproduces a value when its expression, run in the tracer's sandbox
+    on every input the value was traced on, gives the value's outputs. Returns
+    the keys and how many checks could not be run.
+    """
+    keys, by_types = {key(r["expr"], r["examples"][0]["args"]) for r in rows}, {}
     for r in rows:
-        keys.add(key(r["expr"], r["examples"][0]["args"]))
-        for e in r["examples"]:
-            outputs[json.dumps(e["args"])].append((r["id"], json.dumps(e["out"])))
-    return keys, outputs
+        by_types.setdefault(types(r), []).append(r)
+    reps = {key(t["expr"], t["examples"][0]["args"]): t for t in tasks}
+    jobs = [
+        (k, {"expr": t["expr"], "examples": r["examples"]})
+        for k, t in reps.items()
+        if k not in keys
+        for r in by_types.get(types(t), ())
+    ]
+    if not jobs:
+        return keys, 0
+    import trace_values  # here, not at the top: it imports this module
 
-
-NONE = (frozenset(), {})
-
-
-def matches(t, k, ref):
-    """Whether a task is one of the reference values (see the module docstring)."""
-    keys, outputs = ref
-    if k in keys:
-        return True
-    agree, differ = Counter(), set()
-    for e in t["examples"]:
-        out = json.dumps(e["out"])
-        for rid, o in outputs.get(json.dumps(e["args"]), ()):
-            if o == out:
-                agree[rid] += 1
-            else:
-                differ.add(rid)
-    return any(n >= MATCH and rid not in differ for rid, n in agree.items())
+    trace_values.require_sandbox()
+    chunks = [jobs[i : i + 2000] for i in range(0, len(jobs), 2000)]
+    with ThreadPoolExecutor(8) as ex:
+        results = list(
+            ex.map(
+                lambda c: trace_values.child(
+                    ["-c", trace_values.VERIFY], [j for _, j in c], 600
+                ),
+                chunks,
+            )
+        )
+    found = {
+        k
+        for c, res in zip(chunks, results, strict=True)
+        for (k, _), ok in zip(c, res or [False] * len(c), strict=True)
+        if ok
+    }
+    failed = sum(len(c) for c, res in zip(chunks, results, strict=True) if res is None)
+    return keys | found, failed
 
 
 def order(t):
@@ -205,7 +222,7 @@ def solution_groups(sources):
     return {s["id"]: find(s["id"]) for s in sources}
 
 
-def carve(tasks, evals=NONE, devs=NONE, groups=None):
+def carve(tasks, eval_keys, dev_keys=frozenset(), groups=None):
     """(dev, train, left out as eval values, why the rest were left out of training)."""
     groups = groups or {}
 
@@ -217,8 +234,7 @@ def carve(tasks, evals=NONE, devs=NONE, groups=None):
         tasks, key=lambda t: (FAMILIES.index(FAMILY[t["group"]]), order(t))
     ):
         k = key(t["expr"], t["examples"][0]["args"])
-        if k not in distinct and k not in dropped:
-            (dropped if matches(t, k, evals) else distinct)[k] = t
+        (dropped if k in eval_keys else distinct).setdefault(k, t)
     dev = {}
     for name, _, _ in BANDS:
         pools = {
@@ -247,9 +263,7 @@ def carve(tasks, evals=NONE, devs=NONE, groups=None):
     held = {solution(t) for t in dev.values()}
     rest = {k: t for k, t in distinct.items() if k not in dev}
     train = {
-        k: t
-        for k, t in rest.items()
-        if solution(t) not in held and not matches(t, k, devs)
+        k: t for k, t in rest.items() if solution(t) not in held and k not in dev_keys
     }
     left = Counter(
         "sibling" if solution(t) in held else "world-dev"
@@ -324,11 +338,17 @@ def main():
     def digest(name):
         return "sha256:" + hashlib.sha256((run / name).read_bytes()).hexdigest()
 
-    evals, devs, fits = (reference(read(g)) for g in WORLD)
-    groups = solution_groups(map(json.loads, (run / "sources.jsonl").open()))
-    dev, train, dropped, left = carve(
-        [t for g in FAMILY for t in read(g)], evals, devs, groups
+    tasks = [t for g in FAMILY for t in read(g)]
+    world = {g: reference(read(g), tasks) for g in WORLD}
+    (eval_keys, _), (dev_keys, _), (fit_keys, _) = (world[g] for g in WORLD)
+    unchecked = sum(n for _, n in world.values())
+    if unchecked:
+        print(f"CAVEAT: {unchecked} checks against world-v3 values could not be run")
+    (run / "world-v3-keys.json").write_text(
+        json.dumps({g: sorted(world[g][0]) for g in WORLD}) + "\n"
     )
+    groups = solution_groups(map(json.loads, (run / "sources.jsonl").open()))
+    dev, train, dropped, left = carve(tasks, eval_keys, dev_keys, groups)
     OUT.mkdir(parents=True, exist_ok=True)
     traced = {
         g: [json.loads(line) for line in (run / f"traced-{g}.jsonl").open()]
@@ -364,7 +384,6 @@ def main():
         },
         "config": {
             "per_band": PER_BAND,
-            "match_shared_inputs": MATCH,
             "shown": SHOWN,
             "bands": [b[0] for b in BANDS],
             "input_seed": 17,
@@ -402,12 +421,11 @@ def main():
                 "sibling"
             ],
             "left_out_of_training_as_a_world_v3_dev_value": left["world-dev"],
-            "also_a_world_v3_dev_value": {
-                "dev": sum(matches(t, k, devs) for k, t in dev.items())
-            },
+            "world_v3_checks_not_run": unchecked,
+            "also_a_world_v3_dev_value": {"dev": sum(k in dev_keys for k in dev)},
             "also_a_world_v3_fit_value": {
-                split: sum(matches(t, k, fits) for k, t in tasks.items())
-                for split, tasks in (("dev", dev), ("train", train))
+                "dev": sum(k in fit_keys for k in dev),
+                "train": sum(k in fit_keys for k in train),
             },
         },
     }
