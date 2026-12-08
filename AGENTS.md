@@ -105,9 +105,10 @@ and `wandb/`.
 - The beam and the grader charge fuel differently: `stack_beam` gives every op a
   fresh `DEFAULT_FUEL_LIMIT`, while `stack_pbe.run_program` charges the whole
   program against one. A program the beam accepts can fail grading on fuel.
-- `tests/test_generate_deep_corpus.py::test_resumed_serial_and_parallel_payloads_are_byte_identical`
-  has failed under CPU contention. Rerun it alone; if it fails alone, it is a
-  real failure.
+- Two tests have failed under CPU contention:
+  `tests/test_generate_deep_corpus.py::test_resumed_serial_and_parallel_payloads_are_byte_identical`
+  and `tests/test_compute_optimal_policy_size.py::test_aggregate_requires_full_matrix_and_selects_best_arms`.
+  Rerun the failing one alone; if it fails alone, it is a real failure.
 
 Whether the project is active, paused, or being worked in parallel with
 something else is the owner's call and is not recorded here.
