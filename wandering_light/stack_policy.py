@@ -112,7 +112,7 @@ def _encode_value(value: Value, out: list[int], cap: int | None = None) -> None:
         out.append(BIG)
         if value.value < 0:
             out.append(NEG)
-        if cap is not None and magnitude.bit_length() > 4 * cap:
+        if cap is not None and 0 < 4 * cap < magnitude.bit_length():
             # Over 4 * cap bits is over ``cap`` digits (16**cap > 10**cap), and a
             # stream keeps its last ``cap`` tokens, so only the low ``cap`` digits
             # can survive: the tokens are the ones every digit would have left.
