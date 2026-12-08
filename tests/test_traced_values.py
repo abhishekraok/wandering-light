@@ -220,7 +220,11 @@ def test_a_task_that_reproduces_a_world_v3_value_takes_its_place():
 
     cube = value("a0 * a0 * a0", [(1, 1), (2, 8), (3, 27)])
     # a world-v3 task with no expression of its own: only its examples
-    double = {**value("", [(1, 2), (2, 4), (3, 6)]), "expr": None}
+    double = {  # and it ignores its second argument
+        "id": "double",
+        "expr": None,
+        "examples": [{"args": [a, 0], "out": 2 * a} for a in (1, 2, 3)],
+    }
     tasks = [
         value("a0 ** 3", [(5, 125), (6, 216), (7, 343)]),  # the same function
         value("a0 ** 3 + (a0 > 2)", [(5, 126), (6, 217), (7, 344)]),  # not at 3

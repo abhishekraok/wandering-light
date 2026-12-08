@@ -169,11 +169,29 @@ def relabel(expr, order):
 
 
 def narrow(r):
-    """A value's examples on the arguments its expression reads; a task's on all of them."""
-    idx = reads(r["expr"]) if r["expr"] else range(len(r["examples"][0]["args"]))
-    return [
-        {"args": [e["args"][i] for i in idx], "out": e["out"]} for e in r["examples"]
-    ]
+    """A value's examples on the arguments its expression reads.
+
+    A task has no expression and may ignore an argument, so it gets its examples
+    on every set of arguments that still gives one output per input.
+    """
+    n = len(r["examples"][0]["args"])
+    if r["expr"]:
+        sets = [reads(r["expr"])]
+    else:
+        sets = [s for k in range(1, n + 1) for s in itertools.combinations(range(n), k)]
+    out = []
+    for idx in sets:
+        ex = [
+            {"args": [e["args"][i] for i in idx], "out": e["out"]}
+            for e in r["examples"]
+        ]
+        seen = {}
+        if all(
+            seen.setdefault(repr(e["args"]), repr(e["out"])) == repr(e["out"])
+            for e in ex
+        ):
+            out.append(ex)
+    return out
 
 
 def plain(v):
@@ -219,8 +237,8 @@ def reference(rows, tasks=()):
     keys = {key(r["expr"], r["examples"][0]["args"]) for r in rows if r["expr"]}
     by_types = {}
     for r in rows:
-        examples = narrow(r)
-        by_types.setdefault(types({"examples": examples}), []).append(examples)
+        for examples in narrow(r):
+            by_types.setdefault(types({"examples": examples}), []).append(examples)
     reps = {key(t["expr"], t["examples"][0]["args"]): t for t in tasks}
     jobs = []
     for k, t in reps.items():
@@ -450,9 +468,14 @@ def main():
             "run_dir": f"checkpoints/{run.name}",
             "commit": git("rev-parse", "--short", "HEAD"),
             "dirty": bool(git("status", "--porcelain", "--untracked-files=no")),
-            "traced_at_commit": (run / "trace-commit.txt").read_text().strip()
-            if (run / "trace-commit.txt").exists()
-            else None,
+            **{
+                f"{what}_at_commit": (run / f"{what[:-1]}-commit.txt")
+                .read_text()
+                .strip()
+                if (run / f"{what[:-1]}-commit.txt").exists()
+                else None
+                for what in ("traced", "regraded")
+            },
             "upstream": UPSTREAM,
             "raw": sums.read_text().splitlines() if sums.exists() else None,
             "inputs": {

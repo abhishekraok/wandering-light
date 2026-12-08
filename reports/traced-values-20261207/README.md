@@ -64,7 +64,7 @@ uv run --with sortedcontainers python experiments/traced_values/trace_values.py 
 uv run python experiments/traced_values/carve.py $RUN            # --publish uploads to the Hub
 systemd-run --user --scope -p MemoryMax=12G -p MemorySwapMax=0 -- \
   uv run python -m wandering_light.solve wandering_light/evals/data/stack_pbe_traced_v1/stack_pbe_traced_v1_dev.jsonl.gz --json $RUN/best-dev.json
-uv run python experiments/traced_values/figure.py $RUN/best-dev.json reports/traced-values-20261207
+uv run --extra experiments python experiments/traced_values/figure.py $RUN/best-dev.json reports/traced-values-20261207
 ```
 
 The tracer runs each downloaded solution, and the carve each expression, in a

@@ -483,14 +483,16 @@ def whole_lines(path):
 
 
 def git_head():
-    done = subprocess.run(
-        ["git", "rev-parse", "--short", "HEAD"],
-        capture_output=True,
-        text=True,
-        cwd=ROOT,
-        check=False,
-    )
-    return done.stdout.strip()
+    """The short commit, and "dirty" when tracked files differ from it."""
+
+    def git(*args):
+        done = subprocess.run(
+            ["git", *args], capture_output=True, text=True, cwd=ROOT, check=False
+        )
+        return done.stdout.strip()
+
+    dirty = git("status", "--porcelain", "--untracked-files=no")
+    return git("rev-parse", "--short", "HEAD") + (" dirty" if dirty else "")
 
 
 def main():
@@ -500,6 +502,8 @@ def main():
     groups = sys.argv[2:] or GROUPS
     require_sandbox()
     items = [json.loads(line) for line in (run / "sources.jsonl").open()]
+    with (run / "trace-commit.txt").open("a") as f:  # one line per trace run
+        f.write(f"{git_head()} {' '.join(groups)}\n")
     trace(run, groups, items)
 
 
