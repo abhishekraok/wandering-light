@@ -114,9 +114,14 @@
   },
   "generator": "experiments/traced_values/carve.py",
   "generator_description": "A task is one closed expression over one argument-type signature, bound\nvariables renamed (`[x for x in a0]` and `[n for n in a0]` are one task). Of\nseveral instances the hand-written one is kept before CodeI/O's before\nKodCode's, then the first in sha1(id) order. A task whose expression is also a\ngraded value of a world-v3 eval solution is left out of both sets.\n\nDev takes PER_BAND tasks per step band, a third from each family (hand-written\nbenchmarks, CodeI/O, KodCode) in sha1(id) order, a short family's share going\nto the others in turn. Training is every other task whose source solution gave\nno dev task. Values of the world-v3 dev solutions are not here: they can only\never be dev (checkpoints/trace-values-20261207).",
+  "hub": {
+    "repo_id": "abhishekraok/wandering-light-stack-pbe-traced-v1",
+    "repo_type": "dataset",
+    "revision": "cddc6cd37b042a47626af15aaf12a80a5cbaf94e"
+  },
   "issue": "https://github.com/abhishekraok/wandering-light/issues/207",
   "provenance": {
-    "commit": "4238341",
+    "commit": "681faf0",
     "dirty": false,
     "inputs": {
       "graded-codeio.jsonl": "sha256:71a96f8d872423f59c9d4ad35424d1385d6e2d75126f0170358afa736949f426",
