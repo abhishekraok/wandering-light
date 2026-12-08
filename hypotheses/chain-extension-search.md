@@ -19,6 +19,10 @@ The extended program is the prefix followed by the beam's find, graded on the la
 
 **Prediction.** Extension composes, with 15–30 gains and at most 5 losses. Most gains come from pairs one step apart. Where the larger task needs the arguments again, the gains come from extend_args.
 
+## Registration: dev pairs (December 8, before running)
+
+On the final carve's dev split, BEST's baseline (`traced-values-20261207/best-dev.json`, 89/600) solves the smaller task in **12 nested pairs**: 10 with only the smaller solved and 2 with both. 11 larger tasks are distinct. By the larger task's band: 2: 1, 3: 3, 4–5: 7, 9+: 1. By step gap: 4 at one step, 1 at two, 5 at three, 1 at four and 1 at eleven. The pairs and arms are as above, with BEST's dev rows as `restart`. Extension can gain at most 10, so the 10-gain bar cannot apply. The dev reading is reported, not gated. **Prediction:** 2–5 gains and at most 1 loss. Fewer pairs are one step apart here than on train, and gains fall with the gap.
+
 ## Training chains (December 8)
 
 `extend.py` ran on the second carve's 2,927 training tasks with round one's rows, at `5b72e28`, under the 12 GB cap.
