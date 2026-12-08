@@ -118,21 +118,25 @@ print(json.dumps(out))
 
 
 def exposed(paths):
-    """The directories to bind so each path opens under its own name, links on the way included."""
-    out, todo = set(), [Path(p) for p in paths]
+    """What makes each path open under its own name: directories to bind, and links on the way."""
+    dirs, links, todo = set(), {}, [Path(p) for p in paths]
     while todo:
         p = todo.pop()
         for part in [*reversed(p.parents), p]:
             if (
                 part.is_symlink()
-            ):  # bind the link's directory, then follow where it points
-                out.add(str(part.parent))
+            ):  # recreate the link alone, then follow where it points
+                links[str(part)] = os.readlink(part)
                 target = part.parent / os.readlink(part) / p.relative_to(part)
                 todo.append(Path(os.path.normpath(target)))
                 break
         else:
-            out.add(str(p if p.is_dir() else p.parent))
-    return out
+            dirs.add(str(p if p.is_dir() else p.parent))
+    return dirs, links
+
+
+def under(path, dirs):
+    return any(path == d or path.startswith(d + "/") for d in dirs)
 
 
 SYSTEM = ("/usr", "/bin", "/sbin", "/lib", "/lib32", "/lib64", "/etc")
@@ -152,12 +156,13 @@ def sandbox():
         if Path(p).is_dir() and Path(p).name in ("site-packages", "dist-packages")
     }
     system = [d for d in SYSTEM if Path(d).exists()]
-    binds = sorted(
-        p for p in exposed(need) if not any(p.startswith(d + "/") for d in system)
-    )
+    dirs, links = exposed(need)
+    binds = [*system, *sorted(p for p in dirs if not under(p, system))]
+    links = sorted((p, to) for p, to in links.items() if not under(p, binds))
     return [
         bwrap,
-        *(arg for p in (*system, *binds) for arg in ("--ro-bind", p, p)),
+        *(arg for p in binds for arg in ("--ro-bind", p, p)),
+        *(arg for p, to in links for arg in ("--symlink", to, p)),
         *("--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp"),
         *("--unshare-net", "--unshare-pid", "--die-with-parent"),
     ]

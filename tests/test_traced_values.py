@@ -100,6 +100,23 @@ def test_key_renames_each_bound_variable_in_its_own_scope():
     assert key("[x for x in a0 if x in a1]") != key("[x for x in a1 if x in a0]")
 
 
+def test_relabel_swaps_free_arguments_and_leaves_bound_names_runnable():
+    assert (
+        carve.relabel("(lambda x: x * a1)(x=a0)", (1, 0)) == "(lambda x: x * a0)(x=a1)"
+    )
+    # a bound name that shadows an argument is not the argument
+    assert carve.relabel("[a1 for a1 in a0]", (1, 0)) == "[a1 for a1 in a1]"
+
+
+def test_sandbox_recreates_a_link_instead_of_binding_its_directory(tmp_path):
+    (tmp_path / "real" / "py").mkdir(parents=True)
+    (tmp_path / "other").mkdir()
+    (tmp_path / "link").symlink_to("real")
+    dirs, links = trace_values.exposed([str(tmp_path / "link" / "py")])
+    assert dirs == {str(tmp_path / "real" / "py")}
+    assert links == {str(tmp_path / "link"): "real"}
+
+
 def test_copies_of_one_solution_are_one_group():
     def source(sid, group, code):
         return {"id": sid, "group": group, "solution": code}

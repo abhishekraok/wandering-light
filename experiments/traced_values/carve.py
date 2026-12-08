@@ -92,9 +92,15 @@ def band(steps):
 COMPS = (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
 
 
-def rename(tree):
-    """Give each bound variable a fresh name `_vN` in its own scope, in place."""
+def rename(tree, free=None):
+    """Give each bound variable a fresh name `_vN` in its own scope, in place.
+
+    Given `free`, leave bound variables alone and rename the free names it maps.
+    """
     fresh = iter(range(10**6))
+
+    def bind(name):
+        return name if free is not None else f"_v{next(fresh)}"
 
     def visit(node, env):
         if isinstance(node, COMPS):
@@ -103,7 +109,7 @@ def rename(tree):
                 visit(gen.iter, env)  # sees the enclosing scope and earlier clauses
                 for n in ast.walk(gen.target):
                     if isinstance(n, ast.Name):
-                        env[n.id] = name = f"_v{next(fresh)}"
+                        env[n.id] = name = bind(n.id)
                         n.id = name
                 for cond in gen.ifs:
                     visit(cond, env)
@@ -117,11 +123,13 @@ def rename(tree):
             env = dict(env)
             for arg in (*a.posonlyargs, *a.args, a.vararg, *a.kwonlyargs, a.kwarg):
                 if arg is not None:
-                    env[arg.arg] = name = f"_v{next(fresh)}"
+                    env[arg.arg] = name = bind(arg.arg)
                     arg.arg = name
             visit(node.body, env)
         elif isinstance(node, ast.Name):
-            node.id = env.get(node.id, node.id)
+            node.id = (
+                env[node.id] if node.id in env else (free or {}).get(node.id, node.id)
+            )
         else:
             for child in ast.iter_child_nodes(node):
                 visit(child, env)
@@ -157,11 +165,7 @@ def reads(expr):
 def relabel(expr, order):
     """The expression with argument a{order[j]} renamed a{j}."""
     new = {f"a{i}": f"a{j}" for j, i in enumerate(order)}
-    tree = rename(ast.parse(expr, mode="eval"))
-    for n in ast.walk(tree):
-        if isinstance(n, ast.Name) and n.id in new:
-            n.id = new[n.id]
-    return ast.unparse(tree)
+    return ast.unparse(rename(ast.parse(expr, mode="eval"), free=new))
 
 
 def narrow(r):
