@@ -1,6 +1,8 @@
 # Do the settled search and policy ladders stay flat on graded dev sets?
 
-**Registered December 8; nothing run yet.** Beam width, depth, policy size and world training data were each called flat ([v4-beam-width-and-cost](v4-beam-width-and-cost.md), [world-v3-depth-and-training-data](world-v3-depth-and-training-data.md), [staged-policy-size](staged-policy-size.md)). That reading came from 44 world-v3 eval tasks, where the baseline solves 1, and from the 300-task v4 cohort. Two dev sets now have graded difficulty and baselines well above zero. On the world-v3 dev half (258 tasks), BEST solves 11, 9 of them in the 43 tasks at 20 ops or fewer ([world-v3-dev-split](world-v3-dev-split.md)). On traced dev it solves about 15% of 600 tasks across six step bands ([traced-library-data](traced-library-data.md)). This record re-reads the ladders there. Item 3 of the traced search-then-train brief.
+**World-v3 dev, December 8: beam 256 moves (+3 net); beam 128, depth 96 and both larger policies are flat.** Depth 192 and beam 512 are running. Traced dev waits for the final carve.
+
+Beam width, depth, policy size and world training data were each called flat ([v4-beam-width-and-cost](v4-beam-width-and-cost.md), [world-v3-depth-and-training-data](world-v3-depth-and-training-data.md), [staged-policy-size](staged-policy-size.md)). That reading came from 44 world-v3 eval tasks, where the baseline solves 1, and from the 300-task v4 cohort. Two dev sets now have graded difficulty and baselines well above zero. On the world-v3 dev half (258 tasks), BEST solves 11, 9 of them in the 43 tasks at 20 ops or fewer ([world-v3-dev-split](world-v3-dev-split.md)). On traced dev it solves about 15% of 600 tasks across six step bands ([traced-library-data](traced-library-data.md)). This record re-reads the ladders there. Item 3 of the traced search-then-train brief.
 
 ## Registration
 
@@ -15,6 +17,25 @@
 **Reading.** A rung moves when its net gain over BEST, gains minus losses task by task, is at least 3 on world-v3 dev, or at least max(R, 6) on traced dev. Anything smaller is flat. Each band is reported too: on world-v3 dev, ≤20, 21–100 and >100 witness ops; on traced dev, the six step bands.
 
 **Prediction.** Every rung is flat on both dev sets. Width is the most likely to move, by at most +2 net on world-v3 dev, and it adds memorised fits, as on the v4 cohort (#99). Depth adds nothing, because the world-v3 solves sit at 8 ops or fewer and the traced ones are short. A rung that moves would reopen that ladder for the recipe.
+
+## World-v3 dev half (December 8)
+
+Each cell ran under `best_system_cells.py` at `6874747` (search cells) or `58a7db8` (size cells). The two commits differ only in records and in the analysis scripts. BEST's own row is `world-dev-split-20261206/best-dev.json`.
+
+| cell | solved /258 | gained | lost | net | ≤20 ops (43) | 21–100 (54) | >100 (161) |
+|---|---|---|---|---|---|---|---|
+| BEST (b64, d48, 1m) | 11 | | | | 9 | 2 | 0 |
+| b128 | 11 | 1 | 1 | 0 | 8 | 3 | 0 |
+| **b256** | **14** | 3 | 0 | **+3** | 11 | 3 | 0 |
+| d96 | 11 | 0 | 0 | 0 | 9 | 2 | 0 |
+| 2m-s0-e3 | 11 | 2 | 2 | 0 | 8 | 3 | 0 |
+| 10m-s0-e3 | 10 | 0 | 1 | −1 | 8 | 2 | 0 |
+
+- **b256 meets the bar exactly.** It gains `mbpp-35`, `mbpp-66` and `mbpp-171`, all from search, and loses nothing. The prediction (width moves by at most +2) misses by one task. The search is deterministic for a fixed checkpoint, so this is not seed noise. But +3 is also the size of the seeds' own task-level disagreement (one or two each way). b128 gains `mbpp-66` and loses `mbpp-664`. b256 costs 3.8× BEST's executions (364M against about 95M).
+- **As registered, b256 moving puts b512 in**, at about 9× BEST's cost. It runs in its own directory (`ladders/world-dev/search-b512/`).
+- **Depth and size are flat**, as predicted. d96 solves exactly BEST's 11.
+
+Read with `experiments/traced_search_train/ladders.py`. Cell rows: `ladders/world-dev/{search,size-2m,size-10m}/timing/*.json`.
 
 ## Code and evidence
 
