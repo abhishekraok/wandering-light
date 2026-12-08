@@ -2,7 +2,7 @@
 
 Project state and corrections to claims that other work depends on. Start in [hypotheses/](../hypotheses/) for individual research questions, attempts and outcomes.
 
-Last updated: 2026-12-06 (world-v3 dev split; macros as actions on world-v3; trace-library probes)
+Last updated: 2026-12-07 (experiment-record migration, embedding retraining and fuel comparison scope)
 
 ## What is true now
 
@@ -327,11 +327,12 @@ correction lands in one place instead of being chased across comment threads.
   [stack-corpus-no-higher-order (#59)](../../issues/59).
 
 - **“Re-certifying the 101 loop tasks under Kt changed 0 labels, 0 bits.”**
-  The count stands. The verifier selected witnesses containing `map`, `fold`
+  We withdrew the claim that this tested loop programs in general. The count
+  stands. The verifier selected witnesses containing `map`, `fold`
   or `filter` across eight input tuples. Of the 101, 95 came from the three
   families that supplied quotations. The measured score charged one bit per
   op, so one extra op needed a greater than twofold fuel reduction to win.
-  A 26-way token price would give a different threshold. Generalization to
+  The earlier 26-fold threshold assumed a different token price. Generalization to
   programs that build quotations remains open. [Experiment and evidence](../hypotheses/path-certification-with-fuel.md)
 
 - **"A richer basis will make the stack corpus more expressive."** The premise
