@@ -2,6 +2,12 @@
 
 Selected project results. [Hypotheses](../hypotheses/) holds each experiment’s attempts, interpretation and evidence. [Historical measurement tables](RESULTS_DETAILED.md) retain the earlier per-run breakdowns.
 
+## Traced values — search, then train (600 traced dev tasks, three seeds)
+
+BEST's search verified programs for 476 of 2,867 `stack_pbe_traced_v1` training tasks. Retraining BEST's recipe from scratch with them added, at matched rows and updates, lifts traced dev from **14.1% to 18.8%** (seeds 0–2: control 90 / 83 / 80, treatment 109 / 118 / 111): mean net +28.3 tasks against a registered bar of 10, ahead in every seed pair. Most of the gain is in short programs (80% in the three shortest step bands), and few gained tasks reuse a harvested program verbatim. Offering the same programs as a library without retraining gains 10 over BEST's 89.
+
+[record](../hypotheses/traced-search-then-train.md)
+
 ## Certified coverage — M3, synthetic stack pairs, three seeds
 
 Certified coverage, as registered, did not move over three cycles. Walker success rose in every branch over the frozen start policy: adaptive +0.039 to +0.052, control +0.061 to +0.065 and solved +0.062 to +0.070, as paired panel differences over seeds 0–2. The readout measures how well the refit P head is calibrated, not capability. A same-seed replicate moves it by 0.05.

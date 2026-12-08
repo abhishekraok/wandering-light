@@ -1,6 +1,6 @@
 # Does training on the programs search finds on traced tasks raise coverage?
 
-**Round one harvested December 8; the retrain waits for the final carve.** BEST found programs that pass held-out examples for **468 of 2,927** traced training tasks (16%). 311 came from search and 157 from the in-run library, and 321 are distinct. The sixth carve's stricter world-v3 rule keeps 253 of its 2,321 training tasks. No retrained policy has been read yet.
+**Round one helps, as registered (December 8).** Retraining on the programs BEST's search found on traced training tasks takes traced dev from 14.1% to 18.8% (control 90/83/80, treatment 109/118/111 of 600 on seeds 0–2): a mean net gain of +28.3 tasks against a bar of 10, ahead in all three seed pairs. 80% of the gain is in bands 0–1, 2 and 3, and only 5–7% of gained tasks reuse a harvested program verbatim. Reusing the harvested programs as a library without retraining gains 10 over BEST. Round two's search started at 15:08 PT; its readout is registered below.
 
 BEST solves 89 of the 600 traced dev tasks of the final carve ([traced-library-data](traced-library-data.md)). This record asks whether the programs it finds on the traced training tasks, added to its policy's training data, make the retrained policy solve more dev tasks, in which step bands, and whether repeating the loop adds more. Nothing below is a result yet.
 
@@ -58,6 +58,48 @@ BEST ran on the second carve's 2,927 training tasks at clean `8985837`, in 9,165
 - **Carves:** joined by `behaviour`, round one and two small top-up runs (`added-*-carve.jsonl`; 18, 1 and 5 tasks, 1 found) cover every task of the third to sixth carves. On the sixth carve 253 of 2,321 are found. The 0–1 band falls from 112 to 29 found, because the rule removes simple values such as `len(a1)` that some world-v3 solution also computes. 6 library fits there drop out because their program was first found on a removed task. Whether that rule stands is the owner's call (traced-values-dev-set (#207)). The treatment trains on the final carve's harvest.
 
 Figure: `round1/harvest-full/harvest.png`. Counts: `round1/harvest-full/harvest.json` and `round1/harvest-sixth/harvest.json`.
+
+## Round one: result (December 8)
+
+The final carve's harvest found **476 of 2,867** training tasks (16.6%): 326 from search and 150 library fits, 321 distinct programs (`round1/harvest-final/`). Two library fits whose program was first found outside the final carve were dropped. Treatment tokens per epoch: 26,628,503, 1.18% below the control's, under the 2% limit (`rows-check/final.out`). The treatment trained at `a0ed9d2` (W&B runs `aciwyrd4`, `j8kmncst`, `tptpt3ox` in `abhishekraok-na/wandering-light-rollout-policy`).
+
+| traced dev, 600 tasks | seed 0 | seed 1 | seed 2 | mean |
+|---|---|---|---|---|
+| control (retrained BEST recipe) | 90 (15.0%) | 83 (13.8%) | 80 (13.3%) | 84.3 (14.1%) |
+| treatment (+ harvested programs) | 109 (18.2%) | 118 (19.7%) | 111 (18.5%) | 112.7 (18.8%) |
+| gained / lost / net | 27 / 8 / **+19** | 45 / 10 / **+35** | 36 / 5 / **+31** | **+28.3** |
+
+- **Reading: helps**, as registered: the treatment is ahead in every seed pair, and the mean net, +28.3, clears max(R, 6) = 10. The predicted +12 (range +6 to +25) was too low.
+- **Bands.** Summed over seeds, the net is +32 / +26 / +10 / +13 / +5 / −1 in bands 0–1 / 2 / 3 / 4–5 / 6–8 / 9+. The first three bands hold 68 of 85 (80%), as predicted (at least three quarters). Bands 6–8 and 9+ move by +1.7 and −0.3 per seed, inside the predicted 2. So the loop mostly teaches short programs, not composition, and item 2's question stays with [chain-extension-search](chain-extension-search.md).
+- **Verbatim.** 2, 3 and 2 of the 27, 45 and 36 gained tasks use a program verbatim among the harvested ones.
+- **Retrieval control.** BEST with its library seeded with the 476 harvested programs, without retraining, solves **99 (16.5%)**: 11 gained over BEST, all verbatim, and 1 lost, net +10 (`dev-r1/retrieval-dev.json`, `readout-retrieval-final/`). The retrained gain is about three times that and mostly not verbatim, so by the registered test the loop is not acting as a cache. The two were not combined.
+- **World-v3 dev half:** reading (each seed within 2 of 11; a mean below 9 means the traced rows dilute v4): pending, `world-dev/treatment-s{0,1,2}-world-dev.json`.
+- **Limits.** One harvest at beam 64; three seeds. Dev is the split this project tunes on: nothing here was tuned, but every later choice made on it spends it. The control is the retrained recipe, not BEST (see **Arms**); against BEST's 89 the treatment's mean is +23.7.
+
+Figure: `readout-r1-final/readout.png`. Counts and task lists: `readout-r1-final/readout.json`; dev rows `dev-r1/{control,treatment}-s{0,1,2}-dev.json`; log `on-final-final.log`.
+
+## Round two: registration (December 8, before retraining)
+
+**Search.** As registered under **Round two**: round one's treatment seed 0 (`train-r1-treatment-final/policies/staged_new_fixed-s0-e3`) searches the final carve's 2,867 training tasks under BEST's search settings (beam 64 × depth 48, guard both, library on), CPU, under the 12 GB cap, at clean `e6d55a3` (`round2/run-search.sh`, started 15:08 PT). It was started before this readout was registered. That is allowed, since the search reads no dev.
+
+**Harvest.** `harvest.py` on round two's rows. The union keeps round one's program for every task round one found and adds round two's program for tasks only round two found, so round one's labels are unchanged and the new tasks are the only difference. Programs that fit only the shown examples are left out, as before.
+
+**Arms.** Round-two treatment `staged_new_fixed --new-tasks <union>`, seeds 0–2, from scratch, the same recipe as round one. Token gap against the control is checked as before: above 2% it is corrected before training.
+
+**Readout.** Traced dev, as in round one. The primary contrast is round-two treatment seed s against round-one treatment seed s. Round-two against control seed s is reported.
+
+**Floor and reading.** R is 10: the larger of the control's range over seeds (10) and round one's treatment range (9). The bar is max(R, 6) = 10.
+- **Adds:** round two above round one in all three seed pairs, with a mean net of at least 10.
+- **Null:** a mean net within ±10.
+- **Hurts:** below in all three pairs, with a mean net of −10 or less.
+- **Mixed:** anything else.
+
+**Prediction.** Round two finds 560–650 of the 2,867 training tasks, most of round one's 476 among them. The union is about 600, the new tasks mostly in bands 2–4-5. On dev, round two against round one has a mean net of +5 (−3 to +12): most likely **null**. The new tasks add about 2 points of the rows (7% to about 9%), and round one already took the easy gains.
+
+**What would change the plan.**
+- **Adds:** run round three from round two's seed 0.
+- **Null:** the loop saturates at beam 64 after one round. The next harvest uses a wider beam, if the traced-dev width cells of [settled-ladders-on-graded-dev](settled-ladders-on-graded-dev.md) move, or chain extension for the long bands.
+- **Hurts:** stop the loop and keep round one.
 
 **RL follow-up, parked (December 8):** [rl-versus-expert-iteration](rl-versus-expert-iteration.md) drafted a 1–2 h CPU gate asking whether groups of programs sampled from BEST get mixed rewards on enough training tasks for plain RL to learn from. The owner put RL on hold ("I agree we need beam"). Nothing ran.
 
