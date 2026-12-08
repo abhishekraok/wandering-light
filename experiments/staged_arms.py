@@ -14,7 +14,9 @@ what differs is which program each train task is replayed along:
               epoch grow with the task count, so every v4 task is drawn as often
               as in ``staged`` (exposure-matched; more updates)
     staged_new_fixed  the same tasks at ``staged``'s rows per epoch
-              (compute-matched; each v4 task is drawn less often)
+              (compute-matched; each v4 task is drawn less often).
+              ``--new-tasks`` names another task file for both new arms, as
+              traced-search-train does with the traced tasks the search solved
     staged_opus  teacher-variety: ``staged_new`` with the Opus 5.5 witnesses of the
               same behaviours (``OPUS_TASKS_FILE``) in place of gpt-6-sol's
     all       teacher-variety: v4 tasks as in ``staged``, each new task with its
@@ -89,6 +91,7 @@ from wandering_light.stack_policy import (  # noqa: E402
     ENCODINGS,
     MACHINE,
     MANIFEST_FILE,
+    PAD,
     PolicyScorer,
     load_policy,
     train_policy,
@@ -232,11 +235,17 @@ def by_task(rows: Sequence[Row], count: int) -> list[list[Row]]:
 
 
 def arm_rows(
-    arm: str, tasks: Sequence[Task], keep_contrived: bool, encoding: str = MACHINE
+    arm: str,
+    tasks: Sequence[Task],
+    keep_contrived: bool,
+    encoding: str = MACHINE,
+    new_file: Path | None = None,
 ) -> tuple[list[Row], list[Row], dict[str, Any]]:
     """``(fit, validation, facts)``. Validation is the fused holdout in every arm.
 
     Rows are built in ``encoding``; which rows are drawn does not depend on it.
+    ``new_file`` replaces ``NEW_TASKS_FILE`` for ``staged_new`` and
+    ``staged_new_fixed``.
     """
     if arm not in ARMS:
         raise ValueError(f"unknown arm {arm!r}; choose one of {ARMS}")
@@ -272,7 +281,7 @@ def arm_rows(
         files = {
             "staged_opus": [OPUS_TASKS_FILE],
             "all": [NEW_TASKS_FILE, OPUS_TASKS_FILE],
-        }.get(arm, [NEW_TASKS_FILE])
+        }.get(arm, [new_file or NEW_TASKS_FILE])
         v4_groups = len(groups)
         # A new task's witnesses, keyed by (behaviour, its index in that behaviour).
         witnesses: dict[tuple[str, int], list[list[Row]]] = defaultdict(list)
@@ -301,6 +310,7 @@ def arm_rows(
             "new_behaviours": len({t.behaviour for t in added}),
         }
     path = side_file(arm)
+    drawn = balanced(groups, size)
     facts = {
         "side_file": _repo_path(path),
         "side_file_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
@@ -312,19 +322,24 @@ def arm_rows(
         "treated_tasks": sum(t.behaviour in side for t in fit_tasks),
         "distinct_rows_available": sum(len(w) for g in groups for w in g),
         "rows_per_epoch": size,
+        # Non-PAD tokens in one epoch's rows: arms are matched on rows, so this
+        # is what says whether they are matched on tokens too.
+        "tokens_per_epoch": sum(int((row.items != PAD).sum()) for row in drawn),
         **extra,
     }
-    return balanced(groups, size), witness_rows(held, encoding), facts
+    return drawn, witness_rows(held, encoding), facts
 
 
-def check_arms(arms: Sequence[str]) -> None:
+def check_arms(arms: Sequence[str], new_file: Path | None = None) -> None:
     """Refuse an unknown arm, or ``capped`` without its side file, before any work."""
     unknown = [arm for arm in arms if arm not in ARMS]
     if unknown:
         raise ValueError(f"unknown arms {unknown}; choose from {ARMS}")
     if "capped" in arms:
         capped_programs()
-    if {"staged_new", "staged_new_fixed", "all"} & set(arms):
+    if {"staged_new", "staged_new_fixed"} & set(arms):
+        new_tasks(new_file)
+    if "all" in arms:
         new_tasks()
     if {"staged_opus", "all"} & set(arms):
         new_tasks(OPUS_TASKS_FILE)
@@ -379,14 +394,16 @@ def train(
     keep_contrived: bool,
     log,
     encoding: str = MACHINE,
+    new_file: Path | None = None,
+    use_wandb: bool = False,
 ) -> None:
-    check_arms(arms)
+    check_arms(arms, new_file)
     check_run_encoding(run_dir, encoding)
     for arm in arms:
         if all(_existing(run_dir, arm, s) for s in seeds):
             log(f"skip train {arm} (snapshots exist)")
             continue
-        fit, held, facts = arm_rows(arm, tasks, keep_contrived, encoding)
+        fit, held, facts = arm_rows(arm, tasks, keep_contrived, encoding, new_file)
         log(f"RESULT rows {arm} {encoding}: {json.dumps(facts)} validation {len(held)}")
         for seed in seeds:
             if _existing(run_dir, arm, seed):
@@ -405,19 +422,32 @@ def train(
                 "provenance": co.provenance(),
             }
             started = time.perf_counter()
-            _model, state = train_policy(
-                fit,
-                held,
-                co.architecture(hs.ARM),
-                epochs=EPOCHS,
-                learning_rate=hs.LEARNING_RATE,
-                batch_size=hs.BATCH,
-                validation_batch_size=hs.VAL_BATCH,
-                seed=seed,
-                device=device,
-                epoch_end=hs.snapshotter(run_dir, arm, seed, manifest),
-                encoding=encoding,
+            run = co.wandb_run(
+                f"{run_dir.name}-{arm}-s{seed}",
+                {k: v for k, v in manifest.items() if k != "provenance"},
+                ["staged-arms", arm],
+                use_wandb,
             )
+            try:
+                _model, state = train_policy(
+                    fit,
+                    held,
+                    co.architecture(hs.ARM),
+                    epochs=EPOCHS,
+                    learning_rate=hs.LEARNING_RATE,
+                    batch_size=hs.BATCH,
+                    validation_batch_size=hs.VAL_BATCH,
+                    seed=seed,
+                    device=device,
+                    epoch_end=hs.snapshotter(
+                        run_dir, arm, seed, manifest, run.url if run else None
+                    ),
+                    epoch_callback=None if run is None else run.log,
+                    encoding=encoding,
+                )
+            finally:
+                if run:
+                    run.finish()
             co.write_json(run_dir / "training" / f"{arm}-s{seed}.json", state)
             curve = " ".join(
                 f"e{r['epoch']}:{r['validation_cross_entropy']:.3f}"
@@ -685,11 +715,23 @@ def main(argv: list[str] | None = None) -> int:
         help="the policy's item layout, for every arm this run trains",
     )
     parser.add_argument(
+        "--new-tasks",
+        type=Path,
+        default=None,
+        help=f"the new arms' task file in place of {_repo_path(NEW_TASKS_FILE)}",
+    )
+    parser.add_argument(
+        "--wandb",
+        action="store_true",
+        help="log each training run to W&B and link it from its checkpoints",
+    )
+    parser.add_argument(
         "--verdicts",
         type=Path,
         help="step3_verify_solves output; report verified counts",
     )
     args = parser.parse_args(argv)
+    new_file = None if args.new_tasks is None else args.new_tasks.resolve()
 
     args.run_dir.mkdir(parents=True, exist_ok=True)
     logfile = args.run_dir / "log.txt"
@@ -708,11 +750,13 @@ def main(argv: list[str] | None = None) -> int:
             verified_report(args.run_dir, args.verdicts, args.out or args.run_dir, log)
         return 0
     if args.stage in ("rows", "train"):
-        check_arms(arms)
+        check_arms(arms, new_file)
     tasks = co.corpus()
     if args.stage == "rows":
         for arm in arms:
-            fit, held, facts = arm_rows(arm, tasks, args.keep_contrived, args.encoding)
+            fit, held, facts = arm_rows(
+                arm, tasks, args.keep_contrived, args.encoding, new_file
+            )
             labels = defaultdict(int)
             for row in fit:
                 labels[row.label] += 1
@@ -729,6 +773,8 @@ def main(argv: list[str] | None = None) -> int:
             args.keep_contrived,
             log,
             args.encoding,
+            new_file,
+            args.wandb,
         )
     else:
         check_run_encoding(args.run_dir)

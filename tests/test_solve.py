@@ -106,6 +106,28 @@ def test_solves_grades_on_held_out_and_replays_the_library(tmp_path, checkpoint)
     assert (tmp_path / "log.txt").read_text().count("\n") == 3
 
 
+def test_a_seeded_library_is_replayed_before_the_first_search(tmp_path, checkpoint):
+    first, second = task_for("sum", 4), task_for("sum", 6)
+    seeds = write_payload(tmp_path / "found.jsonl", [first], gzipped=False)
+    payload = write_payload(tmp_path / "tasks.jsonl.gz", [second])
+    out_path = tmp_path / "run.json"
+    with open(tmp_path / "out.txt", "w") as out, open(tmp_path / "log.txt", "w") as log:
+        summary = solve.solve_file(
+            payload,
+            system=small_system(first.length),
+            checkpoint=checkpoint,
+            json_path=out_path,
+            out=out,
+            log=log,
+            library_path=seeds,
+        )
+    record = json.loads(out_path.read_text())
+    assert (summary.solved, summary.from_library) == (1, 1)
+    assert record["rows"][0]["program"] == list(first.program)
+    assert record["seed_library"]["programs"] == 1
+    assert "library 1 programs seeded from" in (tmp_path / "out.txt").read_text()
+
+
 def test_an_empty_program_is_the_identity_and_none_is_no_solution(monkeypatch):
     base = task_for("sum", 4)
     identity = replace(base, outputs=base.inputs, held_out_outputs=base.held_out_inputs)

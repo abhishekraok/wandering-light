@@ -227,6 +227,7 @@ def solve_tasks(
     seconds_cap: float | None = None,
     budget_unit: str = "executions",
     archive: Callable[[Row, list], None] | None = None,
+    seed_library: Sequence[tuple[str, ...]] = (),
 ) -> list[Row]:
     """Attempt every task in order under ``system``; grade after the last clock stops.
 
@@ -238,14 +239,16 @@ def solve_tasks(
     ``wall_clock_cap``. Both None is the uncapped run `BEST` measures.
     ``archive``, when given, is called after each task's clock stops with its
     row and the segment search's ``ArchivedSegment`` list (empty for a library
-    fit or another search).
+    fit or another search). ``seed_library`` starts the library with programs
+    solved elsewhere (traced-search-train's retrieval control); it is replayed
+    only when ``system.library`` is on.
     """
     if budgets is not None and len(budgets) != len(tasks):
         raise ValueError(f"{len(budgets)} budgets for {len(tasks)} tasks")
     spent_in(budget_unit, 0, 0)  # refuse an unknown unit before any work
     if system.search == "segment" and budget_unit != "executions":
         raise ValueError("the segment search budgets executions only")
-    library: list[tuple[str, ...]] = []
+    library: list[tuple[str, ...]] = sorted(dict.fromkeys(seed_library), key=len)
     rows: list[Row] = []
     # `run_body` memoises quotation bodies process-globally and for the life of
     # the process. Grading a task runs its held-out examples through that memo,
@@ -456,6 +459,7 @@ def solve_file(
     json_path: str | Path | None = None,
     out: TextIO | None = None,
     log: TextIO | None = None,
+    library_path: str | Path | None = None,
 ) -> Summary:
     """Run ``system`` over the file's tasks; print the table to ``out``, progress to ``log``."""
     out = sys.stdout if out is None else out
@@ -469,6 +473,14 @@ def solve_file(
         else fetch_stack_policy(system.repo_id, system.revision)
     )
     scorer = PolicyScorer(load_policy(policy_dir, device=device), device)
+    seeded: list[tuple[str, ...]] = []
+    if library_path is not None:
+        library_path = Path(library_path)
+        seeded = [
+            tuple(json.loads(line)["program"])
+            for line in library_path.read_text().splitlines()
+            if line.strip()
+        ]
     fingerprint = host(device)
     head = commit()
     out.write(f"system  {system.describe()}\n")
@@ -478,6 +490,8 @@ def solve_file(
         f"{fingerprint['threads']} threads, commit {head or 'unknown'}\n"
     )
     out.write(f"tasks   {len(tasks)} from {path}\n")
+    if library_path is not None:
+        out.write(f"library {len(seeded)} programs seeded from {library_path}\n")
     out.flush()
 
     def progress(row: Row) -> None:
@@ -487,7 +501,7 @@ def solve_file(
         )
         log.flush()
 
-    rows = solve_tasks(tasks, scorer, system, progress=progress)
+    rows = solve_tasks(tasks, scorer, system, progress=progress, seed_library=seeded)
     summary = summarise(rows)
     write_table(rows, out)
     out.write(summary.line() + "\n")
@@ -502,6 +516,14 @@ def solve_file(
             "dirty": dirty(),
             "tasks_file": str(path),
             "tasks_sha256": digest,
+            "seed_library": None
+            if library_path is None
+            else {
+                "file": str(library_path),
+                "sha256": hashlib.sha256(library_path.read_bytes()).hexdigest(),
+                "programs": len(seeded),
+                "distinct": len(set(seeded)),
+            },
             "recorded_at_utc": datetime.now(UTC).isoformat(),
             "summary": asdict(summary),
             "rows": [row.record() for row in rows],
@@ -525,11 +547,21 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--device", default="cpu")
     parser.add_argument(
+        "--library",
+        type=Path,
+        default=None,
+        help="start the run's library with these tasks' programs, one Task JSON a line",
+    )
+    parser.add_argument(
         "--json", type=Path, default=None, help="also write every row and the host here"
     )
     args = parser.parse_args(argv)
     solve_file(
-        args.tasks, checkpoint=args.checkpoint, device=args.device, json_path=args.json
+        args.tasks,
+        checkpoint=args.checkpoint,
+        device=args.device,
+        json_path=args.json,
+        library_path=args.library,
     )
     return 0
 

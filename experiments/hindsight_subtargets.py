@@ -207,7 +207,13 @@ def policy_dir(run_dir: Path, arm: str, seed: int, epoch: int | None) -> Path:
     return run_dir / "policies" / name
 
 
-def snapshotter(run_dir: Path, arm: str, seed: int, manifest: dict[str, Any]):
+def snapshotter(
+    run_dir: Path,
+    arm: str,
+    seed: int,
+    manifest: dict[str, Any],
+    wandb_url: str | None = None,
+):
     def save(epoch: int, model, row: dict[str, Any]) -> None:
         path = policy_dir(run_dir, arm, seed, epoch)
         if path.exists():
@@ -223,7 +229,7 @@ def snapshotter(run_dir: Path, arm: str, seed: int, manifest: dict[str, Any]):
                 "parameters": model.parameter_count,
             },
             manifest=manifest,
-            wandb_url=None,
+            wandb_url=wandb_url,
         )
 
     return save
