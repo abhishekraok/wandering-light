@@ -1,9 +1,6 @@
 # Results
 
-**The headline numbers.** Every row is copied from an artifact under
-`reports/`; the full ledger, every run and every benchmark, is
-[`RESULTS_DETAILED.md`](RESULTS_DETAILED.md). `STATUS.md` says what these
-mean; issues say why.
+Selected project results. [Hypotheses](../hypotheses/) holds each experiment’s attempts, interpretation and evidence. [Historical measurement tables](RESULTS_DETAILED.md) retain the earlier per-run breakdowns.
 
 ## Certified coverage — M3, synthetic stack pairs, three seeds
 

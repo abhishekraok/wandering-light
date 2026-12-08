@@ -1,0 +1,3 @@
+# Is enumerating short write-run cycles a manageable action space?
+
+**Set aside after one exploratory enumeration.** For real v4 input `[ 0 2 ]`, enumerating legal quotation-plus-combinator cycles with up to four body atoms gave 326,875 cycles and 278,641 distinct closed states. This measures the unpruned action set at one input. A restricted catalogue, target-conditioned proposal or ranking over these successors remains unmeasured in this design. [Learning-algorithm brainstorm](../reports/learning-algorithm-brainstorm-20260920/README.md), [cycle vocabulary and search](macro-libraries-for-v4-search.md).

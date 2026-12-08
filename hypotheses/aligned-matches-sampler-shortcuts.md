@@ -1,0 +1,5 @@
+# Does the aligned-matches sampler permit a shortcut?
+
+**Open.** Across 100,000 v4 draws, index 0 always matched, index 1 never matched, and the second right-hand item was −9 in 94.8%. The reference returned just `[left[0]]` in 90.2%. All three distinct 26-, 28- and 32-op programs graded as solves in the world-data and ablation arms failed the same 983 of 10,000 sampler draws, where a second match mattered. Two effectively returned the head of one list. Another width run found a five-op shortcut. Perturbed and dense verification each skipped about 91% of draws for the equal-length input guard.
+
+Changing the sampler changes the published v4 task payload. A corpus version with independently varied matches remains unrun. A strict xfail pins the defect and new manifests record sampler-source provenance. [aligned-matches-sampler (#141)](https://github.com/abhishekraok/wandering-light/issues/141), [keep-below ablation](../reports/keep-below-ablation-20260913/README.md), [world-data training](../reports/world-plus-v4-policy-20260912/README.md), [cache and width verification](../reports/solved-program-cache-20260919/README.md), [status](../docs/STATUS.md).

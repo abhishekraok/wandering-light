@@ -1,0 +1,7 @@
+# Would program-first generation provide enough distinct training programs to open the size axis?
+
+**Status.** Superseded before a training comparison. The proposed distribution samples a program first, draws informative examples, deduplicates by behaviour, and certifies shallow witnesses where possible. Candidates were a witness n-gram, the learned proposer and a uniform tail.
+
+The motivation was that v4 had 313,560 training rows from only 175 programs, and every initial size arm's validation CE bottomed at 0.93–0.98 by epoch 2. Existing random-walk experiments had shown strong diffusion and limited evidence of usefulness. The 44-op solve cited in the original design was a shortcut, and later v4-only training improved verified reach past the CE minimum. The program-first proposal was closed in favour of externally anchored behaviours and augmentation tied to their reference solutions. The program-first corpus, comparison on the 300-task v4 cohort and policy-size interaction remained unmeasured.
+
+Sources [program-first-generator (#107)](https://github.com/abhishekraok/wandering-light/issues/107) · [closure and data-source rationale](https://github.com/abhishekraok/wandering-light/issues/107#issuecomment-5627518036) · [training-data-sources (#118)](https://github.com/abhishekraok/wandering-light/issues/118) · [size-sweep report](../reports/compute-optimal-mark28-20260903/) · [walk evidence](../reports/walk-collapse-stack-20260908/).

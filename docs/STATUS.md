@@ -1,23 +1,12 @@
 # Status
 
-**This file records state. Issues record argument. Never both.**
-
-So they cannot contradict each other: if you want to know *what is true*, read
-here; if you want to know *why*, follow the issue link. A claim that is not in
-this file is not established, however confidently some comment states it.
-
-Update this file as part of finishing work, not as a separate chore.
+Project state and corrections to claims that other work depends on. Start in [hypotheses/](../hypotheses/) for individual research questions, attempts and outcomes.
 
 Last updated: 2026-12-06 (world-v3 dev split; macros as actions on world-v3; trace-library probes)
 
 ## What is true now
 
-Every row is merged to `main` and measured. The number is the point; the issue
-holds the argument.
-
-The numbers themselves are in [`docs/RESULTS.md`](RESULTS.md) (headline) and
-[`docs/RESULTS_DETAILED.md`](RESULTS_DETAILED.md) (every run); a row here is the
-claim a number supports.
+These rows summarize measured findings on `main`. See the [headline numbers](RESULTS.md), [historical tables](RESULTS_DETAILED.md) and [experiment records](../hypotheses/) for the underlying evidence.
 
 | | | issue |
 |---|---|---|
@@ -107,10 +96,9 @@ Retain it as an experimental retriever. I/O retrieval remains partial even
 with answers available; improvement over the existing PBE solver is unmeasured.
 The training bug is corrected: I/O positives now come from
 execution on shown examples, unknown pairs are excluded, and checkpoint
-selection uses shown execution rather than record IDs. All saved embedding
-weights and the weight-containing index were deleted at the owner's request
-on 2026-10-31. No corrected model has been trained; historical data, results
-and provenance remain.
+selection uses shown execution rather than record IDs. The original embedding
+weights and index were deleted on 2026-10-31. A later branch-only retraining
+run compared both objectives. See the [paired results](../hypotheses/program-embeddings.md).
 The next decision needs a candidate bank built independently of test tasks
 and an equal wall-clock comparison including execution and fallback search.
 [Report](../reports/program-embeddings-20261024/README.md),
@@ -338,15 +326,13 @@ correction lands in one place instead of being chased across comment threads.
   never read the corpus. See `reports/mark-28-corpus-20260828/` and
   [stack-corpus-no-higher-order (#59)](../../issues/59).
 
-- **"Re-certifying the 101 loop tasks under Kt changed 0 labels, 0 bits."**
-  Narrower than it sounds. `recertify_stack_machine_cost.py` selects
-  `LOOP_FAMILIES = {with_map, with_fold, with_filter}` — three of the four
-  families that **seed a quotation in the input**. So the tasks are loop-bearing
-  because a quotation was handed to them, and they draw on about four input
-  configurations. The mechanism argument survives (a label needs ~26x less fuel
-  for one extra op, and four-element lists cannot vary that much); the evidence
-  base does not support "101 tasks" as a general check. Re-run it on a corpus
-  whose generator does not supply quotations before quoting it again.
+- **“Re-certifying the 101 loop tasks under Kt changed 0 labels, 0 bits.”**
+  The count stands. The verifier selected witnesses containing `map`, `fold`
+  or `filter` across eight input tuples. Of the 101, 95 came from the three
+  families that supplied quotations. The measured score charged one bit per
+  op, so one extra op needed a greater than twofold fuel reduction to win.
+  A 26-way token price would give a different threshold. Generalization to
+  programs that build quotations remains open. [Experiment and evidence](../hypotheses/path-certification-with-fuel.md)
 
 - **"A richer basis will make the stack corpus more expressive."** The premise
   of adopting `mark-28`. Measured and false: at depth 5 the combinator share
@@ -416,7 +402,8 @@ correction lands in one place instead of being chased across comment threads.
 
 ## Where things live
 
-- `docs/RESULTS.md` — headline numbers; `docs/RESULTS_DETAILED.md` — every run, one row per measurement, copied from `reports/`
+- [hypotheses/](../hypotheses/) — primary record of research questions, attempts, outcomes and supporting evidence
+- `docs/RESULTS.md` — headline numbers; `docs/RESULTS_DETAILED.md` — historical measurement tables
 - `docs/GUIDE.md` — installation, tests, project layout, usage, evaluation, training, data credits
 - `docs/metrics.md` — how cost and success are measured: units, cost to clear (the objective), its AUC solve-cost slice, the Kt bridge, calibration constants
 - `wandering_light/program_embedding.py` — program/I/O vectors and a persistent nearest-neighbor index; [report and usage](../reports/program-embeddings-20261024/README.md)

@@ -1,0 +1,9 @@
+# Does a difficulty reward produce diverse proposer outputs?
+
+**Conclusion.** The legacy RL difficulty reward admitted collapse, and the alternating trainers drew the solver's tasks from a fixed dataset. A later diversity A/B has only partial control telemetry, so it does not establish whether the intervention works.
+
+The SFT proposer parsed 96% of outputs, and the solver succeeded on 15%. Only 31% of groups had nonzero reward variance, so 69% gave GRPO no within-group learning signal. These measurements predate the corrected function palette and were not repeated. From proposer RL step 100 to 3,000, the intermediate-difficulty metric rose 0.16→0.93 while unique sequences fell 64→3 and unique functions 39→5. Proposed fixes included executable filtering and measuring diversity and frontier coverage.
+
+The branch-only August A/B planned 1,500 steps per arm from the same 60k SFT proposer, with penalty 0 versus 0.3 for duplicate function sequences inside a GRPO group and 100 fixed prompts per evaluation. Local telemetry for the control covers seven readouts, steps 100–700. Unique sequences fell 50→27 and unique functions 37→25 as intermediate difficulty rose .20→.30 (parse rate .95→1.00, solver success .849→.635). The run file has no completion event, and the treatment data and matched final comparison were unavailable. The branch preserved the implementation and export script.
+
+Sources [prevent-proposer-mode-collapse (#23)](https://github.com/abhishekraok/wandering-light/issues/23) · [closed-loop proposal](closed-loop-proposer-curriculum.md) · [prevent-proposer-diversity-collapse (#28)](https://github.com/abhishekraok/wandering-light/issues/28) · [partial control history](https://wandb.ai/abhishekraok-na/wandering-light-overnight_proposer/runs/3dee4wyo) · local report commit `f9d22ef6fbffb976bb97a1350dc6cb046dbf0dba` · [legacy numbers](../docs/RESULTS_DETAILED.md#legacy-typed-list-line-2026-08-10).
