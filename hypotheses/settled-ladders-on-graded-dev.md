@@ -1,6 +1,6 @@
 # Do the settled search and policy ladders stay flat on graded dev sets?
 
-**World-v3 dev, December 8: beam 256 moves (+3 net); beam 128, both depths and both larger policies are flat.** Beam 512 is running. Traced dev waits for the final carve.
+**World-v3 dev, December 8: beam width is not flat. Beams 64, 128, 256 and 512 solve 11, 11, 14 and 17 of 258.** b512 is net +6 over BEST, at 7.6× its executions. Both depths and both larger policies stay within one task of BEST. The prediction (all flat) missed on width. b1024 is registered below to find where width saturates. Traced dev waits for the final carve.
 
 Beam width, depth, policy size and world training data were each called flat ([v4-beam-width-and-cost](v4-beam-width-and-cost.md), [world-v3-depth-and-training-data](world-v3-depth-and-training-data.md), [staged-policy-size](staged-policy-size.md)). That reading came from 44 world-v3 eval tasks, where the baseline solves 1, and from the 300-task v4 cohort. Two dev sets now have graded difficulty and baselines well above zero. On the world-v3 dev half (258 tasks), BEST solves 11, 9 of them in the 43 tasks at 20 ops or fewer ([world-v3-dev-split](world-v3-dev-split.md)). On traced dev it solves about 15% of 600 tasks across six step bands ([traced-library-data](traced-library-data.md)). This record re-reads the ladders there. Item 3 of the traced search-then-train brief.
 
@@ -27,17 +27,29 @@ Each cell ran under `best_system_cells.py`, one after another, in clean trees. T
 | BEST (b64, d48, 1m) | 11 | | | | 9 | 2 | 0 |
 | b128 | 11 | 1 | 1 | 0 | 8 | 3 | 0 |
 | **b256** | **14** | 3 | 0 | **+3** | 11 | 3 | 0 |
+| **b512** (600 s cap per task) | **17** | 7 | 1 | **+6** | 14 | 3 | 0 |
 | d96 | 11 | 0 | 0 | 0 | 9 | 2 | 0 |
 | d192 (600 s cap per task) | 11 | 0 | 0 | 0 | 9 | 2 | 0 |
 | 2m-s0-e3 | 11 | 2 | 2 | 0 | 8 | 3 | 0 |
 | 10m-s0-e3 | 10 | 0 | 1 | −1 | 8 | 2 | 0 |
 
 - **b256 meets the bar exactly.** It gains `mbpp-35`, `mbpp-66` and `mbpp-171`, all from search, and loses nothing. The prediction (width moves by at most +2) misses by one task. The search is deterministic for a fixed checkpoint, so this is not seed noise. But +3 is also the size of the seeds' own task-level disagreement (one or two each way). b128 gains `mbpp-66` and loses `mbpp-664`. b256 costs 3.8× BEST's executions (364M against about 95M).
-- **As registered, b256 moving puts b512 in**, at about 9× BEST's cost. It runs in its own directory (`ladders/world-dev/search-b512/`).
+- **b512 moves by +6, as registered once b256 moved.** It keeps b256's three gains and adds `mbpp-205` (invert each element), `mbpp-234` (volume of a cube), `mbpp-697` (count even elements) and `mbpp-710` (first and last element). It loses `mbpp-664`, which b128 and both larger policies also lose. All gains come from search. Re-grading each gained program with `stack_pbe_eval.grade` passes every held-out example. Six of the seven are at 20 witness ops or fewer, `mbpp-66` (23 ops) is the seventh, and the >100 band gains none. Memorised fits are 5 at BEST, 7 at b128, 6 at b256 and 7 at b512. Cost: 7.6× BEST's executions (711M against 93M). Wall clock is 6,597 s of task time against BEST's 641 s, leaving out 9,411 s spent on `mbpp-170` (below).
+- **What this changes.** Width was settled flat on 44 eval tasks where BEST solves 1. On v4 it was a gain at 6–7× the cost (#101). On world-v3 dev it climbs at every doubling from b128, by about 3 tasks per doubling at twice the cost each time. This reopens width for world tasks. Whether it is the best use of that compute (a wider beam against, say, restarts or a bigger policy at the same executions) is a separate question this record does not answer.
 - **Depth and size are flat**, as predicted. d96 and d192 solve exactly BEST's 11.
 - **Integer growth hangs the wider and deeper searches.** The first d192 and b512 runs each sat over 30 minutes at full CPU on one task. The slowest task either had finished took 98 s. d192 stuck on `mbpp-447` (`[ dup sq mul ] map`), b512 on `mbpp-170` (sum of a list between two indices). Fuel and the 12 GB cap do not bound integer size (stack-machine-quotation-growth (#172)). Which op grew on `mbpp-170` is not identified. Both were stopped and parked as not results (`ladders/world-dev/stopped-hang/`). Both were rerun from the start with a 600 s wall-clock cap per task (`best_system_cells.py --seconds-cap`, recorded in the JSON). d192's rerun stopped `mbpp-447` at 627 s. b512's rerun sat on `mbpp-170` for 9,411 s, because the cap is checked between ops and one op ran for hours. Both tasks count as unsolved in the table; BEST does not solve either. A second b512 run without `mbpp-234` was started on a misread task index and stopped. It is not a result.
 
 Read with `experiments/traced_search_train/ladders.py`. Cell rows: `ladders/world-dev/{search,size-2m,size-10m}/timing/*.json`.
+
+## Registration: b1024 on world-v3 dev (December 8, before running)
+
+**Why.** Width climbs at every doubling measured. One more doubling shows whether it saturates before cost rules it out.
+
+**Cell.** `best_system_cells.py run --cells b1024` (a new entry, `beam_width=1024`, otherwise BEST). Run on the 258 world-v3 dev tasks with a 600 s wall-clock cap per task, one process, under the 12 GB cap. It goes in `ladders/world-dev/search-b1024-cap600/`, read with `ladders.py` against BEST and b512.
+
+**Reading.** b1024 moves past b512 when its net gain over b512, task by task, is at least 3. Otherwise width has flattened by b512.
+
+**Prediction.** 19 to 21 solved: net +2 to +4 over b512, so at the bar or just under it. Gains stay at 20 ops or fewer, and the >100 band stays at 0. Executions about 15× BEST. Wall clock 3–5 h of task time, plus any task that stalls inside one op the way `mbpp-170` did at b512.
 
 ## Code and evidence
 

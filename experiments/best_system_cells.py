@@ -48,6 +48,7 @@ CELLS: dict[str, Callable[[System], System]] = {
     "b128": lambda best: dataclasses.replace(best, beam_width=128),
     "b256": lambda best: dataclasses.replace(best, beam_width=256),
     "b512": lambda best: dataclasses.replace(best, beam_width=512),
+    "b1024": lambda best: dataclasses.replace(best, beam_width=1024),
     # The controls: the state-size guard off (#157), and the library off (#151).
     "nocap-b64": lambda best: dataclasses.replace(
         best, beam_width=64, max_state_atoms=None
