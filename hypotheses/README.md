@@ -65,6 +65,7 @@ For a new question, add a descriptively named Markdown file and link it below. W
 - [Can solving the body of a top-level map improve coverage at the same task clock?](root-map-search.md)
 - [Can the beam spend less time checking each candidate while keeping the same search?](faster-beam-state-checks.md)
 - [Do capped witnesses, comparison features or resetting the beam improve verified coverage?](short-segment-training-and-search.md)
+- [Do the settled search and policy ladders stay flat on graded dev sets?](settled-ladders-on-graded-dev.md)
 - [Do exact encoder inputs recur often enough during search to justify caching them?](policy-input-cache.md)
 - [Do expensive quotation bodies reflect the behaviour or the author's program?](quotation-body-cost-and-witness-style.md)
 - [Do random-rollout trajectories teach goal-dependent value?](value-from-random-rollouts.md)
