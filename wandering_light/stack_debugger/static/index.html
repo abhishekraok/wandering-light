@@ -660,7 +660,7 @@ function renderAlive() {
     else if (s.result.termination === "fit" && d === overlay.length - 1) cls += " fit";
     else if (!none) cls += o.witnesses[0].survives ? " on" : " off";
     if (S.mode === "replay" && d === S.depth) cls += " cur";
-    const title = o ? `depth ${d}: witness ${o.witnesses[0].survives ? "alive" : "gone"}${o.witnesses[0].rank ? ` · next ${o.witnesses[0].next} ranked ${o.witnesses[0].rank}/${o.witnesses[0].legal}` : ""}` : `depth ${d}: not reached`;
+    const title = none ? `depth ${d}` : o ? `depth ${d}: witness ${o.witnesses[0].survives ? "alive" : "gone"}${o.witnesses[0].rank ? ` · next ${o.witnesses[0].next} ranked ${o.witnesses[0].rank}/${o.witnesses[0].legal}` : ""}` : `depth ${d}: not reached`;
     cells.push(`<span class="${cls}" data-depth="${d}" title="${esc(title)}"></span>`);
   }
   const lastAlive = overlay.reduce((acc, o, d) => o.witnesses[0].survives ? d : acc, -1);
@@ -696,6 +696,7 @@ function renderStory() {
     if (v === "retained") { const r = l.retained.findIndex((x) => x.parent[0] === S.node && x.parent[1] === S.cursor); verdict += ` and its result is <span class="alive-t">kept</span> at rank ${r + 1} of ${l.retained.length}`; }
     else if (v === "fit") verdict += ` and its result <b>matches every shown target</b> — the search stops here`;
     else if (v === "duplicate") verdict += ` but its result is a state the search already had`;
+    else if (v === "guard:size") verdict += ` but the state cap drops it (<b>size</b>: more than ${S.session.settings.max_state_atoms} atoms)`;
     else if (v && v.startsWith("guard")) verdict += ` but the quotation guard drops it (<b>${esc(v.slice(6))}</b>: ${v === "guard:close" ? "more open [ than ops left" : "the open body can never run"})`;
     else if (v === "cut") verdict += ` but it ranked below the beam's cut`;
     else if (!l.ranked) verdict += `; this layer was never ranked`;
@@ -1029,7 +1030,7 @@ document.addEventListener("keydown", (event) => {
     if (key === "m" || key === "Escape") { exitDrive(); return; }
     if (key === "e") { S.panel = S.panel === "encoding" ? "actions" : "encoding"; render(); return; }
     if (key === "x") { S.showRefused = !S.showRefused; render(); return; }
-    if (key === "t") { S.showWitness = !S.showWitness; render(); return; }
+    if (key === "t") { S.showWitness = !S.showWitness && !!S.session && S.session.task.length > 0; render(); return; }
     return;
   }
   if (S.mode === "play") {
@@ -1053,7 +1054,7 @@ document.addEventListener("keydown", (event) => {
   if (key === ".") { focusNode(S.node + 1); return; }
   if (key === " ") { event.preventDefault(); play(); return; }
   if (key === "r") { reset(); return; }
-  if (key === "t") { S.showWitness = !S.showWitness; render(); return; }
+  if (key === "t") { S.showWitness = !S.showWitness && !!S.session && S.session.task.length > 0; render(); return; }
   if (key === "x") { S.showRefused = !S.showRefused; render(); return; }
   if (key === "v") { openPanel("logits"); return; }
   if (key === "e") { openPanel("encoding"); return; }

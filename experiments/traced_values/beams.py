@@ -38,7 +38,7 @@ from wandering_light.stack_policy_hub import fetch_stack_policy  # noqa: E402
 STACK_CHARS, FIRST_OPS = 160, 6
 
 
-def summary(payload, row):
+def summary(payload, row, recorded):
     task, result, layers = (
         payload["task"],
         payload["result"],
@@ -71,11 +71,15 @@ def summary(payload, row):
         key=lambda item: -item[1],
     )
 
-    same = {
-        k: (result[k], row[k])
-        for k in ("termination", "depth", "expansions")
-        if result[k] != row[k]
-    }
+    same = (
+        {
+            k: (result[k], row[k])
+            for k in ("termination", "depth", "expansions")
+            if result[k] != row[k]
+        }
+        if row
+        else {}
+    )
     return {
         "id": task["behaviour"],
         "index": task["index"],
@@ -90,18 +94,20 @@ def summary(payload, row):
                 "solved",
             )
         },
-        "baseline_source": row["source"],
-        "matches_baseline": not same,
+        "baseline_source": row and row["source"],
+        "matches_baseline": None if row is None else not same,
         "differs": same,
         "first_ops": [[op, round(math.exp(v), 4)] for op, v in first[:FIRST_OPS]],
         "legal_first_ops": len(first),
         "lead": rows,
+        **recorded,
     }
 
 
 def main():
     run = Path(sys.argv[1]).resolve()
-    rows = json.loads((run / "best-dev.json").read_text())["rows"]
+    baseline = json.loads((run / "best-dev.json").read_text())
+    rows = baseline["rows"]
     by_id = {r["behaviour"]: r for r in rows}
     out = run / "atlas-beams.jsonl"
     done = {json.loads(line)["id"] for line in out.open()} if out.exists() else set()
@@ -140,13 +146,29 @@ def main():
                 settings=settings,
                 provenance=context.provenance,
             )
-            line = summary(session.to_dict(), by_id[context.tasks[index].behaviour])
+            # No baseline row (a score file older than the payload): keep the
+            # trace and say so, rather than stop.
+            line = summary(
+                session.to_dict(),
+                by_id.get(context.tasks[index].behaviour),
+                {
+                    "dev_sha256": context.provenance["corpus"]["sha256"],
+                    "baseline_tasks_sha256": baseline["tasks_sha256"],
+                    "settings": settings.to_dict(),
+                },
+            )
             handle.write(json.dumps(line, separators=(",", ":")) + "\n")
             handle.flush()
             print(
                 f"{n}/{len(todo)} dev {index} {line['result']['termination']} "
                 f"{line['result']['seconds']} s"
-                + ("" if line["matches_baseline"] else f" DIFFERS {line['differs']}"),
+                + (
+                    ""
+                    if line["matches_baseline"]
+                    else " NO BASELINE ROW"
+                    if line["matches_baseline"] is None
+                    else f" DIFFERS {line['differs']}"
+                ),
                 flush=True,
             )
 

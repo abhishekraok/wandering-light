@@ -109,6 +109,20 @@ def main():
         if beams_file.exists()
         else {}
     )
+    dev_sha = json.loads((OUT / "manifest.json").read_text())["splits"]["dev"]["sha256"]
+
+    def beam_of(behaviour):
+        """A recorded trace, with a caveat when its inputs differ from this build's."""
+        b = beams.get(behaviour)
+        if b is None:
+            return None
+        stale = []
+        if b.get("dev_sha256") != dev_sha:
+            stale.append("it was recorded on a different dev payload")
+        if b.get("baseline_tasks_sha256") != result["tasks_sha256"]:
+            stale.append("it was compared with a different baseline file")
+        return {**b, "stale": stale}
+
     graded = {
         g: [json.loads(line) for line in (run / f"graded-{g}.jsonl").open()]
         for g in FAMILY
@@ -199,7 +213,7 @@ def main():
                 "text": t["text"],
                 "prog": r.get("program"),
                 "term": r.get("termination"),
-                "beam": beams.get(t["id"]),
+                "beam": beam_of(t["id"]),
             }
             s = solutions[t["parent"]]
             sols[t["parent"]] = {
@@ -247,16 +261,6 @@ def main():
                     "dev": len(dev),
                 },
                 "debugger": DEBUGGER,
-                # the beam settings of every batch that wrote a kept row
-                "search": [
-                    batch["settings"]
-                    for batch in map(
-                        json.loads, (run / "atlas-beams.provenance.jsonl").open()
-                    )
-                    if set(batch["ids"]) & set(chosen)
-                ]
-                if beams
-                else [],
                 "tasks": light,
             },
             separators=(",", ":"),

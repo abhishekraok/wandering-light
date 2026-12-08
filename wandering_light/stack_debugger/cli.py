@@ -92,7 +92,8 @@ def main(argv: list[str] | None = None) -> int:
         from wandering_light.stack_policy_hub import fetch_stack_policy
 
         corpus, split, cap = TRACED_MANIFEST, args.split or "dev", BEST.max_state_atoms
-        checkpoint = checkpoint or fetch_stack_policy(BEST.repo_id, BEST.revision)
+        if checkpoint is None and args.artifact is None:
+            checkpoint = fetch_stack_policy(BEST.repo_id, BEST.revision)
     context = DebugContext.load(
         corpus_manifest=corpus,
         split=split,
