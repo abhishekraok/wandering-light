@@ -43,6 +43,7 @@ For a new question, add a descriptively named Markdown file and link it below. W
 - [Does selecting new goals by predicted error grow certified reachability?](adaptive-training-for-certified-coverage.md)
 - [Does teaching short write-run cycles improve v4 search?](staged-witness-training.md)
 - [Does training on shorter programs found by the solver improve coverage?](self-shortened-training-witnesses.md)
+- [Does training on the programs search finds on traced tasks raise coverage?](traced-search-then-train.md)
 - [Which TypedList policy size minimizes solve cost?](compute-optimal-typed-list-policy.md)
 
 ## Search, libraries and intermediate states
