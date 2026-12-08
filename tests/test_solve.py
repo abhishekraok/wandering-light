@@ -128,6 +128,26 @@ def test_a_seeded_library_is_replayed_before_the_first_search(tmp_path, checkpoi
     assert "library 1 programs seeded from" in (tmp_path / "out.txt").read_text()
 
 
+def test_solve_file_passes_a_seconds_cap_and_records_it(tmp_path, checkpoint):
+    task = task_for("sum", 6)
+    payload = write_payload(tmp_path / "tasks.jsonl.gz", [task])
+    out_path = tmp_path / "run.json"
+    with open(tmp_path / "out.txt", "w") as out, open(tmp_path / "log.txt", "w") as log:
+        solve.solve_file(
+            payload,
+            system=small_system(task.length),
+            checkpoint=checkpoint,
+            json_path=out_path,
+            out=out,
+            log=log,
+            seconds_cap=0.0,
+        )
+    record = json.loads(out_path.read_text())
+    assert record["seconds_cap"] == 0.0
+    assert record["rows"][0]["termination"] == "wall_clock_cap"
+    assert "cap     0 s of wall clock per task" in (tmp_path / "out.txt").read_text()
+
+
 def test_an_empty_program_is_the_identity_and_none_is_no_solution(monkeypatch):
     base = task_for("sum", 4)
     identity = replace(base, outputs=base.inputs, held_out_outputs=base.held_out_inputs)

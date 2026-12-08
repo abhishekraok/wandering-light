@@ -95,8 +95,12 @@ def run(
     checkpoint: Path | None,
     log,
     tasks_file: Path | None = None,
+    seconds_cap: float | None = None,
 ) -> None:
     """Run each named cell. ``tasks_file`` overrides the #101 cohort.
+
+    ``seconds_cap`` caps each task's wall clock, for cells where one task can
+    run for hours (unbounded integer growth, #172); None runs uncapped.
 
     The cohort is the default because every published `mark-28` number is on
     it, but the objective in `goals/g1.md` covers world data too, whose tasks
@@ -127,6 +131,7 @@ def run(
                 json_path=out,
                 out=table,
                 log=progress,
+                seconds_cap=seconds_cap,
             )
         record = json.loads(out.read_text())
         record.update(
@@ -268,6 +273,12 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="a task file to run instead of the #101 cohort",
     )
+    parser.add_argument(
+        "--seconds-cap",
+        type=float,
+        default=None,
+        help="cap each task's wall clock (recorded in the JSON); default uncapped",
+    )
     args = parser.parse_args(argv)
 
     def log(line: str) -> None:
@@ -277,7 +288,14 @@ def main(argv: list[str] | None = None) -> int:
 
     args.run_dir.mkdir(parents=True, exist_ok=True)
     if args.stage == "run":
-        run(args.run_dir, args.cells.split(","), args.checkpoint, log, args.tasks)
+        run(
+            args.run_dir,
+            args.cells.split(","),
+            args.checkpoint,
+            log,
+            args.tasks,
+            args.seconds_cap,
+        )
     else:
         report(args.run_dir, args.out or args.run_dir, log)
     return 0

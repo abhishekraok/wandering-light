@@ -460,8 +460,13 @@ def solve_file(
     out: TextIO | None = None,
     log: TextIO | None = None,
     library_path: str | Path | None = None,
+    seconds_cap: float | None = None,
 ) -> Summary:
-    """Run ``system`` over the file's tasks; print the table to ``out``, progress to ``log``."""
+    """Run ``system`` over the file's tasks; print the table to ``out``, progress to ``log``.
+
+    ``seconds_cap`` caps each task's wall clock (see ``solve_tasks``); None is
+    the uncapped run BEST measures.
+    """
     out = sys.stdout if out is None else out
     log = sys.stderr if log is None else log
     path = Path(path)
@@ -492,6 +497,8 @@ def solve_file(
     out.write(f"tasks   {len(tasks)} from {path}\n")
     if library_path is not None:
         out.write(f"library {len(seeded)} programs seeded from {library_path}\n")
+    if seconds_cap is not None:
+        out.write(f"cap     {seconds_cap:g} s of wall clock per task\n")
     out.flush()
 
     def progress(row: Row) -> None:
@@ -501,7 +508,14 @@ def solve_file(
         )
         log.flush()
 
-    rows = solve_tasks(tasks, scorer, system, progress=progress, seed_library=seeded)
+    rows = solve_tasks(
+        tasks,
+        scorer,
+        system,
+        progress=progress,
+        seconds_cap=seconds_cap,
+        seed_library=seeded,
+    )
     summary = summarise(rows)
     write_table(rows, out)
     out.write(summary.line() + "\n")
@@ -525,6 +539,7 @@ def solve_file(
                 "distinct": len(set(seeded)),
             },
             "recorded_at_utc": datetime.now(UTC).isoformat(),
+            "seconds_cap": seconds_cap,
             "summary": asdict(summary),
             "rows": [row.record() for row in rows],
         }
