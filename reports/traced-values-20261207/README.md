@@ -3,7 +3,7 @@
 ![Dev solve rate and training supply by Python steps](figure.png)
 
 The pinned recipe solves **86 of 600** dev tasks, falling from 38 per 100 at
-0–1 Python steps to 1 per 100 at nine or more. 2,744 tasks are left for
+0–1 Python steps to 1 per 100 at nine or more. 2,869 tasks are left for
 training. The record is
 [hypotheses/traced-library-data.md](../../hypotheses/traced-library-data.md);
 the owner-facing map of every task is the
@@ -16,7 +16,7 @@ the owner-facing map of every task is the
 | hand-written | 18/34 | 9/34 | 3/34 | 1/34 | 1/17 | 0/1 | 32/154 |
 | CodeI/O | 11/33 | 5/33 | 2/33 | 1/33 | 0/42 | 0/43 | 19/217 |
 | KodCode | 9/33 | 9/33 | 7/33 | 6/33 | 3/41 | 1/56 | 35/229 |
-| training tasks | 475 | 723 | 497 | 655 | 321 | 73 | 2,744 |
+| training tasks | 498 | 782 | 516 | 689 | 316 | 68 | 2,869 |
 
 A task is the arguments of a Python reference solution and one value the
 solution computes on the way to its answer. "Steps" are the calls, operators,
@@ -31,25 +31,31 @@ the six shown examples and fails the held-out ones; they count as unsolved.
 | solutions traced | 642 | 7,659 | 29,184 | 37,485 |
 | values kept by the value filters | 2,648 | 19,952 | 176,537 | 199,137 |
 | with an expression over the arguments | 779 | 3,514 | 38,478 | 42,771 |
-| dev tasks | 154 | 217 | 229 | 600 |
-| training tasks | 87 | 447 | 2,210 | 2,744 |
+| dev tasks | 154 | 215 | 231 | 600 |
+| training tasks | 119 | 470 | 2,280 | 2,869 |
 
 Hand-written means MBPP, CodeARC and LeetCode solutions that are outside
 world-v3 (164) or were rejected there for their output type (478). The 42,771
 graded values are 4,092 distinct expressions. Three kinds are left out, and the
-rest are the 3,344 tasks:
+rest are the 3,469 tasks:
 
-- 90, from both splits, because they are a value of a world-v3 eval solution;
-- 182, from training, because they are a value of a world-v3 dev solution
-  (nothing is trained on world-v3 dev). 57 dev tasks are such values too;
-- 476, from training, because their solution, or a copy of it, also gave a dev
+- 5, from both splits, because they are a world-v3 eval task;
+- 147, from training, because they are a world-v3 dev task (nothing is trained
+  on world-v3 dev). 33 dev tasks are such tasks too;
+- 471, from training, because their solution, or a copy of it, also gave a dev
   task. A copy is the same code once layout, comments and docstrings are set
   aside, or KodCode's two forms (`_I`, `_C`) of one question.
 
-A task is a world-v3 value when it has the value's expression, or when its
-expression, run on every input the value was traced on, gives the value's
-outputs (`a0 ** 3` is world-v3's `a0 * a0 * a0`). 49 dev and 104 training tasks
-are, in that sense, values of world-v3 training-half solutions.
+A task is a world-v3 task when its expression, run on that task's examples,
+gives the same outputs on at least three and differs on none (`a0 ** 3` is a
+task whose world-v3 program computes `a0 * a0 * a0`). Only the arguments each
+expression reads count, in any order. Examples too slow to run (a second, 1 GB)
+are skipped; the 16 checks with fewer than three left count as matches. 42 dev
+and 201 training tasks are, in that sense, tasks of world-v3's fit half.
+
+Values a world-v3 solution only passes through on the way, such as `len(arr)`
+or `n + 1`, are kept (owner, 2026-12-08): the eval asks for a whole program, and
+leaving them out took the 0–1 band's training tasks from 498 to 265.
 
 ```
 RUN=checkpoints/traced-values-20261207          # in the main checkout
@@ -73,19 +79,24 @@ them is `wandering_light/evals/data/stack_pbe_traced_v1/manifest.json`. The run
 directory holds the downloaded sources (`raw/`, with `SHA256SUMS`), every
 traced and graded value, and the solver's output (`best-dev.json`).
 
-This is the fourth carve. Two Codex reviews (`codex-review-1.md`,
-`codex-review-2.md` in the run directory) found what the earlier ones let
-through:
+This is the seventh carve, the first under the tasks-only rule. Five Codex
+reviews (`codex-review-1.md` to `codex-review-5.md` in the run directory) found
+what the earlier ones let through:
 - copies of one solution on both sides of the split;
-- world-v3 dev values in training, first by expression and then by behaviour;
-- downloaded code run without a sandbox;
-- a step count that changed with bound-variable names.
+- world-v3 dev values in training: first by expression, then by behaviour,
+  then world-v3 tasks whose final output no traced expression reaches, then
+  values that differ only in arguments they ignore;
+- downloaded code run without a sandbox, then with `/run`, the checkout and
+  every installed Python visible;
+- a step count that changed with bound-variable names, and counted a chained
+  comparison as one step.
 
-The first carve's traces and baseline are in `first-carve/`. The second and
-third carves' payloads are in `payloads-second-carve/` and
-`payloads-third-carve/`, and the second's baseline is
-`best-dev-second-carve.json`. Its 86/600 matched the first carve's verdict for
-verdict on the 599 dev tasks they share.
+The first carve's traces and baseline are in `first-carve/`. Later carves'
+payloads are in `payloads-*-carve/`, the final one in `payloads-final-carve/`.
+The second carve scored 86/600 (`best-dev-second-carve.json`), the same verdict
+as the first on the 599 dev tasks they share; the sixth, which also left out
+every value a world-v3 solution computes, scored 77/600
+(`payloads-sixth-carve/best-dev.json`).
 
 ## Limits
 
@@ -93,13 +104,15 @@ verdict on the 599 dev tasks they share.
   has a witness program, so a solve is held-out graded with no draw audit.
 - Two expressions are one task only when they are the same text up to the
   names of bound variables. Equivalent expressions written differently are
-  separate tasks, and can sit on both sides of the split. Only world-v3 values
+  separate tasks, and can sit on both sides of the split. Only world-v3 tasks
   are checked by behaviour.
+- A training task can be most of a world-v3 eval solution without being the
+  whole task: only whole tasks are left out.
 - Of several expressions with the same values in one solution, only the one
   with the fewest steps before inlining is graded. When that one does not
   reduce to the arguments, the values are lost even if another would have.
 - KodCode is written by GPT-4o and carries CC BY-NC 4.0, so the set as a whole
-  does. It is 80% of the training tasks.
+  does. It is 79% of the training tasks.
 - A solution that runs longer than a second per call gets fewer examples, and
   how many depends on the machine's load. A second trace can differ in those
   tasks' examples; the manifest pins the published files.
