@@ -1,6 +1,8 @@
 # Does searching from the previous step's program reach the next step of a chain?
 
-**Registered December 8; nothing run yet.** A traced reference solution gives tasks along one computation. One task's expression is often an AST subtree of another's, such as `a1 - a2` inside `a0 - (abs(a1 - a2) + 1)`. When BEST has solved the smaller one with a program `p`, starting the search for the larger one from where `p` leaves the stack tests composition directly. The search then needs only the remaining steps. This record measures how many larger tasks that start reaches that a search from the arguments misses. Item 2 of the traced search-then-train brief.
+**Composes on the training chains (December 8), as registered.** Over 124 pairs the smaller task's program had solved, extending it solved the larger task in **26 pairs that a search from the arguments missed**, and missed 4 that the restart solved. The registered bar was at least 10 gains and at least twice the losses, and the prediction was 15–30 gains with at most 5 losses. The suffixes the beam added are short: median 2 ops, at most 22. On 24 of the 26 gained tasks, the restart ran out at depth 48 looking for a program of about 12 ops. Dev pairs are not read yet.
+
+A traced reference solution gives tasks along one computation. One task's expression is often an AST subtree of another's, such as `a1 - a2` inside `a0 - (abs(a1 - a2) + 1)`. When BEST has solved the smaller one with a program `p`, starting the search for the larger one from where `p` leaves the stack tests composition directly. The search then needs only the remaining steps. This record measures how many larger tasks that start reaches that a search from the arguments misses. Item 2 of the traced search-then-train brief.
 
 ## Registration
 
@@ -16,6 +18,32 @@ The extended program is the prefix followed by the beam's find, graded on the la
 **Reading.** Each pair counts as a gain when extend or extend_args passes the larger task and restart does not, and as a loss the other way round. Extension composes when the gains are at least 10 and at least twice the losses. It is flat when the gains are under 10. Results are reported by the larger task's band and by step gap. Distinct larger tasks are reported as well, because one larger task can sit in several pairs.
 
 **Prediction.** Extension composes, with 15–30 gains and at most 5 losses. Most gains come from pairs one step apart. Where the larger task needs the arguments again, the gains come from extend_args.
+
+## Training chains (December 8)
+
+`extend.py` ran on the second carve's 2,927 training tasks with round one's rows, at `5b72e28`, under the 12 GB cap.
+
+| | pairs | restart | extend | extend_args | either extend | gains | losses |
+|---|---|---|---|---|---|---|---|
+| all | 124 | 17 | 33 | 21 (89 run) | 39 | **26** | **4** |
+| one step apart | 56 | 12 | 25 | 13 | 27 | 16 | 1 |
+
+- **Where the gains are.**
+  - By the larger task's band: 0–1: 1, 2: 7, 3: 7, 4–5: 10, 6–8: 1, 9+: 0.
+  - By step gap: 16 at one step, 6 at two, and 4 at zero, where the larger task only wraps the smaller value in a list or tuple.
+  - By arm: 15 from extend alone, 4 from extend_args alone, and 7 from both.
+  - Examples: `dup mul` then `1 add` for `int(a0) ** 2 + 1`; a filter-and-sum for `sum([v for v in a1 if v % 2 == 0])`; `abs(sum(a1) - a2)` from `sum(a1) - a2`.
+- **The losses.** One pair has three arguments, so extend_args was skipped. Two are tuple outputs built around the smaller value, which the restart found with a 9-op program from the arguments. One is a library fit of a 5-op program.
+- **Limits.**
+  - The prefix is free against depth. The suffixes are short and the restart failed well inside depth 48, so depth does not explain the gains.
+  - Extension ran with the library off and the restart with it on.
+  - Pairs share solutions, but each of the 26 gains is a different larger task.
+  - In 7 pairs an extended program fit the shown examples and failed held-out.
+  - The tasks are training tasks, searched only: no policy trained on them.
+
+**What this suggests for the loop.** The 26 programs are training tasks BEST cannot solve from the arguments, 11 of them in bands 4–5 and above. Adding extension to the harvest would put longer programs into round two's training data. That is a new arm, to be registered in [traced-search-then-train](traced-search-then-train.md) before it trains.
+
+Output: `checkpoints/traced-search-train-20261207/extend/extend-train.json`.
 
 ## Code and evidence
 
