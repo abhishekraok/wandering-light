@@ -105,7 +105,11 @@ def test_relabel_swaps_free_arguments_and_leaves_bound_names_runnable():
         carve.relabel("(lambda x: x * a1)(x=a0)", (1, 0)) == "(lambda x: x * a0)(x=a1)"
     )
     # a bound name that shadows an argument is not the argument
-    assert carve.relabel("[a1 for a1 in a0]", (1, 0)) == "[a1 for a1 in a1]"
+    assert carve.relabel("[a1 for a1 in a0]", (1, 0)) == "[_v0 for _v0 in a1]"
+    # nor does a bound name capture an argument renamed to it
+    assert carve.relabel("sum(a0 + a1 for a0 in [1, 2])", (1,)) == (
+        "sum((_v0 + a0 for _v0 in [1, 2]))"
+    )
 
 
 def test_sandbox_recreates_a_link_instead_of_binding_its_directory(tmp_path):

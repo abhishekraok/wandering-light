@@ -99,8 +99,10 @@ def rename(tree, free=None):
     """
     fresh = iter(range(10**6))
 
-    def bind(name):
-        return name if free is not None else f"_v{next(fresh)}"
+    clash = set(free or ()) | set((free or {}).values())
+
+    def bind(name):  # keep a bound name unless an argument could be captured by it
+        return name if free is not None and name not in clash else f"_v{next(fresh)}"
 
     def visit(node, env):
         if isinstance(node, COMPS):
