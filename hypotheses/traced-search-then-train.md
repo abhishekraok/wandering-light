@@ -59,6 +59,8 @@ BEST ran on the second carve's 2,927 training tasks at clean `8985837`, in 9,165
 
 Figure: `round1/harvest-full/harvest.png`. Counts: `round1/harvest-full/harvest.json` and `round1/harvest-sixth/harvest.json`.
 
+**Follow-up drafted (not registered):** [rl-versus-expert-iteration](rl-versus-expert-iteration.md) asks whether programs sampled from the policy, as plain RL would collect them, reach the held-out reward as often as BEST's beam does. It is a 2-hour CPU gate that runs before any RL training arm.
+
 ## Code and evidence
 
 - [harvest.py](../experiments/traced_search_train/harvest.py): harvest, counts, figure.
