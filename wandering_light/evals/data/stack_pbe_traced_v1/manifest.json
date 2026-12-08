@@ -139,6 +139,11 @@
   },
   "generator": "experiments/traced_values/carve.py",
   "generator_description": "A task is one closed expression over one argument-type signature, each bound\nvariable renamed in its own scope (`[x for x in a0]` and `[n for n in a0]` are\none task). Of several instances the hand-written one is kept before CodeI/O's\nbefore KodCode's, then the first in sha1(id) order. A task that is a world-v3\neval task is left out of both sets: it gives that task's outputs on its examples\n(see reference()). A value a world-v3 solution only passes through on the way,\nsuch as `len(a0)`, is not left out (owner, 2026-12-08).\n\nDev takes PER_BAND tasks per step band, a third from each family (hand-written\nbenchmarks, CodeI/O, KodCode) in sha1(id) order, a short family's share going\nto the others in turn. Training is every other task, except those whose\nsolution also gave a dev task and those that are a world-v3 dev task, in the\nsame sense (train nothing on world-v3 dev). Copies of one solution\ncount as one: the same code once layout, comments and docstrings are set\naside, or KodCode's instruct (_I) and complete (_C) forms of one question.",
+  "hub": {
+    "repo_id": "abhishekraok/wandering-light-stack-pbe-traced-v1",
+    "repo_type": "dataset",
+    "revision": "50a239f450c1181bf5dbaec38ce7f624916a6918"
+  },
   "issue": "https://github.com/abhishekraok/wandering-light/issues/207",
   "provenance": {
     "commit": "b449e41",
