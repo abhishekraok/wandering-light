@@ -3,7 +3,7 @@
 ![Dev solve rate and training supply by Python steps](figure.png)
 
 The pinned recipe solves **86 of 600** dev tasks, falling from 38 per 100 at
-0–1 Python steps to 1 per 100 at nine or more. 2,869 tasks are left for
+0–1 Python steps to 1 per 100 at nine or more. 2,867 tasks are left for
 training. The record is
 [hypotheses/traced-library-data.md](../../hypotheses/traced-library-data.md);
 the owner-facing map of every task is the
@@ -16,7 +16,7 @@ the owner-facing map of every task is the
 | hand-written | 18/34 | 9/34 | 3/34 | 1/34 | 1/17 | 0/1 | 32/154 |
 | CodeI/O | 11/33 | 5/33 | 2/33 | 1/33 | 0/42 | 0/43 | 19/217 |
 | KodCode | 9/33 | 9/33 | 7/33 | 6/33 | 3/41 | 1/56 | 35/229 |
-| training tasks | 498 | 782 | 516 | 689 | 316 | 68 | 2,869 |
+| training tasks | 498 | 780 | 516 | 689 | 316 | 68 | 2,867 |
 
 A task is the arguments of a Python reference solution and one value the
 solution computes on the way to its answer. "Steps" are the calls, operators,
@@ -32,26 +32,26 @@ the six shown examples and fails the held-out ones; they count as unsolved.
 | values kept by the value filters | 2,648 | 19,952 | 176,537 | 199,137 |
 | with an expression over the arguments | 779 | 3,514 | 38,478 | 42,771 |
 | dev tasks | 154 | 215 | 231 | 600 |
-| training tasks | 119 | 470 | 2,280 | 2,869 |
+| training tasks | 119 | 470 | 2,278 | 2,867 |
 
 Hand-written means MBPP, CodeARC and LeetCode solutions that are outside
 world-v3 (164) or were rejected there for their output type (478). The 42,771
 graded values are 4,092 distinct expressions. Three kinds are left out, and the
-rest are the 3,469 tasks:
+rest are the 3,467 tasks:
 
-- 5, from both splits, because they are a world-v3 eval task;
-- 147, from training, because they are a world-v3 dev task (nothing is trained
+- 4, from both splits, because they are a world-v3 eval task;
+- 150, from training, because they are a world-v3 dev task (nothing is trained
   on world-v3 dev). 33 dev tasks are such tasks too;
 - 471, from training, because their solution, or a copy of it, also gave a dev
   task. A copy is the same code once layout, comments and docstrings are set
   aside, or KodCode's two forms (`_I`, `_C`) of one question.
 
 A task is a world-v3 task when its expression, run on that task's examples,
-gives the same outputs on at least three and differs on none (`a0 ** 3` is a
-task whose world-v3 program computes `a0 * a0 * a0`). Only the arguments each
-expression reads count, in any order. Examples too slow to run (a second, 1 GB)
-are skipped; the 16 checks with fewer than three left count as matches. 42 dev
-and 201 training tasks are, in that sense, tasks of world-v3's fit half.
+gives the same outputs on at least three and differs on none (`a0 ** 3` against
+a world-v3 program that computes `a0 * a0 * a0`). Only the arguments each side
+uses count, in any order. Examples too slow to run (a second, 1 GB) are
+skipped; the 15 checks with fewer than three left count as matches. 42 dev and
+202 training tasks are, in that sense, tasks of world-v3's fit half.
 
 Values a world-v3 solution only passes through on the way, such as `len(arr)`
 or `n + 1`, are kept (owner, 2026-12-08): the eval asks for a whole program, and
@@ -79,13 +79,13 @@ them is `wandering_light/evals/data/stack_pbe_traced_v1/manifest.json`. The run
 directory holds the downloaded sources (`raw/`, with `SHA256SUMS`), every
 traced and graded value, and the solver's output (`best-dev.json`).
 
-This is the seventh carve, the first under the tasks-only rule. Five Codex
-reviews (`codex-review-1.md` to `codex-review-5.md` in the run directory) found
+This is the seventh carve, the first under the tasks-only rule. Six Codex
+reviews (`codex-review-1.md` to `codex-review-6.md` in the run directory) found
 what the earlier ones let through:
 - copies of one solution on both sides of the split;
 - world-v3 dev values in training: first by expression, then by behaviour,
   then world-v3 tasks whose final output no traced expression reaches, then
-  values that differ only in arguments they ignore;
+  values and tasks that differ only in arguments they ignore;
 - downloaded code run without a sandbox, then with `/run`, the checkout and
   every installed Python visible;
 - a step count that changed with bound-variable names, and counted a chained

@@ -22,7 +22,7 @@ program.
 | Split | Tasks | Use |
 |---|---|---|
 | `dev` | 600, 100 per step band (0–1, 2, 3, 4–5, 6–8, 9+) | tune on it; train nothing on it |
-| `train` | 2,869 | training; no solution here, or copy of one, also gave a `dev` task |
+| `train` | 2,867 | training; no solution here, or copy of one, also gave a `dev` task |
 
 Rows are `wandering_light.stack_pbe` task records with six shown examples and
 the rest held out. `summary` is the Python expression; `tags` are the source

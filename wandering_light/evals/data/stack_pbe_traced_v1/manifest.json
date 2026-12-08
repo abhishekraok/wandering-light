@@ -21,7 +21,7 @@
     },
     "also_a_world_v3_fit_task": {
       "dev": 42,
-      "train": 201
+      "train": 202
     },
     "by_band_and_family": {
       "dev": {
@@ -65,7 +65,7 @@
         "2": {
           "codeio": 196,
           "hand-written": 25,
-          "kodcode": 561
+          "kodcode": 559
         },
         "3": {
           "codeio": 67,
@@ -90,9 +90,9 @@
       }
     },
     "left_out_as_a_world_v3_eval_task": {
-      "codeio": 5
+      "codeio": 4
     },
-    "left_out_of_training_as_a_world_v3_dev_task": 147,
+    "left_out_of_training_as_a_world_v3_dev_task": 150,
     "left_out_of_training_as_sharing_a_solution_with_a_dev_task": 471,
     "solutions_traced": {
       "codeio": 7659,
@@ -100,7 +100,7 @@
       "output-rejected": 478,
       "outside-v3": 164
     },
-    "tasks": 3469,
+    "tasks": 3467,
     "values_graded": {
       "codeio": 3514,
       "kodcode": 38478,
@@ -113,7 +113,7 @@
       "output-rejected": 1893,
       "outside-v3": 755
     },
-    "world_v3_checks_undecided_and_left_out": 16,
+    "world_v3_checks_undecided_and_left_out": 15,
     "world_v3_solutions": {
       "world-dev": {
         "not_traced": [],
@@ -141,7 +141,7 @@
   "generator_description": "A task is one closed expression over one argument-type signature, each bound\nvariable renamed in its own scope (`[x for x in a0]` and `[n for n in a0]` are\none task). Of several instances the hand-written one is kept before CodeI/O's\nbefore KodCode's, then the first in sha1(id) order. A task that is a world-v3\neval task is left out of both sets: it gives that task's outputs on its examples\n(see reference()). A value a world-v3 solution only passes through on the way,\nsuch as `len(a0)`, is not left out (owner, 2026-12-08).\n\nDev takes PER_BAND tasks per step band, a third from each family (hand-written\nbenchmarks, CodeI/O, KodCode) in sha1(id) order, a short family's share going\nto the others in turn. Training is every other task, except those whose\nsolution also gave a dev task and those that are a world-v3 dev task, in the\nsame sense (train nothing on world-v3 dev). Copies of one solution\ncount as one: the same code once layout, comments and docstrings are set\naside, or KodCode's instruct (_I) and complete (_C) forms of one question.",
   "issue": "https://github.com/abhishekraok/wandering-light/issues/207",
   "provenance": {
-    "commit": "153f1e0",
+    "commit": "b449e41",
     "dirty": false,
     "inputs": {
       "graded-codeio.jsonl": "sha256:c97b394a699727b7c24a25d50c6656e43cc1ae098b454ad2ff9acb933774a070",
@@ -159,6 +159,7 @@
       "826c783de127514660a712bd5d71f53387a05b73d72968cb17a34e1b4cee4ab5  kodcode-train-00006-of-00015.parquet",
       "b57e9d45f0e97fa96cd1caabc5e472bba379d7f88f08f7e0d822cdd5d816d4a3  kodcode-train-00009-of-00015.parquet"
     ],
+    "regraded_at_commit": "f4df0f6",
     "run_dir": "checkpoints/traced-values-20261207",
     "sandbox": [
       "bwrap"
@@ -185,11 +186,11 @@
       "solutions": 460
     },
     "train": {
-      "bytes": 1022485,
+      "bytes": 1021816,
       "path": "stack_pbe_traced_v1_train.jsonl.gz",
-      "records": 2869,
-      "sha256": "sha256:8a63b8723d5cb109a20f1ba05415b5d591988a510dfda4e40e1b36983aaf6cf2",
-      "solutions": 1952
+      "records": 2867,
+      "sha256": "sha256:d70135b3a975ec9f79dc3119001c553f70992dc2e53fd65e6fa7343d8ced8441",
+      "solutions": 1950
     }
   }
 }
