@@ -63,6 +63,7 @@ For a new question, add a descriptively named Markdown file and link it below. W
 - [Can reconverging routes supply shortcut labels without another solver call?](meeting-pair-shorter-route-labels.md)
 - [Can search commit to a program skeleton and infer each quotation's sub-specification?](skeleton-first-subspec-search.md)
 - [Can solving the body of a top-level map improve coverage at the same task clock?](root-map-search.md)
+- [Does searching from the previous step's program reach the next step of a chain?](chain-extension-search.md)
 - [Can the beam spend less time checking each candidate while keeping the same search?](faster-beam-state-checks.md)
 - [Do capped witnesses, comparison features or resetting the beam improve verified coverage?](short-segment-training-and-search.md)
 - [Do the settled search and policy ladders stay flat on graded dev sets?](settled-ladders-on-graded-dev.md)

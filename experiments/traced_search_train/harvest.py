@@ -210,7 +210,7 @@ def style(ax, title):
     ax.spines["bottom"].set_color(GRID)
 
 
-def figure(train, dev, out):
+def figure(train, dev, out, note=None, dev_label="dev, BEST baseline"):
     panels = 2 if dev else 1
     fig, axes = plt.subplots(1, panels, figsize=(5.6 * panels, 4.0), squeeze=False)
     ax = axes[0][0]
@@ -254,7 +254,7 @@ def figure(train, dev, out):
             (-width / 2, width / 2),
             (
                 ("train, round one", train, "#257de0"),
-                ("dev, BEST baseline", dev, "#f47230"),
+                (dev_label, dev, "#f47230"),
             ),
             strict=True,
         ):
@@ -284,7 +284,9 @@ def figure(train, dev, out):
         ax.set_ylabel("solved, % of tasks in the band", fontsize=9, color=MUTED)
         ax.legend(frameon=False, fontsize=8, labelcolor=INK)
         style(ax, "Held-out solve rate by band")
-    fig.tight_layout()
+    if note:
+        fig.text(0.01, 0.005, note, fontsize=8, color=MUTED, ha="left", va="bottom")
+    fig.tight_layout(rect=(0, 0.04 if note else 0, 1, 1))
     fig.savefig(out, dpi=160)
 
 
@@ -293,6 +295,8 @@ def main(argv=None):
     parser.add_argument("tasks", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("--solve", nargs="+", type=Path, required=True)
+    parser.add_argument("--note", default=None, help="a line printed under the figure")
+    parser.add_argument("--dev-label", default="dev, BEST baseline")
     parser.add_argument("--dev", nargs=2, type=Path, metavar=("DEV_SOLVE", "DEV_TASKS"))
     args = parser.parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)
@@ -319,7 +323,7 @@ def main(argv=None):
     (args.out / "harvest.json").write_text(
         json.dumps(train, indent=2, sort_keys=True) + "\n"
     )
-    figure(train, dev, args.out / "harvest.png")
+    figure(train, dev, args.out / "harvest.png", args.note, args.dev_label)
     print(
         json.dumps(
             {
