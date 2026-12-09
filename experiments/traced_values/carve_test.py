@@ -3,7 +3,7 @@
     cd ~/repos/wandering-light
     uv run python experiments/traced_values/carve_test.py checkpoints/traced-values-20261207 \
         checkpoints/traced-values-20261207/payloads-final-carve \
-        checkpoints/traced-values-20261207/payloads-test-carve
+        checkpoints/traced-values-20261207/payloads-test-carve [--publish]
 
 Test takes TEST_PER_BAND training tasks per step band, a third from each family,
 in sha1(id) order: carve.py's rule for dev, applied to what dev left. Every other
@@ -11,6 +11,11 @@ training task that shares a source solution with a test task leaves training too
 as dev's siblings did. What remains is the new training split; dev is copied
 unchanged. Test is for confirming a claimed result once: nothing tunes on it or
 trains on it.
+
+--publish copies the three splits into wandering_light/evals/data/stack_pbe_traced_v1,
+rewrites its manifest and card for them, and uploads them to the private Hub
+dataset as a new revision (carve.py's own --publish does the same for dev and
+train). Revisions before this one keep the 2,867-task training split.
 """
 
 import gzip
@@ -27,11 +32,15 @@ from carve import (
     FAMILIES,
     FAMILY,
     NAME,
+    OUT,
+    REPO_ID,
     band,
     git,
     order,
     solution_groups,
 )
+
+from wandering_light import corpus_hub
 
 TEST_PER_BAND = 50
 
@@ -73,6 +82,7 @@ def write(path, payload):
             fh.write((json.dumps(row, sort_keys=True) + "\n").encode())
     return {
         "path": path.name,
+        "bytes": path.stat().st_size,
         "records": len(payload),
         "sha256": "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest(),
     }
@@ -115,6 +125,8 @@ def main():
     shutil.copyfile(carved / f"{NAME}_dev.jsonl.gz", out / f"{NAME}_dev.jsonl.gz")
     splits["dev"] = {
         "path": f"{NAME}_dev.jsonl.gz",
+        "bytes": (out / f"{NAME}_dev.jsonl.gz").stat().st_size,
+        "records": len(rows(out / f"{NAME}_dev.jsonl.gz")),
         "sha256": digest(out / f"{NAME}_dev.jsonl.gz"),
     }
 
@@ -141,6 +153,9 @@ def main():
         "sibling_ids": sorted(sibling),
     }
     (out / "test-carve.json").write_text(json.dumps(record, indent=1) + "\n")
+    if "--publish" in sys.argv[4:]:
+        kept = {r["behaviour"] for r in train} - test - sibling
+        publish(out, record, by_band(kept))
     print(
         json.dumps(
             {
@@ -154,6 +169,54 @@ def main():
             indent=1,
         )
     )
+
+
+def publish(out, record, train_by_band):
+    """Put the three splits in the tracked corpus directory and publish them."""
+    from huggingface_hub import HfApi
+
+    manifest = json.loads((OUT / corpus_hub.MANIFEST_NAME).read_text())
+    if manifest["splits"]["dev"]["sha256"] != record["splits"]["dev"]["sha256"]:
+        print("CAVEAT: dev differs from the tracked manifest's dev")
+    old_train = manifest["splits"]["train"]["records"]
+    for entry in record["splits"].values():
+        shutil.copyfile(out / entry["path"], OUT / entry["path"])
+    manifest.pop("hub", None)
+    manifest["splits"] = {s: record["splits"][s] for s in ("dev", "train", "test")}
+    manifest["config"]["test_per_band"] = TEST_PER_BAND
+    counts = manifest["counts"]
+    sibling = record["left_out_of_training_as_sharing_a_solution_with_a_test_task"]
+    counts["by_band_and_family"]["train"] = train_by_band
+    counts["by_band_and_family"]["test"] = record["by_band_and_family"]["test"]
+    counts["left_out_of_training_as_sharing_a_solution_with_a_test_task"] = sibling
+    counts["tasks"] = sum(e["records"] for e in manifest["splits"].values())
+    # carve.py counted this over the training split before the test carve; recounting
+    # it per split needs carve.py's world-v3 checks rerun
+    fit = counts["also_a_world_v3_fit_task"]
+    fit[f"train before the test carve ({old_train} tasks)"] = fit.pop("train")
+    manifest["test_carve"] = {
+        "generator": "experiments/traced_values/carve_test.py",
+        **{k: record[k] for k in ("command", "rule", "script_sha256", "commit")},
+        "dirty": record["dirty"],
+        "inputs": record["inputs"],
+        "test_ids_and_siblings": "test-carve.json in the run's payloads-test-carve",
+    }
+    (OUT / corpus_hub.MANIFEST_NAME).write_text(
+        json.dumps(manifest, indent=2, sort_keys=True) + "\n", "utf-8"
+    )
+    corpus_hub.verify_corpus_files(OUT)
+    if not HfApi().dataset_info(REPO_ID).private:
+        sys.exit(f"{REPO_ID} is public: a push is a release (owner's call)")
+    revision = corpus_hub.publish_corpus(
+        OUT,
+        repo_id=REPO_ID,
+        private=True,
+        extra_files=[OUT / "README.md"],
+        commit_message=f"Add a locked test split to {NAME}",
+    )
+    corpus_hub.verify_published_corpus(OUT, repo_id=REPO_ID, revision=revision)
+    corpus_hub.record_hub_location(OUT, repo_id=REPO_ID, revision=revision)
+    print(f"published {REPO_ID} @ {revision} (private)")
 
 
 if __name__ == "__main__":

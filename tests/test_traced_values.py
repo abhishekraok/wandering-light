@@ -5,6 +5,7 @@ from __future__ import annotations
 import ast
 import hashlib
 import importlib.util
+import itertools
 import json
 import re
 import sys
@@ -268,6 +269,9 @@ def test_manifest_counts_agree_and_dev_is_per_band():
         )
     per_band = {sum(row.values()) for row in by_band["dev"].values()}
     assert per_band == {manifest["config"]["per_band"]}
+    if "test" in manifest["splits"]:
+        per_band = {sum(row.values()) for row in by_band["test"].values()}
+        assert per_band == {manifest["config"]["test_per_band"]}
     assert manifest["counts"]["tasks"] == sum(
         e["records"] for e in manifest["splits"].values()
     )
@@ -292,7 +296,8 @@ def test_fetched_payloads_keep_dev_and_training_solutions_apart():
             re.sub(r"^(kodcode-.*)_[IC]$", r"\1", t.behaviour.rsplit("@", 1)[0])
             for t in tasks
         }
-    assert not parents["dev"] & parents["train"]
+    for a, b in itertools.combinations(parents, 2):
+        assert not parents[a] & parents[b], (a, b)
 
 
 def test_atlas_sample_takes_twenty_per_band_caps_solves_and_keeps_the_pinned_task():

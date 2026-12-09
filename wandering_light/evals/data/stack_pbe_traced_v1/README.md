@@ -7,6 +7,8 @@ configs:
     path: stack_pbe_traced_v1_dev.jsonl.gz
   - split: train
     path: stack_pbe_traced_v1_train.jsonl.gz
+  - split: test
+    path: stack_pbe_traced_v1_test.jsonl.gz
 ---
 
 # `stack_pbe_traced_v1`
@@ -22,7 +24,8 @@ program.
 | Split | Tasks | Use |
 |---|---|---|
 | `dev` | 600, 100 per step band (0–1, 2, 3, 4–5, 6–8, 9+) | tune on it; train nothing on it |
-| `train` | 2,867 | training; no solution here, or copy of one, also gave a `dev` task |
+| `train` | 2,344 | training; no solution here, or copy of one, also gave a `dev` or `test` task |
+| `test` | 300, 50 per step band | locked: confirm a result tuned on `dev` once; never tune or train on it |
 
 Rows are `wandering_light.stack_pbe` task records with six shown examples and
 the rest held out. `summary` is the Python expression; `tags` are the source
@@ -32,6 +35,12 @@ dataset, `traced`, the family (`hand-written`, `codeio`, `kodcode`) and
 Baseline on `dev`, the repository's pinned recipe
 (`python -m wandering_light.solve`, beam 64 × depth 48, CPU): **89 of 600**,
 39 / 25 / 12 / 8 / 4 / 1 per 100 across the six bands.
+
+`test` was carved out of the 2,867-task training split of the first revision
+(`50a239f4`) by the rule `dev` was chosen by; 223 more training tasks that share a
+source solution with a `test` task left training with it
+(`experiments/traced_values/carve_test.py`). Programs searched or trained on
+before the test carve may have seen `test` tasks.
 
 The tracked `manifest.json` pins the payloads and records how they were built
 (`experiments/traced_values/`). A world-v3 eval task is in neither split and a
