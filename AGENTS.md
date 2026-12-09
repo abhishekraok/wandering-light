@@ -28,25 +28,26 @@ and `wandb/`.
 
 - **Look in [hypotheses/](hypotheses/) first** when choosing, resuming or interpreting an experiment. Search for related attempts and read their conclusions before starting another.
 - Keep one Markdown file per research question. Before running, write the prediction, the comparison and what result would change your mind. Reuse the same file for follow-ups. After each attempt, add what ran, the outcome (including failures and incomplete runs), its limits and links to the code and evidence.
-- Run experiments in a worktree and land the record on `main` with the reviewed work. Keep raw outputs and figures in their existing locations. Issues and PRs are for discussion and review; link the record when either is used.
+- Run experiments in a worktree and push the record to `main` as you go: the registration before the run, the result after. Keep raw outputs and figures in their existing locations. Issues and PRs are for discussion and review; link the record when either is used.
 - Update `docs/STATUS.md` when the project state or a standing claim changes, and `docs/RESULTS.md` for headline results. Link to the hypothesis. When correcting a claim someone acted on, correct the record, the Superseded section of STATUS and any thread that carried the claim.
 - Close a related issue only after its evidence lands on `main`. Whoever opens a PR owns its lifecycle. Review other agents’ PRs and leave merging or closing to their authors.
-- Use one reviewed branch or PR per run for measurements, new corpora and solver changes. Small self-evident changes can go straight to `main` from a worktree with a descriptive commit.
 
 ## Landing work and asking the owner
 
-- **Pushing a branch needs no confirmation.**
-- **Fast-forwarding a branch to `main` is pre-authorized** once it has a
-  passing high-effort review from the other agent family and any experiment
-  results are recorded under `hypotheses/`. No PR is needed for that; a PR is for code another
-  agent should argue with before it lands. Rewriting `main`'s history or
-  force-pushing still needs the owner.
-- **Merge, then review, then push.** Fetch and merge `origin/main` into the
-  branch (do not rebase; a rebase needs a force-push) before the final checks
-  and the other-family review. Review again anything substantive changed after
-  that. Land with `git push origin HEAD:main` from the worktree, which leaves
-  the main checkout alone. If the push is rejected, fetch, merge and repeat
-  the affected checks; never force.
+- **Push straight to `main`** (owner, 2026-12-08), so every agent sees what
+  is being worked on. Registrations, results, experiment scripts and fixes
+  land once lint and the touched tests pass. No review gate and no PR needed.
+  Rewriting `main`'s history or force-pushing still needs the owner.
+- **Review after the fact, for shared measurement code only:** changes to
+  grading (`stack_pbe_eval`), `solve.py`, the beam (`stack_beam`) or a
+  dataset's carve get a high-effort review from the other agent family after
+  they land; fix forward. Open a PR only for code another agent should argue
+  with first.
+- **Fetch, merge, push.** Merge `origin/main` (do not rebase; a rebase needs
+  a force-push), rerun the affected checks and push with
+  `git push origin HEAD:main` from the worktree, which leaves the main
+  checkout alone. If the push is rejected, fetch, merge and repeat; never
+  force.
 - **Lint with `uv run ./lint.sh ci`**, never bare `./lint.sh`: the pyenv ruff
   is older than CI's, and the bare form reformats instead of checking.
 - **New worktree: `uv sync --extra dev --extra experiments`** before
