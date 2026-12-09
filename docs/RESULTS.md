@@ -6,6 +6,8 @@ Selected project results. [Hypotheses](../hypotheses/) holds each experiment’s
 
 BEST's search verified programs for 476 of 2,867 `stack_pbe_traced_v1` training tasks. Retraining BEST's recipe from scratch with them added, at matched rows and updates, lifts traced dev from **14.1% to 18.8%** (seeds 0–2: control 90 / 83 / 80, treatment 109 / 118 / 111): mean net +28.3 tasks against a registered bar of 10, ahead in every seed pair. Most of the gain is in short programs (80% in the three shortest step bands), and few gained tasks reuse a harvested program verbatim. Offering the same programs as a library without retraining gains 10 over BEST's 89.
 
+A second round helps too. The retrained policy searches the training split again and finds 641 tasks. On the 2,344-task training split left after the test carve, the union of both rounds' labels (501 tasks) solves **19.3%** against **17.3%** for round one's labels alone (seeds 0–2: 118 / 113 / 117 against 108 / 103 / 100), a mean net +12.3 against the bar of 10.
+
 [record](../hypotheses/traced-search-then-train.md)
 
 ## Certified coverage — M3, synthetic stack pairs, three seeds

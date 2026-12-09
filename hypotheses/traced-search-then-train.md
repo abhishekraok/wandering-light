@@ -1,6 +1,6 @@
 # Does training on the programs search finds on traced tasks raise coverage?
 
-**Round one helps, as registered (December 8).** Retraining on the programs BEST's search found on traced training tasks takes traced dev from 14.1% to 18.8% (control 90/83/80, treatment 109/118/111 of 600 on seeds 0–2): a mean net gain of +28.3 tasks against a bar of 10, ahead in all three seed pairs. 80% of the gain is in bands 0–1, 2 and 3, and only 5–7% of gained tasks reuse a harvested program verbatim. Reusing the harvested programs as a library without retraining gains 10 over BEST. On world-v3 dev it neither helps nor dilutes (mean 13.0 against 11.7 of 258). Round two's search started at 15:08 PT; its readout is registered below.
+**Round one helps, as registered (December 8).** Retraining on the programs BEST's search found on traced training tasks takes traced dev from 14.1% to 18.8% (control 90/83/80, treatment 109/118/111 of 600 on seeds 0–2): a mean net gain of +28.3 tasks against a bar of 10, ahead in all three seed pairs. 80% of the gain is in bands 0–1, 2 and 3, and only 5–7% of gained tasks reuse a harvested program verbatim. Reusing the harvested programs as a library without retraining gains 10 over BEST. On world-v3 dev it neither helps nor dilutes (mean 13.0 against 11.7 of 258). **Round two helps too, as registered (December 8).** On the new 2,344-task training split, round two solves 118/113/117 against round one clean's 108/103/100: net +10/+10/+17, mean +12.3 against the bar of 10, ahead in every seed pair (19.3% against 17.3%). The prediction (mean +5, likely null) missed high. Round three, the registered next step, is held for the owner: see the end of the round-two result.
 
 BEST solves 89 of the 600 traced dev tasks of the final carve ([traced-library-data](traced-library-data.md)). This record asks whether the programs it finds on the traced training tasks, added to its policy's training data, make the retrained policy solve more dev tasks, in which step bands, and whether repeating the loop adds more. Nothing below is a result yet.
 
@@ -110,6 +110,38 @@ Figure: `readout-r1-final/readout.png`. Counts and task lists: `readout-r1-final
 - **Hurts:** stop the loop and keep round one.
 
 **RL follow-up, parked (December 8):** [rl-versus-expert-iteration](rl-versus-expert-iteration.md) drafted a 1–2 h CPU gate asking whether groups of programs sampled from BEST get mixed rewards on enough training tasks for plain RL to learn from. The owner put RL on hold ("I agree we need beam"). Nothing ran.
+
+## Round two: result (December 8)
+
+**Search.** Round one's treatment seed 0 verified programs for 641 of the 2,867 training tasks (22.4%; round one's BEST search: 476, 16.6%), in 9,877 s of CPU on a contended machine, inside the predicted 560–650. 219 came from the in-run library. Joined to the new 2,344-task training split, round two has labels for 455 tasks, round one clean for 366, and the union for 501 (+135 tasks, +37%):
+
+| labels | 0-1 | 2 | 3 | 4-5 | 6-8 | 9+ | total |
+|---|---|---|---|---|---|---|---|
+| round one clean | 92 | 146 | 63 | 55 | 10 | 0 | 366 |
+| round two's search alone | 120 | 182 | 80 | 61 | 12 | 0 | 455 |
+| union (trained) | 126 | 201 | 91 | 71 | 12 | 0 | 501 |
+
+**Training.** Token gaps against the control: round one clean −0.88%, union −1.47%, both under 2%. Seeds 0–2, CUDA, about 5.5 min each. W&B, seeds 0/1/2: round one clean [1q50xbah](https://wandb.ai/abhishekraok-na/wandering-light-rollout-policy/runs/1q50xbah), [to4836gl](https://wandb.ai/abhishekraok-na/wandering-light-rollout-policy/runs/to4836gl), [21uwvm97](https://wandb.ai/abhishekraok-na/wandering-light-rollout-policy/runs/21uwvm97); union [lysq3v7t](https://wandb.ai/abhishekraok-na/wandering-light-rollout-policy/runs/lysq3v7t), [5y29tw0n](https://wandb.ai/abhishekraok-na/wandering-light-rollout-policy/runs/5y29tw0n), [xjg7unpd](https://wandb.ai/abhishekraok-na/wandering-light-rollout-policy/runs/xjg7unpd).
+
+**Dev (600 tasks, held-out graded).**
+
+| arm | s0 | s1 | s2 | mean | 0-1 | 2 | 3 | 4-5 | 6-8 | 9+ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **round two (union)** | 118 | 113 | 117 | **116.0** (19.3%) | 50.3 | 35.3 | 14.3 | 8.7 | 6.3 | 1.0 |
+| round one clean | 108 | 103 | 100 | 103.7 (17.3%) | 45.3 | 31.3 | 14.3 | 7.7 | 4.3 | 0.7 |
+| round one (2,867-task split) | 109 | 118 | 111 | 112.7 (18.8%) | 48.0 | 35.3 | 14.3 | 9.7 | 5.3 | 0.0 |
+| control | 90 | 83 | 80 | 84.3 (14.1%) | 37.3 | 26.7 | 11.0 | 5.3 | 3.7 | 0.3 |
+
+- **Registered reading: helps.** Seed pairs gain 20/20/27 tasks and lose 10/10/10: net +10, +10, +17, mean +12.3 against the bar of 10 and ahead in every pair. `readout.py` printed a bar of 8 (round one clean's own range); the registered bar is 10, and the reading is the same under either. The prediction (+5, from −3 to +12) missed high: the second round was not saturated.
+- **Where.** Summed over seeds, the gained tasks are 22 in 0–1, 19 in 2, 7 in 3, 8 in 4–5, 9 in 6–8 and 2 in 9+. 19 of the 67 gains (28%) are in 4–5 and above, though each of those bands' means moves by only 1–2 tasks. 2–3 gained tasks per seed reuse a harvested program verbatim.
+- **Round one clean missed its prediction low.** 103.7 against 104–113. Losing 23% of round one's labels cost about 9 tasks on dev (112.7 to 103.7), so labels still buy coverage at this scale.
+- **Round two against round one as trained** is +3.3, but round one trained on 110 more labels, 41 of them on test tasks, so the clean contrast is the registered one.
+- **Cost.** Each round costs about 2.7 h of CPU search on the training split plus 17 min of GPU training; dev search stays at BEST's cost (0.91–0.97× BEST's executions).
+- **Not run on world-v3 dev or test.** Round two's checkpoints trained only on the new split, so they may be read on test; the owner scores test.
+
+**Next (held for the owner, December 8).** The registered next step is round three from round two's seed 0. Two things changed since it was registered. The Codex auto-research branch `codex/traced-stack-dsl` solves 49.5% of dev at 0.16× BEST's wall clock with a portfolio of native stack searches (independently re-graded: 297/600), and it already runs its own clean expert iteration with that stronger searcher (63.5% of clean train found). A round three with BEST's beam would also share the CPU with that session for about 3 h. The open choice: round three as registered, or stop here and leave expert iteration to the stronger searcher, offering it round two's 501 labels.
+
+Readout: `checkpoints/traced-search-train-20261207/readout-r2/{readout.json,readout.png}`, `readout-r2.out`; dev rows `dev-r2/`; harvests `round2/{harvest-r1clean,harvest-r2,union}/`; driver `round2/on-round2.sh` and its log.
 
 ## Code and evidence
 
