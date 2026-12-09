@@ -44,6 +44,7 @@ For a new question, add a descriptively named Markdown file and link it below. W
 - [Does teaching short write-run cycles improve v4 search?](staged-witness-training.md)
 - [Does training on shorter programs found by the solver improve coverage?](self-shortened-training-witnesses.md)
 - [Does training on the programs search finds on traced tasks raise coverage?](traced-search-then-train.md)
+- [Do a strong search's witnesses teach BEST's policy more than its own harvest?](traced-expert-witness-training.md)
 - [Which TypedList policy size minimizes solve cost?](compute-optimal-typed-list-policy.md)
 
 ## Search, libraries and intermediate states

@@ -12,7 +12,8 @@ the control. With ``--pair`` it also prints the registered reading of
 traced-search-then-train: helps when the mean net gain is at least max(R, 6)
 and the treatment is ahead in every pair (R is the control's range over seeds),
 hurts when it is behind in every pair by a mean of at least that, null when the
-mean is within it, and mixed otherwise. ``--found`` is the treatment's added training tasks: a dev solve
+mean is within it, and mixed otherwise; ``--bar`` replaces max(R, 6) with a
+registered bar. ``--found`` is the treatment's added training tasks: a dev solve
 the treatment gains is counted as verbatim when its program is one of theirs.
 Writes ``readout.json`` and ``readout.png`` to OUT and prints a table.
 """
@@ -126,6 +127,9 @@ def main(argv=None):
     )
     parser.add_argument("--pair", nargs=2, metavar=("TREATMENT", "CONTROL"))
     parser.add_argument("--found", type=Path)
+    parser.add_argument(
+        "--bar", type=int, help="the registered bar (default: max(R, 6) of CONTROL)"
+    )
     args = parser.parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)
     tasks = load(args.dev)
@@ -170,7 +174,7 @@ def main(argv=None):
         a, b = (arms[n] for n in args.pair)
         pairs = [contrast(x, y, bands, found) for x, y in zip(a, b, strict=False)]
         nets = [p["net"] for p in pairs]
-        bar = max(record["arms_summary"][args.pair[1]]["range"], 6)
+        bar = args.bar or max(record["arms_summary"][args.pair[1]]["range"], 6)
         gain = mean(nets)
         reading = (
             "helps"
@@ -197,7 +201,8 @@ def main(argv=None):
         if len(nets) > 1:
             print(
                 f"registered reading: {reading} "
-                f"(mean net {gain:+.2f}, bar max(R, 6) = {bar})"
+                f"(mean net {gain:+.2f}, bar {bar}"
+                + (")" if args.bar else " = max(R, 6))")
             )
     (args.out / "readout.json").write_text(
         json.dumps(record, indent=2, sort_keys=True) + "\n"
