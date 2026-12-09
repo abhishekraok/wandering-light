@@ -149,7 +149,8 @@ def run(
         )
         for position, row in enumerate(record["rows"]):
             row["task_index"] = indices[position] if indices else position
-            row["bucket"] = co.bucket_of(row["length"])
+            # traced tasks carry no witness (length 0), so they have no length bucket
+            row["bucket"] = co.bucket_of(row["length"]) if row["length"] else None
         out.write_text(json.dumps(record, indent=2, sort_keys=True) + "\n")
         log(f"RESULT {name}: {summary.line()}")
 

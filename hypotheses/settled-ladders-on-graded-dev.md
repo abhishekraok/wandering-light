@@ -1,6 +1,6 @@
 # Do the settled search and policy ladders stay flat on graded dev sets?
 
-**World-v3 dev, December 8: beam width is not flat. Beams 64, 128, 256, 512 and 1024 solve 11, 11, 14, 17 and 19 of 258.** b512 is net +6 over BEST, at 7.6× its executions. b1024 is net +8 over BEST at 15× its executions, but only +2 over b512, under the registered bar of 3, so width flattens past b512. Both depths and both larger policies stay within one task of BEST. The prediction (all flat) missed on width. The traced dev cells are running.
+**World-v3 dev, December 8: beam width is not flat. Beams 64, 128, 256, 512 and 1024 solve 11, 11, 14, 17 and 19 of 258.** b512 is net +6 over BEST, at 7.6× its executions. b1024 is net +8 over BEST at 15× its executions, but only +2 over b512, under the registered bar of 3, so width flattens past b512. Both depths and both larger policies stay within one task of BEST. The prediction (all flat) missed on width. **Traced dev, December 8: b512 solves 124 of 600 (20.7%) against BEST's 89, net +35, at 7.2× BEST's executions.** It moves, well past the bar of 10 and the prediction of +8 to +18. Expert iteration's round one gets 18.8% at 1× ([traced-search-then-train](traced-search-then-train.md)). The other traced cells were dropped (owner, December 8): the open question is accuracy at fixed compute, which width cannot answer.
 
 Beam width, depth, policy size and world training data were each called flat ([v4-beam-width-and-cost](v4-beam-width-and-cost.md), [world-v3-depth-and-training-data](world-v3-depth-and-training-data.md), [staged-policy-size](staged-policy-size.md)). That reading came from 44 world-v3 eval tasks, where the baseline solves 1, and from the 300-task v4 cohort. Two dev sets now have graded difficulty and baselines well above zero. On the world-v3 dev half (258 tasks), BEST solves 11, 9 of them in the 43 tasks at 20 ops or fewer ([world-v3-dev-split](world-v3-dev-split.md)). On traced dev it solves about 15% of 600 tasks across six step bands ([traced-library-data](traced-library-data.md)). This record re-reads the ladders there. Item 3 of the traced search-then-train brief.
 
@@ -75,6 +75,23 @@ Read with `experiments/traced_search_train/ladders.py`. Cell rows: `ladders/worl
 **Prediction**, updated after world-v3 dev and before any traced dev cell. Width moves here too: b256 by +4 to +10 and b512 by +8 to +18, mostly in bands 2–4-5. Depth, size and world data stay flat, within ±5. This supersedes the earlier all-flat prediction for the width cells only.
 
 **Deferred (December 8, 17:07 PT).** Lane B's traced dev cells (b256, the world arm `1m-s0-e3`, d192 and b128) were stopped at the owner's word to free CPU for a Codex auto-research session. b256 had searched 197 of 600 tasks; its ungraded rows are parked in `ladders/traced-dev/stopped-for-codex/`, which is not a result. Lane A (b512, 2m, 10m, d96) continues. Lane B reruns once the CPU is free.
+
+**Dropped (December 8, 18:44 PT).** The owner asked whether the ladder lanes were still needed ("IIUC it is a bunch of hyper parameter sweep") and agreed to stop after b512. The open question is now accuracy at fixed compute: a wider beam spends more by construction, and model size belongs to the Codex auto-research session, whose prompt lets it choose the model. Lane A's 2m, 10m and d96 cells never started. Lane B (b256, the world arm, d192, b128) is not rerun, for the same reasons.
+
+## Result: b512 on traced dev (December 8)
+
+| cell | solved | gain | loss | net | 0-1 | 2 | 3 | 4-5 | 6-8 | 9+ | executions | wall clock |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| BEST | 89 | | | | 39 | 25 | 12 | 8 | 4 | 1 | 188M | 1,911 s |
+| **b512** | **124** | 40 | 5 | **+35** | 50 (+11) | 38 (+13) | 17 (+5) | 12 (+4) | 6 (+2) | 1 (+0) | 1,360M (7.2×) | 15,144 s (7.9×) |
+
+- **Width moves on traced dev, by more than predicted.** +35 against a bar of max(R, 6) = 10, and above the registered +8 to +18. As on world-v3 dev, the gains are in the short bands: 0-1, 2 and 3 take 29 of the 35. The 9+ band gains nothing.
+- **The gains are search, not recall.** 37 of the 40 gained tasks come from search and 3 from the in-run library. Shown-example fits that fail held-out rise from 28 to 36.
+- **Against training.** Round one of expert iteration solves 109/118/111 at 0.97–1.01× BEST's executions (mean 18.8%); b512 solves 20.7% at 7.2×. Training buys about two thirds of what the 8× wider beam buys, at no extra search. The two are not exclusive: the round-one policy at b512 was not run.
+- **Cost caveat.** Wall clock ran on a contended CPU, alongside round two's search, so 7.9× overstates it; executions (7.2×) are the cleaner ratio. The 600 s per-task cap never bound: the slowest task took 86 s.
+- **Not a clean exit.** After the 600th task, `best_system_cells.py` failed while adding a length bucket to each row, because traced tasks have no witness length. `solve_file` had already written every row to `timing/b512.json` (commit `4d8320b`, clean); only the cell's own metadata block is missing. Fixed for later runs.
+
+Figure: `ladders/traced-dev/width-vs-training.png` (`width-vs-training.py` beside it); the ladder table is `ladders-traced-dev.json` and `.png`, from `ladders.py`.
 
 ## Code and evidence
 
