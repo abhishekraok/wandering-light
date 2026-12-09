@@ -12,7 +12,8 @@
     "input_seed": 17,
     "passing_calls_per_solution": 40,
     "per_band": 100,
-    "shown": 6
+    "shown": 6,
+    "test_per_band": 50
   },
   "corpus": "stack_pbe_traced_v1",
   "counts": {
@@ -21,7 +22,7 @@
     },
     "also_a_world_v3_fit_task": {
       "dev": 42,
-      "train": 202
+      "train before the test carve (2867 tasks)": 202
     },
     "by_band_and_family": {
       "dev": {
@@ -56,36 +57,68 @@
           "kodcode": 58
         }
       },
-      "train": {
+      "test": {
         "0-1": {
-          "codeio": 163,
-          "hand-written": 86,
-          "kodcode": 249
+          "codeio": 17,
+          "hand-written": 17,
+          "kodcode": 16
         },
         "2": {
-          "codeio": 196,
-          "hand-written": 25,
-          "kodcode": 559
+          "codeio": 17,
+          "hand-written": 17,
+          "kodcode": 16
         },
         "3": {
-          "codeio": 67,
+          "codeio": 24,
           "hand-written": 4,
-          "kodcode": 445
+          "kodcode": 22
         },
         "4-5": {
-          "codeio": 39,
+          "codeio": 24,
           "hand-written": 4,
-          "kodcode": 646
+          "kodcode": 22
         },
         "6-8": {
           "codeio": 5,
           "hand-written": 0,
-          "kodcode": 311
+          "kodcode": 45
         },
         "9+": {
           "codeio": 0,
           "hand-written": 0,
-          "kodcode": 68
+          "kodcode": 50
+        }
+      },
+      "train": {
+        "0-1": {
+          "codeio": 138,
+          "hand-written": 62,
+          "kodcode": 223
+        },
+        "2": {
+          "codeio": 148,
+          "hand-written": 5,
+          "kodcode": 513
+        },
+        "3": {
+          "codeio": 31,
+          "hand-written": 0,
+          "kodcode": 399
+        },
+        "4-5": {
+          "codeio": 8,
+          "hand-written": 0,
+          "kodcode": 588
+        },
+        "6-8": {
+          "codeio": 0,
+          "hand-written": 0,
+          "kodcode": 220
+        },
+        "9+": {
+          "codeio": 0,
+          "hand-written": 0,
+          "kodcode": 9
         }
       }
     },
@@ -94,13 +127,14 @@
     },
     "left_out_of_training_as_a_world_v3_dev_task": 150,
     "left_out_of_training_as_sharing_a_solution_with_a_dev_task": 471,
+    "left_out_of_training_as_sharing_a_solution_with_a_test_task": 223,
     "solutions_traced": {
       "codeio": 7659,
       "kodcode": 29184,
       "output-rejected": 478,
       "outside-v3": 164
     },
-    "tasks": 3467,
+    "tasks": 3244,
     "values_graded": {
       "codeio": 3514,
       "kodcode": 38478,
@@ -142,7 +176,7 @@
   "hub": {
     "repo_id": "abhishekraok/wandering-light-stack-pbe-traced-v1",
     "repo_type": "dataset",
-    "revision": "50a239f450c1181bf5dbaec38ce7f624916a6918"
+    "revision": "255ab024042dd21079476ca7619e72a452328a52"
   },
   "issue": "https://github.com/abhishekraok/wandering-light/issues/207",
   "provenance": {
@@ -187,15 +221,33 @@
       "bytes": 198575,
       "path": "stack_pbe_traced_v1_dev.jsonl.gz",
       "records": 600,
-      "sha256": "sha256:c2ff6e0a29dfb76231a51a3a950f87d9226f8cb55163b809d960a9c62cf2c7ee",
-      "solutions": 460
+      "sha256": "sha256:c2ff6e0a29dfb76231a51a3a950f87d9226f8cb55163b809d960a9c62cf2c7ee"
+    },
+    "test": {
+      "bytes": 105222,
+      "path": "stack_pbe_traced_v1_test.jsonl.gz",
+      "records": 300,
+      "sha256": "sha256:e6b19e54d87f0950f83807429c6025b013ae73612ca32997fe6ca2626ec8c79b"
     },
     "train": {
-      "bytes": 1021816,
+      "bytes": 836919,
       "path": "stack_pbe_traced_v1_train.jsonl.gz",
-      "records": 2867,
-      "sha256": "sha256:d70135b3a975ec9f79dc3119001c553f70992dc2e53fd65e6fa7343d8ced8441",
-      "solutions": 1950
+      "records": 2344,
+      "sha256": "sha256:f605bfc097642ef92f9ea827964fd2a6a9716bb6ed51f62e84f6e7268384f00c"
     }
+  },
+  "test_carve": {
+    "command": "cd ~/repos/wandering-light\n    uv run python experiments/traced_values/carve_test.py checkpoints/traced-values-20261207         checkpoints/traced-values-20261207/payloads-final-carve         checkpoints/traced-values-20261207/payloads-test-carve [--publish]",
+    "commit": "0f21e4e",
+    "dirty": false,
+    "generator": "experiments/traced_values/carve_test.py",
+    "inputs": {
+      "dev": "sha256:c2ff6e0a29dfb76231a51a3a950f87d9226f8cb55163b809d960a9c62cf2c7ee",
+      "sources.jsonl": "sha256:0aa799d3ea646b098f879979aee61c52c51dc13e0ea8fb942c9dc70881b7d70f",
+      "train": "sha256:d70135b3a975ec9f79dc3119001c553f70992dc2e53fd65e6fa7343d8ced8441"
+    },
+    "rule": "Test takes TEST_PER_BAND training tasks per step band, a third from each family,\nin sha1(id) order: carve.py's rule for dev, applied to what dev left. Every other\ntraining task that shares a source solution with a test task leaves training too,\nas dev's siblings did. What remains is the new training split; dev is copied\nunchanged. Test is for confirming a claimed result once: nothing tunes on it or\ntrains on it.",
+    "script_sha256": "sha256:23be5ddb6a443986fc1d0194f82d01366f29cdbf5aaf600d47d3550c1f2cb7c1",
+    "test_ids_and_siblings": "test-carve.json in the run's payloads-test-carve"
   }
 }
