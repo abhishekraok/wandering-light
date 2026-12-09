@@ -74,6 +74,7 @@ For a new question, add a descriptively named Markdown file and link it below. W
 - [Does adding noise to beam retention recover verified training behaviours?](randomized-beam-retention.md)
 - [Does caching a list’s structural hash reduce end-to-end search time?](list-hash-memo.md)
 - [Does learning to choose authoring macros improve world-v3 search?](world-macros-as-policy-actions.md)
+- [Given the same library words, does a policy-guided beam match enumerative search on traced dev?](policy-beam-with-library-words.md)
 - [Does replaying prior solves improve coverage or cost?](solved-program-replay.md)
 - [Is enumerating short write-run cycles a manageable action space?](enumerating-short-cycles.md)
 - [What changes when beam search drops paths outside an absolute score band?](beam-score-band.md)
