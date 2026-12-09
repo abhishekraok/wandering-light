@@ -96,6 +96,14 @@ Figure: `readout-r1-final/readout.png`. Counts and task lists: `readout-r1-final
 
 **Prediction.** Round two finds 560–650 of the 2,867 training tasks, most of round one's 476 among them. The union is about 600, the new tasks mostly in bands 2–4-5. On dev, round two against round one has a mean net of +5 (−3 to +12): most likely **null**. The new tasks add about 2 points of the rows (7% to about 9%), and round one already took the easy gains.
 
+**Amended December 8, before any round-two training: the locked test split.** The owner carved a test split out of training ([traced-library-data](traced-library-data.md)). The 300 test tasks and 223 that share a solution with one leave training, which drops to 2,344 tasks (`payloads-test-carve/`, train `f605bfc0…`). 73 of round one's 476 labels fall in those tasks (41 test, 32 siblings), so the registered contrast changes:
+- **Both arms train only on the new training split.** `harvest.py` joins each round's rows to the new train file. Library fits first found on a removed task drop out, as before.
+- **Baseline arm: round one clean.** Round one's rows joined to the new train file (about 400 tasks), retrained with seeds 0–2.
+- **Round two:** round one clean's labels, plus programs for tasks only round two found, on the new train file.
+- **Primary contrast:** round two against round one clean, seed by seed, with the reading and bar (10) unchanged. Round one clean against round one is reported.
+- **Prediction for round one clean:** within 5 tasks of round one's mean of 112.7 on dev. The round-two prediction stands, against round one clean.
+- Round one's own checkpoints trained on 41 test tasks' programs and are never read on test.
+
 **What would change the plan.**
 - **Adds:** run round three from round two's seed 0.
 - **Null:** the loop saturates at beam 64 after one round. The next harvest uses a wider beam, if the traced-dev width cells of [settled-ladders-on-graded-dev](settled-ladders-on-graded-dev.md) move, or chain extension for the long bands.
