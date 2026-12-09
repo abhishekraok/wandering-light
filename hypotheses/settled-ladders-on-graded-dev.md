@@ -74,6 +74,8 @@ Read with `experiments/traced_search_train/ladders.py`. Cell rows: `ladders/worl
 
 **Prediction**, updated after world-v3 dev and before any traced dev cell. Width moves here too: b256 by +4 to +10 and b512 by +8 to +18, mostly in bands 2–4-5. Depth, size and world data stay flat, within ±5. This supersedes the earlier all-flat prediction for the width cells only.
 
+**Deferred (December 8, 17:07 PT).** Lane B's traced dev cells (b256, the world arm `1m-s0-e3`, d192 and b128) were stopped at the owner's word to free CPU for a Codex auto-research session. b256 had searched 197 of 600 tasks; its ungraded rows are parked in `ladders/traced-dev/stopped-for-codex/`, which is not a result. Lane A (b512, 2m, 10m, d96) continues. Lane B reruns once the CPU is free.
+
 ## Code and evidence
 
 Run output: `checkpoints/traced-search-train-20261207/ladders/` in the main checkout.
