@@ -123,7 +123,9 @@ def main():
         return {b: {f: c[b, f] for f in FAMILIES} for b, _, _ in BANDS}
 
     record = {
-        "rule": __doc__.split("\n\n")[1].strip(),
+        "command": __doc__.split("\n\n")[1].strip(),
+        "rule": __doc__.split("\n\n")[2].strip(),
+        "script_sha256": digest(Path(__file__)),
         "test_per_band": TEST_PER_BAND,
         "commit": git("rev-parse", "--short", "HEAD"),
         "dirty": bool(git("status", "--porcelain", "--untracked-files=no")),
