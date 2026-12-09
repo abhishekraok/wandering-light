@@ -227,3 +227,22 @@ def test_train_prior_conditions_on_previous_op_and_open_quotation():
     assert inside["condition"] == "after ] inside an open quotation"
     assert inside["ops"] == {"i": 1.0}
     assert prior.after(["swap"])["n"] == 0 and prior.after(["swap"])["ops"] == {}
+
+
+def test_a_split_without_witnesses_or_a_cohort_still_serves(tasks):
+    """Traced dev tasks carry no witness and no eval split: no bucket, no cohort."""
+    from dataclasses import replace
+
+    from wandering_light.stack_debugger.session import bucket_of
+
+    traced = [replace(t, split="dev", program=(), length=0) for t in tasks]
+    assert bucket_of(0) is None
+    index, _ = select_task(traced, cohort=True, seed=1)
+    assert 0 <= index < len(traced)
+    scorer = PolicyScorer(StackPairPolicy(TINY), "cpu")
+    settings = SearchSettings(beam_width=4, max_depth=2, max_state_atoms=64)
+    payload = build_session(
+        scorer, traced, 0, settings=settings, provenance={}
+    ).to_dict()
+    assert payload["task"]["bucket"] is None
+    assert payload["settings"]["max_state_atoms"] == 64

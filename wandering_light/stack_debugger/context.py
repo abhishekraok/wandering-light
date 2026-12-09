@@ -91,6 +91,8 @@ class DebugContext:
     scorer: PolicyScorer
     provenance: dict[str, Any]
     prior: TrainPrior | None = None
+    # The baseline system (`solve.BEST`) caps state size; #101's search did not.
+    max_state_atoms: int | None = None
 
     @classmethod
     def load(
@@ -102,21 +104,28 @@ class DebugContext:
         artifact: str | None = None,
         device: str = "cpu",
         threads: int = DEFAULT_THREADS,
+        max_state_atoms: int | None = None,
     ) -> DebugContext:
         if device == "cpu":
             torch.set_num_threads(threads)
         # The train split is loaded only for the prior the drive table shows.
-        corpus_dir = fetch_corpus(corpus_manifest, splits=[split, "train"])
+        corpus_dir = fetch_corpus(
+            corpus_manifest, splits=list(dict.fromkeys([split, "train"]))
+        )
         manifest = json.loads(Path(corpus_manifest).read_text())
         tasks = load(corpus_dir / manifest["splits"][split]["path"])
         prior = TrainPrior(load(corpus_dir / manifest["splits"]["train"]["path"]))
+        # A train split without witnesses (traced) says nothing about what the
+        # checkpoint saw; show no prior rather than "never seen" everywhere.
+        prior_or_none = prior if prior.counts else None
         path, policy_provenance = resolve_checkpoint(checkpoint, artifact=artifact)
         training = json.loads((path / MANIFEST_FILE).read_text())
         scorer = PolicyScorer(load_policy(path, device=device), device)
         return cls(
             tasks=tasks,
             scorer=scorer,
-            prior=prior,
+            prior=prior_or_none,
+            max_state_atoms=max_state_atoms,
             provenance={
                 "corpus": {
                     "name": manifest["corpus"],
@@ -124,7 +133,7 @@ class DebugContext:
                     "hub": manifest.get("hub", {}),
                     "sha256": manifest["splits"][split]["sha256"],
                     "tasks": len(tasks),
-                    "train_tasks_for_prior": prior.tasks,
+                    "train_tasks_for_prior": prior.tasks if prior_or_none else 0,
                 },
                 "policy": {
                     **policy_provenance,
@@ -133,6 +142,7 @@ class DebugContext:
                     "wandb_url": training.get("wandb_url"),
                     "parameters": scorer.model.parameter_count,
                 },
+                "max_state_atoms": max_state_atoms,
                 "device": device,
             },
         )

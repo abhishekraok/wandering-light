@@ -51,6 +51,7 @@ class SearchSettings:
     max_depth: int = DEFAULT_MAX_DEPTH
     guard: str = DEFAULT_GUARD
     budget: int | None = None
+    max_state_atoms: int | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -58,10 +59,14 @@ class SearchSettings:
             "max_depth": self.max_depth,
             "guard": self.guard,
             "budget": self.budget,
+            "max_state_atoms": self.max_state_atoms,
         }
 
 
-def bucket_of(length: int) -> str:
+def bucket_of(length: int) -> str | None:
+    """A witness-length bucket; None for a task with no witness (traced tasks)."""
+    if length == 0:
+        return None
     for low, high in COHORT_BUCKETS:
         if low <= length <= high:
             return f"{low}-{high}" if high < 10**9 else f"{low}+"
@@ -105,8 +110,8 @@ def select_task(
         return task, {"mode": "task", "task": task}
 
     pool = list(range(len(tasks)))
-    if cohort:
-        members = set(cohort_indices(tasks))
+    members = set(cohort_indices(tasks)) if cohort else set()
+    if members:  # a split with no eval tasks (traced dev) has no cohort
         pool = [index for index in pool if index in members]
     if behaviour is not None:
         pool = [index for index in pool if tasks[index].behaviour == behaviour]
@@ -142,6 +147,7 @@ def run_search(
         max_depth=settings.max_depth,
         guard=settings.guard,
         budget=settings.budget,
+        max_state_atoms=settings.max_state_atoms,
         observer=recorder,
     )
     return result, recorder

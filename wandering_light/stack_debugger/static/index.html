@@ -321,7 +321,8 @@ function params() {
 function syncURL() {
   if (!S.session) return;
   const q = new URLSearchParams();
-  q.set("task", S.session.task.index);
+  // a task without a bucket (traced) is named, so a bookmark fails on another corpus
+  if (S.session.task.bucket) q.set("task", S.session.task.index); else q.set("behaviour", S.session.task.behaviour);
   const s = S.session.settings;
   q.set("beam_width", s.beam_width); q.set("max_depth", s.max_depth); q.set("guard", s.guard);
   if (s.budget !== null) q.set("budget", s.budget);
@@ -345,6 +346,7 @@ async function loadSession(query) {
   try {
     const session = await api("/api/session", query);
     S.session = session; S.depth = 0; S.node = 0; S.cursor = 0; S.panel = "actions"; S.state = null;
+    S.showWitness = session.task.length > 0;  // traced tasks have no authored witness
     focusFirstExecuted();
     syncURL();
   } catch (error) {
@@ -613,7 +615,7 @@ function renderHeader() {
   const s = S.session;
   if (!s) { if (S.error) $("taskline").innerHTML = `<span class="err">${esc(S.error)}</span>`; return; }
   const pol = s.provenance.policy || {};
-  $("taskline").textContent = `eval ${s.task.index} · ${s.task.behaviour} · bucket ${s.task.bucket}${s.task.in_cohort ? " · #101 cohort" : ""} · policy ${pol.arm || "?"}-s${pol.seed ?? "?"} · beam ${s.settings.beam_width} × depth ${s.settings.max_depth} · guard ${s.settings.guard}`;
+  $("taskline").textContent = `${(s.provenance.corpus || {}).split || "eval"} ${s.task.index} · ${s.task.behaviour} · ${s.task.bucket ? `bucket ${s.task.bucket}` : s.task.summary}${s.task.in_cohort ? " · #101 cohort" : ""} · policy ${pol.arm || "?"}-s${pol.seed ?? "?"} · beam ${s.settings.beam_width} × depth ${s.settings.max_depth} · guard ${s.settings.guard}`;
   const l = layer();
   $("r-depth").textContent = S.mode === "drive" ? `${S.driveHistory.length} driven` : (S.mode === "play" ? `${S.playStep} / ${S.play && S.play.steps ? S.play.steps.length - 1 : "?"}` : (l ? `${l.depth} / ${s.result.depth}` : "–"));
   $("r-exec").textContent = s.result.executions.toLocaleString();
@@ -650,20 +652,20 @@ function renderAlive() {
   const host = $("alive"); const s = S.session;
   if (!s) { host.innerHTML = ""; return; }
   const total = s.settings.max_depth;
-  const overlay = s.witness_overlay;
+  const overlay = s.witness_overlay, none = !s.task.length;
   const cells = [];
   for (let d = 0; d < total; d += 1) {
     const o = overlay[d];
     let cls = "cell";
     if (!o) cls += " unreached";
     else if (s.result.termination === "fit" && d === overlay.length - 1) cls += " fit";
-    else cls += o.witnesses[0].survives ? " on" : " off";
+    else if (!none) cls += o.witnesses[0].survives ? " on" : " off";
     if (S.mode === "replay" && d === S.depth) cls += " cur";
-    const title = o ? `depth ${d}: witness ${o.witnesses[0].survives ? "alive" : "gone"}${o.witnesses[0].rank ? ` · next ${o.witnesses[0].next} ranked ${o.witnesses[0].rank}/${o.witnesses[0].legal}` : ""}` : `depth ${d}: not reached`;
+    const title = none ? `depth ${d}` : o ? `depth ${d}: witness ${o.witnesses[0].survives ? "alive" : "gone"}${o.witnesses[0].rank ? ` · next ${o.witnesses[0].next} ranked ${o.witnesses[0].rank}/${o.witnesses[0].legal}` : ""}` : `depth ${d}: not reached`;
     cells.push(`<span class="${cls}" data-depth="${d}" title="${esc(title)}"></span>`);
   }
   const lastAlive = overlay.reduce((acc, o, d) => o.witnesses[0].survives ? d : acc, -1);
-  host.innerHTML = `<span class="label">witness in beam</span><span class="cells">${cells.join("")}</span><span>${lastAlive < 0 ? "never past depth 0" : `alive through depth ${lastAlive}`} of ${s.task.length} ops · <kbd>→</kbd> deeper <kbd>←</kbd> back</span>`;
+  host.innerHTML = none ? `<span class="label">depth</span><span class="cells">${cells.join("")}</span><span>no authored witness for this task</span>` : `<span class="label">witness in beam</span><span class="cells">${cells.join("")}</span><span>${lastAlive < 0 ? "never past depth 0" : `alive through depth ${lastAlive}`} of ${s.task.length} ops · <kbd>→</kbd> deeper <kbd>←</kbd> back</span>`;
   host.querySelectorAll(".cell").forEach((el) => el.addEventListener("click", () => { if (S.mode !== "replay") { S.mode = "replay"; } setDepth(Number(el.dataset.depth)); }));
 }
 
@@ -695,6 +697,7 @@ function renderStory() {
     if (v === "retained") { const r = l.retained.findIndex((x) => x.parent[0] === S.node && x.parent[1] === S.cursor); verdict += ` and its result is <span class="alive-t">kept</span> at rank ${r + 1} of ${l.retained.length}`; }
     else if (v === "fit") verdict += ` and its result <b>matches every shown target</b> — the search stops here`;
     else if (v === "duplicate") verdict += ` but its result is a state the search already had`;
+    else if (v === "guard:size") verdict += ` but the state cap drops it (<b>size</b>: more than ${S.session.settings.max_state_atoms} atoms)`;
     else if (v && v.startsWith("guard")) verdict += ` but the quotation guard drops it (<b>${esc(v.slice(6))}</b>: ${v === "guard:close" ? "more open [ than ops left" : "the open body can never run"})`;
     else if (v === "cut") verdict += ` but it ranked below the beam's cut`;
     else if (!l.ranked) verdict += `; this layer was never ranked`;
@@ -1014,6 +1017,8 @@ document.addEventListener("keydown", (event) => {
   if (key === "?") { S.help = true; render(); return; }
   if (key === "n") {
     const next = params(); delete next.task; delete next.seed;
+    // a traced bookmark names one task; a new task drops that name
+    if (S.session && !S.session.task.bucket) delete next.behaviour;
     if (!next.behaviour && !next.bucket) next.cohort_only = "true";
     loadSession(next); return;
   }
@@ -1028,7 +1033,7 @@ document.addEventListener("keydown", (event) => {
     if (key === "m" || key === "Escape") { exitDrive(); return; }
     if (key === "e") { S.panel = S.panel === "encoding" ? "actions" : "encoding"; render(); return; }
     if (key === "x") { S.showRefused = !S.showRefused; render(); return; }
-    if (key === "t") { S.showWitness = !S.showWitness; render(); return; }
+    if (key === "t") { S.showWitness = !S.showWitness && !!S.session && S.session.task.length > 0; render(); return; }
     return;
   }
   if (S.mode === "play") {
@@ -1036,7 +1041,7 @@ document.addEventListener("keydown", (event) => {
     if (key === "ArrowLeft" || key === "ArrowUp") { event.preventDefault(); playStep(-1); return; }
     if (key === "ArrowRight" || key === "ArrowDown") { event.preventDefault(); playStep(1); return; }
     if (key === "m" || key === "Escape") { exitPlay(); return; }
-    if (key === "p") { enterPlay("witness"); return; }
+    if (key === "p") { if (S.session && S.session.task.length) enterPlay("witness"); return; }
     if (key === "o") { enterPlay("found"); return; }
     return;
   }
@@ -1052,12 +1057,12 @@ document.addEventListener("keydown", (event) => {
   if (key === ".") { focusNode(S.node + 1); return; }
   if (key === " ") { event.preventDefault(); play(); return; }
   if (key === "r") { reset(); return; }
-  if (key === "t") { S.showWitness = !S.showWitness; render(); return; }
+  if (key === "t") { S.showWitness = !S.showWitness && !!S.session && S.session.task.length > 0; render(); return; }
   if (key === "x") { S.showRefused = !S.showRefused; render(); return; }
   if (key === "v") { openPanel("logits"); return; }
   if (key === "e") { openPanel("encoding"); return; }
   if (key === "m") { enterDrive(); return; }
-  if (key === "p") { enterPlay("witness"); return; }
+  if (key === "p") { if (S.session && S.session.task.length) enterPlay("witness"); return; }
   if (key === "o") { enterPlay("found"); return; }
 });
 

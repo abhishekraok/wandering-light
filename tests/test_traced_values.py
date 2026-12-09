@@ -293,3 +293,46 @@ def test_fetched_payloads_keep_dev_and_training_solutions_apart():
             for t in tasks
         }
     assert not parents["dev"] & parents["train"]
+
+
+def test_atlas_sample_takes_twenty_per_band_caps_solves_and_keeps_the_pinned_task():
+    from types import SimpleNamespace
+
+    atlas = _module("atlas")
+    families = ["hand-written", "codeio", "kodcode"]
+    dev = [
+        SimpleNamespace(
+            behaviour=f"t{i}",
+            tags=("src", "traced", families[i % 3], f"steps-{i % 12}"),
+        )
+        for i in range(600)
+    ]
+    dev[7].behaviour = atlas.PINNED[0]
+    for pinned_solved in (False, True):
+        rows = [
+            {
+                "behaviour": t.behaviour,
+                "solved": i % 5 == 0 or (i == 7 and pinned_solved),
+            }
+            for i, t in enumerate(dev)
+        ]
+        picked = atlas.sample(dev, rows)
+        assert picked == atlas.sample(dev, rows)
+        assert len(set(picked)) == len(picked) == len(carve.BANDS) * atlas.PER_BAND
+        assert 7 in picked
+        for b, (_name, low, high) in enumerate(carve.BANDS):
+            part = picked[b * atlas.PER_BAND : (b + 1) * atlas.PER_BAND]
+            assert all(low <= int(dev[i].tags[3][6:]) <= high for i in part)
+            assert sum(rows[i]["solved"] for i in part) == atlas.SOLVED
+
+
+def test_recorded_drops_a_torn_last_line_and_cuts_the_file_back(tmp_path):
+    atlas = _module("atlas")
+    path = tmp_path / "beams.jsonl"
+    path.write_text('{"id": "a"}\n{"id": "b"}\n{"id": "c", "le')
+    assert [r["id"] for r in atlas.recorded(path)] == ["a", "b"]
+    assert path.read_text() == '{"id": "a"}\n{"id": "b"}\n'
+    assert atlas.recorded(tmp_path / "missing.jsonl") == []
+    path.write_text('{"id": "a"}\n{"id": "b"}')
+    assert [r["id"] for r in atlas.recorded(path)] == ["a", "b"]
+    assert path.read_text() == '{"id": "a"}\n{"id": "b"}\n'

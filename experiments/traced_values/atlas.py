@@ -1,12 +1,14 @@
 """Data for the Traced Values Atlas, the owner-facing map of stack_pbe_traced_v1.
 
     cd ~/repos/wandering-light
-    uv run python experiments/traced_values/atlas.py checkpoints/traced-values-20261207 [RESULT.json]
-        # -> RUN/atlas/index.html (a copy of atlas.html), RUN/atlas/data/{map,c000,c001,...}.json
+    uv run python experiments/traced_values/atlas.py checkpoints/traced-values-20261207 RUN/best-dev.json
+        # -> RUN/atlas/index.html (a copy of atlas.html), RUN/atlas/data/{map,c000,...}.json
 
-Publish RUN/atlas as one artifact (the URL is in docs/STATUS.md, Where things
-live); republish to that URL, never a second copy. RESULT.json is the dev
-baseline from `python -m wandering_light.solve`; without it no task is marked.
+It shows `sample()`: 20 dev tasks per band, with the baseline's verdict (the
+RESULT.json from `python -m wandering_light.solve`) and, once `beams.py` has
+run, what the baseline beam did on each. Publish RUN/atlas as one artifact (the
+URL is in docs/STATUS.md, Where things live); republish to that URL, never a
+second copy.
 """
 
 import json
@@ -33,6 +35,76 @@ from carve import (  # noqa: E402
 )
 
 CHUNK, SHOWN, HELD = 120, 6, 6
+# The atlas shows a sample of dev, not the whole set: 20 tasks per band, up to
+# 5 of them ones the baseline solved, the rest unsolved and spread over the
+# three families. PINNED tasks are always in (the owner asked about this one).
+PER_BAND, SOLVED, SEED = 20, 5, 0
+PINNED = ("kodcode-Filter_38770_I@3",)
+DEBUGGER = "http://127.0.0.1:8010"
+
+
+def file_sha256(path):
+    import hashlib
+
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def recorded(path):
+    """The complete rows of a JSONL file; a torn last line (an interrupted
+    append) is dropped, and the file is cut back to the complete rows."""
+    if not path.exists():
+        return []
+    lines = path.read_text().splitlines(keepends=True)
+    rows = []
+    for n, line in enumerate(lines):
+        try:
+            rows.append(json.loads(line))
+        except json.JSONDecodeError:
+            if n != len(lines) - 1:
+                raise
+            print(f"CAVEAT: dropped a torn last line of {path.name}")
+            path.write_text("".join(lines[:n]))
+            return rows
+    if lines and not lines[-1].endswith("\n"):  # whole, but its newline unwritten
+        with path.open("a") as handle:
+            handle.write("\n")
+    return rows
+
+
+def sample(dev, rows):
+    """Dev payload indices for the atlas, in band order.
+
+    `dev` is the loaded dev payload, `rows` the baseline's result rows.
+    """
+    import random
+
+    solved = {r["behaviour"] for r in rows if r["solved"]}
+    rng = random.Random(SEED)
+    picked = []
+    for _name, low, high in BANDS:
+        pool = [i for i, t in enumerate(dev) if low <= int(t.tags[3][6:]) <= high]
+        rng.shuffle(pool)
+        take = [i for i in pool if dev[i].behaviour in PINNED]
+        room = SOLVED - sum(dev[i].behaviour in solved for i in take)
+        take += [i for i in pool if dev[i].behaviour in solved and i not in take][
+            : max(room, 0)
+        ]
+        rest = {
+            f: [
+                i
+                for i in pool
+                if i not in take
+                and dev[i].behaviour not in solved
+                and dev[i].tags[2] == f
+            ]
+            for f in FAMILIES
+        }
+        while len(take) < PER_BAND and any(rest.values()):
+            for f in FAMILIES:
+                if rest[f] and len(take) < PER_BAND:
+                    take.append(rest[f].pop())
+        picked += take
+    return picked
 
 
 def show(value):
@@ -45,11 +117,9 @@ def show(value):
 
 def main():
     run = Path(sys.argv[1]).resolve()
-    result = json.loads(Path(sys.argv[2]).read_text()) if len(sys.argv) > 2 else None
-    verdict = {r["behaviour"]: r for r in result["rows"]} if result else {}
-    stale = bool(result) and result["tasks_sha256"] != tasks_digest(
-        OUT / f"{NAME}_dev.jsonl.gz"
-    )
+    result = json.loads(Path(sys.argv[2]).read_text())
+    verdict = {r["behaviour"]: r for r in result["rows"]}
+    stale = result["tasks_sha256"] != tasks_digest(OUT / f"{NAME}_dev.jsonl.gz")
     if stale:
         print(
             "CAVEAT: the result was scored on a different dev payload than the one here"
@@ -59,6 +129,25 @@ def main():
         for s in ("dev", "train")
         for t in load(OUT / f"{NAME}_{s}.jsonl.gz")
     }
+    dev = load(OUT / f"{NAME}_dev.jsonl.gz")
+    chosen = {dev[i].behaviour: i for i in sample(dev, result["rows"])}
+    beams = {b["id"]: b for b in recorded(run / "atlas-beams.jsonl")}
+    baseline_sha = file_sha256(Path(sys.argv[2]))
+    # the bytes this build reads, in the manifest's "sha256:<hex>" form
+    dev_sha = "sha256:" + file_sha256(OUT / f"{NAME}_dev.jsonl.gz")
+
+    def beam_of(behaviour):
+        """A recorded trace, with a caveat when its inputs differ from this build's."""
+        b = beams.get(behaviour)
+        if b is None:
+            return None
+        stale = []
+        if b.get("dev_sha256") != dev_sha:
+            stale.append("it was recorded on a different dev payload")
+        if b.get("baseline_sha256") != baseline_sha:
+            stale.append("it was compared with a different baseline file")
+        return {**b, "stale": stale}
+
     graded = {
         g: [json.loads(line) for line in (run / f"graded-{g}.jsonl").open()]
         for g in FAMILY
@@ -72,7 +161,7 @@ def main():
         by_parent[t["parent"]].append(t)
     names = [name for name, _, _ in BANDS]
     tasks = sorted(
-        (t for t in rows if t["id"] in split),
+        (t for t in rows if t["id"] in chosen),
         key=lambda t: (
             names.index(band(t["steps"])),
             split[t["id"]],
@@ -98,15 +187,19 @@ def main():
         """Where one graded value of a solution went: its split, or why it was left out."""
         if t["id"] in index:
             return [split[t["id"]], index[t["id"]]]
+        if t["id"] in split:  # in the set, not in the atlas's sample
+            return [split[t["id"]], -1]
         why = reasons.get(t["key"])
         if why in ("dev", "train"):
-            return ["same", kept[t["key"]]]
+            return ["same", kept.get(t["key"], -1)]
         return [{"eval": "eval", "sibling": "sibling"}.get(why, "wdev"), -1]
 
     def solved(t):
         r = verdict.get(t["id"])
-        if split[t["id"]] != "dev" or r is None:
+        if split[t["id"]] != "dev":
             return -1
+        if r is None:  # a dev task this baseline file has no row for
+            return -2
         if r["solved"]:
             return 2 if r["source"] == "library" else 1
         return 3 if r["shown_fit"] else 0
@@ -123,6 +216,8 @@ def main():
             "k": t["key"].rsplit(" | ", 1)[1],
             "v": solved(t),
             "pl": len((verdict.get(t["id"]) or {}).get("program") or ()),
+            "ix": chosen[t["id"]],
+            "lib": (verdict.get(t["id"]) or {}).get("source") == "library",
         }
         for t in tasks
     ]
@@ -145,6 +240,7 @@ def main():
                 "text": t["text"],
                 "prog": r.get("program"),
                 "term": r.get("termination"),
+                "beam": beam_of(t["id"]),
             }
             s = solutions[t["parent"]]
             sols[t["parent"]] = {
@@ -180,8 +276,19 @@ def main():
                 "counts": manifest["counts"],
                 "splits": manifest["splits"],
                 "commit": manifest["provenance"]["commit"],
-                "baseline": result
-                and {**result["summary"], "commit": result["commit"], "stale": stale},
+                "baseline": {
+                    **result["summary"],
+                    "commit": result["commit"],
+                    "stale": stale,
+                },
+                "sample": {
+                    "per_band": PER_BAND,
+                    "solved_cap": SOLVED,
+                    "seed": SEED,
+                    "dev": len(dev),
+                    "solutions": len(parents),
+                },
+                "debugger": DEBUGGER,
                 "tasks": light,
             },
             separators=(",", ":"),
