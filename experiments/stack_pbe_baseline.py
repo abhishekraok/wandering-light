@@ -398,7 +398,7 @@ def main(argv: list[str] | None = None) -> int:
         }
         generator = builders[args.provider]()
 
-    started = time.time()
+    started = time.perf_counter()
     scores: list[Score] = []
     planned = len(tasks)
 
@@ -429,7 +429,7 @@ def main(argv: list[str] | None = None) -> int:
                 f"  [{index}/{planned}] {task.behaviour} ({task.length} ops): "
                 f"{'solved' if scores[-1].solved else 'memorised' if scores[-1].memorised else 'failed'}, "
                 f"{sum(s.solved for s in scores)} solved so far, "
-                f"{time.time() - started:.0f}s",
+                f"{time.perf_counter() - started:.0f}s",
                 file=sys.stderr,
             )
     except KeyboardInterrupt:
@@ -444,7 +444,7 @@ def main(argv: list[str] | None = None) -> int:
         f"{args.backend} on {args.split}, budget {args.budget:,}"
         f"{', guard ' + args.guard if args.backend == 'bfs' and args.guard != 'off' else ''}: "
         f"{len(tasks)}{' of ' + str(planned) + ' planned (PARTIAL)' if partial else ''} tasks, "
-        f"{time.time() - started:.0f}s"
+        f"{time.perf_counter() - started:.0f}s"
     )
     print(f"  {report}")
 

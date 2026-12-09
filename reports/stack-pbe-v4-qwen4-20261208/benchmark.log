@@ -1,0 +1,78 @@
+Run started 2026-12-08T21:36:06-08:00
+Running scope as unit: run-u13901.scope
+  [1/40] sum_negative (16 ops): failed, 0 solved so far, 160s
+  [2/40] min_pair (12 ops): failed, 0 solved so far, 188s
+  [3/40] keep_negative (5 ops): solved, 1 solved so far, 205s
+  [4/40] drop_last (12 ops): failed, 1 solved so far, 205s
+  [5/40] aligned_matches (39 ops): failed, 1 solved so far, 498s
+  [6/40] widest_pair (84 ops): failed, 1 solved so far, 736s
+  [7/40] replace_value (22 ops): failed, 1 solved so far, 1006s
+  [8/40] positive_balance_prefix_count (49 ops): failed, 1 solved so far, 1281s
+  [9/40] positive_majority_three (39 ops): failed, 1 solved so far, 1546s
+  [10/40] adjacent_sign_change_count (47 ops): failed, 1 solved so far, 1828s
+  [11/40] nearest_interval_endpoint_each (39 ops): failed, 1 solved so far, 2095s
+  [12/40] min_pair (12 ops): failed, 1 solved so far, 2208s
+  [13/40] replace_value (22 ops): failed, 1 solved so far, 2477s
+  [14/40] axis_point_count (86 ops): failed, 1 solved so far, 2744s
+  [15/40] axis_point_count (86 ops): failed, 1 solved so far, 2830s
+  [16/40] positive_majority_three (39 ops): failed, 1 solved so far, 3104s
+  median_floor: generation failed, scoring as unsolved (ReadTimeout: timed out)
+  [17/40] median_floor (253 ops): failed, 1 solved so far, 3396s
+  [18/40] keep_ascending_pairs (80 ops): failed, 1 solved so far, 3543s
+  [19/40] keep_zeros (5 ops): solved, 2 solved so far, 3573s
+  [20/40] largest_inside_interval (40 ops): failed, 2 solved so far, 3838s
+  [21/40] bounds_cover_list_flag (92 ops): failed, 2 solved so far, 4105s
+  [22/40] concatenate_shorter_first (26 ops): failed, 2 solved so far, 4376s
+  [23/40] keep_zeros (5 ops): solved, 3 solved so far, 4429s
+  [24/40] widest_pair (84 ops): failed, 3 solved so far, 4697s
+  [25/40] drop_last (12 ops): failed, 3 solved so far, 4733s
+  [26/40] keep_below (6 ops): failed, 3 solved so far, 5000s
+  [27/40] sum_negative (16 ops): failed, 3 solved so far, 5010s
+  [28/40] n_minus_each (7 ops): solved, 4 solved so far, 5215s
+  [29/40] bounds_cover_list_flag (92 ops): failed, 4 solved so far, 5376s
+  [30/40] negate_each (6 ops): solved, 5 solved so far, 5408s
+  [31/40] aligned_matches (39 ops): solved, 6 solved so far, 5424s
+  [32/40] cartesian_pair_sums (15 ops): failed, 6 solved so far, 5688s
+  [33/40] drop_last (12 ops): failed, 6 solved so far, 5693s
+  [34/40] replace_value (22 ops): failed, 6 solved so far, 5964s
+  [35/40] rotate_left (5 ops): failed, 6 solved so far, 6242s
+  farther_choice_from_target: generation failed, scoring as unsolved (ReadTimeout: timed out)
+  [36/40] farther_choice_from_target (54 ops): failed, 6 solved so far, 6535s
+  [37/40] farthest_from_target_last_tie (59 ops): memorised, 6 solved so far, 6693s
+  [38/40] largest_inside_interval (40 ops): failed, 6 solved so far, 6746s
+  [39/40] prefix_sums (25 ops): solved, 7 solved so far, 6927s
+  [40/40] reverse (5 ops): failed, 7 solved so far, 7038s
+llm on eval, budget 10,000: 40 tasks, 7038s
+  7/40 solved (17.5%); shown-only would say 20.0% (+2.5%, 1 memorised)
+
+  behaviour          wit   solved  memorised
+  keep_negative        5    1/1            0
+  keep_zeros           5    2/2            0
+  rotate_left          5    0/1            0
+  reverse              5    0/1            0
+  keep_below           6    0/1            0
+  negate_each          6    1/1            0
+  n_minus_each         7    1/1            0
+  min_pair            12    0/2            0
+  drop_last           12    0/3            0
+  cartesian_pair_sums  15    0/1            0
+  sum_negative        16    0/2            0
+  replace_value       22    0/3            0
+  prefix_sums         25    1/1            0
+  concatenate_shorter_first  26    0/1            0
+  aligned_matches     39    1/2            0
+  positive_majority_three  39    0/2            0
+  nearest_interval_endpoint_each  39    0/1            0
+  largest_inside_interval  40    0/2            0
+  adjacent_sign_change_count  47    0/1            0
+  positive_balance_prefix_count  49    0/1            0
+  farther_choice_from_target  54    0/1            0
+  farthest_from_target_last_tie  59    0/1            1
+  keep_ascending_pairs  80    0/1            0
+  widest_pair         84    0/2            0
+  axis_point_count    86    0/2            0
+  bounds_cover_list_flag  92    0/2            0
+  median_floor       253    0/1            0
+
+wrote qwen4_high_v4_sample40.json
+Run finished 2026-12-08T23:33:36-08:00 (exit 0)

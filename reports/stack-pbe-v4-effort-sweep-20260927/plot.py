@@ -162,6 +162,12 @@ for label, name, colour, marker in (
     ("fused-s0-e3", "1m policy, fused witnesses", "#555555", "*"),
     ("qwen3:30b-a3b (ollama)", "qwen3 30b-a3b (4090)", "#aaaaaa", "D"),
     ("gpt-oss:20b high (ollama)", "gpt-oss 20b high (4090)", "#aaaaaa", "D"),
+    (
+        "qwen4:35b-a3b IQ4_XS high (ollama)",
+        "Qwen 4 35B-A3B IQ4_XS (4090)",
+        "#176c70",
+        "D",
+    ),
 ):
     r = local[label]
     ax.plot(
@@ -200,8 +206,8 @@ ax.grid(True, which="major", color="#e8e7e1", lw=0.8)
 for side in ("top", "right"):
     ax.spines[side].set_visible(False)
 notes = [
-    "colour: current-generation hosted frontier points + own systems\n"
-    "grey: other hosted points (including older frontier endpoints); rows in table.md\n"
+    "colour: current-generation hosted frontier, project solvers and Qwen 4\n"
+    "grey: other hosted points and earlier local LLMs; hosted rows in table.md\n"
     "dashed steps: all hosted generations; local systems excluded",
     "Terra 6.1 L/M use authorized identity reruns; originals retained.",
 ]
