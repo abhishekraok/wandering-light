@@ -39,9 +39,16 @@ Note: pip won't respect `uv.lock`, so transitive versions may drift.
 uv run pytest              # offline; excludes the tests marked `network`
 uv run pytest -m network   # downloads corpora and policy checkpoints from the Hub; no token needed
 uv run ./lint.sh ci        # what CI runs: ruff check + ruff format --check
+uv run pytest -m hypothesis --hypothesis-profile thorough   # only the property tests, on 2,000 generated examples each, not 100
 ```
 
 Run the linter through `uv run` so the pinned ruff is used rather than one on `PATH`.
+
+A property test (marked `@given`) checks a claim on inputs that
+[Hypothesis](https://hypothesis.readthedocs.io) generates. When one fails it
+prints the smallest failing input it could find and saves it under
+`.hypothesis/` (git-ignored), so the next local run tries that input first.
+Locally the inputs differ from run to run; on CI they are the same every time.
 
 ## Project Structure
 
