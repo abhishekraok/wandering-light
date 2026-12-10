@@ -1,0 +1,2 @@
+NAME                                        ID              SIZE     PROCESSOR    CONTEXT    RUNNER      UNTIL
+hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS    fc4dc16510f4    19 GB    100% GPU     32768      llamacpp    4 minutes from now

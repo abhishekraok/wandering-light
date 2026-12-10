@@ -1280,8 +1280,10 @@ class OllamaTokenGenerator(TokenGenerator):
         load_dotenv()
         self.client = Client(os.getenv("OLLAMA_BASE_URL"), timeout=timeout)
         self.llm_io_history = []
+        self.last_meta: dict | None = None
 
     def generate(self, prompt: str) -> str:
+        self.last_meta = None
         extra = {} if self.think is None else {"think": self.think}
         if self.num_ctx is not None:
             extra["options"] = {"num_ctx": self.num_ctx}
@@ -1289,6 +1291,19 @@ class OllamaTokenGenerator(TokenGenerator):
             model=self.model,
             messages=[{"role": "user", "content": prompt}],
             **extra,
+        )
+        self.last_meta = response.model_dump(
+            include={
+                "model",
+                "done_reason",
+                "total_duration",
+                "load_duration",
+                "prompt_eval_count",
+                "prompt_eval_duration",
+                "eval_count",
+                "eval_duration",
+            },
+            exclude_none=True,
         )
         output = response.message.content
         self.llm_io_history.append((prompt, output))

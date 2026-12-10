@@ -1,0 +1,125 @@
+Dec 08 21:36:17 UltraDesk ollama[4098756]: load_tensors: offloaded 41/41 layers to GPU
+Dec 08 21:36:17 UltraDesk ollama[4098756]: load_tensors:   CPU_Mapped model buffer size =   257.66 MiB
+Dec 08 21:36:17 UltraDesk ollama[4098756]: load_tensors:        CUDA0 model buffer size = 18326.72 MiB
+Dec 08 21:36:17 UltraDesk ollama[4098756]: load_tensors:   CPU_Mapped model buffer size = 10986.57 MiB
+Dec 08 21:36:32 UltraDesk ollama[4098756]: srv    load_model: initializing, n_slots = 1, n_ctx_slot = 32768, kv_unified = 'false'
+Dec 08 21:36:32 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 0 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 552
+Dec 08 21:38:54 UltraDesk ollama[4098756]: slot      release: id  0 | task 0 | stop processing: n_tokens = 13361, truncated = 0
+Dec 08 21:38:54 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 21:38:54 | 200 |    2m40s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 21:38:54 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 12814 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 524
+Dec 08 21:39:22 UltraDesk ollama[4098756]: slot      release: id  0 | task 12814 | stop processing: n_tokens = 3740, truncated = 0
+Dec 08 21:39:22 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 21:39:22 | 200 |   29.46s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 21:39:22 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 16033 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 606
+Dec 08 21:39:39 UltraDesk ollama[4098756]: slot      release: id  0 | task 16033 | stop processing: n_tokens = 2381, truncated = 0
+Dec 08 21:39:39 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 21:39:39 | 200 |    16.2s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 21:39:39 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 17812 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 523
+Dec 08 21:39:39 UltraDesk ollama[4098756]: slot      release: id  0 | task 17812 | stop processing: n_tokens = 685, truncated = 0
+Dec 08 21:39:39 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 21:39:39 | 200 |    1.77s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 21:39:39 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 17977 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 630
+Dec 08 21:44:32 UltraDesk ollama[4098756]: slot      release: id  0 | task 17977 | stop processing: n_tokens = 32767, truncated = 1
+Dec 08 21:44:32 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 21:44:32 | 200 |    4m50s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 21:44:33 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 50118 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 534
+Dec 08 21:48:30 UltraDesk ollama[4098756]: slot      release: id  0 | task 50118 | stop processing: n_tokens = 26044, truncated = 0
+Dec 08 21:48:30 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 21:48:30 | 200 |     4m0s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 21:48:31 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 75631 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 666
+Dec 08 21:53:00 UltraDesk ollama[4098756]: slot      release: id  0 | task 75631 | stop processing: n_tokens = 32767, truncated = 1
+Dec 08 21:53:00 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 21:53:00 | 200 |    4m30s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 21:53:01 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 107736 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 574
+Dec 08 21:57:35 UltraDesk ollama[4098756]: slot      release: id  0 | task 107736 | stop processing: n_tokens = 32767, truncated = 1
+Dec 08 21:57:35 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 21:57:35 | 200 |    4m40s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 21:57:36 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 139932 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 549
+Dec 08 22:02:00 UltraDesk ollama[4098756]: slot      release: id  0 | task 139932 | stop processing: n_tokens = 32767, truncated = 1
+Dec 08 22:02:00 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 22:02:00 | 200 |    4m30s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 22:02:00 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 172153 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 554
+Dec 08 22:06:42 UltraDesk ollama[4098756]: slot      release: id  0 | task 172153 | stop processing: n_tokens = 32767, truncated = 1
+Dec 08 22:06:42 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 22:06:42 | 200 |    4m40s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 22:06:42 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 204369 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 537
+Dec 08 22:11:09 UltraDesk ollama[4098756]: slot      release: id  0 | task 204369 | stop processing: n_tokens = 32767, truncated = 1
+Dec 08 22:11:09 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 22:11:09 | 200 |    4m30s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 22:11:10 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 236602 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 539
+Dec 08 22:13:02 UltraDesk ollama[4098756]: slot      release: id  0 | task 236602 | stop processing: n_tokens = 13924, truncated = 0
+Dec 08 22:13:02 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 22:13:02 | 200 |    1m50s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 22:13:03 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 249990 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 615
+Dec 08 22:17:31 UltraDesk ollama[4098756]: slot      release: id  0 | task 249990 | stop processing: n_tokens = 32767, truncated = 1
+Dec 08 22:17:31 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 22:17:31 | 200 |    4m30s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 22:17:32 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 282145 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 580
+Dec 08 22:21:58 UltraDesk ollama[4098756]: slot      release: id  0 | task 282145 | stop processing: n_tokens = 32767, truncated = 1
+Dec 08 22:21:58 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 22:21:58 | 200 |    4m30s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 22:21:58 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 314335 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 604
+Dec 08 22:23:24 UltraDesk ollama[4098756]: slot      release: id  0 | task 314335 | stop processing: n_tokens = 11377, truncated = 0
+Dec 08 22:23:24 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 22:23:24 | 200 |    1m20s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 22:23:24 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 325111 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 532
+Dec 08 22:27:58 UltraDesk ollama[4098756]: slot      release: id  0 | task 325111 | stop processing: n_tokens = 32767, truncated = 1
+Dec 08 22:27:58 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 22:27:58 | 200 |    4m40s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 22:27:58 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 357349 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 546
+Dec 08 22:32:50 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 22:32:50 | 500 |     5m0s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 22:32:50 UltraDesk ollama[4098756]: slot      release: id  0 | task 357349 | stop processing: n_tokens = 31581, truncated = 0
+Dec 08 22:32:51 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 388388 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 533
+Dec 08 22:35:17 UltraDesk ollama[4098756]: slot      release: id  0 | task 388388 | stop processing: n_tokens = 18564, truncated = 0
+Dec 08 22:35:17 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 22:35:17 | 200 |    2m30s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 22:35:18 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 406422 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 525
+Dec 08 22:35:47 UltraDesk ollama[4098756]: slot      release: id  0 | task 406422 | stop processing: n_tokens = 4162, truncated = 0
+Dec 08 22:35:47 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 22:35:47 | 200 |   30.75s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 22:35:47 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 410062 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 568
+Dec 08 22:40:12 UltraDesk ollama[4098756]: slot      release: id  0 | task 410062 | stop processing: n_tokens = 32767, truncated = 1
+Dec 08 22:40:12 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 22:40:12 | 200 |    4m30s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 22:40:13 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 442264 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 582
+Dec 08 22:44:39 UltraDesk ollama[4098756]: slot      release: id  0 | task 442264 | stop processing: n_tokens = 32767, truncated = 1
+Dec 08 22:44:39 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 22:44:39 | 200 |    4m30s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 22:44:40 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 474452 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 632
+Dec 08 22:49:10 UltraDesk ollama[4098756]: slot      release: id  0 | task 474452 | stop processing: n_tokens = 32767, truncated = 1
+Dec 08 22:49:10 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 22:49:10 | 200 |    4m30s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 22:49:10 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 506590 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 588
+Dec 08 22:50:03 UltraDesk ollama[4098756]: slot      release: id  0 | task 506590 | stop processing: n_tokens = 7110, truncated = 0
+Dec 08 22:50:03 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 22:50:03 | 200 |    55.5s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 22:50:04 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 513115 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 522
+Dec 08 22:54:31 UltraDesk ollama[4098756]: slot      release: id  0 | task 513115 | stop processing: n_tokens = 32767, truncated = 1
+Dec 08 22:54:31 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 22:54:31 | 200 |    4m30s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 22:54:31 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 545363 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 548
+Dec 08 22:55:07 UltraDesk ollama[4098756]: slot      release: id  0 | task 545363 | stop processing: n_tokens = 4994, truncated = 0
+Dec 08 22:55:07 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 22:55:07 | 200 |   37.56s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 22:55:08 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 549812 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 602
+Dec 08 22:59:34 UltraDesk ollama[4098756]: slot      release: id  0 | task 549812 | stop processing: n_tokens = 32767, truncated = 1
+Dec 08 22:59:34 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 22:59:34 | 200 |    4m30s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 22:59:35 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 581980 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 581
+Dec 08 22:59:44 UltraDesk ollama[4098756]: slot      release: id  0 | task 581980 | stop processing: n_tokens = 1739, truncated = 0
+Dec 08 22:59:44 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 22:59:44 | 200 |    10.2s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 22:59:44 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 583141 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 563
+Dec 08 23:03:09 UltraDesk ollama[4098756]: slot      release: id  0 | task 583141 | stop processing: n_tokens = 25616, truncated = 0
+Dec 08 23:03:09 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 23:03:09 | 200 |    3m30s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 23:03:10 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 608197 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 530
+Dec 08 23:05:50 UltraDesk ollama[4098756]: slot      release: id  0 | task 608197 | stop processing: n_tokens = 20045, truncated = 0
+Dec 08 23:05:50 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 23:05:50 | 200 |    2m40s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 23:05:51 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 627715 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 560
+Dec 08 23:06:22 UltraDesk ollama[4098756]: slot      release: id  0 | task 627715 | stop processing: n_tokens = 4389, truncated = 0
+Dec 08 23:06:22 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 23:06:22 | 200 |   32.14s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 23:06:22 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 631547 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 606
+Dec 08 23:06:38 UltraDesk ollama[4098756]: slot      release: id  0 | task 631547 | stop processing: n_tokens = 2606, truncated = 0
+Dec 08 23:06:38 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 23:06:38 | 200 |   17.17s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 23:06:38 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 633550 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 655
+Dec 08 23:11:02 UltraDesk ollama[4098756]: slot      release: id  0 | task 633550 | stop processing: n_tokens = 32767, truncated = 1
+Dec 08 23:11:02 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 23:11:02 | 200 |    4m30s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 23:11:03 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 665665 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 543
+Dec 08 23:11:08 UltraDesk ollama[4098756]: slot      release: id  0 | task 665665 | stop processing: n_tokens = 998, truncated = 0
+Dec 08 23:11:08 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 23:11:08 | 200 |    5.35s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 23:11:08 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 666123 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 658
+Dec 08 23:15:38 UltraDesk ollama[4098756]: slot      release: id  0 | task 666123 | stop processing: n_tokens = 32767, truncated = 1
+Dec 08 23:15:38 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 23:15:38 | 200 |    4m30s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 23:15:38 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 698235 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 591
+Dec 08 23:20:16 UltraDesk ollama[4098756]: slot      release: id  0 | task 698235 | stop processing: n_tokens = 32767, truncated = 1
+Dec 08 23:20:16 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 23:20:16 | 200 |    4m40s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 23:20:17 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 730414 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 549
+Dec 08 23:25:09 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 23:25:09 | 500 |     5m0s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 23:25:09 UltraDesk ollama[4098756]: slot      release: id  0 | task 730414 | stop processing: n_tokens = 30646, truncated = 0
+Dec 08 23:25:10 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 760515 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 580
+Dec 08 23:27:47 UltraDesk ollama[4098756]: slot      release: id  0 | task 760515 | stop processing: n_tokens = 16541, truncated = 0
+Dec 08 23:27:47 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 23:27:47 | 200 |    2m40s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 23:27:47 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 776479 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 532
+Dec 08 23:28:40 UltraDesk ollama[4098756]: slot      release: id  0 | task 776479 | stop processing: n_tokens = 6201, truncated = 0
+Dec 08 23:28:40 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 23:28:40 | 200 |   55.09s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 23:28:40 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 782151 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 575
+Dec 08 23:31:41 UltraDesk ollama[4098756]: slot      release: id  0 | task 782151 | stop processing: n_tokens = 20544, truncated = 0
+Dec 08 23:31:41 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 23:31:41 | 200 |     3m0s |       127.0.0.1 | POST     "/api/chat"
+Dec 08 23:31:42 UltraDesk ollama[4098756]: slot   operator(): id  0 | task 802123 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 556
+Dec 08 23:33:32 UltraDesk ollama[4098756]: slot      release: id  0 | task 802123 | stop processing: n_tokens = 13522, truncated = 0
+Dec 08 23:33:32 UltraDesk ollama[4098756]: [GIN] 2026/12/08 - 23:33:32 | 200 |    1m50s |       127.0.0.1 | POST     "/api/chat"
