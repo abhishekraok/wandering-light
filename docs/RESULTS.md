@@ -10,6 +10,10 @@ A second round helps too. The retrained policy searches the training split again
 
 [record](../hypotheses/traced-search-then-train.md)
 
+Witnesses from a stronger search teach more. The Codex native search verified base-op programs for 1,911 of the 2,344 training tasks. Retrained on the 1,337 of them within BEST's depth of 48, BEST's recipe lets BEST's unchanged beam solve **23.3%** of traced dev (seeds 0–2: 138 / 141 / 140). That compares with 19.3% for round two's 501 own-search labels and 17.3% for round one's 366. Mean net is +23.7 and +36.0 tasks against a bar of 10, ahead in every seed pair, at fewer search executions than BEST. The arm had 2.7× round two's labels, so label count and label source are not separated.
+
+[record](../hypotheses/traced-expert-witness-training.md)
+
 ## Certified coverage — M3, synthetic stack pairs, three seeds
 
 Certified coverage, as registered, did not move over three cycles. Walker success rose in every branch over the frozen start policy: adaptive +0.039 to +0.052, control +0.061 to +0.065 and solved +0.062 to +0.070, as paired panel differences over seeds 0–2. The readout measures how well the refit P head is calibrated, not capability. A same-seed replicate moves it by 0.05.

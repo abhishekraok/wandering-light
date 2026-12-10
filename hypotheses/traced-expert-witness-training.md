@@ -1,6 +1,6 @@
 # Do a strong search's witnesses teach BEST's policy more than its own harvest?
 
-Nothing below is a result yet.
+**Yes, as registered (December 9).** Retraining BEST's recipe on 1,337 witnesses from the Codex native search (those within BEST's depth of 48) lifts traced dev to **23.3%** (139.7 of 600; seeds 0–2: 138 / 141 / 140), from the control's 14.1%. The 366-task own-search harvest reached 17.3% and round two's 501 tasks 19.3%. The witness arm is ahead of all three in every seed pair: mean net **+55.3** against the control, +36.0 against round one clean and **+23.7** against round two, each against a bar of 10. Its gain over the control is 2.9× the 366-task harvest's and 1.7× round two's. It comes at BEST's search settings and 0.81–0.88× BEST's search executions. 44% of the net gain over round two is in bands 3 and above. Per label it yields less than the harvest did, and label count and label source are confounded (see **Limits**).
 
 [traced-search-then-train](traced-search-then-train.md) retrained BEST's recipe with programs BEST's own search found on the traced training split, and traced dev rose from the control's 14.1% to 17.3% (round one clean, 366 labels) and 19.3% (round two, 501 labels). On 2026-12-08 a Codex auto-research run (branch `codex/traced-stack-dsl`, commit `0302e3a`, unpushed; record `hypotheses/traced-native-stack-search.md` on that branch) reached 59.0% of dev with a native C++ search over `mark-28` plus the 133-word authoring library. A by-product is the first witness set for traced train: a verified base-op program for 1,911 of the 2,344 clean training tasks. This record asks whether training BEST's recipe on those witnesses raises traced dev coverage at BEST's own search settings, and by how much more than the own-search harvest did. The witnesses are offline training labels only. The readout search is BEST's, unchanged, so the open ruling on searching library words at solve time does not bear on it.
 
@@ -59,9 +59,53 @@ Primary contrast: **treatment against control** (does it raise coverage?). The q
 - **Null against round two:** past about 500 labels, more labels from a stronger search are not what limits BEST at beam 64. The extra tasks may need programs the 1m policy cannot learn to reach, or the dilution of v4 rows cancels the gain. Next: an exposure-matched arm (`staged_new`), or a larger policy.
 - **Hurts against round two:** the witnesses' style hurts imitation, or the 17% rows shift dilutes what v4 taught. Check v4 validation CE and world-v3 dev before anything else.
 
+## Result (December 9)
+
+**Training** at clean `6493e3a`, CUDA, 313–355 s a seed: W&B [g70v7fi6](https://wandb.ai/abhishekraok-na/wandering-light-rollout-policy/runs/g70v7fi6), [74ymo5ui](https://wandb.ai/abhishekraok-na/wandering-light-rollout-policy/runs/74ymo5ui), [ev0s487y](https://wandb.ai/abhishekraok-na/wandering-light-rollout-policy/runs/ev0s487y). Rows and tokens were as registered: 1,337 tasks, file sha256 `e6442bc5…`, 26,275,131 tokens per epoch. Validation CE at epoch 3 on the held-out v4 skeletons is 2.61 / 2.37 / 2.21, against the control's 2.61 / 2.59 / 2.66 and round two's 2.61 / 2.64 / 2.51. Moving 17% of the rows to witness tasks did not cost v4 loss.
+
+**Dev** (600 tasks, held-out graded, `tasks_sha256` `519cb0e9…`, BEST's search at clean `6493e3a`, three cells in parallel under the 12 GB cap, no cell killed):
+
+| arm | labels | s0 | s1 | s2 | mean | 0–1 | 2 | 3 | 4–5 | 6–8 | 9+ |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| **expert witnesses** | 1,337 | 138 | 141 | 140 | **139.7 (23.3%)** | 58.3 | 40.7 | 22.0 | 11.3 | 6.7 | 0.7 |
+| round two (own search) | 501 | 118 | 113 | 117 | 116.0 (19.3%) | 50.3 | 35.3 | 14.3 | 8.7 | 6.3 | 1.0 |
+| round one clean (own search) | 366 | 108 | 103 | 100 | 103.7 (17.3%) | 45.3 | 31.3 | 14.3 | 7.7 | 4.3 | 0.7 |
+| control | 0 | 90 | 83 | 80 | 84.3 (14.1%) | 37.3 | 26.7 | 11.0 | 5.3 | 3.7 | 0.3 |
+
+| expert witnesses against | gained / lost by seed | net by seed | mean net | reading (bar 10) | prediction |
+|---|---|---|---|---|---|
+| control | 57/9, 60/2, 61/1 | +48, +58, +60 | **+55.3** | **helps** | +55 (+35 to +75) |
+| round one clean | 39/9, 47/9, 41/1 | +30, +38, +40 | **+36.0** | **helps** | +36 |
+| round two | 33/13, 34/6, 31/8 | +20, +28, +23 | **+23.7** | **helps** | +24 (+5 to +45) |
+
+- **Readings: helps, all three**, as predicted, and within a task of each predicted mean. The seed range is 3 (138–141), against 5–10 for the other arms.
+- **How much more than the own harvest.** The gain over the control is +55.3 tasks (9.2 points), against +19.3 (3.2 points) for the 366-task harvest and +31.7 (5.3 points) for round two: 2.9× and 1.7×.
+- **Bands.** Summed over seeds, the net against round two is +24 / +16 / +23 / +8 / +1 / −1 in bands 0–1 / 2 / 3 / 4–5 / 6–8 / 9+. Bands 3 and above hold 31 of 71 (44%), so the registered "at least a third" holds. The extra gain is mostly in band 3 (+7.7 tasks per seed); bands 6–8 and 9+ do not move. Against the control the split is +63 / +42 / +33 / +18 / +9 / +1.
+- **Verbatim.** 9, 12 and 14 of the 57, 60 and 61 tasks gained over the control (16–23%) use a program verbatim among the 1,337 witnesses. Against round two the figure is 7, 7 and 6 of 33, 34 and 31. That is more than the harvest's 5–7%, but most gains are still new programs.
+- **Per label.** The mean gain over the control per training label is 0.041 tasks, against 0.053 for round one clean and 0.063 for round two. More labels still buy coverage, at a falling rate.
+- **Cost.** 152–165 million search executions a cell, 0.81–0.88× BEST's 188 million (round two: 171–183 million). Wall clock was 1,888–2,136 s a cell, on a shared CPU with three cells running.
+- **For scale.** On the same dev, BEST with an 8× wider beam (b512) solves 20.7% at 7.2× the executions ([settled-ladders-on-graded-dev](settled-ladders-on-graded-dev.md)). BEST's beam over the 28 ops plus the 133 library words solves 17.8% (one seed, capped at 16 s a task; [policy-beam-with-library-words](policy-beam-with-library-words.md)). A C++ search with no model over the same words solves 30.8%, and the Codex branch's frozen system 59.0%.
+
+**Limits.**
+- **Count and source are confounded.** The arm has 2.7× round two's labels, and 859 of its 1,337 tasks have no own-search label. So this record shows that the witness set teaches more than the harvest did. It does not show that a label from the stronger search is worth more than one from BEST's own search: per label it yielded less. A count-matched arm (501 witnesses on round two's tasks, against round two) would separate the two.
+- The 574 witnesses longer than 48 ops, and 18 tasks round two found within depth, are not trained on.
+- Three seeds, and one witness set from one search run.
+- Dev is the tuning split: nothing was tuned here, but every later choice made on it spends it.
+- Not run: world-v3 dev and test. The checkpoints saw only the clean training split, so the owner may score them on test.
+
+**Answer.** Witnesses from a strong search teach BEST's policy more than its own harvest did. Retrained on 1,337 verified base-op witnesses from the Codex native search, BEST's unchanged beam solves 23.3% of traced dev, against 17.3% for the 366-task own-search harvest and 19.3% for round two's 501 tasks. That is a mean net +36.0 and +23.7 tasks, ahead in every seed pair, against a bar of 10. The gain over the untrained-on-traced control is 9.2 points, 2.9× the harvest's 3.2. It is spread more evenly than the harvest's, with 44% of the extra gain over round two in bands 3 and above. The search spends fewer executions than BEST's, so the coverage comes from the policy, not from more search. Per label the witnesses yield less than the harvest did (0.041 against 0.053–0.063 dev tasks), and this arm had 2.7× the labels. So what the record shows is that a stronger searcher's larger label set is worth training on. Whether its labels are better one for one is not settled.
+
+**Next (not started; the session that asked for this decides).**
+- As registered for **helps**: train on all 1,911 witnesses, the long ones included, with the 11.1% token gap corrected before training.
+- Offer this policy (`train/policies/staged_new_fixed-s0-e3`) to the native search as its learned arm.
+- Optional: the count-matched arm, which would settle whether a label from the stronger search is better one for one.
+
+Readout: `checkpoints/traced-expert-train-20261208/{figure.png,readout-vs-control,readout-vs-r1clean,readout-vs-union}/` and `readout-vs-*.out`; dev rows `dev/expert-s{0,1,2}-dev.json`; training `train/`, `train.out`; driver `run.sh` and `run.log`. The driver ran from the detached worktree `~/repos/worktrees/wandering-light/traced-expert-train` at `6493e3a`.
+
 ## Code and evidence
 
 - [witnesses.py](../experiments/traced_expert_train/witnesses.py): replay check, lengths by band, task files.
 - `experiments/staged_arms.py rows|train --arms staged_new_fixed --new-tasks`: token check and training.
 - [readout.py](../experiments/traced_search_train/readout.py): dev by band and the paired contrasts.
-- Run output: `checkpoints/traced-expert-train-20261208/` in the main checkout: `witnesses/`, `rows-check/`.
+- [figure.py](../experiments/traced_expert_train/figure.py): the result figure.
+- Run output: `checkpoints/traced-expert-train-20261208/` in the main checkout: `witnesses/`, `rows-check/`, `train/`, `dev/`, `readout-vs-*/`, `figure.png`, `run.sh`, `run.log`.
