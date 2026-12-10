@@ -1,0 +1,147 @@
+{
+  "embedded_template": {
+    "off": {
+      "model": "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+      "created_at": "2026-12-10T03:43:56.321195842Z",
+      "message": {
+        "role": "",
+        "content": ""
+      },
+      "done": false,
+      "_debug_info": {
+        "rendered_template": "<|im_start|>system\nReasoning effort is set to off.<|im_end|>\n<|im_start|>user\nReply OK.<|im_end|>\n<|im_start|>assistant\n<think></think>"
+      }
+    },
+    "low": {
+      "model": "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+      "created_at": "2026-12-10T03:43:56.347840778Z",
+      "message": {
+        "role": "",
+        "content": ""
+      },
+      "done": false,
+      "_debug_info": {
+        "rendered_template": "<|im_start|>system\nReasoning effort is set to low.<|im_end|>\n<|im_start|>user\nReply OK.<|im_end|>\n<|im_start|>assistant\n<think>"
+      }
+    },
+    "high": {
+      "model": "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+      "created_at": "2026-12-10T03:43:56.377476615Z",
+      "message": {
+        "role": "",
+        "content": ""
+      },
+      "done": false,
+      "_debug_info": {
+        "rendered_template": "<|im_start|>system\nReasoning effort is set to high.<|im_end|>\n<|im_start|>user\nReply OK.<|im_end|>\n<|im_start|>assistant\n<think>"
+      }
+    },
+    "xhigh": {
+      "status": 400,
+      "error_body": "{\"error\":\"invalid think value: \\\"xhigh\\\" (must be \\\"high\\\", \\\"medium\\\", \\\"low\\\", \\\"max\\\", true, or false)\"}"
+    },
+    "max": {
+      "status": 500,
+      "error_body": "{\"error\":\"------------\\nWhile executing CallExpression at line 100, column 24 in source:\\n...low', 'off') -%}↵    {{- raise_exception('Unexpected reasoning effort ' ~ reason...\\n                                           ^\\nError: Jinja Exception: Unexpected reasoning effort max. Supported efforts are xhigh, high, low and off.\"}"
+    }
+  },
+  "qwen4_renderer": {
+    "off": {
+      "response": {
+        "model": "qwen4-iq4-xs-effort-sweep",
+        "created_at": "2026-12-10T09:04:53.771593568Z",
+        "message": {
+          "role": "",
+          "content": ""
+        },
+        "done": false,
+        "_debug_info": {
+          "rendered_template": "<|im_start|>system\nReasoning effort is set to off.<|im_end|>\n<|im_start|>user\nReply OK.<|im_end|>\n<|im_start|>assistant\n<think></think>"
+        }
+      },
+      "matches_embedded_template": true
+    },
+    "low": {
+      "response": {
+        "model": "qwen4-iq4-xs-effort-sweep",
+        "created_at": "2026-12-10T09:04:53.774843885Z",
+        "message": {
+          "role": "",
+          "content": ""
+        },
+        "done": false,
+        "_debug_info": {
+          "rendered_template": "<|im_start|>system\nReasoning effort is set to low.<|im_end|>\n<|im_start|>user\nReply OK.<|im_end|>\n<|im_start|>assistant\n<think>"
+        }
+      },
+      "matches_embedded_template": true
+    },
+    "high": {
+      "response": {
+        "model": "qwen4-iq4-xs-effort-sweep",
+        "created_at": "2026-12-10T09:04:53.777620468Z",
+        "message": {
+          "role": "",
+          "content": ""
+        },
+        "done": false,
+        "_debug_info": {
+          "rendered_template": "<|im_start|>system\nReasoning effort is set to high.<|im_end|>\n<|im_start|>user\nReply OK.<|im_end|>\n<|im_start|>assistant\n<think>"
+        }
+      },
+      "matches_embedded_template": true
+    },
+    "xhigh": {
+      "response": {
+        "model": "qwen4-iq4-xs-effort-sweep",
+        "created_at": "2026-12-10T09:04:53.780362952Z",
+        "message": {
+          "role": "",
+          "content": ""
+        },
+        "done": false,
+        "_debug_info": {
+          "rendered_template": "<|im_start|>system\nReasoning effort is set to xhigh.<|im_end|>\n<|im_start|>user\nReply OK.<|im_end|>\n<|im_start|>assistant\n<think>"
+        }
+      },
+      "matches_embedded_template": null
+    }
+  },
+  "weights_and_parameters": [
+    "Base manifest",
+    "FROM sha256-42d71d3108c86f7c94cb0c339d2349cd6bd9cc159caa149f6c4ba049ae3a13a0",
+    "FROM sha256-2cbab98319622627295d8bc182e79e504e5417c868633119fe1c0037561f1855",
+    "PARAMETER stop <|im_start|>",
+    "PARAMETER stop <|im_end|>",
+    "PARAMETER stop <think>",
+    "PARAMETER stop <|im_start|>user",
+    "Local alias",
+    "FROM sha256-42d71d3108c86f7c94cb0c339d2349cd6bd9cc159caa149f6c4ba049ae3a13a0",
+    "FROM sha256-2cbab98319622627295d8bc182e79e504e5417c868633119fe1c0037561f1855",
+    "RENDERER qwen4",
+    "PARSER qwen4",
+    "PARAMETER stop <|im_start|>",
+    "PARAMETER stop <|im_end|>",
+    "PARAMETER stop <think>",
+    "PARAMETER stop <|im_start|>user"
+  ],
+  "sampler_settings": [
+    "off",
+    "Dec 09 19:45:15 UltraDesk ollama[325]:         repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000",
+    "Dec 09 19:45:15 UltraDesk ollama[325]:         top_k = 20, top_p = 0.950, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 1.000",
+    "low",
+    "Dec 09 19:58:05 UltraDesk ollama[325]:         repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000",
+    "Dec 09 19:58:05 UltraDesk ollama[325]:         top_k = 20, top_p = 0.950, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 1.000",
+    "high",
+    "Dec 09 23:04:24 UltraDesk ollama[325]:         repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000",
+    "Dec 09 23:04:24 UltraDesk ollama[325]:         top_k = 20, top_p = 0.950, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 1.000",
+    "xhigh",
+    "Dec 10 01:05:04 UltraDesk ollama[325]:         repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000",
+    "Dec 10 01:05:04 UltraDesk ollama[325]:         top_k = 20, top_p = 0.950, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 1.000"
+  ],
+  "modelfile_xhigh": [
+    "FROM hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+    "RENDERER qwen4",
+    "PARSER qwen4"
+  ]
+}

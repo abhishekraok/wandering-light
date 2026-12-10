@@ -61,7 +61,7 @@ ax.axhspan(best_score - 3, best_score, color="#e8e7e1", zorder=0)
 ax.text(
     1e-5,
     best_score - 0.2,
-    "within noise (±3) of the best score",
+    "within 3 solves of the best hosted score",
     color="#6b6a64",
     fontsize=8,
     va="top",
@@ -157,17 +157,17 @@ for r, k in zip(bfs, ("1k", "10k", "100k"), strict=True):
         fontsize=7,
         color="#6b6a64",
     )
-for label, name, colour, marker in (
-    ("staged-s0-e3 (solve.BEST)", "1m policy, staged (best system)", "#111111", "*"),
-    ("fused-s0-e3", "1m policy, fused witnesses", "#555555", "*"),
-    ("qwen3:30b-a3b (ollama)", "qwen3 30b-a3b (4090)", "#aaaaaa", "D"),
-    ("gpt-oss:20b high (ollama)", "gpt-oss 20b high (4090)", "#aaaaaa", "D"),
+for label, name, colour, marker, offset in (
     (
-        "qwen4:35b-a3b IQ4_XS high (ollama)",
-        "Qwen 4 35B-A3B IQ4_XS (4090)",
-        "#176c70",
-        "D",
+        "staged-s0-e3 (solve.BEST)",
+        "1m policy, staged (best system)",
+        "#111111",
+        "*",
+        (8, -3),
     ),
+    ("fused-s0-e3", "1m policy, fused witnesses", "#555555", "*", (8, -3)),
+    ("qwen3:30b-a3b (ollama)", "qwen3 30b-a3b (4090)", "#aaaaaa", "D", (-8, 8)),
+    ("gpt-oss:20b high (ollama)", "gpt-oss 20b high (4090)", "#aaaaaa", "D", (8, -3)),
 ):
     r = local[label]
     ax.plot(
@@ -183,11 +183,55 @@ for label, name, colour, marker in (
     ax.annotate(
         name,
         (r["cost_per_task"], r["solved"]),
-        xytext=(8, -3),
+        xytext=offset,
         textcoords="offset points",
+        ha="right" if offset[0] < 0 else "left",
         fontsize=7.5,
         color="#2b2b29",
     )
+qwen_colour = "#176c70"
+qwen_efforts = {
+    row["effort"]: row for row in local.values() if row.get("series") == "qwen4-sweep"
+}
+qwen_labels = (
+    ("off", "Off", (7, -10)),
+    ("low", "L", (7, -5)),
+    ("high", "H", (7, 5)),
+    ("xhigh", "X", (-8, 5)),
+)
+qwen_points = [qwen_efforts[effort] for effort, _, _ in qwen_labels]
+ax.plot(
+    [row["cost_per_task"] for row in qwen_points],
+    [row["solved"] for row in qwen_points],
+    color=qwen_colour,
+    marker="D",
+    mec="white",
+    ms=6,
+    lw=1.1,
+    zorder=4.5,
+)
+for row, (_, label, offset) in zip(qwen_points, qwen_labels, strict=True):
+    ax.annotate(
+        label,
+        (row["cost_per_task"], row["solved"]),
+        xytext=offset,
+        textcoords="offset points",
+        ha="right" if offset[0] < 0 else "left",
+        fontsize=8,
+        color=qwen_colour,
+        zorder=5,
+    )
+prior_qwen = local["qwen4:35b-a3b IQ4_XS high (ollama)"]
+prior_point = (prior_qwen["cost_per_task"], prior_qwen["solved"])
+ax.plot(*prior_point, marker="D", mfc="white", mec=qwen_colour, ms=6, zorder=4.3)
+ax.annotate(
+    "H, 32K",
+    prior_point,
+    xytext=(8, -3),
+    textcoords="offset points",
+    fontsize=7.5,
+    color=qwen_colour,
+)
 ax.set_xscale("log")
 ax.set_xlim(8e-6, 3)
 ax.set_ylim(-1.5, max(28, best_score + 1))
@@ -208,7 +252,8 @@ for side in ("top", "right"):
 notes = [
     "colour: current-generation hosted frontier, project solvers and Qwen 4\n"
     "grey: other hosted points and earlier local LLMs; hosted rows in table.md\n"
-    "dashed steps: all hosted generations; local systems excluded",
+    "dashed steps: all hosted generations; local systems excluded\n"
+    "Qwen 4 uses harness timing at 64K and request timing at 32K (hollow)",
     "Terra 6.1 L/M use authorized identity reruns; originals retained.",
 ]
 for r in saved_rows:
@@ -227,7 +272,7 @@ for r in saved_rows:
 ax.text(
     0.99,
     0.03,
-    "\n\n".join(notes),
+    "\n".join(notes),
     transform=ax.transAxes,
     fontsize=8,
     color="#6b6a64",

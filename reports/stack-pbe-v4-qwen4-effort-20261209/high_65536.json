@@ -1,0 +1,849 @@
+{
+  "backend": "llm",
+  "split": "eval",
+  "budget": 10000,
+  "guard": "off",
+  "partial": false,
+  "tasks_planned": 40,
+  "elapsed_seconds": 6643.608942739,
+  "tasks": 40,
+  "solved": 8,
+  "memorised": 3,
+  "shown_fit": 11,
+  "illegal": 23,
+  "solve_rate": 0.2,
+  "shown_rate": 0.275,
+  "by_behaviour": {
+    "sum_negative": {
+      "witness_length": 16,
+      "tasks": 2,
+      "solved": 2,
+      "memorised": 0
+    },
+    "min_pair": {
+      "witness_length": 12,
+      "tasks": 2,
+      "solved": 0,
+      "memorised": 0
+    },
+    "keep_negative": {
+      "witness_length": 5,
+      "tasks": 1,
+      "solved": 1,
+      "memorised": 0
+    },
+    "drop_last": {
+      "witness_length": 12,
+      "tasks": 3,
+      "solved": 0,
+      "memorised": 0
+    },
+    "aligned_matches": {
+      "witness_length": 39,
+      "tasks": 2,
+      "solved": 1,
+      "memorised": 0
+    },
+    "widest_pair": {
+      "witness_length": 84,
+      "tasks": 2,
+      "solved": 0,
+      "memorised": 1
+    },
+    "replace_value": {
+      "witness_length": 22,
+      "tasks": 3,
+      "solved": 0,
+      "memorised": 0
+    },
+    "positive_balance_prefix_count": {
+      "witness_length": 49,
+      "tasks": 1,
+      "solved": 0,
+      "memorised": 0
+    },
+    "positive_majority_three": {
+      "witness_length": 39,
+      "tasks": 2,
+      "solved": 0,
+      "memorised": 0
+    },
+    "adjacent_sign_change_count": {
+      "witness_length": 47,
+      "tasks": 1,
+      "solved": 0,
+      "memorised": 1
+    },
+    "nearest_interval_endpoint_each": {
+      "witness_length": 39,
+      "tasks": 1,
+      "solved": 0,
+      "memorised": 0
+    },
+    "axis_point_count": {
+      "witness_length": 86,
+      "tasks": 2,
+      "solved": 0,
+      "memorised": 0
+    },
+    "median_floor": {
+      "witness_length": 253,
+      "tasks": 1,
+      "solved": 0,
+      "memorised": 0
+    },
+    "keep_ascending_pairs": {
+      "witness_length": 80,
+      "tasks": 1,
+      "solved": 0,
+      "memorised": 0
+    },
+    "keep_zeros": {
+      "witness_length": 5,
+      "tasks": 2,
+      "solved": 1,
+      "memorised": 0
+    },
+    "largest_inside_interval": {
+      "witness_length": 40,
+      "tasks": 2,
+      "solved": 0,
+      "memorised": 1
+    },
+    "bounds_cover_list_flag": {
+      "witness_length": 92,
+      "tasks": 2,
+      "solved": 0,
+      "memorised": 0
+    },
+    "concatenate_shorter_first": {
+      "witness_length": 26,
+      "tasks": 1,
+      "solved": 0,
+      "memorised": 0
+    },
+    "keep_below": {
+      "witness_length": 6,
+      "tasks": 1,
+      "solved": 1,
+      "memorised": 0
+    },
+    "n_minus_each": {
+      "witness_length": 7,
+      "tasks": 1,
+      "solved": 0,
+      "memorised": 0
+    },
+    "negate_each": {
+      "witness_length": 6,
+      "tasks": 1,
+      "solved": 1,
+      "memorised": 0
+    },
+    "cartesian_pair_sums": {
+      "witness_length": 15,
+      "tasks": 1,
+      "solved": 0,
+      "memorised": 0
+    },
+    "rotate_left": {
+      "witness_length": 5,
+      "tasks": 1,
+      "solved": 0,
+      "memorised": 0
+    },
+    "farther_choice_from_target": {
+      "witness_length": 54,
+      "tasks": 1,
+      "solved": 0,
+      "memorised": 0
+    },
+    "farthest_from_target_last_tie": {
+      "witness_length": 59,
+      "tasks": 1,
+      "solved": 0,
+      "memorised": 0
+    },
+    "prefix_sums": {
+      "witness_length": 25,
+      "tasks": 1,
+      "solved": 0,
+      "memorised": 0
+    },
+    "reverse": {
+      "witness_length": 5,
+      "tasks": 1,
+      "solved": 1,
+      "memorised": 0
+    }
+  },
+  "solved_programs": [
+    [
+      "[ 0 lt? ] filter 0 [ add ] fold",
+      2
+    ],
+    [
+      "[ 0 lt? ] filter",
+      1
+    ],
+    [
+      "[ 0 eq? ] filter",
+      1
+    ],
+    [
+      "quote [ lt? ] cat filter",
+      1
+    ],
+    [
+      "[ 0 swap sub ] map",
+      1
+    ],
+    [
+      "swap uncons swap drop [ drop ] dip nil swap cons",
+      1
+    ],
+    [
+      "nil [ cons ] fold",
+      1
+    ]
+  ],
+  "corpus": "wandering_light/evals/data/stack_pbe_v4",
+  "context_limit_reached": false,
+  "num_ctx": 65536,
+  "request_timeout": 300.0,
+  "model": "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+  "provider": "ollama",
+  "effort": "high",
+  "candidates": [
+    {
+      "task_index": 361,
+      "behaviour": "sum_negative",
+      "candidate": "[ 0 lt? ] filter 0 [ add ] fold",
+      "verdict": "solved",
+      "generation": [
+        {
+          "model": "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+          "done_reason": "stop",
+          "total_duration": 119529490420,
+          "load_duration": 9040094301,
+          "prompt_eval_count": 552,
+          "prompt_eval_duration": 648991000,
+          "eval_count": 15303,
+          "eval_duration": 109835776000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 359,
+      "behaviour": "min_pair",
+      "candidate": "lt? [ drop ] [ swap drop ] ifte",
+      "verdict": "failed",
+      "generation": [
+        {
+          "model": "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+          "done_reason": "stop",
+          "total_duration": 60472665063,
+          "load_duration": 1100642,
+          "prompt_eval_count": 524,
+          "prompt_eval_duration": 176346000,
+          "eval_count": 8472,
+          "eval_duration": 60024544000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 234,
+      "behaviour": "keep_negative",
+      "candidate": "[ 0 lt? ] filter",
+      "verdict": "solved",
+      "generation": [
+        {
+          "model": "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+          "done_reason": "stop",
+          "total_duration": 7663002917,
+          "load_duration": 1084141,
+          "prompt_eval_count": 606,
+          "prompt_eval_duration": 289469000,
+          "eval_count": 1005,
+          "eval_duration": 7145754000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 595,
+      "behaviour": "drop_last",
+      "candidate": "drop",
+      "verdict": "failed",
+      "generation": [
+        {
+          "model": "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+          "done_reason": "stop",
+          "total_duration": 1180644857,
+          "load_duration": 1085700,
+          "prompt_eval_count": 523,
+          "prompt_eval_duration": 179612000,
+          "eval_count": 135,
+          "eval_duration": 946864000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 1603,
+      "behaviour": "aligned_matches",
+      "candidate": "",
+      "verdict": "failed",
+      "errors": [
+        "ReadTimeout"
+      ]
+    },
+    {
+      "task_index": 1156,
+      "behaviour": "widest_pair",
+      "candidate": "[ 0 swap lt? ] filter 1 1 add [ add 1 sub ] fold",
+      "verdict": "memorised",
+      "generation": [
+        {
+          "model": "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+          "done_reason": "stop",
+          "total_duration": 215500573031,
+          "load_duration": 1035467,
+          "prompt_eval_count": 534,
+          "prompt_eval_duration": 171700000,
+          "eval_count": 30018,
+          "eval_duration": 214769711000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 479,
+      "behaviour": "replace_value",
+      "candidate": "",
+      "verdict": "failed",
+      "errors": [
+        "ReadTimeout"
+      ]
+    },
+    {
+      "task_index": 1408,
+      "behaviour": "positive_balance_prefix_count",
+      "candidate": "",
+      "verdict": "failed",
+      "errors": [
+        "ReadTimeout"
+      ]
+    },
+    {
+      "task_index": 967,
+      "behaviour": "positive_majority_three",
+      "candidate": "add add [ 0 swap lt? ] [ 1 ] [ 0 ] ifte",
+      "verdict": "failed",
+      "generation": [
+        {
+          "model": "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+          "done_reason": "stop",
+          "total_duration": 35190756622,
+          "load_duration": 1106325,
+          "prompt_eval_count": 549,
+          "prompt_eval_duration": 187587000,
+          "eval_count": 4967,
+          "eval_duration": 34329695000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 1499,
+      "behaviour": "adjacent_sign_change_count",
+      "candidate": "[ 0 1 sub lt? ] filter 0 [ drop 1 add ] fold",
+      "verdict": "memorised",
+      "generation": [
+        {
+          "model": "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+          "done_reason": "stop",
+          "total_duration": 100096153494,
+          "load_duration": 1055358,
+          "prompt_eval_count": 554,
+          "prompt_eval_duration": 162759000,
+          "eval_count": 14394,
+          "eval_duration": 99819695000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 815,
+      "behaviour": "nearest_interval_endpoint_each",
+      "candidate": "",
+      "verdict": "failed",
+      "errors": [
+        "ReadTimeout"
+      ]
+    },
+    {
+      "task_index": 341,
+      "behaviour": "min_pair",
+      "candidate": "over over lt? [ drop ] [ swap drop ] ifte",
+      "verdict": "failed",
+      "generation": [
+        {
+          "model": "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+          "done_reason": "stop",
+          "total_duration": 61885403322,
+          "load_duration": 1182225,
+          "prompt_eval_count": 539,
+          "prompt_eval_duration": 227676000,
+          "eval_count": 8614,
+          "eval_duration": 61049382000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 456,
+      "behaviour": "replace_value",
+      "candidate": "swap [ swap ] dip swap [ swap over [ eq? ] [ swap drop ] [ drop ] ifte ] map",
+      "verdict": "failed",
+      "generation": [
+        {
+          "model": "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+          "done_reason": "stop",
+          "total_duration": 262935649067,
+          "load_duration": 7680750,
+          "prompt_eval_count": 615,
+          "prompt_eval_duration": 243733000,
+          "eval_count": 36263,
+          "eval_duration": 262509428000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 1266,
+      "behaviour": "axis_point_count",
+      "candidate": "",
+      "verdict": "failed",
+      "errors": [
+        "ReadTimeout"
+      ]
+    },
+    {
+      "task_index": 1241,
+      "behaviour": "axis_point_count",
+      "candidate": "0 [ 0 eq? [ 1 ] [ 0 ] ifte add ] fold",
+      "verdict": "failed",
+      "generation": [
+        {
+          "model": "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+          "done_reason": "stop",
+          "total_duration": 66709710932,
+          "load_duration": 982850,
+          "prompt_eval_count": 604,
+          "prompt_eval_duration": 175122000,
+          "eval_count": 9409,
+          "eval_duration": 65988398000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 992,
+      "behaviour": "positive_majority_three",
+      "candidate": "[ drop drop ] dip [ 0 eq? ] [ 0 ] [ 1 ] ifte",
+      "verdict": "failed",
+      "generation": [
+        {
+          "model": "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+          "done_reason": "stop",
+          "total_duration": 135695774160,
+          "load_duration": 1121175,
+          "prompt_eval_count": 532,
+          "prompt_eval_duration": 198178000,
+          "eval_count": 18956,
+          "eval_duration": 135295215000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 1466,
+      "behaviour": "median_floor",
+      "candidate": "",
+      "verdict": "failed",
+      "errors": [
+        "ReadTimeout"
+      ]
+    },
+    {
+      "task_index": 1347,
+      "behaviour": "keep_ascending_pairs",
+      "candidate": "",
+      "verdict": "failed",
+      "errors": [
+        "ReadTimeout"
+      ]
+    },
+    {
+      "task_index": 160,
+      "behaviour": "keep_zeros",
+      "candidate": "0 eq? [ drop 0 ] [ 1 eq? [ drop drop drop drop 0 ] [ nil ] ifte ] ifte",
+      "verdict": "failed",
+      "generation": [
+        {
+          "model": "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+          "done_reason": "stop",
+          "total_duration": 134142415568,
+          "load_duration": 1143450,
+          "prompt_eval_count": 525,
+          "prompt_eval_duration": 191504000,
+          "eval_count": 18585,
+          "eval_duration": 133426927000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 1729,
+      "behaviour": "largest_inside_interval",
+      "candidate": "",
+      "verdict": "failed",
+      "errors": [
+        "ReadTimeout"
+      ]
+    },
+    {
+      "task_index": 1087,
+      "behaviour": "bounds_cover_list_flag",
+      "candidate": "drop [ over eq? [ drop drop 1 ] [ drop ] ifte ] fold [ 1 eq? ] [ drop 1 ] [ drop 0 ] ifte",
+      "verdict": "failed",
+      "generation": [
+        {
+          "model": "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+          "done_reason": "stop",
+          "total_duration": 280806387780,
+          "load_duration": 1092850,
+          "prompt_eval_count": 582,
+          "prompt_eval_duration": 182073000,
+          "eval_count": 38769,
+          "eval_duration": 280054066000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 1019,
+      "behaviour": "concatenate_shorter_first",
+      "candidate": "cons",
+      "verdict": "failed",
+      "generation": [
+        {
+          "model": "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+          "done_reason": "stop",
+          "total_duration": 285151698738,
+          "load_duration": 1261608,
+          "prompt_eval_count": 632,
+          "prompt_eval_duration": 211756000,
+          "eval_count": 39599,
+          "eval_duration": 284500702000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 176,
+      "behaviour": "keep_zeros",
+      "candidate": "[ 0 eq? ] filter",
+      "verdict": "solved",
+      "generation": [
+        {
+          "model": "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+          "done_reason": "stop",
+          "total_duration": 28983745612,
+          "load_duration": 1031708,
+          "prompt_eval_count": 588,
+          "prompt_eval_duration": 211483000,
+          "eval_count": 4102,
+          "eval_duration": 28274632000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 1159,
+      "behaviour": "widest_pair",
+      "candidate": "",
+      "verdict": "failed",
+      "errors": [
+        "ReadTimeout"
+      ]
+    },
+    {
+      "task_index": 570,
+      "behaviour": "drop_last",
+      "candidate": "drop",
+      "verdict": "failed",
+      "generation": [
+        {
+          "model": "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+          "done_reason": "stop",
+          "total_duration": 8569504307,
+          "load_duration": 1088634,
+          "prompt_eval_count": 548,
+          "prompt_eval_duration": 178051000,
+          "eval_count": 1126,
+          "eval_duration": 7858826000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 317,
+      "behaviour": "keep_below",
+      "candidate": "quote [ lt? ] cat filter",
+      "verdict": "solved",
+      "generation": [
+        {
+          "model": "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+          "done_reason": "stop",
+          "total_duration": 27300512495,
+          "load_duration": 1074150,
+          "prompt_eval_count": 602,
+          "prompt_eval_duration": 211979000,
+          "eval_count": 3885,
+          "eval_duration": 27035987000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 399,
+      "behaviour": "sum_negative",
+      "candidate": "[ 0 lt? ] filter 0 [ add ] fold",
+      "verdict": "solved",
+      "generation": [
+        {
+          "model": "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+          "done_reason": "stop",
+          "total_duration": 65196680998,
+          "load_duration": 1222008,
+          "prompt_eval_count": 581,
+          "prompt_eval_duration": 207033000,
+          "eval_count": 9368,
+          "eval_duration": 64875560000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 241,
+      "behaviour": "n_minus_each",
+      "candidate": "swap [ sub ] map swap drop",
+      "verdict": "failed",
+      "generation": [
+        {
+          "model": "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+          "done_reason": "stop",
+          "total_duration": 31504664577,
+          "load_duration": 1079650,
+          "prompt_eval_count": 563,
+          "prompt_eval_duration": 149395000,
+          "eval_count": 4542,
+          "eval_duration": 31195399000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 1097,
+      "behaviour": "bounds_cover_list_flag",
+      "candidate": "swap drop uncons swap drop [ eq? ] [ 1 ] [ 0 ] ifte",
+      "verdict": "failed",
+      "generation": [
+        {
+          "model": "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+          "done_reason": "stop",
+          "total_duration": 167625219047,
+          "load_duration": 1170034,
+          "prompt_eval_count": 530,
+          "prompt_eval_duration": 147720000,
+          "eval_count": 23845,
+          "eval_duration": 167361698000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 47,
+      "behaviour": "negate_each",
+      "candidate": "[ 0 swap sub ] map",
+      "verdict": "solved",
+      "generation": [
+        {
+          "model": "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+          "done_reason": "stop",
+          "total_duration": 26425612732,
+          "load_duration": 1063150,
+          "prompt_eval_count": 560,
+          "prompt_eval_duration": 164291000,
+          "eval_count": 3697,
+          "eval_duration": 25835079000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 1634,
+      "behaviour": "aligned_matches",
+      "candidate": "swap uncons swap drop [ drop ] dip nil swap cons",
+      "verdict": "solved",
+      "generation": [
+        {
+          "model": "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+          "done_reason": "stop",
+          "total_duration": 44816470851,
+          "load_duration": 1149683,
+          "prompt_eval_count": 606,
+          "prompt_eval_duration": 151833000,
+          "eval_count": 6313,
+          "eval_duration": 44559776000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 1579,
+      "behaviour": "cartesian_pair_sums",
+      "candidate": "swap nil [ swap [ swap ] dip [ swap [ add ] dip swap cons ] fold swap drop ] fold swap drop nil [ cons ] fold",
+      "verdict": "failed",
+      "generation": [
+        {
+          "model": "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+          "done_reason": "stop",
+          "total_duration": 268700472830,
+          "load_duration": 2025284,
+          "prompt_eval_count": 655,
+          "prompt_eval_duration": 241484000,
+          "eval_count": 37015,
+          "eval_duration": 268275368000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 574,
+      "behaviour": "drop_last",
+      "candidate": "drop",
+      "verdict": "failed",
+      "generation": [
+        {
+          "model": "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+          "done_reason": "stop",
+          "total_duration": 2046871853,
+          "load_duration": 1279483,
+          "prompt_eval_count": 543,
+          "prompt_eval_duration": 191639000,
+          "eval_count": 201,
+          "eval_duration": 1347122000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 470,
+      "behaviour": "replace_value",
+      "candidate": "",
+      "verdict": "failed",
+      "errors": [
+        "ReadTimeout"
+      ]
+    },
+    {
+      "task_index": 521,
+      "behaviour": "rotate_left",
+      "candidate": "",
+      "verdict": "failed",
+      "errors": [
+        "ReadTimeout"
+      ]
+    },
+    {
+      "task_index": 897,
+      "behaviour": "farther_choice_from_target",
+      "candidate": "",
+      "verdict": "failed",
+      "errors": [
+        "ReadTimeout"
+      ]
+    },
+    {
+      "task_index": 1772,
+      "behaviour": "farthest_from_target_last_tie",
+      "candidate": "",
+      "verdict": "failed",
+      "errors": [
+        "ReadTimeout"
+      ]
+    },
+    {
+      "task_index": 1735,
+      "behaviour": "largest_inside_interval",
+      "candidate": "[ drop drop ] dip 1 sub",
+      "verdict": "memorised",
+      "generation": [
+        {
+          "model": "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+          "done_reason": "stop",
+          "total_duration": 284698277113,
+          "load_duration": 1110084,
+          "prompt_eval_count": 532,
+          "prompt_eval_duration": 256923999,
+          "eval_count": 39963,
+          "eval_duration": 283691415000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 128,
+      "behaviour": "prefix_sums",
+      "candidate": "nil 0 cons [ uncons add cons ] fold",
+      "verdict": "failed",
+      "generation": [
+        {
+          "model": "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+          "done_reason": "stop",
+          "total_duration": 13585696332,
+          "load_duration": 1091384,
+          "prompt_eval_count": 575,
+          "prompt_eval_duration": 174104000,
+          "eval_count": 1889,
+          "eval_duration": 12912215000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 95,
+      "behaviour": "reverse",
+      "candidate": "nil [ cons ] fold",
+      "verdict": "solved",
+      "generation": [
+        {
+          "model": "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+          "done_reason": "stop",
+          "total_duration": 6007873393,
+          "load_duration": 1109808,
+          "prompt_eval_count": 556,
+          "prompt_eval_duration": 148521000,
+          "eval_count": 843,
+          "eval_duration": 5766269000,
+          "thinking_present": true
+        }
+      ]
+    }
+  ]
+}

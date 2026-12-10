@@ -98,5 +98,53 @@
   "cost_per_task": 0.02007,
   "rate_note": "1x RTX 4090 at $0.40/GPU-h (community-cloud rate). Ollama durations plus two 300 s deadlines. Client and grading overhead excluded.",
   "source": "reports/stack-pbe-v4-qwen4-20261208/qwen4_high_v4_sample40.json"
+ },
+ {
+  "label": "Qwen 4 IQ4_XS off (64K)",
+  "family": "local-llm",
+  "series": "qwen4-sweep",
+  "effort": "off",
+  "setting": "IQ4_XS, off, 64K, 300 s deadline",
+  "solved": 0,
+  "seconds_per_task": 16.281,
+  "cost_per_task": 0.00180905,
+  "rate_note": "Monotonic benchmark time at $0.40 per RTX 4090-hour.",
+  "source": "reports/stack-pbe-v4-qwen4-effort-20261209/off_65536.json"
+ },
+ {
+  "label": "Qwen 4 IQ4_XS low (64K)",
+  "family": "local-llm",
+  "series": "qwen4-sweep",
+  "effort": "low",
+  "setting": "IQ4_XS, low, 64K, 300 s deadline",
+  "solved": 6,
+  "seconds_per_task": 166.077,
+  "cost_per_task": 0.01845305,
+  "rate_note": "Measured harness seconds at $0.40 per RTX 4090-hour. Excludes the Chrome pause and interrupted call.",
+  "source": "reports/stack-pbe-v4-qwen4-effort-20261209/low_65536.json"
+ },
+ {
+  "label": "Qwen 4 IQ4_XS high (64K)",
+  "family": "local-llm",
+  "series": "qwen4-sweep",
+  "effort": "high",
+  "setting": "IQ4_XS, high, 64K, 300 s deadline",
+  "solved": 8,
+  "seconds_per_task": 166.09,
+  "cost_per_task": 0.01845447,
+  "rate_note": "Monotonic benchmark time at $0.40 per RTX 4090-hour.",
+  "source": "reports/stack-pbe-v4-qwen4-effort-20261209/high_65536.json"
+ },
+ {
+  "label": "Qwen 4 IQ4_XS xhigh (64K)",
+  "family": "local-llm",
+  "series": "qwen4-sweep",
+  "effort": "xhigh",
+  "setting": "IQ4_XS, xhigh, 64K, 300 s deadline",
+  "solved": 10,
+  "seconds_per_task": 194.094,
+  "cost_per_task": 0.02156595,
+  "rate_note": "Monotonic benchmark time at $0.40 per RTX 4090-hour.",
+  "source": "reports/stack-pbe-v4-qwen4-effort-20261209/xhigh_65536.json"
  }
 ]

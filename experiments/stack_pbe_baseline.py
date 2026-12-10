@@ -339,6 +339,11 @@ def main(argv: list[str] | None = None) -> int:
         help="ollama only: context window in tokens; unset keeps the server default",
     )
     parser.add_argument(
+        "--ollama-stop-on-context-limit",
+        action="store_true",
+        help="stop after an Ollama length stop and save the attempted tasks",
+    )
+    parser.add_argument(
         "--list-models",
         action="store_true",
         help="ask --provider what it serves, then exit",
@@ -383,7 +388,11 @@ def main(argv: list[str] | None = None) -> int:
             "ollama": lambda: solver_module.OllamaTokenGenerator(
                 args.model,
                 timeout=args.ollama_timeout,
-                think=args.effort if args.ollama_think else None,
+                think=(
+                    (False if args.effort == "off" else args.effort)
+                    if args.ollama_think
+                    else None
+                ),
                 num_ctx=args.ollama_num_ctx,
             ),
             "anthropic": lambda: solver_module.AnthropicTokenGenerator(
@@ -401,6 +410,7 @@ def main(argv: list[str] | None = None) -> int:
     started = time.perf_counter()
     scores: list[Score] = []
     planned = len(tasks)
+    context_limit_reached = False
 
     # SIGTERM (a `timeout`, a scheduler) becomes KeyboardInterrupt so a run cut
     # short still summarises and writes what it scored, marked partial.
@@ -432,8 +442,21 @@ def main(argv: list[str] | None = None) -> int:
                 f"{time.perf_counter() - started:.0f}s",
                 file=sys.stderr,
             )
+            if (
+                args.provider == "ollama"
+                and args.backend == "llm"
+                and any(
+                    meta.get("done_reason") == "length"
+                    for meta in GENERATION.get(id(task), ())
+                )
+            ):
+                context_limit_reached = True
+                if args.ollama_stop_on_context_limit:
+                    print("Ollama context limit reached", file=sys.stderr)
+                    break
     except KeyboardInterrupt:
         print(f"\ninterrupted after {len(scores)} of {planned} tasks", file=sys.stderr)
+    elapsed = time.perf_counter() - started
     partial = len(scores) < planned
     tasks = tasks[: len(scores)]
     if not scores:
@@ -444,7 +467,7 @@ def main(argv: list[str] | None = None) -> int:
         f"{args.backend} on {args.split}, budget {args.budget:,}"
         f"{', guard ' + args.guard if args.backend == 'bfs' and args.guard != 'off' else ''}: "
         f"{len(tasks)}{' of ' + str(planned) + ' planned (PARTIAL)' if partial else ''} tasks, "
-        f"{time.perf_counter() - started:.0f}s"
+        f"{elapsed:.0f}s"
     )
     print(f"  {report}")
 
@@ -468,6 +491,7 @@ def main(argv: list[str] | None = None) -> int:
             "partial": partial,
             **({"shard": args.shard} if args.shard else {}),
             "tasks_planned": planned,
+            "elapsed_seconds": elapsed,
             "tasks": report.tasks,
             "solved": report.solved,
             "memorised": report.memorised,
@@ -495,6 +519,15 @@ def main(argv: list[str] | None = None) -> int:
             # was 58% of every artifact and already sits in the pinned corpus.
             # `load(args.corpus)[task_index]` is the join.
             "corpus": str(args.corpus),
+            **(
+                {
+                    "context_limit_reached": context_limit_reached,
+                    "num_ctx": args.ollama_num_ctx,
+                    "request_timeout": args.ollama_timeout,
+                }
+                if args.backend == "llm" and args.provider == "ollama"
+                else {}
+            ),
             **(
                 {
                     "model": args.model,

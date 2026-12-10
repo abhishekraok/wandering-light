@@ -1,0 +1,133 @@
+{
+  "high_65536": {
+    "tasks": 40,
+    "solved": 8,
+    "shown_only": 3,
+    "empty": 13,
+    "seconds": 6643.608942739,
+    "cost_per_task": 0.01845446928538611,
+    "stops": {
+      "stop": 27,
+      "timeout": 13
+    },
+    "aligned_matches_solves": [
+      [
+        1634,
+        "swap uncons swap drop [ drop ] dip nil swap cons"
+      ]
+    ],
+    "context": 65536,
+    "partial": false,
+    "gains_vs_high32": 4,
+    "losses_vs_high32": 3,
+    "host_seconds": 7233.174,
+    "estimated_host_cost_per_task": 0.02009215
+  },
+  "low_65536": {
+    "tasks": 40,
+    "solved": 6,
+    "shown_only": 1,
+    "empty": 16,
+    "seconds": 6643.099785860999,
+    "cost_per_task": 0.018453054960725,
+    "stops": {
+      "stop": 24,
+      "timeout": 16
+    },
+    "aligned_matches_solves": [],
+    "context": 65536,
+    "partial": false,
+    "gains_vs_high32": 3,
+    "losses_vs_high32": 4,
+    "host_seconds": 7351.505,
+    "estimated_host_cost_per_task": 0.020420848561111114
+  },
+  "low_65536_pre_pause": {
+    "tasks": 33,
+    "solved": 5,
+    "shown_only": 0,
+    "empty": 11,
+    "seconds": 5291.062043132,
+    "cost_per_task": 0.01781502371424916,
+    "stops": {
+      "stop": 22,
+      "timeout": 11
+    },
+    "aligned_matches_solves": [],
+    "context": 65536,
+    "partial": true
+  },
+  "low_65536_resume_33": {
+    "tasks": 7,
+    "solved": 1,
+    "shown_only": 1,
+    "empty": 5,
+    "seconds": 1534.099785860999,
+    "cost_per_task": 0.02435079025176189,
+    "stops": {
+      "timeout": 5,
+      "stop": 2
+    },
+    "aligned_matches_solves": [],
+    "context": 65536,
+    "partial": false
+  },
+  "off_32768": {
+    "tasks": 20,
+    "solved": 0,
+    "shown_only": 0,
+    "empty": 0,
+    "seconds": 351.1243008199999,
+    "cost_per_task": 0.001950690560111111,
+    "stops": {
+      "stop": 19,
+      "length": 1
+    },
+    "aligned_matches_solves": [],
+    "context": 32768,
+    "partial": true
+  },
+  "off_65536": {
+    "tasks": 40,
+    "solved": 0,
+    "shown_only": 0,
+    "empty": 2,
+    "seconds": 651.2574893510009,
+    "cost_per_task": 0.001809048581530558,
+    "stops": {
+      "stop": 38,
+      "timeout": 2
+    },
+    "aligned_matches_solves": [],
+    "context": 65536,
+    "partial": false,
+    "gains_vs_high32": 0,
+    "losses_vs_high32": 7,
+    "host_seconds": 722.691,
+    "estimated_host_cost_per_task": 0.0020074750000000003
+  },
+  "xhigh_65536": {
+    "tasks": 40,
+    "solved": 10,
+    "shown_only": 0,
+    "empty": 18,
+    "seconds": 7763.742512455003,
+    "cost_per_task": 0.02156595142348612,
+    "stops": {
+      "stop": 22,
+      "timeout": 18
+    },
+    "aligned_matches_solves": [
+      [
+        1634,
+        "uncons swap drop swap drop nil swap cons"
+      ]
+    ],
+    "context": 65536,
+    "partial": false,
+    "gains_vs_high32": 6,
+    "losses_vs_high32": 3,
+    "host_seconds": 7898.479,
+    "estimated_host_cost_per_task": 0.021940219444444447
+  }
+}

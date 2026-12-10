@@ -1,0 +1,807 @@
+{
+  "backend": "llm",
+  "split": "eval",
+  "budget": 10000,
+  "guard": "off",
+  "partial": false,
+  "tasks_planned": 40,
+  "elapsed_seconds": 7763.742512455003,
+  "tasks": 40,
+  "solved": 10,
+  "memorised": 0,
+  "shown_fit": 10,
+  "illegal": 23,
+  "solve_rate": 0.25,
+  "shown_rate": 0.25,
+  "by_behaviour": {
+    "sum_negative": {
+      "witness_length": 16,
+      "tasks": 2,
+      "solved": 2,
+      "memorised": 0
+    },
+    "min_pair": {
+      "witness_length": 12,
+      "tasks": 2,
+      "solved": 1,
+      "memorised": 0
+    },
+    "keep_negative": {
+      "witness_length": 5,
+      "tasks": 1,
+      "solved": 1,
+      "memorised": 0
+    },
+    "drop_last": {
+      "witness_length": 12,
+      "tasks": 3,
+      "solved": 1,
+      "memorised": 0
+    },
+    "aligned_matches": {
+      "witness_length": 39,
+      "tasks": 2,
+      "solved": 1,
+      "memorised": 0
+    },
+    "widest_pair": {
+      "witness_length": 84,
+      "tasks": 2,
+      "solved": 0,
+      "memorised": 0
+    },
+    "replace_value": {
+      "witness_length": 22,
+      "tasks": 3,
+      "solved": 0,
+      "memorised": 0
+    },
+    "positive_balance_prefix_count": {
+      "witness_length": 49,
+      "tasks": 1,
+      "solved": 0,
+      "memorised": 0
+    },
+    "positive_majority_three": {
+      "witness_length": 39,
+      "tasks": 2,
+      "solved": 0,
+      "memorised": 0
+    },
+    "adjacent_sign_change_count": {
+      "witness_length": 47,
+      "tasks": 1,
+      "solved": 0,
+      "memorised": 0
+    },
+    "nearest_interval_endpoint_each": {
+      "witness_length": 39,
+      "tasks": 1,
+      "solved": 0,
+      "memorised": 0
+    },
+    "axis_point_count": {
+      "witness_length": 86,
+      "tasks": 2,
+      "solved": 0,
+      "memorised": 0
+    },
+    "median_floor": {
+      "witness_length": 253,
+      "tasks": 1,
+      "solved": 0,
+      "memorised": 0
+    },
+    "keep_ascending_pairs": {
+      "witness_length": 80,
+      "tasks": 1,
+      "solved": 0,
+      "memorised": 0
+    },
+    "keep_zeros": {
+      "witness_length": 5,
+      "tasks": 2,
+      "solved": 1,
+      "memorised": 0
+    },
+    "largest_inside_interval": {
+      "witness_length": 40,
+      "tasks": 2,
+      "solved": 0,
+      "memorised": 0
+    },
+    "bounds_cover_list_flag": {
+      "witness_length": 92,
+      "tasks": 2,
+      "solved": 0,
+      "memorised": 0
+    },
+    "concatenate_shorter_first": {
+      "witness_length": 26,
+      "tasks": 1,
+      "solved": 0,
+      "memorised": 0
+    },
+    "keep_below": {
+      "witness_length": 6,
+      "tasks": 1,
+      "solved": 1,
+      "memorised": 0
+    },
+    "n_minus_each": {
+      "witness_length": 7,
+      "tasks": 1,
+      "solved": 0,
+      "memorised": 0
+    },
+    "negate_each": {
+      "witness_length": 6,
+      "tasks": 1,
+      "solved": 1,
+      "memorised": 0
+    },
+    "cartesian_pair_sums": {
+      "witness_length": 15,
+      "tasks": 1,
+      "solved": 0,
+      "memorised": 0
+    },
+    "rotate_left": {
+      "witness_length": 5,
+      "tasks": 1,
+      "solved": 0,
+      "memorised": 0
+    },
+    "farther_choice_from_target": {
+      "witness_length": 54,
+      "tasks": 1,
+      "solved": 0,
+      "memorised": 0
+    },
+    "farthest_from_target_last_tie": {
+      "witness_length": 59,
+      "tasks": 1,
+      "solved": 0,
+      "memorised": 0
+    },
+    "prefix_sums": {
+      "witness_length": 25,
+      "tasks": 1,
+      "solved": 0,
+      "memorised": 0
+    },
+    "reverse": {
+      "witness_length": 5,
+      "tasks": 1,
+      "solved": 1,
+      "memorised": 0
+    }
+  },
+  "solved_programs": [
+    [
+      "[ 0 lt? ] filter 0 [ add ] fold",
+      2
+    ],
+    [
+      "[ 0 lt? ] filter",
+      1
+    ],
+    [
+      "[ lt? ] [ drop ] [ swap drop ] ifte",
+      1
+    ],
+    [
+      "[ 0 eq? ] filter",
+      1
+    ],
+    [
+      "nil [ cons ] fold uncons drop nil [ cons ] fold",
+      1
+    ],
+    [
+      "quote [ lt? ] cat filter",
+      1
+    ],
+    [
+      "[ 0 swap sub ] map",
+      1
+    ],
+    [
+      "uncons swap drop swap drop nil swap cons",
+      1
+    ],
+    [
+      "nil [ cons ] fold",
+      1
+    ]
+  ],
+  "corpus": "wandering_light/evals/data/stack_pbe_v4",
+  "context_limit_reached": false,
+  "num_ctx": 65536,
+  "request_timeout": 300.0,
+  "model": "qwen4-iq4-xs-effort-sweep",
+  "provider": "ollama",
+  "effort": "xhigh",
+  "candidates": [
+    {
+      "task_index": 361,
+      "behaviour": "sum_negative",
+      "candidate": "[ 0 lt? ] filter 0 [ add ] fold",
+      "verdict": "solved",
+      "generation": [
+        {
+          "model": "qwen4-iq4-xs-effort-sweep",
+          "done_reason": "stop",
+          "total_duration": 180631963398,
+          "load_duration": 5534216931,
+          "prompt_eval_count": 553,
+          "prompt_eval_duration": 540809000,
+          "eval_count": 24672,
+          "eval_duration": 174549716000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 359,
+      "behaviour": "min_pair",
+      "candidate": "over over [ lt? ] [ drop ] [ swap drop ] ifte",
+      "verdict": "failed",
+      "generation": [
+        {
+          "model": "qwen4-iq4-xs-effort-sweep",
+          "done_reason": "stop",
+          "total_duration": 204787806297,
+          "load_duration": 1217884,
+          "prompt_eval_count": 525,
+          "prompt_eval_duration": 209691000,
+          "eval_count": 28742,
+          "eval_duration": 204123843000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 234,
+      "behaviour": "keep_negative",
+      "candidate": "[ 0 lt? ] filter",
+      "verdict": "solved",
+      "generation": [
+        {
+          "model": "qwen4-iq4-xs-effort-sweep",
+          "done_reason": "stop",
+          "total_duration": 6980367426,
+          "load_duration": 1044175,
+          "prompt_eval_count": 607,
+          "prompt_eval_duration": 217636000,
+          "eval_count": 921,
+          "eval_duration": 6342410000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 595,
+      "behaviour": "drop_last",
+      "candidate": "drop",
+      "verdict": "failed",
+      "generation": [
+        {
+          "model": "qwen4-iq4-xs-effort-sweep",
+          "done_reason": "stop",
+          "total_duration": 8006385171,
+          "load_duration": 1708850,
+          "prompt_eval_count": 524,
+          "prompt_eval_duration": 199386000,
+          "eval_count": 1126,
+          "eval_duration": 7753187000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 1603,
+      "behaviour": "aligned_matches",
+      "candidate": "",
+      "verdict": "failed",
+      "errors": [
+        "ReadTimeout"
+      ]
+    },
+    {
+      "task_index": 1156,
+      "behaviour": "widest_pair",
+      "candidate": "",
+      "verdict": "failed",
+      "errors": [
+        "ReadTimeout"
+      ]
+    },
+    {
+      "task_index": 479,
+      "behaviour": "replace_value",
+      "candidate": "",
+      "verdict": "failed",
+      "errors": [
+        "ReadTimeout"
+      ]
+    },
+    {
+      "task_index": 1408,
+      "behaviour": "positive_balance_prefix_count",
+      "candidate": "",
+      "verdict": "failed",
+      "errors": [
+        "ReadTimeout"
+      ]
+    },
+    {
+      "task_index": 967,
+      "behaviour": "positive_majority_three",
+      "candidate": "[ add add 0 swap lt? ] [ 0 ] [ 1 ] ifte",
+      "verdict": "failed",
+      "generation": [
+        {
+          "model": "qwen4-iq4-xs-effort-sweep",
+          "done_reason": "stop",
+          "total_duration": 120977517134,
+          "load_duration": 1205369,
+          "prompt_eval_count": 550,
+          "prompt_eval_duration": 182829000,
+          "eval_count": 15608,
+          "eval_duration": 120098652000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 1499,
+      "behaviour": "adjacent_sign_change_count",
+      "candidate": "[ [ 0 1 sub lt? ] [ 1 ] [ 0 ] ifte ] map 0 [ add ] fold",
+      "verdict": "failed",
+      "generation": [
+        {
+          "model": "qwen4-iq4-xs-effort-sweep",
+          "done_reason": "stop",
+          "total_duration": 229547940315,
+          "load_duration": 1287391,
+          "prompt_eval_count": 555,
+          "prompt_eval_duration": 195903000,
+          "eval_count": 29308,
+          "eval_duration": 229145646000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 815,
+      "behaviour": "nearest_interval_endpoint_each",
+      "candidate": "",
+      "verdict": "failed",
+      "errors": [
+        "ReadTimeout"
+      ]
+    },
+    {
+      "task_index": 341,
+      "behaviour": "min_pair",
+      "candidate": "[ lt? ] [ drop ] [ swap drop ] ifte",
+      "verdict": "solved",
+      "generation": [
+        {
+          "model": "qwen4-iq4-xs-effort-sweep",
+          "done_reason": "stop",
+          "total_duration": 58660375127,
+          "load_duration": 1172101,
+          "prompt_eval_count": 540,
+          "prompt_eval_duration": 194045000,
+          "eval_count": 7612,
+          "eval_duration": 57724864000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 456,
+      "behaviour": "replace_value",
+      "candidate": "",
+      "verdict": "failed",
+      "errors": [
+        "ReadTimeout"
+      ]
+    },
+    {
+      "task_index": 1266,
+      "behaviour": "axis_point_count",
+      "candidate": "",
+      "verdict": "failed",
+      "errors": [
+        "ReadTimeout"
+      ]
+    },
+    {
+      "task_index": 1241,
+      "behaviour": "axis_point_count",
+      "candidate": "[ 0 eq? ] filter 0 [ 1 add ] fold",
+      "verdict": "failed",
+      "generation": [
+        {
+          "model": "qwen4-iq4-xs-effort-sweep",
+          "done_reason": "stop",
+          "total_duration": 103280765607,
+          "load_duration": 1177800,
+          "prompt_eval_count": 605,
+          "prompt_eval_duration": 218352000,
+          "eval_count": 13471,
+          "eval_duration": 102621720000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 992,
+      "behaviour": "positive_majority_three",
+      "candidate": "mul mul [ 0 lt? ] [ 1 ] [ 0 ] ifte",
+      "verdict": "failed",
+      "generation": [
+        {
+          "model": "qwen4-iq4-xs-effort-sweep",
+          "done_reason": "stop",
+          "total_duration": 70949900704,
+          "load_duration": 1193000,
+          "prompt_eval_count": 533,
+          "prompt_eval_duration": 208182000,
+          "eval_count": 9335,
+          "eval_duration": 70497072000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 1466,
+      "behaviour": "median_floor",
+      "candidate": "",
+      "verdict": "failed",
+      "errors": [
+        "ReadTimeout"
+      ]
+    },
+    {
+      "task_index": 1347,
+      "behaviour": "keep_ascending_pairs",
+      "candidate": "",
+      "verdict": "failed",
+      "errors": [
+        "ReadTimeout"
+      ]
+    },
+    {
+      "task_index": 160,
+      "behaviour": "keep_zeros",
+      "candidate": "[ dup 0 lt? ] [ drop nil ] [ [ dup 0 eq? ] [ drop [ drop ] dip drop 0 0 ] [ drop [ drop ] dip drop [ drop ] dip drop drop 0 ] ifte ] ifte",
+      "verdict": "failed",
+      "generation": [
+        {
+          "model": "qwen4-iq4-xs-effort-sweep",
+          "done_reason": "stop",
+          "total_duration": 251211675407,
+          "load_duration": 1206800,
+          "prompt_eval_count": 526,
+          "prompt_eval_duration": 199626000,
+          "eval_count": 32344,
+          "eval_duration": 250351261000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 1729,
+      "behaviour": "largest_inside_interval",
+      "candidate": "",
+      "verdict": "failed",
+      "errors": [
+        "ReadTimeout"
+      ]
+    },
+    {
+      "task_index": 1087,
+      "behaviour": "bounds_cover_list_flag",
+      "candidate": "",
+      "verdict": "failed",
+      "errors": [
+        "ReadTimeout"
+      ]
+    },
+    {
+      "task_index": 1019,
+      "behaviour": "concatenate_shorter_first",
+      "candidate": "swap [ cons ] fold",
+      "verdict": "failed",
+      "generation": [
+        {
+          "model": "qwen4-iq4-xs-effort-sweep",
+          "done_reason": "stop",
+          "total_duration": 220621143385,
+          "load_duration": 1174800,
+          "prompt_eval_count": 633,
+          "prompt_eval_duration": 234479000,
+          "eval_count": 28703,
+          "eval_duration": 219910086000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 176,
+      "behaviour": "keep_zeros",
+      "candidate": "[ 0 eq? ] filter",
+      "verdict": "solved",
+      "generation": [
+        {
+          "model": "qwen4-iq4-xs-effort-sweep",
+          "done_reason": "stop",
+          "total_duration": 131029096953,
+          "load_duration": 1244200,
+          "prompt_eval_count": 589,
+          "prompt_eval_duration": 168163000,
+          "eval_count": 17115,
+          "eval_duration": 130455862000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 1159,
+      "behaviour": "widest_pair",
+      "candidate": "",
+      "verdict": "failed",
+      "errors": [
+        "ReadTimeout"
+      ]
+    },
+    {
+      "task_index": 570,
+      "behaviour": "drop_last",
+      "candidate": "nil [ cons ] fold uncons drop nil [ cons ] fold",
+      "verdict": "solved",
+      "generation": [
+        {
+          "model": "qwen4-iq4-xs-effort-sweep",
+          "done_reason": "stop",
+          "total_duration": 48830612105,
+          "load_duration": 1232000,
+          "prompt_eval_count": 549,
+          "prompt_eval_duration": 212904000,
+          "eval_count": 6361,
+          "eval_duration": 48129830000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 317,
+      "behaviour": "keep_below",
+      "candidate": "quote [ lt? ] cat filter",
+      "verdict": "solved",
+      "generation": [
+        {
+          "model": "qwen4-iq4-xs-effort-sweep",
+          "done_reason": "stop",
+          "total_duration": 53541000044,
+          "load_duration": 1147400,
+          "prompt_eval_count": 603,
+          "prompt_eval_duration": 180280000,
+          "eval_count": 7038,
+          "eval_duration": 53203367000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 399,
+      "behaviour": "sum_negative",
+      "candidate": "[ 0 lt? ] filter 0 [ add ] fold",
+      "verdict": "solved",
+      "generation": [
+        {
+          "model": "qwen4-iq4-xs-effort-sweep",
+          "done_reason": "stop",
+          "total_duration": 73191042339,
+          "load_duration": 991100,
+          "prompt_eval_count": 582,
+          "prompt_eval_duration": 243482000,
+          "eval_count": 9489,
+          "eval_duration": 72772632000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 241,
+      "behaviour": "n_minus_each",
+      "candidate": "swap [ sub ] map swap drop",
+      "verdict": "failed",
+      "generation": [
+        {
+          "model": "qwen4-iq4-xs-effort-sweep",
+          "done_reason": "stop",
+          "total_duration": 156630064664,
+          "load_duration": 1237400,
+          "prompt_eval_count": 564,
+          "prompt_eval_duration": 202418000,
+          "eval_count": 20046,
+          "eval_duration": 156238803000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 1097,
+      "behaviour": "bounds_cover_list_flag",
+      "candidate": "swap drop over 0 [ add ] fold lt? swap drop [ 1 ] [ 0 ] ifte",
+      "verdict": "failed",
+      "generation": [
+        {
+          "model": "qwen4-iq4-xs-effort-sweep",
+          "done_reason": "stop",
+          "total_duration": 106568917591,
+          "load_duration": 1230400,
+          "prompt_eval_count": 531,
+          "prompt_eval_duration": 214985000,
+          "eval_count": 13803,
+          "eval_duration": 106078403000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 47,
+      "behaviour": "negate_each",
+      "candidate": "[ 0 swap sub ] map",
+      "verdict": "solved",
+      "generation": [
+        {
+          "model": "qwen4-iq4-xs-effort-sweep",
+          "done_reason": "stop",
+          "total_duration": 49466444863,
+          "load_duration": 1233800,
+          "prompt_eval_count": 561,
+          "prompt_eval_duration": 185902000,
+          "eval_count": 6437,
+          "eval_duration": 49017753000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 1634,
+      "behaviour": "aligned_matches",
+      "candidate": "uncons swap drop swap drop nil swap cons",
+      "verdict": "solved",
+      "generation": [
+        {
+          "model": "qwen4-iq4-xs-effort-sweep",
+          "done_reason": "stop",
+          "total_duration": 157572266526,
+          "load_duration": 1213700,
+          "prompt_eval_count": 607,
+          "prompt_eval_duration": 165542000,
+          "eval_count": 20591,
+          "eval_duration": 157279423000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 1579,
+      "behaviour": "cartesian_pair_sums",
+      "candidate": "",
+      "verdict": "failed",
+      "errors": [
+        "ReadTimeout"
+      ]
+    },
+    {
+      "task_index": 574,
+      "behaviour": "drop_last",
+      "candidate": "drop",
+      "verdict": "failed",
+      "generation": [
+        {
+          "model": "qwen4-iq4-xs-effort-sweep",
+          "done_reason": "stop",
+          "total_duration": 3028360524,
+          "load_duration": 1078900,
+          "prompt_eval_count": 544,
+          "prompt_eval_duration": 191635000,
+          "eval_count": 333,
+          "eval_duration": 2421861000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 470,
+      "behaviour": "replace_value",
+      "candidate": "",
+      "verdict": "failed",
+      "errors": [
+        "ReadTimeout"
+      ]
+    },
+    {
+      "task_index": 521,
+      "behaviour": "rotate_left",
+      "candidate": "",
+      "verdict": "failed",
+      "errors": [
+        "ReadTimeout"
+      ]
+    },
+    {
+      "task_index": 897,
+      "behaviour": "farther_choice_from_target",
+      "candidate": "drop drop",
+      "verdict": "failed",
+      "generation": [
+        {
+          "model": "qwen4-iq4-xs-effort-sweep",
+          "done_reason": "stop",
+          "total_duration": 5851249585,
+          "load_duration": 1118700,
+          "prompt_eval_count": 550,
+          "prompt_eval_duration": 220793000,
+          "eval_count": 691,
+          "eval_duration": 5127973000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 1772,
+      "behaviour": "farthest_from_target_last_tie",
+      "candidate": "",
+      "verdict": "failed",
+      "errors": [
+        "ReadTimeout"
+      ]
+    },
+    {
+      "task_index": 1735,
+      "behaviour": "largest_inside_interval",
+      "candidate": "",
+      "verdict": "failed",
+      "errors": [
+        "ReadTimeout"
+      ]
+    },
+    {
+      "task_index": 128,
+      "behaviour": "prefix_sums",
+      "candidate": "",
+      "verdict": "failed",
+      "errors": [
+        "ReadTimeout"
+      ]
+    },
+    {
+      "task_index": 95,
+      "behaviour": "reverse",
+      "candidate": "nil [ cons ] fold",
+      "verdict": "solved",
+      "generation": [
+        {
+          "model": "qwen4-iq4-xs-effort-sweep",
+          "done_reason": "stop",
+          "total_duration": 120661388865,
+          "load_duration": 1268401,
+          "prompt_eval_count": 557,
+          "prompt_eval_duration": 155113000,
+          "eval_count": 16001,
+          "eval_duration": 120027688000,
+          "thinking_present": true
+        }
+      ]
+    }
+  ]
+}

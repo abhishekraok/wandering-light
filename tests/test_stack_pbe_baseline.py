@@ -557,3 +557,93 @@ def test_gemini_2_drops_effort_it_cannot_take():
 
     assert solver_module.GeminiTokenGenerator("gemini-2.5-flash", "high").effort is None
     assert solver_module.GeminiTokenGenerator("gemini-4-argon", "high").effort == "high"
+
+
+@pytest.mark.parametrize("stop_early", [True, False])
+def test_ollama_records_context_limit(sum_task, monkeypatch, tmp_path, stop_early):
+    import json
+    from dataclasses import replace
+
+    import stack_pbe_baseline as baseline
+
+    from wandering_light import solver
+
+    calls = []
+
+    class LengthStop:
+        def __init__(self, model, timeout, think, num_ctx):
+            assert think is False
+            assert num_ctx == 32768
+
+        def generate(self, prompt):
+            calls.append(prompt)
+            self.last_meta = {"done_reason": "length"}
+            return ""
+
+    monkeypatch.setattr(solver, "OllamaTokenGenerator", LengthStop)
+    monkeypatch.setattr(
+        baseline,
+        "load",
+        lambda _: [replace(sum_task, split="eval"), replace(sum_task, split="eval")],
+    )
+    monkeypatch.setattr(baseline, "GENERATION", {})
+    monkeypatch.setattr(baseline.signal, "signal", lambda *_: None)
+    output = tmp_path / "attempt.json"
+    argv = [
+        "--backend",
+        "llm",
+        "--provider",
+        "ollama",
+        "--effort",
+        "off",
+        "--ollama-think",
+        "--ollama-num-ctx",
+        "32768",
+    ]
+    if stop_early:
+        argv.append("--ollama-stop-on-context-limit")
+    assert baseline.main([*argv, "--out", str(output)]) == 0
+
+    attempt = json.loads(output.read_text())
+    assert len(calls) == attempt["tasks"] == (1 if stop_early else 2)
+    assert attempt["partial"] is stop_early
+    assert attempt["context_limit_reached"]
+    assert attempt["candidates"][0]["generation"] == [{"done_reason": "length"}]
+
+
+def test_ollama_model_specific_effort_reaches_the_native_api(monkeypatch):
+    import json
+
+    import httpx
+    from ollama import Client
+
+    from wandering_light import solver
+
+    def handle(request):
+        assert request.url.path == "/api/chat"
+        assert json.loads(request.content)["think"] == "xhigh"
+        return httpx.Response(
+            200,
+            json={
+                "model": "model",
+                "done_reason": "stop",
+                "message": {
+                    "role": "assistant",
+                    "content": "drop",
+                    "thinking": "Reasoning",
+                },
+            },
+        )
+
+    monkeypatch.setattr(
+        solver,
+        "Client",
+        lambda host, timeout: Client(
+            "http://localhost:11434",
+            transport=httpx.MockTransport(handle),
+            timeout=timeout,
+        ),
+    )
+    generator = solver.OllamaTokenGenerator("model", think="xhigh")
+    assert generator.generate("Return a program.") == "drop"
+    assert generator.last_meta["thinking_present"]

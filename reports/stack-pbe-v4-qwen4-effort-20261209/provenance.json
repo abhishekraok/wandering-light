@@ -1,0 +1,353 @@
+{
+  "ollama_version": "0.40.21",
+  "fixed_sample_sha256": "9e2d20c55c74142bb93827926725b178da02ba80a3efc03fff446f3684da087d",
+  "clock_probe": {
+    "captured_at": "2026-12-09T20:58:00.422473-08:00",
+    "elapsed_windows_seconds": 33.572,
+    "elapsed_wsl_realtime_seconds": 33.786569434,
+    "elapsed_wsl_monotonic_seconds": 30.246908535,
+    "windows_queries_seconds": [
+      0.29130462,
+      0.20241765
+    ]
+  },
+  "attempts": [
+    {
+      "tag": "high_65536",
+      "started_at": "2026-12-09T23:04:10-08:00",
+      "revision": "476833bf6b5260b942161662bb73fad380cc74c1",
+      "dirty": true,
+      "launch_patch": "launch-7f235d2de795.patch.gz",
+      "patch_sha256": "7f235d2de795161b5fff00981d07451fefa90fb753132e46e8b79d0d2f93920c",
+      "sample_seed": 17,
+      "argv": [
+        "experiments/stack_pbe_baseline.py",
+        "--backend",
+        "llm",
+        "--provider",
+        "ollama",
+        "--model",
+        "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+        "--effort",
+        "high",
+        "--ollama-think",
+        "--ollama-num-ctx",
+        "65536",
+        "--ollama-timeout",
+        "300",
+        "--ollama-stop-on-context-limit",
+        "--tasks",
+        "40",
+        "--split",
+        "eval",
+        "--seed",
+        "17",
+        "--samples",
+        "1",
+        "--out",
+        "checkpoints/qwen4-effort-sweep-20261209/high_65536.json"
+      ],
+      "corpus_sha256": {
+        "wandering_light/evals/data/stack_pbe_v4/manifest.json": "26fd110c3596a39e55b201944633f29bca8b6768a225f18a51bfffd80372518b",
+        "wandering_light/evals/data/stack_pbe_v4/stack_pbe_v4_eval.jsonl.gz": "ecf48f1376f519d327912822d2af7534261f2d1f6667d55ce5c9fc202aece786",
+        "wandering_light/evals/data/stack_pbe_v4/stack_pbe_v4_train.jsonl.gz": "13450717aadfce2ec16e890f3e9509514cf4c82bdff3d1199006854fe80c683b"
+      },
+      "model_list": [
+        "NAME                                        ID              SIZE     MODIFIED     ",
+        "qwen4-iq4-xs-effort-sweep:latest            d430b021549f    31 GB    3 hours ago     ",
+        "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS    fc4dc16510f4    31 GB    26 hours ago    "
+      ],
+      "ollama_placement": [
+        "NAME                                        ID              SIZE     PROCESSOR    CONTEXT    RUNNER      UNTIL",
+        "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS    fc4dc16510f4    20 GB    100% GPU     65536      llamacpp    4 minutes from now"
+      ],
+      "launch_to_result_realtime_seconds": 7233.174,
+      "pause": null,
+      "wandb_url": null,
+      "estimated_active_host_seconds": 7233.174
+    },
+    {
+      "tag": "low_65536",
+      "started_at": "2026-12-09T19:57:41-08:00",
+      "revision": "476833bf6b5260b942161662bb73fad380cc74c1",
+      "dirty": true,
+      "launch_patch": "launch-7f235d2de795.patch.gz",
+      "patch_sha256": "7f235d2de795161b5fff00981d07451fefa90fb753132e46e8b79d0d2f93920c",
+      "sample_seed": 17,
+      "argv": [
+        "experiments/stack_pbe_baseline.py",
+        "--backend",
+        "llm",
+        "--provider",
+        "ollama",
+        "--model",
+        "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+        "--effort",
+        "low",
+        "--ollama-think",
+        "--ollama-num-ctx",
+        "65536",
+        "--ollama-timeout",
+        "300",
+        "--ollama-stop-on-context-limit",
+        "--tasks",
+        "40",
+        "--split",
+        "eval",
+        "--seed",
+        "17",
+        "--samples",
+        "1",
+        "--out",
+        "checkpoints/qwen4-effort-sweep-20261209/low_65536.json"
+      ],
+      "corpus_sha256": {
+        "wandering_light/evals/data/stack_pbe_v4/manifest.json": "26fd110c3596a39e55b201944633f29bca8b6768a225f18a51bfffd80372518b",
+        "wandering_light/evals/data/stack_pbe_v4/stack_pbe_v4_eval.jsonl.gz": "ecf48f1376f519d327912822d2af7534261f2d1f6667d55ce5c9fc202aece786",
+        "wandering_light/evals/data/stack_pbe_v4/stack_pbe_v4_train.jsonl.gz": "13450717aadfce2ec16e890f3e9509514cf4c82bdff3d1199006854fe80c683b"
+      },
+      "model_list": [
+        "NAME                                        ID              SIZE     MODIFIED       ",
+        "qwen4-iq4-xs-effort-sweep:latest            d430b021549f    31 GB    12 minutes ago    ",
+        "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS    fc4dc16510f4    31 GB    22 hours ago      "
+      ],
+      "ollama_placement": [
+        "NAME                                        ID              SIZE     PROCESSOR    CONTEXT    RUNNER      UNTIL",
+        "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS    fc4dc16510f4    20 GB    100% GPU     65536      llamacpp    4 minutes from now"
+      ],
+      "pause": {
+        "prefix": "low_65536_pre_pause.json",
+        "suffix": "low_65536_resume_33.json",
+        "prefix_tasks": 33,
+        "prefix_seconds_to_last_grade_rounded": 5109.0,
+        "discarded_interrupted_call_seconds": 182.06204313200033,
+        "released_gpu_at": "2026-12-09T21:35:18-08:00",
+        "resumed_at": "2026-12-09T22:35:51-08:00",
+        "released_for_seconds": 3633.0,
+        "last_scored_response_host_timestamp": "2026-12-09T21:31:54.757482-08:00",
+        "interrupted_response_host_timestamp": "2026-12-09T21:35:14.666667-08:00",
+        "merge_method": "The resumed shard used 33/1 to select the suffix of the original sample. Joined the two disjoint ordered candidate lists, summed their counts, recomputed rates, and replayed all 40 candidates. Harness cost uses the final prefix progress timestamp (5109 s, rounded to the second) and the suffix elapsed time."
+      },
+      "wandb_url": null,
+      "estimated_active_host_seconds": 7351.505,
+      "segment_realtime_seconds_including_interrupted_call": 7551.429
+    },
+    {
+      "tag": "low_65536_resume_33",
+      "started_at": "2026-12-09T22:35:51-08:00",
+      "revision": "476833bf6b5260b942161662bb73fad380cc74c1",
+      "dirty": true,
+      "launch_patch": "launch-7f235d2de795.patch.gz",
+      "patch_sha256": "7f235d2de795161b5fff00981d07451fefa90fb753132e46e8b79d0d2f93920c",
+      "sample_seed": 17,
+      "argv": [
+        "experiments/stack_pbe_baseline.py",
+        "--backend",
+        "llm",
+        "--provider",
+        "ollama",
+        "--model",
+        "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+        "--effort",
+        "low",
+        "--ollama-think",
+        "--ollama-num-ctx",
+        "65536",
+        "--ollama-timeout",
+        "300",
+        "--ollama-stop-on-context-limit",
+        "--tasks",
+        "40",
+        "--split",
+        "eval",
+        "--seed",
+        "17",
+        "--samples",
+        "1",
+        "--out",
+        "checkpoints/qwen4-effort-sweep-20261209/low_65536_resume_33.json",
+        "--shard",
+        "33/1"
+      ],
+      "corpus_sha256": {
+        "wandering_light/evals/data/stack_pbe_v4/manifest.json": "26fd110c3596a39e55b201944633f29bca8b6768a225f18a51bfffd80372518b",
+        "wandering_light/evals/data/stack_pbe_v4/stack_pbe_v4_eval.jsonl.gz": "ecf48f1376f519d327912822d2af7534261f2d1f6667d55ce5c9fc202aece786",
+        "wandering_light/evals/data/stack_pbe_v4/stack_pbe_v4_train.jsonl.gz": "13450717aadfce2ec16e890f3e9509514cf4c82bdff3d1199006854fe80c683b"
+      },
+      "model_list": [
+        "NAME                                        ID              SIZE     MODIFIED     ",
+        "qwen4-iq4-xs-effort-sweep:latest            d430b021549f    31 GB    3 hours ago     ",
+        "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS    fc4dc16510f4    31 GB    25 hours ago    "
+      ],
+      "ollama_placement": [
+        "NAME                                        ID              SIZE     PROCESSOR    CONTEXT    RUNNER      UNTIL",
+        "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS    fc4dc16510f4    20 GB    100% GPU     65536      llamacpp    4 minutes from now"
+      ],
+      "launch_to_result_realtime_seconds": 1697.748,
+      "pause": null,
+      "wandb_url": null
+    },
+    {
+      "tag": "off_32768",
+      "started_at": "2026-12-09T19:36:03-08:00",
+      "revision": "476833bf6b5260b942161662bb73fad380cc74c1",
+      "dirty": true,
+      "launch_patch": "launch-f03ca5adc4cb.patch.gz",
+      "patch_sha256": "f03ca5adc4cbd182f41926c99685f68bebb35dcd8a45f018e3b8a00a623a8345",
+      "sample_seed": 17,
+      "argv": [
+        "experiments/stack_pbe_baseline.py",
+        "--backend",
+        "llm",
+        "--provider",
+        "ollama",
+        "--model",
+        "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+        "--effort",
+        "off",
+        "--ollama-think",
+        "--ollama-num-ctx",
+        "32768",
+        "--ollama-timeout",
+        "300",
+        "--ollama-stop-on-context-limit",
+        "--tasks",
+        "40",
+        "--split",
+        "eval",
+        "--seed",
+        "17",
+        "--samples",
+        "1",
+        "--out",
+        "checkpoints/qwen4-effort-sweep-20261209/off_32768.json"
+      ],
+      "corpus_sha256": {
+        "wandering_light/evals/data/stack_pbe_v4/manifest.json": "26fd110c3596a39e55b201944633f29bca8b6768a225f18a51bfffd80372518b",
+        "wandering_light/evals/data/stack_pbe_v4/stack_pbe_v4_eval.jsonl.gz": "ecf48f1376f519d327912822d2af7534261f2d1f6667d55ce5c9fc202aece786",
+        "wandering_light/evals/data/stack_pbe_v4/stack_pbe_v4_train.jsonl.gz": "13450717aadfce2ec16e890f3e9509514cf4c82bdff3d1199006854fe80c683b"
+      },
+      "model_list": [
+        "NAME                                        ID              SIZE     MODIFIED     ",
+        "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS    fc4dc16510f4    31 GB    22 hours ago    "
+      ],
+      "ollama_placement": [
+        "NAME                                        ID              SIZE     PROCESSOR    CONTEXT    RUNNER      UNTIL",
+        "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS    fc4dc16510f4    19 GB    100% GPU     32768      llamacpp    4 minutes from now"
+      ],
+      "launch_to_result_realtime_seconds": 403.258,
+      "pause": null,
+      "wandb_url": null
+    },
+    {
+      "tag": "off_65536",
+      "started_at": "2026-12-09T19:44:43-08:00",
+      "revision": "476833bf6b5260b942161662bb73fad380cc74c1",
+      "dirty": true,
+      "launch_patch": "launch-7f235d2de795.patch.gz",
+      "patch_sha256": "7f235d2de795161b5fff00981d07451fefa90fb753132e46e8b79d0d2f93920c",
+      "sample_seed": 17,
+      "argv": [
+        "experiments/stack_pbe_baseline.py",
+        "--backend",
+        "llm",
+        "--provider",
+        "ollama",
+        "--model",
+        "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+        "--effort",
+        "off",
+        "--ollama-think",
+        "--ollama-num-ctx",
+        "65536",
+        "--ollama-timeout",
+        "300",
+        "--ollama-stop-on-context-limit",
+        "--tasks",
+        "40",
+        "--split",
+        "eval",
+        "--seed",
+        "17",
+        "--samples",
+        "1",
+        "--out",
+        "checkpoints/qwen4-effort-sweep-20261209/off_65536.json"
+      ],
+      "corpus_sha256": {
+        "wandering_light/evals/data/stack_pbe_v4/manifest.json": "26fd110c3596a39e55b201944633f29bca8b6768a225f18a51bfffd80372518b",
+        "wandering_light/evals/data/stack_pbe_v4/stack_pbe_v4_eval.jsonl.gz": "ecf48f1376f519d327912822d2af7534261f2d1f6667d55ce5c9fc202aece786",
+        "wandering_light/evals/data/stack_pbe_v4/stack_pbe_v4_train.jsonl.gz": "13450717aadfce2ec16e890f3e9509514cf4c82bdff3d1199006854fe80c683b"
+      },
+      "model_list": [
+        "NAME                                        ID              SIZE     MODIFIED     ",
+        "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS    fc4dc16510f4    31 GB    22 hours ago    "
+      ],
+      "ollama_placement": [
+        "NAME                                        ID              SIZE     PROCESSOR    CONTEXT    RUNNER      UNTIL",
+        "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS    fc4dc16510f4    20 GB    100% GPU     65536      llamacpp    4 minutes from now"
+      ],
+      "launch_to_result_realtime_seconds": 722.691,
+      "pause": null,
+      "wandb_url": null,
+      "estimated_active_host_seconds": 722.691
+    },
+    {
+      "tag": "xhigh_65536",
+      "started_at": "2026-12-10T01:04:53-08:00",
+      "revision": "476833bf6b5260b942161662bb73fad380cc74c1",
+      "dirty": true,
+      "launch_patch": "launch-7f235d2de795.patch.gz",
+      "patch_sha256": "7f235d2de795161b5fff00981d07451fefa90fb753132e46e8b79d0d2f93920c",
+      "sample_seed": 17,
+      "argv": [
+        "experiments/stack_pbe_baseline.py",
+        "--backend",
+        "llm",
+        "--provider",
+        "ollama",
+        "--model",
+        "qwen4-iq4-xs-effort-sweep",
+        "--effort",
+        "xhigh",
+        "--ollama-think",
+        "--ollama-num-ctx",
+        "65536",
+        "--ollama-timeout",
+        "300",
+        "--ollama-stop-on-context-limit",
+        "--tasks",
+        "40",
+        "--split",
+        "eval",
+        "--seed",
+        "17",
+        "--samples",
+        "1",
+        "--out",
+        "checkpoints/qwen4-effort-sweep-20261209/xhigh_65536.json"
+      ],
+      "corpus_sha256": {
+        "wandering_light/evals/data/stack_pbe_v4/manifest.json": "26fd110c3596a39e55b201944633f29bca8b6768a225f18a51bfffd80372518b",
+        "wandering_light/evals/data/stack_pbe_v4/stack_pbe_v4_eval.jsonl.gz": "ecf48f1376f519d327912822d2af7534261f2d1f6667d55ce5c9fc202aece786",
+        "wandering_light/evals/data/stack_pbe_v4/stack_pbe_v4_train.jsonl.gz": "13450717aadfce2ec16e890f3e9509514cf4c82bdff3d1199006854fe80c683b"
+      },
+      "model_list": [
+        "NAME                                        ID              SIZE     MODIFIED     ",
+        "qwen4-iq4-xs-effort-sweep:latest            d430b021549f    31 GB    5 hours ago     ",
+        "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS    fc4dc16510f4    31 GB    28 hours ago    "
+      ],
+      "ollama_placement": [
+        "NAME                                ID              SIZE     PROCESSOR    CONTEXT    RUNNER      UNTIL",
+        "qwen4-iq4-xs-effort-sweep:latest    d430b021549f    20 GB    100% GPU     65536      llamacpp    4 minutes from now"
+      ],
+      "launch_to_result_realtime_seconds": 7898.479,
+      "pause": null,
+      "wandb_url": null,
+      "estimated_active_host_seconds": 7898.479
+    }
+  ],
+  "off_resume_note": "The grader saved all 40 rows before its Bash wrapper failed during cleanup. Replayed the saved rows, recorded the live model placement and unloaded it before starting low.",
+  "host_timing_method": "Approximate elapsed time from WSL realtime launch timestamp to saved result mtime. For low use the first segment through the timestamp of its 33rd Ollama request completion plus the full resumed segment. For the low prefix, the host timestamp omits the final grading step and excludes the interrupted request. A separate probe checked that WSL realtime was close to the Windows host during the sweep.",
+  "off32_launch_patch_difference": "Only tests/test_stack_pbe_baseline.py differs between the launch patches. Both off attempts record thinking_present=false on all responses."
+}

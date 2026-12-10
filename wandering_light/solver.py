@@ -1287,11 +1287,23 @@ class OllamaTokenGenerator(TokenGenerator):
         extra = {} if self.think is None else {"think": self.think}
         if self.num_ctx is not None:
             extra["options"] = {"num_ctx": self.num_ctx}
-        response: ChatResponse = self.client.chat(
-            model=self.model,
-            messages=[{"role": "user", "content": prompt}],
-            **extra,
-        )
+        messages = [{"role": "user", "content": prompt}]
+        if isinstance(self.think, str) and self.think not in {"low", "medium", "high"}:
+            # ollama-python 0.6.1 restricts chat() to three names. Let the
+            # server interpret model-specific levels such as Qwen's xhigh.
+            response = self.client._request(
+                ChatResponse,
+                "POST",
+                "/api/chat",
+                json={
+                    "model": self.model,
+                    "messages": messages,
+                    "stream": False,
+                    **extra,
+                },
+            )
+        else:
+            response = self.client.chat(model=self.model, messages=messages, **extra)
         self.last_meta = response.model_dump(
             include={
                 "model",
@@ -1305,6 +1317,7 @@ class OllamaTokenGenerator(TokenGenerator):
             },
             exclude_none=True,
         )
+        self.last_meta["thinking_present"] = bool(response.message.thinking)
         output = response.message.content
         self.llm_io_history.append((prompt, output))
         return remove_thinking(output)

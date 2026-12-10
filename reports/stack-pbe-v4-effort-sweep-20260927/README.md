@@ -24,9 +24,11 @@ Updated 2026-12-03 with GPT-5.6 Sol's Standard rate of $5/$30 per million input/
 
 Updated 2026-12-08 with Qwen 4 35B-A3B `IQ4_XS` at high reasoning effort. It solved **7/40 (17.5%)** at **$0.02007/task** using the figure’s 4090 rental rate and about 7,226 seconds of Ollama request time. One solve was the known `aligned_matches` sampler shortcut. Seventeen responses hit the 32K context limit and two hit the 300-second deadline. [Qwen 4 report](../stack-pbe-v4-qwen4-20261208/README.md)
 
+Updated 2026-12-10 with the full Qwen 4 IQ4_XS effort sweep at 64K. The held-out results were off 0/40, low 6/40, high 8/40, xhigh 10/40. The hollow diamond is the earlier 32K high result. [Sweep report and saved candidates](../stack-pbe-v4-qwen4-effort-20261209/README.md)
+
 - **Top of the sample.** GPT-6.2 Astra high and Fable 5 medium solve 27/40. GPT-6.2 Sol low is the cheapest point in the 24–27 band at $0.004488/task. GPT-6 Sol max reaches 26/40 at $0.021856/task.
 - **Fable 5.1 is not better than Fable 5 here** (22 / 24 / 22 / 23 against 20 / 27 / 24 / 26), and xhigh costs $0.47/task.
-- **Local solvers** (`local/`): the 1m next-op policy (`solve.BEST`, CPU) solves 14 at ~$0.0001/task, above every local LLM (GPT-OSS 20B 9, Qwen 4 35B-A3B 7, Qwen3 30B-A3B 6) and BFS (1 / 2 / 6 at 1k / 10k / 100k nodes). It is trained on the v4 train split, so its solves are mostly retrieval (#155), unlike the zero-shot LLMs.
+- **Local solvers** (`local/`): the 1m next-op policy (`solve.BEST`, CPU) solves 14 at ~$0.0001/task, above every local LLM (Qwen 4 35B-A3B up to 10 (9 excluding the known shortcut), GPT-OSS 20B 9, Qwen3 30B-A3B 6) and BFS (1 / 2 / 6 at 1k / 10k / 100k nodes). It is trained on the v4 train split, so its solves are mostly retrieval (#155), unlike the zero-shot LLMs.
 
 **Cost.** Hosted estimates apply API list prices to a 1,300-token prompt and the recorded output. The GPT-5.6 Sol estimates use the Standard rate verified December 3, 2026, for the saved September runs. The November 30 pricing capture listed that day as the expiry of the $4/$20 promotion. At that promotional rate the estimates were $0.0232, $0.0288, $0.0363, $0.0319 and $0.0575/task from low through max. [OpenAI Standard pricing](https://developers.openai.com/api/docs/pricing) · [GPT-5.6 Sol model pricing](https://developers.openai.com/api/docs/models/gpt-5.6-sol#pricing)
 

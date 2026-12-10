@@ -1,0 +1,159 @@
+{
+  "backend": "llm",
+  "split": "eval",
+  "budget": 10000,
+  "guard": "off",
+  "partial": false,
+  "shard": "33/1",
+  "tasks_planned": 7,
+  "elapsed_seconds": 1534.099785860999,
+  "tasks": 7,
+  "solved": 1,
+  "memorised": 1,
+  "shown_fit": 2,
+  "illegal": 5,
+  "solve_rate": 0.14285714285714285,
+  "shown_rate": 0.2857142857142857,
+  "by_behaviour": {
+    "replace_value": {
+      "witness_length": 22,
+      "tasks": 1,
+      "solved": 0,
+      "memorised": 0
+    },
+    "rotate_left": {
+      "witness_length": 5,
+      "tasks": 1,
+      "solved": 0,
+      "memorised": 0
+    },
+    "farther_choice_from_target": {
+      "witness_length": 54,
+      "tasks": 1,
+      "solved": 0,
+      "memorised": 0
+    },
+    "farthest_from_target_last_tie": {
+      "witness_length": 59,
+      "tasks": 1,
+      "solved": 0,
+      "memorised": 0
+    },
+    "largest_inside_interval": {
+      "witness_length": 40,
+      "tasks": 1,
+      "solved": 0,
+      "memorised": 1
+    },
+    "prefix_sums": {
+      "witness_length": 25,
+      "tasks": 1,
+      "solved": 0,
+      "memorised": 0
+    },
+    "reverse": {
+      "witness_length": 5,
+      "tasks": 1,
+      "solved": 1,
+      "memorised": 0
+    }
+  },
+  "solved_programs": [
+    [
+      "nil [ cons ] fold",
+      1
+    ]
+  ],
+  "corpus": "wandering_light/evals/data/stack_pbe_v4",
+  "context_limit_reached": false,
+  "num_ctx": 65536,
+  "request_timeout": 300.0,
+  "model": "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+  "provider": "ollama",
+  "effort": "low",
+  "candidates": [
+    {
+      "task_index": 470,
+      "behaviour": "replace_value",
+      "candidate": "",
+      "verdict": "failed",
+      "errors": [
+        "ReadTimeout"
+      ]
+    },
+    {
+      "task_index": 521,
+      "behaviour": "rotate_left",
+      "candidate": "",
+      "verdict": "failed",
+      "errors": [
+        "ReadTimeout"
+      ]
+    },
+    {
+      "task_index": 897,
+      "behaviour": "farther_choice_from_target",
+      "candidate": "",
+      "verdict": "failed",
+      "errors": [
+        "ReadTimeout"
+      ]
+    },
+    {
+      "task_index": 1772,
+      "behaviour": "farthest_from_target_last_tie",
+      "candidate": "",
+      "verdict": "failed",
+      "errors": [
+        "ReadTimeout"
+      ]
+    },
+    {
+      "task_index": 1735,
+      "behaviour": "largest_inside_interval",
+      "candidate": "1 sub swap drop swap drop",
+      "verdict": "memorised",
+      "generation": [
+        {
+          "model": "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+          "done_reason": "stop",
+          "total_duration": 14309122655,
+          "load_duration": 1153808,
+          "prompt_eval_count": 532,
+          "prompt_eval_duration": 176184000,
+          "eval_count": 1984,
+          "eval_duration": 13618631000,
+          "thinking_present": true
+        }
+      ]
+    },
+    {
+      "task_index": 128,
+      "behaviour": "prefix_sums",
+      "candidate": "",
+      "verdict": "failed",
+      "errors": [
+        "ReadTimeout"
+      ]
+    },
+    {
+      "task_index": 95,
+      "behaviour": "reverse",
+      "candidate": "nil [ cons ] fold",
+      "verdict": "solved",
+      "generation": [
+        {
+          "model": "hf.co/abacusai/Qwen4-35B-A3B-GGUF:IQ4_XS",
+          "done_reason": "stop",
+          "total_duration": 19307714817,
+          "load_duration": 1064984,
+          "prompt_eval_count": 556,
+          "prompt_eval_duration": 147085000,
+          "eval_count": 2597,
+          "eval_duration": 18515627000,
+          "thinking_present": true
+        }
+      ]
+    }
+  ]
+}
