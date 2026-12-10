@@ -264,6 +264,8 @@ def test_equality_and_value_key_agree_on_generated_values(left, unrelated):
     """
     for right in (unrelated, rebuilt(left), *near_misses(left)):
         agree(left, right)
+    # What `dup` leaves, one object held twice, against two built alike.
+    agree(Lst((left, left)), Lst((rebuilt(left), rebuilt(left))))
 
 
 class _Deterministic:
