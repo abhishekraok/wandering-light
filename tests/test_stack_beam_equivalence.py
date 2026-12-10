@@ -15,11 +15,12 @@ These tests pin the claim rather than the speed.
 
 from __future__ import annotations
 
+import contextlib
 import gc
 import random
 
 import numpy as np
-from hypothesis import given, settings
+from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
 from wandering_light.stack_beam import (
@@ -156,7 +157,10 @@ def lookalikes(value):
     lean on the code under test. Some do not differ (a reversed palindrome),
     and that pair is as good a test as any other.
     """
-    alike = [Sym(format_value(value)), Lst((value,)), *EMPTY]
+    alike = [Lst((value,)), *EMPTY]
+    # An int past 4,300 digits has no spelling: CPython refuses to print it.
+    with contextlib.suppress(ValueError):
+        alike.append(Sym(format_value(value)))
     if isinstance(value, Int):
         # 10**400 is lost on any fixed width, binary or decimal, and 2**61 - 1
         # is the modulus of CPython's hash of an int.
@@ -237,22 +241,32 @@ def placed(value):
     return value, Lst((*[Mark()] * 41, value, *[Mark()] * 11)), deep
 
 
+def shown(*values):
+    """The values, for a failure message."""
+    with contextlib.suppress(ValueError):
+        return " vs ".join(map(repr, values))
+    return "values with an int too long to print"
+
+
 def agree(left, right):
     """In every place the keys are the documented ones, and `==`, in either
     order, holds exactly when they match; hashes follow."""
     for place, here, there in zip(PLACES, placed(left), placed(right), strict=True):
         keys = value_key(here), value_key(there)
-        assert keys[0] == plain_key(here), f"key, {place}: {left!r}"
-        assert keys[1] == plain_key(there), f"key, {place}: {right!r}"
+        assert keys[0] == plain_key(here), f"key, {place}: {shown(left)}"
+        assert keys[1] == plain_key(there), f"key, {place}: {shown(right)}"
         same_key = keys[0] == keys[1]
-        assert (here == there) is same_key, f"==, {place}: {left!r} vs {right!r}"
-        assert (there == here) is same_key, f"==, {place}: {right!r} vs {left!r}"
+        assert (here == there) is same_key, f"==, {place}: {shown(left, right)}"
+        assert (there == here) is same_key, f"==, {place}: {shown(right, left)}"
         if same_key:
-            assert hash(here) == hash(there), f"hash, {place}: {left!r} vs {right!r}"
+            assert hash(here) == hash(there), f"hash, {place}: {shown(left, right)}"
 
 
-# No time limit per example: one would only fail this on a busy machine.
+# No time limit per example: one would only fail this on a busy machine. The
+# pinned example is an int too long to print, which beam states reach (#208)
+# and the recipe above does not.
 @settings(deadline=None)
+@example(Lst((Int(10**5000), Sym("mul"))), Int(-(10**5000)))
 @given(VALUES, VALUES)
 def test_equality_and_value_key_agree_on_generated_values(left, unrelated):
     """Each generated value against an unrelated one, a rebuilt one, and its
