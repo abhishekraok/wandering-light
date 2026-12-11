@@ -370,8 +370,9 @@ systemctl --user stop wl-bfs-2.scope                # pool workers can outlive I
 
 Send the second once `run.log` says "Wrote raw flamegraph data". If the
 interrupt already ended every process it answers "not loaded", which is fine.
-An interrupted run is incomplete whatever it wrote: `stack_pbe_baseline.py`,
-for one, saves the tasks finished so far and marks the file `"partial": true`.
+An interrupted run is incomplete whatever it wrote. Under py-spy it can be
+ended before it saves anything; without, `stack_pbe_baseline.py` for one saves
+the tasks finished so far and marks the file `"partial": true`.
 
 - py-spy exits 0 whatever the run did, and prints "Stopped sampling because
   process exited" after a cap kill too, which leaves no traceback. Judge the
