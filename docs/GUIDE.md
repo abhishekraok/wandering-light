@@ -366,8 +366,7 @@ mkdir -p "$(dirname "$out")" && mkdir "$out" && \
 
 A stuck run that was started without it has to be stopped
 (`systemctl --user stop`) and started again this way. The profile is written
-when the run ends: it finishes, the cap kills it (unless py-spy is the
-process it takes), or you interrupt it:
+when the run ends: it finishes, the cap kills it, or you interrupt it:
 
 ```bash
 systemctl --user kill --signal=INT wl-bfs-2.scope   # py-spy writes the profile
@@ -379,7 +378,13 @@ if py-spy is no longer among the unit's processes. If the
 interrupt already ended every process it answers "not loaded", which is fine.
 An interrupted run is incomplete whatever it wrote. Under py-spy it can be
 ended before it saves anything; without, `stack_pbe_baseline.py` for one saves
-the tasks finished so far and marks the file `"partial": true`.
+the tasks finished so far, if any, and marks the file `"partial": true`.
+
+A cap kill does not always leave a profile. py-spy may be the process the
+kernel takes. And from systemd 253 a unit is stopped along with the process
+it lost, py-spy included, unless it was started with `-p OOMPolicy=continue`
+(by systemd's documentation; the runs above were on 249, which keeps the
+unit going).
 
 - py-spy exits 0 whatever the run did, and prints "Stopped sampling because
   process exited" after a cap kill too, which leaves no traceback. Judge the
