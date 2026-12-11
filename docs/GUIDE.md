@@ -292,9 +292,20 @@ between 30 and 70 % leaves GRPO a gradient.
 A job that executes generated stack programs (policy rollouts, random walks,
 search) can grow without bound on little fuel
 ([stack-machine-quotation-growth (#172)](https://github.com/abhishekraok/wandering-light/issues/172)).
-Run it in a capped systemd unit, and give each run a unit name and an output
-directory of its own, so the run can be addressed later and an older result
-cannot pass for its own:
+Run it in a capped systemd unit. The cap needs cgroup v2 with the memory
+controller reaching your units, so before the first run on a host, read the
+limits from inside a unit started the same way:
+
+```bash
+systemd-run --user --scope -p MemoryMax=12G -p MemorySwapMax=0 -- \
+  sh -c 'cd "/sys/fs/cgroup$(cut -d: -f3 /proc/self/cgroup)" && cat memory.max memory.swap.max'
+```
+
+It prints 12884901888 and 0 where the cap holds. Anything else, or an error,
+means it does not, and nothing below should be started there.
+
+Give each run a unit name and an output directory of its own, so the run can
+be addressed later and an older result cannot pass for its own:
 
 ```bash
 common=$(git rev-parse --path-format=absolute --git-common-dir) && \
@@ -308,18 +319,6 @@ in a git worktree, whose removal would take its own `checkpoints/` along.
 Nothing starts if git cannot say where that is, or if the directory already
 exists.
 
-The cap needs cgroup v2 with the memory controller reaching your units.
-Before the first run on a host, read the limits from inside a unit started
-the same way:
-
-```bash
-systemd-run --user --scope -p MemoryMax=12G -p MemorySwapMax=0 -- \
-  sh -c 'cd "/sys/fs/cgroup$(cut -d: -f3 /proc/self/cgroup)" && cat memory.max memory.swap.max'
-```
-
-It prints 12884901888 and 0 where the cap holds. Anything else, or an error,
-means it does not.
-
 `systemctl --user status wl-bfs-1.scope` lists the run's processes and
 `systemctl --user stop wl-bfs-1.scope` ends them all. Afterwards
 `journalctl --user-unit=wl-bfs-1.scope` says whether the kernel killed one of
@@ -327,6 +326,9 @@ them for memory: "A process of this unit has been killed by the OOM killer".
 Such a run is incomplete either way. It was this run's cap, and not the
 machine running out, if
 `journalctl -k | grep 'oom_memcg=[^,]*/wl-bfs-1\.scope,'` finds a line.
+Both keep earlier runs too: for a unit name that was used before, add
+`--since` with this run's start time. If you cannot read the journal, a run
+whose unit is gone has an unknown status, not a clean one.
 
 ### Where a run is stuck or slow
 When a run stops making progress, read its unit's journal first. If the cap
@@ -373,18 +375,25 @@ common=$(git rev-parse --path-format=absolute --git-common-dir) && \
   > "$out/run.log" 2>&1
 ```
 
-A stuck run that was started without it has to be stopped
-(`systemctl --user stop`) and started again this way. The profile is written
-when the run ends: it finishes, the cap kills it, or you interrupt it:
+It holds its terminal until the run ends. A stuck run that was started
+without py-spy has to be stopped (`systemctl --user stop`) and started again
+this way. The profile is written when the run ends: it finishes, the cap
+kills it, or you interrupt it from another terminal:
 
 ```bash
-systemctl --user kill --signal=INT wl-bfs-2.scope   # py-spy writes the profile
-systemctl --user stop wl-bfs-2.scope                # pool workers can outlive INT
+systemctl --user kill --signal=INT wl-bfs-2.scope
 ```
 
-Send the second once `run.log` says "Wrote raw flamegraph data", or at once
-if py-spy is no longer among the unit's processes. If the
-interrupt already ended every process it answers "not loaded", which is fine.
+Wait until `run.log` says "Wrote raw flamegraph data", or until py-spy is no
+longer among the unit's processes. Pool workers can outlive the interrupt, so
+then end what is left:
+
+```bash
+systemctl --user stop wl-bfs-2.scope
+```
+
+If the interrupt already ended every process, this answers "not loaded",
+which is fine.
 An interrupted run is incomplete whatever it wrote. Under py-spy it can be
 ended before it saves anything; without, `stack_pbe_baseline.py` for one saves
 the tasks finished so far, if any, and marks the file `"partial": true`.
@@ -409,7 +418,7 @@ unit going).
   large a share of its worker as the time spent in it: left for as long again
   as the run took to reach it, it is half.
 - Only running threads are sampled. A run that waits (on a lock, a pipe, a
-  sleep) leaves no samples; add `--idle` to see where it waits.
+  sleep) leaves hardly any samples; add `--idle` to see where it waits.
 - Each sample pauses the run for a moment, and py-spy takes part of a core
   for itself. Leave it off a cell whose clock is the result.
 
@@ -418,8 +427,9 @@ in the number of samples that had exactly that stack. Print the three
 heaviest, a frame to a line, each with its share of all samples:
 
 ```bash
-awk '{n[$0] = $NF; t += $NF} END {for (s in n) printf "%d %.1f%% %s\n", n[s], 100 * n[s] / t, s}' "$out/profile.txt" \
-  | sort -rn | head -3 | cut -d' ' -f2- | tr ';' '\n'
+common=$(git rev-parse --path-format=absolute --git-common-dir) && out="$(dirname "$common")/checkpoints/bfs-2" && \
+  awk '{n[$0] = $NF; t += $NF} END {for (s in n) printf "%d %.1f%% %s\n", n[s], 100 * n[s] / t, s}' "$out/profile.txt" \
+  | sort -rn | head -3 | cut -d' ' -f2- | sed 's/;\([^ ]\)/\n\1/g'
 ```
 
 A stack starts with its `process` frames, the main process and then the
