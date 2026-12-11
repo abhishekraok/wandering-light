@@ -99,8 +99,9 @@ and `wandb/`.
   executes generated stack programs (policy rollouts, random walks, search):
   `systemd-run --user --scope -p MemoryMax=12G -p MemorySwapMax=0 -- <command>`.
   A run killed by the cap is incomplete: never retry it uncapped or score its
-  missing output as zero. A run started under py-spy exits 0 even then: check
-  the unit's journal (`docs/GUIDE.md`, Long runs). The cap does not catch the
+  missing output as zero. Under py-spy the exit status says nothing either
+  way (0 when the cap killed the run): check the unit's journal
+  (`docs/GUIDE.md`, Long runs). The cap does not catch the
   second route: one action that squares an integer in a loop runs for hours on
   little fuel, and no deadline is checked inside an action. A search stuck on
   one task is likely that: read where it is stuck (same section), then leave
