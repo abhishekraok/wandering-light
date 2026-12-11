@@ -297,15 +297,16 @@ directory of its own, so the run can be addressed later and an older result
 cannot pass for its own:
 
 ```bash
-out="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/checkpoints/bfs-1"
-mkdir -p "$(dirname "$out")" && mkdir "$out" && \
+common=$(git rev-parse --path-format=absolute --git-common-dir) && \
+  out="$(dirname "$common")/checkpoints/bfs-1" && mkdir -p "$(dirname "$out")" && mkdir "$out" && \
   systemd-run --user --scope --unit=wl-bfs-1 -p MemoryMax=12G -p MemorySwapMax=0 -- \
   uv run python experiments/stack_pbe_baseline.py --backend bfs --budget 10000 --split eval --out "$out/result.json"
 ```
 
 `out` is `checkpoints/bfs-1` in the main checkout, also when the command runs
 in a git worktree, whose removal would take its own `checkpoints/` along.
-`mkdir "$out"` refuses a directory that already exists.
+Nothing starts if git cannot say where that is, or if the directory already
+exists.
 
 The cap needs cgroup v2 with the memory controller reaching your units.
 Before the first run on a host, read the limits from inside a unit started
@@ -343,12 +344,13 @@ Python process from outside it, so the code needs no change.
 
 **Attach to a run that is already going.** `dump` prints every stack as it is
 now; `record` samples the stacks 100 times a second for a while and writes a
-profile into the run's directory (`out` as above). The run carries on
-afterwards.
+profile into the run's directory. The run carries on afterwards.
 
 ```bash
 uvx py-spy dump --pid 12345 --subprocesses
-uvx py-spy record --pid 12345 --subprocesses --duration 60 -o "$out/minute.svg"
+common=$(git rev-parse --path-format=absolute --git-common-dir) && \
+  out="$(dirname "$common")/checkpoints/bfs-1" && test -d "$out" && \
+  uvx py-spy record --pid 12345 --subprocesses --duration 60 -o "$out/minute.svg"
 ```
 
 The pid is the first `python` process that `systemctl --user status` lists
@@ -363,8 +365,8 @@ Under `1`, all it can leave is a profile of the whole run, and only if it
 was started under py-spy (under `2` or `3`, not even that):
 
 ```bash
-out="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/checkpoints/bfs-2"
-mkdir -p "$(dirname "$out")" && mkdir "$out" && \
+common=$(git rev-parse --path-format=absolute --git-common-dir) && \
+  out="$(dirname "$common")/checkpoints/bfs-2" && mkdir -p "$(dirname "$out")" && mkdir "$out" && \
   systemd-run --user --scope --unit=wl-bfs-2 -p MemoryMax=12G -p MemorySwapMax=0 -- \
   uvx py-spy record --subprocesses --format raw -o "$out/profile.txt" -- \
   .venv/bin/python experiments/stack_pbe_baseline.py --backend bfs --budget 10000 --split eval --out "$out/result.json" \
