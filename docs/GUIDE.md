@@ -343,11 +343,12 @@ Python process from outside it, so the code needs no change.
 
 **Attach to a run that is already going.** `dump` prints every stack as it is
 now; `record` samples the stacks 100 times a second for a while and writes a
-profile. The run carries on afterwards.
+profile into the run's directory (`out` as above). The run carries on
+afterwards.
 
 ```bash
 uvx py-spy dump --pid 12345 --subprocesses
-uvx py-spy record --pid 12345 --subprocesses --duration 60 -o profile.svg
+uvx py-spy record --pid 12345 --subprocesses --duration 60 -o "$out/minute.svg"
 ```
 
 The pid is the first `python` process that `systemctl --user status` lists
