@@ -305,14 +305,14 @@ mkdir -p "$(dirname "$out")" && mkdir "$out" && \
 
 `mkdir "$out"` refuses a directory that already exists. In a git worktree,
 set `out` to a directory under the main checkout's `checkpoints/`: removing a
-worktree deletes its own. The cap needs cgroup v2 with the memory controller
-handed to your user manager. While the run goes,
+worktree deletes its own.
+
+The cap needs cgroup v2 with the memory controller handed to your user
+manager. Before the first run on a host, check that this lists `memory`:
 
 ```bash
-cat "/sys/fs/cgroup$(systemctl --user show wl-bfs-1.scope -p ControlGroup --value)/memory.max"
+cat /sys/fs/cgroup/user.slice/user-$(id -u).slice/user@$(id -u).service/cgroup.controllers
 ```
-
-prints 12884901888 if it is in force, and fails if it is not.
 
 `systemctl --user status wl-bfs-1.scope` lists the run's processes and
 `systemctl --user stop wl-bfs-1.scope` ends them all. Afterwards
@@ -323,6 +323,10 @@ machine running out, if
 `journalctl -k | grep 'oom_memcg=[^,]*/wl-bfs-1\.scope,'` finds a line.
 
 ### Where a run is stuck or slow
+When a run stops making progress, read its unit's journal first. If the cap
+killed one worker of a `multiprocessing.Pool`, the others wait for it for
+ever: that run is incomplete, not slow.
+
 [py-spy](https://github.com/benfred/py-spy) reads the call stack of a running
 Python process from outside it, so the code needs no change.
 
@@ -366,6 +370,8 @@ systemctl --user stop wl-bfs-2.scope                # pool workers can outlive I
 
 Send the second once `run.log` says "Wrote raw flamegraph data". If the
 interrupt already ended every process it answers "not loaded", which is fine.
+An interrupted run is incomplete whatever it wrote: `stack_pbe_baseline.py`,
+for one, saves the tasks finished so far and marks the file `"partial": true`.
 
 - py-spy exits 0 whatever the run did, and prints "Stopped sampling because
   process exited" after a cap kill too, which leaves no traceback. Judge the
