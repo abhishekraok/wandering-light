@@ -99,10 +99,12 @@ and `wandb/`.
   executes generated stack programs (policy rollouts, random walks, search):
   `systemd-run --user --scope -p MemoryMax=12G -p MemorySwapMax=0 -- <command>`.
   A run killed by the cap is incomplete: never retry it uncapped or score its
-  missing output as zero. The cap does not catch the second route: one action
-  that squares an integer in a loop runs for hours on little fuel, and no
-  deadline is checked inside an action. A search stuck on one task is likely
-  that; leave the task out and record it as not run.
+  missing output as zero. A run started under py-spy exits 0 even then: check
+  the unit's journal (`docs/GUIDE.md`, Long runs). The cap does not catch the
+  second route: one action that squares an integer in a loop runs for hours on
+  little fuel, and no deadline is checked inside an action. A search stuck on
+  one task is likely that: read where it is stuck (same section), then leave
+  the task out and record it as not run.
 - The beam and the grader charge fuel differently: `stack_beam` gives every op a
   fresh `DEFAULT_FUEL_LIMIT`, while `stack_pbe.run_program` charges the whole
   program against one. A program the beam accepts can fail grading on fuel.
