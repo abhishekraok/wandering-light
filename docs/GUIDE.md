@@ -297,22 +297,30 @@ directory of its own, so the run can be addressed later and an older result
 cannot pass for its own:
 
 ```bash
-mkdir -p checkpoints && mkdir checkpoints/bfs-1 && \
+out=checkpoints/bfs-1
+mkdir -p "$(dirname "$out")" && mkdir "$out" && \
   systemd-run --user --scope --unit=wl-bfs-1 -p MemoryMax=12G -p MemorySwapMax=0 -- \
-  uv run python experiments/stack_pbe_baseline.py --backend bfs --budget 10000 --split eval --out checkpoints/bfs-1/result.json
+  uv run python experiments/stack_pbe_baseline.py --backend bfs --budget 10000 --split eval --out "$out/result.json"
 ```
 
-The second `mkdir` refuses a directory that already exists. In a git
-worktree, make the directory in the main checkout instead: removing a
-worktree deletes its `checkpoints/`.
+`mkdir "$out"` refuses a directory that already exists. In a git worktree,
+set `out` to a directory under the main checkout's `checkpoints/`: removing a
+worktree deletes its own. The cap needs cgroup v2 with the memory controller
+handed to your user manager. While the run goes,
+
+```bash
+cat "/sys/fs/cgroup$(systemctl --user show wl-bfs-1.scope -p ControlGroup --value)/memory.max"
+```
+
+prints 12884901888 if it is in force, and fails if it is not.
 
 `systemctl --user status wl-bfs-1.scope` lists the run's processes and
 `systemctl --user stop wl-bfs-1.scope` ends them all. Afterwards
 `journalctl --user -u wl-bfs-1.scope` says whether the kernel killed one of
 them for memory: "A process of this unit has been killed by the OOM killer".
 Such a run is incomplete either way. It was this run's cap, and not the
-machine running out, if `journalctl -k | grep 'oom_memcg=[^,]*wl-bfs-1\.scope'`
-finds a line.
+machine running out, if
+`journalctl -k | grep 'oom_memcg=[^,]*/wl-bfs-1\.scope,'` finds a line.
 
 ### Where a run is stuck or slow
 [py-spy](https://github.com/benfred/py-spy) reads the call stack of a running
@@ -334,15 +342,17 @@ The pid is the first `python` process that `systemctl --user status` lists
 process may inspect only its own descendants and attaching fails with
 "Permission Denied".
 
-**Where attaching is refused**, a run cannot be looked at while it goes. All
-it can leave is a profile of the whole run, and only if it was started under
-py-spy:
+**Where attaching is refused**, a run cannot be looked at while it goes.
+Under `1`, all it can leave is a profile of the whole run, and only if it
+was started under py-spy (under `2` or `3`, not even that):
 
 ```bash
-mkdir -p checkpoints && mkdir checkpoints/bfs-2 && \
+out=checkpoints/bfs-2
+mkdir -p "$(dirname "$out")" && mkdir "$out" && \
   systemd-run --user --scope --unit=wl-bfs-2 -p MemoryMax=12G -p MemorySwapMax=0 -- \
-  uvx py-spy record --subprocesses --format raw -o checkpoints/bfs-2/profile.txt -- \
-  .venv/bin/python experiments/stack_pbe_baseline.py --backend bfs --budget 10000 --split eval --out checkpoints/bfs-2/result.json
+  uvx py-spy record --subprocesses --format raw -o "$out/profile.txt" -- \
+  .venv/bin/python experiments/stack_pbe_baseline.py --backend bfs --budget 10000 --split eval --out "$out/result.json" \
+  > "$out/run.log" 2>&1
 ```
 
 A stuck run that was started without it has to be stopped
@@ -354,7 +364,7 @@ systemctl --user kill --signal=INT wl-bfs-2.scope   # py-spy writes the profile
 systemctl --user stop wl-bfs-2.scope                # pool workers can outlive INT
 ```
 
-Send the second once the run's log says "Wrote raw flamegraph data". If the
+Send the second once `run.log` says "Wrote raw flamegraph data". If the
 interrupt already ended every process it answers "not loaded", which is fine.
 
 - py-spy exits 0 whatever the run did, and prints "Stopped sampling because
@@ -362,8 +372,9 @@ interrupt already ended every process it answers "not loaded", which is fine.
   run by its result file and the journal, never by the exit status.
 - Give py-spy `.venv/bin/python` (the environment `uv sync` built), not
   `uv run python`: it gives up on a child that is not Python.
-- Make the profile's directory first. py-spy opens the file only when the run
-  has ended, and a missing directory costs the profile.
+- py-spy writes the profile only after the run has ended, and loses it if
+  the directory is missing or if its own output goes into a pipe that has
+  closed (`| head`).
 - `TERM` (a plain `kill`, `systemctl --user stop`) before the profile is
   written ends py-spy without one.
 - The profile adds up the whole run; it is not the last stack. A stall is as
@@ -379,7 +390,7 @@ in the number of samples that had exactly that stack. Print the three
 heaviest, a frame to a line, each with its share of all samples:
 
 ```bash
-awk '{n[$0] = $NF; t += $NF} END {for (s in n) printf "%.1f%% %s\n", 100 * n[s] / t, s}' checkpoints/bfs-2/profile.txt \
+awk '{n[$0] = $NF; t += $NF} END {for (s in n) printf "%.1f%% %s\n", 100 * n[s] / t, s}' "$out/profile.txt" \
   | sort -rn | head -3 | tr ';' '\n'
 ```
 
