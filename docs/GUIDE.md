@@ -286,6 +286,90 @@ the `trained_local` command under Evaluation before starting RL; a success rate
 between 30 and 70 % leaves GRPO a gradient.
 </details>
 
+## Long runs
+
+### Memory cap
+A job that executes generated stack programs (policy rollouts, random walks,
+search) can grow without bound on little fuel
+([stack-machine-quotation-growth (#172)](https://github.com/abhishekraok/wandering-light/issues/172)).
+Run it in a capped systemd unit, and give each run a unit name of its own so
+it can be addressed later:
+
+```bash
+systemd-run --user --scope --unit=wl-bfs-1 -p MemoryMax=12G -p MemorySwapMax=0 -- \
+  uv run python experiments/stack_pbe_baseline.py --backend bfs --budget 10000 --split eval --out bfs_v4_10k.json
+```
+
+`systemctl --user status wl-bfs-1.scope` lists the run's processes and
+`systemctl --user stop wl-bfs-1.scope` ends them all. Afterwards
+`journalctl --user -u wl-bfs-1.scope` says whether the cap fired: "A process
+of this unit has been killed by the OOM killer". The journal keeps every run
+that used a name, which is why each run gets its own.
+
+### Where a run is stuck or slow
+[py-spy](https://github.com/benfred/py-spy) reads the call stack of a running
+Python process from outside it, so the code needs no change.
+
+**Attach to a run that is already going.** `dump` prints every stack as it is
+now; `record` samples the stacks 100 times a second for a while and writes a
+profile. The run carries on afterwards.
+
+```bash
+uvx py-spy dump --pid 12345 --subprocesses
+uvx py-spy record --pid 12345 --subprocesses --duration 60 -o profile.svg
+```
+
+The pid is the first `python` process that `systemctl --user status` lists
+(not `uv`); `--subprocesses` covers its workers. The kernel has to allow it:
+`cat /proc/sys/kernel/yama/ptrace_scope` prints `0`, or you run it as
+`sudo env "PATH=$PATH" uvx py-spy ...`. Ubuntu's default is `1`, under which a
+process may inspect only its own descendants and attaching fails with
+"Permission Denied".
+
+**Where attaching is refused**, a run cannot be looked at while it goes. All
+it can leave is a profile of the whole run, and only if it was started under
+py-spy:
+
+```bash
+systemd-run --user --scope --unit=wl-bfs-2 -p MemoryMax=12G -p MemorySwapMax=0 -- \
+  uvx py-spy record --subprocesses -o bfs_v4_10k.profile.svg -- \
+  .venv/bin/python experiments/stack_pbe_baseline.py --backend bfs --budget 10000 --split eval --out bfs_v4_10k.json
+```
+
+A stuck run that was started without it has to be stopped
+(`systemctl --user stop`) and started again this way. The profile is written
+when the run ends: it finishes, the cap kills it, or you stop it:
+
+```bash
+systemctl --user kill --signal=INT wl-bfs-2.scope   # py-spy writes the profile
+systemctl --user stop wl-bfs-2.scope                # once the file is there: pool workers can outlive INT
+```
+
+- Give py-spy `.venv/bin/python` (the environment `uv sync` built), not
+  `uv run python`: it gives up on a child that is not Python.
+- py-spy exits 0 whatever the run did, and prints "Stopped sampling because
+  process exited" after a cap kill too. Judge the run by its result file and
+  the journal line above, never by the exit status.
+- `TERM` (a plain `kill`, `systemctl --user stop`) before the profile is
+  written ends py-spy without one.
+- The profile adds up the whole run; it is not the last stack. A stall shows
+  once it has lasted long enough to be a visible share of the run.
+- Each sample pauses the run for a moment, and py-spy takes part of a core
+  for itself. Leave it off a cell whose clock is the result.
+
+The profile is a flame graph, an SVG for a browser, in which a frame's width
+is its share of the samples. In a terminal, list the frames by share:
+
+```bash
+grep -o '<title>[^<]*' bfs_v4_10k.profile.svg | sed -E 's/<title>(.*) \(.* samples, (.*)%\)$/\2% \1/' | sort -rn | head -20
+```
+
+A search stuck inside one action shows as one worker (a `process` line)
+holding nearly all the samples under a single stack that ends in `run_body`,
+`step_raw` and the `<lambda>` of one op. That lambda's line in
+`wandering_light/stack_machine.py` is inside the op's definition: `mul` under
+`_run_fold` is #172's integer route, `cat` under `_run_dip` its list route.
+
 ## Data sources and credits
 
 The code is Apache-2.0. The `behaviours.jsonl` and `pool.jsonl` files under
