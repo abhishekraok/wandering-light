@@ -307,16 +307,21 @@ mkdir -p "$(dirname "$out")" && mkdir "$out" && \
 set `out` to a directory under the main checkout's `checkpoints/`: removing a
 worktree deletes its own.
 
-The cap needs cgroup v2 with the memory controller handed to your user
-manager. Before the first run on a host, check that this lists `memory`:
+The cap needs cgroup v2 with the memory controller reaching your units.
+Before the first run on a host, read the limits from inside a unit started
+the same way:
 
 ```bash
-cat /sys/fs/cgroup/user.slice/user-$(id -u).slice/user@$(id -u).service/cgroup.controllers
+systemd-run --user --scope -p MemoryMax=12G -p MemorySwapMax=0 -- \
+  sh -c 'cd "/sys/fs/cgroup$(cut -d: -f3 /proc/self/cgroup)" && cat memory.max memory.swap.max'
 ```
+
+It prints 12884901888 and 0 where the cap holds. Anything else, or an error,
+means it does not.
 
 `systemctl --user status wl-bfs-1.scope` lists the run's processes and
 `systemctl --user stop wl-bfs-1.scope` ends them all. Afterwards
-`journalctl --user -u wl-bfs-1.scope` says whether the kernel killed one of
+`journalctl --user-unit=wl-bfs-1.scope` says whether the kernel killed one of
 them for memory: "A process of this unit has been killed by the OOM killer".
 Such a run is incomplete either way. It was this run's cap, and not the
 machine running out, if
@@ -361,14 +366,16 @@ mkdir -p "$(dirname "$out")" && mkdir "$out" && \
 
 A stuck run that was started without it has to be stopped
 (`systemctl --user stop`) and started again this way. The profile is written
-when the run ends: it finishes, the cap kills it, or you interrupt it:
+when the run ends: it finishes, the cap kills it (unless py-spy is the
+process it takes), or you interrupt it:
 
 ```bash
 systemctl --user kill --signal=INT wl-bfs-2.scope   # py-spy writes the profile
 systemctl --user stop wl-bfs-2.scope                # pool workers can outlive INT
 ```
 
-Send the second once `run.log` says "Wrote raw flamegraph data". If the
+Send the second once `run.log` says "Wrote raw flamegraph data", or at once
+if py-spy is no longer among the unit's processes. If the
 interrupt already ended every process it answers "not loaded", which is fine.
 An interrupted run is incomplete whatever it wrote. Under py-spy it can be
 ended before it saves anything; without, `stack_pbe_baseline.py` for one saves
