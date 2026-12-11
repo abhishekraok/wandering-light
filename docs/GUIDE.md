@@ -293,21 +293,26 @@ A job that executes generated stack programs (policy rollouts, random walks,
 search) can grow without bound on little fuel
 ([stack-machine-quotation-growth (#172)](https://github.com/abhishekraok/wandering-light/issues/172)).
 Run it in a capped systemd unit, and give each run a unit name and an output
-directory of its own, so the run can be addressed later and a second run
-cannot pass for the first:
+directory of its own, so the run can be addressed later and an older result
+cannot pass for its own:
 
 ```bash
-mkdir -p checkpoints/bfs-1
-systemd-run --user --scope --unit=wl-bfs-1 -p MemoryMax=12G -p MemorySwapMax=0 -- \
+mkdir -p checkpoints && mkdir checkpoints/bfs-1 && \
+  systemd-run --user --scope --unit=wl-bfs-1 -p MemoryMax=12G -p MemorySwapMax=0 -- \
   uv run python experiments/stack_pbe_baseline.py --backend bfs --budget 10000 --split eval --out checkpoints/bfs-1/result.json
 ```
+
+The second `mkdir` refuses a directory that already exists. In a git
+worktree, make the directory in the main checkout instead: removing a
+worktree deletes its `checkpoints/`.
 
 `systemctl --user status wl-bfs-1.scope` lists the run's processes and
 `systemctl --user stop wl-bfs-1.scope` ends them all. Afterwards
 `journalctl --user -u wl-bfs-1.scope` says whether the kernel killed one of
 them for memory: "A process of this unit has been killed by the OOM killer".
 Such a run is incomplete either way. It was this run's cap, and not the
-machine running out, if `journalctl -k | grep oom_memcg` names the unit.
+machine running out, if `journalctl -k | grep 'oom_memcg=[^,]*wl-bfs-1\.scope'`
+finds a line.
 
 ### Where a run is stuck or slow
 [py-spy](https://github.com/benfred/py-spy) reads the call stack of a running
@@ -334,9 +339,9 @@ it can leave is a profile of the whole run, and only if it was started under
 py-spy:
 
 ```bash
-mkdir -p checkpoints/bfs-2
-systemd-run --user --scope --unit=wl-bfs-2 -p MemoryMax=12G -p MemorySwapMax=0 -- \
-  uvx py-spy record --subprocesses -o checkpoints/bfs-2/profile.svg -- \
+mkdir -p checkpoints && mkdir checkpoints/bfs-2 && \
+  systemd-run --user --scope --unit=wl-bfs-2 -p MemoryMax=12G -p MemorySwapMax=0 -- \
+  uvx py-spy record --subprocesses --format raw -o checkpoints/bfs-2/profile.txt -- \
   .venv/bin/python experiments/stack_pbe_baseline.py --backend bfs --budget 10000 --split eval --out checkpoints/bfs-2/result.json
 ```
 
@@ -349,7 +354,7 @@ systemctl --user kill --signal=INT wl-bfs-2.scope   # py-spy writes the profile
 systemctl --user stop wl-bfs-2.scope                # pool workers can outlive INT
 ```
 
-Send the second once the run's log says "Wrote flamegraph data". If the
+Send the second once the run's log says "Wrote raw flamegraph data". If the
 interrupt already ended every process it answers "not loaded", which is fine.
 
 - py-spy exits 0 whatever the run did, and prints "Stopped sampling because
@@ -369,25 +374,27 @@ interrupt already ended every process it answers "not loaded", which is fine.
 - Each sample pauses the run for a moment, and py-spy takes part of a core
   for itself. Leave it off a cell whose clock is the result.
 
-The profile is a flame graph, an SVG for a browser, in which a frame's width
-is its share of the samples. In a terminal, list the frames by share; frames
-with the same share are one stack, printed caller first:
+The profile has one line for each distinct call stack, caller first, ending
+in the number of samples that had exactly that stack. Print the three
+heaviest, a frame to a line, each with its share of all samples:
 
 ```bash
-grep -o '<title>[^<]*' checkpoints/bfs-2/profile.svg \
-  | sed -E 's/<title>(.*) \(.* samples, (.*)%\)$/\2% \1/; s/&lt;/</g; s/&gt;/>/g; s/&quot;/"/g' \
-  | sort -s -rn -k1,1 | head -30
+awk '{n[$0] = $NF; t += $NF} END {for (s in n) printf "%.1f%% %s\n", 100 * n[s] / t, s}' checkpoints/bfs-2/profile.txt \
+  | sort -rn | head -3 | tr ';' '\n'
 ```
 
-Each process is a `process` line. The first, at 100%, is the main process
-with its workers inside it. A worker stuck inside a single action shows as a
-stack whose every frame has nearly that worker's whole share, down to
-`run_body`, `step_raw` and one op's `<lambda>` (through `apply` for an
-arithmetic op), while the log shows no task finishing. With other workers
-busy that share is one worker's, not most of the profile. The lambda's line
-in `wandering_light/stack_machine.py` is inside the op's definition: `mul`
-under `_run_fold` is #172's integer route, `cat` under `_run_dip` its list
-route.
+A stack starts with its `process` frames, the main process and then the
+worker. A healthy worker's samples are spread over many stacks. One stuck
+inside a single action has most of its samples in one stack, which among
+three busy workers was a third of the profile. That stack ends in `run_body`,
+`step_raw` and one op's `<lambda>` (through `apply` for an arithmetic op),
+and the log shows no task finishing meanwhile. The lambda's line in
+`wandering_light/stack_machine.py` is inside the op's definition: `mul` under
+`_run_fold` is #172's integer route, `cat` under `_run_dip` its list route.
+
+For a picture of where a slow run's time goes, leave out `--format raw` and
+name the file `profile.svg`. py-spy then writes a flame graph, an SVG for a
+browser in which a frame's width is its share of the samples.
 
 ## Data sources and credits
 
