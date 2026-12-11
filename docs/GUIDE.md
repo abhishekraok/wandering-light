@@ -297,15 +297,14 @@ directory of its own, so the run can be addressed later and an older result
 cannot pass for its own:
 
 ```bash
-out=checkpoints/bfs-1
+out=checkpoints/bfs-1   # in a git worktree: a directory under the main checkout's checkpoints/
 mkdir -p "$(dirname "$out")" && mkdir "$out" && \
   systemd-run --user --scope --unit=wl-bfs-1 -p MemoryMax=12G -p MemorySwapMax=0 -- \
   uv run python experiments/stack_pbe_baseline.py --backend bfs --budget 10000 --split eval --out "$out/result.json"
 ```
 
-`mkdir "$out"` refuses a directory that already exists. In a git worktree,
-set `out` to a directory under the main checkout's `checkpoints/`: removing a
-worktree deletes its own.
+`mkdir "$out"` refuses a directory that already exists. Removing a git
+worktree deletes the `checkpoints/` inside it, hence the comment.
 
 The cap needs cgroup v2 with the memory controller reaching your units.
 Before the first run on a host, read the limits from inside a unit started
@@ -330,7 +329,13 @@ machine running out, if
 ### Where a run is stuck or slow
 When a run stops making progress, read its unit's journal first. If the cap
 killed one worker of a `multiprocessing.Pool`, the others wait for it for
-ever: that run is incomplete, not slow.
+ever: that run is incomplete, not slow. A journal you cannot read shows no
+entry either, so ask the live unit as well. A count above 0 is a kill:
+
+```bash
+cg=$(systemctl --user show wl-bfs-1.scope -p ControlGroup --value)
+grep oom_kill "/sys/fs/cgroup${cg:?}/memory.events"
+```
 
 [py-spy](https://github.com/benfred/py-spy) reads the call stack of a running
 Python process from outside it, so the code needs no change.
@@ -356,7 +361,7 @@ Under `1`, all it can leave is a profile of the whole run, and only if it
 was started under py-spy (under `2` or `3`, not even that):
 
 ```bash
-out=checkpoints/bfs-2
+out=checkpoints/bfs-2   # in a git worktree: a directory under the main checkout's checkpoints/
 mkdir -p "$(dirname "$out")" && mkdir "$out" && \
   systemd-run --user --scope --unit=wl-bfs-2 -p MemoryMax=12G -p MemorySwapMax=0 -- \
   uvx py-spy record --subprocesses --format raw -o "$out/profile.txt" -- \
@@ -409,8 +414,8 @@ in the number of samples that had exactly that stack. Print the three
 heaviest, a frame to a line, each with its share of all samples:
 
 ```bash
-awk '{n[$0] = $NF; t += $NF} END {for (s in n) printf "%.1f%% %s\n", 100 * n[s] / t, s}' "$out/profile.txt" \
-  | sort -rn | head -3 | tr ';' '\n'
+awk '{n[$0] = $NF; t += $NF} END {for (s in n) printf "%d %.1f%% %s\n", n[s], 100 * n[s] / t, s}' "$out/profile.txt" \
+  | sort -rn | head -3 | cut -d' ' -f2- | tr ';' '\n'
 ```
 
 A stack starts with its `process` frames, the main process and then the
