@@ -138,7 +138,7 @@ def plan_target(row, graded, siblings):
     return t, ins, outs, found
 
 
-def build(run):
+def build(run, bands=None):
     graded, siblings = {}, defaultdict(list)
     for g in GROUPS:
         for line in (TRACE / f"graded-{g}.jsonl").open():
@@ -147,7 +147,7 @@ def build(run):
             siblings[r["parent"]].append(r)
     with gzip.open(TRAIN) as fh:
         rows = [json.loads(x) for x in fh]
-    bands = sys.argv[3].split(",") if len(sys.argv) > 3 else BANDS
+    bands = bands.split(",") if bands else BANDS
     stages, targets, direct = {}, [], []
 
     def stage(ins, outs):
@@ -227,15 +227,23 @@ def results(path):
     return {r["behaviour"]: r["program"] for r in json.loads(path.read_text())["rows"]}
 
 
-def score(run):
+def score(run, prefix=""):
+    """Grade every arm from one solver's results ("" for author0, "frozen-")."""
     plan = json.loads((run / "plan.json").read_text())
-    found = results(run / "direct.json") | results(run / "stages.json")
+    found = results(run / f"{prefix}direct.json") | results(
+        run / f"{prefix}stages.json"
+    )
+    controls = {
+        name: results(run / f"{name}.json")
+        for name in ("direct-repeat", "direct-big")
+        if not prefix and (run / f"{name}.json").exists()
+    }
     tasks = {t.behaviour: t for t in load(run / "direct.jsonl.gz", verify="off")}
-    log = (run / "score.log").open("w")
+    log = (run / f"{prefix}score.log").open("w")
     graded = {}
 
     def check(target, programs):
-        """'solved', 'fits shown only', 'illegal' or 'stage missing'."""
+        """'solved', 'fits shown only', 'illegal', 'wrong' or 'stage missing'."""
         if any(p is None for p in programs):
             return "stage missing"
         program = compose(target["arity"], programs)
@@ -260,6 +268,8 @@ def score(run):
         b = t["behaviour"]
         row = {"behaviour": b, "band": t["band"], "steps": t["steps"]}
         row["direct"] = check(t, [found[b]])
+        for name, other in controls.items():
+            row[name] = check(t, [other[b]])
         singles = {
             i: check(t, [found[s] for s in pair]) for i, pair in t["single"].items()
         }
@@ -275,6 +285,7 @@ def score(run):
         row["chain"] = (
             check(t, [found[s] for s in t["chain"]]) if t["chain"] else "no waypoint"
         )
+        row["chain_stages"] = len(t["chain"])
         row["chain_missing"] = [k for k, s in enumerate(t["chain"]) if found[s] is None]
         row["programs"] = {
             arm: " ".join(compose(t["arity"], [found[s] for s in stages]))
@@ -286,51 +297,111 @@ def score(run):
             if stages and all(found[s] is not None for s in stages)
         }
         rows.append(row)
+    arms = (*ARMS, *controls)
     table = {}
     for name in plan["bands"]:
         sub = [r for r in rows if r["band"] == name]
         table[name] = {
             "tasks": len(sub),
             "with_waypoints": sum(bool(r["singles"]) for r in sub),
-            **{arm: sum(r[arm] == "solved" for r in sub) for arm in ARMS},
-            "outcomes": {arm: dict(Counter(r[arm] for r in sub)) for arm in ARMS},
+            **{arm: sum(r[arm] == "solved" for r in sub) for arm in arms},
+            "outcomes": {arm: dict(Counter(r[arm] for r in sub)) for arm in arms},
         }
-    out = {**provenance(run), "table": table, "rows": rows}
-    (run / "scores.json").write_text(json.dumps(out, indent=1) + "\n")
+    out = {
+        **provenance(run),
+        "solver_results": {
+            n: json.loads((run / f"{n}.json").read_text())["system"]
+            for n in (f"{prefix}direct", f"{prefix}stages", *controls)
+        },
+        "table": table,
+        "rows": rows,
+    }
+    (run / f"{prefix}scores.json").write_text(json.dumps(out, indent=1) + "\n")
     for name, v in table.items():
-        print(name, {k: v[k] for k in ("tasks", "with_waypoints", *ARMS)})
-    figure(run, table)
+        print(name, {k: v[k] for k in ("tasks", "with_waypoints", *arms)})
+    figure(run, table, prefix)
 
 
-def figure(run, table):
+def figure(run, table, prefix=""):
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
     names = [b for b in table if table[b]["tasks"]]
-    fig, ax = plt.subplots(figsize=(7, 4))
-    width = 0.2
-    colours = ("#888888", "#4c9bd6", "#1f5f99", "#e07b39")
-    for k, arm in enumerate(ARMS):
+    arms = [a for a in (*ARMS, "direct-big") if a in table[names[0]]]
+    fig, ax = plt.subplots(figsize=(8, 4))
+    width = 0.8 / len(arms)
+    colours = ("#888888", "#4c9bd6", "#1f5f99", "#e07b39", "#cccccc")
+    for k, arm in enumerate(arms):
         rates = [100 * table[b][arm] / table[b]["tasks"] for b in names]
         bars = ax.bar(
-            [i + (k - 1.5) * width for i in range(len(names))],
+            [i + (k - (len(arms) - 1) / 2) * width for i in range(len(names))],
             rates,
             width,
-            label=arm,
+            label=arm + (" (4x work, control)" if arm == "direct-big" else ""),
             color=colours[k],
+            hatch="//" if arm == "direct-big" else None,
         )
         ax.bar_label(bars, fmt="%.0f", fontsize=7)
     ax.set_xticks(range(len(names)))
     ax.set_xticklabels([f"{b} steps\n(n={table[b]['tasks']})" for b in names])
     ax.set_ylabel("composed and graded solve rate (%)")
-    ax.set_title("Oracle waypoints on traced train tasks (author0 search)")
+    solver = "full frozen system" if prefix else "author0 search, no learned parts"
+    ax.set_title(f"Oracle waypoints on traced train tasks ({solver})")
     ax.legend(frameon=False)
     ax.spines[["top", "right"]].set_visible(False)
     fig.tight_layout()
-    fig.savefig(run / "figure.png", dpi=150)
+    fig.savefig(run / f"{prefix}figure.png", dpi=150)
+
+
+def one_op(expr, have):
+    """Is the value one Python operation on arguments, constants and values in `have`?"""
+    root = rename(ast.parse(expr, mode="eval")).body
+    kids = [c for c in ast.iter_child_nodes(root) if isinstance(c, ast.expr)]
+    return bool(kids) and all(
+        ast.unparse(c) in have
+        or isinstance(c, ast.Constant)
+        or (isinstance(c, ast.Name) and c.id.startswith("a"))
+        for c in kids
+    )
+
+
+def obstacles(run, prefix=""):
+    """Why chains fail in 6-8 and 9+, and whether a waypoint alone fixes the target."""
+    plan = json.loads((run / "plan.json").read_text())
+    found = results(run / f"{prefix}stages.json")
+    with gzip.open(run / "stages.jsonl.gz") as fh:
+        rows = {r["behaviour"]: r for r in map(json.loads, fh)}
+
+    def values(stage):
+        return [*rows[stage]["outputs"], *rows[stage]["held_out_outputs"]]
+
+    missing, alone = Counter(), Counter()
+    for t in plan["targets"]:
+        for a, b in t["single"].values():
+            seen = {}
+            fn = all(
+                seen.setdefault(w, y) == y
+                for w, y in zip(values(a), values(b), strict=True)
+            )
+            alone[f"{t['band']} target is a function of the waypoint: {fn}"] += 1
+        if t["band"] == "4-5" or not t["chain"]:
+            continue
+        ways = [w for w in t["waypoints"] if w["ancestor"]] or t["waypoints"]
+        exprs, have = [*(w["expr"] for w in ways), t["expr"]], set()
+        for k, stage in enumerate(t["chain"]):
+            kind = "final" if k == len(t["chain"]) - 1 else "waypoint"
+            if found[stage] is None:
+                far = "one op" if one_op(exprs[k], have) else "several ops"
+                missing[f"{kind} stage not found, {far} beyond what was given"] += 1
+            have.add(norm(exprs[k]))
+    out = {**provenance(run), "missing_stages": missing, "waypoint_alone": alone}
+    (run / f"{prefix}obstacles.json").write_text(json.dumps(out, indent=1) + "\n")
+    print(json.dumps({"missing_stages": missing, "waypoint_alone": alone}, indent=1))
 
 
 if __name__ == "__main__":
-    {"build": build, "score": score}[sys.argv[1]](Path(sys.argv[2]).resolve())
+    {"build": build, "score": score, "obstacles": obstacles}[sys.argv[1]](
+        Path(sys.argv[2]).resolve(), *sys.argv[3:]
+    )

@@ -1,5 +1,7 @@
 # If the solver is handed the reference trace's intermediate values, how many long traced tasks become solvable?
 
+**Not worth building a waypoint predictor on these waypoints (December 12), as the registered 9+ reading says.** Handed every true intermediate value the trace recorded, the author0 search solves **0 of 9** 9+ tasks with the full chain (1 of 9 with the best single waypoint), against 0 of 9 directly. In 6–8 the chain solves **30 of 220 (13.6%) against 20 (9.1%)** directly, +4.5 points, well short of the predicted 28%. In 4–5 the gain is real: 205 against 142 of 596 (34% against 24%). Four times the search work without waypoints gains 0 in 6–8 and 6 in 4–5, so the 4–5 gain comes from the waypoints, not from extra search. The dominant obstacle is coverage, not stack-unnaturalness: the trace records a value only where it has a closed expression, so the last waypoint is still several Python operations short of the target (median 4.5 steps when the final stage fails, against 2 when it succeeds), and 84 of the 85 failed final stages in 6–8 and 9+ are more than one operation away from what was handed over. 46 of 220 tasks in 6–8 have no waypoint at all. Waypoints from closed traced values are too coarse; a predictor would need values inside loops and comprehensions, which the tracer drops.
+
 **Registered December 12, before the measured runs.** The owner's idea is hierarchical search: a long task is a chain of short ones when the solver knows the intermediate values to aim for. Before anyone builds a model that predicts those values, this measures the ceiling with the true values from the reference trace. Training split of `stack_pbe_traced_v1` only; dev and test are not opened.
 
 ## Registration
@@ -47,6 +49,56 @@ Among chain failures, I expect a waypoint stage (inputs → a Python intermediat
 
 **What would change my mind.** If chain is within 5 points of direct in 6–8, Python intermediate values are not useful stack subgoals and the hierarchy idea needs a different notion of waypoint. If chain is at least 60% in 6–8, the decomposition is far stronger than I expect and the predictor is the bottleneck.
 
+## Result, author0 (December 12)
+
+Registration committed at `cdedf17`; all four author0 jobs ran after it, one at a time on CPUs 8–15 under the 12 GB cap. Wall clock: direct 121 s, 3,827 stage tasks 392 s, direct-big 228 s. Counts are composed programs that pass the unmodified grader on shown and held-out examples.
+
+| band | tasks | with a waypoint | direct | midpoint | best single | chain | direct-big (4× work) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 4–5 | 596 | 428 | 142 (23.8%) | 146 (24.5%) | 188 (31.5%) | **205 (34.4%)** | 148 (24.8%) |
+| 6–8 | 220 | 174 | 20 (9.1%) | 19 (8.6%) | 29 (13.2%) | **30 (13.6%)** | 20 (9.1%) |
+| 9+ | 9 | 9 | 0 | 0 | 1 | **0** | 0 |
+
+![Solve rate by band and arm](../checkpoints/oracle-waypoints-20261212/figure.png)
+
+- **Noise floor.** The direct rerun returned the same program on all 825 tasks: the search is deterministic at a work budget, so any difference between arms is the arm.
+- **Paired.** In 6–8, chain solves 22 tasks direct misses and misses 12 that direct solves (two-sided sign test p = 0.12). In 4–5 it is 128 against 65 (p < 10⁻⁵). Direct, best single and chain together solve 49 of 220 in 6–8 (22%) and 286 of 596 in 4–5 (48%).
+- **Stages found, not composed: none.** Every stage tuple composes mechanically with `COPY(n)`. Composed programs that fit every shown example and fail held-out are counted as failures: 22 for chain in 6–8, 60 in 4–5 (direct: 15 and 60).
+- **Midpoint is no better than direct.** The waypoint nearest half the steps is often an early, cheap value (`len(a0)`, `a0 + 1`), which leaves most of the work in the second stage.
+
+**What stops the chain, in 6–8 and 9+** (183 tasks with a waypoint, 30 solved; from `scores.json` and `obstacles.json`):
+
+| obstacle | tasks |
+|---|---:|
+| no waypoint at all (6–8) | 46 of 220 |
+| final stage not found, every waypoint stage found | 71 |
+| a waypoint stage not found (with or without the final stage) | 59 |
+| all stages found, composition fails held-out | 23 |
+
+- **Coverage dominates.** Of the 85 final stages not found, 84 are more than one Python operation beyond the values handed over: the trace has a waypoint only where a value has a closed expression, so the body of a comprehension, a loop accumulator or a final combination of several values is not one. The remaining gap is a median 4.5 steps for failed final stages against 2 for found ones. Example: `sum(((2 * i - 1) ** 3 for i in range(1, a0 + 1)))` (7 steps) has the single waypoint `a0 + 1`.
+- **Unnatural intermediates are second.** 73 waypoint stages were not found; 18 of them are one Python operation from values already on the stack. These are `set` order (`list(set(...))`), tuples sorted by key, and routing in a stack that grows with each waypoint: with `a0, a1, a0 + a1, a0 - a1, abs(a0 - a1), a0 + a1 - abs(a0 - a1)` on the stack, `a0 + a1 + abs(a0 - a1)` is one `add` of two buried values, which a depth-4 search did not route. The other 55 are several operations away, mostly multi-step first waypoints such as `[num for num in a0 if num % a1 != 0]`.
+- **The waypoint alone is not the state.** For 331 of 456 single waypoints in 6–8 (73%) the target is not even a function of the waypoint on the task's 18 inputs, so keeping the inputs is necessary; the composition does keep them, so this did not limit the arms here, but any predictor-driven scheme must too.
+
+**Three that became solvable** (direct failed, chain composed and passed):
+- `sum([x ** 2 for x in a0 if x % 2 == 0])` (6 steps), waypoint the filtered squares list: `dup [ 1 1 add over over div mul sub 0 eq? ] filter [ dup mul ] map 0 [ add ] fold swap drop`.
+- `len([i[1] for i in list(enumerate(a0))]) - 1` (6), from the length waypoint: `over over drop 0 [ drop 1 add ] fold 1 sub swap drop swap drop`.
+- `(len(a0) + 1) * (len(a0) + 2) // 2 - sum(a0)` (7), from `len(a0)`, `sum(a0)`, `len(a0) + 1`, `len(a0) + 2`, each a short stage.
+
+**Three that did not:**
+- `sum(((2 * i - 1) ** 3 for i in range(1, a0 + 1)))` (7): only waypoint `a0 + 1`; the loop body has no waypoint.
+- `list(set([num for num in a0 if num % a1 != 0]))` (6): neither the filter nor the `set` order was found.
+- `max((sum(a0[i:i + a1]) for i in range(len(a0) - a1 + 1)))` (9+): waypoints `len(a0)` and `len(a0) - a1 + 1` found, the sliding-window maximum was not.
+
+**Reading against the registration.** 9+ chain 0 of 9, at most 2: not worth building a predictor of these waypoints. The 6–8 tie-breaker agrees: chain is 4.5 points above direct and direct-big, under the 10-point bar. The prediction was right about direction and wrong about size in 6–8 and 9+ (predicted 28% and 2–3 of 9). It was wrong about which stage fails: final stages fail more often than waypoint stages, because the waypoints stop short.
+
+**Limits.**
+- Waypoints are closed traced values only. Values without a closed expression (loop state, comprehension elements, dicts) were not re-traced; a finer-grained trace could change the coverage reading, and that is the obvious next measurement if the idea is pursued.
+- One solver at one budget. author0 searches at most four authoring words per stage; a deeper stage search would raise every arm.
+- The chain hands every earlier waypoint to every stage. That makes the stack grow, which costs routing; a chain that passes only the inputs and the newest few waypoints is untested.
+- The 9+ band has 9 tasks; the reading there is the registered one but rests on very few tasks.
+- 438 of the 1,595 waypoint values have the expression of a dev task and 5 of a world-v3 eval task; they are training-solution values on training inputs and were kept.
+- Multi-stage arms spend more search than direct (one search per stage); direct-big is the compute control.
+
 ## Code and evidence
 
-Driver: [oracle_waypoints.py](../experiments/traced_values/oracle_waypoints.py). Run output: `checkpoints/oracle-waypoints-20261212/` in the main checkout.
+Driver: [oracle_waypoints.py](../experiments/traced_values/oracle_waypoints.py) (`build`, then `score`). Solver: `~/.codex/worktrees/traced-stack-dsl/wandering-light` at `343b4cc` (clean), invoked by `solve.sh` and `run-author0.sh` in the run directory. Run output, all in `checkpoints/oracle-waypoints-20261212/` in the main checkout: `plan.json` (targets, waypoints, stage ids), `direct.jsonl.gz` and `stages.jsonl.gz` (payloads, sha256 `30e715d4…` and `009757a2…`), the solver's `direct.json`, `direct-repeat.json`, `direct-big.json`, `stages.json` with their `.rows.jsonl` and `.time`, `scores.json` (per-task outcomes and composed programs), `obstacles.json` (`obstacles` subcommand), `score.log` (each program logged before grading) and `figure.png`.
