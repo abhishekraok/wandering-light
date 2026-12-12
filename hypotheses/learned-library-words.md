@@ -28,11 +28,11 @@ is chosen by its **measured** effect on a train slice at a fixed time budget.
 
 One engine for every arm: the policy-off native beam of
 `codex/traced-policy-paired` (9688538), copied to
-[`experiments/learned_words/beam.cpp`](../experiments/learned_words/beam.cpp)
+[`experiments/learned_words/beam.cpp`](https://github.com/abhishekraok/wandering-light/blob/a47e77eda99ac438624439f6afcb2552843c15a2/experiments/learned_words/beam.cpp)
 with the word count made a runtime argument and the policy costs removed. Its
 code review's first fix (a full VM table ends the search) is already in that
 commit as its own termination, `arena`; the driver
-[`run.py`](../experiments/learned_words/run.py) catches errors per task, grades
+[`run.py`](https://github.com/abhishekraok/wandering-light/blob/a47e77eda99ac438624439f6afcb2552843c15a2/experiments/learned_words/run.py) catches errors per task, grades
 in the worker with a 20 s alarm and logs each task before grading it. The beam
 picks by stack distance on four probe examples, keeps one slot per probe-stack
 tuple, samples the last eighth of the beam by a seeded path hash, stops at 18
@@ -237,7 +237,9 @@ library) with `.rows.jsonl` (per task) and `.time`/`.log`; `figure.png` and
 `figure.json` (rates and gap closed by band); `arm2-final.json` (round
 history), `arm2-r{1,2,3}-words.json`, `arm4-words.json`; tuning cells
 `*-tune-*.json`; launch scripts in `launch/`. Code:
-[`experiments/learned_words/`](../experiments/learned_words/), tests in
-[`tests/test_learned_words.py`](../tests/test_learned_words.py). Figure:
+[`experiments/learned_words/`](https://github.com/abhishekraok/wandering-light/tree/a47e77eda99ac438624439f6afcb2552843c15a2/experiments/learned_words/), tests in
+[`tests/test_learned_words.py`](https://github.com/abhishekraok/wandering-light/blob/a47e77eda99ac438624439f6afcb2552843c15a2/tests/test_learned_words.py). Figure:
 `uv run python -m experiments.learned_words.run report checkpoints/learned-words-20261212/figure "28 ops only=…/dev-arm1.json" …` (full command in
 `figure.json`).
+
+**Where the code is.** The beam, the mining driver and their tests are on branch `claude/learned-library-words` at `a47e77e`, not on `main`; the code links above point there. Every dev program in the four arms and the repeat was regraded on `main` with the unmodified grader and agrees with the counts above (131, 175, 153, 181 and 171 of 600), and every program is in base ops.
