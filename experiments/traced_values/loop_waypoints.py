@@ -407,7 +407,7 @@ def build(run):
             [format_stack(Config((v,)))[2:-2] for v in parse_stack(x, basis="mark-28")]
             for x in ins
         ]
-        steps = []
+        schedule = []
         # state[i] = list of item texts on example i
         for node in plan:
             if node["kind"] == "value":
@@ -422,7 +422,7 @@ def build(run):
                         )
                     ],
                 )
-                steps.append({"kind": "value", "stage": s, "height": len(state[0])})
+                schedule.append({"kind": "value", "stage": s, "height": len(state[0])})
                 values = node["values"]
             else:
                 parts = []
@@ -447,7 +447,7 @@ def build(run):
                             ),
                         }
                     )
-                steps.append(
+                schedule.append(
                     {
                         "kind": "comprehension",
                         "iter": node["iter"],
@@ -467,9 +467,9 @@ def build(run):
             state = [[*st, v] for st, v in zip(state, values, strict=True)]
         names = [f"a{j}" for j in range(arity)] + [n["expr"] for n in plan]
         if plan and plan[-1]["expr"] == ast.unparse(ast.parse(t["expr"], mode="eval")):
-            steps.append({"kind": "drop", "height": len(state[0])})
+            schedule.append({"kind": "drop", "height": len(state[0])})
         else:
-            steps.append(
+            schedule.append(
                 {
                     "kind": "value",
                     "stage": stage(
@@ -487,7 +487,7 @@ def build(run):
                     "final": True,
                 }
             )
-        entry.update(arity=arity, names=names, steps=steps)
+        entry.update(arity=arity, names=names, schedule=schedule)
         targets.append(entry)
     with gzip.GzipFile(run / "loops-stages.jsonl.gz", "wb", mtime=0) as fh:
         fh.write("".join(json.dumps(r) + "\n" for r in stages.values()).encode())
@@ -528,7 +528,7 @@ def compose(entry, found):
 
 def _compose(entry, found):
     names, program = entry["names"], ()
-    for s in entry["steps"]:
+    for s in entry["schedule"]:
         h = s["height"]
         if s["kind"] == "value":
             p = found.get(s["stage"])
