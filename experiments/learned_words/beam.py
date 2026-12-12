@@ -79,6 +79,7 @@ def _engine():
         ctypes.c_uint,
         ctypes.c_uint,
         ctypes.c_uint64,
+        ctypes.c_uint64,
         ctypes.POINTER(ctypes.c_uint16),
         ctypes.POINTER(ctypes.c_uint64),
     )
@@ -145,8 +146,13 @@ def search(
     seed: int,
     width: int,
     seconds: float,
+    attempts: int | None = None,
 ) -> Result:
-    """Search the shown stacks with the library's words as the only actions."""
+    """Search the shown stacks with the library's words as the only actions.
+
+    ``attempts`` caps the actions tried, a budget that does not depend on load;
+    ``seconds`` then only guards against a pathological task.
+    """
     if seconds <= 0:
         return Result(None, None, "timeout")
     if not math.isfinite(seconds) or seconds > ((1 << 32) - 1) / 1000:
@@ -188,6 +194,7 @@ def search(
         width,
         remaining_ms,
         seed,
+        attempts or (1 << 64) - 1,
         result,
         stats,
     )
@@ -197,6 +204,7 @@ def search(
         -3: "timeout",
         -4: "unsupported",
         -5: "arena",
+        -6: "budget",
     }.get(length)
     if reason:
         return Result(None, None, reason, *stats)

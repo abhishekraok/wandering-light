@@ -44,6 +44,7 @@ constexpr unsigned max_list_size = 1024;
 struct DeadlineReached {};
 struct UnsupportedExamples {};
 struct ArenaFull {};
+struct BudgetSpent {};
 
 class Deadline {
 public:
@@ -787,7 +788,8 @@ public:
         }
     }
 
-    int run(unsigned max_depth, unsigned width, std::uint64_t seed, std::uint16_t* program) {
+    int run(unsigned max_depth, unsigned width, std::uint64_t seed, std::uint64_t max_attempts,
+            std::uint16_t* program) {
         deadline_.check();
         if (inputs_ == goals_) return 0;
         Probes initial{};
@@ -819,7 +821,8 @@ public:
                 const Node& source = nodes_[index];
                 for (unsigned action = 0; action < n_actions_; ++action) {
                     deadline_.tick();
-                    ++stats_.attempts;
+                    // A work budget in attempts makes the search independent of load.
+                    if (++stats_.attempts > max_attempts) throw BudgetSpent{};
                     const auto tokens = source.tokens + lengths_[action];
                     if (tokens > max_expanded_tokens) continue;
 
@@ -949,12 +952,13 @@ extern "C" const char* traced_beam_opcode(unsigned index) {
 
 // The caller provides n_actions + 1 offsets into the opcode data.
 // Returns the winning word count, -1 on exhaustion, -2 on invalid arguments
-// or a runtime error, -3 on timeout, -4 on unsupported input, -5 on arena limit.
+// or a runtime error, -3 on timeout, -4 on unsupported input, -5 on arena limit,
+// -6 when max_attempts is spent.
 extern "C" int traced_beam(
     const std::int64_t* wire, std::size_t wire_len, unsigned n_examples, unsigned n_probes,
     unsigned n_actions, const std::uint32_t* offsets, const std::uint8_t* data,
     std::size_t data_size, unsigned max_depth, unsigned beam_width, unsigned timeout_ms,
-    std::uint64_t seed, std::uint16_t* program, std::uint64_t* stats
+    std::uint64_t seed, std::uint64_t max_attempts, std::uint16_t* program, std::uint64_t* stats
 ) {
     const auto start = Clock::now();
     Deadline deadline(start + std::chrono::milliseconds(timeout_ms));
@@ -974,10 +978,12 @@ extern "C" int traced_beam(
             if (!reader.finished()) throw std::invalid_argument("extra data after examples");
             Search search(vm, deadline, inputs, goals, n_examples, n_probes, counts);
             search.prepare(n_actions, offsets, data, data_size);
-            status = search.run(max_depth, beam_width, seed, program);
+            status = search.run(max_depth, beam_width, seed, max_attempts, program);
         }
     } catch (const DeadlineReached&) {
         status = -3;
+    } catch (const BudgetSpent&) {
+        status = -6;
     } catch (const ArenaFull&) {
         status = -5;
     } catch (const UnsupportedExamples&) {

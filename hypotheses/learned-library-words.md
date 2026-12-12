@@ -243,3 +243,47 @@ history), `arm2-r{1,2,3}-words.json`, `arm4-words.json`; tuning cells
 `figure.json`).
 
 **Where the code is.** The beam, the mining driver and their tests are on branch `claude/learned-library-words` at `a47e77e`, not on `main`; the code links above point there. Every dev program in the four arms and the repeat was regraded on `main` with the unmodified grader and agrees with the counts above (131, 175, 153, 181 and 171 of 600), and every program is in base ops.
+
+## Follow-up registration: learned against authored at a work budget · December 12, 12:40 pm PT
+
+**Question.** Is "the 64 learned words match or beat the 133 authored macros"
+real, or an artifact of the 1.5 s budget and machine load? At 1.5 s the
+authored arm timed out on 382 of 600 dev tasks and ran under more load, and
+the same macros reach 30.8% on the Codex engine.
+
+**Budget in search work.** The engine now stops after a fixed number of
+attempts (one word tried at one beam node, applied to the four probe
+examples), so a run is deterministic and load cannot change it. A 60 s wall
+cap per task stays only as a guard and is reported if it fires. How much work
+1.5 s bought, median over timed-out tuning-slice tasks at low load: about
+1.3M attempts for 28 ops at width 4,096, 0.4–0.7M for the learned words
+(measured under load), 0.23M for the authored macros at width 256. Authored
+attempts are dearer because macros such as `gcd` loop.
+
+- **B1 = 250,000 attempts** per task, about what 1.5 s bought the authored arm.
+- **B2 = 1,000,000 attempts**, four times B1.
+
+**Arms.** No words; the frozen first 64 words of `arm2-r3-words.json` (no
+re-mining); the 133 authored macros. For each arm and budget, choose the width
+from {64, 256, 1,024, 4,096} by tuning-slice solve rate (the same 291 tasks),
+ties to the smaller; a width whose tuning wall time projects past 1,200 s for
+600 dev tasks is ineligible. Determinism check: one tuning cell run twice must
+give identical rows. Then one dev read per arm per budget, six in all. Wall
+clock reported for every read.
+
+**Prediction.** Per unit of search work the authored macros are worth more:
+they bundle loops a learned word lacks, and their 1.5 s handicap was the cost
+of running them. I expect authored ≥ learned at B1 (about 28% against 26%)
+and authored ahead at B2 (about 32% against 30%), so the 1.5 s result was
+mostly execution cost.
+
+**Reading.** "Ahead" means at least 2 points (12 tasks) on dev with a paired
+sign test p < 0.05; otherwise "level".
+
+- Authored ahead at B2: per unit of search work the authored library is
+  better, and the 1.5 s result reflects the cost of running macros (real per
+  second, not per search step). The learned-words claim narrows to "as good at
+  equal wall clock on this engine".
+- Learned level or ahead at both budgets: the claim holds with the macros'
+  execution cost and load removed.
+- Authored ahead at B1 only: budget-dependent; report both and claim neither.

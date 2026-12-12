@@ -101,6 +101,7 @@ def solve_one(index: int) -> dict:
             seed=ARGS.seed,
             width=ARGS.width,
             seconds=ARGS.seconds,
+            attempts=ARGS.attempts,
         )
         row |= result._asdict() | {"search_seconds": time.monotonic() - start}
         row["solved"] = False
@@ -433,6 +434,7 @@ def main() -> None:
     run.add_argument("--width", type=int, required=True)
     run.add_argument("--seconds", type=float, required=True)
     run.add_argument("--seed", type=int, default=0)
+    run.add_argument("--attempts", type=int, help="work budget; seconds is then a cap")
     run.set_defaults(func=solve)
     mined = modes.add_parser("mine")
     mined.add_argument("sources", type=Path, nargs="+")
@@ -446,6 +448,7 @@ def main() -> None:
     loop.add_argument("--witnesses", type=Path, help="run arm 4 instead")
     loop.add_argument("--seconds", type=float, required=True)
     loop.add_argument("--seed", type=int, default=0)
+    loop.add_argument("--attempts", type=int)
     loop.set_defaults(func=rounds)
     out = modes.add_parser("report")
     out.add_argument("out")

@@ -55,3 +55,16 @@ def test_mining_names_the_shared_fragment_and_reuses_it():
     assert chosen[0]["body"] == ["dup", "mul", "1", "add"]
     assert chosen[0]["families"] == 2
     assert all(w["families"] >= 2 for w in chosen)
+
+
+def test_an_attempts_budget_stops_the_search_the_same_way_every_time():
+    library = beam.Library(words("none", None))
+    shown = ("(3 1 2)", "(5 4)", "(7 9 8 1)", "(2)")
+    outputs = ("6", "20", "504", "2")  # products: out of reach in 500 attempts
+    runs = [
+        beam.search(shown, outputs, library, seed=0, width=64, seconds=30, attempts=500)
+        for _ in range(2)
+    ]
+    assert runs[0] == runs[1]
+    assert runs[0].termination == "budget"
+    assert runs[0].attempts == 501
