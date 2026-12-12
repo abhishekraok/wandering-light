@@ -15,7 +15,7 @@ from wandering_light.stack_debugger.session import (
     token_names,
 )
 from wandering_light.stack_debugger.walk import inner_frames, play_program
-from wandering_light.stack_machine import parse_stack
+from wandering_light.stack_machine import Int, Lst, parse_stack
 from wandering_light.stack_pbe import BASIS, BY_NAME, OP_BY_NAME, build_task, draw_task
 from wandering_light.stack_policy import VOCAB, PolicyScorer, StackPairPolicy
 
@@ -108,6 +108,33 @@ def test_token_names_cover_the_vocabulary():
     item = view["items"][0]
     assert item["state_tokens"] == ["(", "1", "2", ")", "BIG", "·3", "·0", "·0"]
     assert item["target_tokens"] == ["3"] and item["state_overflow"] == 0
+
+
+def test_encoding_view_counts_huge_integers_without_spelling_them(
+    default_int_str_limit,
+):
+    huge = 10**5000
+    stack = (Int(huge),)
+    nested = (Lst((Int(1 - huge),)), Int(3))
+    view = encoding_view((stack, nested), (stack, nested))
+    plain, wrapped = view["items"]
+    for side in ("state", "target"):
+        cap = view[f"{side}_cap"]
+        assert f"{side}_overflow_approx" not in plain
+        assert f"{side}_overflow_approx" not in wrapped
+        assert plain[f"{side}_tokens"] == ["·0"] * cap
+        assert plain[f"{side}_overflow"] == 1 + 5001 - cap  # BIG, digits
+        assert wrapped[f"{side}_tokens"] == ["·9"] * (cap - 2) + [")", "3"]
+        assert wrapped[f"{side}_overflow"] == 5000 + 5 - cap  # (, BIG, NEG, ), 3
+
+
+def test_encoding_view_marks_an_uncertain_digit_count(default_int_str_limit):
+    stack = (Int(10**20000 - 1),)
+    view = encoding_view((stack,), ((),))
+    item = view["items"][0]
+    assert item["state_overflow_approx"]
+    assert abs(item["state_overflow"] + view["state_cap"] - 20001) <= 1
+    assert item["target_overflow"] == 0
 
 
 def test_play_steps_a_witness_and_shows_inner_work():

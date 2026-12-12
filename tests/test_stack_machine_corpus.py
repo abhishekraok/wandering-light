@@ -86,6 +86,12 @@ def test_corpus_is_not_empty(tasks):
     assert {t["family"] for t in tasks} <= set(FAMILIES)
 
 
+def test_task_rejects_abbreviated_stack_data(default_int_str_limit):
+    text = format_stack(Config((Lst((Int(-(10**5000)),)),)))
+    with pytest.raises(MachineError, match="abbreviated"):
+        Task("train", "test", (text,), ("[]",), ("drop",), 1, 1, True, 1)
+
+
 def test_every_task_records_the_basis_it_was_certified_against(tasks):
     """Labels are basis-relative; a corpus that does not say which is useless."""
     assert {t["basis"] for t in tasks} == {BASIS}

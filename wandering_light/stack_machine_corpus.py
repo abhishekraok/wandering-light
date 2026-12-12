@@ -48,6 +48,7 @@ from wandering_light.stack_machine import (
     format_stack,
     ops_for_basis,
     parse_stack,
+    require_full_stack,
     step_raw,
     value_key,
 )
@@ -87,6 +88,10 @@ class Task:
     examples: int
     basis: str = BASIS
     schema_version: int = SCHEMA_VERSION
+
+    def __post_init__(self) -> None:
+        for text in (*self.inputs, *self.outputs):
+            require_full_stack(text)
 
 
 @dataclass(frozen=True, slots=True)

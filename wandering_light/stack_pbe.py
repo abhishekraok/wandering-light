@@ -64,6 +64,7 @@ from wandering_light.stack_machine import (
     Op,
     Value,
     format_stack,
+    require_full_stack,
     step_raw,
     value_key,
 )
@@ -3818,6 +3819,16 @@ class Task:
     # witnesses written directly in the basis.
     macro_program: str = ""
     schema_version: int = SCHEMA_VERSION
+
+    def __post_init__(self) -> None:
+        for group in (
+            self.inputs,
+            self.outputs,
+            self.held_out_inputs,
+            self.held_out_outputs,
+        ):
+            for text in group:
+                require_full_stack(text)
 
 
 def _bucket(payload: str) -> str:

@@ -146,10 +146,30 @@ def same(left: Value, right: Value) -> bool:
     return value_key(left) == value_key(right)
 
 
+_INT_PREVIEW = "<int…"
+
+
+def require_full_stack(text: str) -> None:
+    """Keep display-only integers out of task data, including inside lists."""
+    if _INT_PREVIEW in text:
+        raise MachineError("an abbreviated integer cannot be used as stack data")
+
+
+@lru_cache(maxsize=1)
+def _decimal_cutoff(limit: int) -> int:
+    return 10**limit
+
+
 def format_value(value: Value) -> str:
     """Human-readable rendering. Display only — never an identity."""
     if isinstance(value, Int):
-        return str(value.value)
+        n = value.value
+        limit = sys.get_int_max_str_digits()
+        # 2**3 < 10. Only near the active limit do we need the exact cutoff.
+        if limit and n.bit_length() > 3 * limit and abs(n) >= _decimal_cutoff(limit):
+            sign = "-" if n < 0 else ""
+            return f"{sign}{_INT_PREVIEW}{abs(n) % 10**8:08d}/{n.bit_length()}bits>"
+        return str(n)
     if isinstance(value, Bool):
         return "true" if value.value else "false"
     if isinstance(value, Sym):
@@ -190,7 +210,7 @@ class Config:
 
 
 def format_stack(config: Config) -> str:
-    """Display only. Top of stack on the right."""
+    """Top on the right. Integers beyond Python's decimal limit are abbreviated."""
     if not config.stack:
         return "[]"
     return "[ " + " ".join(format_value(item) for item in config.stack) + " ]"
@@ -787,7 +807,7 @@ def step(config: Config, op: Op) -> Config:
 
 
 def parse_stack(text: str, *, basis: str | None = None) -> tuple[Value, ...]:
-    """The inverse of `format_stack`: read a printed stack back into values.
+    """Read a printed stack back into values, rejecting display abbreviations.
 
     Input data is given, not built -- only 0 and 1 are literals, so there is no
     program that produces the stack `[ 3 5 ]`. Anything that is not a number,
@@ -798,6 +818,7 @@ def parse_stack(text: str, *, basis: str | None = None) -> tuple[Value, ...]:
     ``mark-28``. Selecting that basis makes quote-open states round-trip while
     leaving every existing parser call unchanged.
     """
+    require_full_stack(text)
     if basis is not None:
         ops_for_basis(basis)
     read_mark = basis == "mark-28"

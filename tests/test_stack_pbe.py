@@ -22,6 +22,7 @@ import pytest
 from wandering_light.stack_machine import (
     DEFAULT_FUEL_LIMIT,
     Lst,
+    MachineError,
     Sym,
     Value,
     ops_for_basis,
@@ -33,6 +34,7 @@ from wandering_light.stack_pbe import (
     BASIS,
     BY_NAME,
     CATALOGUE,
+    Drawn,
     Task,
     _informative,
     assign_split,
@@ -159,8 +161,6 @@ def test_build_task_rejects_an_output_its_witness_does_not_produce():
     """Labels are made by execution, so a wrong one cannot be written out."""
     from dataclasses import replace
 
-    from wandering_light.stack_machine import MachineError
-
     rng = random.Random(2)
     drawn = draw_task(BY_NAME["sum"], rng, examples=3, held_out=2)
     corrupted = replace(drawn, shown_results=[r + 1 for r in drawn.shown_results])
@@ -172,6 +172,14 @@ def test_build_task_rejects_an_output_its_witness_does_not_produce():
     )
     with pytest.raises(MachineError, match="disagree"):
         build_task(BY_NAME["sum"], corrupted_hidden)
+
+
+def test_build_task_rejects_an_abbreviated_integer_label(default_int_str_limit):
+    # Both inputs are printable. Only the held-out output needs shortening.
+    huge = 10**4300
+    drawn = Drawn([(1, 2)], [3], [(huge - 1, 1)], [huge])
+    with pytest.raises(MachineError, match="abbreviated"):
+        build_task(BY_NAME["add_pair"], drawn)
 
 
 # --------------------------------------------------------------------------

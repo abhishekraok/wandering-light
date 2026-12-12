@@ -16,10 +16,12 @@ from wandering_light.stack_machine import (
     Int,
     Lst,
     MachineError,
+    format_stack,
     format_value,
     legal_mask,
     legal_ops,
     parse_program,
+    parse_stack,
     run,
     same,
     step,
@@ -338,6 +340,31 @@ def test_format_is_display_only_and_unambiguous():
     assert format_value(Bool(True)) == "true"
     assert format_value(NIL) == "nil"
     assert format_value(Lst((Int(1), Bool(False), NIL))) == "(1 false nil)"
+
+
+@pytest.mark.parametrize("limit", [640, 4300, 5001])
+def test_format_stack_at_decimal_limit(default_int_str_limit, limit):
+    sys.set_int_max_str_digits(limit)
+    last = 10**limit - 1
+    stack = (Int(last), Lst((Int(-last),)))
+    text = format_stack(Config(stack))
+    assert text == f"[ {last} ({-last}) ]"
+    assert parse_stack(text) == stack
+    assert "…" in format_value(Int(last + 1))
+    assert sys.get_int_max_str_digits() == limit
+
+
+def test_huge_integer_display_is_bounded_and_cannot_parse_as_a_symbol(
+    default_int_str_limit,
+):
+    huge = 10**5000
+    text = format_stack(Config((Int(huge),)))
+    assert text == f"[ <int…00000000/{huge.bit_length()}bits> ]"
+    assert "…00000123" in format_value(Int(huge + 123))
+    assert format_value(Int(-huge)) == "-" + format_value(Int(huge))
+    nested = format_stack(Config((Lst((Int(-huge),)), Int(2))))
+    with pytest.raises(MachineError, match="abbreviated"):
+        parse_stack(nested)
 
 
 # ---------------------------------------------------------------------------

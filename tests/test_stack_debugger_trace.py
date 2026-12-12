@@ -5,11 +5,17 @@ import random
 
 from wandering_light.rollout_policy import PolicyArchitecture
 from wandering_light.stack_beam import BeamObserver, beam_solve
-from wandering_light.stack_debugger.trace import OP_NAMES, TraceRecorder
+from wandering_light.stack_debugger.trace import OP_NAMES, TraceRecorder, stack_text
+from wandering_light.stack_machine import Int, Lst
 from wandering_light.stack_pbe import BY_NAME, build_task, draw_task
 from wandering_light.stack_policy import PolicyScorer, StackPairPolicy
 
 TINY = PolicyArchitecture(8, 16, 32)
+
+
+def test_trace_never_cuts_an_integer_preview_into_a_symbol(default_int_str_limit):
+    stack = (Int(1), Lst((Int(-(10**5000)),)))
+    assert stack_text(stack, limit=16) == "[ 1 …"
 
 
 def task_for(name: str, seed: int = 4):
