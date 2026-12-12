@@ -2,7 +2,7 @@
 
 Project state and corrections to claims that other work depends on. Start in [hypotheses/](../hypotheses/) for individual research questions, attempts and outcomes.
 
-Last updated: 2026-12-09 (training BEST's recipe on the Codex search's traced witnesses: 23.3% of traced dev; policy beam with library words, the control for the Codex native search; round two of traced search-then-train helps; traced search-then-train round one; world-v3 dev width ladder to b1024; RL gate parked)
+Last updated: 2026-12-11 (frozen I/O retrieval comparison, training BEST's recipe on the Codex search's traced witnesses: 23.3% of traced dev; policy beam with library words, the control for the Codex native search; round two of traced search-then-train helps; traced search-then-train round one; world-v3 dev width ladder to b1024; RL gate parked)
 
 ## What is true now
 
@@ -91,22 +91,10 @@ These rows summarize measured findings on `main`. See the [headline numbers](RES
 | **Certified coverage as registered measures calibration, not capability (M3)** | 2026-09-26, three seeds (0–2), one start policy. Over three cycles, an Ê-ranked attempt selector, a u-ranked control and an Ê-ranked selector imitating solved walks all raised walker success and reachable pairs over the frozen start in every seed. Post-hoc paired gains in success are adaptive +0.039 to +0.052, control +0.061 to +0.065 and solved +0.062 to +0.070, and control beats adaptive in all three seeds. Certified coverage under the registered gate did not move (adaptive −0.009 and −0.014), so the falsifier is not met in either evaluable seed. Seed 2 is not evaluable because its baseline gate was closed. Certified coverage at a fixed open share is flat at 0.40–0.43. What changes is its composition: certified-reachable rises and certified-unreachable falls. Certification tracks how well the refit P head is calibrated, not what the policy can reach. The registered readout is also dominated by gate-rung noise. A same-seed replicate moved it 0.053 (0.395 against 0.448) while walker success moved 0.002 and fixed-share coverage 0.004. With a 500-pair gate partition, a handful of misses decides the rung, and the ladder is non-monotone. The E-only gate never opened in M3; every open gate used u. Imitating solved walks lifts the Ê-ranked branch to control's level (success +0.062 over baseline), with registered coverage still flat (−0.022). E's value as a selector over P-confidence is not shown. | [novelty-reduction (#171)](../../issues/171) |
 | **Short-segment data teaches the style but not the solve, and resetting the beam at closed states adds nothing new** | Short-segment-campaign (#168): train witnesses re-authored with bodies of at most 4 atoms and a closed state at least every 8 ops (148 of 148 capped), a comparing encoder (`difference`), and a segment-reset beam. The capped policies pay **0.6-0.7 raw nats per op** on held-out capped programs, against 2.7-3.1 for `staged` and 5.1-5.6 for `fused`. They verify only **12-14 of 43** on the #101 cohort, against `BEST`'s 16. Segment-reset adds at most 1 at 20-40x the fuel, and **no segment-reset cell verifies a behaviour outside `BEST`'s set**. Ranking each segment from its own root keeps the witness state in the top 64 far more often (0.50 against 0.32 on train) and verifies no more. Yet 101 of the 235 produced train witness states still rank below 64, so ranking and proposal both remain open. The only new behaviours came from a wide beam at 2-4x flat-48's depth: `BEST` 17 under the widening control. Reading: NEITHER on the cells searched, seed 0 only; the fused and staged / difference families were not searched. | [report](../reports/short-segment-20260924/README.md), [short-segment-campaign (#168)](../../issues/168) |
 
-## In flight
+**Semantic program embeddings.** Archive I/O retrieval as a PBE front end for the frozen training bank. On 120 fresh behaviours under the same one-second deadline it verified 5, all from fallback, against 6 each for BEST and shortest-first lookup plus BEST. The four programs selected by the I/O encoder failed hidden grading. Keep the separate experimental program retriever. The corrected run used execution-derived positives and reached 70.0% alternate-program recall@10 on 65 behaviours.
+[Record](../hypotheses/program-embeddings.md) · [Comparison](../reports/program-embeddings-20261024/README.md) · [semantic-program-embeddings (#189)](https://github.com/abhishekraok/wandering-light/issues/189)
 
-**Semantic program embeddings:** implementation and historical held-out
-evaluation complete. Learned program ranking beats untrained encoders, token
-overlap and fixed n-gram baselines.
-Retain it as an experimental retriever. I/O retrieval remains partial even
-with answers available; improvement over the existing PBE solver is unmeasured.
-The training bug is corrected: I/O positives now come from
-execution on shown examples, unknown pairs are excluded, and checkpoint
-selection uses shown execution rather than record IDs. The original embedding
-weights and index were deleted on 2026-10-31. A later branch-only retraining
-run compared both objectives. See the [paired results](../hypotheses/program-embeddings.md).
-The next decision needs a candidate bank built independently of test tasks
-and an equal wall-clock comparison including execution and fallback search.
-[Report](../reports/program-embeddings-20261024/README.md),
-[semantic-program-embeddings (#189)](https://github.com/abhishekraok/wandering-light/issues/189).
+## In flight
 
 **Pursuing `goals/g1.md`** (Claude, from 2026-09-22). **Measurement on the current recipe is finished**, by the owner's decision of 2026-09-22: width (best-system-command (#158)), policy size (#159), search depth and data volume (clear-world-v3 (#161)) are all settled flat, and a new ladder on them needs new evidence first. **New evidence, December 8: width is not flat on the world-v3 dev half.** Beams 64 → 512 solve 11 → 17 of 258 (net +6 at 7.6× the executions); b1024 solves 19 at 15× (+2 over b512, under the bar, so width flattens past b512). Depth and policy size stay flat there ([settled-ladders-on-graded-dev](../hypotheses/settled-ladders-on-graded-dev.md)). That work is on `main`, with #157's state cap and inner-frames (#160) E1. The one command, `uv run python -m wandering_light.solve TASKS`, runs `BEST` (`wandering_light/solve.py`): `staged-s0-e3` of staged-witness-reauthoring (#155) at Hub revision `e5a0b139`, beam 64 x depth 48, guard `both`, solved-program library on. It solves 1 of 44 world-v3 eval tasks.
 

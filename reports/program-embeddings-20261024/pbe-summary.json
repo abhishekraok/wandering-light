@@ -1,0 +1,386 @@
+{
+  "resamples": 10000,
+  "strata_sizes": {
+    "short": 60,
+    "random": 60
+  },
+  "timing": {
+    "commit": "0b32cd9fafe6ed2f831dce88341b48297a2bdf4b",
+    "dirty": false,
+    "seed": 20261211,
+    "host": {
+      "hostname": "UltraDesk",
+      "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+      "device": "cpu",
+      "torch": "2.10.0+cu128",
+      "threads": 1,
+      "cuda_device": null
+    },
+    "wandb_run.url": "https://wandb.ai/abhishekraok-na/wandering-light-program-embeddings/runs/ikcpxo2w",
+    "sha256": {
+      "pbe-scale-20261024/corpus-v3/tasks_train.jsonl.gz": "d8d9a7068ca7d9e12fc1d1280f50c9699394a0caae18dee89b846ec4e86d458c",
+      "semantic-embeddings-20261031-corrected/aligned-s0/best.pt": "735e02d74fc8eb522fd1302cc9dfec848a7b896e93416d5c8e900fc22ad46785",
+      "semantic-embeddings-20261031-corrected/data-manifest.json": "d63b80425d427238c56c45915c18d13569fd53f4cc095b78275bcc81ff305024",
+      "embedding-pbe-20261211/bank.txt": "501afb7f816358d02429ca0cba187e588684fd86931adb78c1e2f013db0eb5ba",
+      "embedding-pbe-20261211/tasks.jsonl": "078e538b1eed2f4a175360bd48be22ed4d1fc5dc85815180036a9a569d21c0b9"
+    },
+    "policy_sha256": "2113f001e8c8edfb58382545375b881c5dc10cae033aa8f0da56881b8312fd2d",
+    "config": {
+      "cohort": "60 shortest, 60 hash sample from remaining components, one per component",
+      "embedding": {
+        "dim": 128,
+        "hidden_dim": 128,
+        "byte_dim": 48,
+        "num_layers": 1,
+        "max_program_bytes": 16384,
+        "max_example_bytes": 16384
+      },
+      "split": {
+        "split_policy": "template-and-all-witness-skeleton-components-v1",
+        "validation_share": 0.1,
+        "test_share": 0.1
+      },
+      "system": {
+        "name": "staged-s0-e3",
+        "repo_id": "abhishekraok/wandering-light-stack-policy",
+        "revision": "e5a0b1391c5268c3ae04a49e6862f19a30779bb2",
+        "beam_width": 64,
+        "max_depth": 48,
+        "guard": "both",
+        "library": true,
+        "measured": "best-system-command (#158), this exact configuration on the #101 300-task v4 cohort, UltraDesk CPU: 180 tasks graded, 18 of 43 behaviours graded, 16 verified, 154 s. Library off it is 143 tasks and the same 16, which is staged-witness-reauthoring (#155)'s own cell for this checkpoint",
+        "max_state_atoms": 16384,
+        "search": "flat",
+        "roots": 16,
+        "segment_depth": 12,
+        "max_segments": 12,
+        "scoring": "cumulative"
+      },
+      "total_s": 1.0,
+      "lookup_s": 0.1,
+      "offline_s": 1
+    },
+    "load": [
+      42.15673828125,
+      34.49267578125,
+      28.837890625
+    ],
+    "orders": [
+      [
+        "best",
+        "simple",
+        "io"
+      ],
+      [
+        "best",
+        "io",
+        "simple"
+      ],
+      [
+        "simple",
+        "best",
+        "io"
+      ],
+      [
+        "simple",
+        "io",
+        "best"
+      ],
+      [
+        "io",
+        "best",
+        "simple"
+      ],
+      [
+        "io",
+        "simple",
+        "best"
+      ]
+    ]
+  },
+  "index": {
+    "commit": "76c0755ae2e9fa4915ddc40e31012d8ac4a75c7b",
+    "dirty": false,
+    "seed": 20261211,
+    "host": {
+      "hostname": "UltraDesk",
+      "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+      "device": "cpu",
+      "torch": "2.10.0+cu128",
+      "threads": 1,
+      "cuda_device": null
+    },
+    "wandb_run.url": "https://wandb.ai/abhishekraok-na/wandering-light-program-embeddings/runs/ikcpxo2w",
+    "sha256": {
+      "pbe-scale-20261024/corpus-v3/tasks_train.jsonl.gz": "d8d9a7068ca7d9e12fc1d1280f50c9699394a0caae18dee89b846ec4e86d458c",
+      "semantic-embeddings-20261031-corrected/aligned-s0/best.pt": "735e02d74fc8eb522fd1302cc9dfec848a7b896e93416d5c8e900fc22ad46785",
+      "semantic-embeddings-20261031-corrected/data-manifest.json": "d63b80425d427238c56c45915c18d13569fd53f4cc095b78275bcc81ff305024",
+      "embedding-pbe-20261211/bank.txt": "501afb7f816358d02429ca0cba187e588684fd86931adb78c1e2f013db0eb5ba",
+      "embedding-pbe-20261211/tasks.jsonl": "078e538b1eed2f4a175360bd48be22ed4d1fc5dc85815180036a9a569d21c0b9"
+    },
+    "policy_sha256": "2113f001e8c8edfb58382545375b881c5dc10cae033aa8f0da56881b8312fd2d",
+    "config": {
+      "cohort": "60 shortest, 60 hash sample from remaining components, one per component",
+      "embedding": {
+        "dim": 128,
+        "hidden_dim": 128,
+        "byte_dim": 48,
+        "num_layers": 1,
+        "max_program_bytes": 16384,
+        "max_example_bytes": 16384
+      },
+      "split": {
+        "split_policy": "template-and-all-witness-skeleton-components-v1",
+        "validation_share": 0.1,
+        "test_share": 0.1
+      },
+      "system": {
+        "name": "staged-s0-e3",
+        "repo_id": "abhishekraok/wandering-light-stack-policy",
+        "revision": "e5a0b1391c5268c3ae04a49e6862f19a30779bb2",
+        "beam_width": 64,
+        "max_depth": 48,
+        "guard": "both",
+        "library": true,
+        "measured": "best-system-command (#158), this exact configuration on the #101 300-task v4 cohort, UltraDesk CPU: 180 tasks graded, 18 of 43 behaviours graded, 16 verified, 154 s. Library off it is 143 tasks and the same 16, which is staged-witness-reauthoring (#155)'s own cell for this checkpoint",
+        "max_state_atoms": 16384,
+        "search": "flat",
+        "roots": 16,
+        "segment_depth": 12,
+        "max_segments": 12,
+        "scoring": "cumulative"
+      },
+      "total_s": 1.0,
+      "lookup_s": 0.1,
+      "offline_s": 1
+    },
+    "load": [
+      34.68603515625,
+      31.1787109375,
+      27.2890625
+    ],
+    "parse_s": 0.39727589300127875,
+    "load_s": 0.10111383599905821,
+    "encode_s": 43.954978085999755,
+    "save_s": 1.770776820001629
+  },
+  "audit": {
+    "commit": "20f58ec48bda0b5011a2628618ea18146d33213e",
+    "dirty": false,
+    "seed": 20261211,
+    "host": {
+      "hostname": "UltraDesk",
+      "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+      "device": "cpu",
+      "torch": "2.10.0+cu128",
+      "threads": 1,
+      "cuda_device": null
+    },
+    "wandb_run.url": "https://wandb.ai/abhishekraok-na/wandering-light-program-embeddings/runs/ikcpxo2w",
+    "sha256": {
+      "pbe-scale-20261024/corpus-v3/tasks_train.jsonl.gz": "d8d9a7068ca7d9e12fc1d1280f50c9699394a0caae18dee89b846ec4e86d458c",
+      "semantic-embeddings-20261031-corrected/aligned-s0/best.pt": "735e02d74fc8eb522fd1302cc9dfec848a7b896e93416d5c8e900fc22ad46785",
+      "semantic-embeddings-20261031-corrected/data-manifest.json": "d63b80425d427238c56c45915c18d13569fd53f4cc095b78275bcc81ff305024",
+      "embedding-pbe-20261211/bank.txt": "501afb7f816358d02429ca0cba187e588684fd86931adb78c1e2f013db0eb5ba",
+      "embedding-pbe-20261211/tasks.jsonl": "078e538b1eed2f4a175360bd48be22ed4d1fc5dc85815180036a9a569d21c0b9"
+    },
+    "policy_sha256": "2113f001e8c8edfb58382545375b881c5dc10cae033aa8f0da56881b8312fd2d",
+    "config": {
+      "cohort": "60 shortest, 60 hash sample from remaining components, one per component",
+      "embedding": {
+        "dim": 128,
+        "hidden_dim": 128,
+        "byte_dim": 48,
+        "num_layers": 1,
+        "max_program_bytes": 16384,
+        "max_example_bytes": 16384
+      },
+      "split": {
+        "split_policy": "template-and-all-witness-skeleton-components-v1",
+        "validation_share": 0.1,
+        "test_share": 0.1
+      },
+      "system": {
+        "name": "staged-s0-e3",
+        "repo_id": "abhishekraok/wandering-light-stack-policy",
+        "revision": "e5a0b1391c5268c3ae04a49e6862f19a30779bb2",
+        "beam_width": 64,
+        "max_depth": 48,
+        "guard": "both",
+        "library": true,
+        "measured": "best-system-command (#158), this exact configuration on the #101 300-task v4 cohort, UltraDesk CPU: 180 tasks graded, 18 of 43 behaviours graded, 16 verified, 154 s. Library off it is 143 tasks and the same 16, which is staged-witness-reauthoring (#155)'s own cell for this checkpoint",
+        "max_state_atoms": 16384,
+        "search": "flat",
+        "roots": 16,
+        "segment_depth": 12,
+        "max_segments": 12,
+        "scoring": "cumulative"
+      },
+      "total_s": 1.0,
+      "lookup_s": 0.1,
+      "offline_s": 1
+    },
+    "load": [
+      34.65673828125,
+      30.74951171875,
+      26.97216796875
+    ]
+  },
+  "bank": {
+    "total": 1219920,
+    "shown": 13,
+    "verified": 4,
+    "unknown_tasks": 2,
+    "unknown_checks": 2,
+    "io_top10_shown": 3,
+    "io_top10_verified": 0
+  },
+  "arms": {
+    "best": {
+      "verified": 6,
+      "stratum": {
+        "short": 6,
+        "random": 0
+      },
+      "seconds": 131.10176979099015,
+      "seconds_clipped": 116.5705888199991,
+      "termination": {
+        "wall_clock_cap": 114,
+        "fit": 6
+      },
+      "verified_by_source": {
+        "beam": 6
+      },
+      "unknown_grade": 0,
+      "shown_only": 0,
+      "over_900ms_fits": 1,
+      "late_fits": 0,
+      "lookup_s": 0.0,
+      "lookup_limit": 0,
+      "lookup_interrupted": 0,
+      "median_checked": 0.0,
+      "rank_complete": 0,
+      "no_candidate_checked": 0,
+      "median_rank_ms_if_complete": null,
+      "bank_selected": 0,
+      "bank_verified": 0,
+      "conditional_shown": 0.0,
+      "conditional_verified": 0.0
+    },
+    "simple": {
+      "verified": 6,
+      "stratum": {
+        "short": 6,
+        "random": 0
+      },
+      "seconds": 133.05068727899925,
+      "seconds_clipped": 115.35886823999681,
+      "termination": {
+        "wall_clock_cap": 114,
+        "fit": 6
+      },
+      "verified_by_source": {
+        "bank": 2,
+        "beam": 4
+      },
+      "unknown_grade": 0,
+      "shown_only": 0,
+      "over_900ms_fits": 0,
+      "late_fits": 0,
+      "lookup_s": 12.688713041998199,
+      "lookup_limit": 118,
+      "lookup_interrupted": 118,
+      "median_checked": 387.5,
+      "rank_complete": 0,
+      "no_candidate_checked": 0,
+      "median_rank_ms_if_complete": null,
+      "bank_selected": 2,
+      "bank_verified": 2,
+      "conditional_shown": 0.15384615384615385,
+      "conditional_verified": 0.5
+    },
+    "io": {
+      "verified": 5,
+      "stratum": {
+        "short": 5,
+        "random": 0
+      },
+      "seconds": 128.1207830329986,
+      "seconds_clipped": 113.41882548499962,
+      "termination": {
+        "wall_clock_cap": 111,
+        "fit": 9
+      },
+      "verified_by_source": {
+        "beam": 5
+      },
+      "unknown_grade": 0,
+      "shown_only": 4,
+      "over_900ms_fits": 1,
+      "late_fits": 0,
+      "lookup_s": 13.504594034993715,
+      "lookup_limit": 116,
+      "lookup_interrupted": 116,
+      "median_checked": 19.0,
+      "rank_complete": 115,
+      "no_candidate_checked": 8,
+      "median_rank_ms_if_complete": 25.598340000215103,
+      "bank_selected": 4,
+      "bank_verified": 0,
+      "conditional_shown": 0.3076923076923077,
+      "conditional_verified": 0.0
+    }
+  },
+  "paired_io_vs": {
+    "best": {
+      "gained": 0,
+      "lost": 1,
+      "delta_verified": -1,
+      "delta_ci": [
+        -3.0,
+        0.0
+      ],
+      "delta_seconds": -2.980986757991559,
+      "delta_seconds_ci": [
+        -8.233323431022336,
+        1.8475924884142838
+      ],
+      "ratio": 0.9772620403008745,
+      "ratio_ci": [
+        0.9377019394205753,
+        1.014320432999002
+      ],
+      "clipped_ratio": 0.9729626197576625,
+      "joint_verified": 5,
+      "joint_io_slower": 5,
+      "joint_identical_program": 5,
+      "joint_median_delta_ms": 113.48657999951683,
+      "improves": false
+    },
+    "simple": {
+      "gained": 1,
+      "lost": 2,
+      "delta_verified": -1,
+      "delta_ci": [
+        -4.0,
+        2.0
+      ],
+      "delta_seconds": -4.92990424600066,
+      "delta_seconds_ci": [
+        -11.639964180209518,
+        1.425829706573357
+      ],
+      "ratio": 0.9629471718874857,
+      "ratio_ci": [
+        0.9140144013403722,
+        1.0109902513814983
+      ],
+      "clipped_ratio": 0.9831825434438117,
+      "joint_verified": 4,
+      "joint_io_slower": 4,
+      "joint_identical_program": 4,
+      "joint_median_delta_ms": 28.107945000556356,
+      "improves": false
+    }
+  }
+}
