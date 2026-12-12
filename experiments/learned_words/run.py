@@ -361,11 +361,22 @@ def report(args) -> None:
         rates.append(100 * result["summary"]["solved"] / result["summary"]["tasks"])
         table[label] = rates
     fig, ax = plt.subplots(figsize=(9, 4.2), dpi=150)
-    colors = ["#8c8c8c", "#257de0", "#f47230", "#00b894", "#9b59b6"]
+    # Gray baseline, then the reference palette's first categorical slots.
+    colors = ["#8c8c8c", "#257de0", "#f47230", "#00b894", "#f2a600"]
     step = 0.8 / len(table)
     for k, (label, rates) in enumerate(table.items()):
         xs = [i + (k - (len(table) - 1) / 2) * step for i in range(len(names))]
-        ax.bar(xs, rates, step * 0.95, label=label, color=colors[k % len(colors)])
+        ax.bar(xs, rates, step, label=label, color=colors[k], edgecolor="white", lw=1)
+        ax.annotate(
+            f"{rates[-1]:.1f}",
+            (xs[-1], rates[-1]),
+            ha="center",
+            va="bottom",
+            fontsize=7,
+            color="#191919",
+            xytext=(0, 2),
+            textcoords="offset points",
+        )
     tasks = [
         c["tasks"] for c in next(iter(arms.values()))["summary"]["by_band"].values()
     ]
