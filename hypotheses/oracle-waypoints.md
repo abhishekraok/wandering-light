@@ -1,6 +1,6 @@
 # If the solver is handed the reference trace's intermediate values, how many long traced tasks become solvable?
 
-**Not worth building a waypoint predictor on these waypoints (December 12), as the registered 9+ reading says.** Handed every true intermediate value the trace recorded, the author0 search solves **0 of 9** 9+ tasks with the full chain (1 of 9 with the best single waypoint), against 0 of 9 directly. In 6–8 the chain solves **30 of 220 (13.6%) against 20 (9.1%)** directly, +4.5 points, well short of the predicted 28%. In 4–5 the gain is real: 205 against 142 of 596 (34% against 24%). Four times the search work without waypoints gains 0 in 6–8 and 6 in 4–5, so the 4–5 gain comes from the waypoints, not from extra search. The dominant obstacle is coverage, not stack-unnaturalness: the trace records a value only where it has a closed expression, so the last waypoint is still several Python operations short of the target (in 6–8, a median of 5 steps when the final stage fails against 2 when it succeeds), and 84 of the 85 failed final stages in 6–8 and 9+ are more than one operation away from what was handed over. 46 of 220 tasks in 6–8 have no waypoint at all. Waypoints from closed traced values are too coarse; a predictor would need values inside loops and comprehensions, which the tracer drops. The full frozen system (secondary, its learned parts fitted on this split) gets closer but also stays under the bars: chain 2 of 9 in 9+ and 79 against 60 of 220 in 6–8, with stages that fit their 6 shown examples but compose into programs that fail held-out as common as missing stages.
+**Follow-up (loop bodies, December 12): with every comprehension body handed over too, 6–8 rises from 15.5% to 23.6% and 4–5 from 42.1% to 49.3%; undecided by its registration, see the last two sections.** **Not worth building a waypoint predictor on closed traced values (December 12), as the registered 9+ reading says.** Handed every true intermediate value the trace recorded, the author0 search solves **0 of 9** 9+ tasks with the full chain (1 of 9 with the best single waypoint), against 0 of 9 directly. In 6–8 the chain solves **30 of 220 (13.6%) against 20 (9.1%)** directly, +4.5 points, well short of the predicted 28%. In 4–5 the gain is real: 205 against 142 of 596 (34% against 24%). Four times the search work without waypoints gains 0 in 6–8 and 6 in 4–5, so the 4–5 gain comes from the waypoints, not from extra search. The dominant obstacle is coverage, not stack-unnaturalness: the trace records a value only where it has a closed expression, so the last waypoint is still several Python operations short of the target (in 6–8, a median of 5 steps when the final stage fails against 2 when it succeeds), and 84 of the 85 failed final stages in 6–8 and 9+ are more than one operation away from what was handed over. 46 of 220 tasks in 6–8 have no waypoint at all. Waypoints from closed traced values are too coarse; a predictor would need values inside loops and comprehensions, which the tracer drops. The full frozen system (secondary, its learned parts fitted on this split) gets closer but also stays under the bars: chain 2 of 9 in 9+ and 79 against 60 of 220 in 6–8, with stages that fit their 6 shown examples but compose into programs that fail held-out as common as missing stages.
 
 **Registered December 12, before the measured runs.** The owner's idea is hierarchical search: a long task is a chain of short ones when the solver knows the intermediate values to aim for. Before anyone builds a model that predicts those values, this measures the ceiling with the true values from the reference trace. Training split of `stack_pbe_traced_v1` only; dev and test are not opened.
 
@@ -168,3 +168,73 @@ Most remaining failures will be the final glue stage, after the last loop: a red
 - 5–15 points: decided by 4–5, at the same thresholds.
 
 **What would change my mind.** If the bodies are found but the glue stage dominates the failures, the shape to predict is not the per-element body but the combination step. If body sub-tasks themselves fail often despite about 40 pairs each, the Python element functions are not natural stack bodies.
+
+## Follow-up result: loop bodies add 8 points in 6–8 and 7 in 4–5 (December 12)
+
+Registration committed at `fdd3839`. Build, one author0 solve of the 2,200 stage tasks (240 s, CPUs 8–15, 12 GB cap) and scoring ran after it; the scores were regenerated from the clean commit `9f3c7f2`, whose build reproduced the solved payload byte for byte (sha256 `c9972d2e…`). Composed and graded, per band:
+
+| band | tasks | with an attempted comprehension | direct | closed-value chain | chain or direct | **chain + loop bodies** | either chain arm |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 4–5 | 596 | 243 | 142 (23.8%) | 205 (34.4%) | 251 (42.1%) | **294 (49.3%)** | 302 (50.7%) |
+| 6–8 | 220 | 139 | 20 (9.1%) | 30 (13.6%) | 34 (15.5%) | **52 (23.6%)** | 57 (25.9%) |
+| 9+ | 9 | 8 | 0 | 0 | 0 | **1** | 1 |
+
+![Solve rate with loop-body waypoints](../checkpoints/oracle-waypoints-20261212/loops-figure.png)
+
+- **Paired** against chain or direct: 6–8 gains 25 and loses 7 (sign test p = 0.002); 4–5 gains 54 and loses 11 (p < 10⁻⁷). The losses are tasks where a body stage fails and the closed chain, which searched the whole comprehension as one value, did not.
+- **Stages found, not composed: none.** Every found body composes through `map`/`filter` with captured arguments consed into the quotation. 8 tasks in 4–5 and 6–8 compose into programs that fail even the outer shown examples: the body search saw only its first 16 pairs and overfit them (`[num for num in a0 if num % a1 != 0]` became an odd-number test that ignores `a1`).
+- **The one 9+ solve:** `[x for x in a0 if x >= 0][::-1] + [x for x in a0 if x < 0][::-1]`.
+
+**Shape census** (from `loops-plan.json`; long tasks 4–5 / 6–8 / 9+):
+
+| subgoal shape | 4–5 | 6–8 | 9+ |
+|---|---:|---:|---:|
+| plain value stages (closed waypoints, loop iterables, final) | 893 | 410 | 32 |
+| per-element functions (map bodies) | 138 | 81 | 8 |
+| predicates (filter bodies) | 157 | 109 | 6 |
+| accumulator steps (sum/max/min/any/all/len of a loop; left to a value stage) | 124 | 76 | 8 |
+| other loops, not attempted: lambdas (sort keys, map/filter functions) | 27 | 15 | 0 |
+| set or dict comprehensions | 18 | 5 | 0 |
+| loops over strings | 5 | 9 | 0 |
+| bodies reading an outer loop variable, or nested in another body | 3 | 4 | 0 |
+| targets with any loop | 284 | 158 | 8 |
+| targets not re-traced (a string-valued intermediate) | 4 | 4 | 0 |
+
+- **Outside variables are common and expressible.** 38 of 81 element bodies and 39 of 109 predicates in 6–8 read an argument besides the element. mark-28 can express all of them: `map` and `filter` run the quotation on the element alone, and consing the values into the quotation gives them to it. Only bodies that read another loop's variable (7 in all) would need the capture built inside the outer body, and those were not attempted.
+- **Pairs per body:** median 56 / 39 / 50 pairs on the shown and held-out inputs together, against 6 shown examples for the outer task; the search sees at most 16.
+
+**What fails now (6–8, chain + loop bodies)**, 220 tasks:
+
+| outcome | all | with an attempted comprehension |
+|---|---:|---:|
+| solved | 52 | 39 |
+| an element or predicate body not found | 52 | 52 |
+| a value stage not found | 48 | 21 |
+| final stage not found | 34 | 10 |
+| every stage found, composition fails (held-out, or shown after the 16-pair cap) | 30 | 17 |
+| not re-traced | 4 | 0 |
+
+- **On loop tasks the bodies dominate**, and the bodies that read an outside argument fail most. Over 6–8 and 9+, closed element bodies were found 36 of 45 times and closed predicates 67 of 75. Element bodies with captures were found 20 of 44 times, and predicates with captures 18 of 40. Most of the capture failures index a captured list by the loop variable (`[a1[i] - a1[i - 1] for i in range(1, a0)]`, `a1[i] != sorted(a1)[i]`). mark-28 has no indexing, so the body must walk the list.
+- **Loop iterables are the next obstacle.** Of the 24 loop tasks in 6–8 and 9+ stopped at a value stage, 17 stop at the iterable: `range(a0, a1 + 1)`, `range(0, len(a0), 2)`, `set(a1)`, `sorted(a0, reverse=True)`. Building a range is long in mark-28.
+- **On tasks without a loop, nothing changed**, by construction: the new arm reproduced the first run's chain outcome on every one of them that had a chain.
+
+**Three that became solvable** (chain or direct failed):
+- `sum((x ** 2 for x in a0 if x % 2 != 0))` (6 steps): `dup [ 1 1 add over over div mul sub 1 eq? ] filter [ dup mul ] map 0 [ add ] fold swap drop`.
+- `sum([time for time in a0 if time >= 0]) // len([time for time in a0 if time >= 0])` (6): two filters, a sum and a count.
+- `sum((a0[i] for i in range(len(a0)) if i % 2 == 0))` (8): the iterable `range(len(a0))`, a predicate on the index, and an element body that indexes the captured `a0`.
+
+**Three that did not:**
+- `[a1[i] - a1[i - 1] for i in range(1, a0)]` (6–8): the element body has to index a captured list twice.
+- `sum(((2 * i - 1) ** 3 for i in range(1, a0 + 1)))` (6–8): the closed body `(2i − 1)³` was not found within four authoring words.
+- `sum((a0[i] for i in range(0, len(a0), 2))) - sum((a0[i] for i in range(1, len(a0), 2)))` (9+): the iterable `range(0, len(a0), 2)` was not found.
+
+**Reading against the registration.** Chain + bodies is **8.2 points** above chain-or-direct in 6–8 (23.6% against 15.5%). That is in the registered 5–15 band, so 4–5 decides, where the gain is **7.2 points** (49.3% against 42.1%), also in the 5–15 band. The registration did not say what happens when both bands land in the middle. Read strictly, it is **undecided**: neither the 15-point bar for "worth building a predictor" nor the under-5 bar for "wrong shape" is met. The prediction was about right for 4–5 (45%) and for 6–8 (30% predicted, 23.6% measured). It was wrong about where the failures go: the glue stage is not the main one; the bodies are. **What changes:** the Python trace's loop structure is a real but modest help. Per-element functions that read captured lists, and ranges, are long in mark-28. A subgoal shape that matches the stack language would beat one copied from Python. For example, "walk two lists in step" is a body shape the trace cannot offer.
+
+**Limits.**
+- One solver (author0, four words per stage) at the first run's budget. Bodies get one search each, so a long chain spends more search in total than one direct search.
+- Body search sees at most 16 pairs, and the first 16 can overfit (8 tasks).
+- Reductions were not searched as fold steps, since each is a single authoring word. Lambdas, set and dict comprehensions, string loops and nested-loop bodies were not attempted (86 loops in 4–5 and 6–8).
+- Re-tracing evaluated the closed expression, not the original solution. For these tasks that is the same computation, since only closed values became tasks, but it is an inference from how the tracer works, not a rerun of the tracer.
+- The 9+ band has 9 tasks.
+
+Code: [loop_waypoints.py](../experiments/traced_values/loop_waypoints.py) (`build`, `score`). Run output in `checkpoints/oracle-waypoints-20261212/`: `loops-plan.json` (census, per-target schedule), `loops-stages.jsonl.gz` and the solver's `loops-stages.json`, `.rows.jsonl` and `.time`, `run-loops.log`, `loops-build.out`, `loops-scores.json` (per task, with composed programs), `loops-score.log` (each program logged before grading) and `loops-figure.png`.
