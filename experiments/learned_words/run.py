@@ -393,11 +393,32 @@ def report(args) -> None:
     ax.set_title(args.title, loc="left", fontsize=10)
     fig.tight_layout()
     fig.savefig(f"{args.out}.png")
+    # Share of the gap from the first arm to the third that each arm closes.
+    floor, _, ceiling = list(table.values())[:3]
+    gap = {
+        label: [
+            (r - f) / (c - f) if c > f else None
+            for r, f, c in zip(rates, floor, ceiling, strict=True)
+        ]
+        for label, rates in table.items()
+    }
     Path(f"{args.out}.json").write_text(
-        json.dumps({"bands": names, "percent": table, **provenance(sys.argv)}, indent=1)
+        json.dumps(
+            {
+                "bands": names,
+                "percent": table,
+                "gap_closed": gap,
+                **provenance(sys.argv),
+            },
+            indent=1,
+        )
     )
     for label, rates in table.items():
-        print(f"{label:>24}", " ".join(f"{r:5.1f}" for r in rates))
+        print(f"{label:>40}", " ".join(f"{r:5.1f}" for r in rates))
+        print(
+            f"{'gap closed':>40}",
+            " ".join("    -" if g is None else f"{g:5.2f}" for g in gap[label]),
+        )
 
 
 def main() -> None:
