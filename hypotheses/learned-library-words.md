@@ -1,14 +1,6 @@
 # Can the search learn its own library words?
 
-**Yes, at this budget (December 12, one seed).** On one native beam at 1.5 s
-a task, 64 words mined only from programs the search itself found on traced
-train lift dev from 21.8% (28 ops) to **29.2%**, above the 25.5% of the 133
-authored macros on the same engine. The registered gap-closed number is 2.0,
-"over a half", but a ratio above one says the authored library is not a
-ceiling on this engine, not that mining beats authoring in general:
-`author0`'s different engine gets 30.8% from the same macros. Mining the same
-way from the 1,911 expert witnesses reaches 30.2%, so the bootstrap data is not
-what limits the learned arm. Registration, frozen settings and result follow.
+**Yes: words the search mines from its own solutions add 7 to 8 points on traced dev, and are level with the 133 authored macros at equal search work (December 12, one seed).** On one C++ beam, 64 words mined only from programs the search found on traced train lift dev from 19.2% to 27.7% at 250k attempts a task, and from 22.0% to 29.5% at 1M. The authored macros reach 29.0% and 32.0%: a lead of 8 and 15 tasks that a paired sign test does not separate from noise (p = 0.54 and 0.23), at about seven times the wall clock (631 s against 86 s; 1,739 s against 244 s). The first read, at 1.5 s a task, had the learned words ahead (29.2% against 25.5%); that lead came from the cost of running macros and from machine load, and does not survive equal search work. Long tasks do not move: 2 of 100 at 9+ trace steps in every arm. Mining the same way from the 1,911 expert witnesses reaches 30.2% at 1.5 s, so the bootstrap data is not what limits the learned arm. Registration, frozen settings and both results follow.
 
 ## Registration · December 12, 2026
 
@@ -242,4 +234,146 @@ history), `arm2-r{1,2,3}-words.json`, `arm4-words.json`; tuning cells
 `uv run python -m experiments.learned_words.run report checkpoints/learned-words-20261212/figure "28 ops only=…/dev-arm1.json" …` (full command in
 `figure.json`).
 
-**Where the code is.** The beam, the mining driver and their tests are on branch `claude/learned-library-words` at `a47e77e`, not on `main`; the code links above point there. Every dev program in the four arms and the repeat was regraded on `main` with the unmodified grader and agrees with the counts above (131, 175, 153, 181 and 171 of 600), and every program is in base ops.
+**Where the code is.** The beam, the mining driver and their tests are on branch `claude/learned-library-words` at `a47e77e`, not on `main`; the code links above point there. Every dev program in the four arms and the repeat was regraded on `main` with the unmodified grader and agrees with the counts above (131, 175, 153, 181 and 171 of 600), and every program is in base ops. The follow-up's code is at `61add95` on the same branch, and its six dev reads were regraded the same way (115, 166, 174, 132, 177 and 192 of 600).
+
+## Follow-up registration: learned against authored at a work budget · December 12, 12:25 pm PT
+
+**Question.** Is "the 64 learned words match or beat the 133 authored macros"
+real, or an artifact of the 1.5 s budget and machine load? At 1.5 s the
+authored arm timed out on 382 of 600 dev tasks and ran under more load, and
+the same macros reach 30.8% on the Codex engine.
+
+**Budget in search work.** The engine now stops after a fixed number of
+attempts (one word tried at one beam node, applied to the four probe
+examples), so a run is deterministic and load cannot change it. A 60 s wall
+cap per task stays only as a guard and is reported if it fires. How much work
+1.5 s bought, median over timed-out tuning-slice tasks at low load: about
+1.3M attempts for 28 ops at width 4,096, 0.4–0.7M for the learned words
+(measured under load), 0.23M for the authored macros at width 256. Authored
+attempts are dearer because macros such as `gcd` loop.
+
+- **B1 = 250,000 attempts** per task, about what 1.5 s bought the authored arm.
+- **B2 = 1,000,000 attempts**, four times B1.
+
+**Arms.** No words; the frozen first 64 words of `arm2-r3-words.json` (no
+re-mining); the 133 authored macros. For each arm and budget, choose the width
+from {64, 256, 1,024, 4,096} by tuning-slice solve rate (the same 291 tasks),
+ties to the smaller; a width whose tuning wall time projects past 1,200 s for
+600 dev tasks is ineligible. Determinism check: one tuning cell run twice must
+give identical rows. Then one dev read per arm per budget, six in all. Wall
+clock reported for every read.
+
+**Prediction.** Per unit of search work the authored macros are worth more:
+they bundle loops a learned word lacks, and their 1.5 s handicap was the cost
+of running them. I expect authored ≥ learned at B1 (about 28% against 26%)
+and authored ahead at B2 (about 32% against 30%), so the 1.5 s result was
+mostly execution cost.
+
+**Reading.** "Ahead" means at least 2 points (12 tasks) on dev with a paired
+sign test p < 0.05; otherwise "level".
+
+- Authored ahead at B2: per unit of search work the authored library is
+  better, and the 1.5 s result reflects the cost of running macros (real per
+  second, not per search step). The learned-words claim narrows to "as good at
+  equal wall clock on this engine".
+- Learned level or ahead at both budgets: the claim holds with the macros'
+  execution cost and load removed.
+- Authored ahead at B1 only: budget-dependent; report both and claim neither.
+
+### Follow-up settings frozen before the dev reads · December 12, 2:10 pm PT
+
+**Deviation: VM table.** The first tuning sweep showed the authored arm
+stopping on the engine's 3M-entry value table, not the budget, on up to 173 of
+291 tasks at 1M attempts (its macros build many intermediate values). Before
+any dev read I raised the table to 12M entries (`52b8101`; about 0.8 GB per
+worker on the worst tasks measured) and reran the authored cells only: no other
+cell had hit the table, so their results are unchanged by it. The wall guard
+went from 60 s to 120 s per task; no run of either arm has hit it.
+
+Tuning slice (291 tasks), solved, by width; **bold** is the chosen width.
+Projected dev wall (tuning wall × 600/291) is in brackets where it matters.
+The machine was shared (load 40–70 from other agents' browsers and jobs), so
+wall times are inflated; the solve counts are not affected.
+
+| arm | budget | 64 | 256 | 1,024 | 4,096 |
+|---|---|---|---|---|---|
+| 28 ops | 250k | 26 | 33 | **44** | 31 |
+| learned 64 | 250k | 62 | 72 | 81 | **85** |
+| authored 133 | 250k | 82 | 88 | **90** (592 s) | 79 (676 s) |
+| 28 ops | 1M | 26 | 33 | 46 | **49** |
+| learned 64 | 1M | 62 | 72 | 81 | **95** |
+| authored 133 | 1M | 82 | 89 (613 s) | **104** (1,084 s) | 99 (1,754 s, out) |
+
+**Determinism.** The authored arm run twice at each budget (250k width 256 on
+the 3M table; 1M width 256 on the 12M table) gave identical rows: same program,
+termination, attempts and depth for all 291 tasks.
+
+On the tuning slice the authored arm is ahead at both budgets (90 against 85
+and 104 against 95), so the registered prediction leans true before dev.
+
+### Follow-up result · December 12, 2:07–2:57 pm PT
+
+Commit `7fed23a`, clean, one read per arm per budget, back to back. Seed 0.
+No task errored, hit the 120 s guard or stuck in grading.
+
+| traced dev, solved of 100 per band | 0–1 | 2 | 3 | 4–5 | 6–8 | 9+ | all 600 | width | wall (whole command) |
+|---|---|---|---|---|---|---|---|---|---|
+| 250k: 28 ops | 54 | 33 | 16 | 8 | 2 | 2 | 19.2% | 1,024 | 59 s |
+| 250k: learned 64 | 68 | 52 | 22 | 15 | 7 | 2 | 27.7% | 4,096 | 86 s |
+| 250k: authored 133 | 65 | 51 | 39 | 8 | 9 | 2 | 29.0% | 1,024 | 631 s |
+| 1M: 28 ops | 56 | 40 | 22 | 10 | 2 | 2 | 22.0% | 4,096 | 229 s |
+| 1M: learned 64 | 68 | 55 | 26 | 17 | 9 | 2 | 29.5% | 4,096 | 244 s |
+| 1M: authored 133 | 70 | 55 | 44 | 11 | 10 | 2 | 32.0% | 1,024 | **1,739 s** |
+
+Learned against authored, paired on dev: at 250k, 62 tasks only learned
+solves and 70 only authored (sign test p = 0.54); at 1M, 60 and 75
+(p = 0.23). Both word sets beat 28 ops by a wide margin at both budgets
+(learned 58/7 and 55/10, authored 98/39 and 103/43).
+
+- **Reading: level at both budgets by the registered test**, so "the claim
+  holds with execution cost and load removed" is the registered verdict. The
+  point estimates lean the other way, as predicted: authored leads by 8 tasks
+  (1.3 points) and 15 tasks (2.5 points), and it led on the tuning slice at
+  both budgets too (90 against 85, 104 against 95). The 1M lead meets the
+  2-point size but not p < 0.05.
+- **What changes from the 1.5 s run.** "Learned beats authored" does not
+  survive equal search work: the 1.5 s gap (175 against 153) came from the
+  cost of running macros and from load, and on equal attempts the authored
+  macros are level or slightly ahead. The defensible claim is **learned words
+  match the authored macros per unit of search work and are about 7 times
+  cheaper per task in wall clock** (86 s against 631 s at 250k; 244 s against
+  1,739 s at 1M).
+- **Where they differ.** Authored macros win at 3 trace steps (39 against 22,
+  44 against 26); learned words win at 4–5 steps (15 against 8, 17 against 11).
+  More budget helps authored more (+18 tasks from 250k to 1M against +11).
+- **Memorising.** Authored fits fail held-out more often: 78 of 252 fits at
+  250k and 119 of 311 at 1M, against 35 of 201 and 45 of 222 for learned.
+
+**Determinism.** Two same-setting tuning repeats (authored, 250k width 256 and
+1M width 256) matched row for row on all 291 tasks. Dev reads were not
+repeated; with an attempts budget a repeat can differ only if the 120 s guard
+fires, which never happened.
+
+**Deviations.**
+- The VM table went from 3M to 12M entries after the first tuning sweep and
+  before any dev read; the authored cells were rerun (registered above). Even
+  at 12M, 34 of 600 authored dev searches at 1M stopped on the table, so the
+  authored arm is still slightly short of its budget there.
+- **The 1M authored read took 1,739 s, over `BEST`'s 1,272 s.** Its projected
+  time from the tuning slice was 1,084 s; both were measured with the machine
+  at load 40–55 from other agents. I did not rerun it at a narrower width,
+  since that would choose on dev. Every other read was under 640 s.
+- Registration said 12:40 pm; it was committed at about 12:25 pm and the time
+  was corrected in the next commit.
+
+**Limits.** One seed. Attempts count a word tried at a node regardless of how
+much work it does; authored attempts cost about 7 times the wall time of
+learned ones here, so equal attempts is generous to the authored arm. Widths
+were chosen on 291 tasks from four values. The two budgets read the same 600
+tasks, so the readings are not independent.
+
+**Evidence.** In the run directory: `b{250000,1000000}-dev-{none,learned,authored}.json`
+with `.rows.jsonl`, `.log`, `.time`; tuning cells `b*-tune-*.json` (authored
+with the 12M table: `*-a12m.json`), repeats `*-repeat.json`;
+`budget-choices.json`; `figure-budget.png` and `figure-budget.json`; launch
+scripts `launch/budget-*.sh` and `launch/budget-choose.py`.
