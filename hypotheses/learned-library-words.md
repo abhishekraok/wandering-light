@@ -318,3 +318,70 @@ termination, attempts and depth for all 291 tasks.
 
 On the tuning slice the authored arm is ahead at both budgets (90 against 85
 and 104 against 95), so the registered prediction leans true before dev.
+
+### Follow-up result · December 12, 2:07–2:57 pm PT
+
+Commit `7fed23a`, clean, one read per arm per budget, back to back. Seed 0.
+No task errored, hit the 120 s guard or stuck in grading.
+
+| traced dev, solved of 100 per band | 0–1 | 2 | 3 | 4–5 | 6–8 | 9+ | all 600 | width | wall (whole command) |
+|---|---|---|---|---|---|---|---|---|---|
+| 250k: 28 ops | 54 | 33 | 16 | 8 | 2 | 2 | 19.2% | 1,024 | 59 s |
+| 250k: learned 64 | 68 | 52 | 22 | 15 | 7 | 2 | 27.7% | 4,096 | 86 s |
+| 250k: authored 133 | 65 | 51 | 39 | 8 | 9 | 2 | 29.0% | 1,024 | 631 s |
+| 1M: 28 ops | 56 | 40 | 22 | 10 | 2 | 2 | 22.0% | 4,096 | 229 s |
+| 1M: learned 64 | 68 | 55 | 26 | 17 | 9 | 2 | 29.5% | 4,096 | 244 s |
+| 1M: authored 133 | 70 | 55 | 44 | 11 | 10 | 2 | 32.0% | 1,024 | **1,739 s** |
+
+Learned against authored, paired on dev: at 250k, 62 tasks only learned
+solves and 70 only authored (sign test p = 0.54); at 1M, 60 and 75
+(p = 0.23). Both word sets beat 28 ops by a wide margin at both budgets
+(learned 58/7 and 55/10, authored 98/39 and 103/43).
+
+- **Reading: level at both budgets by the registered test**, so "the claim
+  holds with execution cost and load removed" is the registered verdict. The
+  point estimates lean the other way, as predicted: authored leads by 8 tasks
+  (1.3 points) and 15 tasks (2.5 points), and it led on the tuning slice at
+  both budgets too (90 against 85, 104 against 95). The 1M lead meets the
+  2-point size but not p < 0.05.
+- **What changes from the 1.5 s run.** "Learned beats authored" does not
+  survive equal search work: the 1.5 s gap (175 against 153) came from the
+  cost of running macros and from load, and on equal attempts the authored
+  macros are level or slightly ahead. The defensible claim is **learned words
+  match the authored macros per unit of search work and are about 7 times
+  cheaper per task in wall clock** (86 s against 631 s at 250k; 244 s against
+  1,739 s at 1M).
+- **Where they differ.** Authored macros win at 3 trace steps (39 against 22,
+  44 against 26); learned words win at 4–5 steps (15 against 8, 17 against 11).
+  More budget helps authored more (+18 tasks from 250k to 1M against +11).
+- **Memorising.** Authored fits fail held-out more often: 78 of 252 fits at
+  250k and 119 of 311 at 1M, against 35 of 201 and 45 of 222 for learned.
+
+**Determinism.** Two same-setting tuning repeats (authored, 250k width 256 and
+1M width 256) matched row for row on all 291 tasks. Dev reads were not
+repeated; with an attempts budget a repeat can differ only if the 120 s guard
+fires, which never happened.
+
+**Deviations.**
+- The VM table went from 3M to 12M entries after the first tuning sweep and
+  before any dev read; the authored cells were rerun (registered above). Even
+  at 12M, 34 of 600 authored dev searches at 1M stopped on the table, so the
+  authored arm is still slightly short of its budget there.
+- **The 1M authored read took 1,739 s, over `BEST`'s 1,272 s.** Its projected
+  time from the tuning slice was 1,084 s; both were measured with the machine
+  at load 40–55 from other agents. I did not rerun it at a narrower width,
+  since that would choose on dev. Every other read was under 640 s.
+- Registration said 12:40 pm; it was committed at about 12:25 pm and the time
+  was corrected in the next commit.
+
+**Limits.** One seed. Attempts count a word tried at a node regardless of how
+much work it does; authored attempts cost about 7 times the wall time of
+learned ones here, so equal attempts is generous to the authored arm. Widths
+were chosen on 291 tasks from four values. The two budgets read the same 600
+tasks, so the readings are not independent.
+
+**Evidence.** In the run directory: `b{250000,1000000}-dev-{none,learned,authored}.json`
+with `.rows.jsonl`, `.log`, `.time`; tuning cells `b*-tune-*.json` (authored
+with the 12M table: `*-a12m.json`), repeats `*-repeat.json`;
+`budget-choices.json`; `figure-budget.png` and `figure-budget.json`; launch
+scripts `launch/budget-*.sh` and `launch/budget-choose.py`.
