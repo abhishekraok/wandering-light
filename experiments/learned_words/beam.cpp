@@ -34,7 +34,7 @@ constexpr unsigned max_expanded_tokens = 2048;
 constexpr unsigned max_call_depth = 12;
 constexpr unsigned word_fuel = 2048;
 // Bound the interned VM state independently of beam width and wall time.
-constexpr unsigned arena_capacity = 3'000'000;
+constexpr unsigned arena_capacity = 12'000'000;
 constexpr unsigned transition_capacity = 350000;
 constexpr unsigned max_stack_height = 32;
 constexpr unsigned max_list_length = 192;
