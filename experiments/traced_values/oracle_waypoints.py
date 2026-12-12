@@ -377,7 +377,7 @@ def obstacles(run, prefix=""):
     def values(stage):
         return [*rows[stage]["outputs"], *rows[stage]["held_out_outputs"]]
 
-    missing, alone = Counter(), Counter()
+    missing, alone, gaps = Counter(), Counter(), defaultdict(list)
     for t in plan["targets"]:
         for a, b in t["single"].values():
             seen = {}
@@ -390,15 +390,25 @@ def obstacles(run, prefix=""):
             continue
         ways = [w for w in t["waypoints"] if w["ancestor"]] or t["waypoints"]
         exprs, have = [*(w["expr"] for w in ways), t["expr"]], set()
+        last = "found" if found[t["chain"][-1]] is not None else "not found"
+        gaps[f"{t['band']} final stage {last}"].append(
+            t["steps"] - max(w["steps"] for w in ways)
+        )
         for k, stage in enumerate(t["chain"]):
             kind = "final" if k == len(t["chain"]) - 1 else "waypoint"
             if found[stage] is None:
                 far = "one op" if one_op(exprs[k], have) else "several ops"
                 missing[f"{kind} stage not found, {far} beyond what was given"] += 1
             have.add(norm(exprs[k]))
-    out = {**provenance(run), "missing_stages": missing, "waypoint_alone": alone}
+    gaps = {k: sorted(v)[len(v) // 2] for k, v in sorted(gaps.items())}  # median
+    out = {
+        **provenance(run),
+        "missing_stages": missing,
+        "waypoint_alone": alone,
+        "median_steps_beyond_last_waypoint": gaps,
+    }
     (run / f"{prefix}obstacles.json").write_text(json.dumps(out, indent=1) + "\n")
-    print(json.dumps({"missing_stages": missing, "waypoint_alone": alone}, indent=1))
+    print(json.dumps({k: out[k] for k in list(out)[-3:]}, indent=1))
 
 
 if __name__ == "__main__":
