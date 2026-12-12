@@ -345,81 +345,109 @@ def rounds(args) -> None:
 
 
 def report(args) -> None:
+    """Bars by step band. An arm label ``panel|label`` puts it in that panel."""
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    arms = {}
+    panels: dict[str, dict[str, dict]] = {}
     for spec in args.arms:
         label, path = spec.split("=", 1)
-        arms[label] = json.loads(Path(path).read_text())
+        panel, _, label = label.rpartition("|")
+        panels.setdefault(panel, {})[label] = json.loads(Path(path).read_text())
     names = [name for name, _, _ in BANDS] + ["all"]
-    table = {}
-    for label, result in arms.items():
-        cells = result["summary"]["by_band"]
-        rates = [100 * c["solved"] / c["tasks"] for c in cells.values()]
-        rates.append(100 * result["summary"]["solved"] / result["summary"]["tasks"])
-        table[label] = rates
-    fig, ax = plt.subplots(figsize=(9, 4.2), dpi=150)
-    # Gray baseline, then the reference palette's first categorical slots.
-    colors = ["#8c8c8c", "#257de0", "#f47230", "#00b894", "#f2a600"]
-    step = 0.8 / len(table)
-    for k, (label, rates) in enumerate(table.items()):
-        xs = [i + (k - (len(table) - 1) / 2) * step for i in range(len(names))]
-        ax.bar(xs, rates, step, label=label, color=colors[k], edgecolor="white", lw=1)
-        ax.annotate(
-            f"{rates[-1]:.1f}",
-            (xs[-1], rates[-1]),
-            ha="center",
-            va="bottom",
-            fontsize=7,
-            color="#191919",
-            xytext=(0, 2),
-            textcoords="offset points",
-        )
+    tables = {}
+    for panel, arms in panels.items():
+        tables[panel] = {}
+        for label, result in arms.items():
+            summary = result["summary"]
+            rates = [
+                100 * c["solved"] / c["tasks"] for c in summary["by_band"].values()
+            ]
+            rates.append(100 * summary["solved"] / summary["tasks"])
+            tables[panel][label] = rates
+    # Gray baseline, then the reference palette's first categorical slots, by label.
+    labels = list(dict.fromkeys(label for t in tables.values() for label in t))
+    palette = ["#8c8c8c", "#257de0", "#f47230", "#00b894", "#f2a600"]
+    colors = dict(zip(labels, palette, strict=False))
+    fig, axes = plt.subplots(
+        1, len(tables), figsize=(9 * len(tables) ** 0.8, 4.2), dpi=150, sharey=True
+    )
+    axes = [axes] if len(tables) == 1 else list(axes)
     tasks = [
-        c["tasks"] for c in next(iter(arms.values()))["summary"]["by_band"].values()
+        c["tasks"]
+        for c in next(iter(panels[next(iter(panels))].values()))["summary"][
+            "by_band"
+        ].values()
     ]
     tasks.append(sum(tasks))
-    ax.set_xticks(
-        range(len(names)), [f"{n}\n({t})" for n, t in zip(names, tasks, strict=True)]
-    )
-    ax.set_xlabel("trace steps (dev tasks)")
-    ax.set_ylabel("dev solved on held-out examples (%)")
-    ax.spines[["top", "right"]].set_visible(False)
-    ax.grid(axis="y", color="#e6e6e6")
-    ax.set_axisbelow(True)
-    ax.legend(frameon=False, fontsize=8)
-    ax.set_title(args.title, loc="left", fontsize=10)
+    for ax, (panel, table) in zip(axes, tables.items(), strict=True):
+        step = 0.8 / len(table)
+        for k, (label, rates) in enumerate(table.items()):
+            xs = [i + (k - (len(table) - 1) / 2) * step for i in range(len(names))]
+            ax.bar(
+                xs,
+                rates,
+                step,
+                label=label,
+                color=colors[label],
+                edgecolor="white",
+                lw=1,
+            )
+            ax.annotate(
+                f"{rates[-1]:.1f}",
+                (xs[-1], rates[-1]),
+                ha="center",
+                va="bottom",
+                fontsize=7,
+                color="#191919",
+                xytext=(0, 2),
+                textcoords="offset points",
+            )
+        ax.set_xticks(
+            range(len(names)),
+            [f"{n}\n({t})" for n, t in zip(names, tasks, strict=True)],
+        )
+        ax.set_xlabel("trace steps (dev tasks)")
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.grid(axis="y", color="#e6e6e6")
+        ax.set_axisbelow(True)
+        if panel:
+            ax.set_title(panel, loc="left", fontsize=9, color="#666666")
+    axes[0].set_ylabel("dev solved on held-out examples (%)")
+    axes[0].legend(frameon=False, fontsize=8)
+    fig.suptitle(args.title, x=0.01, ha="left", fontsize=10)
     fig.tight_layout()
     fig.savefig(f"{args.out}.png")
     # Share of the gap from the first arm to the third that each arm closes.
-    floor, _, ceiling = list(table.values())[:3]
-    gap = {
-        label: [
-            (r - f) / (c - f) if c > f else None
-            for r, f, c in zip(rates, floor, ceiling, strict=True)
-        ]
-        for label, rates in table.items()
-    }
+    gap = {}
+    for panel, table in tables.items():
+        rows = list(table.values())
+        if len(rows) < 3:
+            continue
+        floor, ceiling = rows[0], rows[2]
+        gap[panel] = {
+            label: [
+                (r - f) / (c - f) if c > f else None
+                for r, f, c in zip(rates, floor, ceiling, strict=True)
+            ]
+            for label, rates in table.items()
+        }
     Path(f"{args.out}.json").write_text(
         json.dumps(
             {
                 "bands": names,
-                "percent": table,
+                "percent": tables,
                 "gap_closed": gap,
                 **provenance(sys.argv),
             },
             indent=1,
         )
     )
-    for label, rates in table.items():
-        print(f"{label:>40}", " ".join(f"{r:5.1f}" for r in rates))
-        print(
-            f"{'gap closed':>40}",
-            " ".join("    -" if g is None else f"{g:5.2f}" for g in gap[label]),
-        )
+    for panel, table in tables.items():
+        for label, rates in table.items():
+            print(f"{panel + ' ' + label:>48}", " ".join(f"{r:5.1f}" for r in rates))
 
 
 def main() -> None:
