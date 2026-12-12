@@ -120,3 +120,33 @@ and width as the best of up to fifteen cells on 291 tasks inflates the tuning-sl
 reads, by a point or two; dev is unaffected. The engine's VM uses 64-bit
 integers, lists of at most 192 items and 2,048 fuel per word, so some tasks are
 out of reach for every arm.
+
+### Settings frozen before the dev reads · December 12, 10:05 am PT
+
+Everything below was chosen on train; dev has not been opened.
+
+| arm | words | width | tuning slice (291) |
+|---|---|---|---|
+| 1, 28 ops | none | 4,096 | 51 (17.5%) |
+| 2, learned (round 3) | first 64 of `arm2-r3-words.json` | 4,096 | 86 (29.6%) |
+| 3, authored | 133 macros | 256 | 84 (28.9%) |
+| 4, witness-mined | first 128 of `arm4-words.json` | 256 | 79 (27.1%) |
+
+Arm 2 rounds (tuning rate is the best of the N × width grid in that round):
+
+| round | corpus (mining tasks) | chosen N, width | tuning slice | mining split (2,053) |
+|---|---|---|---|---|
+| 0 | none | 0, 4,096 | 17.5% | 19.9% (408) |
+| 1 | 408 | 128, 1,024 | 25.1% | 27.0% (554) |
+| 2 | 570 | 64, 4,096 | 28.9% | 29.8% (611) |
+| 3 | 641 | 64, 4,096 | 29.6% (+0.7, stop) | not run |
+
+**Machine load moved during the train phase.** From 9:15 am another agent's
+eight-worker job ran on CPUs 8–15 (the other four physical cores), with an
+unpinned index build and a browser competing for 0–7; the one-minute load
+average went from about 5 to about 25. A same-setting repeat at 10:00 am under
+that load solved 69 (arm 3) and 42 (arm 1) of 291, against 84/86 and 51/51 at
+load 5–8. Rounds 2 and 3 ran under the high load and rounds 0 and 1 under the
+low one, so the round-to-round gains on train are, if anything, understated;
+the within-round choices compare cells under similar load. The dev reads run
+back to back, with the arm-2 repeat last to show drift.
