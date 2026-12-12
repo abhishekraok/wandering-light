@@ -118,3 +118,53 @@ The same payloads through the full frozen native system at `343b4cc` (`traced_fr
 ## Code and evidence
 
 Driver: [oracle_waypoints.py](../experiments/traced_values/oracle_waypoints.py) (`build`, then `score`). Solver: `~/.codex/worktrees/traced-stack-dsl/wandering-light` at `343b4cc` (clean), invoked by `solve.sh`, `run-author0.sh` and `run-frozen.sh` in the run directory. Run output, all in `checkpoints/oracle-waypoints-20261212/` in the main checkout: `plan.json` (targets, waypoints, stage ids), `direct.jsonl.gz` and `stages.jsonl.gz` (payloads, sha256 `30e715d4…` and `009757a2…`), the solver's `direct.json`, `direct-repeat.json`, `direct-big.json`, `stages.json` with their `.rows.jsonl` and `.time`, `scores.json` (per-task outcomes and composed programs), `obstacles.json` (`obstacles` subcommand), `score.log` (each program logged before grading) and `figure.png`; the frozen line's files carry a `frozen-` prefix. Scores were regenerated from the clean commit `28954fb`; `obstacles.json` from the commit that adds this line.
+
+## Follow-up: loop-body waypoints (registered December 12, before the measured runs)
+
+The first run's failures were coverage: loop bodies and comprehension elements had no waypoint. The owner approved a follow-up with two jobs: the ceiling when the solver is also told what each loop body does, and a census of the shapes a long task decomposes into.
+
+**Re-tracing.** Every traced task is a closed expression over the arguments, so its only loops are comprehensions, generator expressions and higher-order builtins. A statement loop's values never close, so they never became tasks. Evaluating the target's own expression with each comprehension instrumented therefore records every iteration's element, predicate result and the values the body reads from outside, without running the downloaded solution. The expression must pass an AST whitelist (no dunder names or private attributes, whitelisted builtins only), run under a 2-second alarm, and reproduce the target's outputs.
+
+**What becomes a sub-task.** A comprehension `[f(x) for x in it if p(x)]` with one generator, whose body reads only `x` and arguments, gives:
+- a value stage for `it` (unless it is an argument);
+- one predicate sub-task (x, captured arguments) → bool per `if`;
+- one element sub-task (x, captured arguments) → f(x), unless f is x.
+
+Body pairs come from every element on the outer task's 6 shown inputs (at most 16 go to the search, the solver's limit). The elements on its held-out inputs are used only by the solver's own check. `map` and `filter` run their quotation on the element alone, so arguments the body reads are consed into the quotation: `pick(it) [ P ] pick(y) cons filter [ F ] pick(y) cons map`. Not attempted, and counted in the census:
+- set and dict comprehensions;
+- several generators;
+- bodies that read an outer loop variable or sit inside another loop body;
+- lambdas (sort keys, `map`/`filter` functions);
+- iteration over strings.
+
+Reductions over a loop (`sum`, `max`, `min`, `any`, `all`, `len` of a comprehension) are counted as accumulator steps. They are left to the next value stage, since each is one authoring word.
+
+**Arm.** chain + bodies: the first run's closed-value chain (ancestors, or every waypoint when there is none), with each attempted comprehension and its iterable inserted after the nodes inside it. A chain waypoint that is the comprehension itself is replaced by the body route. The last stage searches the target from the arguments and every node. All stages compose into one program, graded by the unmodified grader. Same solver and budget as the first run (author0, `solve.sh`). **Comparison:** the first run's direct and closed-value chain rows, unchanged (deterministic). For a matched comparison, a task the chain had no waypoint for counts with its direct result ("chain or direct"), because the new arm also falls back to a single search there.
+
+**Pilot (disclosed, band 3, not measured):** chain or direct 251 of 430, chain + bodies 271. On the 80 tasks with an attempted comprehension, 63 solved against 18 for the chain. On tasks without one, the new arm reproduced the first run's chain outcome on every task that had a chain.
+
+**Census before any search** (from the build, train bands 4–5 / 6–8 / 9+):
+- targets with a loop: 279 / 153 / 8;
+- targets with an attempted comprehension: 242 / 141 / 8;
+- element sub-tasks 131 / 76 / 7, predicate sub-tasks 155 / 103 / 4;
+- reductions over a loop 120 / 68 / 7;
+- median body pairs 56 / 43 / 50.
+
+Exact counts are in `loops-plan.json` after the measured build.
+
+**Prediction.** By band, composed and graded:
+
+| band | chain or direct | chain + bodies |
+|---|---:|---:|
+| 4–5 | ~35% | 45% |
+| 6–8 | ~17% | 30% |
+| 9+ | 0 | 1–2 of 9 |
+
+Most remaining failures will be the final glue stage, after the last loop: a reduction, `sorted`, `set`, or arithmetic on several values.
+
+**Reading** (9+ has 9 tasks, so the reading rests on 6–8, then 4–5):
+- If chain + bodies is at least 15 points above chain-or-direct in 6–8, coverage was the obstacle. A predictor of values plus loop bodies is then worth building.
+- Under 5 points: telling the solver every comprehension body does not reach long tasks, and decomposition by the Python trace is the wrong shape of subgoal.
+- 5–15 points: decided by 4–5, at the same thresholds.
+
+**What would change my mind.** If the bodies are found but the glue stage dominates the failures, the shape to predict is not the per-element body but the combination step. If body sub-tasks themselves fail often despite about 40 pairs each, the Python element functions are not natural stack bodies.
