@@ -244,7 +244,7 @@ history), `arm2-r{1,2,3}-words.json`, `arm4-words.json`; tuning cells
 
 **Where the code is.** The beam, the mining driver and their tests are on branch `claude/learned-library-words` at `a47e77e`, not on `main`; the code links above point there. Every dev program in the four arms and the repeat was regraded on `main` with the unmodified grader and agrees with the counts above (131, 175, 153, 181 and 171 of 600), and every program is in base ops.
 
-## Follow-up registration: learned against authored at a work budget · December 12, 12:40 pm PT
+## Follow-up registration: learned against authored at a work budget · December 12, 12:25 pm PT
 
 **Question.** Is "the 64 learned words match or beat the 133 authored macros"
 real, or an artifact of the 1.5 s budget and machine load? At 1.5 s the
@@ -287,3 +287,34 @@ sign test p < 0.05; otherwise "level".
 - Learned level or ahead at both budgets: the claim holds with the macros'
   execution cost and load removed.
 - Authored ahead at B1 only: budget-dependent; report both and claim neither.
+
+### Follow-up settings frozen before the dev reads · December 12, 2:10 pm PT
+
+**Deviation: VM table.** The first tuning sweep showed the authored arm
+stopping on the engine's 3M-entry value table, not the budget, on up to 173 of
+291 tasks at 1M attempts (its macros build many intermediate values). Before
+any dev read I raised the table to 12M entries (`52b8101`; about 0.8 GB per
+worker on the worst tasks measured) and reran the authored cells only: no other
+cell had hit the table, so their results are unchanged by it. The wall guard
+went from 60 s to 120 s per task; no run of either arm has hit it.
+
+Tuning slice (291 tasks), solved, by width; **bold** is the chosen width.
+Projected dev wall (tuning wall × 600/291) is in brackets where it matters.
+The machine was shared (load 40–70 from other agents' browsers and jobs), so
+wall times are inflated; the solve counts are not affected.
+
+| arm | budget | 64 | 256 | 1,024 | 4,096 |
+|---|---|---|---|---|---|
+| 28 ops | 250k | 26 | 33 | **44** | 31 |
+| learned 64 | 250k | 62 | 72 | 81 | **85** |
+| authored 133 | 250k | 82 | 88 | **90** (592 s) | 79 (676 s) |
+| 28 ops | 1M | 26 | 33 | 46 | **49** |
+| learned 64 | 1M | 62 | 72 | 81 | **95** |
+| authored 133 | 1M | 82 | 89 (613 s) | **104** (1,084 s) | 99 (1,754 s, out) |
+
+**Determinism.** The authored arm run twice at each budget (250k width 256 on
+the 3M table; 1M width 256 on the 12M table) gave identical rows: same program,
+termination, attempts and depth for all 291 tasks.
+
+On the tuning slice the authored arm is ahead at both budgets (90 against 85
+and 104 against 95), so the registered prediction leans true before dev.
