@@ -260,6 +260,89 @@ def mine_command(args) -> None:
     print(f"{len(programs)} programs -> {len(chosen)} words")
 
 
+GRID = (8, 16, 32, 64, 128)
+WIDTHS = (256, 1024, 4096)
+
+
+def rate(path: Path) -> float:
+    summary = json.loads(path.read_text())["summary"]
+    return 100 * summary["solved"] / summary["tasks"]
+
+
+def run_cell(out: Path, words_spec: str, n, width: int, slice_: str, args) -> float:
+    """One solve, skipped if its output already exists."""
+    if not out.exists():
+        cell = argparse.Namespace(**{**vars(args), "out": str(out)})
+        cell.words, cell.n, cell.width, cell.slice = words_spec, n, width, slice_
+        solve(cell)
+    return rate(out)
+
+
+def choose(words_path: Path, prefix: str, args) -> dict:
+    """Word count N and width with the best tuning-slice rate, ties to smaller."""
+    mined = len(json.loads(words_path.read_text())["words"])
+    cells = sorted({(min(n, mined), w) for n in GRID for w in WIDTHS if mined})
+    rates = {
+        (n, w): run_cell(
+            args.dir / f"{prefix}-tune-n{n}-w{w}.json",
+            str(words_path),
+            n,
+            w,
+            "tune",
+            args,
+        )
+        for n, w in cells
+    }
+    n, w = max(cells, key=lambda c: (rates[c], -c[0], -c[1]))
+    print(f"{prefix}: tuning rates {rates}; chose N={n} width={w}", flush=True)
+    return {"words": str(words_path), "n": n, "width": w, "tune_rate": rates[n, w]}
+
+
+def mine_to(sources: list[Path], out: Path, args) -> Path:
+    if not out.exists():
+        mine_command(
+            argparse.Namespace(sources=sources, out=str(out), train=args.payload)
+        )
+    return out
+
+
+def rounds(args) -> None:
+    """Arm 2 (or, with --witnesses, the one-round arm 4) on train only."""
+    if args.witnesses:
+        words_path = mine_to([args.witnesses], args.dir / "arm4-words.json", args)
+        final = choose(words_path, "arm4", args)
+        (args.dir / "arm4-final.json").write_text(json.dumps(final, indent=1) + "\n")
+        return
+    w0 = args.base_width
+    history = [{"round": 0, "words": None, "n": None, "width": w0}]
+    history[0]["tune_rate"] = rate(args.dir / f"tune-none-w{w0}.json")
+    found = [run_cell(args.dir / "arm2-r0-mine.json", "none", None, w0, "mine", args)]
+    sources = [args.dir / "arm2-r0-mine.rows.jsonl"]
+    for k in range(1, 5):
+        words_path = mine_to(sources, args.dir / f"arm2-r{k}-words.json", args)
+        history.append({"round": k, **choose(words_path, f"arm2-r{k}", args)})
+        if history[-1]["tune_rate"] < max(h["tune_rate"] for h in history[:-1]) + 1:
+            break
+        out = args.dir / f"arm2-r{k}-mine.json"
+        found.append(
+            run_cell(
+                out,
+                str(words_path),
+                history[-1]["n"],
+                history[-1]["width"],
+                "mine",
+                args,
+            )
+        )
+        sources.append(out.with_suffix(".rows.jsonl"))
+    final = max(history, key=lambda h: (h["tune_rate"], -h["round"]))
+    (args.dir / "arm2-final.json").write_text(
+        json.dumps({"history": history, "mine_rates": found, "final": final}, indent=1)
+        + "\n"
+    )
+    print(json.dumps(history), flush=True)
+
+
 def report(args) -> None:
     import matplotlib
 
@@ -324,6 +407,14 @@ def main() -> None:
     mined.add_argument("out")
     mined.add_argument("--train", type=Path, required=True)
     mined.set_defaults(func=mine_command)
+    loop = modes.add_parser("rounds")
+    loop.add_argument("payload", type=Path, help="the train payload")
+    loop.add_argument("dir", type=Path)
+    loop.add_argument("--base-width", type=int, help="arm 1's chosen width")
+    loop.add_argument("--witnesses", type=Path, help="run arm 4 instead")
+    loop.add_argument("--seconds", type=float, required=True)
+    loop.add_argument("--seed", type=int, default=0)
+    loop.set_defaults(func=rounds)
     out = modes.add_parser("report")
     out.add_argument("out")
     out.add_argument("arms", nargs="+")

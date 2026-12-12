@@ -52,6 +52,7 @@ For a new question, add a descriptively named Markdown file and link it below. W
 - [Can a durable distance store make exact action labels affordable?](persistent-certified-distance-store.md)
 - [Can a floor on each path score protect useful low-probability steps?](floor-path-scores.md)
 - [Can a macro library lower v4 search cost?](macro-libraries-for-v4-search.md)
+- [Can the search learn its own library words?](learned-library-words.md)
 - [Can a macro library restore affordable shortest-path certification on v4?](highways-library-for-certification.md)
 - [Can a score threshold retain more known successful paths than the top 32?](score-gap-feasibility.md)
 - [Can a solver distinguish unfamiliar tasks from familiar hard ones?](familiarity-versus-difficulty.md)
