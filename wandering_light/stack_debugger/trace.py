@@ -45,7 +45,12 @@ def _round(value: float) -> float | None:
 def stack_text(stack: tuple, limit: int = STATE_DISPLAY_LIMIT) -> str:
     """The machine's own printing, top of stack on the right, bounded."""
     text = format_stack(Config(stack))
-    return text if len(text) <= limit else text[:limit] + " …"
+    if len(text) <= limit:
+        return text
+    # A partial integer preview would look like a symbol in the debugger.
+    if "…" in text:
+        limit = max(0, text.rfind(" ", 0, limit + 1))
+    return text[:limit] + " …"
 
 
 def product_text(product: Product) -> list[str]:

@@ -15,7 +15,14 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
 from wandering_light.stack_debugger.trace import OP_NAMES, TraceRecorder
-from wandering_light.stack_machine import Config, format_stack, parse_stack
+from wandering_light.stack_machine import (
+    Config,
+    Int,
+    Lst,
+    Value,
+    format_stack,
+    parse_stack,
+)
 from wandering_light.stack_pbe import BASIS
 from wandering_light.stack_pbe_eval import grade
 from wandering_light.stack_policy import (
@@ -310,6 +317,34 @@ def token_names() -> list[str]:
 _NAMES = token_names()
 
 
+def _overflow(stack: Sequence[Value], cap: int) -> tuple[int, bool]:
+    """Count dropped tokens without building the stream, flagging estimates."""
+    approximate = False
+
+    def width(value: Value) -> int:
+        nonlocal approximate
+        if isinstance(value, Lst):
+            return 2 + sum(map(width, value.items))  # OPEN, CLOSE
+        if not isinstance(value, Int) or -SMALL_INT <= value.value <= SMALL_INT:
+            return 1
+        magnitude = abs(value.value)
+        # log10 alone rounds 10**5000 - 1 up to 5000. Compare against the
+        # nearest power, but bound that work: constructing arbitrarily large
+        # powers of ten would itself cost more than linear time.
+        log = math.log10(magnitude)
+        digits = int(log) + 1
+        power = round(log)
+        if math.isclose(log, power, rel_tol=1e-14):
+            if power <= 10_000:
+                digits = power + (magnitude >= 10**power)
+            else:
+                approximate = True
+        return 1 + (value.value < 0) + digits  # BIG, optional NEG, digits
+
+    dropped = max(0, sum(map(width, stack)) - cap)
+    return dropped, approximate
+
+
 def encoding_view(product: Sequence[tuple], outputs: Sequence[tuple]) -> dict[str, Any]:
     """The exact token streams the policy is fed for one product state.
 
@@ -318,18 +353,20 @@ def encoding_view(product: Sequence[tuple], outputs: Sequence[tuple]) -> dict[st
     """
     items = []
     for stack, target in zip(product, outputs, strict=True):
-        full = encode_stack(stack, 10**9)
-        kept = encode_stack(stack, STATE_CAP)
-        target_full = encode_stack(target, 10**9)
-        target_kept = encode_stack(target, TARGET_CAP)
-        items.append(
-            {
-                "state_tokens": [_NAMES[t] for t in kept],
-                "state_overflow": len(full) - len(kept),
-                "target_tokens": [_NAMES[t] for t in target_kept],
-                "target_overflow": len(target_full) - len(target_kept),
-            }
-        )
+        item: dict[str, Any] = {}
+        for side, values, cap in (
+            ("state", stack, STATE_CAP),
+            ("target", target, TARGET_CAP),
+        ):
+            kept = encode_stack(values, cap)
+            item[f"{side}_tokens"] = [_NAMES[t] for t in kept]
+            dropped, approximate = (
+                _overflow(values, cap) if len(kept) == cap else (0, False)
+            )
+            item[f"{side}_overflow"] = dropped
+            if approximate:
+                item[f"{side}_overflow_approx"] = True
+        items.append(item)
     return {"state_cap": STATE_CAP, "target_cap": TARGET_CAP, "items": items}
 
 

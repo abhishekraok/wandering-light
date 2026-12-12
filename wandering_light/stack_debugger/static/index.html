@@ -371,7 +371,7 @@ function parseStack(text) {
     else if (tk === "nil") top.push({t:"lst", items:[]});
     else if (tk === "true" || tk === "false") top.push({t:"bool", v:tk});
     else if (tk === "…") top.push({t:"ell"});
-    else if (/^-?\d+$/.test(tk)) top.push({t:"int", v:tk});
+    else if (/^-?(?:\d+|<int…\d+\/\d+bits>)$/.test(tk)) top.push({t:"int", v:tk});
     else top.push({t:"sym", v:tk});
   }
   return root;
@@ -942,8 +942,9 @@ function renderInspector() {
 }
 function encodingHTML(enc) {
   if (!enc) return "";
+  const overflow = (n, approx) => n ? ` (<span class="err">${approx ? "≈" : ""}${n} dropped from the bottom</span>)` : "";
   return `<h4 class="sec">what the model sees · e closes</h4><div class="note">One item per example: state tokens, a separator, then target tokens. The state keeps its top ${enc.state_cap} tokens.</div>` +
-    enc.items.map((it, i) => `<div class="note"><b>ex ${i + 1}</b> · ${it.state_tokens.length} state tokens${it.state_overflow ? ` (<span class="err">${it.state_overflow} dropped from the bottom</span>)` : ""}, ${it.target_tokens.length} target</div><div class="tokens">${it.state_tokens.map((t) => `<span class="t">${esc(t)}</span>`).join("")}<span class="t sep">SEP</span>${it.target_tokens.map((t) => `<span class="t tgt">${esc(t)}</span>`).join("")}</div>`).join("");
+    enc.items.map((it, i) => `<div class="note"><b>ex ${i + 1}</b> · ${it.state_tokens.length} state tokens${overflow(it.state_overflow, it.state_overflow_approx)}, ${it.target_tokens.length} target${overflow(it.target_overflow, it.target_overflow_approx)}</div><div class="tokens">${it.state_tokens.map((t) => `<span class="t">${esc(t)}</span>`).join("")}<span class="t sep">SEP</span>${it.target_tokens.map((t) => `<span class="t tgt">${esc(t)}</span>`).join("")}</div>`).join("");
 }
 function mapSVG() {
   const map = S.session.map;

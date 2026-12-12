@@ -1,7 +1,6 @@
 """The stack-token policy and the beam search it guides (compute-optimal-mark-28, #101)."""
 
 import random
-import sys
 
 import numpy as np
 import pytest
@@ -58,15 +57,6 @@ def test_overflow_keeps_the_top_of_the_stack():
     tokens = encode_stack(stack, STATE_CAP)
     assert len(tokens) == STATE_CAP
     assert tokens == encode_stack(stack[40:], STATE_CAP)
-
-
-@pytest.fixture
-def default_int_str_limit():
-    """CPython's default, whatever ``PYTHONINTMAXSTRDIGITS`` the caller exported."""
-    previous = sys.get_int_max_str_digits()
-    sys.set_int_max_str_digits(4300)
-    yield
-    sys.set_int_max_str_digits(previous)
 
 
 def test_an_integer_past_the_str_limit_encodes_as_its_low_digits(default_int_str_limit):
