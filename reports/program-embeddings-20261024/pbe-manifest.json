@@ -1,0 +1,882 @@
+{
+  "commit": "940d5a064f66bbb6943549db49c2c46cbd23ea77",
+  "dirty": true,
+  "seed": 20261211,
+  "wandb_run.url": "https://wandb.ai/abhishekraok-na/wandering-light-program-embeddings/runs/ikcpxo2w",
+  "config": {
+    "cohort": "60 shortest, 60 hash sample from remaining components, one per component",
+    "embedding": {
+      "dim": 128,
+      "hidden_dim": 128,
+      "byte_dim": 48,
+      "num_layers": 1,
+      "max_program_bytes": 16384,
+      "max_example_bytes": 16384
+    },
+    "split": {
+      "split_policy": "template-and-all-witness-skeleton-components-v1",
+      "validation_share": 0.1,
+      "test_share": 0.1
+    }
+  },
+  "fit_records": 9702,
+  "train_keys_digest": "8e925e63444857c90b199fabef093feb153262e05d4dd81e009aa28aad58f537",
+  "records_digest": "sha256:7702c5f7461fff5529c7dd7d070bc35aa5994126668661f9611e7e3b6498ef71",
+  "same_as_frozen": true,
+  "bank_programs": 10166,
+  "dedup_sort_s": 0.14823783000065305,
+  "embedding_splits": {
+    "validation": 1224,
+    "test": 1290,
+    "train": 9707
+  },
+  "sha256": {
+    "pbe-scale-20261024/corpus-v3/tasks_train.jsonl.gz": "d8d9a7068ca7d9e12fc1d1280f50c9699394a0caae18dee89b846ec4e86d458c",
+    "semantic-embeddings-20261031-corrected/aligned-s0/best.pt": "735e02d74fc8eb522fd1302cc9dfec848a7b896e93416d5c8e900fc22ad46785",
+    "semantic-embeddings-20261031-corrected/data-manifest.json": "d63b80425d427238c56c45915c18d13569fd53f4cc095b78275bcc81ff305024",
+    "embedding-pbe-20261211/bank.txt": "501afb7f816358d02429ca0cba187e588684fd86931adb78c1e2f013db0eb5ba",
+    "embedding-pbe-20261211/tasks.jsonl": "078e538b1eed2f4a175360bd48be22ed4d1fc5dc85815180036a9a569d21c0b9"
+  },
+  "tasks": [
+    {
+      "id": "scale-000179-23",
+      "component": "058c9fd9a4cc41b5",
+      "stratum": "short",
+      "length": 21,
+      "line": 8595
+    },
+    {
+      "id": "scale-000143-17",
+      "component": "97fc768c7207d946",
+      "stratum": "short",
+      "length": 22,
+      "line": 17466
+    },
+    {
+      "id": "pbe-scale-64364d6db8b51848e2e5",
+      "component": "c47d2be01da46349",
+      "stratum": "random",
+      "length": 150,
+      "line": 13505
+    },
+    {
+      "id": "pbe-scale-bf57b29f37d81b4cb96f",
+      "component": "0045ff339adef597",
+      "stratum": "random",
+      "length": 231,
+      "line": 59834
+    },
+    {
+      "id": "pbe-scale-1739948a6b92bdf4bd51",
+      "component": "7a265822c67df725",
+      "stratum": "random",
+      "length": 193,
+      "line": 47714
+    },
+    {
+      "id": "anchor-list-list-nonzero",
+      "component": "c94d4a5a305b8c66",
+      "stratum": "short",
+      "length": 16,
+      "line": 14
+    },
+    {
+      "id": "anchor-two_lists-second-even",
+      "component": "9860c69ae412afea",
+      "stratum": "short",
+      "length": 15,
+      "line": 111
+    },
+    {
+      "id": "anchor-two_lists-second-magnitude-residual",
+      "component": "cee91e3e0a35a65a",
+      "stratum": "short",
+      "length": 20,
+      "line": 107
+    },
+    {
+      "id": "pbe-family-41ff7fb7b6212c6b33cf",
+      "component": "5ae438f98c740953",
+      "stratum": "random",
+      "length": 158,
+      "line": 44248
+    },
+    {
+      "id": "pbe-scale-bcb91337163508272864",
+      "component": "e71ff6a3cf6941ad",
+      "stratum": "random",
+      "length": 324,
+      "line": 24973
+    },
+    {
+      "id": "pbe-family-12f818c866f957838b63",
+      "component": "12978e21a9aad27c",
+      "stratum": "short",
+      "length": 26,
+      "line": 44620
+    },
+    {
+      "id": "anchor-int-positive",
+      "component": "4894579c5c7a551e",
+      "stratum": "short",
+      "length": 14,
+      "line": 132
+    },
+    {
+      "id": "anchor-two_lists-second-nonzero",
+      "component": "ebef33312331fb2e",
+      "stratum": "short",
+      "length": 18,
+      "line": 108
+    },
+    {
+      "id": "pbe-family-211f03730ce76a082435",
+      "component": "20cd30a60e401d60",
+      "stratum": "random",
+      "length": 170,
+      "line": 18199
+    },
+    {
+      "id": "pbe-scale-55668a11834bdd776267",
+      "component": "09e326079ac6cf4c",
+      "stratum": "random",
+      "length": 117,
+      "line": 47425
+    },
+    {
+      "id": "pbe-scale-306177b4cbad8faede3e",
+      "component": "c23a8eb3d0f6818e",
+      "stratum": "random",
+      "length": 198,
+      "line": 64737
+    },
+    {
+      "id": "anchor-list-list-absolute-total",
+      "component": "5f9a8c20865bd56f",
+      "stratum": "short",
+      "length": 21,
+      "line": 4
+    },
+    {
+      "id": "pbe-scale-48b297ff29dbea088691",
+      "component": "97ea79a0a27e55d7",
+      "stratum": "random",
+      "length": 200,
+      "line": 30196
+    },
+    {
+      "id": "pbe-scale-48e9c1237fb1bb79c3a3",
+      "component": "3e7da54b632f143b",
+      "stratum": "random",
+      "length": 164,
+      "line": 46517
+    },
+    {
+      "id": "pbe-scale-cb95fb6400356554e07b",
+      "component": "95d247282ca1e090",
+      "stratum": "random",
+      "length": 190,
+      "line": 47064
+    },
+    {
+      "id": "anchor-two_ints-less",
+      "component": "bed175e0eb00efa8",
+      "stratum": "short",
+      "length": 12,
+      "line": 146
+    },
+    {
+      "id": "pbe-scale-652223445ebfc3695366",
+      "component": "cad1d6fe898328c1",
+      "stratum": "random",
+      "length": 226,
+      "line": 49739
+    },
+    {
+      "id": "pbe-family-e28c285f3af52a3b36e4",
+      "component": "c570cf9a56699196",
+      "stratum": "short",
+      "length": 25,
+      "line": 61465
+    },
+    {
+      "id": "anchor-int-half-magnitude",
+      "component": "773e828da646e92d",
+      "stratum": "short",
+      "length": 17,
+      "line": 136
+    },
+    {
+      "id": "pbe-scale-e8379191eff2dddaabb3",
+      "component": "cf8e6a59582d2502",
+      "stratum": "random",
+      "length": 182,
+      "line": 20512
+    },
+    {
+      "id": "anchor-int-decrement",
+      "component": "fafea76a9b34de8b",
+      "stratum": "short",
+      "length": 2,
+      "line": 129
+    },
+    {
+      "id": "anchor-int-square",
+      "component": "560b3540f6dce836",
+      "stratum": "short",
+      "length": 2,
+      "line": 130
+    },
+    {
+      "id": "pbe-scale-d6c35f64b8b35b4c8e40",
+      "component": "696a7a7653f8d179",
+      "stratum": "random",
+      "length": 175,
+      "line": 46357
+    },
+    {
+      "id": "scale-000102-18",
+      "component": "962a187f056461b2",
+      "stratum": "short",
+      "length": 26,
+      "line": 17399
+    },
+    {
+      "id": "anchor-two_lists-second-absolute-total",
+      "component": "9f4289e780438e2e",
+      "stratum": "short",
+      "length": 23,
+      "line": 97
+    },
+    {
+      "id": "anchor-list_int-list-negative",
+      "component": "78e493eb99933f16",
+      "stratum": "short",
+      "length": 6,
+      "line": 46
+    },
+    {
+      "id": "anchor-two_lists-second-negative",
+      "component": "1e788f8c6acfdc3d",
+      "stratum": "short",
+      "length": 7,
+      "line": 110
+    },
+    {
+      "id": "pbe-scale-a250e590e5123aa0fca7",
+      "component": "076941d621755198",
+      "stratum": "random",
+      "length": 224,
+      "line": 49967
+    },
+    {
+      "id": "anchor-two_lists-first-absolute-total",
+      "component": "fabc87e9097da885",
+      "stratum": "short",
+      "length": 22,
+      "line": 65
+    },
+    {
+      "id": "anchor-two_lists-second-reverse",
+      "component": "8aaec47a5edceb06",
+      "stratum": "short",
+      "length": 7,
+      "line": 116
+    },
+    {
+      "id": "scale-000275-20",
+      "component": "19597f9e2ff20c0b",
+      "stratum": "short",
+      "length": 22,
+      "line": 68499
+    },
+    {
+      "id": "anchor-two_lists-second-squared",
+      "component": "a1b327852f72e922",
+      "stratum": "short",
+      "length": 7,
+      "line": 104
+    },
+    {
+      "id": "pbe-scale-92750c96b60cc55026d9",
+      "component": "93c545ac8731c676",
+      "stratum": "random",
+      "length": 216,
+      "line": 41921
+    },
+    {
+      "id": "pbe-scale-1c8d0f34d20c758647d4",
+      "component": "ffcb1f0efbefc87e",
+      "stratum": "random",
+      "length": 150,
+      "line": 4560
+    },
+    {
+      "id": "pbe-scale-219c42a65d75bcb1c61a",
+      "component": "ffbdf5f11437108e",
+      "stratum": "random",
+      "length": 385,
+      "line": 41422
+    },
+    {
+      "id": "pbe-scale-45783757070705ad969c",
+      "component": "2d80fb129cfc59dc",
+      "stratum": "random",
+      "length": 183,
+      "line": 48072
+    },
+    {
+      "id": "anchor-two_ints-safe-quotient",
+      "component": "356df7de92c32fd5",
+      "stratum": "short",
+      "length": 14,
+      "line": 149
+    },
+    {
+      "id": "anchor-two_ints-greater",
+      "component": "41843cacb1224c63",
+      "stratum": "short",
+      "length": 13,
+      "line": 147
+    },
+    {
+      "id": "anchor-list-list-odd",
+      "component": "61cc851ceb5637bd",
+      "stratum": "short",
+      "length": 13,
+      "line": 18
+    },
+    {
+      "id": "pbe-scale-b4dea56706e969537878",
+      "component": "dd92c1b52c0b7a81",
+      "stratum": "random",
+      "length": 295,
+      "line": 32572
+    },
+    {
+      "id": "anchor-two_lists-first-even",
+      "component": "7b683dfffdb0cbad",
+      "stratum": "short",
+      "length": 14,
+      "line": 79
+    },
+    {
+      "id": "pbe-family-11e2a664b4110ac745bd",
+      "component": "e74da018f6105b35",
+      "stratum": "random",
+      "length": 74,
+      "line": 36119
+    },
+    {
+      "id": "anchor-two_ints-safe-remainder",
+      "component": "4febc3bb057085f6",
+      "stratum": "short",
+      "length": 18,
+      "line": 150
+    },
+    {
+      "id": "anchor-list_int-list-squared",
+      "component": "28a803967443b566",
+      "stratum": "short",
+      "length": 6,
+      "line": 40
+    },
+    {
+      "id": "anchor-int-absolute",
+      "component": "63940da7cb7aeba6",
+      "stratum": "short",
+      "length": 13,
+      "line": 127
+    },
+    {
+      "id": "pbe-family-7f52a096af342c69f19d",
+      "component": "3ed0f22c7c6d2e0e",
+      "stratum": "random",
+      "length": 146,
+      "line": 52732
+    },
+    {
+      "id": "pbe-scale-5d5fe293595b67639b3d",
+      "component": "b1821a3878a3013d",
+      "stratum": "random",
+      "length": 100,
+      "line": 11909
+    },
+    {
+      "id": "pbe-scale-5eee9508f1ea933235a7",
+      "component": "a78b8e418706338b",
+      "stratum": "random",
+      "length": 292,
+      "line": 15863
+    },
+    {
+      "id": "anchor-list_int-list-magnitude-residual",
+      "component": "5371f06b63f7e5a3",
+      "stratum": "short",
+      "length": 19,
+      "line": 43
+    },
+    {
+      "id": "anchor-int-odd",
+      "component": "dfe32e7b58156656",
+      "stratum": "short",
+      "length": 21,
+      "line": 135
+    },
+    {
+      "id": "anchor-two_lists-second-absolute",
+      "component": "023819ffb5d1ea4a",
+      "stratum": "short",
+      "length": 18,
+      "line": 103
+    },
+    {
+      "id": "anchor-two_lists-second-total",
+      "component": "23053a466d5eaef5",
+      "stratum": "short",
+      "length": 7,
+      "line": 94
+    },
+    {
+      "id": "pbe-family-c2ef4b83beb586c1fed7",
+      "component": "b4202835f60173b8",
+      "stratum": "random",
+      "length": 160,
+      "line": 34767
+    },
+    {
+      "id": "pbe-scale-02585857ff9e232ff8f8",
+      "component": "37f51ac5459e2bdf",
+      "stratum": "random",
+      "length": 182,
+      "line": 12855
+    },
+    {
+      "id": "pbe-scale-65f4c7f925ff8fd305f0",
+      "component": "e27365d9e5e79c94",
+      "stratum": "random",
+      "length": 197,
+      "line": 22121
+    },
+    {
+      "id": "pbe-scale-300c1d312beac68643f5",
+      "component": "510ea7516ec0badd",
+      "stratum": "random",
+      "length": 147,
+      "line": 39379
+    },
+    {
+      "id": "pbe-scale-385eff9d674768dc3046",
+      "component": "b25bb627afb4614b",
+      "stratum": "random",
+      "length": 182,
+      "line": 13217
+    },
+    {
+      "id": "scale-000179-20",
+      "component": "37e6bb2d1651ffd0",
+      "stratum": "short",
+      "length": 25,
+      "line": 25736
+    },
+    {
+      "id": "pbe-scale-2e74906e99aa3ba76d0c",
+      "component": "9f74f5542a02df15",
+      "stratum": "random",
+      "length": 83,
+      "line": 20947
+    },
+    {
+      "id": "scale-000107-19",
+      "component": "a704a4f487ed879e",
+      "stratum": "short",
+      "length": 25,
+      "line": 43058
+    },
+    {
+      "id": "pbe-scale-37ffba3bebfaa14189fd",
+      "component": "4a5fd1a0a2e43d33",
+      "stratum": "random",
+      "length": 151,
+      "line": 48239
+    },
+    {
+      "id": "anchor-int-negative",
+      "component": "362cbdccca1a2c88",
+      "stratum": "short",
+      "length": 13,
+      "line": 131
+    },
+    {
+      "id": "pbe-scale-36bbd9c4bcddfceeef70",
+      "component": "f595ac9034999f55",
+      "stratum": "random",
+      "length": 84,
+      "line": 29279
+    },
+    {
+      "id": "pbe-scale-444e08c4420a5b7d54cc",
+      "component": "65afc279dbaf18c1",
+      "stratum": "random",
+      "length": 120,
+      "line": 64512
+    },
+    {
+      "id": "scale-000179-07",
+      "component": "ff126d6da609907a",
+      "stratum": "short",
+      "length": 22,
+      "line": 25735
+    },
+    {
+      "id": "anchor-list_int-list-total",
+      "component": "19fc45b02f14d759",
+      "stratum": "short",
+      "length": 6,
+      "line": 30
+    },
+    {
+      "id": "pbe-family-05f3e714dac223f901e0",
+      "component": "5a0da244bd6ad340",
+      "stratum": "random",
+      "length": 127,
+      "line": 61095
+    },
+    {
+      "id": "pbe-scale-2b48dfe59ef5f8e68085",
+      "component": "317e2278e6eb5dc5",
+      "stratum": "random",
+      "length": 272,
+      "line": 59310
+    },
+    {
+      "id": "anchor-two_lists-first-positive",
+      "component": "a3672a26b89a8d31",
+      "stratum": "short",
+      "length": 7,
+      "line": 77
+    },
+    {
+      "id": "anchor-list-list-positive-part",
+      "component": "09a596371f09d4c9",
+      "stratum": "short",
+      "length": 16,
+      "line": 11
+    },
+    {
+      "id": "pbe-scale-04dc200d179173c2b6ed",
+      "component": "9d2df37034eeb568",
+      "stratum": "random",
+      "length": 130,
+      "line": 64912
+    },
+    {
+      "id": "pbe-family-99f8ed33eab2f6ff063e",
+      "component": "fd58e0bd1f1d320f",
+      "stratum": "short",
+      "length": 26,
+      "line": 43607
+    },
+    {
+      "id": "pbe-scale-9167ae52e7b91db81c59",
+      "component": "3af2409281c62332",
+      "stratum": "random",
+      "length": 298,
+      "line": 25128
+    },
+    {
+      "id": "anchor-list_int-list-positive-part",
+      "component": "11a09d79c8aa9627",
+      "stratum": "short",
+      "length": 17,
+      "line": 41
+    },
+    {
+      "id": "pbe-family-7d3ddeea54636374e310",
+      "component": "4b188d121b8c5ed4",
+      "stratum": "random",
+      "length": 191,
+      "line": 43875
+    },
+    {
+      "id": "pbe-scale-7bd66439693e640ea138",
+      "component": "a0e11fbcb735be34",
+      "stratum": "random",
+      "length": 289,
+      "line": 59418
+    },
+    {
+      "id": "anchor-list_int-list-nonzero",
+      "component": "ec08e94b7a9cffb7",
+      "stratum": "short",
+      "length": 17,
+      "line": 44
+    },
+    {
+      "id": "pbe-family-5ecd602c74407196ddd3",
+      "component": "f340d1315edabe1d",
+      "stratum": "random",
+      "length": 165,
+      "line": 44456
+    },
+    {
+      "id": "scale-000165-21",
+      "component": "a8f4cee79613746f",
+      "stratum": "random",
+      "length": 322,
+      "line": 59842
+    },
+    {
+      "id": "anchor-two_lists-second-positive",
+      "component": "0ebda27d3797c952",
+      "stratum": "short",
+      "length": 8,
+      "line": 109
+    },
+    {
+      "id": "pbe-scale-3946c63a1694f0399fd2",
+      "component": "ab5ac5391b22dddd",
+      "stratum": "random",
+      "length": 218,
+      "line": 7840
+    },
+    {
+      "id": "anchor-two_lists-second-energy",
+      "component": "a64c5b3f643236a9",
+      "stratum": "short",
+      "length": 12,
+      "line": 96
+    },
+    {
+      "id": "pbe-scale-711a80798dee52447f6e",
+      "component": "3f839699263ed5c4",
+      "stratum": "random",
+      "length": 82,
+      "line": 12576
+    },
+    {
+      "id": "pbe-scale-e7aec83964eed0b70f7f",
+      "component": "30e59066def7a968",
+      "stratum": "random",
+      "length": 180,
+      "line": 21443
+    },
+    {
+      "id": "scale-000191-17",
+      "component": "d5b6751e005dd6cb",
+      "stratum": "short",
+      "length": 21,
+      "line": 17122
+    },
+    {
+      "id": "pbe-family-a24385f95eba75dc1454",
+      "component": "6629516e7f2a79e5",
+      "stratum": "random",
+      "length": 45,
+      "line": 35635
+    },
+    {
+      "id": "pbe-scale-ee71433f2b47a4b1801c",
+      "component": "5f9c91f967efd22c",
+      "stratum": "random",
+      "length": 218,
+      "line": 41453
+    },
+    {
+      "id": "pbe-family-b721ed7c09a0458dab5e",
+      "component": "ac351600bee59076",
+      "stratum": "random",
+      "length": 191,
+      "line": 1173
+    },
+    {
+      "id": "pbe-family-8ef8129727c9204acd58",
+      "component": "3ae97f432e818e62",
+      "stratum": "short",
+      "length": 25,
+      "line": 51851
+    },
+    {
+      "id": "pbe-family-261d3d291b4d680b9b9f",
+      "component": "046b617993f1999a",
+      "stratum": "random",
+      "length": 125,
+      "line": 18725
+    },
+    {
+      "id": "anchor-two_lists-second-positive-part",
+      "component": "00d24ff2653c061b",
+      "stratum": "short",
+      "length": 18,
+      "line": 105
+    },
+    {
+      "id": "pbe-family-8339d3dd663dc548f4c5",
+      "component": "beba83cfcb1558f2",
+      "stratum": "short",
+      "length": 25,
+      "line": 9954
+    },
+    {
+      "id": "pbe-scale-99b1137acfd9477230df",
+      "component": "42335733c3e3a9ab",
+      "stratum": "random",
+      "length": 109,
+      "line": 29258
+    },
+    {
+      "id": "anchor-int-clipped-negative",
+      "component": "bc69af90311993fb",
+      "stratum": "short",
+      "length": 13,
+      "line": 138
+    },
+    {
+      "id": "pbe-scale-0a9b7c9a0531df058219",
+      "component": "d2a5af940f18bc8b",
+      "stratum": "random",
+      "length": 259,
+      "line": 8026
+    },
+    {
+      "id": "pbe-scale-2edcfc015906ed32e777",
+      "component": "2574ec4eb829a25e",
+      "stratum": "random",
+      "length": 197,
+      "line": 56853
+    },
+    {
+      "id": "pbe-scale-2ab314ab0b712d435052",
+      "component": "3df440d6c8c564ed",
+      "stratum": "random",
+      "length": 203,
+      "line": 49202
+    },
+    {
+      "id": "pbe-family-d18d42f31cf931320a9a",
+      "component": "c317513522a39b57",
+      "stratum": "random",
+      "length": 50,
+      "line": 43675
+    },
+    {
+      "id": "anchor-two_lists-first-absolute",
+      "component": "3a0d72499680ca21",
+      "stratum": "short",
+      "length": 17,
+      "line": 71
+    },
+    {
+      "id": "pbe-scale-a254d2faad903b62ee39",
+      "component": "84d976613ee27c8b",
+      "stratum": "random",
+      "length": 283,
+      "line": 6743
+    },
+    {
+      "id": "pbe-family-35633a2c4d104d961d15",
+      "component": "00d0846ee1070b95",
+      "stratum": "random",
+      "length": 80,
+      "line": 18190
+    },
+    {
+      "id": "anchor-int-clipped-positive",
+      "component": "0d12f73cd0f6198b",
+      "stratum": "short",
+      "length": 13,
+      "line": 137
+    },
+    {
+      "id": "scale-000239-11",
+      "component": "31b0ac0dfd734b67",
+      "stratum": "short",
+      "length": 23,
+      "line": 17198
+    },
+    {
+      "id": "pbe-family-e11fc3e2826d070d82e2",
+      "component": "a648214165b918d1",
+      "stratum": "short",
+      "length": 25,
+      "line": 27211
+    },
+    {
+      "id": "anchor-two_lists-first-count",
+      "component": "60ffef2445be4668",
+      "stratum": "short",
+      "length": 8,
+      "line": 63
+    },
+    {
+      "id": "pbe-family-e0db1e4362df289a6136",
+      "component": "e6c2044041baff4b",
+      "stratum": "random",
+      "length": 113,
+      "line": 18552
+    },
+    {
+      "id": "pbe-scale-f92b6bb8e752c445296c",
+      "component": "4f04a8503d73f37f",
+      "stratum": "random",
+      "length": 287,
+      "line": 5991
+    },
+    {
+      "id": "pbe-scale-c98ba7b171adce4ae937",
+      "component": "c809249cdd4235d5",
+      "stratum": "random",
+      "length": 305,
+      "line": 25126
+    },
+    {
+      "id": "anchor-int-negate",
+      "component": "f1bd74718c9fde92",
+      "stratum": "short",
+      "length": 3,
+      "line": 126
+    },
+    {
+      "id": "pbe-family-dce013d44149a6c3048e",
+      "component": "8668a28b6a9c3354",
+      "stratum": "short",
+      "length": 26,
+      "line": 35616
+    },
+    {
+      "id": "anchor-two_lists-first-energy",
+      "component": "7ecaa5d425630cef",
+      "stratum": "short",
+      "length": 11,
+      "line": 64
+    },
+    {
+      "id": "pbe-family-7d57770610f8f9f90770",
+      "component": "64ea1e728018cbd9",
+      "stratum": "random",
+      "length": 103,
+      "line": 9312
+    },
+    {
+      "id": "anchor-two_lists-first-reverse",
+      "component": "a612eb305ee2ba3b",
+      "stratum": "short",
+      "length": 6,
+      "line": 84
+    },
+    {
+      "id": "anchor-two_lists-second-count",
+      "component": "57557ddc301eb11e",
+      "stratum": "short",
+      "length": 9,
+      "line": 95
+    },
+    {
+      "id": "pbe-scale-3aef69d4a5a295605b3c",
+      "component": "b43aa08019f79fc9",
+      "stratum": "random",
+      "length": 123,
+      "line": 12122
+    }
+  ]
+}
