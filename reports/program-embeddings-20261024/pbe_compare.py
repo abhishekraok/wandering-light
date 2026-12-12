@@ -67,25 +67,17 @@ def lookup(task, programs, index, start, row):
         row["rank_s"] = clock() - start
         row["top10"] = order[:10]
     examples = list(pairs(task.inputs, task.outputs))
-    remaining = limit - clock()
-    if remaining > 0:
-        try:
-            signal.setitimer(signal.ITIMER_REAL, remaining)
-            for j in order:
-                if clock() >= limit:
-                    break
-                fit = passes(programs[j], examples)
-                if clock() > limit:
-                    row["interrupted"] = True
-                    break
-                row["checked"] += 1
-                if fit:
-                    row["bank_id"] = j
-                    return programs[j]
-        except TimeoutError:
+    for j in order:
+        if clock() >= limit:
+            break
+        fit = passes(programs[j], examples)
+        if clock() > limit:
             row["interrupted"] = True
-        finally:
-            signal.setitimer(signal.ITIMER_REAL, 0)
+            break
+        row["checked"] += 1
+        if fit:
+            row["bank_id"] = j
+            return programs[j]
     row["lookup_cap"] = clock() >= limit
     return None
 
@@ -122,10 +114,29 @@ def timed(task, scorer, library, programs, index):
     program = None
     start = clock()
     if programs:
-        program = lookup(task, programs, index, start, row)
+        try:
+            try:
+                signal.setitimer(signal.ITIMER_REAL, LOOKUP)
+                program = lookup(task, programs, index, start, row)
+            finally:
+                signal.setitimer(signal.ITIMER_REAL, 0)
+        except TimeoutError:
+            row.update(lookup_cap=True, interrupted=True)
+            row.pop("bank_id", None)
+            program = None
         row["lookup_s"] = clock() - start
     if program is None:
-        program = fallback(task, scorer, library, start + TOTAL, row)
+        # The beam checks its own deadline between operations. Backstop a
+        # single long operation too, and never retain a late result.
+        try:
+            try:
+                signal.setitimer(signal.ITIMER_REAL, max(1e-6, start + TOTAL - clock()))
+                program = fallback(task, scorer, library, start + TOTAL, row)
+            finally:
+                signal.setitimer(signal.ITIMER_REAL, 0)
+        except TimeoutError:
+            row.update(source="fallback", termination="wall_clock_cap")
+            program = None
     else:
         row.update(source="bank", termination="fit")
     previous = library
@@ -167,7 +178,8 @@ def compare():
         child.close()
         workers[arm] = parent, process
     for pipe, _ in workers.values():
-        assert pipe.recv() == "ready"
+        ready = pipe.recv()
+        assert ready == "ready"
     with (OUT / "timed.jsonl").open("x") as f:
         for i, task in enumerate(tasks):
             shown = replace(
