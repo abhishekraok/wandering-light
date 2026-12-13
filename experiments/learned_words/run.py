@@ -219,71 +219,107 @@ def paired(pair: dict) -> tuple[int, int]:
     return pair["gains"] - pair["losses"], pair["unpaired"]
 
 
+# Settings of the registered cells; the config records every value as text.
+REGISTERED = {"fits": "8", "slice": "tune", "seed": "0"}
+REGISTERED_WIDTH = {"learned": "4096", "authored": "1024"}
+
+
 def fits_read(args) -> None:
-    """Apply the registered rules 0-3 to the shortest-fit summaries."""
-    cells = {}
+    """Apply the registered rules 0-3 to the shortest-fit summaries.
+
+    Settings that differ from the registered cells are reported as caveats; a
+    library and budget given twice is not read, the other cells still are.
+    """
+    found = defaultdict(list)
     for path in args.files:
         meta = json.loads(path.read_text())
         lib = "authored" if meta["words_spec"] == "authored" else "learned"
-        cells[lib, int(meta["config"]["attempts"])] = (path, meta["summary"]["fits"])
+        config = meta["config"]
+        wanted = REGISTERED | {"width": REGISTERED_WIDTH[lib]}
+        differ = [f"{k} {config.get(k)} not {v}" for k, v in wanted.items()
+                  if config.get(k) != v]  # fmt: skip
+        if differ:
+            print(f"CAVEAT: {path}: {', '.join(differ)}")
+        found[lib, int(config["attempts"])].append((path, meta["summary"]["fits"]))
+    cells = {}
+    for (lib, budget), given in found.items():
+        if (lib, budget) not in FROZEN_FIRST:
+            print(f"CAVEAT: {lib} at {budget} is not a registered cell; not read")
+        elif len(given) > 1:
+            names = ", ".join(str(p) for p, _ in given)
+            print(f"CAVEAT: {lib} at {budget} given {len(given)} times ({names});"
+                  " that cell is not read")  # fmt: skip
+        else:
+            cells[lib, budget] = given[0]
     for lib in ("learned", "authored"):
         low, high = (lib, 250000), (lib, 1000000)
-        if low not in cells or high not in cells:
-            print(f"READING: {lib}: incomplete, a cell is missing; not read")
-            continue
-        first = {b: cells[b][1]["first"]["solved"] for b in (low, high)}
-        ok = all(first[b] == FROZEN_FIRST[b] for b in first)
-        print(
-            f"READING: rule 0, {lib}: first {first[low]} / {first[high]} against"
-            f" frozen {FROZEN_FIRST[low]} / {FROZEN_FIRST[high]}:"
-            f" {'reproduced' if ok else 'differs; the other rules are not read'}"
-        )
-        if not ok:
-            continue
-        nets = [paired(cells[b][1]["shortest_vs_first"]) for b in (low, high)]
-        ends = {
-            "helps" if min(v) >= 6 else "hurts" if min(v) <= -3 else "no effect"
-            for v in ([n - u for n, u in nets], [n + u for n, u in nets])
-        }
-        reading = ends.pop() if len(ends) == 1 else "inconclusive"
-        shown = ", ".join(f"{n:+d} ({u} unpaired)" for n, u in nets)
-        print(f"READING: rule 1, {lib}: shortest - first {shown}: {reading}")
-        # Rule 2: shortest at 250k against first at 1M, paired by task.
-        rows = []
+
+        def at(b):
+            return f"{b[1] // 1000}k [{cells[b][0].name}]"
+
+        passed = []
+        checks = []
         for b in (low, high):
-            lines = rows_of(cells[b][0]).read_text().splitlines()
-            rows.append(
-                {r["behaviour"]: r for r in map(json.loads, filter(None, lines))}
+            if b not in cells:
+                checks.append(f"{b[1] // 1000}k missing")
+                continue
+            first = cells[b][1]["first"]["solved"]
+            ok = first == FROZEN_FIRST[b]
+            passed += [b] if ok else []
+            verdict = "reproduced" if ok else "differs, not read"
+            checks.append(f"{at(b)} {first} against {FROZEN_FIRST[b]}: {verdict}")
+        print(f"READING: rule 0, {lib}: {'; '.join(checks)}")
+        if len(passed) < 2:
+            for rule in (1, 2):
+                print(f"READING: rule {rule}, {lib}: not read, needs both cells")
+        else:
+            nets = [paired(cells[b][1]["shortest_vs_first"]) for b in passed]
+            ends = {
+                "helps" if min(v) >= 6 else "hurts" if min(v) <= -3 else "no effect"
+                for v in ([n - u for n, u in nets], [n + u for n, u in nets])
+            }
+            reading = ends.pop() if len(ends) == 1 else "inconclusive"
+            shown = ", ".join(
+                f"{at(b)} {n:+d} ({u} unpaired)"
+                for b, (n, u) in zip(passed, nets, strict=True)
             )
-        tasks = rows[0].keys() | rows[1].keys()
-        both = [
-            (rows[0][t].get("solved_shortest", rows[0][t]["solved"]),
-             rows[1][t]["solved"])
-            for t in tasks if t in rows[0] and t in rows[1]
-        ]  # fmt: skip
-        both = [(a, b) for a, b in both if a is not None and b is not None]
-        gains = sum(a and not b for a, b in both)
-        losses = sum(b and not a for a, b in both)
-        unpaired = len(tasks) - len(both)
-        reading = threshold(
-            gains - losses,
-            unpaired,
-            lambda n: "worth a budget step" if n >= 0 else "not worth a budget step",
-        )
-        print(
-            f"READING: rule 2, {lib}: shortest at 250k against first at 1M:"
-            f" {gains} gains, {losses} losses, {unpaired} unpaired: {reading}"
-        )
-        room = [paired(cells[b][1]["oracle_vs_shortest"]) for b in (low, high)]
-        verdicts = [
-            f"{n:+d} ({u} unpaired) "
-            + threshold(n, u, lambda x: "chooser room" if x >= 6 else "no room")
-            for n, u in room
-        ]
-        print(
-            f"READING: rule 3, {lib}: oracle - shortest at 250k {verdicts[0]};"
-            f" at 1M {verdicts[1]}"
-        )
+            print(f"READING: rule 1, {lib}: shortest - first {shown}: {reading}")
+            # Rule 2: shortest at 250k against first at 1M, paired by task.
+            rows = []
+            for b in (low, high):
+                lines = rows_of(cells[b][0]).read_text().splitlines()
+                rows.append(
+                    {r["behaviour"]: r for r in map(json.loads, filter(None, lines))}
+                )
+            tasks = rows[0].keys() | rows[1].keys()
+            both = [
+                (rows[0][t].get("solved_shortest", rows[0][t]["solved"]),
+                 rows[1][t]["solved"])
+                for t in tasks if t in rows[0] and t in rows[1]
+            ]  # fmt: skip
+            both = [(a, b) for a, b in both if a is not None and b is not None]
+            gains = sum(a and not b for a, b in both)
+            losses = sum(b and not a for a, b in both)
+            unpaired = len(tasks) - len(both)
+            reading = threshold(
+                gains - losses,
+                unpaired,
+                lambda n: (
+                    "worth a budget step" if n >= 0 else "not worth a budget step"
+                ),
+            )
+            print(
+                f"READING: rule 2, {lib}: shortest at {at(low)} against first at"
+                f" {at(high)}: {gains} gains, {losses} losses, {unpaired} unpaired:"
+                f" {reading}"
+            )
+        verdicts = []
+        for b in passed:  # rule 3 is per cell
+            n, u = paired(cells[b][1]["oracle_vs_shortest"])
+            room = threshold(n, u, lambda x: "chooser room" if x >= 6 else "no room")
+            verdicts.append(f"{at(b)} {n:+d} ({u} unpaired) {room}")
+        shown = "; ".join(verdicts) or "not read, no cell passed rule 0"
+        print(f"READING: rule 3, {lib}: oracle - shortest {shown}")
 
 
 def summarize(rows: list[dict], fits: int = 1) -> dict:

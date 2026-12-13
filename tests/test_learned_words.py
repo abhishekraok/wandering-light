@@ -366,46 +366,94 @@ def test_a_fit_that_raises_in_grading_keeps_the_others(monkeypatch):
     assert (chosen["solved_first"], chosen["solved_oracle"]) == (True, True)
 
 
-def test_fits_read_applies_the_registered_rules(tmp_path, capsys):
+def fits_cell(tmp_path, lib, budget, first, net, unpaired, room, rows, **config):
     import json
 
+    pair = {"gains": max(net, 0), "losses": max(-net, 0), "unpaired": unpaired}
+    fits = {
+        "first": {"solved": first},
+        "shortest_vs_first": pair,
+        "oracle_vs_shortest": {"gains": room, "losses": 0, "unpaired": 0},
+    }
+    width = "1024" if lib == "authored" else "4096"
+    registered = {"fits": "8", "slice": "tune", "seed": "0", "width": width}
+    meta = {
+        "words_spec": "authored" if lib == "authored" else "words.json",
+        "config": registered | config | {"attempts": str(budget)},
+    }
+    path = tmp_path / f"{lib}-{budget}-{len(list(tmp_path.iterdir()))}.json"
+    path.write_text(json.dumps(meta | {"summary": {"fits": fits}}))
+    rows_of(path).write_text("".join(json.dumps(r) + "\n" for r in rows))
+    return path
+
+
+def fits_row(task, solved, shortest=None):
+    out = {"behaviour": task, "solved": solved}
+    return out | ({} if shortest is None else {"solved_shortest": shortest})
+
+
+def read_fits(files, capsys):
     from experiments.learned_words import run
 
-    def cell(lib, budget, first, net, unpaired, room, rows):
-        pair = {"gains": max(net, 0), "losses": max(-net, 0), "unpaired": unpaired}
-        fits = {
-            "first": {"solved": first},
-            "shortest_vs_first": pair,
-            "oracle_vs_shortest": {"gains": room, "losses": 0, "unpaired": 0},
-        }
-        spec = "authored" if lib == "authored" else "words.json"
-        path = tmp_path / f"{lib}-{budget}.json"
-        meta = {"words_spec": spec, "config": {"attempts": str(budget)}}
-        path.write_text(json.dumps(meta | {"summary": {"fits": fits}}))
-        rows_of(path).write_text("".join(json.dumps(r) + "\n" for r in rows))
-        return path
+    run.fits_read(argparse.Namespace(files=files))
+    return capsys.readouterr().out.splitlines()
 
-    def row(task, solved, shortest=None):
-        out = {"behaviour": task, "solved": solved}
-        return out | ({} if shortest is None else {"solved_shortest": shortest})
 
+def test_fits_read_applies_the_registered_rules(tmp_path, capsys):
+    row = fits_row
     files = [
         # learned: shortest at 250k solves b, which first at 1M misses
-        cell("learned", 250000, 85, 6, 0, 7, [row("a", True, True), row("b", False, True)]),
-        cell("learned", 1000000, 95, 7, 0, 2, [row("a", True), row("b", False)]),
+        fits_cell(tmp_path, "learned", 250000, 85, 6, 0, 7, [row("a", True, True), row("b", False, True)]),
+        fits_cell(tmp_path, "learned", 1000000, 95, 7, 0, 2, [row("a", True), row("b", False)]),
         # authored: an unpaired task could flip rule 1 and rule 2
-        cell("authored", 250000, 90, 6, 1, 0, [row("a", None, None)]),
-        cell("authored", 1000000, 104, 8, 0, 0, [row("a", True)]),
+        fits_cell(tmp_path, "authored", 250000, 90, 6, 1, 0, [row("a", None, None)]),
+        fits_cell(tmp_path, "authored", 1000000, 104, 8, 0, 0, [row("a", True)]),
     ]  # fmt: skip
-    run.fits_read(argparse.Namespace(files=files))
-    lines = capsys.readouterr().out.splitlines()
+    lines = read_fits(files, capsys)
     assert all(line.startswith("READING: rule ") for line in lines)
     assert len(lines) == 8
-    assert lines[0].endswith(": reproduced")
+    assert lines[0].endswith("95 against 95: reproduced")
+    assert files[0].name in lines[0]
     assert lines[1].endswith(": helps")
     assert lines[2].endswith("1 gains, 0 losses, 0 unpaired: worth a budget step")
-    assert lines[3].endswith(
-        "+7 (0 unpaired) chooser room; at 1M +2 (0 unpaired) no room"
-    )
+    assert lines[3].endswith("+2 (0 unpaired) no room")
+    assert "+7 (0 unpaired) chooser room" in lines[3]
     assert lines[5].endswith(": inconclusive")
     assert lines[6].endswith("0 gains, 0 losses, 1 unpaired: inconclusive")
+
+
+def test_fits_read_flags_unregistered_settings_and_skips_a_duplicated_cell(
+    tmp_path, capsys
+):
+    row = [fits_row("a", True, True)]
+    files = [
+        fits_cell(tmp_path, "learned", 250000, 85, 0, 0, 0, row),
+        fits_cell(tmp_path, "learned", 250000, 85, 0, 0, 0, row, fits="2"),
+        fits_cell(tmp_path, "learned", 1000000, 95, 0, 0, 0, row),
+        fits_cell(tmp_path, "authored", 250000, 90, 0, 0, 0, row, width="4096"),
+    ]
+    lines = read_fits(files, capsys)
+    caveats = [line for line in lines if line.startswith("CAVEAT:")]
+    assert any(str(files[1]) in c and "fits 2 not 8" in c for c in caveats)
+    assert any(str(files[3]) in c and "width 4096 not 1024" in c for c in caveats)
+    duplicate = next(c for c in caveats if "given 2 times" in c)
+    assert str(files[0]) in duplicate and str(files[1]) in duplicate
+    learned = next(line for line in lines if "rule 0, learned" in line)
+    assert "250k missing" in learned and "1000k [" in learned
+    assert any("rule 1, learned: not read" in line for line in lines)
+    # A mismatched but single cell is still read, with its caveat above.
+    assert any("rule 0, authored: 250k [" in line for line in lines)
+
+
+def test_rule_three_is_read_for_the_cell_that_passes_rule_zero(tmp_path, capsys):
+    row = [fits_row("a", True, True)]
+    files = [
+        fits_cell(tmp_path, "learned", 250000, 85, 0, 0, 7, row),
+        fits_cell(tmp_path, "learned", 1000000, 94, 0, 0, 7, row),
+    ]
+    lines = read_fits(files, capsys)
+    rule0 = next(line for line in lines if "rule 0, learned" in line)
+    assert rule0.endswith("94 against 95: differs, not read")
+    assert any("rule 1, learned: not read" in line for line in lines)
+    rule3 = next(line for line in lines if "rule 3, learned" in line)
+    assert "250k [" in rule3 and "chooser room" in rule3 and "1000k" not in rule3
