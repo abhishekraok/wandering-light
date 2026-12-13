@@ -678,7 +678,31 @@ unsigned value_distance(const VM& vm, Id left, Id right) {
            4 * ((a.number < 0) != (b.number < 0));
 }
 
+// Each missing or extra item costs as much as the worst value mismatch.
+constexpr unsigned item_penalty = 32;
+
+// A goal of several items: value_distance position by position from the top,
+// plus item_penalty for each item one stack has and the other lacks.
+unsigned stack_distance(const VM& vm, const Probes& state, const Probes& goal, unsigned n_probes) {
+    unsigned total = 0;
+    for (unsigned row = 0; row < n_probes; ++row) {
+        Id actual = state[row];
+        Id target = goal[row];
+        while (actual && target) {
+            total += value_distance(vm, vm.stacks[actual].value, vm.stacks[target].value);
+            actual = vm.stacks[actual].rest;
+            target = vm.stacks[target].rest;
+        }
+        total += item_penalty * (vm.stacks[actual].height + vm.stacks[target].height);
+    }
+    return total;
+}
+
 unsigned semantic_distance(const VM& vm, const Probes& state, const Probes& goal, unsigned n_probes) {
+    // A one-item goal on every probe keeps the original scoring below, unchanged.
+    for (unsigned row = 0; row < n_probes; ++row) {
+        if (vm.stacks[goal[row]].height != 1) return stack_distance(vm, state, goal, n_probes);
+    }
     unsigned width = 4;
     unsigned height_cost = 0;
     Probes cursor = state;
@@ -968,6 +992,25 @@ private:
 };
 
 }  // namespace
+
+// For tests: the beam's score of each state stack against its goal stack, on
+// a wire of (state, goal) pairs read like the search's examples.
+extern "C" long traced_beam_score(const std::int64_t* wire, std::size_t wire_len, unsigned n) {
+    try {
+        if (!wire || !n || n > max_probes) return -1;
+        Deadline deadline(Clock::now() + std::chrono::seconds(10));
+        VM vm;
+        Reader reader(wire, wire_len, vm, deadline);
+        Probes state{}, goal{};
+        for (unsigned i = 0; i < n; ++i) {
+            state[i] = reader.stack();
+            goal[i] = reader.stack();
+        }
+        return reader.finished() ? static_cast<long>(semantic_distance(vm, state, goal, n)) : -1;
+    } catch (...) {
+        return -1;
+    }
+}
 
 extern "C" const char* traced_beam_opcode(unsigned index) {
     return index < words.size() ? words[index] : nullptr;

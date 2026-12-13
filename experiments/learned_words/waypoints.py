@@ -33,6 +33,11 @@ ARMS = [("oracle", k) for k in (1, 2, 3, 4, "L")]
 ARMS += [("control", k) for k in (2, 3, 4, "L")]  # control k=1 is oracle k=1
 OPS_BANDS = ((1, 10), (11, 20), (21, 40), (41, 80), (81, 10**9))
 MIN_WIDTH = 64
+WIDTH_RULES = {
+    "scaled": f"stage width = max({MIN_WIDTH}, width // stages): budget and width "
+    "both divide by the stage count, so each stage reaches the direct search's depth",
+    "fixed": "stage width = width",
+}
 
 
 def cut_points(program) -> list[int]:
@@ -290,6 +295,9 @@ def solve(args) -> None:
     meta |= {
         "config": {k: str(v) for k, v in vars(args).items() if k != "func"},
         "eligibility": eligibility(pairs, args.max_piece),
+        "width_rule": WIDTH_RULES[args.width_rule],
+        "scorer": "one-item goal: unchanged; several items: value distance by "
+        "position from the top, plus 32 per missing or extra item",
     }
     out = Path(args.out)
     partial = out.with_suffix(".rows.jsonl.partial")

@@ -86,7 +86,10 @@ def _engine():
         ctypes.POINTER(ctypes.c_int),
     )
     native_search.restype = ctypes.c_int
-    return native_search, opcodes
+    score = library.traced_beam_score
+    score.argtypes = (ctypes.POINTER(ctypes.c_int64), ctypes.c_size_t, ctypes.c_uint)
+    score.restype = ctypes.c_long
+    return native_search, opcodes, score
 
 
 def build() -> None:
@@ -100,7 +103,7 @@ class Library:
     def __init__(self, words: Sequence[tuple[str, Sequence[str]]]):
         if not 1 <= len(words) <= MAX_WORDS:
             raise ValueError(f"native beam takes 1-{MAX_WORDS} words")
-        _, opcodes = _engine()
+        _, opcodes, _ = _engine()
         self.names = tuple(name for name, _ in words)
         self.bodies = tuple(tuple(body) for _, body in words)
         offsets = [0]
@@ -130,6 +133,27 @@ def _encode_value(value: Value, wire: list[int], opcodes: dict[str, int]) -> Non
             wire.extend((3, opcodes[name]))
         case Mark():
             wire.append(4)
+
+
+def _encode_pairs(pairs, opcodes: dict[str, int]) -> list[int]:
+    wire = []
+    for pair in pairs:
+        for text in pair:
+            stack = parse_stack(text, basis=BASIS)
+            wire.append(len(stack))
+            for value in stack:
+                _encode_value(value, wire, opcodes)
+    return wire
+
+
+def score(states: Sequence[str], goals: Sequence[str]) -> int:
+    """The beam's distance from the state stacks to the goal stacks (tests)."""
+    _, opcodes, native_score = _engine()
+    wire = _encode_pairs(zip(states, goals, strict=True), opcodes)
+    result = native_score((ctypes.c_int64 * len(wire))(*wire), len(wire), len(states))
+    if result < 0:
+        raise ValueError("native beam could not score these stacks")
+    return result
 
 
 class Result(NamedTuple):
@@ -170,15 +194,9 @@ def search(
     if not 1 <= width <= 16384 or not 0 <= seed < 1 << 64:
         raise ValueError("native beam width or seed is out of bounds")
 
-    native_search, opcodes = _engine()
-    wire = []
+    native_search, opcodes, _ = _engine()
     try:
-        for pair in zip(shown, outputs, strict=True):
-            for text in pair:
-                stack = parse_stack(text, basis=BASIS)
-                wire.append(len(stack))
-                for value in stack:
-                    _encode_value(value, wire, opcodes)
+        wire = _encode_pairs(zip(shown, outputs, strict=True), opcodes)
     except (KeyError, MachineError, OverflowError, RecursionError):
         return Result(None, None, "unsupported")
 
