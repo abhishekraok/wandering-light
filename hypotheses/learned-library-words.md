@@ -236,7 +236,7 @@ history), `arm2-r{1,2,3}-words.json`, `arm4-words.json`; tuning cells
 
 **Where the code is.** The beam, the mining driver and their tests are on branch `claude/learned-library-words` at `a47e77e`, not on `main`; the code links above point there. Every dev program in the four arms and the repeat was regraded on `main` with the unmodified grader and agrees with the counts above (131, 175, 153, 181 and 171 of 600), and every program is in base ops. The follow-up's code is at `61add95` on the same branch, and its six dev reads were regraded the same way (115, 166, 174, 132, 177 and 192 of 600).
 
-**Review (December 13).** Codex reviewed the branch at `61add95` at high effort: five medium and six minor findings, none blocking, kept in the run directory as `codex-review-61add95.md`. Four of the medium ones are failure paths in the driver (ungraded rows counted in denominators, results reused by file name after a changed or interrupted rerun, an attempts budget of zero meaning unlimited). None of them touched these results: no row in the 121 saved result files is ungraded, each of the 40 budget-named result files records the budget in its name, and every dev program was regraded independently and agrees. The fifth is about wording: a paired test that finds no winner does not show a match, so the comparison with the authored macros is now reported as inconclusive.
+**Review (December 13).** Codex reviewed the branch at `61add95` at high effort: five medium and six minor findings, none blocking, kept in the run directory as `codex-review-61add95.md`. Four of the medium ones are failure paths in the driver (ungraded rows counted in denominators, results reused by file name after a changed or interrupted rerun, an attempts budget of zero meaning unlimited). None of them touched these results: no row in the 121 saved result files is ungraded, each of the 40 budget-named result files records the budget in its name, and every dev program was regraded independently and agrees. The fifth is about wording: a paired test that finds no winner does not show a match, so the comparison with the authored macros is now reported as inconclusive. The ten code findings were fixed on the branch at `be195b6` (tests and lint only; no result was rerun). One of them changes a count: results before that commit report the attempts budget plus one.
 
 ## Follow-up registration: learned against authored at a work budget · December 12, 12:25 pm PT
 
@@ -348,6 +348,8 @@ solves and 70 only authored (sign test p = 0.54); at 1M, 60 and 75
 - **Where they differ.** Authored macros win at 3 trace steps (39 against 22,
   44 against 26); learned words win at 4–5 steps (15 against 8, 17 against 11).
   More budget helps authored more (+18 tasks from 250k to 1M against +11).
+  The training slice does not show this by-length pattern (see the
+  December 13 analysis below), so read it as one dev draw, not a finding.
 - **Memorising.** Authored fits fail held-out more often: 78 of 252 fits at
   250k and 119 of 311 at 1M, against 35 of 201 and 45 of 222 for learned.
 
@@ -379,3 +381,83 @@ with `.rows.jsonl`, `.log`, `.time`; tuning cells `b*-tune-*.json` (authored
 with the 12M table: `*-a12m.json`), repeats `*-repeat.json`;
 `budget-choices.json`; `figure-budget.png` and `figure-budget.json`; launch
 scripts `launch/budget-*.sh` and `launch/budget-choose.py`.
+
+## Follow-up analysis: why the two libraries differ · December 13
+
+**What ran.** A read-only analysis of the saved rows on the 291-task tuning
+slice, in the frozen cells `b{250000,1000000}-tune-learned-w4096` and
+`b{250000,1000000}-tune-authored-w1024-a12m`. No search was run and the dev
+rows were not opened, because the purpose is to change the mining rule. An
+Opus 5.5 subagent did the analysis; the counts of tasks only one arm solves,
+the corpus op counts and the wrong-fit counts below were recounted
+independently from the same files and agree.
+
+**They differ by kind of concept, not by task length.** Tasks only one arm
+solves, at 1M attempts (250k in brackets):
+
+| Trace steps (tasks) | Learned only | Authored only |
+|---|---|---|
+| 0–1 (47) | 14 (13) | 8 (6) |
+| 2 (84) | 18 (14) | 16 (12) |
+| 3 (47) | 6 (7) | 9 (8) |
+| 4–5 (78) | 4 (4) | 16 (16) |
+| 6–8 (34) | 0 (1) | 2 (2) |
+| All (291) | 42 (39) | 51 (44) |
+
+- **Authored only.** 47 of the 51 tasks use a macro that expands to control
+  flow (`ifte`, `filter`, `nil`, a comparison or `dip`): sort, reverse,
+  min2/max2, range, pack2/3, differences, dedup, max/min. 25 need only one or
+  two actions.
+- **Learned only.** 30 of the 42 use a word that fuses an operator with a
+  constant (multiply by 10, halve, multiply by 3, push 4). The authored arm
+  needs two actions for the same step, and ran out of budget on 31 of these
+  tasks and stopped on a wrong fit on the other 11.
+- **Dev's by-length pattern is not on the slice.** There the authored arm
+  leads at 4–5 steps (16 against 4). One task family supplies 5 of the
+  learned-only tasks and another 4 of the authored-only ones, so a split by
+  length on 47 to 84 tasks is fragile.
+
+**The mining rule could not have found the control-flow words: its corpus has
+none.** The round-3 corpus is what the 28-op search solved (641 programs,
+5,317 base ops). `ifte` appears in no family, `lt?` and `eq?` in one each,
+`filter` in two, `nil` in three, `dip` in ten. Run on the witness corpus,
+whose programs were found with the authored macros, the same rule recovers 23
+authored macros exactly, including reverse, pack2, max, min, abs and mod; but
+58 of its 128 words then cross a bracket (for example `] ifte ] fold`).
+
+**What the 64 learned words are.** 15 are never used in a tuning-slice solve
+in any of the eight learned budget cells, and four of those appear only in
+wrong fits. About 21 are one pattern with a different constant or quoted
+function (add k, multiply by k, map f, fold f). Two compute the identical
+function. One 16-op word from two families won because the gain counts word-level
+tokens saved (2 families × 5 beats a pair seen in 9 families).
+
+**Wrong fits.** A fit is a program that matches the shown examples. Authored
+fits fail held-out in 54 of 144 cases at 250k (38%) and 71 of 175 at 1M (41%);
+learned in 25 of 110 (23%) and 37 of 132 (28%). Failing authored fits expand to
+a median of 52 and 107 base ops, against 12 and 14 for fits that pass. The
+macros behind them map many inputs to one output (isqrt, digit-sum, log2,
+abs, last), so they match four shown examples by coincidence. The beam
+returns its first fit, so a wrong fit ends that task's search.
+
+**Limits.** The tuning slice chose the library size and the beam width, so
+word usage on it is not held out from that choice. No rerun. The held-out
+examples behind each wrong fit were not opened, and why dev's by-length
+pattern differs from the slice's is unexplained. Whether the beam's
+stack-distance ranking favours a fused constant over a pushed one was not
+checked.
+
+**Candidate changes, none run.**
+1. Choose words by how the search uses them: drop a word with no solves, or
+   with more wrong fits than solves, on held-out train tasks. Then choose the
+   library size again on the slice and compare with 85 and 95 solves.
+2. Mine only bracket-balanced fragments, and give a word a slot for a
+   constant or a quoted function. Balanced-only mining needs no engine change;
+   slots do.
+3. Give the rule a corpus with control flow: search the mining split's
+   unsolved families harder with the current library until `ifte` reaches at
+   least two families, re-mine, and compare on the slice. This is the largest
+   lever, since 47 of the authored arm's 51 extra solves need control flow.
+4. Among several fits, prefer the one with the shortest expansion in base
+   ops, given how far apart failing and passing fits are in length. This
+   needs the beam to return more than its first fit.
