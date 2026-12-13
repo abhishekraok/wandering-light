@@ -461,3 +461,51 @@ checked.
 4. Among several fits, prefer the one with the shortest expansion in base
    ops, given how far apart failing and passing fits are in length. This
    needs the beam to return more than its first fit.
+
+## Follow-up registration: dropping words the search does not use · December 13, 9:50 am PT
+
+**Question.** Does the 64-word library carry words the search does not use,
+and does dropping them raise the solve rate at equal search work? This is
+candidate change 1 above, and what the library-learning literature recommends
+after every mining round.
+
+**Why it may have little room.** On the tuning slice 15 of the 64 words appear
+in no solve, but the slice has 291 tasks. On the 2,053 tasks the words were
+mined from, most of them probably appear in some solve.
+
+**Step 1: measure the room (one run).** The frozen 64 words at width 4,096 and
+250k attempts a task on the mining split, the 2,053 train tasks outside the
+tuning slice. `prune.py` then drops a word that appears in no graded solve, or
+in more wrong fits than solves.
+
+**Step 2, only if step 1 drops at least 10 words.** On the tuning slice at 250k
+and 1M attempts, width 4,096: the full 64 words again, and the kept words. The
+rerun of the full library should reproduce the frozen cells (85 and 95 solves),
+because the driver changed after the review. If it does not, report the
+difference and compare the pruned library with the rerun.
+
+**Prediction.** Step 1 drops fewer than 10 words (my guess is about 5) and the
+test ends there: choosing the library size by solve rate already kept it lean.
+If step 2 runs, +1 to +5 tasks of 291 at each budget.
+
+**Reading.** Written so that whoever reads the output can apply it.
+- Step 1 drops fewer than 10 words: "little room". Record the count and the
+  dropped words. No step 2.
+- Step 2: "helps" if the pruned library is ahead by at least 6 tasks (2 points)
+  at both budgets; "hurts" if it is behind by at least 6 at either; otherwise
+  "no effect".
+- What each would change: "helps" means prune inside every mining round and
+  run the rounds again. "Hurts" means use on the mined tasks does not predict
+  use on other families, so do not prune by use.
+
+**Limits known now.** One seed. Use is counted on the tasks the words were
+mined from. The library size and the width were chosen on the tuning slice,
+which favours the unpruned library. Dev is not read.
+
+**Launch.** `launch/prune-when-quiet.sh` in the run directory waits for the
+machine's one-minute load to stay under 9 for two minutes, then runs
+`launch/prune.sh` under the 12 GB memory cap on 8 cores: about 4 minutes for
+step 1 and 6 for step 2. It writes `prune-mine-b250000.json`,
+`prune-words.json`, `prune.log` and, if step 2 runs,
+`prune-b{250000,1000000}-tune-{full,pruned}.json`. Its process id is in
+`prune-when-quiet.pid`. Not started at the time of this commit.
