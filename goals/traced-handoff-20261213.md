@@ -45,7 +45,9 @@ Both use the training split only, and neither has been run beyond 5-task
 plumbing smokes. Both passed Codex's high-effort review on December 13 after
 several fix rounds (the `codex-review-*.md` files in each run directory). Each
 has a checkout at the reviewed commit with a synced environment, and its tests
-pass there. Each needs the owner's go-ahead and a quiet machine.
+pass there. The owner decided on December 13 not to queue them from the
+Claude session and to leave launching them to the next agent. Run them one at
+a time when the machine is quiet (the pruning waiter uses the same 8 cores).
 
 **Shortest-fit selection** (the cheaper one: about 30 to 45 minutes on 8
 cores). Branch `claude/shortest-fit` at `6ef4dbd`; the registration is the
@@ -72,8 +74,6 @@ arms, predictions, what would change the plan) is the last section of
 - To read it: `result.json` in that run directory against the registration's
   "What would change the plan". An arm with ungraded tasks reports them; do
   not count them as misses.
-- The owner declined a run on December 13 and was asked again the same
-  morning; check for an answer before starting.
 
 **Landing them.** A result is written under its registration on the branch,
 and the branch lands on `main` with it. The two branches both change
@@ -88,7 +88,6 @@ the merged engine.
   (30.8%), and the frozen Codex system (59.0%, the best of 16 dev-scored
   configurations, so expect a lower test number). About 20 CPU-minutes. No
   explicit go has been given.
-- **Running shortest-fit selection and the waypoint oracle** (above).
 - **Landing any part of the Codex campaign branch** `codex/traced-stack-dsl`
   (about 19,900 lines, local to `~/.codex/worktrees/traced-stack-dsl/`, not
   pushed). The review lists seven things to fix first and the smallest pieces
