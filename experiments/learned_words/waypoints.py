@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import multiprocessing as mp
 import signal
 import sys
@@ -22,7 +23,13 @@ from contextlib import contextmanager
 from itertools import pairwise
 from pathlib import Path
 
-from wandering_light.stack_machine import Config, format_stack, parse_stack, run_body
+from wandering_light.stack_machine import (
+    Config,
+    MachineError,
+    format_stack,
+    parse_stack,
+    run_body,
+)
 from wandering_light.stack_pbe import BASIS, load, run_program
 from wandering_light.stack_pbe_eval import grade
 
@@ -33,6 +40,7 @@ ARMS = [("oracle", k) for k in (1, 2, 3, 4, "L")]
 ARMS += [("control", k) for k in (2, 3, 4, "L")]  # control k=1 is oracle k=1
 OPS_BANDS = ((1, 10), (11, 20), (21, 40), (41, 80), (81, 10**9))
 MIN_WIDTH = 64
+INCOMPLETE = ("timeout", "error")  # engine stops that did not spend the budget
 WIDTH_RULES = {
     "scaled": f"stage width = max({MIN_WIDTH}, width // stages): budget and width "
     "both divide by the stage count, so each stage reaches the direct search's depth",
@@ -107,10 +115,14 @@ def run_stack(program, text: str) -> tuple:
     return outcome[0]
 
 
+def height(texts) -> int:
+    return max(len(parse_stack(text, basis=BASIS)) for text in texts)
+
+
 def waypoints(pieces, inputs) -> list[tuple[list[str], int]]:
     """The shown stacks before piece 1 and after each piece, and their height."""
     texts = list(inputs)
-    points = [(texts, max(len(parse_stack(t, basis=BASIS)) for t in texts))]
+    points = [(texts, height(texts))]
     for piece in pieces:
         stacks = [run_stack(piece, text) for text in texts]
         texts = [format_stack(Config(stack)) for stack in stacks]
@@ -118,10 +130,36 @@ def waypoints(pieces, inputs) -> list[tuple[list[str], int]]:
     return points
 
 
+def continue_from(partials, given) -> tuple[int | None, tuple, list[str]]:
+    """The best-ranked partial program that runs on every shown stack.
+
+    The beam ranks on four probe examples; a fifth or sixth can refuse the
+    program. With none that runs, the next stage starts from the same stacks.
+    """
+    for rank, partial in enumerate(partials):
+        try:
+            with limit_seconds():
+                stacks = [run_stack(partial, text) for text in given]
+        except (RuntimeError, TimeoutError, MachineError, RecursionError):
+            continue
+        return rank, partial, [format_stack(Config(stack)) for stack in stacks]
+    return None, (), list(given)
+
+
+def stage_row(result, **extra) -> dict:
+    return extra | {
+        "found": result.program is not None,
+        "termination": result.termination,
+        "attempts": result.attempts,
+    }
+
+
 def evaluate(task, witness, library, base_width, arm, k, settings) -> dict:
     """One task, library and arm: search the stages, compose, grade.
 
     ``settings``: ``budget`` (attempts, all stages), ``max_piece``, ``width_rule``.
+    A stage the engine stopped early (timeout or error) did not spend its
+    budget, so its arm is left ungraded (``solved`` None), not counted a miss.
     """
     pieces = pieces_for(witness, k, settings.max_piece)
     row = {"behaviour": task.behaviour, "band": band(task), "arm": arm, "k": k}
@@ -144,19 +182,23 @@ def evaluate(task, witness, library, base_width, arm, k, settings) -> dict:
     try:
         program = None
         if arm == "oracle":
-            with limit_seconds():
-                points = waypoints(pieces, task.inputs)
+            # The task's own inputs and outputs bound the chain: with one piece
+            # this is the direct search, with nothing replayed first.
+            points = [(list(task.inputs), 0), (list(task.outputs), 0)]
+            if stages > 1:
+                with limit_seconds():
+                    points = waypoints(pieces, task.inputs)
+                reached = [parse_stack(t, basis=BASIS) for t in points[-1][0]]
+                wanted = [parse_stack(t, basis=BASIS) for t in task.outputs]
+                row["witness_reaches_outputs"] = reached == wanted
+            points[-1] = (list(task.outputs), height(task.outputs))
             found = []
-            for piece, (given, _), (wanted, height) in zip(
+            for piece, (given, _), (wanted, high) in zip(
                 pieces, points[:-1], points[1:], strict=True
             ):
                 result = search(given, wanted)
                 found.append(result.program)
-                row["stages"].append(
-                    {"ops": len(piece), "height": height, "attempts": result.attempts}
-                    | {"found": result.program is not None}
-                    | {"termination": result.termination}
-                )
+                row["stages"].append(stage_row(result, ops=len(piece), height=high))
             row["missing"] = [i for i, p in enumerate(found) if p is None]
             if not row["missing"]:
                 program = tuple(t for p in found for t in p)
@@ -164,20 +206,22 @@ def evaluate(task, witness, library, base_width, arm, k, settings) -> dict:
             given, prefix = list(task.inputs), ()
             for stage in range(stages):
                 result = search(given, task.outputs)
-                partial = result.partial or ()
-                row["stages"].append(
-                    {"found": result.program is not None, "partial_ops": len(partial)}
-                    | {"termination": result.termination, "attempts": result.attempts}
-                )
+                row["stages"].append(stage_row(result))
                 if result.program is not None:
                     program = prefix + result.program
                     break
-                if stage + 1 == stages:
+                if stage + 1 == stages or result.termination in INCOMPLETE:
                     break
+                rank, partial, given = continue_from(result.partials, given)
+                row["stages"][-1] |= {"partial_rank": rank, "partial_ops": len(partial)}
                 prefix += partial
-                with limit_seconds():
-                    given = [format_stack(Config(run_stack(partial, g))) for g in given]
         row["program"] = program
+        stopped = [
+            s["termination"] for s in row["stages"] if s["termination"] in INCOMPLETE
+        ]
+        if stopped:
+            row["outcome"] = f"incomplete: {stopped[0]}"
+            return row
         if program is None:
             row |= {"solved": False, "outcome": "not_found"}
             return row
@@ -216,34 +260,95 @@ def eligibility(pairs, limit: int) -> dict:
     return {name: dict(sorted(cell.items())) for name, cell in table.items()}
 
 
+def sign_test(gains: int, losses: int) -> float:
+    """Two-sided exact sign test on the discordant pairs."""
+    n = gains + losses
+    if not n:
+        return 1.0
+    tail = sum(math.comb(n, i) for i in range(min(gains, losses) + 1)) / 2**n
+    return min(1.0, 2 * tail)
+
+
+def label(arm: str, k) -> str:
+    return "direct" if k == 1 else f"{arm} k={k}"
+
+
 def summarize(rows: list[dict]) -> dict:
-    """Solve rates per library, arm and k; piece find rates; chain breaks."""
-    rates = defaultdict(lambda: defaultdict(lambda: [0, 0]))  # solved, graded
+    """Rates over eligible graded rows; paired comparisons on shared tasks.
+
+    A rate counts only rows eligible at that k and graded. The matched set is,
+    per library, the tasks eligible at k=4 and graded in every arm. A paired
+    comparison uses the tasks eligible and graded in both arms and records how
+    many tasks it dropped. Piece find rates count every completed stage search,
+    whether or not the composed program could be graded.
+    """
+    cells = defaultdict(dict)  # library -> (arm label) -> behaviour -> row
     outcomes, pieces = defaultdict(Counter), defaultdict(lambda: [0, 0])
-    matched = {r["behaviour"] for r in rows if r["k"] == 4 and r["eligible"]}
     for r in rows:
-        key = f"{r['library']} {r['arm']} k={r['k']}"
-        outcomes[key][r["outcome"]] += 1
-        if r["arm"] == "oracle" and r["outcome"] == "not_found":
+        name = label(r["arm"], r["k"])
+        cells[r["library"]].setdefault(name, {})[r["behaviour"]] = r
+        outcomes[f"{r['library']} {name}"][r["outcome"]] += 1
+        if r["arm"] == "oracle" and r["outcome"] == "not_found" and r.get("missing"):
             missing, last = r["missing"], len(r["stages"]) - 1
             where = "several" if len(missing) > 1 else "only last"
             if len(missing) == 1 and missing[0] != last:
                 where = "only first" if missing == [0] else "one middle"
-            outcomes[key]["missing: " + where] += 1
-        if r["solved"] is None:
-            continue
-        groups = ["all", "band " + r["band"], "ops " + ops_band(r["witness_ops"])]
-        groups += ["matched k=4"] if r["behaviour"] in matched else []
-        for group in groups:
-            rates[key][group][0] += r["solved"]
-            rates[key][group][1] += 1
+            outcomes[f"{r['library']} {name}"]["missing: " + where] += 1
         for s in r["stages"] if r["arm"] == "oracle" else ():
-            height = "height 1" if s["height"] == 1 else "height 2+"
-            cell = pieces[f"{r['library']} {height} ops {min(s['ops'], 16)}"]
-            cell[0] += s["found"]
-            cell[1] += 1
+            if s["termination"] not in INCOMPLETE:
+                high = "height 1" if s["height"] == 1 else "height 2+"
+                cell = pieces[f"{r['library']} {high} ops {min(s['ops'], 16)}"]
+                cell[0] += s["found"]
+                cell[1] += 1
+
+    def usable(r) -> bool:
+        return r["eligible"] and r["solved"] is not None
+
+    rates = defaultdict(lambda: defaultdict(lambda: [0, 0]))  # solved, graded
+    paired, matched_sizes = {}, {}
+    for library, arms in cells.items():
+        tasks = set.intersection(*(set(by) for by in arms.values()))
+        four = arms.get("oracle k=4", {})
+        matched = {
+            t for t in tasks
+            if t in four and four[t]["eligible"]
+            and all(usable(by[t]) for by in arms.values())
+        }  # fmt: skip
+        matched_sizes[library] = len(matched)
+        for name, by in arms.items():
+            for t, r in by.items():
+                if not usable(r):
+                    continue
+                groups = [
+                    "all",
+                    "band " + r["band"],
+                    "ops " + ops_band(r["witness_ops"]),
+                ]
+                groups += ["matched"] if t in matched else []
+                for group in groups:
+                    rates[f"{library} {name}"][group][0] += r["solved"]
+                    rates[f"{library} {name}"][group][1] += 1
+        for k in (2, 3, 4, "L"):
+            for a, b in ((f"oracle k={k}", "direct"), (f"oracle k={k}", f"control k={k}"),
+                         (f"control k={k}", "direct")):  # fmt: skip
+                if a not in arms or b not in arms:
+                    continue
+                both = [t for t in tasks if usable(arms[a][t]) and usable(arms[b][t])]
+                gains = sum(arms[a][t]["solved"] > arms[b][t]["solved"] for t in both)
+                losses = sum(arms[a][t]["solved"] < arms[b][t]["solved"] for t in both)
+                paired[f"{library} {a} vs {b}"] = {
+                    "tasks": len(both),
+                    "dropped": len(tasks) - len(both),
+                    "a_solved": sum(arms[a][t]["solved"] for t in both),
+                    "b_solved": sum(arms[b][t]["solved"] for t in both),
+                    "gains": gains,
+                    "losses": losses,
+                    "sign_test_p": sign_test(gains, losses),
+                }
     return {
         "rates": rates,
+        "paired": paired,
+        "matched_tasks": matched_sizes,
         "outcomes": outcomes,
         "pieces": dict(sorted(pieces.items())),
     }
@@ -267,8 +372,12 @@ def pairs_from(args, meta: dict) -> list:
     pairs, meta["caveats"] = [], []
     for w in load(args.witnesses)[: args.limit]:
         task = payload.get(w.behaviour, w)
-        if task.held_out_inputs != w.held_out_inputs or task.inputs != w.inputs:
-            meta["caveats"].append(f"{w.behaviour}: examples differ from payload")
+        if args.payload and w.behaviour not in payload:
+            meta["caveats"].append(f"{w.behaviour}: not in payload; graded on its copy")
+        if (task.inputs, task.held_out_inputs) != (w.inputs, w.held_out_inputs):
+            meta["caveats"].append(f"{w.behaviour}: inputs differ from payload")
+        if (task.outputs, task.held_out_outputs) != (w.outputs, w.held_out_outputs):
+            meta["caveats"].append(f"{w.behaviour}: outputs differ from payload")
         pairs.append((task, tuple(w.program)))
     return pairs
 
@@ -317,14 +426,24 @@ def solve(args) -> None:
     for key, groups in summary["rates"].items():
         cells = " ".join(f"{g}={s}/{n}" for g, (s, n) in sorted(groups.items()))
         print(f"{key:>24}: {cells}")
+    for key, c in summary["paired"].items():
+        print(
+            f"{key}: {c['a_solved']} vs {c['b_solved']} of {c['tasks']}"
+            f" (+{c['gains']} -{c['losses']}, p={c['sign_test_p']:.3g},"
+            f" {c['dropped']} dropped)"
+        )
+    print("matched tasks:", summary["matched_tasks"], "caveats:", len(meta["caveats"]))
     print(
         f"{out}: {len(rows)} rows, {len(pairs)} tasks in {meta['wall_seconds']:.0f} s"
     )
 
 
 def plan(args) -> None:
-    table = eligibility(pairs_from(args, {}), args.max_piece)
-    args.out.write_text(json.dumps(table, indent=1) + "\n")
+    meta = provenance(sys.argv) | {"witnesses_sha256": sha256(args.witnesses)}
+    pairs = pairs_from(args, meta)
+    meta["settings"] = {"max_piece": args.max_piece, "limit": args.limit}
+    meta["eligibility"] = eligibility(pairs, args.max_piece)
+    args.out.write_text(json.dumps(meta, indent=1) + "\n")
 
 
 def main() -> None:

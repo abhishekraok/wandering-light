@@ -284,7 +284,16 @@ Cut points are plentiful, because plumbing and constant-building sit at depth ze
 - eligibility as in the table above;
 - determinism check: on the 275 witnesses of at most 6 ops, oracle L and control L are the direct search again and must match it row for row.
 
-Comparisons are paired on the matched set, with a two-sided sign test.
+Comparisons are paired, with a two-sided sign test.
+
+**Changed after the Codex review of `c9d7c06` (December 13, before any measured run).**
+- **Control continuation:** the beam ranks partial programs on 4 probe examples, but tasks have 6 shown. A later stage now continues from the best-ranked of the beam's 16 best kept partial programs that runs on all 6 shown stacks. If none runs, it continues from the unchanged stacks. A partial that fails to replay no longer leaves the row ungraded.
+- **One-stage arms search the task itself:** direct and a one-piece oracle L search the task's inputs against its outputs, with no witness replay, so they equal one-stage control L by construction. Every oracle chain's last piece targets the task's own outputs; whether the witness reaches them is recorded.
+- **Engine stops:** a stage that the engine stopped by its time guard or an error did not spend its attempts. The arm is then ungraded (`incomplete`), not counted as a miss, and the stage keeps its termination in the row.
+- **Cohorts:** a rate counts only rows that are eligible at that k and graded. The control at k is included only for tasks the oracle can cut into k pieces. Each paired comparison uses the tasks eligible and graded in both arms, and records how many tasks it dropped. The matched set is, per library, the tasks with at least 4 pieces that are graded in every arm.
+- **Piece find rates** count every stage search that finished, whether or not the composed program could be graded.
+- A witness missing from the payload, or one whose inputs or outputs differ from the payload's, is recorded as a caveat. None occurs among the 1,911. `plan.json` now records the witness digest, settings, commit and dirty flag.
+- **Engine fix:** after a time-guard stop, the beam could report a best node it had not yet stored. Nodes are now listed only after they are stored.
 
 **Prediction** (matched set, solved on held-out):
 

@@ -37,6 +37,7 @@ if TYPE_CHECKING:
 
 MAX_DEPTH = 18
 MAX_WORDS = 1024
+MAX_PARTIALS = 16  # beam.cpp max_partials
 
 
 @cache
@@ -83,6 +84,7 @@ def _engine():
         ctypes.POINTER(ctypes.c_uint16),
         ctypes.POINTER(ctypes.c_uint64),
         ctypes.POINTER(ctypes.c_uint16),
+        ctypes.POINTER(ctypes.c_int),
         ctypes.POINTER(ctypes.c_int),
     )
     native_search.restype = ctypes.c_int
@@ -162,9 +164,10 @@ class Result(NamedTuple):
     termination: str
     attempts: int = 0
     depth: int = 0
-    # Base ops of the best node the beam kept (the program itself when found):
-    # what an execute-and-search-again loop continues from.
-    partial: tuple[str, ...] | None = None
+    # Base ops of the best nodes the beam kept, best first by its own ranking
+    # (just the program when found): what an execute-and-search-again loop
+    # continues from.
+    partials: tuple[tuple[str, ...], ...] = ()
 
 
 def search(
@@ -203,8 +206,9 @@ def search(
     encoded = (ctypes.c_int64 * len(wire))(*wire)
     stats = (ctypes.c_uint64 * 2)()
     result = (ctypes.c_uint16 * MAX_DEPTH)()
-    best = (ctypes.c_uint16 * MAX_DEPTH)()
-    best_length = ctypes.c_int(0)
+    best = (ctypes.c_uint16 * (MAX_DEPTH * MAX_PARTIALS))()
+    best_lengths = (ctypes.c_int * MAX_PARTIALS)()
+    n_best = ctypes.c_int(0)
     remaining_ms = int((deadline - time.perf_counter()) * 1000)
     if remaining_ms <= 0:
         return Result(None, None, "timeout")
@@ -225,10 +229,16 @@ def search(
         result,
         stats,
         best,
-        ctypes.byref(best_length),
+        best_lengths,
+        ctypes.byref(n_best),
     )
-    partial = tuple(
-        token for i in best[: best_length.value] for token in library.bodies[i]
+    partials = tuple(
+        tuple(
+            token
+            for i in best[k * MAX_DEPTH : k * MAX_DEPTH + best_lengths[k]]
+            for token in library.bodies[i]
+        )
+        for k in range(n_best.value)
     )
     reason = {
         -1: "exhausted",
@@ -239,10 +249,10 @@ def search(
         -6: "budget",
     }.get(length)
     if reason:
-        return Result(None, None, reason, *stats, partial)
+        return Result(None, None, reason, *stats, partials)
     if not 0 <= length <= MAX_DEPTH:
-        return Result(None, None, f"status {length}", *stats, partial)
+        return Result(None, None, f"status {length}", *stats, partials)
     chosen = result[:length]
     program = tuple(token for i in chosen for token in library.bodies[i])
     names = tuple(library.names[i] for i in chosen)
-    return Result(program, names, "found", *stats, program)
+    return Result(program, names, "found", *stats, (program,))

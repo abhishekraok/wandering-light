@@ -40,6 +40,7 @@ constexpr unsigned max_stack_height = 32;
 constexpr unsigned max_list_length = 192;
 constexpr unsigned max_list_depth = 12;
 constexpr unsigned max_list_size = 1024;
+constexpr unsigned max_partials = 16;  // best kept nodes reported on a miss
 
 struct DeadlineReached {};
 struct UnsupportedExamples {};
@@ -877,35 +878,40 @@ public:
             }
 
             select(candidates, width);
-            // Remember the best node kept so far, by the beam's own ranking.
-            if (!candidates.empty()) {
-                const auto& top = candidates.front();
-                const auto rank = std::tuple(top.semantic, top.node.tokens, top.node.sample);
-                if (!best_ || rank < best_rank_) {
-                    best_ = end;
-                    best_rank_ = rank;
-                }
-            }
             first = end;
             for (const auto& candidate : candidates) {
                 deadline_.tick();
                 retained.insert(candidate.node.state);
                 nodes_.push_back(candidate.node);
             }
+            // Only now are this layer's nodes stored: remember the best kept so
+            // far, by the beam's own ranking (candidates are sorted best first).
+            const auto keep = std::min<std::size_t>(candidates.size(), max_partials);
+            for (std::size_t i = 0; i < keep; ++i) {
+                const auto& c = candidates[i];
+                best_.push_back({std::tuple(c.semantic, c.node.tokens, c.node.sample),
+                                 static_cast<Id>(end + i)});
+            }
+            std::sort(best_.begin(), best_.end());
+            if (best_.size() > max_partials) best_.resize(max_partials);
         }
         deadline_.check();
         return -1;
     }
 
-    // The actions of the best node kept, root first; returns how many.
-    int partial(std::uint16_t* program) const {
-        std::array<std::uint16_t, max_depth_limit> path;
-        unsigned length = 0;
-        for (Id index = best_; index; index = nodes_[index].parent) {
-            path[length++] = static_cast<std::uint16_t>(nodes_[index].previous);
+    // The best kept nodes, best first, each as its actions from the root;
+    // writes one path per max_depth slots and returns how many.
+    int partials(std::uint16_t* paths, int* lengths, unsigned max_depth) const {
+        for (std::size_t k = 0; k < best_.size(); ++k) {
+            std::array<std::uint16_t, max_depth_limit> path;
+            unsigned length = 0;
+            for (Id index = best_[k].index; index; index = nodes_[index].parent) {
+                path[length++] = static_cast<std::uint16_t>(nodes_[index].previous);
+            }
+            std::reverse_copy(path.begin(), path.begin() + length, paths + k * max_depth);
+            lengths[k] = static_cast<int>(length);
         }
-        std::reverse_copy(path.begin(), path.begin() + length, program);
-        return static_cast<int>(length);
+        return static_cast<int>(best_.size());
     }
 
 private:
@@ -987,8 +993,12 @@ private:
     std::vector<unsigned> lengths_;
     std::unordered_map<std::uint64_t, Id> transitions_;
     std::vector<Node> nodes_;
-    Id best_ = 0;  // index into nodes_; 0 is the root, so none kept yet
-    std::tuple<double, unsigned, std::uint64_t> best_rank_{};
+    struct Kept {
+        std::tuple<double, unsigned, std::uint64_t> rank;
+        Id index;  // into nodes_, stored before it is listed here
+        bool operator<(const Kept& other) const { return rank < other.rank; }
+    };
+    std::vector<Kept> best_;  // at most max_partials, best first
 };
 
 }  // namespace
@@ -1019,15 +1029,16 @@ extern "C" const char* traced_beam_opcode(unsigned index) {
 // The caller provides n_actions + 1 offsets into the opcode data.
 // Returns the winning word count, -1 on exhaustion, -2 on invalid arguments
 // or a runtime error, -3 on timeout, -4 on unsupported input, -5 on arena limit,
-// -6 when max_attempts is spent. Unless the program is found, partial receives
-// the best node the beam kept (its own ranking, over all depths) and
-// partial_length its word count, 0 when no node was kept.
+// -6 when max_attempts is spent. Unless the program is found, partials receives
+// up to max_partials of the best nodes the beam kept (its own ranking, over all
+// depths), best first, one per max_depth slots, with their word counts in
+// partial_lengths and their number in n_partials (0 when no node was kept).
 extern "C" int traced_beam(
     const std::int64_t* wire, std::size_t wire_len, unsigned n_examples, unsigned n_probes,
     unsigned n_actions, const std::uint32_t* offsets, const std::uint8_t* data,
     std::size_t data_size, unsigned max_depth, unsigned beam_width, unsigned timeout_ms,
     std::uint64_t seed, std::uint64_t max_attempts, std::uint16_t* program, std::uint64_t* stats,
-    std::uint16_t* partial, int* partial_length
+    std::uint16_t* partials, int* partial_lengths, int* n_partials
 ) {
     const auto start = Clock::now();
     Deadline deadline(start + std::chrono::milliseconds(timeout_ms));
@@ -1047,13 +1058,18 @@ extern "C" int traced_beam(
             if (!reader.finished()) throw std::invalid_argument("extra data after examples");
             Search search(vm, deadline, inputs, goals, n_examples, n_probes, counts);
             search.prepare(n_actions, offsets, data, data_size);
+            const auto report = [&] {
+                if (partials && partial_lengths && n_partials) {
+                    *n_partials = search.partials(partials, partial_lengths, max_depth);
+                }
+            };
             try {
                 status = search.run(max_depth, beam_width, seed, max_attempts, program);
             } catch (...) {
-                if (partial && partial_length) *partial_length = search.partial(partial);
+                report();
                 throw;
             }
-            if (partial && partial_length) *partial_length = search.partial(partial);
+            report();
         }
     } catch (const DeadlineReached&) {
         status = -3;

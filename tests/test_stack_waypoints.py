@@ -7,6 +7,7 @@ import pytest
 from experiments.learned_words import beam
 from experiments.learned_words.run import words
 from experiments.learned_words.waypoints import (
+    continue_from,
     cut_points,
     evaluate,
     split_even,
@@ -108,13 +109,13 @@ def test_the_engine_returns_its_best_kept_node_when_it_runs_out():
     ]
     assert runs[0] == runs[1]
     assert runs[0].program is None
-    assert runs[0].partial  # some node was kept
-    for given in shown:  # and the partial program is legal where the beam ran it
+    assert 1 <= len(runs[0].partials) <= beam.MAX_PARTIALS  # nodes were kept
+    for given in shown:  # and the best is legal where the beam ran it
         assert not isinstance(
-            run_program(runs[0].partial, parse_stack(given, basis=BASIS)), str
+            run_program(runs[0].partials[0], parse_stack(given, basis=BASIS)), str
         )
     found = beam.search(("1",), ("2",), library, seed=0, width=8, seconds=30)
-    assert found.partial == found.program
+    assert found.partials == (found.program,)
 
 
 def test_oracle_and_control_solve_a_short_task_and_compose_pieces():
@@ -160,26 +161,105 @@ def test_ineligible_and_held_out_failures_are_reported_apart():
     assert (row["outcome"], row["solved"]) == ("held_out_fail", False)
 
 
-def test_summary_counts_breaks_and_matched_set():
+def row(behaviour, arm, k, solved, **extra):
     base = {"library": "none", "band": "2", "witness_ops": 12, "eligible": True}
+    return base | {"behaviour": behaviour, "arm": arm, "k": k, "solved": solved,
+                   "outcome": {True: "solved", False: "not_found"}.get(solved, "timeout"),
+                   "stages": []} | extra  # fmt: skip
+
+
+def stage(found, ops=3, high=2, termination=None):
+    return {"ops": ops, "height": high, "found": found,
+            "termination": termination or ("found" if found else "budget")}  # fmt: skip
+
+
+def test_summary_counts_breaks_and_matched_set():
     rows = [
-        base | {"behaviour": "a", "arm": "oracle", "k": 4, "solved": True,
-                "outcome": "solved", "stages": [{"ops": 3, "height": 2, "found": True}]},
-        base | {"behaviour": "b", "arm": "oracle", "k": 4, "solved": False,
-                "outcome": "not_found", "missing": [1],
-                "stages": [{"ops": 3, "height": 2, "found": True},
-                           {"ops": 3, "height": 1, "found": False}]},
-        base | {"behaviour": "c", "arm": "oracle", "k": 4, "solved": None,
-                "outcome": "not_eligible", "eligible": False, "stages": []},
+        row("a", "oracle", 4, True, stages=[stage(True)]),
+        row("b", "oracle", 4, False, missing=[1],
+            stages=[stage(True), stage(False, high=1)]),
+        row("c", "oracle", 4, None, eligible=False, outcome="not_eligible"),
     ]  # fmt: skip
     summary = summarize(rows)
     rates = summary["rates"]["none oracle k=4"]
     assert rates["all"] == [1, 2]
-    assert rates["matched k=4"] == [1, 2]
+    assert rates["matched"] == [1, 2]
     assert rates["ops 11-20"] == [1, 2]
     assert summary["outcomes"]["none oracle k=4"]["missing: only last"] == 1
     assert summary["pieces"]["none height 2+ ops 3"] == [2, 2]
     assert summary["pieces"]["none height 1 ops 3"] == [0, 1]
+
+
+def test_pieces_are_tallied_even_when_the_composed_program_is_ungraded():
+    rows = [row("a", "oracle", 2, None, stages=[stage(True), stage(True)])]
+    assert summarize(rows)["pieces"]["none height 2+ ops 3"] == [2, 2]
+    timed_out = [
+        row("a", "oracle", 2, None, stages=[stage(False, termination="timeout")])
+    ]
+    assert summarize(timed_out)["pieces"] == {}  # an unfinished search is not a miss
+
+
+def test_comparisons_use_tasks_graded_and_eligible_in_both_arms():
+    rows = [
+        row("a", "oracle", 1, False), row("a", "oracle", 2, True), row("a", "control", 2, False),
+        row("b", "oracle", 1, True), row("b", "oracle", 2, None), row("b", "control", 2, True),
+        row("c", "oracle", 1, False), row("c", "oracle", 2, None, eligible=False),
+        row("c", "control", 2, True, eligible=False),
+    ]  # fmt: skip
+    summary = summarize(rows)
+    assert summary["rates"]["none control k=2"]["all"] == [1, 2]  # c is not eligible
+    versus = summary["paired"]["none oracle k=2 vs direct"]
+    assert (versus["tasks"], versus["dropped"], versus["gains"]) == (1, 2, 1)
+    control = summary["paired"]["none control k=2 vs direct"]
+    assert (control["tasks"], control["dropped"]) == (2, 1)
+    assert summary["matched_tasks"] == {"none": 0}  # no k=4 arm here
+
+
+def test_the_control_continues_from_the_best_partial_that_runs_everywhere():
+    given = ["[ (1 2) ]", "[ nil ]"]
+    rank, partial, stacks = continue_from([("uncons",), ("dup",)], given)
+    assert (rank, partial, stacks) == (1, ("dup",), ["[ (1 2) (1 2) ]", "[ nil nil ]"])
+    assert continue_from([("uncons",)], given) == (None, (), given)
+
+
+def test_one_stage_arms_search_the_task_itself_and_agree():
+    task = make_task(ARITH, INTS, HELD)
+    library = beam.Library(words("none", None))
+    cap = settings(max_piece=6)
+    direct = evaluate(task, ARITH, library, 64, "oracle", 1, cap)
+    one_piece = evaluate(task, ARITH, library, 64, "oracle", "L", cap)
+    control = evaluate(task, ARITH, library, 64, "control", "L", cap)
+    assert direct["n_stages"] == one_piece["n_stages"] == control["n_stages"] == 1
+    for other in (one_piece, control):
+        assert other["program"] == direct["program"]
+        assert other["stages"][0]["attempts"] == direct["stages"][0]["attempts"]
+    # A witness that does not match the task cannot steer the direct search.
+    wrong = evaluate(task, ("dup", "add"), library, 64, "oracle", 1, cap)
+    assert wrong["program"] == direct["program"]
+
+
+def test_a_stage_the_engine_timed_out_leaves_the_arm_ungraded(monkeypatch):
+    task = make_task(ARITH, INTS, HELD)
+    library = beam.Library(words("none", None))
+    stopped = beam.Result(None, None, "timeout", 10, 1)
+    monkeypatch.setattr(beam, "search", lambda *a, **k: stopped)
+    for arm in ("oracle", "control"):
+        row_ = evaluate(task, ARITH, library, 64, arm, 2, settings())
+        assert (row_["solved"], row_["outcome"]) == (None, "incomplete: timeout")
+
+
+def test_tiny_deadlines_return_a_timeout_and_only_stored_partials():
+    library = beam.Library(words("authored", None))
+    shown = ("(3 1 2)", "(5 4)", "(7 9 8 1)", "(2)")
+    for seconds in (0.001, 0.002, 0.003, 0.005, 0.008, 0.013, 0.021):
+        result = beam.search(shown, ("6", "20", "504", "2"), library, seed=0,
+                             width=4096, seconds=seconds)  # fmt: skip
+        assert result.termination in {"timeout", "found", "exhausted"}
+        for partial in result.partials:
+            for given in shown:
+                assert not isinstance(
+                    run_program(partial, parse_stack(given, basis=BASIS)), str
+                )
 
 
 def digest(program):
@@ -219,7 +299,11 @@ def test_single_item_goals_search_exactly_as_before(
         shown, outputs, library, seed=0, width=width, seconds=60, attempts=attempts
     )
     found = (digest(result.program), result.termination, result.attempts)
-    assert (*found, result.depth, digest(result.partial)) == pinned
+    assert (
+        *found,
+        result.depth,
+        digest(result.partials[0] if result.partials else None),
+    ) == pinned
 
 
 def test_a_two_item_goal_is_scored_by_its_lower_item_too():
