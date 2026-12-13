@@ -109,7 +109,8 @@ def solve_one(index: int) -> dict:
             attempts=ARGS.attempts,
         )
         row |= result._asdict() | {"search_seconds": time.monotonic() - start}
-        row["solved"] = False
+        # A native engine error (bad library, setup failure) is not a failed solve.
+        row["solved"] = None if result.termination == "error" else False
         if result.program is not None:
             # A held-out input can make a found program run for hours.
             print("grading", task.behaviour, file=sys.stderr, flush=True)
@@ -150,10 +151,26 @@ def stamp() -> str:
     return datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
 
 
+def companions(out: Path) -> dict[str, Path]:
+    """The files one output owns, all named from one stem (``out`` less ``.json``)."""
+    stem = out.name.removesuffix(".json")
+    return {
+        "summary": out,
+        "rows": out.with_name(f"{stem}.rows.jsonl"),
+        "partial": out.with_name(f"{stem}.rows.jsonl.partial"),
+        "tmp": out.with_name(f"{stem}.json.tmp"),
+    }
+
+
+def rows_of(summary: Path) -> Path:
+    return companions(summary)["rows"]
+
+
 def fresh(out: Path) -> Path:
-    """``out``, or a timestamped name beside it if it or its rows file exists."""
-    if out.exists() or out.with_suffix(".rows.jsonl").exists():
-        out = out.with_name(f"{out.stem}.{stamp()}{out.suffix}")
+    """``out``, or one timestamped stem beside it if any file it owns exists."""
+    if any(p.exists() for p in companions(out).values()):
+        stem, json_ = out.name.removesuffix(".json"), out.name.endswith(".json")
+        out = out.with_name(f"{stem}.{stamp()}{'.json' if json_ else ''}")
     return out
 
 
@@ -180,8 +197,9 @@ def solve(args) -> Path:
         "config": {k: str(v) for k, v in vars(args).items() if k != "func"},
     }
     out = fresh(Path(args.out))
+    files = companions(out)
     # Rows go to a partial file and the summary appears last, atomically.
-    partial = out.with_suffix(".rows.jsonl.partial")
+    partial = files["partial"]
     start = time.monotonic()
     rows = []
     with (
@@ -194,9 +212,9 @@ def solve(args) -> Path:
             handle.flush()
     meta |= {"wall_seconds": time.monotonic() - start, "loadavg_end": os.getloadavg()}
     summary = summarize(rows)
-    tmp = out.with_suffix(".json.tmp")
+    tmp = files["tmp"]
     tmp.write_text(json.dumps({**meta, "summary": summary}, indent=1) + "\n")
-    partial.replace(out.with_suffix(".rows.jsonl"))
+    partial.replace(files["rows"])
     tmp.replace(out)
     print(
         f"wrote {out}: {summary['solved']}/{summary['tasks']} solved"
@@ -287,7 +305,7 @@ def mine_command(args) -> Path:
         "corpus_ops": sum(map(len, programs.values())),
     }
     out = fresh(Path(args.out))
-    tmp = out.with_suffix(".json.tmp")
+    tmp = companions(out)["tmp"]
     tmp.write_text(json.dumps({**meta, "words": chosen}, indent=1) + "\n")
     tmp.replace(out)
     print(f"wrote {out}: {len(programs)} programs -> {len(chosen)} words")
@@ -304,6 +322,32 @@ def rate(path: Path) -> float | None:
     return 100 * summary["solved"] / summary["tasks"] if summary["tasks"] else None
 
 
+def graded(path: Path) -> tuple[dict[str, bool], set[str]]:
+    """A solve's graded tasks (behaviour -> solved) and all its tasks."""
+    rows = [json.loads(line) for line in rows_of(path).open() if line.strip()]
+    marks = {r["behaviour"]: bool(r["solved"]) for r in rows if r["solved"] is not None}
+    return marks, {r["behaviour"] for r in rows}
+
+
+def shared_rates(paths: list[Path]) -> tuple[list[float | None], int, int]:
+    """Each solve's percent solved on the tasks graded in all of them.
+
+    Returns the rates, the shared task count and how many tasks it leaves out.
+    """
+    found = [graded(p) for p in paths]
+    shared = set.intersection(*(set(m) for m, _ in found))
+    dropped = len(set().union(*(t for _, t in found)) - shared)
+    rates = [
+        100 * sum(m[b] for b in shared) / len(shared) if shared else None
+        for m, _ in found
+    ]
+    return rates, len(shared), dropped
+
+
+def cell_record(path: Path) -> list[str]:
+    return [str(path), sha256(path)]
+
+
 def run_cell(name: str, words_spec: str, n, width: int, slice_: str, args) -> Path:
     """One solve into the run directory; returns the path it wrote."""
     cell = argparse.Namespace(**{**vars(args), "out": str(args.dir / name)})
@@ -311,28 +355,51 @@ def run_cell(name: str, words_spec: str, n, width: int, slice_: str, args) -> Pa
     return solve(cell)
 
 
-def choose(words_path: Path, prefix: str, args) -> dict | None:
-    """Word count N and width with the best tuning-slice rate, ties to smaller."""
+def choose(words_path: Path, prefix: str, args, earlier: list[Path]) -> dict | None:
+    """Word count N and width with the best tuning-slice rate, ties to smaller.
+
+    Cells and the ``earlier`` rounds' chosen cells are compared on the tasks
+    graded in all of them; the result carries the earlier cells' rates there.
+    """
     mined = len(json.loads(words_path.read_text())["words"])
     if not mined:
         print(f"{prefix}: no fragment is shared by two families", flush=True)
         return None
-    cells = sorted({(min(n, mined), w) for n in GRID for w in WIDTHS})
-    found = {
-        (n, w): rate(
-            run_cell(
-                f"{prefix}-tune-n{n}-w{w}.json", str(words_path), n, w, "tune", args
-            )
+    grid = sorted({(min(n, mined), w) for n in GRID for w in WIDTHS})
+    paths = {
+        (n, w): run_cell(
+            f"{prefix}-tune-n{n}-w{w}.json", str(words_path), n, w, "tune", args
         )
-        for n, w in cells
+        for n, w in grid
     }
-    rates = {c: r for c, r in found.items() if r is not None}
-    if not rates:
+    # A cell that graded nothing cannot be compared; it would empty the shared set.
+    live = [c for c in grid if json.loads(paths[c].read_text())["summary"]["tasks"]]
+    cells = [cell_record(paths[c]) for c in grid]
+    if not live:
         print(f"{prefix}: no cell graded any task; nothing to compare", flush=True)
         return None
-    n, w = max(rates, key=lambda c: (rates[c], -c[0], -c[1]))
-    print(f"{prefix}: tuning rates {rates}; chose N={n} width={w}", flush=True)
-    return {"words": str(words_path), "n": n, "width": w, "tune_rate": rates[n, w]}
+    rates, shared, dropped = shared_rates([paths[c] for c in live] + earlier)
+    if not shared:
+        print(f"{prefix}: no task graded in every cell; nothing to compare", flush=True)
+        return None
+    found = dict(zip(live, rates[: len(live)], strict=True))
+    n, w = max(found, key=lambda c: (found[c], -c[0], -c[1]))
+    print(
+        f"{prefix}: tuning rates on {shared} shared tasks ({dropped} dropped as"
+        f" ungraded somewhere) {found}; chose N={n} width={w}",
+        flush=True,
+    )
+    return {
+        "words": str(words_path),
+        "n": n,
+        "width": w,
+        "tune_rate": found[n, w],
+        "cell": cell_record(paths[n, w]),
+        "shared_tasks": shared,
+        "dropped_tasks": dropped,
+        "earlier_rates": rates[len(live) :],
+        "cells": [[*rec, found.get(c)] for c, rec in zip(grid, cells, strict=True)],
+    }
 
 
 def mine_to(sources: list[Path], name: str, args) -> Path:
@@ -343,48 +410,69 @@ def mine_to(sources: list[Path], name: str, args) -> Path:
 
 
 def write_final(name: str, value: dict, args) -> None:
+    meta = provenance(sys.argv) | {
+        "payload": str(args.payload),
+        "payload_sha256": sha256(args.payload),
+        "seed": args.seed,
+        "config": {k: str(v) for k, v in vars(args).items() if k != "func"},
+    }
     out = fresh(args.dir / name)
-    out.write_text(json.dumps(value, indent=1) + "\n")
+    out.write_text(json.dumps(meta | value, indent=1) + "\n")
     print(f"wrote {out}", flush=True)
 
 
 def rounds(args) -> None:
     """Arm 2 (or, with --witnesses, the one-round arm 4) on train only."""
+    if not args.witnesses and args.base_width is None:
+        raise SystemExit("rounds needs --base-width (round 0's width) or --witnesses")
     tag = args.tag or stamp()[:15]
     if args.witnesses:
         words_path = mine_to([args.witnesses], f"arm4-{tag}-words.json", args)
-        final = choose(words_path, f"arm4-{tag}", args) or {"words": None, "n": 0}
-        write_final(f"arm4-{tag}-final.json", final, args)
+        final = choose(words_path, f"arm4-{tag}", args, []) or {"words": None, "n": 0}
+        write_final(
+            f"arm4-{tag}-final.json",
+            {"words_file": cell_record(words_path), "final": final},
+            args,
+        )
         return
     prefix, w0 = f"arm2-{tag}", args.base_width
     baseline = run_cell(f"{prefix}-r0-tune-w{w0}.json", "none", None, w0, "tune", args)
+    tasks = json.loads(baseline.read_text())["summary"]["tasks"]
     history = [{"round": 0, "words": None, "n": None, "width": w0}]
-    history[0]["tune_rate"] = rate(baseline)
-    found, sources, final = [], [], None
-    if history[0]["tune_rate"] is None:  # no baseline, no decision
+    history[0] |= {"cell": cell_record(baseline), "tune_rate": rate(baseline)}
+    mined, sources, final = [], [], None
+    if not tasks:  # no baseline, no decision
         print("round 0 graded no tuning task: comparison inconclusive", flush=True)
     else:
+        final = history[0]
         out = run_cell(f"{prefix}-r0-mine.json", "none", None, w0, "mine", args)
-        found.append(rate(out))
-        sources.append(out.with_suffix(".rows.jsonl"))
-    for k in range(1, 5 if found else 1):
+        mined.append({"round": 0, "cell": cell_record(out), "rate": rate(out)})
+        sources.append(rows_of(out))
+    for k in range(1, 5 if mined else 1):
         words_path = mine_to(sources, f"{prefix}-r{k}-words.json", args)
-        chosen = choose(words_path, f"{prefix}-r{k}", args)
+        earlier = [Path(h["cell"][0]) for h in history]
+        chosen = choose(words_path, f"{prefix}-r{k}", args, earlier)
         if chosen is None:  # nothing to mine: no improvement, keep earlier rounds
             break
-        history.append({"round": k, **chosen})
-        if history[-1]["tune_rate"] < max(h["tune_rate"] for h in history[:-1]) + 1:
+        history.append({"round": k, "words_file": cell_record(words_path), **chosen})
+        # Every round so far, on this round's shared tasks; ties to the earlier.
+        on_shared = [*chosen["earlier_rates"], chosen["tune_rate"]]
+        final = history[max(range(len(on_shared)), key=lambda i: (on_shared[i], -i))]
+        if chosen["tune_rate"] < max(chosen["earlier_rates"]) + 1:
             break
         n, w = chosen["n"], chosen["width"]
         out = run_cell(f"{prefix}-r{k}-mine.json", str(words_path), n, w, "mine", args)
-        found.append(rate(out))
-        sources.append(out.with_suffix(".rows.jsonl"))
-    if found:
-        final = max(history, key=lambda h: (h["tune_rate"], -h["round"]))
+        mined.append({"round": k, "cell": cell_record(out), "rate": rate(out)})
+        sources.append(rows_of(out))
     # final None: inconclusive, round 0 graded nothing
-    value = {"history": history, "mine_rates": found, "final": final}
+    value = {"history": history, "mine_rates": mined, "final": final}
     write_final(f"{prefix}-final.json", value, args)
-    print(json.dumps(history), flush=True)
+    print(
+        json.dumps(
+            [{k: h[k] for k in ("round", "n", "width", "tune_rate")} for h in history]
+        ),
+        flush=True,
+    )
 
 
 def report(args) -> None:
@@ -411,7 +499,8 @@ def report(args) -> None:
         tables[panel] = {}
         for label, result in arms.items():
             summary = result["summary"]
-            rates = [pct(c["solved"], c["tasks"]) for c in summary["by_band"].values()]
+            cells = [summary["by_band"][name] for name, _, _ in BANDS]
+            rates = [pct(c["solved"], c["tasks"]) for c in cells]
             rates.append(pct(summary["solved"], summary["tasks"]))
             tables[panel][label] = rates
     # Gray baseline, then the reference palette's first categorical slots, by label.
@@ -428,7 +517,7 @@ def report(args) -> None:
         counts = {}
         task_sets = set()
         for label, r in panels[panel].items():
-            bands = [c["tasks"] for c in r["summary"]["by_band"].values()]
+            bands = [r["summary"]["by_band"][name]["tasks"] for name, _, _ in BANDS]
             counts[label] = [*bands, r["summary"]["tasks"]]
             # Graded task set: payload, slice and the ungraded tasks left out.
             slice_ = r.get("config", {}).get("slice")

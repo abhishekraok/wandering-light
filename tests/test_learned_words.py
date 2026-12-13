@@ -5,7 +5,17 @@ import pytest
 
 from experiments.learned_words import beam
 from experiments.learned_words.prune import keep
-from experiments.learned_words.run import mine, mine_command, sha256, summarize, words
+from experiments.learned_words.run import (
+    companions,
+    fresh,
+    mine,
+    mine_command,
+    rows_of,
+    sha256,
+    shared_rates,
+    summarize,
+    words,
+)
 from wandering_light.macro_actions import expand_program
 from wandering_light.stack_machine import parse_stack
 from wandering_light.stack_pbe import BASIS, run_program
@@ -106,6 +116,7 @@ def test_ungraded_rows_stay_out_of_the_solve_rate():
 
 def test_pruning_keeps_words_with_solves_and_few_wrong_fits():
     library = [{"name": name, "body": ["dup"]} for name in ("w0", "w1", "w2", "w3")]
+    searched = {w["name"]: w["body"] for w in library}
     rows = [
         {"program": ["dup"], "solved": True, "actions": ["w0", "w0", "w2"]},
         {"program": ["dup"], "shown": True, "solved": False, "actions": ["w1", "w2"]},
@@ -116,13 +127,48 @@ def test_pruning_keeps_words_with_solves_and_few_wrong_fits():
         {"program": ["dup"], "solved": None, "actions": ["w3"]},
         {"program": None, "solved": False, "actions": None},
     ]
-    kept, dropped = keep(library, rows)
+    # An earlier round's w1 had another body: its solve is no evidence for this w1.
+    other = {"program": ["drop"], "solved": True, "actions": ["w1"]}
+    evidence = [(r, searched) for r in rows] + [(other, {"w1": ["drop"]})]
+    kept, dropped, mismatched = keep(library, evidence)
     assert [w["name"] for w in kept] == ["w0"]
     assert {w["name"]: (w["solves"], w["wrong_fits"]) for w in dropped} == {
         "w1": (0, 1),
         "w2": (1, 2),
         "w3": (0, 0),
     }
+    assert mismatched == 1
+
+
+def test_an_extensionless_rerun_gets_one_new_stem_for_all_its_files(tmp_path):
+    out = tmp_path / "cell"
+    first = companions(out)
+    first["rows"].write_text("first run\n")
+    again = fresh(out)
+    assert again != out
+    files = companions(again)
+    assert files["rows"].name == f"{again.name}.rows.jsonl"
+    assert files["partial"].name == f"{again.name}.rows.jsonl.partial"
+    assert not any(p.exists() for p in files.values())
+    assert first["rows"].read_text() == "first run\n"
+    assert companions(tmp_path / "cell.json")["rows"].name == "cell.rows.jsonl"
+
+
+def test_tuning_cells_are_ranked_on_the_tasks_graded_in_all(tmp_path):
+    import json
+
+    def cell(name, marks):
+        rows = [{"behaviour": b, "solved": s} for b, s in marks.items()]
+        path = tmp_path / f"{name}.json"
+        rows_of(path).write_text("".join(json.dumps(r) + "\n" for r in rows))
+        return path
+
+    # b lost its hard task c to a grading timeout; on its own tasks it looks better.
+    a = cell("a", {"x": True, "y": False, "c": False})
+    b = cell("b", {"x": True, "y": False, "c": None})
+    rates, shared, dropped = shared_rates([a, b])
+    assert rates == [50.0, 50.0]
+    assert (shared, dropped) == (2, 1)
 
 
 def test_an_existing_output_is_left_alone_and_the_new_one_is_suffixed(tmp_path):
