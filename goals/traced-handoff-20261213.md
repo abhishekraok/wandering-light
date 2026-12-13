@@ -3,41 +3,27 @@
 Written by Claude on December 13, for the agent that continues this work and
 for the owner. The owner's Claude plan ends that day, so nothing below should
 need this session. Records are in [hypotheses/](../hypotheses/); this note
-says what is running, what is prepared and what waits on the owner.
+says what is prepared and what waits on the owner.
 
 ## State in one table
 
 | Item | State | Where |
 |---|---|---|
 | Learned library words (the search mines words from its own solutions) | Result on `main`: +7 to 8 points on traced dev; against the 133 authored macros, inconclusive. Code on `main` since December 13 | [record](../hypotheses/learned-library-words.md), `experiments/learned_words/` |
-| Pruning test (drop words the search does not use) | **Waiting to start by itself** when the machine is quiet | registration at the end of the same record |
+| Pruning test (drop words the search does not use) | Done: "little room", 2 of 64 words dropped | result at the end of the same record |
 | Stack-native waypoint oracle (cut a known stack program into pieces, hand the search the stack after each) | Prepared, registered and reviewed on a branch; **not run** | branch `claude/stack-native-waypoints` |
 | Shortest-fit selection (collect up to 8 fitting programs, pick the shortest) | Prepared, registered and reviewed on a branch; **not run** | branch `claude/shortest-fit` |
 | Codex native search (59.0% of traced dev) | Reviewed by Claude; stays off `main` by the owner's decision | [review](../reports/traced-stack-dsl-review-20261213/README.md) |
 | Locked test split of `stack_pbe_traced_v1` | **Never read.** Needs the owner's explicit go | see "Waiting on the owner" |
 
-## Running now: the pruning waiter
+## Finished after this note was first written: the pruning test
 
-`checkpoints/learned-words-20261212/launch/prune-when-quiet.sh` was started at
-10:02 am PT on December 13 (process id in `prune-when-quiet.pid` beside
-`launch/`). It waits up to 36 hours for the one-minute load to stay under 9
-for two minutes, then runs `launch/prune.sh` on 8 cores under the 12 GB cap,
-from the checkout `~/repos/worktrees/wandering-light/learned-words`.
-
-- **To read it:** the last `READING:` line of
-  `checkpoints/learned-words-20261212/prune.log`. The registration says what
-  each reading means ("little room", "helps", "hurts", "no effect").
-  "incomplete" or "did not finish" is not a result: do not score it.
-- **To record it:** add a result paragraph under the registration in
-  [learned-library-words](../hypotheses/learned-library-words.md), with the
-  dropped-word count from `prune-words.json` and, if step 2 ran, the four
-  tuning-slice counts. Step 2's full rerun should give 85 and 95 of 291; say
-  so if it does not.
-- **If the waiter is gone and `prune.log` has no reading:** start it again with
-  `checkpoints/learned-words-20261212/launch/prune-when-quiet.sh ~/repos/worktrees/wandering-light/learned-words`
-  (detached, for example with `setsid nohup`). A rerun writes beside earlier
-  files; it never overwrites them.
-- Remove that checkout with `git worktree remove` once the result is recorded.
+It ran at 11:12 am PT on December 13 and read "little room": 2 of the 64
+learned words were dropped (one never used, one in more wrong fits than
+solves), under the 10 that would have started its second step. The result is
+recorded at the end of
+[learned-library-words](../hypotheses/learned-library-words.md). Nothing is
+running or queued.
 
 ## Prepared, not run
 
@@ -47,7 +33,7 @@ several fix rounds (the `codex-review-*.md` files in each run directory). Each
 has a checkout at the reviewed commit with a synced environment, and its tests
 pass there. The owner decided on December 13 not to queue them from the
 Claude session and to leave launching them to the next agent. Run them one at
-a time when the machine is quiet (the pruning waiter uses the same 8 cores).
+a time when the machine is quiet.
 
 **Shortest-fit selection** (the cheaper one: about 30 to 45 minutes on 8
 cores). Branch `claude/shortest-fit` at `6ef4dbd`; the registration is the
@@ -79,7 +65,9 @@ arms, predictions, what would change the plan) is the last section of
 and the branch lands on `main` with it. The two branches both change
 `beam.cpp` and `beam.py` and conflict with each other, so whichever lands
 second needs a merge, both sets of pinned-search tests rerun, and a review of
-the merged engine.
+the merged engine. `main`'s copy of `hypotheses/learned-library-words.md` has
+grown since the shortest-fit branch appended its registration, so expect a
+conflict at the end of that file: keep both sections.
 
 ## Waiting on the owner
 
@@ -123,9 +111,7 @@ off `main`.
 
 ## A prompt for the next agent
 
-> Read `goals/traced-handoff-20261213.md` in wandering-light. First check
-> whether the pruning test has a `READING:` line in
-> `checkpoints/learned-words-20261212/prune.log` and record it as that note
-> describes. Then report the state of the two prepared branches and what
-> still waits on me. Start no search over an hour and no test-split read
-> without asking.
+> Read `goals/traced-handoff-20261213.md` in wandering-light. Report the
+> state of the two prepared branches and what still waits on me, then run
+> shortest-fit selection when the machine is quiet and record its reading.
+> Start no search over an hour and no test-split read without asking.

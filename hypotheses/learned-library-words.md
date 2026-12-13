@@ -236,7 +236,7 @@ history), `arm2-r{1,2,3}-words.json`, `arm4-words.json`; tuning cells
 
 **Where the code is.** The beam, the mining driver, the pruning script and their tests are on `main` in [`experiments/learned_words/`](../experiments/learned_words/) and [`tests/test_learned_words.py`](../tests/test_learned_words.py), landed December 13 after the reviews below. The first run's code is commit `a47e77e`, which the code links above point to. Every dev program in the four arms and the repeat was regraded on `main` with the unmodified grader and agrees with the counts above (131, 175, 153, 181 and 171 of 600), and every program is in base ops. The follow-up's code is commit `61add95`, and its six dev reads were regraded the same way (115, 166, 174, 132, 177 and 192 of 600).
 
-**Review (December 13).** Codex reviewed the branch at `61add95` at high effort: five medium and six minor findings, none blocking, kept in the run directory as `codex-review-61add95.md`. Four of the medium ones are failure paths in the driver (ungraded rows counted in denominators, results reused by file name after a changed or interrupted rerun, an attempts budget of zero meaning unlimited). None of them touched these results: no row in the 121 saved result files is ungraded, each of the 40 budget-named result files records the budget in its name, and every dev program was regraded independently and agrees. The fifth is about wording: a paired test that finds no winner does not show a match, so the comparison with the authored macros is now reported as inconclusive. The ten code findings were fixed on the branch at `be195b6` (tests and lint only; no result was rerun). One of them changes a count: results before that commit report the attempts budget plus one. Codex reviewed the fixes six more times that day (the other `codex-review-*.md` files in the run directory, the last at `12dcf66`). Each round found only failure paths in the code the round before had added, so two of those paths were removed instead of repaired: the driver never reuses or overwrites an earlier result (a rerun writes beside it), and mining rounds whose cells graded different task sets stop as inconclusive instead of being ranked. A row with an engine error or a grading timeout is reported as ungraded and left out of the denominator. No result was rerun after these changes; the second step of the pruning test below reruns the frozen library on the tuning slice and, if it runs, checks that the landed driver gives 85 and 95 again.
+**Review (December 13).** Codex reviewed the branch at `61add95` at high effort: five medium and six minor findings, none blocking, kept in the run directory as `codex-review-61add95.md`. Four of the medium ones are failure paths in the driver (ungraded rows counted in denominators, results reused by file name after a changed or interrupted rerun, an attempts budget of zero meaning unlimited). None of them touched these results: no row in the 121 saved result files is ungraded, each of the 40 budget-named result files records the budget in its name, and every dev program was regraded independently and agrees. The fifth is about wording: a paired test that finds no winner does not show a match, so the comparison with the authored macros is now reported as inconclusive. The ten code findings were fixed on the branch at `be195b6` (tests and lint only; no result was rerun). One of them changes a count: results before that commit report the attempts budget plus one. Codex reviewed the fixes six more times that day (the other `codex-review-*.md` files in the run directory, the last at `12dcf66`). Each round found only failure paths in the code the round before had added, so two of those paths were removed instead of repaired: the driver never reuses or overwrites an earlier result (a rerun writes beside it), and mining rounds whose cells graded different task sets stop as inconclusive instead of being ranked. A row with an engine error or a grading timeout is reported as ungraded and left out of the denominator. No result was rerun after these changes. The pruning test below ended at its first step, so the landed driver has not been checked against the frozen tuning cells (85 and 95).
 
 ## Follow-up registration: learned against authored at a work budget · December 12, 12:25 pm PT
 
@@ -447,7 +447,7 @@ pattern differs from the slice's is unexplained. Whether the beam's
 stack-distance ranking favours a fused constant over a pushed one was not
 checked.
 
-**Candidate changes, none run.**
+**Candidate changes.** Change 1 was tested on December 13 and has little room (see the follow-up result below); the others have not been run.
 1. Choose words by how the search uses them: drop a word with no solves, or
    with more wrong fits than solves, on held-out train tasks. Then choose the
    library size again on the slice and compare with 85 and 95 solves.
@@ -514,3 +514,46 @@ the landed code less the last two review rounds, which changed only how
 mining rounds are compared. `prune.py` now takes the solve summary
 (`prune-mine-b250000.json`) and counts a word only against rows searched with
 the same word body.
+
+## Follow-up result: little room for pruning by use · December 13, 11:16 am PT
+
+**Reading: "little room", as registered.** Step 1 dropped 2 of the 64 words,
+under the 10 that would have started step 2, so the test ended there. The
+prediction (fewer than 10, a guess of about 5) held.
+
+**What ran.** The frozen 64 words at width 4,096 and 250k attempts on the
+2,053 mining-split tasks, from a clean checkout at `766d45a`, 225 s on 8
+cores. The waiter started it at 11:12 am PT, when the load had fallen to 3.
+Every task was graded and none reached the 60 s guard: 734 searches stopped on
+a fit and 1,319 on the attempts budget.
+
+| mining split, 2,053 tasks | count |
+|---|---:|
+| fits on the shown examples | 734 |
+| solved on held-out | 599 (29.2%) |
+| wrong fits | 135 |
+
+- **Dropped:** `w0` (`0 mul ] map [ 1`), which is in no fit at all, and `w44`
+  (`swap div`), in 11 solves and 13 wrong fits.
+- **Kept:** 62 words, each in 1 to 104 solves (median 13). 578 of the 599
+  solves use at least one word.
+- **The words unused on the tuning slice are used here.** 63 of the 64 words
+  appear in a solve on these tasks, so at least 14 of the 15 that appear in no
+  solve on the 291-task slice do. The slice was too small to show their use.
+- **The rule is lenient.** Ten kept words appear in wrong fits at least half
+  as often as in solves (`w15`: 33 solves, 24 wrong fits), and 122 of the 135
+  wrong fits use a word. A stricter rule would drop more; it is a different
+  test and was not run.
+
+**What it changes.** Candidate change 1 comes off the list in this form:
+choosing the library size by tuning-slice solve rate already left almost
+nothing unused. Wrong fits are the larger loss here (135 of 734 fits), which
+is what candidate change 4, choosing among several fits, addresses.
+
+**Limits.** One seed and one budget. Use is counted on the tasks the words
+were mined from, which favours every word. Step 2 did not run, so nothing here
+checks the landed driver against the frozen tuning cells (85 and 95). Dev is
+not read.
+
+Evidence, in `checkpoints/learned-words-20261212/`: `prune.log`,
+`prune-mine-b250000.{json,rows.jsonl,log}` and `prune-words.json`.
