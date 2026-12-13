@@ -3,6 +3,7 @@ import shutil
 import pytest
 
 from experiments.learned_words import beam
+from experiments.learned_words.prune import keep
 from experiments.learned_words.run import mine, summarize, words
 from wandering_light.macro_actions import expand_program
 from wandering_light.stack_machine import parse_stack
@@ -100,3 +101,21 @@ def test_ungraded_rows_stay_out_of_the_solve_rate():
     assert (summary["solved"], summary["tasks"], summary["rows"]) == (1, 2, 3)
     assert summary["not_run"] == ["c@1"]
     assert summary["by_band"]["3"]["tasks"] == 0
+
+
+def test_pruning_keeps_words_with_solves_and_few_wrong_fits():
+    library = [{"name": name, "body": ["dup"]} for name in ("w0", "w1", "w2", "w3")]
+    rows = [
+        {"program": ["dup"], "solved": True, "actions": ["w0", "w0", "w2"]},
+        {"program": ["dup"], "solved": False, "actions": ["w1", "w2"]},
+        {"program": ["dup"], "solved": False, "actions": ["w2"]},
+        {"program": ["dup"], "solved": None, "actions": ["w3"]},
+        {"program": None, "solved": False, "actions": None},
+    ]
+    kept, dropped = keep(library, rows)
+    assert [w["name"] for w in kept] == ["w0"]
+    assert {w["name"]: (w["solves"], w["wrong_fits"]) for w in dropped} == {
+        "w1": (0, 1),
+        "w2": (1, 2),
+        "w3": (0, 0),
+    }
