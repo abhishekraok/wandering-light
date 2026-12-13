@@ -82,6 +82,8 @@ def _engine():
         ctypes.c_uint64,
         ctypes.POINTER(ctypes.c_uint16),
         ctypes.POINTER(ctypes.c_uint64),
+        ctypes.POINTER(ctypes.c_uint16),
+        ctypes.POINTER(ctypes.c_int),
     )
     native_search.restype = ctypes.c_int
     return native_search, opcodes
@@ -136,6 +138,9 @@ class Result(NamedTuple):
     termination: str
     attempts: int = 0
     depth: int = 0
+    # Base ops of the best node the beam kept (the program itself when found):
+    # what an execute-and-search-again loop continues from.
+    partial: tuple[str, ...] | None = None
 
 
 def search(
@@ -180,6 +185,8 @@ def search(
     encoded = (ctypes.c_int64 * len(wire))(*wire)
     stats = (ctypes.c_uint64 * 2)()
     result = (ctypes.c_uint16 * MAX_DEPTH)()
+    best = (ctypes.c_uint16 * MAX_DEPTH)()
+    best_length = ctypes.c_int(0)
     remaining_ms = int((deadline - time.perf_counter()) * 1000)
     if remaining_ms <= 0:
         return Result(None, None, "timeout")
@@ -199,6 +206,11 @@ def search(
         (1 << 64) - 1 if attempts is None else attempts,
         result,
         stats,
+        best,
+        ctypes.byref(best_length),
+    )
+    partial = tuple(
+        token for i in best[: best_length.value] for token in library.bodies[i]
     )
     reason = {
         -1: "exhausted",
@@ -209,9 +221,10 @@ def search(
         -6: "budget",
     }.get(length)
     if reason:
-        return Result(None, None, reason, *stats)
+        return Result(None, None, reason, *stats, partial)
     if not 0 <= length <= MAX_DEPTH:
-        return Result(None, None, f"status {length}", *stats)
+        return Result(None, None, f"status {length}", *stats, partial)
     chosen = result[:length]
     program = tuple(token for i in chosen for token in library.bodies[i])
-    return Result(program, tuple(library.names[i] for i in chosen), "found", *stats)
+    names = tuple(library.names[i] for i in chosen)
+    return Result(program, names, "found", *stats, program)

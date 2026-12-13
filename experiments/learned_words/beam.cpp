@@ -853,6 +853,15 @@ public:
             }
 
             select(candidates, width);
+            // Remember the best node kept so far, by the beam's own ranking.
+            if (!candidates.empty()) {
+                const auto& top = candidates.front();
+                const auto rank = std::tuple(top.semantic, top.node.tokens, top.node.sample);
+                if (!best_ || rank < best_rank_) {
+                    best_ = end;
+                    best_rank_ = rank;
+                }
+            }
             first = end;
             for (const auto& candidate : candidates) {
                 deadline_.tick();
@@ -862,6 +871,17 @@ public:
         }
         deadline_.check();
         return -1;
+    }
+
+    // The actions of the best node kept, root first; returns how many.
+    int partial(std::uint16_t* program) const {
+        std::array<std::uint16_t, max_depth_limit> path;
+        unsigned length = 0;
+        for (Id index = best_; index; index = nodes_[index].parent) {
+            path[length++] = static_cast<std::uint16_t>(nodes_[index].previous);
+        }
+        std::reverse_copy(path.begin(), path.begin() + length, program);
+        return static_cast<int>(length);
     }
 
 private:
@@ -943,6 +963,8 @@ private:
     std::vector<unsigned> lengths_;
     std::unordered_map<std::uint64_t, Id> transitions_;
     std::vector<Node> nodes_;
+    Id best_ = 0;  // index into nodes_; 0 is the root, so none kept yet
+    std::tuple<double, unsigned, std::uint64_t> best_rank_{};
 };
 
 }  // namespace
@@ -954,12 +976,15 @@ extern "C" const char* traced_beam_opcode(unsigned index) {
 // The caller provides n_actions + 1 offsets into the opcode data.
 // Returns the winning word count, -1 on exhaustion, -2 on invalid arguments
 // or a runtime error, -3 on timeout, -4 on unsupported input, -5 on arena limit,
-// -6 when max_attempts is spent.
+// -6 when max_attempts is spent. Unless the program is found, partial receives
+// the best node the beam kept (its own ranking, over all depths) and
+// partial_length its word count, 0 when no node was kept.
 extern "C" int traced_beam(
     const std::int64_t* wire, std::size_t wire_len, unsigned n_examples, unsigned n_probes,
     unsigned n_actions, const std::uint32_t* offsets, const std::uint8_t* data,
     std::size_t data_size, unsigned max_depth, unsigned beam_width, unsigned timeout_ms,
-    std::uint64_t seed, std::uint64_t max_attempts, std::uint16_t* program, std::uint64_t* stats
+    std::uint64_t seed, std::uint64_t max_attempts, std::uint16_t* program, std::uint64_t* stats,
+    std::uint16_t* partial, int* partial_length
 ) {
     const auto start = Clock::now();
     Deadline deadline(start + std::chrono::milliseconds(timeout_ms));
@@ -979,7 +1004,13 @@ extern "C" int traced_beam(
             if (!reader.finished()) throw std::invalid_argument("extra data after examples");
             Search search(vm, deadline, inputs, goals, n_examples, n_probes, counts);
             search.prepare(n_actions, offsets, data, data_size);
-            status = search.run(max_depth, beam_width, seed, max_attempts, program);
+            try {
+                status = search.run(max_depth, beam_width, seed, max_attempts, program);
+            } catch (...) {
+                if (partial && partial_length) *partial_length = search.partial(partial);
+                throw;
+            }
+            if (partial && partial_length) *partial_length = search.partial(partial);
         }
     } catch (const DeadlineReached&) {
         status = -3;
