@@ -6,6 +6,9 @@ Run from the repo root as ``python -m experiments.learned_words.run``:
     mine ROWS_OR_WITNESSES... OUT --train PAYLOAD
     report OUT_PREFIX ARM=RESULT.json...
 
+Nothing existing is overwritten, renamed or reused: ``solve`` and ``mine`` write
+beside an existing output under a timestamped name, and ``rounds`` computes
+every cell afresh, naming its files with ``--tag`` (default: its start time).
 See hypotheses/learned-library-words.md for the protocol.
 """
 
@@ -23,6 +26,7 @@ import sys
 import time
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
+from datetime import UTC, datetime
 from pathlib import Path
 
 from wandering_light.macro_actions import LIBRARY as MACROS
@@ -105,7 +109,8 @@ def solve_one(index: int) -> dict:
             attempts=ARGS.attempts,
         )
         row |= result._asdict() | {"search_seconds": time.monotonic() - start}
-        row["solved"] = False
+        # A native engine error (bad library, setup failure) is not a failed solve.
+        row["solved"] = None if result.termination == "error" else False
         if result.program is not None:
             # A held-out input can make a found program run for hours.
             print("grading", task.behaviour, file=sys.stderr, flush=True)
@@ -142,7 +147,34 @@ def summarize(rows: list[dict]) -> dict:
     }
 
 
-def solve(args) -> None:
+def stamp() -> str:
+    return datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
+
+
+def companions(out: Path) -> dict[str, Path]:
+    """The files one output owns, all named from one stem (``out`` less ``.json``)."""
+    stem = out.name.removesuffix(".json")
+    return {
+        "summary": out,
+        "rows": out.with_name(f"{stem}.rows.jsonl"),
+        "partial": out.with_name(f"{stem}.rows.jsonl.partial"),
+        "tmp": out.with_name(f"{stem}.json.tmp"),
+    }
+
+
+def rows_of(summary: Path) -> Path:
+    return companions(summary)["rows"]
+
+
+def fresh(out: Path) -> Path:
+    """``out``, or one timestamped stem beside it if any file it owns exists."""
+    if any(p.exists() for p in companions(out).values()):
+        stem, json_ = out.name.removesuffix(".json"), out.name.endswith(".json")
+        out = out.with_name(f"{stem}.{stamp()}{'.json' if json_ else ''}")
+    return out
+
+
+def solve(args) -> Path:
     global TASKS, LIBRARY, ARGS
     if args.attempts is not None and args.attempts <= 0:
         raise SystemExit("--attempts must be positive; omit it for no work budget")
@@ -164,9 +196,10 @@ def solve(args) -> None:
         "library": library,
         "config": {k: str(v) for k, v in vars(args).items() if k != "func"},
     }
-    out = Path(args.out)
-    # Rows go to a partial file; an interrupted rerun leaves the old pair intact.
-    partial = out.with_suffix(".rows.jsonl.partial")
+    out = fresh(Path(args.out))
+    files = companions(out)
+    # Rows go to a partial file and the summary appears last, atomically.
+    partial = files["partial"]
     start = time.monotonic()
     rows = []
     with (
@@ -179,13 +212,15 @@ def solve(args) -> None:
             handle.flush()
     meta |= {"wall_seconds": time.monotonic() - start, "loadavg_end": os.getloadavg()}
     summary = summarize(rows)
-    out.unlink(missing_ok=True)
-    partial.replace(out.with_suffix(".rows.jsonl"))
-    out.write_text(json.dumps({**meta, "summary": summary}, indent=1) + "\n")
+    tmp = files["tmp"]
+    tmp.write_text(json.dumps({**meta, "summary": summary}, indent=1) + "\n")
+    partial.replace(files["rows"])
+    tmp.replace(out)
     print(
-        f"{args.out}: {summary['solved']}/{summary['tasks']} solved"
+        f"wrote {out}: {summary['solved']}/{summary['tasks']} solved"
         f" ({len(summary['not_run'])} ungraded) in {meta['wall_seconds']:.0f} s"
     )
+    return out
 
 
 def corpus(paths: list[Path], train: Path) -> dict[str, tuple[str, ...]]:
@@ -258,145 +293,177 @@ def mine(programs: dict[str, tuple[str, ...]], limit: int = 128) -> list[dict]:
     return chosen
 
 
-def mine_command(args) -> None:
+def mine_command(args) -> Path:
+    """Mine the sources in the order given (an earlier source wins length ties)."""
     programs = corpus(args.sources, args.train)
     chosen = mine(programs)
     meta = provenance(sys.argv) | {
-        "sources": {str(p): sha256(p) for p in args.sources},
+        "sources": [[str(p), sha256(p)] for p in args.sources],
         "train_sha256": sha256(args.train),
         "corpus_tasks": len(programs),
         "corpus_families": len({parent(n) for n in programs}),
         "corpus_ops": sum(map(len, programs.values())),
     }
-    Path(args.out).write_text(json.dumps({**meta, "words": chosen}, indent=1) + "\n")
-    print(f"{len(programs)} programs -> {len(chosen)} words")
+    out = fresh(Path(args.out))
+    tmp = companions(out)["tmp"]
+    tmp.write_text(json.dumps({**meta, "words": chosen}, indent=1) + "\n")
+    tmp.replace(out)
+    print(f"wrote {out}: {len(programs)} programs -> {len(chosen)} words")
+    return out
 
 
 GRID = (8, 16, 32, 64, 128)
 WIDTHS = (256, 1024, 4096)
 
 
-def rate(path: Path) -> float:
+def cell_record(path: Path) -> dict:
+    """A solve's files with their digests, and its rate over its graded tasks."""
     summary = json.loads(path.read_text())["summary"]
-    return 100 * summary["solved"] / summary["tasks"]
+    rows = rows_of(path)
+    solved, tasks = summary["solved"], summary["tasks"]
+    return {
+        "summary": str(path),
+        "summary_sha256": sha256(path),
+        "rows": str(rows),
+        "rows_sha256": sha256(rows),
+        "solved": solved,
+        "tasks": tasks,
+        "rate": 100 * solved / tasks if tasks else None,
+    }
 
 
-CAVEATS: list[str] = []  # settings mismatches on reused results, recorded not enforced
+def comparable(cells: list[dict]) -> str | None:
+    """None when every cell graded the same nonempty task set, else a status.
+
+    Cells grading different tasks are not ranked: never seen in 121 saved runs.
+    Tasks are identified by ``behaviour``, counted with repeats (the traced
+    payloads have none; rows carry no other task identifier).
+    """
+    sets = set()
+    for cell in cells:
+        lines = Path(cell["rows"]).read_text().splitlines()
+        rows = [json.loads(line) for line in lines if line.strip()]
+        sets.add(tuple(sorted(r["behaviour"] for r in rows if r["solved"] is not None)))
+    if len(sets) > 1:
+        return "inconclusive: cells graded different task sets"
+    return None if next(iter(sets)) else "inconclusive: no task graded"
 
 
-def caveat(text: str) -> None:
-    CAVEATS.append(text)
-    print("caveat:", text, file=sys.stderr, flush=True)
-
-
-def run_cell(out: Path, words_spec: str, n, width: int, slice_: str, args) -> float:
-    """One solve; an existing result is reused, with a caveat if its settings differ."""
-    cell = argparse.Namespace(**{**vars(args), "out": str(out)})
+def run_cell(name: str, words_spec: str, n, width: int, slice_: str, args) -> Path:
+    """One solve into the run directory; returns the path it wrote."""
+    cell = argparse.Namespace(**{**vars(args), "out": str(args.dir / name)})
     cell.words, cell.n, cell.width, cell.slice = words_spec, n, width, slice_
-    if not out.exists():
-        solve(cell)
-        return rate(out)
-    old = json.loads(out.read_text())
-    want = {
-        "payload_sha256": sha256(args.payload),
-        "words_sha256": None
-        if words_spec in ("none", "authored")
-        else sha256(Path(words_spec)),
-    }
-    config = {
-        k: str(getattr(cell, k)) for k in ("attempts", "seed", "width", "n", "slice")
-    }
-    differ = [k for k, v in want.items() if old.get(k) != v]
-    differ += [k for k, v in config.items() if old["config"].get(k, "None") != v]
-    if differ:
-        caveat(f"reused {out} with different {', '.join(differ)}")
-    return rate(out)
+    return solve(cell)
 
 
-def choose(words_path: Path, prefix: str, args) -> dict:
-    """Word count N and width with the best tuning-slice rate, ties to smaller."""
+def choose(words_path: Path, prefix: str, args, earlier: list[dict]) -> dict:
+    """Word count N and width with the best tuning-slice rate, ties to smaller.
+
+    Ranks only when these cells and the ``earlier`` ones graded the same tasks;
+    ``status`` says "chosen" or why nothing was.
+    """
+    result = {"words_file": [str(words_path), sha256(words_path)], "cells": []}
     mined = len(json.loads(words_path.read_text())["words"])
     if not mined:
         print(f"{prefix}: no fragment is shared by two families", flush=True)
-        return None
-    cells = sorted({(min(n, mined), w) for n in GRID for w in WIDTHS})
-    rates = {
-        (n, w): run_cell(
-            args.dir / f"{prefix}-tune-n{n}-w{w}.json",
-            str(words_path),
-            n,
-            w,
-            "tune",
-            args,
-        )
-        for n, w in cells
+        return result | {"status": "stopped: no words mined"}
+    grid = sorted({(min(n, mined), w) for n in GRID for w in WIDTHS})
+    for n, w in grid:
+        name = f"{prefix}-tune-n{n}-w{w}.json"
+        path = run_cell(name, str(words_path), n, w, "tune", args)
+        result["cells"].append({"n": n, "width": w, **cell_record(path)})
+    status = comparable(result["cells"] + earlier)
+    if status:
+        print(f"{prefix}: {status}; nothing ranked", flush=True)
+        return result | {"status": status}
+    best = max(result["cells"], key=lambda c: (c["rate"], -c["n"], -c["width"]))
+    rates = {(c["n"], c["width"]): c["rate"] for c in result["cells"]}
+    print(
+        f"{prefix}: tuning rates {rates}; chose {best['n']}, {best['width']}",
+        flush=True,
+    )
+    return result | {"status": "chosen", "chosen": best}
+
+
+def mine_to(sources: list[Path], name: str, args) -> Path:
+    out = str(args.dir / name)
+    return mine_command(
+        argparse.Namespace(sources=sources, out=out, train=args.payload)
+    )
+
+
+def write_final(name: str, value: dict, args) -> None:
+    meta = provenance(sys.argv) | {
+        "payload": str(args.payload),
+        "payload_sha256": sha256(args.payload),
+        "seed": args.seed,
+        "config": {k: str(v) for k, v in vars(args).items() if k != "func"},
     }
-    n, w = max(cells, key=lambda c: (rates[c], -c[0], -c[1]))
-    print(f"{prefix}: tuning rates {rates}; chose N={n} width={w}", flush=True)
-    return {"words": str(words_path), "n": n, "width": w, "tune_rate": rates[n, w]}
-
-
-def mine_to(sources: list[Path], out: Path, args) -> Path:
-    if not out.exists():
-        mine_command(
-            argparse.Namespace(sources=sources, out=str(out), train=args.payload)
-        )
-    else:
-        old = json.loads(out.read_text())
-        if old.get("sources") != {str(p): sha256(p) for p in sources} or old.get(
-            "train_sha256"
-        ) != sha256(args.payload):
-            caveat(f"reused {out} mined from different sources or payload")
-    return out
+    out = fresh(args.dir / name)
+    out.write_text(json.dumps(meta | value, indent=1) + "\n")
+    print(f"wrote {out}", flush=True)
 
 
 def rounds(args) -> None:
-    """Arm 2 (or, with --witnesses, the one-round arm 4) on train only."""
+    """Arm 2 (or, with --witnesses, the one-round arm 4) on train only.
+
+    The final JSON's ``status`` says how the rounds ended. ``final`` is the
+    chosen round when they stopped by the rule; when they ended inconclusive it
+    is None and ``last_measured`` holds the best round measured before that.
+    """
+    if not args.witnesses and args.base_width is None:
+        raise SystemExit("rounds needs --base-width (round 0's width) or --witnesses")
+    tag = args.tag or stamp()[:15]
     if args.witnesses:
-        words_path = mine_to([args.witnesses], args.dir / "arm4-words.json", args)
-        final = choose(words_path, "arm4", args) or {"words": None, "n": 0}
-        final["caveats"] = CAVEATS
-        (args.dir / "arm4-final.json").write_text(json.dumps(final, indent=1) + "\n")
+        words_path = mine_to([args.witnesses], f"arm4-{tag}-words.json", args)
+        result = choose(words_path, f"arm4-{tag}", args, [])
+        final = result.get("chosen")
+        if result["status"] == "stopped: no words mined":
+            final = {"words": None, "n": 0}
+        value = {"status": result["status"], "round": result, "final": final}
+        write_final(f"arm4-{tag}-final.json", value, args)
         return
-    w0 = args.base_width
-    history = [{"round": 0, "words": None, "n": None, "width": w0}]
-    history[0]["tune_rate"] = rate(args.dir / f"tune-none-w{w0}.json")
-    found = [run_cell(args.dir / "arm2-r0-mine.json", "none", None, w0, "mine", args)]
-    sources = [args.dir / "arm2-r0-mine.rows.jsonl"]
-    for k in range(1, 5):
-        words_path = mine_to(sources, args.dir / f"arm2-r{k}-words.json", args)
-        chosen = choose(words_path, f"arm2-r{k}", args)
-        if chosen is None:  # nothing to mine: no improvement, keep earlier rounds
+    prefix, w0 = f"arm2-{tag}", args.base_width
+    baseline = run_cell(f"{prefix}-r0-tune-w{w0}.json", "none", None, w0, "tune", args)
+    zero = {"n": 0, "width": w0, **cell_record(baseline)}
+    status = "inconclusive: round 0 graded no tuning task"
+    first = "chosen" if zero["tasks"] else status
+    history = [{"round": 0, "words_file": None, "status": first, "chosen": zero}]
+    mined, sources = [], []
+    if zero["tasks"]:
+        status = "stopped: four rounds"
+        out = run_cell(f"{prefix}-r0-mine.json", "none", None, w0, "mine", args)
+        mined.append({"round": 0, **cell_record(out)})
+        sources.append(rows_of(out))
+    for k in range(1, 5 if mined else 1):
+        words_path = mine_to(sources, f"{prefix}-r{k}-words.json", args)
+        earlier = [h["chosen"] for h in history]
+        result = choose(words_path, f"{prefix}-r{k}", args, earlier)
+        history.append({"round": k, **result})
+        if result["status"] != "chosen":
+            status = result["status"]
             break
-        history.append({"round": k, **chosen})
-        if history[-1]["tune_rate"] < max(h["tune_rate"] for h in history[:-1]) + 1:
+        chosen = result["chosen"]
+        if chosen["rate"] < max(c["rate"] for c in earlier) + 1:
+            status = "stopped: gain under one point"
             break
-        out = args.dir / f"arm2-r{k}-mine.json"
-        found.append(
-            run_cell(
-                out,
-                str(words_path),
-                history[-1]["n"],
-                history[-1]["width"],
-                "mine",
-                args,
-            )
-        )
-        sources.append(out.with_suffix(".rows.jsonl"))
-    final = max(history, key=lambda h: (h["tune_rate"], -h["round"]))
-    (args.dir / "arm2-final.json").write_text(
-        json.dumps(
-            {
-                "history": history,
-                "mine_rates": found,
-                "final": final,
-                "caveats": CAVEATS,
-            },
-            indent=1,
-        )
-        + "\n"
-    )
-    print(json.dumps(history), flush=True)
+        n, w = chosen["n"], chosen["width"]
+        out = run_cell(f"{prefix}-r{k}-mine.json", str(words_path), n, w, "mine", args)
+        mined.append({"round": k, **cell_record(out)})
+        sources.append(rows_of(out))
+    # Every chosen round graded the baseline's task set, so their rates compare.
+    measured = [h for h in history if h["status"] == "chosen"] if zero["tasks"] else []
+    best = max(measured, key=lambda h: (h["chosen"]["rate"], -h["round"]), default=None)
+    done = status.startswith("stopped")
+    value = {
+        "status": status,
+        "history": history,
+        "mine_cells": mined,
+        "final": best if done else None,
+        "last_measured": None if done else best,
+    }
+    write_final(f"{prefix}-final.json", value, args)
+    print(status, flush=True)
 
 
 def report(args) -> None:
@@ -423,7 +490,8 @@ def report(args) -> None:
         tables[panel] = {}
         for label, result in arms.items():
             summary = result["summary"]
-            rates = [pct(c["solved"], c["tasks"]) for c in summary["by_band"].values()]
+            cells = [summary["by_band"][name] for name, _, _ in BANDS]
+            rates = [pct(c["solved"], c["tasks"]) for c in cells]
             rates.append(pct(summary["solved"], summary["tasks"]))
             tables[panel][label] = rates
     # Gray baseline, then the reference palette's first categorical slots, by label.
@@ -435,17 +503,30 @@ def report(args) -> None:
         1, len(tables), figsize=(9 * len(tables) ** 0.8, 4.2), dpi=150, sharey=True
     )
     axes = [axes] if len(tables) == 1 else list(axes)
+    denominators, mismatched = {}, {}
     for ax, (panel, table) in zip(axes, tables.items(), strict=True):
-        counts = {
-            label: [c["tasks"] for c in r["summary"]["by_band"].values()]
-            for label, r in panels[panel].items()
+        counts = {}
+        task_sets = set()
+        for label, r in panels[panel].items():
+            bands = [r["summary"]["by_band"][name]["tasks"] for name, _, _ in BANDS]
+            counts[label] = [*bands, r["summary"]["tasks"]]
+            # Graded task set: payload, slice and the ungraded tasks left out.
+            slice_ = r.get("config", {}).get("slice")
+            not_run = tuple(sorted(r["summary"]["not_run"]))
+            task_sets.add((r.get("payload_sha256"), slice_, not_run))
+        denominators[panel] = counts
+        mismatched[panel] = {
+            "task_sets": len(task_sets) > 1,
+            "denominators": len({tuple(c) for c in counts.values()}) > 1,
         }
-        tasks = next(iter(counts.values()))
-        if any(c != tasks for c in counts.values()):
-            print(
-                f"caveat: panel {panel!r} mixes task counts {counts}", file=sys.stderr
-            )
-        tasks = [*tasks, sum(tasks)]
+        for what, bad in mismatched[panel].items():
+            if bad:
+                print(f"caveat: panel {panel!r} arms differ in {what}", file=sys.stderr)
+        # One count per band when the arms agree, else each arm's, in label order.
+        tasks = [
+            str(c[0]) if len(set(c)) == 1 else "/".join(map(str, c))
+            for c in zip(*counts.values(), strict=True)
+        ]
         step = 0.8 / len(table)
         for k, (label, rates) in enumerate(table.items()):
             xs = [i + (k - (len(table) - 1) / 2) * step for i in range(len(names))]
@@ -510,6 +591,8 @@ def report(args) -> None:
                 },
                 "gap_closed": gap,
                 "inputs": inputs,
+                "denominators": denominators,
+                "arms_differ": mismatched,
                 **provenance(sys.argv),
             },
             indent=1,
@@ -545,6 +628,7 @@ def main() -> None:
     loop.add_argument("dir", type=Path)
     loop.add_argument("--base-width", type=int, help="arm 1's chosen width")
     loop.add_argument("--witnesses", type=Path, help="run arm 4 instead")
+    loop.add_argument("--tag", help="names this run's files; default: start time")
     loop.add_argument("--seconds", type=float, required=True)
     loop.add_argument("--seed", type=int, default=0)
     loop.add_argument("--attempts", type=int)

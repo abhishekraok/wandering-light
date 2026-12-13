@@ -1,10 +1,22 @@
+import argparse
 import shutil
 
 import pytest
 
 from experiments.learned_words import beam
 from experiments.learned_words.prune import keep
-from experiments.learned_words.run import mine, summarize, words
+from experiments.learned_words.run import (
+    cell_record,
+    companions,
+    comparable,
+    fresh,
+    mine,
+    mine_command,
+    rows_of,
+    sha256,
+    summarize,
+    words,
+)
 from wandering_light.macro_actions import expand_program
 from wandering_light.stack_machine import parse_stack
 from wandering_light.stack_pbe import BASIS, run_program
@@ -105,17 +117,85 @@ def test_ungraded_rows_stay_out_of_the_solve_rate():
 
 def test_pruning_keeps_words_with_solves_and_few_wrong_fits():
     library = [{"name": name, "body": ["dup"]} for name in ("w0", "w1", "w2", "w3")]
+    searched = {w["name"]: w["body"] for w in library}
     rows = [
         {"program": ["dup"], "solved": True, "actions": ["w0", "w0", "w2"]},
-        {"program": ["dup"], "solved": False, "actions": ["w1", "w2"]},
-        {"program": ["dup"], "solved": False, "actions": ["w2"]},
+        {"program": ["dup"], "shown": True, "solved": False, "actions": ["w1", "w2"]},
+        {"program": ["dup"], "shown": True, "solved": False, "actions": ["w2"]},
+        # Rejected on the shown examples by the grader: not a wrong fit.
+        {"program": ["dup"], "shown": False, "solved": False, "actions": ["w0"]},
+        {"program": ["dup"], "shown": False, "solved": False, "actions": ["w0"]},
         {"program": ["dup"], "solved": None, "actions": ["w3"]},
         {"program": None, "solved": False, "actions": None},
     ]
-    kept, dropped = keep(library, rows)
+    # An earlier round's w1 had another body: its solve is no evidence for this w1.
+    other = {"program": ["drop"], "solved": True, "actions": ["w1"]}
+    evidence = [(r, searched) for r in rows] + [(other, {"w1": ["drop"]})]
+    kept, dropped, mismatched = keep(library, evidence)
     assert [w["name"] for w in kept] == ["w0"]
     assert {w["name"]: (w["solves"], w["wrong_fits"]) for w in dropped} == {
         "w1": (0, 1),
         "w2": (1, 2),
         "w3": (0, 0),
     }
+    assert mismatched == 1
+
+
+def test_an_extensionless_rerun_gets_one_new_stem_for_all_its_files(tmp_path):
+    out = tmp_path / "cell"
+    first = companions(out)
+    first["rows"].write_text("first run\n")
+    again = fresh(out)
+    assert again != out
+    files = companions(again)
+    assert files["rows"].name == f"{again.name}.rows.jsonl"
+    assert files["partial"].name == f"{again.name}.rows.jsonl.partial"
+    assert not any(p.exists() for p in files.values())
+    assert first["rows"].read_text() == "first run\n"
+    assert companions(tmp_path / "cell.json")["rows"].name == "cell.rows.jsonl"
+
+
+def test_cells_grading_different_tasks_are_not_ranked(tmp_path):
+    import json
+
+    def cell(name, marks):
+        rows = [{"behaviour": b, "solved": v} for b, v in marks.items()]
+        path = tmp_path / f"{name}.json"
+        rows_of(path).write_text("".join(json.dumps(r) + "\n" for r in rows))
+        graded = [v for v in marks.values() if v is not None]
+        summary = {"solved": sum(graded), "tasks": len(graded)}
+        path.write_text(json.dumps({"summary": summary}))
+        return cell_record(path)
+
+    a = cell("a", {"x": True, "y": False, "c": False})
+    b = cell("b", {"x": False, "y": True, "c": False})
+    timed_out = cell("t", {"x": True, "y": False, "c": None})
+    nothing = cell("n", {"x": None})
+    assert (a["rate"], a["rows"], a["rows_sha256"]) == (
+        100 / 3,
+        str(rows_of(tmp_path / "a.json")),
+        sha256(rows_of(tmp_path / "a.json")),
+    )
+    assert comparable([a, b]) is None
+    assert (
+        comparable([a, timed_out]) == "inconclusive: cells graded different task sets"
+    )
+    assert comparable([nothing]) == "inconclusive: no task graded"
+
+
+def test_an_existing_output_is_left_alone_and_the_new_one_is_suffixed(tmp_path):
+    import json
+
+    train = tmp_path / "train.jsonl"
+    train.write_text("")
+    rows = tmp_path / "found.rows.jsonl"
+    rows.write_text("")
+    out = tmp_path / "words.json"
+    out.write_text('{"old": true}')
+    written = mine_command(
+        argparse.Namespace(sources=[rows], out=str(out), train=train)
+    )
+    assert json.loads(out.read_text()) == {"old": True}
+    assert written != out
+    assert written.name.startswith("words.") and written.suffix == ".json"
+    assert json.loads(written.read_text())["sources"] == [[str(rows), sha256(rows)]]
