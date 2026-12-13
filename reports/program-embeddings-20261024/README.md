@@ -1,6 +1,28 @@
 # Program / I/O embeddings
 
-**Weights deleted, 2026-10-31.** All saved embedding checkpoints and the self-contained index were removed at the owner's request after the objective correction. Measurements below are historical; data, results and provenance remain. The API example requires a newly trained checkpoint.
+![Hidden-verified solves and total wall time on the fixed 120-task comparison](pbe.png)
+
+**No detectable benefit, with a coverage ceiling.** Archive this I/O front end for the fit-only bank on these skeleton-disjoint tasks. The bank held a correct program for only 4–6 of 120 tasks (four confirmed, two unresolved). Even perfect lookup with I/O's observed fallback solves would miss the registered three-solve gate once paired uncertainty is included. I/O solved 5/120, all through fallback. BEST alone and shortest-first plus BEST each solved 6/120. All four programs selected by I/O matched the six shown pairs and failed hidden grading. Those four early exits saved 4.07 s against BEST, more than the entire 2.98 s difference. On the five shared solves, I/O returned exactly BEST's programs and took longer every time (median extra 113 ms).
+
+**Keep program-to-program retrieval separate.** The corrected encoder retrieved alternate implementations in the top ten 70.0% of the time on 65 held-out behaviours. The historical syntax comparisons below still support that use.
+
+## Frozen I/O utility, 2026-12-11
+
+**Bank coverage and conditional retrieval.** Of 1,219,920 task–program checks, two timed out on different tasks. On the four confirmed cases, shortest-first returned a verified match on **2/4** and I/O on **0/4**, an uninformative contrast (two-sided Fisher exact p ≈ 0.43, treating the counts as unpaired). I/O completed all four rankings and placed no verified match in their top tens. Its top ten did contain a program fitting the shown pairs on **3 of the 13** tasks with a shown-pair match in the bank.
+
+**Scope.** The split excluded tasks linked to an embedding record by template, witness skeleton or ID, so retrieval had to find alternate implementations. The cohort included one behaviour per fresh component, the 60 shortest witnesses (2–26 operations) and 60 sampled from the rest (45–385). All solves were in the short group. Each task had six shown pairs and 15–435 hidden pairs with disjoint inputs (23,302 hidden pairs in total). BEST kept its own initially empty cache in each arm. Each of the six arm orders occurred 20 times. The model and task payloads stayed fixed.
+
+**Paired uncertainty.** Against BEST, I/O gained 0 and lost 1 task, a net −1 with a 95% paired bootstrap interval of [−3, 0]. Against shortest-first, it gained 1 and lost 2, net −1 [−4, +2]. Its total wall time ratios were 0.977 [0.938, 1.014] and 0.963 [0.914, 1.011]. The keep rule required a clear gain of at least three tasks or at least 10% less time with no solve loss against both controls. The time clause credits fast exits that fail hidden grading. If reusing the rule, credit time savings only for hidden-verified answers. These intervals describe task resampling within the two strata, conditional on the observed order and machine load.
+
+**Time accounting.** All 360 attempts had a 1 s wall-clock answer deadline. The host had 16 logical CPUs and `timing-meta.json` recorded launch load averages of 42.2/34.5/28.8. The bank audit (18:00–18:24 Pacific) overlapped the timed pass (18:02:43–18:10:31), departing from the registered serial timing. Contention reduced the work that fit in the deadline across all arms. Arms ran back to back within each task and each order was equally frequent, so their exposure to contention was roughly comparable. The timeout handler and cleanup ran past the deadline on some calls and count toward total time. Clipping each attempt to one second gives ratios of 0.973 and 0.983. Discounting the BEST-only solve at 999.53 ms ties I/O with BEST alone. Against shortest-first, I/O lost the two bank solves and gained one fallback solve. No timing repeat. No unknown final grades.
+
+Each lookup had a 100 ms deadline within that second, including query encoding, ranking and verification where applicable. Shortest-first hit that limit 118 times and I/O 116 times. I/O completed 115 rankings (median 25.6 ms when complete). Median numbers of programs checked were 387.5 for shortest-first and 19 for I/O. Offline construction took 0.15 s to deduplicate and sort and 0.40 s to parse the bank. Building the frozen index added 45.83 s (0.10 s to load weights, 43.95 s to encode and 1.77 s to save).
+
+[Registration and decision rule](../../hypotheses/program-embeddings.md#frozen-io-front-end-2026-12-11) · [Ordered tasks and bank digests](pbe-manifest.json) · [Results](pbe-summary.json) · [Task pairs](pbe-pairs.jsonl)
+
+## Historical comparison, 2026-10-24
+
+The original weights and all-splits index were deleted on 2026-10-31. The utility comparison above uses the later [corrected retraining](https://github.com/abhishekraok/wandering-light/blob/3dcba313dad6d2b24d11bd1c85ae52bc8232ad8c/reports/program-embeddings-20261024/README.md). Its all-splits reference index contains held-out answers and was excluded from the utility comparison.
 
 ![Held-out retrieval and executable I/O selection](metrics.png)
 
@@ -17,7 +39,7 @@ On 47 behaviors with two independently authored implementations, top-10 recall i
 
 **Keep/discard check (2026-10-28).** Fixed TF-IDF character 3–5-grams and token 1–3-grams reach only 34.1% / 34.4% top-10 recall (independently authored subset: 29.8% / 27.7%). The learned ranking gain survives these syntax baselines. These are exploratory checks after opening the test, with no parameter sweep; one training seed. [Exact results/provenance](syntax-baselines.json), [figure](syntax-baselines.png).
 
-Keep the program retriever as an experimental component. PBE utility is still unmeasured: compare retrieval plus execution verification and the same fallback solver against a simple execution-based library lookup and the solver alone, using a bank built from training data or generated independently before test, fresh tasks, and equal wall-clock budgets. Report both bank coverage and conditional retrieval, verified solves, total time and timeouts. Adopt I/O retrieval only if it improves verified solves or solving time; test near-identical programs with different behavior separately before using distances as equivalence decisions.
+This historical check supports program ranking. Distances alone do not establish equivalence.
 
 Reproduce the added check (no stack execution):
 
@@ -31,7 +53,7 @@ Programs in the repo's `mark-28` stack language and I/O examples map to 128-dime
 import torch
 from wandering_light.program_embedding import ProgramEmbedding, ProgramIndex
 
-run = "/path/to/a/new/training/run"  # Train first; historical weights were deleted.
+run = "checkpoints/semantic-embeddings-20261031-corrected/aligned-s0"
 model = ProgramEmbedding.load(f"{run}/best.pt")
 with torch.inference_mode():
     # fold accumulates add over the input list: its sum.

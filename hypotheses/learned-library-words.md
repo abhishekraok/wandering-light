@@ -234,9 +234,9 @@ history), `arm2-r{1,2,3}-words.json`, `arm4-words.json`; tuning cells
 `uv run python -m experiments.learned_words.run report checkpoints/learned-words-20261212/figure "28 ops only=…/dev-arm1.json" …` (full command in
 `figure.json`).
 
-**Where the code is.** The beam, the mining driver and their tests are on branch `claude/learned-library-words` at `a47e77e`, not on `main`; the code links above point there. Every dev program in the four arms and the repeat was regraded on `main` with the unmodified grader and agrees with the counts above (131, 175, 153, 181 and 171 of 600), and every program is in base ops. The follow-up's code is at `61add95` on the same branch, and its six dev reads were regraded the same way (115, 166, 174, 132, 177 and 192 of 600).
+**Where the code is.** The beam, the mining driver, the pruning script and their tests are on `main` in [`experiments/learned_words/`](../experiments/learned_words/) and [`tests/test_learned_words.py`](../tests/test_learned_words.py), landed December 13 after the reviews below. The first run's code is commit `a47e77e`, which the code links above point to. Every dev program in the four arms and the repeat was regraded on `main` with the unmodified grader and agrees with the counts above (131, 175, 153, 181 and 171 of 600), and every program is in base ops. The follow-up's code is commit `61add95`, and its six dev reads were regraded the same way (115, 166, 174, 132, 177 and 192 of 600).
 
-**Review (December 13).** Codex reviewed the branch at `61add95` at high effort: five medium and six minor findings, none blocking, kept in the run directory as `codex-review-61add95.md`. Four of the medium ones are failure paths in the driver (ungraded rows counted in denominators, results reused by file name after a changed or interrupted rerun, an attempts budget of zero meaning unlimited). None of them touched these results: no row in the 121 saved result files is ungraded, each of the 40 budget-named result files records the budget in its name, and every dev program was regraded independently and agrees. The fifth is about wording: a paired test that finds no winner does not show a match, so the comparison with the authored macros is now reported as inconclusive. The ten code findings were fixed on the branch at `be195b6` (tests and lint only; no result was rerun). One of them changes a count: results before that commit report the attempts budget plus one.
+**Review (December 13).** Codex reviewed the branch at `61add95` at high effort: five medium and six minor findings, none blocking, kept in the run directory as `codex-review-61add95.md`. Four of the medium ones are failure paths in the driver (ungraded rows counted in denominators, results reused by file name after a changed or interrupted rerun, an attempts budget of zero meaning unlimited). None of them touched these results: no row in the 121 saved result files is ungraded, each of the 40 budget-named result files records the budget in its name, and every dev program was regraded independently and agrees. The fifth is about wording: a paired test that finds no winner does not show a match, so the comparison with the authored macros is now reported as inconclusive. The ten code findings were fixed on the branch at `be195b6` (tests and lint only; no result was rerun). One of them changes a count: results before that commit report the attempts budget plus one. Codex reviewed the fixes six more times that day (the other `codex-review-*.md` files in the run directory, the last at `12dcf66`). Each round found only failure paths in the code the round before had added, so two of those paths were removed instead of repaired: the driver never reuses or overwrites an earlier result (a rerun writes beside it), and mining rounds whose cells graded different task sets stop as inconclusive instead of being ranked. A row with an engine error or a grading timeout is reported as ungraded and left out of the denominator. No result was rerun after these changes; the second step of the pruning test below reruns the frozen library on the tuning slice and, if it runs, checks that the landed driver gives 85 and 95 again.
 
 ## Follow-up registration: learned against authored at a work budget · December 12, 12:25 pm PT
 
@@ -462,7 +462,7 @@ checked.
    ops, given how far apart failing and passing fits are in length. This
    needs the beam to return more than its first fit.
 
-## Follow-up registration: dropping words the search does not use · December 13, 9:50 am PT
+## Follow-up registration: dropping words the search does not use · December 13, 9:35 am PT
 
 **Question.** Does the 64-word library carry words the search does not use,
 and does dropping them raise the solve rate at equal search work? This is
@@ -508,7 +508,12 @@ machine's one-minute load to stay under 9 for two minutes, then runs
 step 1 and 6 for step 2. It writes `prune-mine-b250000.json`,
 `prune-words.json`, `prune.log` and, if step 2 runs,
 `prune-b{250000,1000000}-tune-{full,pruned}.json`. Its process id is in
-`prune-when-quiet.pid`. Not started at the time of this commit.
+`prune-when-quiet.pid`. The waiter was started at 10:02 am PT on December 13
+from `~/repos/worktrees/wandering-light/learned-words`, a checkout at `766d45a`:
+the landed code less the last two review rounds, which changed only how
+mining rounds are compared. `prune.py` now takes the solve summary
+(`prune-mine-b250000.json`) and counts a word only against rows searched with
+the same word body.
 
 ## Follow-up registration: choosing the shortest of several fits · December 13, 10:15 am PT
 

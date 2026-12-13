@@ -7,14 +7,15 @@ import pytest
 from experiments.learned_words import beam
 from experiments.learned_words.prune import keep
 from experiments.learned_words.run import (
+    cell_record,
     choose_fits,
     companions,
+    comparable,
     fresh,
     mine,
     mine_command,
     rows_of,
     sha256,
-    shared_rates,
     solve,
     summarize,
     summarize_fits,
@@ -159,21 +160,32 @@ def test_an_extensionless_rerun_gets_one_new_stem_for_all_its_files(tmp_path):
     assert companions(tmp_path / "cell.json")["rows"].name == "cell.rows.jsonl"
 
 
-def test_tuning_cells_are_ranked_on_the_tasks_graded_in_all(tmp_path):
+def test_cells_grading_different_tasks_are_not_ranked(tmp_path):
     import json
 
     def cell(name, marks):
-        rows = [{"behaviour": b, "solved": s} for b, s in marks.items()]
+        rows = [{"behaviour": b, "solved": v} for b, v in marks.items()]
         path = tmp_path / f"{name}.json"
         rows_of(path).write_text("".join(json.dumps(r) + "\n" for r in rows))
-        return path
+        graded = [v for v in marks.values() if v is not None]
+        summary = {"solved": sum(graded), "tasks": len(graded)}
+        path.write_text(json.dumps({"summary": summary}))
+        return cell_record(path)
 
-    # b lost its hard task c to a grading timeout; on its own tasks it looks better.
     a = cell("a", {"x": True, "y": False, "c": False})
-    b = cell("b", {"x": True, "y": False, "c": None})
-    rates, shared, dropped = shared_rates([a, b])
-    assert rates == [50.0, 50.0]
-    assert (shared, dropped) == (2, 1)
+    b = cell("b", {"x": False, "y": True, "c": False})
+    timed_out = cell("t", {"x": True, "y": False, "c": None})
+    nothing = cell("n", {"x": None})
+    assert (a["rate"], a["rows"], a["rows_sha256"]) == (
+        100 / 3,
+        str(rows_of(tmp_path / "a.json")),
+        sha256(rows_of(tmp_path / "a.json")),
+    )
+    assert comparable([a, b]) is None
+    assert (
+        comparable([a, timed_out]) == "inconclusive: cells graded different task sets"
+    )
+    assert comparable([nothing]) == "inconclusive: no task graded"
 
 
 def test_an_existing_output_is_left_alone_and_the_new_one_is_suffixed(tmp_path):

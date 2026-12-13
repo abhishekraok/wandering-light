@@ -49,4 +49,6 @@ Ran at clean `7c86867`, 9:50–10:07 pm PT, eight workers on CPUs 0–7 under th
 
 **Limits.** One seed. The policy saw world-v3 train (see the bias above). A time-capped search depends on machine load. The Codex rows are from an unpushed branch; `native0`, `author0` and the frozen run's programs were regraded here with the unmodified grader and agree with what that branch recorded. Its system's routines were chosen on this dev set, so 59.0% is in-sample; test has not been read.
 
+**Review of the Codex branch (December 13).** A Claude review of that branch at `343b4cc` is in [reports/traced-stack-dsl-review-20261213](../reports/traced-stack-dsl-review-20261213/README.md). Two of its findings bear on the numbers quoted here. The 59.0% is the best of 16 configurations scored on dev (4 portfolio plans × 4 ways of choosing among candidate programs, 56.2% to 59.0%), so it is optimistic by an unknown amount. The 30.8% run's programs were regraded and are real, but it ran on a dirty tree whose engine files match no commit, so that number cannot be reproduced from git. The review found no leakage and no way for the engine to accept a wrong program.
+
 **Evidence.** `checkpoints/traced-macro-control-20261208/` in the main checkout: `s0-e5-dev.json` (rows, provenance), `.time`, `.log`, `launch.sh`, and `figure.png` with `figure.py`. Command: `launch.sh 0`.
