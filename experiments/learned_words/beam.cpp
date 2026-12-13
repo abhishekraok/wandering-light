@@ -678,7 +678,7 @@ unsigned value_distance(const VM& vm, Id left, Id right) {
            4 * ((a.number < 0) != (b.number < 0));
 }
 
-// Each missing or extra item costs as much as the worst value mismatch.
+// Each missing or extra item costs as much as two values of different kinds.
 constexpr unsigned item_penalty = 32;
 
 // A goal of several items: value_distance position by position from the top,
