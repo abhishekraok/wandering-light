@@ -1022,6 +1022,22 @@ extern "C" long traced_beam_score(const std::int64_t* wire, std::size_t wire_len
     }
 }
 
+// 1 if every stack on the wire (each a length, then tagged values) is within
+// the limits the search reads its examples under, else 0; -1 on a bad wire.
+extern "C" int traced_beam_readable(const std::int64_t* wire, std::size_t wire_len, unsigned n) {
+    try {
+        Deadline deadline(Clock::now() + std::chrono::seconds(10));
+        VM vm;
+        Reader reader(wire, wire_len, vm, deadline);
+        for (unsigned i = 0; i < n; ++i) reader.stack();
+        return reader.finished() ? 1 : -1;
+    } catch (const UnsupportedExamples&) {
+        return 0;
+    } catch (...) {
+        return -1;
+    }
+}
+
 extern "C" const char* traced_beam_opcode(unsigned index) {
     return index < words.size() ? words[index] : nullptr;
 }

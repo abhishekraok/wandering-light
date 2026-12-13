@@ -91,7 +91,10 @@ def _engine():
     score = library.traced_beam_score
     score.argtypes = (ctypes.POINTER(ctypes.c_int64), ctypes.c_size_t, ctypes.c_uint)
     score.restype = ctypes.c_long
-    return native_search, opcodes, score
+    readable = library.traced_beam_readable
+    readable.argtypes = (ctypes.POINTER(ctypes.c_int64), ctypes.c_size_t, ctypes.c_uint)
+    readable.restype = ctypes.c_int
+    return native_search, opcodes, score, readable
 
 
 def build() -> None:
@@ -105,7 +108,7 @@ class Library:
     def __init__(self, words: Sequence[tuple[str, Sequence[str]]]):
         if not 1 <= len(words) <= MAX_WORDS:
             raise ValueError(f"native beam takes 1-{MAX_WORDS} words")
-        _, opcodes, _ = _engine()
+        _, opcodes, _, _ = _engine()
         self.names = tuple(name for name, _ in words)
         self.bodies = tuple(tuple(body) for _, body in words)
         offsets = [0]
@@ -150,12 +153,31 @@ def _encode_pairs(pairs, opcodes: dict[str, int]) -> list[int]:
 
 def score(states: Sequence[str], goals: Sequence[str]) -> int:
     """The beam's distance from the state stacks to the goal stacks (tests)."""
-    _, opcodes, native_score = _engine()
+    _, opcodes, native_score, _ = _engine()
     wire = _encode_pairs(zip(states, goals, strict=True), opcodes)
     result = native_score((ctypes.c_int64 * len(wire))(*wire), len(wire), len(states))
     if result < 0:
         raise ValueError("native beam could not score these stacks")
     return result
+
+
+def readable(stacks: Sequence[str]) -> bool:
+    """Whether the search could read every one of these stacks as an example."""
+    _, opcodes, _, native_readable = _engine()
+    wire = []
+    try:
+        for text in stacks:
+            stack = parse_stack(text, basis=BASIS)
+            wire.append(len(stack))
+            for value in stack:
+                _encode_value(value, wire, opcodes)
+    except (KeyError, MachineError, OverflowError, RecursionError):
+        return False
+    encoded = (ctypes.c_int64 * len(wire))(*wire)
+    status = native_readable(encoded, len(wire), len(stacks))
+    if status < 0:
+        raise ValueError("native beam could not decode these stacks")
+    return bool(status)
 
 
 class Result(NamedTuple):
@@ -164,13 +186,25 @@ class Result(NamedTuple):
     termination: str
     attempts: int = 0
     depth: int = 0
-    # Base ops of the best nodes the beam kept, best first by its own ranking
-    # (just the program when found): what an execute-and-search-again loop
-    # continues from.
-    partials: tuple[tuple[str, ...], ...] = ()
 
 
-def search(
+def search(*args, **kwargs) -> Result:
+    """Search the shown stacks with the library's words as the only actions.
+
+    ``attempts`` caps the actions tried, a budget that does not depend on load;
+    ``seconds`` then only guards against a pathological task.
+    """
+    return _search(*args, **kwargs, want_partials=False)[0]
+
+
+def search_partials(*args, **kwargs) -> tuple[Result, tuple[tuple[str, ...], ...]]:
+    """``search``, plus the base ops of the best nodes the beam kept, best first
+    by its own ranking (just the program when found): what an
+    execute-and-search-again loop continues from."""
+    return _search(*args, **kwargs, want_partials=True)
+
+
+def _search(
     shown: Sequence[str],
     outputs: Sequence[str],
     library: Library,
@@ -179,14 +213,10 @@ def search(
     width: int,
     seconds: float,
     attempts: int | None = None,
-) -> Result:
-    """Search the shown stacks with the library's words as the only actions.
-
-    ``attempts`` caps the actions tried, a budget that does not depend on load;
-    ``seconds`` then only guards against a pathological task.
-    """
+    want_partials: bool,
+) -> tuple[Result, tuple[tuple[str, ...], ...]]:
     if seconds <= 0:
-        return Result(None, None, "timeout")
+        return Result(None, None, "timeout"), ()
     if not math.isfinite(seconds) or seconds > ((1 << 32) - 1) / 1000:
         raise ValueError("native beam time budget is out of bounds")
     deadline = time.perf_counter() + seconds
@@ -197,11 +227,11 @@ def search(
     if not 1 <= width <= 16384 or not 0 <= seed < 1 << 64:
         raise ValueError("native beam width or seed is out of bounds")
 
-    native_search, opcodes, _ = _engine()
+    native_search, opcodes, _, _ = _engine()
     try:
         wire = _encode_pairs(zip(shown, outputs, strict=True), opcodes)
     except (KeyError, MachineError, OverflowError, RecursionError):
-        return Result(None, None, "unsupported")
+        return Result(None, None, "unsupported"), ()
 
     encoded = (ctypes.c_int64 * len(wire))(*wire)
     stats = (ctypes.c_uint64 * 2)()
@@ -211,7 +241,7 @@ def search(
     n_best = ctypes.c_int(0)
     remaining_ms = int((deadline - time.perf_counter()) * 1000)
     if remaining_ms <= 0:
-        return Result(None, None, "timeout")
+        return Result(None, None, "timeout"), ()
     length = native_search(
         encoded,
         len(wire),
@@ -228,9 +258,9 @@ def search(
         (1 << 64) - 1 if attempts is None else attempts,
         result,
         stats,
-        best,
-        best_lengths,
-        ctypes.byref(n_best),
+        best if want_partials else None,
+        best_lengths if want_partials else None,
+        ctypes.byref(n_best) if want_partials else None,
     )
     partials = tuple(
         tuple(
@@ -249,10 +279,11 @@ def search(
         -6: "budget",
     }.get(length)
     if reason:
-        return Result(None, None, reason, *stats, partials)
+        return Result(None, None, reason, *stats), partials
     if not 0 <= length <= MAX_DEPTH:
-        return Result(None, None, f"status {length}", *stats, partials)
+        return Result(None, None, f"status {length}", *stats), partials
     chosen = result[:length]
     program = tuple(token for i in chosen for token in library.bodies[i])
     names = tuple(library.names[i] for i in chosen)
-    return Result(program, names, "found", *stats, (program,))
+    found = Result(program, names, "found", *stats)
+    return found, (program,) if want_partials else ()

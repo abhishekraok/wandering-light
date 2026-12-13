@@ -279,7 +279,7 @@ Cut points are plentiful, because plumbing and constant-building sit at depth ze
 
 **Readouts** (`result.json`, rows in `result.rows.jsonl`):
 - solve rate per library, arm and k: over eligible tasks, by trace-step band, by witness length (1–10, 11–20, 21–40, 41–80, 81+ ops), and on the **matched set**, the 1,777 tasks with at least 4 pieces, where every arm sees the same tasks;
-- per-piece find rate against piece length, split by the waypoint's stack height (1 against 2 or more);
+- per-piece find rate against piece length, split by the waypoint's stack height (1 against 2 or more). It is reported pooled, and within groups of equal stage budget, stage width and piece length (`summary.height_ratio`);
 - where chains break: a piece not found (only the first, only the last, one in the middle, several), all found but the program fails held-out, or fails shown (an engine–interpreter mismatch);
 - eligibility as in the table above;
 - determinism check: on the 275 witnesses of at most 6 ops, oracle L and control L are the direct search again and must match it row for row.
@@ -294,6 +294,12 @@ Comparisons are paired, with a two-sided sign test.
 - **Piece find rates** count every stage search that finished, whether or not the composed program could be graded.
 - A witness missing from the payload, or one whose inputs or outputs differ from the payload's, is recorded as a caveat. None occurs among the 1,911. `plan.json` now records the witness digest, settings, commit and dirty flag.
 - **Engine fix:** after a time-guard stop, the beam could report a best node it had not yet stored. Nodes are now listed only after they are stored.
+
+**Changed after the second Codex review of `6347986` (December 13, before any measured run).**
+- **Completed searches are an allow-list:** only `found`, `budget` and `exhausted` count as stage searches that ran to their end. Any other termination (time guard, VM table, `unsupported` stacks, an engine error, or one added later) leaves the arm ungraded and keeps its stop reason in the row. Only completed stages enter the piece find rates.
+- **The control continues only from stacks the engine can read:** the chosen partial must also leave all 6 shown stacks within the engine's input limits. The check is the engine's own example reader, so the limits are not copied into the driver. If no partial qualifies, the next stage starts from the same stacks.
+- **Piece find rates at matched budgets:** the height comparison is reported within groups of equal stage budget, stage width and piece length, as well as pooled. The decision rule above reads the within-group ratio, weighted by group size.
+- Results are written as in `run.py`: never over an earlier result (a timestamped name beside it), and rows and summary appear together only when the run completes. The beam seed (0, `--seed`) is recorded from the value passed to the beam, in the provenance and in every row. Only control stages with a successor ask the engine for partial programs, so other callers, `run.py` among them, get the same rows as before.
 
 **Prediction** (matched set, solved on held-out):
 
@@ -314,7 +320,7 @@ Reasons, in order of weight:
 **What would change the plan.**
 - **Oracle at its best k at least 15 points above direct and 10 above the control at the same k**, in either library, with sign test p < 0.05: stack-state subgoals are worth predicting. The best k, or L, sets the spacing a predictor must reach.
 - **Oracle within 5 points of the control at every k**: hand-over of true stack states buys no more than re-searching from the beam's own best guess, so do not build a stack-state predictor for this engine.
-- **In between, decided by the piece find rates.** If several-value pieces are found at under half the rate of one-value pieces of equal length, the score for interior states is still the bottleneck: improve it (slot alignment, ordering) and rerun the oracle arms before deciding. If they are found at similar rates and chains still break, the subgoals themselves are the limit.
+- **In between, decided by the piece find rates.** This reads the within-group ratio (`height_ratio.within_groups`): the find rate of several-value pieces over that of one-value pieces, compared within groups of equal stage budget, stage width and piece length, weighted by group size. If several-value pieces are found at under half the rate of one-value pieces, the score for interior states is still the bottleneck: improve it (slot alignment, ordering) and rerun the oracle arms before deciding. If they are found at similar rates and chains still break, the subgoals themselves are the limit.
 - **Spacing:** a peak at k = 2–3 that falls by L means sparse waypoints. A curve still rising at L means dense ones, so a predictor must emit many states.
 - If more than a third of all-found chains fail held-out, the pieces overfit 6 examples, and a predictor needs more examples per subgoal or a check.
 

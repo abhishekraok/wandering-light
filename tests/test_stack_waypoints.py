@@ -63,7 +63,7 @@ HELD = ("[ 7 ]", "[ -3 ]", "[ 6 ]")
 
 
 def settings(budget=20_000, max_piece=3, width_rule="fixed"):
-    return Namespace(budget=budget, max_piece=max_piece, width_rule=width_rule)
+    return Namespace(budget=budget, max_piece=max_piece, width_rule=width_rule, seed=0)
 
 
 def test_cuts_never_fall_inside_a_quotation():
@@ -102,20 +102,27 @@ def test_the_engine_returns_its_best_kept_node_when_it_runs_out():
     shown = ("(3 1 2)", "(5 4)", "(7 9 8 1)", "(2)")
     products = ("6", "20", "504", "2")
     runs = [
-        beam.search(
+        beam.search_partials(
             shown, products, library, seed=0, width=64, seconds=30, attempts=500
         )
         for _ in range(2)
     ]
     assert runs[0] == runs[1]
-    assert runs[0].program is None
-    assert 1 <= len(runs[0].partials) <= beam.MAX_PARTIALS  # nodes were kept
+    result, partials = runs[0]
+    assert result.program is None
+    assert 1 <= len(partials) <= beam.MAX_PARTIALS  # nodes were kept
     for given in shown:  # and the best is legal where the beam ran it
         assert not isinstance(
-            run_program(runs[0].partials[0], parse_stack(given, basis=BASIS)), str
+            run_program(partials[0], parse_stack(given, basis=BASIS)), str
         )
-    found = beam.search(("1",), ("2",), library, seed=0, width=8, seconds=30)
-    assert found.partials == (found.program,)
+    found, partials = beam.search_partials(
+        ("1",), ("2",), library, seed=0, width=8, seconds=30
+    )
+    assert partials == (found.program,)
+    # Plain searches (run.py's) carry no partials: their rows are unchanged.
+    assert "partials" not in beam.Result._fields
+    assert beam.search(shown, products, library, seed=0, width=64, seconds=30,
+                       attempts=500) == result  # fmt: skip
 
 
 def test_oracle_and_control_solve_a_short_task_and_compose_pieces():
@@ -162,7 +169,8 @@ def test_ineligible_and_held_out_failures_are_reported_apart():
 
 
 def row(behaviour, arm, k, solved, **extra):
-    base = {"library": "none", "band": "2", "witness_ops": 12, "eligible": True}
+    base = {"library": "none", "band": "2", "witness_ops": 12, "eligible": True,
+            "stage_budget": 1000, "width": 64}  # fmt: skip
     return base | {"behaviour": behaviour, "arm": arm, "k": k, "solved": solved,
                    "outcome": {True: "solved", False: "not_found"}.get(solved, "timeout"),
                    "stages": []} | extra  # fmt: skip
@@ -238,24 +246,32 @@ def test_one_stage_arms_search_the_task_itself_and_agree():
     assert wrong["program"] == direct["program"]
 
 
-def test_a_stage_the_engine_timed_out_leaves_the_arm_ungraded(monkeypatch):
+@pytest.mark.parametrize("stop", ["timeout", "arena", "unsupported", "error", "new"])
+def test_a_stage_that_did_not_run_to_its_end_leaves_the_arm_ungraded(monkeypatch, stop):
     task = make_task(ARITH, INTS, HELD)
     library = beam.Library(words("none", None))
-    stopped = beam.Result(None, None, "timeout", 10, 1)
+    stopped = beam.Result(None, None, stop, 10, 1)
     monkeypatch.setattr(beam, "search", lambda *a, **k: stopped)
+    monkeypatch.setattr(beam, "search_partials", lambda *a, **k: (stopped, ()))
     for arm in ("oracle", "control"):
         row_ = evaluate(task, ARITH, library, 64, arm, 2, settings())
-        assert (row_["solved"], row_["outcome"]) == (None, "incomplete: timeout")
+        assert (row_["solved"], row_["outcome"]) == (None, f"incomplete: {stop}")
+        assert row_["stages"][0]["termination"] == stop
+    rows = [
+        evaluate(task, ARITH, library, 64, "oracle", 2, settings()) | {"library": "x"}
+    ]
+    assert summarize(rows)["pieces"] == {}  # not counted as a piece search
 
 
 def test_tiny_deadlines_return_a_timeout_and_only_stored_partials():
     library = beam.Library(words("authored", None))
     shown = ("(3 1 2)", "(5 4)", "(7 9 8 1)", "(2)")
     for seconds in (0.001, 0.002, 0.003, 0.005, 0.008, 0.013, 0.021):
-        result = beam.search(shown, ("6", "20", "504", "2"), library, seed=0,
-                             width=4096, seconds=seconds)  # fmt: skip
+        result, partials = beam.search_partials(
+            shown, ("6", "20", "504", "2"), library, seed=0, width=4096,
+            seconds=seconds)  # fmt: skip
         assert result.termination in {"timeout", "found", "exhausted"}
-        for partial in result.partials:
+        for partial in partials:
             for given in shown:
                 assert not isinstance(
                     run_program(partial, parse_stack(given, basis=BASIS)), str
@@ -295,15 +311,15 @@ def test_single_item_goals_search_exactly_as_before(
     spec, shown, outputs, width, attempts, pinned
 ):
     library = beam.Library(words(spec, None))
-    result = beam.search(
+    result, partials = beam.search_partials(
         shown, outputs, library, seed=0, width=width, seconds=60, attempts=attempts
     )
     found = (digest(result.program), result.termination, result.attempts)
-    assert (
-        *found,
-        result.depth,
-        digest(result.partials[0] if result.partials else None),
-    ) == pinned
+    assert (*found, result.depth, digest(partials[0] if partials else None)) == pinned
+    plain = beam.search(
+        shown, outputs, library, seed=0, width=width, seconds=60, attempts=attempts
+    )
+    assert plain == result
 
 
 def test_a_two_item_goal_is_scored_by_its_lower_item_too():
@@ -314,3 +330,28 @@ def test_a_two_item_goal_is_scored_by_its_lower_item_too():
     assert beam.score(goals, goals) == 0
     assert beam.score(["[ 5 7 0 ]"], ["[ 5 7 ]"]) > beam.score(["[ 5 7 ]"], ["[ 5 7 ]"])
     assert beam.score(["[ 7 ]"], ["[ 5 7 ]"]) > beam.score(["[ 4 7 ]"], ["[ 5 7 ]"])
+
+
+def test_the_control_skips_a_partial_whose_stacks_the_engine_cannot_read():
+    big = ["[ (" + " ".join(map(str, range(100))) + ") ]"]
+    rank, partial, stacks = continue_from([("dup", "cat"), ("dup",)], big)
+    assert (rank, partial) == (1, ("dup",))  # 200 items is over the list limit
+    assert beam.readable(stacks)
+    assert not beam.readable(["[ (" + " ".join(map(str, range(200))) + ") ]"])
+
+
+def test_the_height_ratio_compares_pieces_within_equal_budget_and_width():
+    def oracle(behaviour, budget, found, high):
+        stages = [stage(found, high=high)]
+        return row(behaviour, "oracle", 2, found, stages=stages, missing=[] if found
+                   else [0], stage_budget=budget, width=64)  # fmt: skip
+
+    rows = [
+        oracle("a", 1000, True, 1), oracle("b", 1000, False, 2),
+        oracle("c", 1000, True, 2), oracle("d", 1000, True, 1),
+        oracle("e", 9000, True, 2), oracle("f", 9000, True, 2),  # no 1-item peer
+    ]  # fmt: skip
+    ratio = summarize(rows)["height_ratio"]["none"]
+    assert ratio["within_groups"] == 0.5  # 1 of 2 against 2 of 2, one group
+    assert (ratio["groups_with_both"], ratio["pieces_in_them"]) == (1, 4)
+    assert ratio["pooled"] == 0.75  # 3 of 4 against 2 of 2

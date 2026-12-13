@@ -34,13 +34,15 @@ from wandering_light.stack_pbe import BASIS, load, run_program
 from wandering_light.stack_pbe_eval import grade
 
 from . import beam
-from .run import GRADE_SECONDS, band, provenance, sha256, words
+from .run import GRADE_SECONDS, band, companions, fresh, provenance, sha256, words
 
 ARMS = [("oracle", k) for k in (1, 2, 3, 4, "L")]
 ARMS += [("control", k) for k in (2, 3, 4, "L")]  # control k=1 is oracle k=1
 OPS_BANDS = ((1, 10), (11, 20), (21, 40), (41, 80), (81, 10**9))
 MIN_WIDTH = 64
-INCOMPLETE = ("timeout", "error")  # engine stops that did not spend the budget
+# Stage searches that ran to their end. Any other termination (timeout,
+# arena, unsupported, error, or one added later) leaves the arm ungraded.
+COMPLETE = ("found", "budget", "exhausted")
 WIDTH_RULES = {
     "scaled": f"stage width = max({MIN_WIDTH}, width // stages): budget and width "
     "both divide by the stage count, so each stage reaches the direct search's depth",
@@ -131,10 +133,12 @@ def waypoints(pieces, inputs) -> list[tuple[list[str], int]]:
 
 
 def continue_from(partials, given) -> tuple[int | None, tuple, list[str]]:
-    """The best-ranked partial program that runs on every shown stack.
+    """The best-ranked partial program that runs on every shown stack and
+    leaves stacks the next search can read.
 
     The beam ranks on four probe examples; a fifth or sixth can refuse the
-    program. With none that runs, the next stage starts from the same stacks.
+    program or grow a stack past the engine's input limits. With no partial
+    that passes, the next stage starts from the same stacks.
     """
     for rank, partial in enumerate(partials):
         try:
@@ -142,7 +146,9 @@ def continue_from(partials, given) -> tuple[int | None, tuple, list[str]]:
                 stacks = [run_stack(partial, text) for text in given]
         except (RuntimeError, TimeoutError, MachineError, RecursionError):
             continue
-        return rank, partial, [format_stack(Config(stack)) for stack in stacks]
+        texts = [format_stack(Config(stack)) for stack in stacks]
+        if beam.readable(texts):
+            return rank, partial, texts
     return None, (), list(given)
 
 
@@ -172,11 +178,13 @@ def evaluate(task, witness, library, base_width, arm, k, settings) -> dict:
     if settings.width_rule == "scaled":
         width = max(MIN_WIDTH, base_width // stages)
     each = settings.budget // stages
-    row |= {"n_stages": stages, "width": width, "stage_budget": each}
+    seed = settings.seed
+    row |= {"n_stages": stages, "width": width, "stage_budget": each, "seed": seed}
 
-    def search(given, wanted):
-        return beam.search(
-            given, wanted, library, seed=0, width=width, seconds=120, attempts=each
+    def search(given, wanted, partials=False):
+        found = beam.search_partials if partials else beam.search
+        return found(
+            given, wanted, library, seed=seed, width=width, seconds=120, attempts=each
         )
 
     try:
@@ -205,19 +213,24 @@ def evaluate(task, witness, library, base_width, arm, k, settings) -> dict:
         else:
             given, prefix = list(task.inputs), ()
             for stage in range(stages):
-                result = search(given, task.outputs)
+                last = stage + 1 == stages  # only a stage with a successor asks
+                result, partials = (
+                    (search(given, task.outputs), ())
+                    if last
+                    else search(given, task.outputs, partials=True)
+                )
                 row["stages"].append(stage_row(result))
                 if result.program is not None:
                     program = prefix + result.program
                     break
-                if stage + 1 == stages or result.termination in INCOMPLETE:
+                if last or result.termination not in COMPLETE:
                     break
-                rank, partial, given = continue_from(result.partials, given)
+                rank, partial, given = continue_from(partials, given)
                 row["stages"][-1] |= {"partial_rank": rank, "partial_ops": len(partial)}
                 prefix += partial
         row["program"] = program
         stopped = [
-            s["termination"] for s in row["stages"] if s["termination"] in INCOMPLETE
+            s["termination"] for s in row["stages"] if s["termination"] not in COMPLETE
         ]
         if stopped:
             row["outcome"] = f"incomplete: {stopped[0]}"
@@ -269,6 +282,41 @@ def sign_test(gains: int, losses: int) -> float:
     return min(1.0, 2 * tail)
 
 
+def height_ratio(groups: dict) -> dict:
+    """Find rate of pieces whose goal stack has 2+ items over that of 1-item
+    pieces, within groups of equal stage budget, stage width and piece length
+    (the registered reading), weighted by group size; and pooled over groups.
+
+    Only groups with pieces of both kinds enter the within-group ratio.
+    """
+    both = [g for g in groups.values() if g["height 1"][1] and g["height 2+"][1]]
+    weights = [g["height 1"][1] + g["height 2+"][1] for g in both]
+
+    def weighted(kind: str) -> float:
+        return sum(
+            w * g[kind][0] / g[kind][1] for w, g in zip(weights, both, strict=True)
+        )
+
+    def pooled(kind: str) -> float | None:
+        found = sum(g[kind][0] for g in groups.values())
+        total = sum(g[kind][1] for g in groups.values())
+        return found / total if total else None
+
+    one, many = pooled("height 1"), pooled("height 2+")
+    return {
+        "within_groups": weighted("height 2+") / weighted("height 1")
+        if both and weighted("height 1")
+        else None,
+        "groups_with_both": len(both),
+        "pieces_in_them": sum(weights),
+        "pooled": many / one if one and many is not None else None,
+        "by_group": {
+            f"budget {b} width {w} ops {o}": dict(g)
+            for (b, w, o), g in sorted(groups.items())
+        },
+    }
+
+
 def label(arm: str, k) -> str:
     return "direct" if k == 1 else f"{arm} k={k}"
 
@@ -284,6 +332,8 @@ def summarize(rows: list[dict]) -> dict:
     """
     cells = defaultdict(dict)  # library -> (arm label) -> behaviour -> row
     outcomes, pieces = defaultdict(Counter), defaultdict(lambda: [0, 0])
+    # library -> (stage budget, width, piece ops) -> height class -> [found, n]
+    grouped = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: [0, 0])))
     for r in rows:
         name = label(r["arm"], r["k"])
         cells[r["library"]].setdefault(name, {})[r["behaviour"]] = r
@@ -295,11 +345,15 @@ def summarize(rows: list[dict]) -> dict:
                 where = "only first" if missing == [0] else "one middle"
             outcomes[f"{r['library']} {name}"]["missing: " + where] += 1
         for s in r["stages"] if r["arm"] == "oracle" else ():
-            if s["termination"] not in INCOMPLETE:
+            if s["termination"] in COMPLETE:
                 high = "height 1" if s["height"] == 1 else "height 2+"
-                cell = pieces[f"{r['library']} {high} ops {min(s['ops'], 16)}"]
-                cell[0] += s["found"]
-                cell[1] += 1
+                ops = min(s["ops"], 16)
+                for cell in (
+                    pieces[f"{r['library']} {high} ops {ops}"],
+                    grouped[r["library"]][r["stage_budget"], r["width"], ops][high],
+                ):
+                    cell[0] += s["found"]
+                    cell[1] += 1
 
     def usable(r) -> bool:
         return r["eligible"] and r["solved"] is not None
@@ -348,6 +402,7 @@ def summarize(rows: list[dict]) -> dict:
     return {
         "rates": rates,
         "paired": paired,
+        "height_ratio": {lib: height_ratio(groups) for lib, groups in grouped.items()},
         "matched_tasks": matched_sizes,
         "outcomes": outcomes,
         "pieces": dict(sorted(pieces.items())),
@@ -408,8 +463,11 @@ def solve(args) -> None:
         "scorer": "one-item goal: unchanged; several items: value distance by "
         "position from the top, plus 32 per missing or extra item",
     }
-    out = Path(args.out)
-    partial = out.with_suffix(".rows.jsonl.partial")
+    meta["beam_seed"] = args.seed  # the value evaluate() passes to the beam
+    # As in run.py: never overwrite; rows and summary appear only when complete.
+    out = fresh(Path(args.out))
+    files = companions(out)
+    partial = files["partial"]
     start, rows = time.monotonic(), []
     with (
         partial.open("w") as handle,
@@ -420,9 +478,10 @@ def solve(args) -> None:
             handle.write(json.dumps(row) + "\n")
             handle.flush()
     meta |= {"wall_seconds": time.monotonic() - start}
-    partial.replace(out.with_suffix(".rows.jsonl"))
     summary = summarize(rows)
-    out.write_text(json.dumps({**meta, "summary": summary}, indent=1) + "\n")
+    files["tmp"].write_text(json.dumps({**meta, "summary": summary}, indent=1) + "\n")
+    partial.replace(files["rows"])
+    files["tmp"].replace(out)
     for key, groups in summary["rates"].items():
         cells = " ".join(f"{g}={s}/{n}" for g, (s, n) in sorted(groups.items()))
         print(f"{key:>24}: {cells}")
@@ -433,6 +492,12 @@ def solve(args) -> None:
             f" {c['dropped']} dropped)"
         )
     print("matched tasks:", summary["matched_tasks"], "caveats:", len(meta["caveats"]))
+    for library, ratio in summary["height_ratio"].items():
+        print(
+            f"{library} 2+ item / 1 item piece find rate: within groups"
+            f" {ratio['within_groups']} ({ratio['groups_with_both']} groups,"
+            f" {ratio['pieces_in_them']} pieces), pooled {ratio['pooled']}"
+        )
     print(
         f"{out}: {len(rows)} rows, {len(pairs)} tasks in {meta['wall_seconds']:.0f} s"
     )
@@ -467,6 +532,7 @@ def main() -> None:
     run.add_argument("--budget", type=int, default=250_000, help="attempts per arm")
     run.add_argument("--width-rule", choices=("scaled", "fixed"), default="scaled")
     run.add_argument("--workers", type=int, default=8)
+    run.add_argument("--seed", type=int, default=0, help="beam seed for every stage")
     run.set_defaults(func=solve)
     for mode in (count, run):
         mode.add_argument("--max-piece", type=int, default=6, help="L, in base ops")
