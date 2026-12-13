@@ -246,7 +246,7 @@ def fits_read(args) -> None:
         lib = "authored" if meta["words_spec"] == "authored" else "learned"
         config = meta["config"]
         digest, count, words_sha = REGISTERED_WORDS[lib]
-        named = re.search(r"-b(\d+)-", path.name)  # the budget in the file name
+        named = re.search(r"-b(\d+)(?:-|$)", path.stem)  # the budget in the file name
         checks = {k: (config.get(k), v) for k, v in REGISTERED.items()} | {
             "width": (config.get("width"), REGISTERED_WIDTH[lib]),
             "words": (len(meta.get("library", BASE)) - len(BASE), count),
