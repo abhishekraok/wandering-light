@@ -336,12 +336,14 @@ def comparable(cells: list[dict]) -> str | None:
     """None when every cell graded the same nonempty task set, else a status.
 
     Cells grading different tasks are not ranked: never seen in 121 saved runs.
+    Tasks are identified by ``behaviour``, counted with repeats (the traced
+    payloads have none; rows carry no other task identifier).
     """
     sets = set()
     for cell in cells:
         lines = Path(cell["rows"]).read_text().splitlines()
         rows = [json.loads(line) for line in lines if line.strip()]
-        sets.add(frozenset(r["behaviour"] for r in rows if r["solved"] is not None))
+        sets.add(tuple(sorted(r["behaviour"] for r in rows if r["solved"] is not None)))
     if len(sets) > 1:
         return "inconclusive: cells graded different task sets"
     return None if next(iter(sets)) else "inconclusive: no task graded"
@@ -424,9 +426,10 @@ def rounds(args) -> None:
     prefix, w0 = f"arm2-{tag}", args.base_width
     baseline = run_cell(f"{prefix}-r0-tune-w{w0}.json", "none", None, w0, "tune", args)
     zero = {"n": 0, "width": w0, **cell_record(baseline)}
-    history = [{"round": 0, "words_file": None, "status": "chosen", "chosen": zero}]
-    mined, sources = [], []
     status = "inconclusive: round 0 graded no tuning task"
+    first = "chosen" if zero["tasks"] else status
+    history = [{"round": 0, "words_file": None, "status": first, "chosen": zero}]
+    mined, sources = [], []
     if zero["tasks"]:
         status = "stopped: four rounds"
         out = run_cell(f"{prefix}-r0-mine.json", "none", None, w0, "mine", args)
