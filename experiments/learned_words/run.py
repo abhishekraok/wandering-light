@@ -6,6 +6,9 @@ Run from the repo root as ``python -m experiments.learned_words.run``:
     mine ROWS_OR_WITNESSES... OUT --train PAYLOAD
     report OUT_PREFIX ARM=RESULT.json...
 
+Nothing existing is overwritten, renamed or reused: ``solve`` and ``mine`` write
+beside an existing output under a timestamped name, and ``rounds`` computes
+every cell afresh, naming its files with ``--tag`` (default: its start time).
 See hypotheses/learned-library-words.md for the protocol.
 """
 
@@ -143,7 +146,18 @@ def summarize(rows: list[dict]) -> dict:
     }
 
 
-def solve(args) -> None:
+def stamp() -> str:
+    return datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
+
+
+def fresh(out: Path) -> Path:
+    """``out``, or a timestamped name beside it if it or its rows file exists."""
+    if out.exists() or out.with_suffix(".rows.jsonl").exists():
+        out = out.with_name(f"{out.stem}.{stamp()}{out.suffix}")
+    return out
+
+
+def solve(args) -> Path:
     global TASKS, LIBRARY, ARGS
     if args.attempts is not None and args.attempts <= 0:
         raise SystemExit("--attempts must be positive; omit it for no work budget")
@@ -164,10 +178,9 @@ def solve(args) -> None:
         "macros_sha256": sha256(MACROS),
         "library": library,
         "config": {k: str(v) for k, v in vars(args).items() if k != "func"},
-        "reuse_key": solve_key(args),
     }
-    out = Path(args.out)
-    # Rows go to a partial file; an interrupted rerun leaves the old pair intact.
+    out = fresh(Path(args.out))
+    # Rows go to a partial file and the summary appears last, atomically.
     partial = out.with_suffix(".rows.jsonl.partial")
     start = time.monotonic()
     rows = []
@@ -181,17 +194,15 @@ def solve(args) -> None:
             handle.flush()
     meta |= {"wall_seconds": time.monotonic() - start, "loadavg_end": os.getloadavg()}
     summary = summarize(rows)
-    # Write the summary aside first; drop the old one before swapping the rows in,
-    # so no reader pairs an old summary with new rows or sees a truncated one.
     tmp = out.with_suffix(".json.tmp")
     tmp.write_text(json.dumps({**meta, "summary": summary}, indent=1) + "\n")
-    out.unlink(missing_ok=True)
     partial.replace(out.with_suffix(".rows.jsonl"))
     tmp.replace(out)
     print(
-        f"{args.out}: {summary['solved']}/{summary['tasks']} solved"
+        f"wrote {out}: {summary['solved']}/{summary['tasks']} solved"
         f" ({len(summary['not_run'])} ungraded) in {meta['wall_seconds']:.0f} s"
     )
+    return out
 
 
 def corpus(paths: list[Path], train: Path) -> dict[str, tuple[str, ...]]:
@@ -264,21 +275,23 @@ def mine(programs: dict[str, tuple[str, ...]], limit: int = 128) -> list[dict]:
     return chosen
 
 
-def mine_command(args) -> None:
+def mine_command(args) -> Path:
+    """Mine the sources in the order given (an earlier source wins length ties)."""
     programs = corpus(args.sources, args.train)
     chosen = mine(programs)
     meta = provenance(sys.argv) | {
-        "reuse_key": mine_key(args.sources, args.train),
-        "sources": {str(p): sha256(p) for p in args.sources},
+        "sources": [[str(p), sha256(p)] for p in args.sources],
         "train_sha256": sha256(args.train),
         "corpus_tasks": len(programs),
         "corpus_families": len({parent(n) for n in programs}),
         "corpus_ops": sum(map(len, programs.values())),
     }
-    tmp = Path(args.out).with_suffix(".json.tmp")
+    out = fresh(Path(args.out))
+    tmp = out.with_suffix(".json.tmp")
     tmp.write_text(json.dumps({**meta, "words": chosen}, indent=1) + "\n")
-    tmp.replace(args.out)
-    print(f"{len(programs)} programs -> {len(chosen)} words")
+    tmp.replace(out)
+    print(f"wrote {out}: {len(programs)} programs -> {len(chosen)} words")
+    return out
 
 
 GRID = (8, 16, 32, 64, 128)
@@ -291,75 +304,14 @@ def rate(path: Path) -> float | None:
     return 100 * summary["solved"] / summary["tasks"] if summary["tasks"] else None
 
 
-def solve_key(args) -> dict | None:
-    """Everything that determines a solve result; None if an input is unreadable."""
-    try:
-        file = args.words not in ("none", "authored")
-        return {
-            "library": "file" if file else args.words,
-            "words_sha256": sha256(Path(args.words)) if file else None,
-            "n": args.n,
-            "width": args.width,
-            "slice": args.slice,
-            "seed": args.seed,
-            "attempts": args.attempts,
-            "seconds": args.seconds,
-            "payload_sha256": sha256(Path(args.payload)),
-        }
-    except OSError:
-        return None
-
-
-def mine_key(sources: list[Path], train: Path) -> dict | None:
-    """Everything that determines a mined word list; None if an input is unreadable."""
-    try:
-        return {
-            "sources": {str(p): sha256(Path(p)) for p in sources},
-            "train_sha256": sha256(Path(train)),
-        }
-    except OSError:
-        return None
-
-
-def cached(out: Path, key: dict | None) -> bool:
-    """Reuse ``out`` only if it records exactly ``key``; else set it aside, kept."""
-    if not out.exists():
-        return False
-    old = json.loads(out.read_text()).get("reuse_key")
-    if key is not None and old == key:
-        return True
-    if key is None:
-        why = "an input is unreadable"
-    elif old is None:
-        why = "no recorded reuse key"
-    else:
-        why = "different " + ", ".join(
-            sorted(k for k in key.keys() | old.keys() if key.get(k) != old.get(k))
-        )
-    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")  # never reuse a name
-    kept = []
-    for suffix in (".json", ".rows.jsonl"):
-        path = out.with_suffix(suffix)
-        if path.exists():
-            aside = path.with_name(f"{out.stem}.superseded-{stamp}{suffix}")
-            path.rename(aside)
-            kept.append(aside.name)
-    print(f"recomputing {out}: {why}; kept {', '.join(kept)}", flush=True)
-    return False
-
-
-def run_cell(
-    out: Path, words_spec: str, n, width: int, slice_: str, args
-) -> float | None:
-    """One solve, reused only when its recorded reuse key matches."""
-    cell = argparse.Namespace(**{**vars(args), "out": str(out)})
+def run_cell(name: str, words_spec: str, n, width: int, slice_: str, args) -> Path:
+    """One solve into the run directory; returns the path it wrote."""
+    cell = argparse.Namespace(**{**vars(args), "out": str(args.dir / name)})
     cell.words, cell.n, cell.width, cell.slice = words_spec, n, width, slice_
-    if not cached(out, solve_key(cell)):
-        solve(cell)
-    return rate(out)
+    return solve(cell)
 
 
-def choose(words_path: Path, prefix: str, args) -> dict:
+def choose(words_path: Path, prefix: str, args) -> dict | None:
     """Word count N and width with the best tuning-slice rate, ties to smaller."""
     mined = len(json.loads(words_path.read_text())["words"])
     if not mined:
@@ -367,13 +319,10 @@ def choose(words_path: Path, prefix: str, args) -> dict:
         return None
     cells = sorted({(min(n, mined), w) for n in GRID for w in WIDTHS})
     found = {
-        (n, w): run_cell(
-            args.dir / f"{prefix}-tune-n{n}-w{w}.json",
-            str(words_path),
-            n,
-            w,
-            "tune",
-            args,
+        (n, w): rate(
+            run_cell(
+                f"{prefix}-tune-n{n}-w{w}.json", str(words_path), n, w, "tune", args
+            )
         )
         for n, w in cells
     }
@@ -386,66 +335,55 @@ def choose(words_path: Path, prefix: str, args) -> dict:
     return {"words": str(words_path), "n": n, "width": w, "tune_rate": rates[n, w]}
 
 
-def mine_to(sources: list[Path], out: Path, args) -> Path:
-    if not cached(out, mine_key(sources, args.payload)):
-        mine_command(
-            argparse.Namespace(sources=sources, out=str(out), train=args.payload)
-        )
-    return out
+def mine_to(sources: list[Path], name: str, args) -> Path:
+    out = str(args.dir / name)
+    return mine_command(
+        argparse.Namespace(sources=sources, out=out, train=args.payload)
+    )
+
+
+def write_final(name: str, value: dict, args) -> None:
+    out = fresh(args.dir / name)
+    out.write_text(json.dumps(value, indent=1) + "\n")
+    print(f"wrote {out}", flush=True)
 
 
 def rounds(args) -> None:
     """Arm 2 (or, with --witnesses, the one-round arm 4) on train only."""
+    tag = args.tag or stamp()[:15]
     if args.witnesses:
-        words_path = mine_to([args.witnesses], args.dir / "arm4-words.json", args)
-        final = choose(words_path, "arm4", args) or {"words": None, "n": 0}
-        (args.dir / "arm4-final.json").write_text(json.dumps(final, indent=1) + "\n")
+        words_path = mine_to([args.witnesses], f"arm4-{tag}-words.json", args)
+        final = choose(words_path, f"arm4-{tag}", args) or {"words": None, "n": 0}
+        write_final(f"arm4-{tag}-final.json", final, args)
         return
-    w0 = args.base_width
+    prefix, w0 = f"arm2-{tag}", args.base_width
+    baseline = run_cell(f"{prefix}-r0-tune-w{w0}.json", "none", None, w0, "tune", args)
     history = [{"round": 0, "words": None, "n": None, "width": w0}]
-    baseline = args.dir / f"tune-none-w{w0}.json"
-    history[0]["tune_rate"] = run_cell(baseline, "none", None, w0, "tune", args)
-    found, final = [], None
+    history[0]["tune_rate"] = rate(baseline)
+    found, sources, final = [], [], None
     if history[0]["tune_rate"] is None:  # no baseline, no decision
         print("round 0 graded no tuning task: comparison inconclusive", flush=True)
     else:
-        found.append(
-            run_cell(args.dir / "arm2-r0-mine.json", "none", None, w0, "mine", args)
-        )
-    sources = [args.dir / "arm2-r0-mine.rows.jsonl"]
+        out = run_cell(f"{prefix}-r0-mine.json", "none", None, w0, "mine", args)
+        found.append(rate(out))
+        sources.append(out.with_suffix(".rows.jsonl"))
     for k in range(1, 5 if found else 1):
-        words_path = mine_to(sources, args.dir / f"arm2-r{k}-words.json", args)
-        chosen = choose(words_path, f"arm2-r{k}", args)
+        words_path = mine_to(sources, f"{prefix}-r{k}-words.json", args)
+        chosen = choose(words_path, f"{prefix}-r{k}", args)
         if chosen is None:  # nothing to mine: no improvement, keep earlier rounds
             break
         history.append({"round": k, **chosen})
         if history[-1]["tune_rate"] < max(h["tune_rate"] for h in history[:-1]) + 1:
             break
-        out = args.dir / f"arm2-r{k}-mine.json"
-        found.append(
-            run_cell(
-                out,
-                str(words_path),
-                history[-1]["n"],
-                history[-1]["width"],
-                "mine",
-                args,
-            )
-        )
+        n, w = chosen["n"], chosen["width"]
+        out = run_cell(f"{prefix}-r{k}-mine.json", str(words_path), n, w, "mine", args)
+        found.append(rate(out))
         sources.append(out.with_suffix(".rows.jsonl"))
     if found:
         final = max(history, key=lambda h: (h["tune_rate"], -h["round"]))
-    (args.dir / "arm2-final.json").write_text(
-        json.dumps(
-            {
-                "history": history,
-                "mine_rates": found,
-                "final": final,  # None: inconclusive, round 0 graded nothing
-            },
-            indent=1,
-        )
-        + "\n"
-    )
+    # final None: inconclusive, round 0 graded nothing
+    value = {"history": history, "mine_rates": found, "final": final}
+    write_final(f"{prefix}-final.json", value, args)
     print(json.dumps(history), flush=True)
 
 
@@ -610,6 +548,7 @@ def main() -> None:
     loop.add_argument("dir", type=Path)
     loop.add_argument("--base-width", type=int, help="arm 1's chosen width")
     loop.add_argument("--witnesses", type=Path, help="run arm 4 instead")
+    loop.add_argument("--tag", help="names this run's files; default: start time")
     loop.add_argument("--seconds", type=float, required=True)
     loop.add_argument("--seed", type=int, default=0)
     loop.add_argument("--attempts", type=int)
