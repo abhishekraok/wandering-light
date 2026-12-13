@@ -2,6 +2,14 @@
 
 Selected project results. [Hypotheses](../hypotheses/) holds each experiment’s attempts, interpretation and evidence. [Historical measurement tables](RESULTS_DETAILED.md) retain the earlier per-run breakdowns.
 
+## Frozen I/O retrieval for PBE
+
+**No detectable benefit, with a coverage ceiling.** Archive this front end for the fit-only bank on these skeleton-disjoint tasks. The bank held a verified program for only 4–6 of 120 tasks (four confirmed, two unresolved). Even perfect lookup with I/O's observed fallback solves would miss the registered three-solve gate once paired uncertainty is included. Frozen I/O plus BEST verified **5**, BEST alone **6** and shortest-first plus BEST **6**. All five I/O solves came from BEST, and all four I/O bank returns failed hidden grading. The same encoder still supports program-to-program ranking.
+
+The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16 logical CPUs. The bank audit (18:00–18:24 Pacific) overlapped the timed pass (18:02:43–18:10:31), departing from the registered serial timing. Arms ran back to back per task, with each of the six orders used 20 times, so they saw roughly comparable contention.
+
+[Record](../hypotheses/program-embeddings.md) · [Paired timing and coverage](../reports/program-embeddings-20261024/README.md)
+
 ## Traced values — search, then train (600 traced dev tasks, three seeds)
 
 BEST's search verified programs for 476 of 2,867 `stack_pbe_traced_v1` training tasks. Retraining BEST's recipe from scratch with them added, at matched rows and updates, lifts traced dev from **14.1% to 18.8%** (seeds 0–2: control 90 / 83 / 80, treatment 109 / 118 / 111): mean net +28.3 tasks against a registered bar of 10, ahead in every seed pair. Most of the gain is in short programs (80% in the three shortest step bands), and few gained tasks reuse a harvested program verbatim. Offering the same programs as a library without retraining gains 10 over BEST's 89.
