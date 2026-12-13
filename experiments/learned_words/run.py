@@ -22,6 +22,7 @@ import json
 import math
 import multiprocessing as mp
 import os
+import re
 import signal
 import sys
 import time
@@ -222,6 +223,15 @@ def paired(pair: dict) -> tuple[int, int]:
 # Settings of the registered cells; the config records every value as text.
 REGISTERED = {"fits": "8", "slice": "tune", "seed": "0"}
 REGISTERED_WIDTH = {"learned": "4096", "authored": "1024"}
+# Digests and word counts of the frozen tuning cells' inputs: the traced train
+# payload, arm2-r3-words.json and the authored macro library.
+REGISTERED_PAYLOAD = "f605bfc097642ef92f9ea827964fd2a6a9716bb6ed51f62e84f6e7268384f00c"
+REGISTERED_WORDS = {
+    "learned": ("words_sha256", 64,
+                "ffbfeef158b91f7723f9f3fcc40b0f18c4bcb0f71df2e5aab75eeec773fd0d84"),
+    "authored": ("macros_sha256", 133,
+                 "808776d4b149f9186ed7d09b464e1f5b0fcb537c8ba8a7d8b8d7e11dcc6020da"),
+}  # fmt: skip
 
 
 def fits_read(args) -> None:
@@ -235,9 +245,17 @@ def fits_read(args) -> None:
         meta = json.loads(path.read_text())
         lib = "authored" if meta["words_spec"] == "authored" else "learned"
         config = meta["config"]
-        wanted = REGISTERED | {"width": REGISTERED_WIDTH[lib]}
-        differ = [f"{k} {config.get(k)} not {v}" for k, v in wanted.items()
-                  if config.get(k) != v]  # fmt: skip
+        digest, count, words_sha = REGISTERED_WORDS[lib]
+        named = re.search(r"-b(\d+)-", path.name)  # the budget in the file name
+        checks = {k: (config.get(k), v) for k, v in REGISTERED.items()} | {
+            "width": (config.get("width"), REGISTERED_WIDTH[lib]),
+            "words": (len(meta.get("library", BASE)) - len(BASE), count),
+            digest: (meta.get(digest), words_sha),
+            "payload_sha256": (meta.get("payload_sha256"), REGISTERED_PAYLOAD),
+            "name's budget": (named and named[1], named and config["attempts"]),
+        }
+        differ = [f"{k} {str(a)[:12]} not {str(b)[:12]}"
+                  for k, (a, b) in checks.items() if a != b]  # fmt: skip
         if differ:
             print(f"CAVEAT: {path}: {', '.join(differ)}")
         found[lib, int(config["attempts"])].append((path, meta["summary"]["fits"]))
@@ -255,7 +273,7 @@ def fits_read(args) -> None:
         low, high = (lib, 250000), (lib, 1000000)
 
         def at(b):
-            return f"{b[1] // 1000}k [{cells[b][0].name}]"
+            return f"{b[1] // 1000}k [{cells[b][0]}]"
 
         passed = []
         checks = []

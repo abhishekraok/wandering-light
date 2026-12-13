@@ -366,8 +366,12 @@ def test_a_fit_that_raises_in_grading_keeps_the_others(monkeypatch):
     assert (chosen["solved_first"], chosen["solved_oracle"]) == (True, True)
 
 
-def fits_cell(tmp_path, lib, budget, first, net, unpaired, room, rows, **config):
+def fits_cell(
+    tmp_path, lib, budget, first, net, unpaired, room, rows, n=None, **config
+):
     import json
+
+    from experiments.learned_words import run
 
     pair = {"gains": max(net, 0), "losses": max(-net, 0), "unpaired": unpaired}
     fits = {
@@ -377,9 +381,16 @@ def fits_cell(tmp_path, lib, budget, first, net, unpaired, room, rows, **config)
     }
     width = "1024" if lib == "authored" else "4096"
     registered = {"fits": "8", "slice": "tune", "seed": "0", "width": width}
+    digest, count, words_sha = run.REGISTERED_WORDS[lib]
+    library = [[op, [op]] for op in run.BASE] + [
+        [f"w{i}", ["dup"]] for i in range(n or count)
+    ]
     meta = {
         "words_spec": "authored" if lib == "authored" else "words.json",
         "config": registered | config | {"attempts": str(budget)},
+        "library": library,
+        digest: words_sha,
+        "payload_sha256": run.REGISTERED_PAYLOAD,
     }
     path = tmp_path / f"{lib}-{budget}-{len(list(tmp_path.iterdir()))}.json"
     path.write_text(json.dumps(meta | {"summary": {"fits": fits}}))
@@ -457,3 +468,15 @@ def test_rule_three_is_read_for_the_cell_that_passes_rule_zero(tmp_path, capsys)
     assert any("rule 1, learned: not read" in line for line in lines)
     rule3 = next(line for line in lines if "rule 3, learned" in line)
     assert "250k [" in rule3 and "chooser room" in rule3 and "1000k" not in rule3
+
+
+def test_fits_read_flags_a_cell_searched_with_another_library(tmp_path, capsys):
+    row = [fits_row("a", True, True)]
+    files = [
+        fits_cell(tmp_path, "learned", 250000, 85, 0, 0, 0, row, n=32),
+        fits_cell(tmp_path, "learned", 1000000, 95, 0, 0, 0, row),
+    ]
+    lines = read_fits(files, capsys)
+    caveats = [line for line in lines if line.startswith("CAVEAT:")]
+    assert caveats == [f"CAVEAT: {files[0]}: words 32 not 64"]
+    assert any("rule 1, learned: shortest - first" in line for line in lines)
