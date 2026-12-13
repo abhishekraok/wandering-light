@@ -94,6 +94,9 @@ def _engine():
     readable = library.traced_beam_readable
     readable.argtypes = (ctypes.POINTER(ctypes.c_int64), ctypes.c_size_t, ctypes.c_uint)
     readable.restype = ctypes.c_int
+    limits = (ctypes.c_uint * 4)()
+    library.traced_beam_limits(limits)
+    readable.limits = Limits(*limits)
     return native_search, opcodes, score, readable
 
 
@@ -159,6 +162,54 @@ def score(states: Sequence[str], goals: Sequence[str]) -> int:
     if result < 0:
         raise ValueError("native beam could not score these stacks")
     return result
+
+
+class Limits(NamedTuple):
+    """The engine's input limits (beam.cpp), read from the engine itself."""
+
+    height: int
+    length: int
+    depth: int
+    size: int
+
+
+def limits() -> Limits:
+    return _engine()[3].limits
+
+
+def _measure(value: Value, level: int, bound: Limits) -> tuple[int, int] | None:
+    """(nesting depth, size) as the engine counts them, or None at the first
+    excess. Visits at most about ``bound.size`` values, however large the list."""
+    if level > bound.depth:
+        return None
+    match value:
+        case Lst(items):
+            if len(items) > bound.length:
+                return None
+            depth, size = 1, 1
+            for item in items:
+                inner = _measure(item, level + 1, bound)
+                if inner is None:
+                    return None
+                depth, size = max(depth, inner[0] + 1), size + inner[1]
+                if depth > bound.depth or size > bound.size:
+                    return None
+            return depth, size
+        case Int(number):
+            return (0, 1) if -(1 << 63) <= number < (1 << 63) else None
+        case _:
+            return 0, 1
+
+
+def within_limits(stacks: Sequence[Sequence[Value]]) -> bool:
+    """Whether these stacks of values are inside the engine's input limits,
+    checked without formatting or encoding them."""
+    bound = limits()
+    return all(
+        len(stack) <= bound.height
+        and all(_measure(value, 0, bound) is not None for value in stack)
+        for stack in stacks
+    )
 
 
 def readable(stacks: Sequence[str]) -> bool:

@@ -1022,6 +1022,15 @@ extern "C" long traced_beam_score(const std::int64_t* wire, std::size_t wire_len
     }
 }
 
+// The input limits the search reads examples under: stack height, list length,
+// list nesting depth and list size (items counted through every level).
+extern "C" void traced_beam_limits(unsigned* out) {
+    out[0] = max_stack_height;
+    out[1] = max_list_length;
+    out[2] = max_list_depth;
+    out[3] = max_list_size;
+}
+
 // 1 if every stack on the wire (each a length, then tagged values) is within
 // the limits the search reads its examples under, else 0; -1 on a bad wire.
 extern "C" int traced_beam_readable(const std::int64_t* wire, std::size_t wire_len, unsigned n) {

@@ -10,12 +10,13 @@ from experiments.learned_words.waypoints import (
     continue_from,
     cut_points,
     evaluate,
+    solve,
     split_even,
     split_max,
     summarize,
     waypoints,
 )
-from wandering_light.stack_machine import Config, format_stack, parse_stack
+from wandering_light.stack_machine import Config, Int, Lst, format_stack, parse_stack
 from wandering_light.stack_pbe import BASIS, Task, run_program
 
 ARITH = ("dup", "mul", "1", "add", "dup", "add")  # 2 * (x * x + 1)
@@ -355,3 +356,53 @@ def test_the_height_ratio_compares_pieces_within_equal_budget_and_width():
     assert ratio["within_groups"] == 0.5  # 1 of 2 against 2 of 2, one group
     assert (ratio["groups_with_both"], ratio["pieces_in_them"]) == (1, 4)
     assert ratio["pooled"] == 0.75  # 3 of 4 against 2 of 2
+
+
+def test_the_height_ratio_matches_exact_piece_lengths_and_skips_empty_goals():
+    def oracle(behaviour, ops, found, high):
+        stages = [stage(found, ops=ops, high=high)]
+        return row(behaviour, "oracle", 2, found, stages=stages, missing=[] if found
+                   else [0], stage_budget=1000, width=64)  # fmt: skip
+
+    rows = [
+        oracle("a", 16, True, 1),
+        oracle("b", 80, False, 3),
+        oracle("c", 3, True, 0),
+    ]
+    summary = summarize(rows)
+    ratio = summary["height_ratio"]["none"]
+    assert ratio["groups_with_both"] == 0  # 16 and 80 ops never share a group
+    assert ratio["within_groups"] is None
+    assert ratio["height_0_pieces"] == 1
+    assert summary["pieces"]["none height 2+ ops 16"] == [0, 1]  # display caps at 16
+    assert summary["pieces"]["none height 0 ops 3"] == [1, 1]
+
+
+def test_the_limit_check_is_bounded_and_agrees_with_the_engine():
+    bound = beam.limits()
+    assert bound.height >= 1 and bound.length >= 1
+    over = parse_stack(
+        "[ (" + " ".join(["1"] * (bound.length + 1)) + ") ]", basis=BASIS
+    )
+    at = parse_stack("[ (" + " ".join(["1"] * bound.length) + ") ]", basis=BASIS)
+    assert not beam.within_limits([over])
+    assert beam.within_limits([at])
+    nested = "nil"
+    for _ in range(bound.depth):
+        nested = f"({nested})"
+    too_deep = parse_stack(f"[ {nested} ]", basis=BASIS)
+    assert not beam.within_limits([too_deep])
+    assert not beam.readable([format_stack(Config(too_deep))])
+    tall = parse_stack("[ " + " ".join(["1"] * (bound.height + 1)) + " ]", basis=BASIS)
+    assert not beam.within_limits([tall])
+    huge = (Lst((Int(1),) * 10**6),)  # rejected on its length, never walked
+    assert not beam.within_limits([huge])
+
+
+def test_an_out_of_range_seed_is_rejected_before_any_search(tmp_path):
+    args = Namespace(seed=-1, witnesses=None, payload=None)
+    with pytest.raises(SystemExit, match="seed"):
+        solve(args)
+    args.seed = 1 << 64
+    with pytest.raises(SystemExit, match="seed"):
+        solve(args)

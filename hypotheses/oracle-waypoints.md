@@ -301,6 +301,12 @@ Comparisons are paired, with a two-sided sign test.
 - **Piece find rates at matched budgets:** the height comparison is reported within groups of equal stage budget, stage width and piece length, as well as pooled. The decision rule above reads the within-group ratio, weighted by group size.
 - Results are written as in `run.py`: never over an earlier result (a timestamped name beside it), and rows and summary appear together only when the run completes. The beam seed (0, `--seed`) is recorded from the value passed to the beam, in the provenance and in every row. Only control stages with a successor ask the engine for partial programs, so other callers, `run.py` among them, get the same rows as before.
 
+**Changed after the third Codex review of `21931a9` (December 13, before any measured run).**
+- The within-group height ratio matches pieces on their exact length. The display table still pools lengths of 16 or more ops; the ratio does not.
+- A waypoint of height 0 (empty stack) is in neither height class. It is left out of the ratio and counted apart (`height_0_pieces`).
+- Before a partial's stacks are formatted, the control walks them against the engine's own limits (read from the engine) and stops at the first excess, so an oversized list is rejected without being serialised.
+- A `--seed` outside the unsigned 64-bit range is rejected before any search starts.
+
 **Prediction** (matched set, solved on held-out):
 
 | library | direct | oracle 2 | oracle 3 | oracle 4 | oracle L | control 2 | control 4 | control L |

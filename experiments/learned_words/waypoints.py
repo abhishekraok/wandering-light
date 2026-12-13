@@ -43,6 +43,7 @@ MIN_WIDTH = 64
 # Stage searches that ran to their end. Any other termination (timeout,
 # arena, unsupported, error, or one added later) leaves the arm ungraded.
 COMPLETE = ("found", "budget", "exhausted")
+HEIGHTS = {0: "height 0", 1: "height 1"}  # anything taller is "height 2+"
 WIDTH_RULES = {
     "scaled": f"stage width = max({MIN_WIDTH}, width // stages): budget and width "
     "both divide by the stage count, so each stage reaches the direct search's depth",
@@ -145,6 +146,8 @@ def continue_from(partials, given) -> tuple[int | None, tuple, list[str]]:
             with limit_seconds():
                 stacks = [run_stack(partial, text) for text in given]
         except (RuntimeError, TimeoutError, MachineError, RecursionError):
+            continue
+        if not beam.within_limits(stacks):  # bounded: rejects before formatting
             continue
         texts = [format_stack(Config(stack)) for stack in stacks]
         if beam.readable(texts):
@@ -287,7 +290,9 @@ def height_ratio(groups: dict) -> dict:
     pieces, within groups of equal stage budget, stage width and piece length
     (the registered reading), weighted by group size; and pooled over groups.
 
-    Only groups with pieces of both kinds enter the within-group ratio.
+    Only groups with pieces of both kinds enter the within-group ratio. Pieces
+    whose goal is an empty stack (height 0) are in neither class; their count
+    is reported apart.
     """
     both = [g for g in groups.values() if g["height 1"][1] and g["height 2+"][1]]
     weights = [g["height 1"][1] + g["height 2+"][1] for g in both]
@@ -310,6 +315,9 @@ def height_ratio(groups: dict) -> dict:
         "groups_with_both": len(both),
         "pieces_in_them": sum(weights),
         "pooled": many / one if one and many is not None else None,
+        "height_0_pieces": sum(
+            g["height 0"][1] for g in groups.values() if "height 0" in g
+        ),
         "by_group": {
             f"budget {b} width {w} ops {o}": dict(g)
             for (b, w, o), g in sorted(groups.items())
@@ -346,11 +354,13 @@ def summarize(rows: list[dict]) -> dict:
             outcomes[f"{r['library']} {name}"]["missing: " + where] += 1
         for s in r["stages"] if r["arm"] == "oracle" else ():
             if s["termination"] in COMPLETE:
-                high = "height 1" if s["height"] == 1 else "height 2+"
-                ops = min(s["ops"], 16)
+                high = HEIGHTS.get(s["height"], "height 2+")
+                # Display table: lengths capped at 16; the ratio: exact length.
                 for cell in (
-                    pieces[f"{r['library']} {high} ops {ops}"],
-                    grouped[r["library"]][r["stage_budget"], r["width"], ops][high],
+                    pieces[f"{r['library']} {high} ops {min(s['ops'], 16)}"],
+                    grouped[r["library"]][r["stage_budget"], r["width"], s["ops"]][
+                        high
+                    ],
                 ):
                     cell[0] += s["found"]
                     cell[1] += 1
@@ -438,6 +448,8 @@ def pairs_from(args, meta: dict) -> list:
 
 
 def solve(args) -> None:
+    if not 0 <= args.seed < 1 << 64:
+        raise SystemExit("--seed must be an unsigned 64-bit integer")
     meta = provenance(sys.argv) | {"witnesses_sha256": sha256(args.witnesses)}
     meta["payload_sha256"] = sha256(args.payload)
     pairs = pairs_from(args, meta)
