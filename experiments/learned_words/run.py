@@ -316,36 +316,35 @@ GRID = (8, 16, 32, 64, 128)
 WIDTHS = (256, 1024, 4096)
 
 
-def rate(path: Path) -> float | None:
-    """Percent of graded tasks solved; None when no task was graded."""
+def cell_record(path: Path) -> dict:
+    """A solve's files with their digests, and its rate over its graded tasks."""
     summary = json.loads(path.read_text())["summary"]
-    return 100 * summary["solved"] / summary["tasks"] if summary["tasks"] else None
+    rows = rows_of(path)
+    solved, tasks = summary["solved"], summary["tasks"]
+    return {
+        "summary": str(path),
+        "summary_sha256": sha256(path),
+        "rows": str(rows),
+        "rows_sha256": sha256(rows),
+        "solved": solved,
+        "tasks": tasks,
+        "rate": 100 * solved / tasks if tasks else None,
+    }
 
 
-def graded(path: Path) -> tuple[dict[str, bool], set[str]]:
-    """A solve's graded tasks (behaviour -> solved) and all its tasks."""
-    rows = [json.loads(line) for line in rows_of(path).open() if line.strip()]
-    marks = {r["behaviour"]: bool(r["solved"]) for r in rows if r["solved"] is not None}
-    return marks, {r["behaviour"] for r in rows}
+def comparable(cells: list[dict]) -> str | None:
+    """None when every cell graded the same nonempty task set, else a status.
 
-
-def shared_rates(paths: list[Path]) -> tuple[list[float | None], int, int]:
-    """Each solve's percent solved on the tasks graded in all of them.
-
-    Returns the rates, the shared task count and how many tasks it leaves out.
+    Cells grading different tasks are not ranked: never seen in 121 saved runs.
     """
-    found = [graded(p) for p in paths]
-    shared = set.intersection(*(set(m) for m, _ in found))
-    dropped = len(set().union(*(t for _, t in found)) - shared)
-    rates = [
-        100 * sum(m[b] for b in shared) / len(shared) if shared else None
-        for m, _ in found
-    ]
-    return rates, len(shared), dropped
-
-
-def cell_record(path: Path) -> list[str]:
-    return [str(path), sha256(path)]
+    sets = set()
+    for cell in cells:
+        lines = Path(cell["rows"]).read_text().splitlines()
+        rows = [json.loads(line) for line in lines if line.strip()]
+        sets.add(frozenset(r["behaviour"] for r in rows if r["solved"] is not None))
+    if len(sets) > 1:
+        return "inconclusive: cells graded different task sets"
+    return None if next(iter(sets)) else "inconclusive: no task graded"
 
 
 def run_cell(name: str, words_spec: str, n, width: int, slice_: str, args) -> Path:
@@ -355,51 +354,33 @@ def run_cell(name: str, words_spec: str, n, width: int, slice_: str, args) -> Pa
     return solve(cell)
 
 
-def choose(words_path: Path, prefix: str, args, earlier: list[Path]) -> dict | None:
+def choose(words_path: Path, prefix: str, args, earlier: list[dict]) -> dict:
     """Word count N and width with the best tuning-slice rate, ties to smaller.
 
-    Cells and the ``earlier`` rounds' chosen cells are compared on the tasks
-    graded in all of them; the result carries the earlier cells' rates there.
+    Ranks only when these cells and the ``earlier`` ones graded the same tasks;
+    ``status`` says "chosen" or why nothing was.
     """
+    result = {"words_file": [str(words_path), sha256(words_path)], "cells": []}
     mined = len(json.loads(words_path.read_text())["words"])
     if not mined:
         print(f"{prefix}: no fragment is shared by two families", flush=True)
-        return None
+        return result | {"status": "stopped: no words mined"}
     grid = sorted({(min(n, mined), w) for n in GRID for w in WIDTHS})
-    paths = {
-        (n, w): run_cell(
-            f"{prefix}-tune-n{n}-w{w}.json", str(words_path), n, w, "tune", args
-        )
-        for n, w in grid
-    }
-    # A cell that graded nothing cannot be compared; it would empty the shared set.
-    live = [c for c in grid if json.loads(paths[c].read_text())["summary"]["tasks"]]
-    cells = [cell_record(paths[c]) for c in grid]
-    if not live:
-        print(f"{prefix}: no cell graded any task; nothing to compare", flush=True)
-        return None
-    rates, shared, dropped = shared_rates([paths[c] for c in live] + earlier)
-    if not shared:
-        print(f"{prefix}: no task graded in every cell; nothing to compare", flush=True)
-        return None
-    found = dict(zip(live, rates[: len(live)], strict=True))
-    n, w = max(found, key=lambda c: (found[c], -c[0], -c[1]))
+    for n, w in grid:
+        name = f"{prefix}-tune-n{n}-w{w}.json"
+        path = run_cell(name, str(words_path), n, w, "tune", args)
+        result["cells"].append({"n": n, "width": w, **cell_record(path)})
+    status = comparable(result["cells"] + earlier)
+    if status:
+        print(f"{prefix}: {status}; nothing ranked", flush=True)
+        return result | {"status": status}
+    best = max(result["cells"], key=lambda c: (c["rate"], -c["n"], -c["width"]))
+    rates = {(c["n"], c["width"]): c["rate"] for c in result["cells"]}
     print(
-        f"{prefix}: tuning rates on {shared} shared tasks ({dropped} dropped as"
-        f" ungraded somewhere) {found}; chose N={n} width={w}",
+        f"{prefix}: tuning rates {rates}; chose {best['n']}, {best['width']}",
         flush=True,
     )
-    return {
-        "words": str(words_path),
-        "n": n,
-        "width": w,
-        "tune_rate": found[n, w],
-        "cell": cell_record(paths[n, w]),
-        "shared_tasks": shared,
-        "dropped_tasks": dropped,
-        "earlier_rates": rates[len(live) :],
-        "cells": [[*rec, found.get(c)] for c, rec in zip(grid, cells, strict=True)],
-    }
+    return result | {"status": "chosen", "chosen": best}
 
 
 def mine_to(sources: list[Path], name: str, args) -> Path:
@@ -422,57 +403,64 @@ def write_final(name: str, value: dict, args) -> None:
 
 
 def rounds(args) -> None:
-    """Arm 2 (or, with --witnesses, the one-round arm 4) on train only."""
+    """Arm 2 (or, with --witnesses, the one-round arm 4) on train only.
+
+    The final JSON's ``status`` says how the rounds ended. ``final`` is the
+    chosen round when they stopped by the rule; when they ended inconclusive it
+    is None and ``last_measured`` holds the best round measured before that.
+    """
     if not args.witnesses and args.base_width is None:
         raise SystemExit("rounds needs --base-width (round 0's width) or --witnesses")
     tag = args.tag or stamp()[:15]
     if args.witnesses:
         words_path = mine_to([args.witnesses], f"arm4-{tag}-words.json", args)
-        final = choose(words_path, f"arm4-{tag}", args, []) or {"words": None, "n": 0}
-        write_final(
-            f"arm4-{tag}-final.json",
-            {"words_file": cell_record(words_path), "final": final},
-            args,
-        )
+        result = choose(words_path, f"arm4-{tag}", args, [])
+        final = result.get("chosen")
+        if result["status"] == "stopped: no words mined":
+            final = {"words": None, "n": 0}
+        value = {"status": result["status"], "round": result, "final": final}
+        write_final(f"arm4-{tag}-final.json", value, args)
         return
     prefix, w0 = f"arm2-{tag}", args.base_width
     baseline = run_cell(f"{prefix}-r0-tune-w{w0}.json", "none", None, w0, "tune", args)
-    tasks = json.loads(baseline.read_text())["summary"]["tasks"]
-    history = [{"round": 0, "words": None, "n": None, "width": w0}]
-    history[0] |= {"cell": cell_record(baseline), "tune_rate": rate(baseline)}
-    mined, sources, final = [], [], None
-    if not tasks:  # no baseline, no decision
-        print("round 0 graded no tuning task: comparison inconclusive", flush=True)
-    else:
-        final = history[0]
+    zero = {"n": 0, "width": w0, **cell_record(baseline)}
+    history = [{"round": 0, "words_file": None, "status": "chosen", "chosen": zero}]
+    mined, sources = [], []
+    status = "inconclusive: round 0 graded no tuning task"
+    if zero["tasks"]:
+        status = "stopped: four rounds"
         out = run_cell(f"{prefix}-r0-mine.json", "none", None, w0, "mine", args)
-        mined.append({"round": 0, "cell": cell_record(out), "rate": rate(out)})
+        mined.append({"round": 0, **cell_record(out)})
         sources.append(rows_of(out))
     for k in range(1, 5 if mined else 1):
         words_path = mine_to(sources, f"{prefix}-r{k}-words.json", args)
-        earlier = [Path(h["cell"][0]) for h in history]
-        chosen = choose(words_path, f"{prefix}-r{k}", args, earlier)
-        if chosen is None:  # nothing to mine: no improvement, keep earlier rounds
+        earlier = [h["chosen"] for h in history]
+        result = choose(words_path, f"{prefix}-r{k}", args, earlier)
+        history.append({"round": k, **result})
+        if result["status"] != "chosen":
+            status = result["status"]
             break
-        history.append({"round": k, "words_file": cell_record(words_path), **chosen})
-        # Every round so far, on this round's shared tasks; ties to the earlier.
-        on_shared = [*chosen["earlier_rates"], chosen["tune_rate"]]
-        final = history[max(range(len(on_shared)), key=lambda i: (on_shared[i], -i))]
-        if chosen["tune_rate"] < max(chosen["earlier_rates"]) + 1:
+        chosen = result["chosen"]
+        if chosen["rate"] < max(c["rate"] for c in earlier) + 1:
+            status = "stopped: gain under one point"
             break
         n, w = chosen["n"], chosen["width"]
         out = run_cell(f"{prefix}-r{k}-mine.json", str(words_path), n, w, "mine", args)
-        mined.append({"round": k, "cell": cell_record(out), "rate": rate(out)})
+        mined.append({"round": k, **cell_record(out)})
         sources.append(rows_of(out))
-    # final None: inconclusive, round 0 graded nothing
-    value = {"history": history, "mine_rates": mined, "final": final}
+    # Every chosen round graded the baseline's task set, so their rates compare.
+    measured = [h for h in history if h["status"] == "chosen"] if zero["tasks"] else []
+    best = max(measured, key=lambda h: (h["chosen"]["rate"], -h["round"]), default=None)
+    done = status.startswith("stopped")
+    value = {
+        "status": status,
+        "history": history,
+        "mine_cells": mined,
+        "final": best if done else None,
+        "last_measured": None if done else best,
+    }
     write_final(f"{prefix}-final.json", value, args)
-    print(
-        json.dumps(
-            [{k: h[k] for k in ("round", "n", "width", "tune_rate")} for h in history]
-        ),
-        flush=True,
-    )
+    print(status, flush=True)
 
 
 def report(args) -> None:
