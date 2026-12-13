@@ -179,9 +179,13 @@ def solve(args) -> None:
             handle.flush()
     meta |= {"wall_seconds": time.monotonic() - start, "loadavg_end": os.getloadavg()}
     summary = summarize(rows)
+    # Write the summary aside first; drop the old one before swapping the rows in,
+    # so no reader pairs an old summary with new rows or sees a truncated one.
+    tmp = out.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps({**meta, "summary": summary}, indent=1) + "\n")
     out.unlink(missing_ok=True)
     partial.replace(out.with_suffix(".rows.jsonl"))
-    out.write_text(json.dumps({**meta, "summary": summary}, indent=1) + "\n")
+    tmp.replace(out)
     print(
         f"{args.out}: {summary['solved']}/{summary['tasks']} solved"
         f" ({len(summary['not_run'])} ungraded) in {meta['wall_seconds']:.0f} s"
@@ -276,9 +280,14 @@ GRID = (8, 16, 32, 64, 128)
 WIDTHS = (256, 1024, 4096)
 
 
-def rate(path: Path) -> float:
+def rate(path: Path) -> float | None:
+    """Percent of graded tasks solved; None when no task was graded."""
     summary = json.loads(path.read_text())["summary"]
-    return 100 * summary["solved"] / summary["tasks"]
+    return 100 * summary["solved"] / summary["tasks"] if summary["tasks"] else None
+
+
+def ranked(value: float | None) -> float:
+    return -math.inf if value is None else value
 
 
 CAVEATS: list[str] = []  # settings mismatches on reused results, recorded not enforced
@@ -289,7 +298,18 @@ def caveat(text: str) -> None:
     print("caveat:", text, file=sys.stderr, flush=True)
 
 
-def run_cell(out: Path, words_spec: str, n, width: int, slice_: str, args) -> float:
+def checked_digest(path: Path) -> str | None:
+    """A digest for a reuse check; a missing input is a caveat, not an error."""
+    try:
+        return sha256(path)
+    except OSError:
+        caveat(f"cannot read {path}; reuse not checked against it")
+        return None
+
+
+def run_cell(
+    out: Path, words_spec: str, n, width: int, slice_: str, args
+) -> float | None:
     """One solve; an existing result is reused, with a caveat if its settings differ."""
     cell = argparse.Namespace(**{**vars(args), "out": str(out)})
     cell.words, cell.n, cell.width, cell.slice = words_spec, n, width, slice_
@@ -297,16 +317,12 @@ def run_cell(out: Path, words_spec: str, n, width: int, slice_: str, args) -> fl
         solve(cell)
         return rate(out)
     old = json.loads(out.read_text())
-    want = {
-        "payload_sha256": sha256(args.payload),
-        "words_sha256": None
-        if words_spec in ("none", "authored")
-        else sha256(Path(words_spec)),
-    }
-    config = {
-        k: str(getattr(cell, k)) for k in ("attempts", "seed", "width", "n", "slice")
-    }
-    differ = [k for k, v in want.items() if old.get(k) != v]
+    want = {"payload_sha256": checked_digest(args.payload)}
+    if words_spec not in ("none", "authored"):
+        want["words_sha256"] = checked_digest(Path(words_spec))
+    keys = ("attempts", "seconds", "seed", "width", "n", "slice")
+    config = {k: str(getattr(cell, k)) for k in keys}
+    differ = [k for k, v in want.items() if v is not None and old.get(k) != v]
     differ += [k for k, v in config.items() if old["config"].get(k, "None") != v]
     if differ:
         caveat(f"reused {out} with different {', '.join(differ)}")
@@ -320,7 +336,7 @@ def choose(words_path: Path, prefix: str, args) -> dict:
         print(f"{prefix}: no fragment is shared by two families", flush=True)
         return None
     cells = sorted({(min(n, mined), w) for n in GRID for w in WIDTHS})
-    rates = {
+    found = {
         (n, w): run_cell(
             args.dir / f"{prefix}-tune-n{n}-w{w}.json",
             str(words_path),
@@ -331,7 +347,11 @@ def choose(words_path: Path, prefix: str, args) -> dict:
         )
         for n, w in cells
     }
-    n, w = max(cells, key=lambda c: (rates[c], -c[0], -c[1]))
+    rates = {c: r for c, r in found.items() if r is not None}
+    if not rates:
+        print(f"{prefix}: no cell graded any task; nothing to compare", flush=True)
+        return None
+    n, w = max(rates, key=lambda c: (rates[c], -c[0], -c[1]))
     print(f"{prefix}: tuning rates {rates}; chose N={n} width={w}", flush=True)
     return {"words": str(words_path), "n": n, "width": w, "tune_rate": rates[n, w]}
 
@@ -343,9 +363,10 @@ def mine_to(sources: list[Path], out: Path, args) -> Path:
         )
     else:
         old = json.loads(out.read_text())
-        if old.get("sources") != {str(p): sha256(p) for p in sources} or old.get(
-            "train_sha256"
-        ) != sha256(args.payload):
+        want = {str(p): checked_digest(p) for p in sources}
+        want["train"] = checked_digest(args.payload)
+        have = {**old.get("sources", {}), "train": old.get("train_sha256")}
+        if any(v is not None and have.get(k) != v for k, v in want.items()):
             caveat(f"reused {out} mined from different sources or payload")
     return out
 
@@ -360,7 +381,8 @@ def rounds(args) -> None:
         return
     w0 = args.base_width
     history = [{"round": 0, "words": None, "n": None, "width": w0}]
-    history[0]["tune_rate"] = rate(args.dir / f"tune-none-w{w0}.json")
+    baseline = args.dir / f"tune-none-w{w0}.json"
+    history[0]["tune_rate"] = run_cell(baseline, "none", None, w0, "tune", args)
     found = [run_cell(args.dir / "arm2-r0-mine.json", "none", None, w0, "mine", args)]
     sources = [args.dir / "arm2-r0-mine.rows.jsonl"]
     for k in range(1, 5):
@@ -369,7 +391,8 @@ def rounds(args) -> None:
         if chosen is None:  # nothing to mine: no improvement, keep earlier rounds
             break
         history.append({"round": k, **chosen})
-        if history[-1]["tune_rate"] < max(h["tune_rate"] for h in history[:-1]) + 1:
+        best_before = max(ranked(h["tune_rate"]) for h in history[:-1])
+        if history[-1]["tune_rate"] < best_before + 1:
             break
         out = args.dir / f"arm2-r{k}-mine.json"
         found.append(
@@ -383,7 +406,7 @@ def rounds(args) -> None:
             )
         )
         sources.append(out.with_suffix(".rows.jsonl"))
-    final = max(history, key=lambda h: (h["tune_rate"], -h["round"]))
+    final = max(history, key=lambda h: (ranked(h["tune_rate"]), -h["round"]))
     (args.dir / "arm2-final.json").write_text(
         json.dumps(
             {
@@ -435,17 +458,28 @@ def report(args) -> None:
         1, len(tables), figsize=(9 * len(tables) ** 0.8, 4.2), dpi=150, sharey=True
     )
     axes = [axes] if len(tables) == 1 else list(axes)
+    denominators, mismatched = {}, {}
     for ax, (panel, table) in zip(axes, tables.items(), strict=True):
-        counts = {
-            label: [c["tasks"] for c in r["summary"]["by_band"].values()]
-            for label, r in panels[panel].items()
-        }
-        tasks = next(iter(counts.values()))
-        if any(c != tasks for c in counts.values()):
+        counts = {}
+        task_sets = set()
+        for label, r in panels[panel].items():
+            bands = [c["tasks"] for c in r["summary"]["by_band"].values()]
+            counts[label] = [*bands, r["summary"]["tasks"]]
+            # Graded task set: payload, slice and the ungraded tasks left out.
+            slice_ = r.get("config", {}).get("slice")
+            not_run = tuple(sorted(r["summary"]["not_run"]))
+            task_sets.add((r.get("payload_sha256"), slice_, not_run))
+        denominators[panel] = counts
+        mismatched[panel] = len(task_sets) > 1
+        if mismatched[panel]:
             print(
-                f"caveat: panel {panel!r} mixes task counts {counts}", file=sys.stderr
+                f"caveat: panel {panel!r} arms graded different tasks", file=sys.stderr
             )
-        tasks = [*tasks, sum(tasks)]
+        # One count per band when the arms agree, else each arm's, in label order.
+        tasks = [
+            str(c[0]) if len(set(c)) == 1 else "/".join(map(str, c))
+            for c in zip(*counts.values(), strict=True)
+        ]
         step = 0.8 / len(table)
         for k, (label, rates) in enumerate(table.items()):
             xs = [i + (k - (len(table) - 1) / 2) * step for i in range(len(names))]
@@ -510,6 +544,8 @@ def report(args) -> None:
                 },
                 "gap_closed": gap,
                 "inputs": inputs,
+                "denominators": denominators,
+                "different_task_sets": mismatched,
                 **provenance(sys.argv),
             },
             indent=1,

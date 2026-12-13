@@ -107,8 +107,11 @@ def test_pruning_keeps_words_with_solves_and_few_wrong_fits():
     library = [{"name": name, "body": ["dup"]} for name in ("w0", "w1", "w2", "w3")]
     rows = [
         {"program": ["dup"], "solved": True, "actions": ["w0", "w0", "w2"]},
-        {"program": ["dup"], "solved": False, "actions": ["w1", "w2"]},
-        {"program": ["dup"], "solved": False, "actions": ["w2"]},
+        {"program": ["dup"], "shown": True, "solved": False, "actions": ["w1", "w2"]},
+        {"program": ["dup"], "shown": True, "solved": False, "actions": ["w2"]},
+        # Rejected on the shown examples by the grader: not a wrong fit.
+        {"program": ["dup"], "shown": False, "solved": False, "actions": ["w0"]},
+        {"program": ["dup"], "shown": False, "solved": False, "actions": ["w0"]},
         {"program": ["dup"], "solved": None, "actions": ["w3"]},
         {"program": None, "solved": False, "actions": None},
     ]

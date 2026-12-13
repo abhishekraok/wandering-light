@@ -26,7 +26,10 @@ def usage(rows: list[dict]) -> tuple[Counter, Counter]:
     for row in rows:
         if row.get("program") is None or row["solved"] is None:
             continue
-        (solves if row["solved"] else wrong).update(set(row["actions"]))
+        if row["solved"]:
+            solves.update(set(row["actions"]))
+        elif row.get("shown"):  # fits the shown examples, fails held-out
+            wrong.update(set(row["actions"]))
     return solves, wrong
 
 
