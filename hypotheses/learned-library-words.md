@@ -546,11 +546,13 @@ Reasons:
 - A few tasks lose: the shortest fit is a short program that only memorises the 6 shown examples, where the longer first fit was right. I expect 1 to 3 per cell.
 - The oracle stays well under 291, because tasks with no fit gain nothing from collecting more.
 
-**Reading.** Written to be applied to the four `fits-*.json` files. In each, `summary.fits.<chooser>.solved` gives the counts and `summary.fits.shortest_vs_first` the paired gains and losses.
+**Reading.** Written to be applied to the four `fits-*.json` files. In each, `summary.fits.<chooser>.solved` gives the counts. `summary.fits.shortest_vs_first` and `summary.fits.oracle_vs_shortest` give the paired gains and losses over the fitted tasks where both choosers were graded, and `unpaired`, the fitted tasks where either was not. Every rule below uses paired counts, never a difference of raw totals. A reading is **"inconclusive"** if counting all of its unpaired tasks as gains, or all as losses, could move it across a threshold.
 0. If `first` differs from 85 / 95 / 90 / 104 in a cell, report the difference and do not read that cell: it is not the frozen search.
-1. Per library: **"helps"** if shortest − first ≥ 6 tasks (2 points) at both budgets; **"hurts"** if shortest − first ≤ −3 at either budget; otherwise **"no effect"**.
-2. Per library: **"worth a budget step"** if shortest at 250k ≥ first at 1M.
-3. Per cell: **"chooser room"** if oracle − shortest ≥ 6.
+1. Per library, with net = gains − losses of shortest against first in each cell: **"helps"** if net ≥ 6 tasks (2 points) at both budgets; **"hurts"** if net ≤ −3 at either budget; otherwise **"no effect"**.
+2. Per library: **"worth a budget step"** if, over the tasks graded for both shortest in the 250k cell and first in the 1M cell (paired by task from the two rows files), shortest at 250k has at least as many gains as losses against first at 1M.
+3. Per cell: **"chooser room"** if oracle against shortest has gains − losses ≥ 6.
+
+*Changed after review, December 13, before any measured run:* rules 1–3 first subtracted raw solve totals, which counts a task whose shortest fit timed out in grading as a loss. They now use paired gains and losses with the inconclusive rule above. The same review made the engine record the empty program as the first fit, and grading time out per fit, the first included, so a timeout on the first fit no longer drops the later ones.
 
 **What would change the plan.**
 - "Helps": make shortest-of-8 the driver's default and register one dev read per library at 1M with it. "Worth a budget step" also means that, per unit of search, choosing beats searching longer.

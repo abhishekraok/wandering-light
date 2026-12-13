@@ -797,7 +797,10 @@ public:
     int run(unsigned max_depth, unsigned width, std::uint64_t seed, std::uint64_t max_attempts,
             std::uint16_t* program, unsigned max_fits = 1) {
         deadline_.check();
-        if (inputs_ == goals_) return 0;
+        if (inputs_ == goals_) {
+            add_fit(program, 0);  // the empty program fits; it is the first fit
+            if (max_fits <= 1) return 0;
+        }
         Probes initial{};
         std::copy_n(inputs_.begin(), n_probes_, initial.begin());
 

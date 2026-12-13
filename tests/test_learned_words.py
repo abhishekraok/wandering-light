@@ -15,6 +15,7 @@ from experiments.learned_words.run import (
     rows_of,
     sha256,
     shared_rates,
+    solve,
     summarize,
     summarize_fits,
     words,
@@ -271,8 +272,7 @@ def square_task():
 def test_the_shortest_fit_is_chosen_and_every_fit_is_graded():
     task = square_task()
     fits = (("1", "mul", "0", "add"), ("dup", "mul"), ("dup", "dup", "mul", "mul"))
-    first = grade(fits[0], task, empty_is_identity=True)
-    chosen = choose_fits(task, fits, first)
+    chosen = choose_fits(task, fits)
     assert [s["solved"] for s in chosen["fit_scores"]] == [False, True, False]
     assert chosen["shortest_index"] == 1
     assert (chosen["solved_first"], chosen["solved_shortest"]) == (False, True)
@@ -292,5 +292,47 @@ def test_fit_summary_counts_each_chooser_and_keeps_ungraded_apart():
     fits = summarize_fits(rows)
     assert fits["first"] == {"solved": 1, "wrong_fits": 2, "ungraded": 0}
     assert fits["shortest"] == {"solved": 2, "wrong_fits": 0, "ungraded": 1}
-    assert fits["shortest_vs_first"] == {"gains": 1, "losses": 0}
+    assert fits["shortest_vs_first"] == {"gains": 1, "losses": 0, "unpaired": 1}
     assert (fits["tasks_with_fits"], fits["tasks_with_several_fits"]) == (3, 2)
+
+
+def test_the_empty_program_is_the_first_fit():
+    library = beam.Library(words("none", None))
+    shown = ("1", "(2 3)", "nil", "-4")
+    one = beam.search(shown, shown, library, seed=0, width=16, seconds=60)
+    assert (one.program, one.fits, one.attempts) == ((), ((),), 0)
+    many = beam.search(
+        shown, shown, library, seed=0, width=16, seconds=60, attempts=2000, fits=4
+    )
+    assert many.program == many.fits[0] == ()
+    assert len(set(many.fits)) == len(many.fits) > 1
+
+
+def test_a_grading_timeout_on_the_first_fit_keeps_the_later_fits(monkeypatch):
+    from experiments.learned_words import run
+
+    def slow_first(program, task, **kw):
+        if program == ("1", "mul", "0", "add"):
+            raise TimeoutError
+        return grade(program, task, **kw)
+
+    monkeypatch.setattr(run, "grade", slow_first)
+    fits = (("1", "mul", "0", "add"), ("dup", "mul"))
+    chosen = choose_fits(square_task(), fits)
+    assert [s["solved"] for s in chosen["fit_scores"]] == [None, True]
+    assert (chosen["solved_first"], chosen["solved_shortest"]) == (None, True)
+    assert chosen["solved_oracle"] is True
+
+
+def test_a_fit_summary_is_written_even_when_nothing_fit():
+    rows = [{"behaviour": "a@1", "band": "2", "termination": "budget",
+             "solved": False, "actions": None, "fits": ()}]  # fmt: skip
+    fits = summarize(rows, 8)["fits"]
+    assert fits["shortest"] == {"solved": 0, "wrong_fits": 0, "ungraded": 0}
+    assert "fits" not in summarize(rows, 1)
+
+
+@pytest.mark.parametrize("bad", [0, beam.MAX_FITS + 1])
+def test_an_out_of_range_fit_count_is_rejected_before_any_search(bad):
+    with pytest.raises(SystemExit, match="--fits"):
+        solve(argparse.Namespace(attempts=None, fits=bad))
