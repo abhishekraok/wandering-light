@@ -5,6 +5,7 @@ Run from the repo root as ``python -m experiments.learned_words.run``:
     solve PAYLOAD OUT --words none|authored|WORDS.json [--n N] --slice tune|mine|all
     mine ROWS_OR_WITNESSES... OUT --train PAYLOAD
     report OUT_PREFIX ARM=RESULT.json...
+    fits-read FITS.json...    (the registered shortest-fit rules, mechanically)
 
 Nothing existing is overwritten, renamed or reused: ``solve`` and ``mine`` write
 beside an existing output under a timestamped name, and ``rounds`` computes
@@ -118,7 +119,7 @@ def solve_one(index: int) -> dict:
             first = row["fit_scores"][0]
             row |= {"shown": first["shown"], "solved": first["solved"]}
             if first["solved"] is None:
-                row["termination"] = "grade_timeout"
+                row["termination"] = first["ungraded"]
         elif result.program is not None:
             # A held-out input can make a found program run for hours.
             print("grading", task.behaviour, file=sys.stderr, flush=True)
@@ -138,7 +139,8 @@ def solve_one(index: int) -> dict:
 
 
 def grade_fit(program, task) -> dict:
-    """One collected fit; a grade that runs out of time is ungraded (None)."""
+    """One collected fit. A grade that times out or raises is ungraded (None),
+    with the reason; it does not stop the other fits being graded."""
     print("grading fit", task.behaviour, file=sys.stderr, flush=True)
     run_body.cache_clear()
     signal.signal(signal.SIGALRM, _alarm)
@@ -146,7 +148,11 @@ def grade_fit(program, task) -> dict:
     try:
         score = grade(program, task, empty_is_identity=True)
     except TimeoutError:
-        return {"ops": len(program), "shown": None, "solved": None}
+        return {"ops": len(program), "shown": None, "solved": None,
+                "ungraded": "grade_timeout"}  # fmt: skip
+    except Exception as error:  # e.g. RecursionError from a deeply nested value
+        return {"ops": len(program), "shown": None, "solved": None,
+                "ungraded": f"error: {error!r}"}  # fmt: skip
     finally:
         signal.alarm(0)
     return {"ops": len(program), "shown": score.shown, "solved": score.solved}
@@ -196,6 +202,88 @@ def summarize_fits(rows: list[dict]) -> dict:
     out["tasks_with_several_fits"] = sum(len(r.get("fits") or ()) > 1 for r in rows)
     out["fit_stops"] = Counter(r.get("fit_stop") for r in rows if r.get("fits"))
     return out
+
+
+# The frozen first-fit tuning cells (hypotheses/learned-library-words.md).
+FROZEN_FIRST = {("learned", 250000): 85, ("learned", 1000000): 95,
+                ("authored", 250000): 90, ("authored", 1000000): 104}  # fmt: skip
+
+
+def threshold(net: int, unpaired: int, label) -> str:
+    """``label(net)``, or inconclusive if the unpaired tasks could change it."""
+    low, high = label(net - unpaired), label(net + unpaired)
+    return low if low == high else "inconclusive"
+
+
+def paired(pair: dict) -> tuple[int, int]:
+    return pair["gains"] - pair["losses"], pair["unpaired"]
+
+
+def fits_read(args) -> None:
+    """Apply the registered rules 0-3 to the shortest-fit summaries."""
+    cells = {}
+    for path in args.files:
+        meta = json.loads(path.read_text())
+        lib = "authored" if meta["words_spec"] == "authored" else "learned"
+        cells[lib, int(meta["config"]["attempts"])] = (path, meta["summary"]["fits"])
+    for lib in ("learned", "authored"):
+        low, high = (lib, 250000), (lib, 1000000)
+        if low not in cells or high not in cells:
+            print(f"READING: {lib}: incomplete, a cell is missing; not read")
+            continue
+        first = {b: cells[b][1]["first"]["solved"] for b in (low, high)}
+        ok = all(first[b] == FROZEN_FIRST[b] for b in first)
+        print(
+            f"READING: rule 0, {lib}: first {first[low]} / {first[high]} against"
+            f" frozen {FROZEN_FIRST[low]} / {FROZEN_FIRST[high]}:"
+            f" {'reproduced' if ok else 'differs; the other rules are not read'}"
+        )
+        if not ok:
+            continue
+        nets = [paired(cells[b][1]["shortest_vs_first"]) for b in (low, high)]
+        ends = {
+            "helps" if min(v) >= 6 else "hurts" if min(v) <= -3 else "no effect"
+            for v in ([n - u for n, u in nets], [n + u for n, u in nets])
+        }
+        reading = ends.pop() if len(ends) == 1 else "inconclusive"
+        shown = ", ".join(f"{n:+d} ({u} unpaired)" for n, u in nets)
+        print(f"READING: rule 1, {lib}: shortest - first {shown}: {reading}")
+        # Rule 2: shortest at 250k against first at 1M, paired by task.
+        rows = []
+        for b in (low, high):
+            lines = rows_of(cells[b][0]).read_text().splitlines()
+            rows.append(
+                {r["behaviour"]: r for r in map(json.loads, filter(None, lines))}
+            )
+        tasks = rows[0].keys() | rows[1].keys()
+        both = [
+            (rows[0][t].get("solved_shortest", rows[0][t]["solved"]),
+             rows[1][t]["solved"])
+            for t in tasks if t in rows[0] and t in rows[1]
+        ]  # fmt: skip
+        both = [(a, b) for a, b in both if a is not None and b is not None]
+        gains = sum(a and not b for a, b in both)
+        losses = sum(b and not a for a, b in both)
+        unpaired = len(tasks) - len(both)
+        reading = threshold(
+            gains - losses,
+            unpaired,
+            lambda n: "worth a budget step" if n >= 0 else "not worth a budget step",
+        )
+        print(
+            f"READING: rule 2, {lib}: shortest at 250k against first at 1M:"
+            f" {gains} gains, {losses} losses, {unpaired} unpaired: {reading}"
+        )
+        room = [paired(cells[b][1]["oracle_vs_shortest"]) for b in (low, high)]
+        verdicts = [
+            f"{n:+d} ({u} unpaired) "
+            + threshold(n, u, lambda x: "chooser room" if x >= 6 else "no room")
+            for n, u in room
+        ]
+        print(
+            f"READING: rule 3, {lib}: oracle - shortest at 250k {verdicts[0]};"
+            f" at 1M {verdicts[1]}"
+        )
 
 
 def summarize(rows: list[dict], fits: int = 1) -> dict:
@@ -721,6 +809,9 @@ def main() -> None:
     out.add_argument("arms", nargs="+")
     out.add_argument("--title", default="")
     out.set_defaults(func=report)
+    read = modes.add_parser("fits-read")
+    read.add_argument("files", type=Path, nargs="+")
+    read.set_defaults(func=fits_read)
     args = parser.parse_args()
     args.func(args)
 

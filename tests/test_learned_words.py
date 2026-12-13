@@ -348,3 +348,64 @@ def test_a_fit_summary_is_written_even_when_nothing_fit():
 def test_an_out_of_range_fit_count_is_rejected_before_any_search(bad):
     with pytest.raises(SystemExit, match="--fits"):
         solve(argparse.Namespace(attempts=None, fits=bad))
+
+
+def test_a_fit_that_raises_in_grading_keeps_the_others(monkeypatch):
+    from experiments.learned_words import run
+
+    def deep_second(program, task, **kw):
+        if program == ("dup", "dup", "mul", "mul"):  # stand-in for a deep fold
+            raise RecursionError("maximum recursion depth exceeded")
+        return grade(program, task, **kw)
+
+    monkeypatch.setattr(run, "grade", deep_second)
+    fits = (("dup", "mul"), ("dup", "dup", "mul", "mul"))
+    chosen = choose_fits(square_task(), fits)
+    assert [s["solved"] for s in chosen["fit_scores"]] == [True, None]
+    assert chosen["fit_scores"][1]["ungraded"].startswith("error: RecursionError")
+    assert (chosen["solved_first"], chosen["solved_oracle"]) == (True, True)
+
+
+def test_fits_read_applies_the_registered_rules(tmp_path, capsys):
+    import json
+
+    from experiments.learned_words import run
+
+    def cell(lib, budget, first, net, unpaired, room, rows):
+        pair = {"gains": max(net, 0), "losses": max(-net, 0), "unpaired": unpaired}
+        fits = {
+            "first": {"solved": first},
+            "shortest_vs_first": pair,
+            "oracle_vs_shortest": {"gains": room, "losses": 0, "unpaired": 0},
+        }
+        spec = "authored" if lib == "authored" else "words.json"
+        path = tmp_path / f"{lib}-{budget}.json"
+        meta = {"words_spec": spec, "config": {"attempts": str(budget)}}
+        path.write_text(json.dumps(meta | {"summary": {"fits": fits}}))
+        rows_of(path).write_text("".join(json.dumps(r) + "\n" for r in rows))
+        return path
+
+    def row(task, solved, shortest=None):
+        out = {"behaviour": task, "solved": solved}
+        return out | ({} if shortest is None else {"solved_shortest": shortest})
+
+    files = [
+        # learned: shortest at 250k solves b, which first at 1M misses
+        cell("learned", 250000, 85, 6, 0, 7, [row("a", True, True), row("b", False, True)]),
+        cell("learned", 1000000, 95, 7, 0, 2, [row("a", True), row("b", False)]),
+        # authored: an unpaired task could flip rule 1 and rule 2
+        cell("authored", 250000, 90, 6, 1, 0, [row("a", None, None)]),
+        cell("authored", 1000000, 104, 8, 0, 0, [row("a", True)]),
+    ]  # fmt: skip
+    run.fits_read(argparse.Namespace(files=files))
+    lines = capsys.readouterr().out.splitlines()
+    assert all(line.startswith("READING: rule ") for line in lines)
+    assert len(lines) == 8
+    assert lines[0].endswith(": reproduced")
+    assert lines[1].endswith(": helps")
+    assert lines[2].endswith("1 gains, 0 losses, 0 unpaired: worth a budget step")
+    assert lines[3].endswith(
+        "+7 (0 unpaired) chooser room; at 1M +2 (0 unpaired) no room"
+    )
+    assert lines[5].endswith(": inconclusive")
+    assert lines[6].endswith("0 gains, 0 losses, 1 unpaired: inconclusive")
