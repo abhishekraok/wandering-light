@@ -4,7 +4,9 @@ Selected project results. [Hypotheses](../hypotheses/) holds each experiment’s
 
 ## Frozen I/O retrieval for PBE
 
-On 120 disjoint behaviours with one second per task, frozen I/O plus BEST verified **5**, BEST alone **6** and shortest-first execution plus BEST **6**. All five I/O-arm solves came from BEST. I/O lookup returned four programs that passed shown examples and failed hidden examples. Archive this use of I/O retrieval. The evidence for program-to-program ranking stands separately.
+**No detectable benefit, with a coverage ceiling.** Archive this front end for the fit-only bank on these skeleton-disjoint tasks. The bank held a verified program for only 4–6 of 120 tasks (four confirmed, two unresolved). Even perfect lookup with I/O's observed fallback solves would miss the registered three-solve gate once paired uncertainty is included. Frozen I/O plus BEST verified **5**, BEST alone **6** and shortest-first plus BEST **6**. All five I/O solves came from BEST, and all four I/O bank returns failed hidden grading. The same encoder still supports program-to-program ranking.
+
+The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16 logical CPUs. The bank audit (18:00–18:24 Pacific) overlapped the timed pass (18:02:43–18:10:31), departing from the registered serial timing. Arms ran back to back per task, with each of the six orders used 20 times, so they saw roughly comparable contention.
 
 [Record](../hypotheses/program-embeddings.md) · [Paired timing and coverage](../reports/program-embeddings-20261024/README.md)
 

@@ -1,10 +1,12 @@
 # Can execution-related programs and I/O examples be retrieved with a learned embedding?
 
+**December PBE verdict.** No detectable benefit, with a coverage ceiling. Archive this I/O front end for the fit-only bank on these skeleton-disjoint tasks. The bank held a correct program for only 4–6 of 120 tasks (four confirmed, two unresolved). Even perfect lookup with I/O's observed fallback solves would miss the registered three-solve gate once paired uncertainty is included.
+
 **Original comparison.** On 65 held-out behaviours the learned encoder retrieved alternate implementations with 72.3% recall@10, against 45.9% for random weights and 41.0% for token overlap. Fixed character and token n-grams reached 34.1% and 34.4%. For I/O queries the first shown-passing candidate in the top ten passed hidden examples on 12/128 grouped holdout tasks and 10/45 official v4 tasks. The bank contained held-out answers.
 
 **Corrected comparison, branch only (October 31).** The original training used record identity for positives and could treat another valid program as a negative. Retraining with execution agreement for both objectives and changing checkpoint selection gave 70.0% alternate-program recall@10, 12/128 grouped I/O successes and 9/45 official successes. The grouped total hides four gains and four losses. The original weights were deleted; the branch report identifies the corrected run and its artifacts.
 
-The learned encoder supports alternate-text retrieval in this seed. Neither comparison establishes that it helps solve new tasks. The December comparison below tests that use with a fit-only bank and matched time budgets.
+The learned encoder supports alternate-text retrieval in this seed.
 
 [Original report](../reports/program-embeddings-20261024/README.md) · [Corrected paired comparison](https://github.com/abhishekraok/wandering-light/blob/3dcba313dad6d2b24d11bd1c85ae52bc8232ad8c/reports/program-embeddings-20261024/README.md) · [semantic-program-embeddings (#189)](https://github.com/abhishekraok/wandering-light/issues/189)
 
@@ -18,9 +20,13 @@ The [sample builder](../reports/program-embeddings-20261024/freeze_pbe.py) rebui
 
 **Keep** only if against *each* control the embedding arm gains at least 3 hidden-verified tasks and the paired 95% interval excludes zero, or loses no net solves and cuts total wall time across all attempts by at least 10% with the upper 95% time ratio below 1. Otherwise archive. Bootstrap paired tasks within strata 10,000 times (seed 20261211). Check near-deadline outcomes and sensitivity to timing on identical fallback results. Repeat once in reverse arm order only if clock noise can decide the gate. Distinguish a ceiling on bank coverage from a failure to rank covered tasks.
 
-**Outcome — archive I/O for this solver and bank.** The [registered comparison on semantic-program-embeddings (#189)](https://github.com/abhishekraok/wandering-light/issues/189#issuecomment-7641826204) tested incremental solves and time. I/O verified 5/120 through the beam and 0 from the bank, against 6 for BEST and 6 for shortest-first (2 from the bank). Four early shown fits from I/O failed hidden grading. They saved 4.07 s against BEST, outweighing the total 2.98 s saving. Of the 10,166 fit programs, at least one verified on 4 tasks, 114 had no solution in the bank and 2 were unresolved at the audit deadline. On the four confirmed cases I/O missed all four and shortest-first found two.
+**Outcome.** I/O verified 5/120 through the beam and 0 from the bank, against 6 for BEST and 6 for shortest-first (2 from the bank). Four early shown fits from I/O failed hidden grading. They saved 4.07 s against BEST, outweighing the total 2.98 s saving. The time clause of the keep rule credits these fast wrong exits. If reusing the rule, credit time savings only for hidden-verified answers. [Registered comparison of incremental solves and wall time on semantic-program-embeddings (#189)](https://github.com/abhishekraok/wandering-light/issues/189#issuecomment-7641826204)
 
-The net solve differences were −1 against each control. Neither paired 95% interval for total time included a 10% reduction. One BEST success at 999.53 ms could account for the gap in solves. Discounting it or clipping timeout handling cannot establish an improvement. No timing repeat. Every arm timed out on at least 111 tasks on this busy CPU. This is a decision for the fixed mix and deadline, with too few covered tasks to generalize the ranking result. The alternate-text result stands.
+Giving I/O every confirmed bank match while preserving its observed fallback solves would gain three against each control, with both paired 95% intervals including zero. Even treating both unresolved cases as retrievable leaves the paired lower bound at zero against BEST.
+
+The net solve differences were −1 against each control. Neither paired 95% interval for total time included a 10% reduction. Discounting the 999.53 ms solve would tie I/O with BEST alone. Shortest-first's edge came from two bank solves offset by one fallback solve unique to I/O in that pair. Clipping timeout overhead leaves the verdict unchanged.
+
+The 1 s timed pass ran on 16 logical CPUs. Launch load averages in `timing-meta.json` were 42.2/34.5/28.8. The bank audit (18:00–18:24 Pacific) overlapped the timed pass (18:02:43–18:10:31), departing from the registered serial timing. Every arm timed out on at least 111 tasks under contention. The back-to-back calls on each task and balanced arm orders kept exposure to contention roughly comparable. No timing repeat.
 
 [Report and table](../reports/program-embeddings-20261024/README.md) · [Bank audit](../reports/program-embeddings-20261024/pbe.py) · [Timed solver](../reports/program-embeddings-20261024/pbe_compare.py) · [Paired readout](../reports/program-embeddings-20261024/pbe_readout.py) · [Per-task evidence](../reports/program-embeddings-20261024/pbe-pairs.jsonl)
 
