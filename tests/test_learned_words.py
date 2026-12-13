@@ -3,7 +3,7 @@ import shutil
 import pytest
 
 from experiments.learned_words import beam
-from experiments.learned_words.run import mine, words
+from experiments.learned_words.run import mine, summarize, words
 from wandering_light.macro_actions import expand_program
 from wandering_light.stack_machine import parse_stack
 from wandering_light.stack_pbe import BASIS, run_program
@@ -67,4 +67,36 @@ def test_an_attempts_budget_stops_the_search_the_same_way_every_time():
     ]
     assert runs[0] == runs[1]
     assert runs[0].termination == "budget"
-    assert runs[0].attempts == 501
+    assert runs[0].attempts == 500
+
+
+def test_a_zero_or_negative_budget_is_rejected_not_unlimited():
+    library = beam.Library(words("none", None))
+    for bad in (0, -1):
+        with pytest.raises(ValueError, match="attempts"):
+            beam.search(
+                ("1",), ("2",), library, seed=0, width=1, seconds=5, attempts=bad
+            )
+
+
+def test_ungraded_rows_stay_out_of_the_solve_rate():
+    rows = [
+        {
+            "behaviour": "a@1",
+            "band": "2",
+            "solved": True,
+            "termination": "found",
+            "actions": ["dup"],
+        },
+        {"behaviour": "b@1", "band": "2", "solved": False, "termination": "budget"},
+        {
+            "behaviour": "c@1",
+            "band": "3",
+            "solved": None,
+            "termination": "grade_timeout",
+        },
+    ]
+    summary = summarize(rows)
+    assert (summary["solved"], summary["tasks"], summary["rows"]) == (1, 2, 3)
+    assert summary["not_run"] == ["c@1"]
+    assert summary["by_band"]["3"]["tasks"] == 0

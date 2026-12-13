@@ -160,6 +160,8 @@ def search(
     deadline = time.perf_counter() + seconds
     if not 1 <= len(shown) <= 16 or len(shown) != len(outputs):
         raise ValueError("native beam requires 1-16 matched shown examples")
+    if attempts is not None and not 0 < attempts < (1 << 64) - 1:
+        raise ValueError("attempts must be positive; None means no work budget")
     if not 1 <= width <= 16384 or not 0 <= seed < 1 << 64:
         raise ValueError("native beam width or seed is out of bounds")
 
@@ -194,7 +196,7 @@ def search(
         width,
         remaining_ms,
         seed,
-        attempts or (1 << 64) - 1,
+        (1 << 64) - 1 if attempts is None else attempts,
         result,
         stats,
     )

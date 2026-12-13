@@ -822,7 +822,8 @@ public:
                 for (unsigned action = 0; action < n_actions_; ++action) {
                     deadline_.tick();
                     // A work budget in attempts makes the search independent of load.
-                    if (++stats_.attempts > max_attempts) throw BudgetSpent{};
+                    if (stats_.attempts >= max_attempts) throw BudgetSpent{};
+                    ++stats_.attempts;
                     const auto tokens = source.tokens + lengths_[action];
                     if (tokens > max_expanded_tokens) continue;
 

@@ -15,6 +15,7 @@ import argparse
 import gzip
 import hashlib
 import json
+import math
 import multiprocessing as mp
 import os
 import signal
@@ -124,13 +125,16 @@ def solve_one(index: int) -> dict:
 
 
 def summarize(rows: list[dict]) -> dict:
+    """Counts over graded rows; ungraded ones (solved=None) are listed apart."""
+    graded = [r for r in rows if r["solved"] is not None]
     cells = {name: {"tasks": 0, "solved": 0} for name, _, _ in BANDS}
-    for row in rows:
+    for row in graded:
         cells[row["band"]]["tasks"] += 1
         cells[row["band"]]["solved"] += bool(row["solved"])
     return {
-        "tasks": len(rows),
-        "solved": sum(bool(r["solved"]) for r in rows),
+        "tasks": len(graded),
+        "rows": len(rows),
+        "solved": sum(bool(r["solved"]) for r in graded),
         "not_run": [r["behaviour"] for r in rows if r["solved"] is None],
         "by_band": cells,
         "terminations": Counter(r["termination"] for r in rows),
@@ -140,6 +144,8 @@ def summarize(rows: list[dict]) -> dict:
 
 def solve(args) -> None:
     global TASKS, LIBRARY, ARGS
+    if args.attempts is not None and args.attempts <= 0:
+        raise SystemExit("--attempts must be positive; omit it for no work budget")
     meta = provenance(sys.argv)
     tasks = load(args.payload)
     if args.slice != "all":
@@ -159,10 +165,12 @@ def solve(args) -> None:
         "config": {k: str(v) for k, v in vars(args).items() if k != "func"},
     }
     out = Path(args.out)
+    # Rows go to a partial file; an interrupted rerun leaves the old pair intact.
+    partial = out.with_suffix(".rows.jsonl.partial")
     start = time.monotonic()
     rows = []
     with (
-        out.with_suffix(".rows.jsonl").open("w") as handle,
+        partial.open("w") as handle,
         ProcessPoolExecutor(8, mp_context=mp.get_context("fork")) as pool,
     ):
         for row in pool.map(solve_one, range(len(tasks))):
@@ -171,9 +179,12 @@ def solve(args) -> None:
             handle.flush()
     meta |= {"wall_seconds": time.monotonic() - start, "loadavg_end": os.getloadavg()}
     summary = summarize(rows)
+    out.unlink(missing_ok=True)
+    partial.replace(out.with_suffix(".rows.jsonl"))
     out.write_text(json.dumps({**meta, "summary": summary}, indent=1) + "\n")
     print(
-        f"{args.out}: {summary['solved']}/{len(rows)} solved in {meta['wall_seconds']:.0f} s"
+        f"{args.out}: {summary['solved']}/{summary['tasks']} solved"
+        f" ({len(summary['not_run'])} ungraded) in {meta['wall_seconds']:.0f} s"
     )
 
 
@@ -270,19 +281,45 @@ def rate(path: Path) -> float:
     return 100 * summary["solved"] / summary["tasks"]
 
 
+CAVEATS: list[str] = []  # settings mismatches on reused results, recorded not enforced
+
+
+def caveat(text: str) -> None:
+    CAVEATS.append(text)
+    print("caveat:", text, file=sys.stderr, flush=True)
+
+
 def run_cell(out: Path, words_spec: str, n, width: int, slice_: str, args) -> float:
-    """One solve, skipped if its output already exists."""
+    """One solve; an existing result is reused, with a caveat if its settings differ."""
+    cell = argparse.Namespace(**{**vars(args), "out": str(out)})
+    cell.words, cell.n, cell.width, cell.slice = words_spec, n, width, slice_
     if not out.exists():
-        cell = argparse.Namespace(**{**vars(args), "out": str(out)})
-        cell.words, cell.n, cell.width, cell.slice = words_spec, n, width, slice_
         solve(cell)
+        return rate(out)
+    old = json.loads(out.read_text())
+    want = {
+        "payload_sha256": sha256(args.payload),
+        "words_sha256": None
+        if words_spec in ("none", "authored")
+        else sha256(Path(words_spec)),
+    }
+    config = {
+        k: str(getattr(cell, k)) for k in ("attempts", "seed", "width", "n", "slice")
+    }
+    differ = [k for k, v in want.items() if old.get(k) != v]
+    differ += [k for k, v in config.items() if old["config"].get(k, "None") != v]
+    if differ:
+        caveat(f"reused {out} with different {', '.join(differ)}")
     return rate(out)
 
 
 def choose(words_path: Path, prefix: str, args) -> dict:
     """Word count N and width with the best tuning-slice rate, ties to smaller."""
     mined = len(json.loads(words_path.read_text())["words"])
-    cells = sorted({(min(n, mined), w) for n in GRID for w in WIDTHS if mined})
+    if not mined:
+        print(f"{prefix}: no fragment is shared by two families", flush=True)
+        return None
+    cells = sorted({(min(n, mined), w) for n in GRID for w in WIDTHS})
     rates = {
         (n, w): run_cell(
             args.dir / f"{prefix}-tune-n{n}-w{w}.json",
@@ -304,6 +341,12 @@ def mine_to(sources: list[Path], out: Path, args) -> Path:
         mine_command(
             argparse.Namespace(sources=sources, out=str(out), train=args.payload)
         )
+    else:
+        old = json.loads(out.read_text())
+        if old.get("sources") != {str(p): sha256(p) for p in sources} or old.get(
+            "train_sha256"
+        ) != sha256(args.payload):
+            caveat(f"reused {out} mined from different sources or payload")
     return out
 
 
@@ -311,7 +354,8 @@ def rounds(args) -> None:
     """Arm 2 (or, with --witnesses, the one-round arm 4) on train only."""
     if args.witnesses:
         words_path = mine_to([args.witnesses], args.dir / "arm4-words.json", args)
-        final = choose(words_path, "arm4", args)
+        final = choose(words_path, "arm4", args) or {"words": None, "n": 0}
+        final["caveats"] = CAVEATS
         (args.dir / "arm4-final.json").write_text(json.dumps(final, indent=1) + "\n")
         return
     w0 = args.base_width
@@ -321,7 +365,10 @@ def rounds(args) -> None:
     sources = [args.dir / "arm2-r0-mine.rows.jsonl"]
     for k in range(1, 5):
         words_path = mine_to(sources, args.dir / f"arm2-r{k}-words.json", args)
-        history.append({"round": k, **choose(words_path, f"arm2-r{k}", args)})
+        chosen = choose(words_path, f"arm2-r{k}", args)
+        if chosen is None:  # nothing to mine: no improvement, keep earlier rounds
+            break
+        history.append({"round": k, **chosen})
         if history[-1]["tune_rate"] < max(h["tune_rate"] for h in history[:-1]) + 1:
             break
         out = args.dir / f"arm2-r{k}-mine.json"
@@ -338,7 +385,15 @@ def rounds(args) -> None:
         sources.append(out.with_suffix(".rows.jsonl"))
     final = max(history, key=lambda h: (h["tune_rate"], -h["round"]))
     (args.dir / "arm2-final.json").write_text(
-        json.dumps({"history": history, "mine_rates": found, "final": final}, indent=1)
+        json.dumps(
+            {
+                "history": history,
+                "mine_rates": found,
+                "final": final,
+                "caveats": CAVEATS,
+            },
+            indent=1,
+        )
         + "\n"
     )
     print(json.dumps(history), flush=True)
@@ -352,37 +407,45 @@ def report(args) -> None:
     import matplotlib.pyplot as plt
 
     panels: dict[str, dict[str, dict]] = {}
+    inputs = {}
     for spec in args.arms:
         label, path = spec.split("=", 1)
+        inputs[label] = {"path": path, "sha256": sha256(Path(path))}
         panel, _, label = label.rpartition("|")
         panels.setdefault(panel, {})[label] = json.loads(Path(path).read_text())
+
+    def pct(solved: int, tasks: int) -> float:
+        return 100 * solved / tasks if tasks else math.nan  # an empty band is missing
+
     names = [name for name, _, _ in BANDS] + ["all"]
     tables = {}
     for panel, arms in panels.items():
         tables[panel] = {}
         for label, result in arms.items():
             summary = result["summary"]
-            rates = [
-                100 * c["solved"] / c["tasks"] for c in summary["by_band"].values()
-            ]
-            rates.append(100 * summary["solved"] / summary["tasks"])
+            rates = [pct(c["solved"], c["tasks"]) for c in summary["by_band"].values()]
+            rates.append(pct(summary["solved"], summary["tasks"]))
             tables[panel][label] = rates
     # Gray baseline, then the reference palette's first categorical slots, by label.
     labels = list(dict.fromkeys(label for t in tables.values() for label in t))
-    palette = ["#8c8c8c", "#257de0", "#f47230", "#00b894", "#f2a600"]
-    colors = dict(zip(labels, palette, strict=False))
+    palette = ["#8c8c8c", "#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"]
+    palette += ["#008a17"]  # past seven labels the colours repeat
+    colors = {label: palette[i % len(palette)] for i, label in enumerate(labels)}
     fig, axes = plt.subplots(
         1, len(tables), figsize=(9 * len(tables) ** 0.8, 4.2), dpi=150, sharey=True
     )
     axes = [axes] if len(tables) == 1 else list(axes)
-    tasks = [
-        c["tasks"]
-        for c in next(iter(panels[next(iter(panels))].values()))["summary"][
-            "by_band"
-        ].values()
-    ]
-    tasks.append(sum(tasks))
     for ax, (panel, table) in zip(axes, tables.items(), strict=True):
+        counts = {
+            label: [c["tasks"] for c in r["summary"]["by_band"].values()]
+            for label, r in panels[panel].items()
+        }
+        tasks = next(iter(counts.values()))
+        if any(c != tasks for c in counts.values()):
+            print(
+                f"caveat: panel {panel!r} mixes task counts {counts}", file=sys.stderr
+            )
+        tasks = [*tasks, sum(tasks)]
         step = 0.8 / len(table)
         for k, (label, rates) in enumerate(table.items()):
             xs = [i + (k - (len(table) - 1) / 2) * step for i in range(len(names))]
@@ -396,7 +459,7 @@ def report(args) -> None:
                 lw=1,
             )
             ax.annotate(
-                f"{rates[-1]:.1f}",
+                "" if math.isnan(rates[-1]) else f"{rates[-1]:.1f}",
                 (xs[-1], rates[-1]),
                 ha="center",
                 va="bottom",
@@ -429,7 +492,7 @@ def report(args) -> None:
         floor, ceiling = rows[0], rows[2]
         gap[panel] = {
             label: [
-                (r - f) / (c - f) if c > f else None
+                (r - f) / (c - f) if c > f and not math.isnan(r) else None
                 for r, f, c in zip(rates, floor, ceiling, strict=True)
             ]
             for label, rates in table.items()
@@ -438,8 +501,15 @@ def report(args) -> None:
         json.dumps(
             {
                 "bands": names,
-                "percent": tables,
+                "percent": {
+                    p: {
+                        k: [None if math.isnan(r) else r for r in v]
+                        for k, v in t.items()
+                    }
+                    for p, t in tables.items()
+                },
                 "gap_closed": gap,
+                "inputs": inputs,
                 **provenance(sys.argv),
             },
             indent=1,
@@ -447,7 +517,8 @@ def report(args) -> None:
     )
     for panel, table in tables.items():
         for label, rates in table.items():
-            print(f"{panel + ' ' + label:>48}", " ".join(f"{r:5.1f}" for r in rates))
+            cells = ("    -" if math.isnan(r) else f"{r:5.1f}" for r in rates)
+            print(f"{panel + ' ' + label:>48}", " ".join(cells))
 
 
 def main() -> None:
