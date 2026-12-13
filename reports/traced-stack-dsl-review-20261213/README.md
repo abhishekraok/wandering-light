@@ -50,6 +50,19 @@ portfolio.
 7. **Several scripts refuse to run on a digest mismatch**, against the
    project's rule to record provenance and not enforce it.
 
+**Checked directly after the three reviews (December 13).** Findings 2, 3 and
+6 were confirmed by Claude against the branch at `343b4cc` and the saved run;
+findings 4, 5 and 7 rest on the reviewers' reading alone.
+- Finding 2: the CI workflow installs, lints and runs `pytest` with no build
+  step, no `conftest.py` builds the engine, and six test files carry a
+  `skipif` on the built library.
+- Finding 3, the recording half: the engine exposes `value_refusals` and
+  `stack_refusals`, but none of the 600 rows of `author0.json` carries them,
+  and 370 rows say only "exhausted". That a refusal ends the search is the
+  reviewer's reading.
+- Finding 6: five `traced_stack_*` modules import from `experiments/` (six
+  imports).
+
 ## Smallest landable pieces
 
 - **The beam with authored macros:** `traced_stack_native.cpp` cut to about
