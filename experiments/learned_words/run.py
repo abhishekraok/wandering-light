@@ -23,6 +23,7 @@ import sys
 import time
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
+from datetime import UTC, datetime
 from pathlib import Path
 
 from wandering_light.macro_actions import LIBRARY as MACROS
@@ -163,6 +164,7 @@ def solve(args) -> None:
         "macros_sha256": sha256(MACROS),
         "library": library,
         "config": {k: str(v) for k, v in vars(args).items() if k != "func"},
+        "reuse_key": solve_key(args),
     }
     out = Path(args.out)
     # Rows go to a partial file; an interrupted rerun leaves the old pair intact.
@@ -266,13 +268,16 @@ def mine_command(args) -> None:
     programs = corpus(args.sources, args.train)
     chosen = mine(programs)
     meta = provenance(sys.argv) | {
+        "reuse_key": mine_key(args.sources, args.train),
         "sources": {str(p): sha256(p) for p in args.sources},
         "train_sha256": sha256(args.train),
         "corpus_tasks": len(programs),
         "corpus_families": len({parent(n) for n in programs}),
         "corpus_ops": sum(map(len, programs.values())),
     }
-    Path(args.out).write_text(json.dumps({**meta, "words": chosen}, indent=1) + "\n")
+    tmp = Path(args.out).with_suffix(".json.tmp")
+    tmp.write_text(json.dumps({**meta, "words": chosen}, indent=1) + "\n")
+    tmp.replace(args.out)
     print(f"{len(programs)} programs -> {len(chosen)} words")
 
 
@@ -286,46 +291,71 @@ def rate(path: Path) -> float | None:
     return 100 * summary["solved"] / summary["tasks"] if summary["tasks"] else None
 
 
-def ranked(value: float | None) -> float:
-    return -math.inf if value is None else value
-
-
-CAVEATS: list[str] = []  # settings mismatches on reused results, recorded not enforced
-
-
-def caveat(text: str) -> None:
-    CAVEATS.append(text)
-    print("caveat:", text, file=sys.stderr, flush=True)
-
-
-def checked_digest(path: Path) -> str | None:
-    """A digest for a reuse check; a missing input is a caveat, not an error."""
+def solve_key(args) -> dict | None:
+    """Everything that determines a solve result; None if an input is unreadable."""
     try:
-        return sha256(path)
+        file = args.words not in ("none", "authored")
+        return {
+            "library": "file" if file else args.words,
+            "words_sha256": sha256(Path(args.words)) if file else None,
+            "n": args.n,
+            "width": args.width,
+            "slice": args.slice,
+            "seed": args.seed,
+            "attempts": args.attempts,
+            "seconds": args.seconds,
+            "payload_sha256": sha256(Path(args.payload)),
+        }
     except OSError:
-        caveat(f"cannot read {path}; reuse not checked against it")
         return None
+
+
+def mine_key(sources: list[Path], train: Path) -> dict | None:
+    """Everything that determines a mined word list; None if an input is unreadable."""
+    try:
+        return {
+            "sources": {str(p): sha256(Path(p)) for p in sources},
+            "train_sha256": sha256(Path(train)),
+        }
+    except OSError:
+        return None
+
+
+def cached(out: Path, key: dict | None) -> bool:
+    """Reuse ``out`` only if it records exactly ``key``; else set it aside, kept."""
+    if not out.exists():
+        return False
+    old = json.loads(out.read_text()).get("reuse_key")
+    if key is not None and old == key:
+        return True
+    if key is None:
+        why = "an input is unreadable"
+    elif old is None:
+        why = "no recorded reuse key"
+    else:
+        why = "different " + ", ".join(
+            sorted(k for k in key.keys() | old.keys() if key.get(k) != old.get(k))
+        )
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")  # never reuse a name
+    kept = []
+    for suffix in (".json", ".rows.jsonl"):
+        path = out.with_suffix(suffix)
+        if path.exists():
+            aside = path.with_name(f"{out.stem}.superseded-{stamp}{suffix}")
+            path.rename(aside)
+            kept.append(aside.name)
+    print(f"recomputing {out}: {why}; kept {', '.join(kept)}", flush=True)
+    return False
 
 
 def run_cell(
     out: Path, words_spec: str, n, width: int, slice_: str, args
 ) -> float | None:
-    """One solve; an existing result is reused, with a caveat if its settings differ."""
+    """One solve, reused only when its recorded reuse key matches."""
     cell = argparse.Namespace(**{**vars(args), "out": str(out)})
     cell.words, cell.n, cell.width, cell.slice = words_spec, n, width, slice_
-    if not out.exists():
+    if not cached(out, solve_key(cell)):
         solve(cell)
-        return rate(out)
-    old = json.loads(out.read_text())
-    want = {"payload_sha256": checked_digest(args.payload)}
-    if words_spec not in ("none", "authored"):
-        want["words_sha256"] = checked_digest(Path(words_spec))
-    keys = ("attempts", "seconds", "seed", "width", "n", "slice")
-    config = {k: str(getattr(cell, k)) for k in keys}
-    differ = [k for k, v in want.items() if v is not None and old.get(k) != v]
-    differ += [k for k, v in config.items() if old["config"].get(k, "None") != v]
-    if differ:
-        caveat(f"reused {out} with different {', '.join(differ)}")
     return rate(out)
 
 
@@ -357,17 +387,10 @@ def choose(words_path: Path, prefix: str, args) -> dict:
 
 
 def mine_to(sources: list[Path], out: Path, args) -> Path:
-    if not out.exists():
+    if not cached(out, mine_key(sources, args.payload)):
         mine_command(
             argparse.Namespace(sources=sources, out=str(out), train=args.payload)
         )
-    else:
-        old = json.loads(out.read_text())
-        want = {str(p): checked_digest(p) for p in sources}
-        want["train"] = checked_digest(args.payload)
-        have = {**old.get("sources", {}), "train": old.get("train_sha256")}
-        if any(v is not None and have.get(k) != v for k, v in want.items()):
-            caveat(f"reused {out} mined from different sources or payload")
     return out
 
 
@@ -376,23 +399,27 @@ def rounds(args) -> None:
     if args.witnesses:
         words_path = mine_to([args.witnesses], args.dir / "arm4-words.json", args)
         final = choose(words_path, "arm4", args) or {"words": None, "n": 0}
-        final["caveats"] = CAVEATS
         (args.dir / "arm4-final.json").write_text(json.dumps(final, indent=1) + "\n")
         return
     w0 = args.base_width
     history = [{"round": 0, "words": None, "n": None, "width": w0}]
     baseline = args.dir / f"tune-none-w{w0}.json"
     history[0]["tune_rate"] = run_cell(baseline, "none", None, w0, "tune", args)
-    found = [run_cell(args.dir / "arm2-r0-mine.json", "none", None, w0, "mine", args)]
+    found, final = [], None
+    if history[0]["tune_rate"] is None:  # no baseline, no decision
+        print("round 0 graded no tuning task: comparison inconclusive", flush=True)
+    else:
+        found.append(
+            run_cell(args.dir / "arm2-r0-mine.json", "none", None, w0, "mine", args)
+        )
     sources = [args.dir / "arm2-r0-mine.rows.jsonl"]
-    for k in range(1, 5):
+    for k in range(1, 5 if found else 1):
         words_path = mine_to(sources, args.dir / f"arm2-r{k}-words.json", args)
         chosen = choose(words_path, f"arm2-r{k}", args)
         if chosen is None:  # nothing to mine: no improvement, keep earlier rounds
             break
         history.append({"round": k, **chosen})
-        best_before = max(ranked(h["tune_rate"]) for h in history[:-1])
-        if history[-1]["tune_rate"] < best_before + 1:
+        if history[-1]["tune_rate"] < max(h["tune_rate"] for h in history[:-1]) + 1:
             break
         out = args.dir / f"arm2-r{k}-mine.json"
         found.append(
@@ -406,14 +433,14 @@ def rounds(args) -> None:
             )
         )
         sources.append(out.with_suffix(".rows.jsonl"))
-    final = max(history, key=lambda h: (ranked(h["tune_rate"]), -h["round"]))
+    if found:
+        final = max(history, key=lambda h: (h["tune_rate"], -h["round"]))
     (args.dir / "arm2-final.json").write_text(
         json.dumps(
             {
                 "history": history,
                 "mine_rates": found,
-                "final": final,
-                "caveats": CAVEATS,
+                "final": final,  # None: inconclusive, round 0 graded nothing
             },
             indent=1,
         )
@@ -470,11 +497,13 @@ def report(args) -> None:
             not_run = tuple(sorted(r["summary"]["not_run"]))
             task_sets.add((r.get("payload_sha256"), slice_, not_run))
         denominators[panel] = counts
-        mismatched[panel] = len(task_sets) > 1
-        if mismatched[panel]:
-            print(
-                f"caveat: panel {panel!r} arms graded different tasks", file=sys.stderr
-            )
+        mismatched[panel] = {
+            "task_sets": len(task_sets) > 1,
+            "denominators": len({tuple(c) for c in counts.values()}) > 1,
+        }
+        for what, bad in mismatched[panel].items():
+            if bad:
+                print(f"caveat: panel {panel!r} arms differ in {what}", file=sys.stderr)
         # One count per band when the arms agree, else each arm's, in label order.
         tasks = [
             str(c[0]) if len(set(c)) == 1 else "/".join(map(str, c))
@@ -545,7 +574,7 @@ def report(args) -> None:
                 "gap_closed": gap,
                 "inputs": inputs,
                 "denominators": denominators,
-                "different_task_sets": mismatched,
+                "arms_differ": mismatched,
                 **provenance(sys.argv),
             },
             indent=1,

@@ -4,7 +4,7 @@ import pytest
 
 from experiments.learned_words import beam
 from experiments.learned_words.prune import keep
-from experiments.learned_words.run import mine, summarize, words
+from experiments.learned_words.run import cached, mine, solve_key, summarize, words
 from wandering_light.macro_actions import expand_program
 from wandering_light.stack_machine import parse_stack
 from wandering_light.stack_pbe import BASIS, run_program
@@ -122,3 +122,28 @@ def test_pruning_keeps_words_with_solves_and_few_wrong_fits():
         "w2": (1, 2),
         "w3": (0, 0),
     }
+
+
+def test_a_cached_result_is_reused_only_for_the_same_settings(tmp_path):
+    import argparse
+    import json
+
+    payload = tmp_path / "payload.jsonl"
+    payload.write_text("{}\n")
+    settings = {"payload": payload, "n": None, "width": 256, "slice": "tune"}
+    settings |= {"seed": 0, "attempts": 1000, "seconds": 60.0}
+    authored = solve_key(argparse.Namespace(words="authored", **settings))
+    none = solve_key(argparse.Namespace(words="none", **settings))
+    out = tmp_path / "cell.json"
+    out.write_text(json.dumps({"reuse_key": authored, "summary": {}}))
+    (tmp_path / "cell.rows.jsonl").write_text("{}\n")
+    assert cached(out, authored)
+    # A different library mode is recomputed; the old pair is kept aside.
+    assert not cached(out, none)
+    assert not out.exists()
+    kept = sorted(p.name for p in tmp_path.glob("cell.superseded-*"))
+    assert [k.rsplit(".", 1)[-1] for k in kept] == ["json", "jsonl"]
+    # A result with no recorded key counts as a mismatch too.
+    out.write_text(json.dumps({"summary": {}}))
+    assert not cached(out, none)
+    assert len(list(tmp_path.glob("cell.superseded-*.json"))) == 2
