@@ -107,6 +107,7 @@ def solve_one(index: int) -> dict:
             width=ARGS.width,
             seconds=ARGS.seconds,
             attempts=ARGS.attempts,
+            fits=getattr(ARGS, "fits", 1),
         )
         row |= result._asdict() | {"search_seconds": time.monotonic() - start}
         # A native engine error (bad library, setup failure) is not a failed solve.
@@ -122,11 +123,71 @@ def solve_one(index: int) -> dict:
             finally:
                 signal.alarm(0)
             row |= {"shown": score.shown, "solved": score.solved}
+            if getattr(ARGS, "fits", 1) > 1:
+                row |= choose_fits(task, result.fits, score)
     except TimeoutError:
         row |= {"termination": "grade_timeout", "solved": None}
     except Exception as error:  # one task must not lose the run
         row |= {"termination": f"error: {error!r}", "solved": None}
     return row
+
+
+def grade_fit(program, task) -> dict:
+    """One collected fit; a grade that runs out of time is ungraded (None)."""
+    print("grading fit", task.behaviour, file=sys.stderr, flush=True)
+    run_body.cache_clear()
+    signal.signal(signal.SIGALRM, _alarm)
+    signal.alarm(GRADE_SECONDS)
+    try:
+        score = grade(program, task, empty_is_identity=True)
+    except TimeoutError:
+        return {"ops": len(program), "shown": None, "solved": None}
+    finally:
+        signal.alarm(0)
+    return {"ops": len(program), "shown": score.shown, "solved": score.solved}
+
+
+def choose_fits(task, fits, first) -> dict:
+    """Grade every fit; the readings of the first, the shortest and any fit."""
+    scores = [{"ops": len(fits[0]), "shown": first.shown, "solved": first.solved}]
+    scores += [grade_fit(program, task) for program in fits[1:]]
+    shortest = min(range(len(scores)), key=lambda i: (scores[i]["ops"], i))
+    solved = [s["solved"] for s in scores]
+    oracle = True if True in solved else None if None in solved else False
+    return {
+        "fit_scores": scores,
+        "shortest_index": shortest,
+        "solved_first": first.solved,
+        "solved_shortest": scores[shortest]["solved"],
+        "solved_oracle": oracle,
+    }
+
+
+CHOOSERS = ("first", "shortest", "oracle")
+
+
+def summarize_fits(rows: list[dict]) -> dict:
+    """Per chooser: solves, wrong fits (a chosen fit that fails held-out) and
+    rows it could not grade; tasks with several fits; shortest against first."""
+    out = {}
+    for name in CHOOSERS:
+        key = f"solved_{name}"
+        fitted = [r for r in rows if r.get("fit_scores")]
+        graded = [r for r in fitted if r[key] is not None]
+        out[name] = {
+            "solved": sum(r[key] for r in graded),
+            "wrong_fits": sum(not r[key] for r in graded),
+            "ungraded": len(fitted) - len(graded),
+        }
+    both = [r for r in rows if r.get("fit_scores") and r["solved_shortest"] is not None]
+    out["shortest_vs_first"] = {
+        "gains": sum(r["solved_shortest"] and not r["solved_first"] for r in both),
+        "losses": sum(r["solved_first"] and not r["solved_shortest"] for r in both),
+    }
+    out["tasks_with_fits"] = sum(bool(r.get("fits")) for r in rows)
+    out["tasks_with_several_fits"] = sum(len(r.get("fits") or ()) > 1 for r in rows)
+    out["fit_stops"] = Counter(r.get("fit_stop") for r in rows if r.get("fits"))
+    return out
 
 
 def summarize(rows: list[dict]) -> dict:
@@ -144,7 +205,7 @@ def summarize(rows: list[dict]) -> dict:
         "by_band": cells,
         "terminations": Counter(r["termination"] for r in rows),
         "word_uses": Counter(a for r in rows if r["solved"] for a in r["actions"]),
-    }
+    } | ({"fits": summarize_fits(rows)} if any("fit_scores" in r for r in rows) else {})
 
 
 def stamp() -> str:
@@ -220,6 +281,15 @@ def solve(args) -> Path:
         f"wrote {out}: {summary['solved']}/{summary['tasks']} solved"
         f" ({len(summary['not_run'])} ungraded) in {meta['wall_seconds']:.0f} s"
     )
+    if "fits" in summary:
+        fits = summary["fits"]
+        cells = [
+            f"{c} {fits[c]['solved']} ({fits[c]['wrong_fits']} wrong)" for c in CHOOSERS
+        ]
+        print(
+            f"fits: {', '.join(cells)}; {fits['tasks_with_several_fits']} of"
+            f" {fits['tasks_with_fits']} fitted tasks have several fits"
+        )
     return out
 
 
@@ -626,6 +696,9 @@ def main() -> None:
     run.add_argument("--seconds", type=float, required=True)
     run.add_argument("--seed", type=int, default=0)
     run.add_argument("--attempts", type=int, help="work budget; seconds is then a cap")
+    run.add_argument(
+        "--fits", type=int, default=1, help="collect up to this many distinct fits"
+    )
     run.set_defaults(func=solve)
     mined = modes.add_parser("mine")
     mined.add_argument("sources", type=Path, nargs="+")

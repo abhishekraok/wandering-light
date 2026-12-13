@@ -37,6 +37,8 @@ if TYPE_CHECKING:
 
 MAX_DEPTH = 18
 MAX_WORDS = 1024
+MAX_FITS = 64
+STOPS = {-1: "exhausted", -3: "timeout", -5: "arena", -6: "budget"}
 
 
 @cache
@@ -82,6 +84,11 @@ def _engine():
         ctypes.c_uint64,
         ctypes.POINTER(ctypes.c_uint16),
         ctypes.POINTER(ctypes.c_uint64),
+        ctypes.c_uint,
+        ctypes.POINTER(ctypes.c_uint16),
+        ctypes.POINTER(ctypes.c_int),
+        ctypes.POINTER(ctypes.c_int),
+        ctypes.POINTER(ctypes.c_int),
     )
     native_search.restype = ctypes.c_int
     return native_search, opcodes
@@ -136,6 +143,11 @@ class Result(NamedTuple):
     termination: str
     attempts: int = 0
     depth: int = 0
+    # Every distinct fit collected, expanded, in the order found (the first is
+    # ``program``), and why collecting stopped: "fits" when ``fits`` were
+    # collected, else how the search ended.
+    fits: tuple[tuple[str, ...], ...] = ()
+    fit_stop: str | None = None
 
 
 def search(
@@ -147,11 +159,14 @@ def search(
     width: int,
     seconds: float,
     attempts: int | None = None,
+    fits: int = 1,
 ) -> Result:
     """Search the shown stacks with the library's words as the only actions.
 
     ``attempts`` caps the actions tried, a budget that does not depend on load;
-    ``seconds`` then only guards against a pathological task.
+    ``seconds`` then only guards against a pathological task. With ``fits`` > 1
+    the search keeps going after a fit until it has that many distinct fits or
+    its budget is spent; ``fits=1`` stops at the first, as it always did.
     """
     if seconds <= 0:
         return Result(None, None, "timeout")
@@ -162,6 +177,8 @@ def search(
         raise ValueError("native beam requires 1-16 matched shown examples")
     if attempts is not None and not 0 < attempts < (1 << 64) - 1:
         raise ValueError("attempts must be positive; None means no work budget")
+    if not 1 <= fits <= MAX_FITS:
+        raise ValueError(f"fits must be 1-{MAX_FITS}")
     if not 1 <= width <= 16384 or not 0 <= seed < 1 << 64:
         raise ValueError("native beam width or seed is out of bounds")
 
@@ -180,6 +197,9 @@ def search(
     encoded = (ctypes.c_int64 * len(wire))(*wire)
     stats = (ctypes.c_uint64 * 2)()
     result = (ctypes.c_uint16 * MAX_DEPTH)()
+    found = (ctypes.c_uint16 * (MAX_DEPTH * fits))()
+    lengths = (ctypes.c_int * fits)()
+    n_found, stop = ctypes.c_int(0), ctypes.c_int(0)
     remaining_ms = int((deadline - time.perf_counter()) * 1000)
     if remaining_ms <= 0:
         return Result(None, None, "timeout")
@@ -199,6 +219,11 @@ def search(
         (1 << 64) - 1 if attempts is None else attempts,
         result,
         stats,
+        fits,
+        found,
+        lengths,
+        ctypes.byref(n_found),
+        ctypes.byref(stop),
     )
     reason = {
         -1: "exhausted",
@@ -214,4 +239,14 @@ def search(
         return Result(None, None, f"status {length}", *stats)
     chosen = result[:length]
     program = tuple(token for i in chosen for token in library.bodies[i])
-    return Result(program, tuple(library.names[i] for i in chosen), "found", *stats)
+    collected = tuple(
+        tuple(
+            token
+            for i in found[k * MAX_DEPTH : k * MAX_DEPTH + lengths[k]]
+            for token in library.bodies[i]
+        )
+        for k in range(n_found.value)
+    )
+    names = tuple(library.names[i] for i in chosen)
+    stopped = STOPS.get(stop.value, "fits")
+    return Result(program, names, "found", *stats, collected, stopped)

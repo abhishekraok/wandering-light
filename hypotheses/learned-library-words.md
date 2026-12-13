@@ -1,14 +1,6 @@
 # Can the search learn its own library words?
 
-**Yes, at this budget (December 12, one seed).** On one native beam at 1.5 s
-a task, 64 words mined only from programs the search itself found on traced
-train lift dev from 21.8% (28 ops) to **29.2%**, above the 25.5% of the 133
-authored macros on the same engine. The registered gap-closed number is 2.0,
-"over a half", but a ratio above one says the authored library is not a
-ceiling on this engine, not that mining beats authoring in general:
-`author0`'s different engine gets 30.8% from the same macros. Mining the same
-way from the 1,911 expert witnesses reaches 30.2%, so the bootstrap data is not
-what limits the learned arm. Registration, frozen settings and result follow.
+**Yes: words the search mines from its own solutions add 7 to 8 points on traced dev. Against the 133 authored macros at equal search work the comparison is inconclusive, with the authored macros 1.3 and 2.5 points ahead (December 12, one seed).** On one C++ beam, 64 words mined only from programs the search found on traced train lift dev from 19.2% to 27.7% at 250k attempts a task, and from 22.0% to 29.5% at 1M. The authored macros reach 29.0% and 32.0%: a lead of 8 and 15 tasks that a paired sign test does not separate from noise (p = 0.54 and 0.23), at about seven times the wall clock (631 s against 86 s; 1,739 s against 244 s). That test does not show the two libraries are equal: the 1M lead is larger than the registered 2-point margin, and nothing here rules out a deficit of that size. The first read, at 1.5 s a task, had the learned words ahead (29.2% against 25.5%); that lead came from the cost of running macros and from machine load, and does not survive equal search work. Long tasks do not move: 2 of 100 at 9+ trace steps in every arm. Mining the same way from the 1,911 expert witnesses reaches 30.2% at 1.5 s, so the bootstrap data is not what limits the learned arm. Registration, frozen settings and both results follow.
 
 ## Registration · December 12, 2026
 
@@ -242,7 +234,9 @@ history), `arm2-r{1,2,3}-words.json`, `arm4-words.json`; tuning cells
 `uv run python -m experiments.learned_words.run report checkpoints/learned-words-20261212/figure "28 ops only=…/dev-arm1.json" …` (full command in
 `figure.json`).
 
-**Where the code is.** The beam, the mining driver and their tests are on branch `claude/learned-library-words` at `a47e77e`, not on `main`; the code links above point there. Every dev program in the four arms and the repeat was regraded on `main` with the unmodified grader and agrees with the counts above (131, 175, 153, 181 and 171 of 600), and every program is in base ops.
+**Where the code is.** The beam, the mining driver and their tests are on branch `claude/learned-library-words` at `a47e77e`, not on `main`; the code links above point there. Every dev program in the four arms and the repeat was regraded on `main` with the unmodified grader and agrees with the counts above (131, 175, 153, 181 and 171 of 600), and every program is in base ops. The follow-up's code is at `61add95` on the same branch, and its six dev reads were regraded the same way (115, 166, 174, 132, 177 and 192 of 600).
+
+**Review (December 13).** Codex reviewed the branch at `61add95` at high effort: five medium and six minor findings, none blocking, kept in the run directory as `codex-review-61add95.md`. Four of the medium ones are failure paths in the driver (ungraded rows counted in denominators, results reused by file name after a changed or interrupted rerun, an attempts budget of zero meaning unlimited). None of them touched these results: no row in the 121 saved result files is ungraded, each of the 40 budget-named result files records the budget in its name, and every dev program was regraded independently and agrees. The fifth is about wording: a paired test that finds no winner does not show a match, so the comparison with the authored macros is now reported as inconclusive. The ten code findings were fixed on the branch at `be195b6` (tests and lint only; no result was rerun). One of them changes a count: results before that commit report the attempts budget plus one.
 
 ## Follow-up registration: learned against authored at a work budget · December 12, 12:25 pm PT
 
@@ -354,6 +348,8 @@ solves and 70 only authored (sign test p = 0.54); at 1M, 60 and 75
 - **Where they differ.** Authored macros win at 3 trace steps (39 against 22,
   44 against 26); learned words win at 4–5 steps (15 against 8, 17 against 11).
   More budget helps authored more (+18 tasks from 250k to 1M against +11).
+  The training slice does not show this by-length pattern (see the
+  December 13 analysis below), so read it as one dev draw, not a finding.
 - **Memorising.** Authored fits fail held-out more often: 78 of 252 fits at
   250k and 119 of 311 at 1M, against 35 of 201 and 45 of 222 for learned.
 
@@ -385,3 +381,191 @@ with `.rows.jsonl`, `.log`, `.time`; tuning cells `b*-tune-*.json` (authored
 with the 12M table: `*-a12m.json`), repeats `*-repeat.json`;
 `budget-choices.json`; `figure-budget.png` and `figure-budget.json`; launch
 scripts `launch/budget-*.sh` and `launch/budget-choose.py`.
+
+## Follow-up analysis: why the two libraries differ · December 13
+
+**What ran.** A read-only analysis of the saved rows on the 291-task tuning
+slice, in the frozen cells `b{250000,1000000}-tune-learned-w4096` and
+`b{250000,1000000}-tune-authored-w1024-a12m`. No search was run and the dev
+rows were not opened, because the purpose is to change the mining rule. An
+Opus 5.5 subagent did the analysis; the counts of tasks only one arm solves,
+the corpus op counts and the wrong-fit counts below were recounted
+independently from the same files and agree.
+
+**They differ by kind of concept, not by task length.** Tasks only one arm
+solves, at 1M attempts (250k in brackets):
+
+| Trace steps (tasks) | Learned only | Authored only |
+|---|---|---|
+| 0–1 (47) | 14 (13) | 8 (6) |
+| 2 (84) | 18 (14) | 16 (12) |
+| 3 (47) | 6 (7) | 9 (8) |
+| 4–5 (78) | 4 (4) | 16 (16) |
+| 6–8 (34) | 0 (1) | 2 (2) |
+| All (291) | 42 (39) | 51 (44) |
+
+- **Authored only.** 47 of the 51 tasks use a macro that expands to control
+  flow (`ifte`, `filter`, `nil`, a comparison or `dip`): sort, reverse,
+  min2/max2, range, pack2/3, differences, dedup, max/min. 25 need only one or
+  two actions.
+- **Learned only.** 30 of the 42 use a word that fuses an operator with a
+  constant (multiply by 10, halve, multiply by 3, push 4). The authored arm
+  needs two actions for the same step, and ran out of budget on 31 of these
+  tasks and stopped on a wrong fit on the other 11.
+- **Dev's by-length pattern is not on the slice.** There the authored arm
+  leads at 4–5 steps (16 against 4). One task family supplies 5 of the
+  learned-only tasks and another 4 of the authored-only ones, so a split by
+  length on 47 to 84 tasks is fragile.
+
+**The mining rule could not have found the control-flow words: its corpus has
+none.** The round-3 corpus is what the 28-op search solved (641 programs,
+5,317 base ops). `ifte` appears in no family, `lt?` and `eq?` in one each,
+`filter` in two, `nil` in three, `dip` in ten. Run on the witness corpus,
+whose programs were found with the authored macros, the same rule recovers 23
+authored macros exactly, including reverse, pack2, max, min, abs and mod; but
+58 of its 128 words then cross a bracket (for example `] ifte ] fold`).
+
+**What the 64 learned words are.** 15 are never used in a tuning-slice solve
+in any of the eight learned budget cells, and four of those appear only in
+wrong fits. About 21 are one pattern with a different constant or quoted
+function (add k, multiply by k, map f, fold f). Two compute the identical
+function. One 16-op word from two families won because the gain counts word-level
+tokens saved (2 families × 5 beats a pair seen in 9 families).
+
+**Wrong fits.** A fit is a program that matches the shown examples. Authored
+fits fail held-out in 54 of 144 cases at 250k (38%) and 71 of 175 at 1M (41%);
+learned in 25 of 110 (23%) and 37 of 132 (28%). Failing authored fits expand to
+a median of 52 and 107 base ops, against 12 and 14 for fits that pass. The
+macros behind them map many inputs to one output (isqrt, digit-sum, log2,
+abs, last), so they match four shown examples by coincidence. The beam
+returns its first fit, so a wrong fit ends that task's search.
+
+**Limits.** The tuning slice chose the library size and the beam width, so
+word usage on it is not held out from that choice. No rerun. The held-out
+examples behind each wrong fit were not opened, and why dev's by-length
+pattern differs from the slice's is unexplained. Whether the beam's
+stack-distance ranking favours a fused constant over a pushed one was not
+checked.
+
+**Candidate changes, none run.**
+1. Choose words by how the search uses them: drop a word with no solves, or
+   with more wrong fits than solves, on held-out train tasks. Then choose the
+   library size again on the slice and compare with 85 and 95 solves.
+2. Mine only bracket-balanced fragments, and give a word a slot for a
+   constant or a quoted function. Balanced-only mining needs no engine change;
+   slots do.
+3. Give the rule a corpus with control flow: search the mining split's
+   unsolved families harder with the current library until `ifte` reaches at
+   least two families, re-mine, and compare on the slice. This is the largest
+   lever, since 47 of the authored arm's 51 extra solves need control flow.
+4. Among several fits, prefer the one with the shortest expansion in base
+   ops, given how far apart failing and passing fits are in length. This
+   needs the beam to return more than its first fit.
+
+## Follow-up registration: dropping words the search does not use · December 13, 9:50 am PT
+
+**Question.** Does the 64-word library carry words the search does not use,
+and does dropping them raise the solve rate at equal search work? This is
+candidate change 1 above, and what the library-learning literature recommends
+after every mining round.
+
+**Why it may have little room.** On the tuning slice 15 of the 64 words appear
+in no solve, but the slice has 291 tasks. On the 2,053 tasks the words were
+mined from, most of them probably appear in some solve.
+
+**Step 1: measure the room (one run).** The frozen 64 words at width 4,096 and
+250k attempts a task on the mining split, the 2,053 train tasks outside the
+tuning slice. `prune.py` then drops a word that appears in no graded solve, or
+in more wrong fits than solves.
+
+**Step 2, only if step 1 drops at least 10 words.** On the tuning slice at 250k
+and 1M attempts, width 4,096: the full 64 words again, and the kept words. The
+rerun of the full library should reproduce the frozen cells (85 and 95 solves),
+because the driver changed after the review. If it does not, report the
+difference and compare the pruned library with the rerun.
+
+**Prediction.** Step 1 drops fewer than 10 words (my guess is about 5) and the
+test ends there: choosing the library size by solve rate already kept it lean.
+If step 2 runs, +1 to +5 tasks of 291 at each budget.
+
+**Reading.** Written so that whoever reads the output can apply it.
+- Step 1 drops fewer than 10 words: "little room". Record the count and the
+  dropped words. No step 2.
+- Step 2: "helps" if the pruned library is ahead by at least 6 tasks (2 points)
+  at both budgets; "hurts" if it is behind by at least 6 at either; otherwise
+  "no effect".
+- What each would change: "helps" means prune inside every mining round and
+  run the rounds again. "Hurts" means use on the mined tasks does not predict
+  use on other families, so do not prune by use.
+
+**Limits known now.** One seed. Use is counted on the tasks the words were
+mined from. The library size and the width were chosen on the tuning slice,
+which favours the unpruned library. Dev is not read.
+
+**Launch.** `launch/prune-when-quiet.sh` in the run directory waits for the
+machine's one-minute load to stay under 9 for two minutes, then runs
+`launch/prune.sh` under the 12 GB memory cap on 8 cores: about 4 minutes for
+step 1 and 6 for step 2. It writes `prune-mine-b250000.json`,
+`prune-words.json`, `prune.log` and, if step 2 runs,
+`prune-b{250000,1000000}-tune-{full,pruned}.json`. Its process id is in
+`prune-when-quiet.pid`. Not started at the time of this commit.
+
+## Follow-up registration: choosing the shortest of several fits · December 13, 10:15 am PT
+
+**Question.** The beam returns the first program that fits the shown examples, and that ends the task's search. Many first fits are wrong on held-out examples. On the 291-task tuning slice, 25 of 110 fits are wrong at 250k attempts and 37 of 132 at 1M with the 64 learned words; for the 133 authored macros it is 54 of 144 and 71 of 175. Length separates them: failing authored fits expand to a median of 52 and 107 base ops, passing ones to 12 and 14. If the beam keeps searching after a fit and the shortest of several fits is right more often than the first, that is a cheap gain. Four times the budget buys 10 tasks for learned words (85 to 95) and 14 for authored macros (90 to 104) on this slice.
+
+**Engine change.** After a fit the beam keeps going until it has collected M distinct fits (default 8) or a stop ends the search (attempts budget, VM table, the 120 s guard). Fits are distinct after expanding words to base ops, and are returned in the order found. A fit is not expanded further. With M = 1 the beam stops at the first fit as before. The search up to the first fit is the same for any M, so the first collected fit is the M = 1 program. A unit test pins program, termination, attempts and depth on seven tiny tasks recorded with the engine at `766d45a`; they match. The same seven searches run with the old and new engines gave identical results.
+
+**Arms.** One search per task gives three readings, so the comparison is paired and costs one run:
+- **first:** the first fit, today's behaviour;
+- **shortest:** the fit with the fewest base ops after expanding words, ties to the first found;
+- **oracle:** solved if any collected fit passes held-out. It is not a chooser but the ceiling for any chooser over these fits.
+
+Every collected fit is graded by the unmodified `stack_pbe_eval.grade` (20 s alarm per fit) and stored in the row with its length and grade.
+
+**Cells.** Tuning slice only (291 train tasks), seed 0, M = 8:
+- learned 64 words, width 4,096, at 250k and at 1M attempts;
+- authored 133 macros, width 1,024, 12M VM table, at 250k and at 1M.
+
+These are the frozen tuning cells. **Built-in check:** `first` must reproduce their solve counts: 85 and 95 (learned), 90 and 104 (authored).
+
+**Work.** Continuing after a fit spends work that the first-fit run did not, within the same attempts cap. Every fitted task now runs to its budget or to 8 fits. So `shortest` and `oracle` use more search per fitted task than `first`, though never more than the cap. The row records attempts spent and why collecting stopped (`fit_stop`).
+
+**Prediction** (solved of 291):
+
+| cell | first | shortest | oracle |
+|---|---:|---:|---:|
+| learned, 250k | 85 | 89 | 94 |
+| learned, 1M | 95 | 100 | 106 |
+| authored, 250k | 90 | 98 | 104 |
+| authored, 1M | 104 | 113 | 120 |
+
+Reasons:
+- Wrong authored fits are long (median 52 and 107 ops) and right ones short. A shorter right fit is often reachable soon after the long first one, so shortest helps authored macros most.
+- Learned words expand to shorter programs, so length separates fits less.
+- A few tasks lose: the shortest fit is a short program that only memorises the 6 shown examples, where the longer first fit was right. I expect 1 to 3 per cell.
+- The oracle stays well under 291, because tasks with no fit gain nothing from collecting more.
+
+**Reading.** Written to be applied to the four `fits-*.json` files. In each, `summary.fits.<chooser>.solved` gives the counts and `summary.fits.shortest_vs_first` the paired gains and losses.
+0. If `first` differs from 85 / 95 / 90 / 104 in a cell, report the difference and do not read that cell: it is not the frozen search.
+1. Per library: **"helps"** if shortest − first ≥ 6 tasks (2 points) at both budgets; **"hurts"** if shortest − first ≤ −3 at either budget; otherwise **"no effect"**.
+2. Per library: **"worth a budget step"** if shortest at 250k ≥ first at 1M.
+3. Per cell: **"chooser room"** if oracle − shortest ≥ 6.
+
+**What would change the plan.**
+- "Helps": make shortest-of-8 the driver's default and register one dev read per library at 1M with it. "Worth a budget step" also means that, per unit of search, choosing beats searching longer.
+- "No effect" with chooser room: length is the wrong signal, but the right program is often among the fits. Try another chooser that uses only shown data, for example agreement between fits on generated inputs.
+- "No effect" without chooser room: the fits rarely differ in held-out behaviour, so drop the idea.
+- "Hurts": short fits memorise; never prefer length without a check.
+
+**Limits known now.**
+- These are the tuning-slice tasks on which the widths and the library size were chosen, so the absolute rates are flattering; the comparison between choosers is paired and unaffected.
+- One seed.
+- M = 8 is not tuned.
+- Fits are distinct as base-op sequences. Two fits can differ in text and agree on every input, so "several fits" overstates behavioural variety.
+- A fit whose grading times out is ungraded for any chooser that picks it, and the oracle is then ungraded unless another fit passes.
+- Dev is not read.
+
+**Launch.** `launch/shortest-fit.sh <checkout>` in the run directory runs the four cells one after another through `launch/capped-at.sh` (12 GB cap, CPUs 0–7). It writes `fits-b{250000,1000000}-tune-{learned-w4096,authored-w1024}-m8.{json,rows.jsonl,log,time}`. The guard is 120 s per task in all four cells; the frozen learned cells used 60 s, but no task reached it. Estimated wall time: about 30 minutes at a load average near 50, 45 at most. That projects every task running its full budget, from the frozen cells' budget-exhausted search times: about 45 s, 140 s, 450 s and 1,030 s, plus grading the extra fits. Plumbing smoke run (5 tuning tasks, learned words, 1,000 attempts, 8 fits, the code of this commit before committing): `fits-smoke.*`, 7.7 s.
+
+Code: `--fits` in [run.py](../experiments/learned_words/run.py) (`choose_fits`, `summarize_fits`); engine change in [beam.cpp](../experiments/learned_words/beam.cpp) and [beam.py](../experiments/learned_words/beam.py); tests in [test_learned_words.py](../tests/test_learned_words.py).

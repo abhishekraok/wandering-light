@@ -11,6 +11,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <limits>
+#include <set>
 #include <span>
 #include <stdexcept>
 #include <tuple>
@@ -785,11 +786,16 @@ public:
             }
             actions_[i] = runner_.prepare(action);
             lengths_[i] = end - begin;
+            tokens_.emplace_back(action.begin(), action.end());
         }
     }
 
+    // Collects up to max_fits programs that fit every shown example, distinct
+    // after expanding words, in the order found. The first goes to program and
+    // its word count is returned once max_fits are collected or the search
+    // ends; with max_fits = 1 the search returns at the first fit, as before.
     int run(unsigned max_depth, unsigned width, std::uint64_t seed, std::uint64_t max_attempts,
-            std::uint16_t* program) {
+            std::uint16_t* program, unsigned max_fits = 1) {
         deadline_.check();
         if (inputs_ == goals_) return 0;
         Probes initial{};
@@ -831,8 +837,14 @@ public:
                     if (!advance(source.state, action, state)) continue;
                     const Node node{state, action, index, tokens,
                                     mix(source.sample + action + 0x9e3779b97f4a7c15ULL)};
-                    if (state == target_ && verify(node, depth, program)) {
-                        return static_cast<int>(depth);
+                    if (state == target_) {
+                        std::array<std::uint16_t, max_depth_limit> path;
+                        if (verify(node, depth, fits_.empty() ? program : path.data())) {
+                            const auto* found = fits_.empty() ? program : path.data();
+                            add_fit(found, depth);
+                            if (fits_.size() >= max_fits) return first_fit();
+                            continue;  // keep searching; a fit is not expanded
+                        }
                     }
                     if (depth == max_depth || retained.contains(state)) continue;
 
@@ -861,8 +873,11 @@ public:
             }
         }
         deadline_.check();
-        return -1;
+        return fits_.empty() ? -1 : first_fit();
     }
+
+    // Fits collected so far, as word indices, and their count.
+    const std::vector<std::vector<std::uint16_t>>& fits() const { return fits_; }
 
 private:
     Id transition(unsigned action, Id stack) {
@@ -883,6 +898,16 @@ private:
         }
         return true;
     }
+
+    void add_fit(const std::uint16_t* path, unsigned depth) {
+        std::vector<std::uint8_t> expanded;
+        for (unsigned i = 0; i < depth; ++i) {
+            expanded.insert(expanded.end(), tokens_[path[i]].begin(), tokens_[path[i]].end());
+        }
+        if (expansions_.insert(std::move(expanded)).second) fits_.emplace_back(path, path + depth);
+    }
+
+    int first_fit() const { return static_cast<int>(fits_.front().size()); }
 
     bool verify(const Node& node, unsigned depth, std::uint16_t* program) {
         deadline_.check();
@@ -943,6 +968,9 @@ private:
     std::vector<unsigned> lengths_;
     std::unordered_map<std::uint64_t, Id> transitions_;
     std::vector<Node> nodes_;
+    std::vector<std::vector<std::uint8_t>> tokens_;  // each word's base ops
+    std::vector<std::vector<std::uint16_t>> fits_;
+    std::set<std::vector<std::uint8_t>> expansions_;
 };
 
 }  // namespace
@@ -959,7 +987,8 @@ extern "C" int traced_beam(
     const std::int64_t* wire, std::size_t wire_len, unsigned n_examples, unsigned n_probes,
     unsigned n_actions, const std::uint32_t* offsets, const std::uint8_t* data,
     std::size_t data_size, unsigned max_depth, unsigned beam_width, unsigned timeout_ms,
-    std::uint64_t seed, std::uint64_t max_attempts, std::uint16_t* program, std::uint64_t* stats
+    std::uint64_t seed, std::uint64_t max_attempts, std::uint16_t* program, std::uint64_t* stats,
+    unsigned max_fits, std::uint16_t* fits, int* fit_lengths, int* n_fits, int* stop
 ) {
     const auto start = Clock::now();
     Deadline deadline(start + std::chrono::milliseconds(timeout_ms));
@@ -979,7 +1008,30 @@ extern "C" int traced_beam(
             if (!reader.finished()) throw std::invalid_argument("extra data after examples");
             Search search(vm, deadline, inputs, goals, n_examples, n_probes, counts);
             search.prepare(n_actions, offsets, data, data_size);
-            status = search.run(max_depth, beam_width, seed, max_attempts, program);
+            if (!max_fits) throw std::invalid_argument("max_fits must be positive");
+            // An end other than the max_fits-th fit is kept in stop; with a fit
+            // in hand it is still a success.
+            int ended = 0;
+            try {
+                status = search.run(max_depth, beam_width, seed, max_attempts, program, max_fits);
+                if (status >= 0 && search.fits().size() < max_fits) ended = -1;
+            } catch (const DeadlineReached&) {
+                ended = -3;
+            } catch (const ArenaFull&) {
+                ended = -5;
+            } catch (const BudgetSpent&) {
+                ended = -6;
+            }
+            const auto& found = search.fits();
+            if (ended && status < 0) status = found.empty() ? ended : static_cast<int>(found[0].size());
+            if (n_fits && fits && fit_lengths && stop) {
+                *n_fits = static_cast<int>(found.size());
+                *stop = ended;
+                for (std::size_t i = 0; i < found.size(); ++i) {
+                    fit_lengths[i] = static_cast<int>(found[i].size());
+                    std::copy(found[i].begin(), found[i].end(), fits + i * max_depth);
+                }
+            }
         }
     } catch (const DeadlineReached&) {
         status = -3;

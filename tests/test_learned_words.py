@@ -1,4 +1,5 @@
 import argparse
+import hashlib
 import shutil
 
 import pytest
@@ -6,6 +7,7 @@ import pytest
 from experiments.learned_words import beam
 from experiments.learned_words.prune import keep
 from experiments.learned_words.run import (
+    choose_fits,
     companions,
     fresh,
     mine,
@@ -14,11 +16,13 @@ from experiments.learned_words.run import (
     sha256,
     shared_rates,
     summarize,
+    summarize_fits,
     words,
 )
 from wandering_light.macro_actions import expand_program
 from wandering_light.stack_machine import parse_stack
-from wandering_light.stack_pbe import BASIS, run_program
+from wandering_light.stack_pbe import BASIS, Task, run_program
+from wandering_light.stack_pbe_eval import grade
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -187,3 +191,106 @@ def test_an_existing_output_is_left_alone_and_the_new_one_is_suffixed(tmp_path):
     assert written != out
     assert written.name.startswith("words.") and written.suffix == ".json"
     assert json.loads(written.read_text())["sources"] == [[str(rows), sha256(rows)]]
+
+
+def digest(program):
+    if program is None:
+        return None
+    return hashlib.sha256(" ".join(program).encode()).hexdigest()[:16]
+
+
+# Recorded with the engine at 766d45a, before it could collect several fits.
+# fits=1 must keep stopping at the first fit: these must never move.
+FIRST_FIT_PINS = [
+    ("none", ("(2 3)", "(7 -1)", "(8 5)", "(-3 -9)", "(1 4 3)", "nil"),
+     ("5", "6", "13", "-12", "8", "0"), 64, 20000, (None, "budget", 20000, 13)),
+    ("none", ("2", "3", "-1", "5", "0", "4"), ("5", "10", "2", "26", "1", "17"),
+     16, 20000, ("2f2848e9709922e7", "found", 993, 4)),
+    ("none", ("3 4", "1 9", "-2 5", "0 0"), ("-1", "-8", "-7", "0"), 32, 20000,
+     ("ddc6e2b224d0fd82", "found", 14, 1)),
+    ("none", ("(3 1 2)", "(5 4)", "(7 9 8 1)", "(2)"), ("6", "20", "504", "2"),
+     64, 3000, (None, "budget", 3000, 4)),
+    ("authored", ("-4", "3", "-7", "0"), ("8", "6", "14", "0"), 64, 20000,
+     (None, "budget", 20000, 4)),
+    ("authored", ("(3 1 2)", "(5 4)", "(7 9 8 1)", "(2)"),
+     ("(1 2 3)", "(4 5)", "(1 7 8 9)", "(2)"), 256, 50000,
+     ("9058af9e8e6ba0c0", "found", 115, 1)),
+    ("authored", ("(1 2 3)", "(4 5)", "(7)", "nil"), ("3", "2", "1", "0"), 1024,
+     50000, ("ae44aaf7e75a51e7", "found", 89, 1)),
+]  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    ("spec", "shown", "outputs", "width", "attempts", "pinned"), FIRST_FIT_PINS
+)
+def test_one_fit_searches_exactly_as_before(
+    spec, shown, outputs, width, attempts, pinned
+):
+    library = beam.Library(words(spec, None))
+    result = beam.search(
+        shown, outputs, library, seed=0, width=width, seconds=60, attempts=attempts
+    )
+    found = (digest(result.program), result.termination, result.attempts, result.depth)
+    assert found == pinned
+    assert result.fits == (() if result.program is None else (result.program,))
+
+
+def test_collecting_fits_keeps_the_first_and_adds_distinct_later_ones():
+    library = beam.Library(words("none", None))
+    shown, outputs = ("3 4", "1 9", "-2 5", "0 0"), ("-1", "-8", "-7", "0")
+    one = beam.search(shown, outputs, library, seed=0, width=32, seconds=60)
+    many = beam.search(
+        shown, outputs, library, seed=0, width=32, seconds=60, attempts=20000, fits=4
+    )
+    assert many.program == one.program == many.fits[0]
+    assert len(many.fits) == 4
+    assert len(set(many.fits)) == 4  # distinct after expanding words
+    assert many.fit_stop == "fits"
+    assert many.attempts > one.attempts
+    for program in many.fits:
+        for given, wanted in zip(shown, outputs, strict=True):
+            actual, _ = run_program(program, parse_stack(given, basis=BASIS))
+            assert actual == parse_stack(wanted, basis=BASIS)
+    spent = beam.search(
+        shown, outputs, library, seed=0, width=32, seconds=60, attempts=300, fits=64
+    )
+    assert spent.fit_stop == "budget"
+    assert spent.program == one.program
+    assert spent.attempts == 300
+
+
+def square_task():
+    return Task(
+        behaviour="square@1", summary="x*x", split="train", task_hash_split="train",
+        inputs=("0", "1"), outputs=("0", "1"), held_out_inputs=("3", "-2"),
+        held_out_outputs=("9", "4"), program=("dup", "mul"), length=2, examples=2,
+        held_out=2, fuel=0, tags=("toy", "traced", "hand-written", "steps-1"),
+    )  # fmt: skip
+
+
+def test_the_shortest_fit_is_chosen_and_every_fit_is_graded():
+    task = square_task()
+    fits = (("1", "mul", "0", "add"), ("dup", "mul"), ("dup", "dup", "mul", "mul"))
+    first = grade(fits[0], task, empty_is_identity=True)
+    chosen = choose_fits(task, fits, first)
+    assert [s["solved"] for s in chosen["fit_scores"]] == [False, True, False]
+    assert chosen["shortest_index"] == 1
+    assert (chosen["solved_first"], chosen["solved_shortest"]) == (False, True)
+    assert chosen["solved_oracle"] is True
+
+
+def test_fit_summary_counts_each_chooser_and_keeps_ungraded_apart():
+    rows = [
+        {"fits": [["a"], ["b"]], "fit_scores": [{}, {}], "fit_stop": "budget",
+         "solved_first": False, "solved_shortest": True, "solved_oracle": True},
+        {"fits": [["a"]], "fit_scores": [{}], "fit_stop": "budget",
+         "solved_first": True, "solved_shortest": True, "solved_oracle": True},
+        {"fits": [["a"], ["b"]], "fit_scores": [{}, {}], "fit_stop": "fits",
+         "solved_first": False, "solved_shortest": None, "solved_oracle": None},
+        {"fits": [], "solved": False},
+    ]  # fmt: skip
+    fits = summarize_fits(rows)
+    assert fits["first"] == {"solved": 1, "wrong_fits": 2, "ungraded": 0}
+    assert fits["shortest"] == {"solved": 2, "wrong_fits": 0, "ungraded": 1}
+    assert fits["shortest_vs_first"] == {"gains": 1, "losses": 0}
+    assert (fits["tasks_with_fits"], fits["tasks_with_several_fits"]) == (3, 2)
