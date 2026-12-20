@@ -1,11 +1,16 @@
 # Can the solver learn which stack fragments to try first from its own searches?
 
-**December 20.** At 50k attempts the search policy learned from
-1,412 verified programs solves 376 vs 357 of 600 dev tasks, short
-of the predicted 24 extra. With list decomposition it reaches
-399 at 1M vs 392 fixed. That difference is inconclusive. The original
-20 ms figures are superseded by the [timing correction](#correction-to-the-20-ms-comparison-and-repeat-plan).
-The 300-task test split remains locked. [Commands](../docs/GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs).
+**December 20.** Learning from 1,412 verified stack programs buys
+**35–40 extra dev solves at 20 ms per task**. At 10k attempts it
+also beats a fixed-cost search with 15k attempts that took more
+elapsed and CPU time, 359 vs 324. At the original 50k cap the gain
+is 19, below the predicted 24. The highest coverage with list
+decomposition is 399/600 at 1M, with a small, inconclusive learning
+effect there. The locked test split remains unread.
+[Corrected times and generalization](#corrected-time-comparison-at-b6b97b4) ·
+[Commands](../docs/GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs).
+
+![Paired solves at 20 ms and gains across budgets](../reports/traced-fragment-search-20261220/figure.png)
 
 ## Registration, 2026-12-20
 
@@ -684,3 +689,77 @@ add fixed controls at 15k and 20k. Compare to the first fixed control
 that covers learned 10k in elapsed time, CPU, summed solve time and
 summed solve CPU, increasing to 30k and 50k if necessary. Predict
 at least 20 extra solves over the first covering control.
+
+## Corrected time comparison at b6b97b4
+
+**Learning buys 35, 37 and 40 solves at 20 ms per task.** Keeping
+the same clock split for both policies reduces the advantage compared
+with the old estimate. The 50k work ceiling, 204 words, fitted weights,
+task splits and first-fit rule are unchanged. The two checks on tune
+score 166 → 176 and 162 → 182. On dev the first pair gives 48 gains
+and 13 losses, **+5.83 percentage points** (95% interval +3.29 to
++8.52 resampling whole questions, paired sign p = 7.7e−6, parent
+swap p = 9.3e−6).
+
+| With 10% of remaining search time and work reserved for joins | First | Second | Third |
+|---|---:|---:|---:|
+| Fixed / 600 | 296 | 290 | 293 |
+| Learned frequencies alone | 299 | 297 | 297 |
+| Policy trained on KodCode only | 326 | 326 | 324 |
+| **Two-pass policy** | **331** | **327** | **333** |
+| 4+ reference steps / 300, fixed → learned | 68 → 83 | 65 → 79 | 65 → 82 |
+| No full mining program solves the task / 461 | 179 → 201 | 174 → 197 | 177 → 202 |
+| CodeI/O and handwritten / 369, fixed → KodCode only | 185 → 198 | 184 → 199 | 183 → 196 |
+| World-v3 dev / 258 | 52 → 50 | 50 → 50 | 53 → 49 |
+
+This is evidence for generalization across tasks and sources within
+traced. On the 461 tasks, 35 gains and 13 losses in the first pair
+give +4.77 points (+1.93 to +7.80). Across sources the first gain
+is 13 (+24/−11, p = .041). These subgroup intervals and p-values
+are descriptive, without a correction for multiple comparisons.
+The external world-v3 check gives no evidence for a gain.
+
+All answers returned within 20 ms. A miss could finish late, up to
+22.24 ms in the six main cells. The first pair spent 7.66 vs 6.32 s
+in solve calls, 7.35 vs 6.07 s of solver CPU. Median full elapsed time
+over three trials is 4.05 vs 2.98 s, median full CPU 13.21 vs 14.33 s.
+These include compilation and grading, which has more returned programs
+under learning. In the first pair 79 fixed and 41 learned solves came
+from a join. Without a time reserve, none used joins in the first pair
+and solves were 216 → 292, 219 → 291 and 218 → 295. Use the **smaller**
+gain with time reserved as the comparison.
+
+**Computing the same answers without a clock.** At 10k attempts the
+two policies reproduce the earlier counts. The first fixed-cost cell
+covering all four time measures is **15k**. Learning at 10k beats it
+by **35** (+46/−11, interval +3.40 to +8.41 points, p = 3.3e−6),
+including +17 on long tasks and +25 beyond full-program replay. Even
+doubling the control budget leaves a gap of 29 (+43/−14).
+
+| Costs and attempt cap | Solved / 600 | Elapsed s | CPU s | In solve calls, wall / CPU s |
+|---|---:|---:|---:|---:|
+| Fixed 10k | 311 | 5.06 | 21.05 | 14.88 / 14.19 |
+| **Learned 10k** | **359** | 4.57 | 26.91 | 19.01 / 18.21 |
+| Fixed 15k | 324 | 6.06 | 28.57 | 21.93 / 20.99 |
+| Fixed 20k | 330 | 7.03 | 35.85 | 29.06 / 27.87 |
+
+Independent regrading agrees on all 8,120 traced and 575 world returns.
+See `ns-tune-*.json`, `dev-{ns,nsplain,cpu}-*.json`, `world-nsworld-*.json`,
+`pair-{ns,cpu}*.json`, `audit-ns-{dev,world}.json`, `launch/figure-ns.py`
+and adjacent time files. All dev reads here reuse the same 600 tasks.
+
+## Checking list composition after review
+
+A quotation should not index an argument its body never reads. For
+example, doubling each index may happen to have an unrelated list
+of the right length in all shown examples. Fetching its items can
+fail when that list is shorter. Preserve the stack positions of
+unused aligned arguments with a literal. Check every shown output
+before reserving half the attempts for lists. Neither change touches
+the direct solver or its learned policy. The code also benefits from
+the grading-cache isolation above.
+
+Rerun the indexed 100k tune pair, both dev pairs and the two covering
+controls. Report any changed grades or programs and prefer the corrected
+measurements. Predict no regression, with differences confined to list
+tasks. Keep the 50/50 work division. No new dev choices.

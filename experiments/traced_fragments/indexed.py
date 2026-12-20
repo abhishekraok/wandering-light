@@ -13,11 +13,18 @@ from wandering_light.stack_pbe import BASIS, run_program
 from .words import copy_at
 
 
+def _eligible(row):
+    return len(row) == 1 and isinstance(row[0], Lst) and len(row[0].items) <= 192
+
+
 def list_output(outputs):
-    if not outputs:
+    """Reserve attempts only when all shown outputs can be decomposed."""
+    try:
+        return bool(outputs) and all(
+            _eligible(parse_stack(s, basis=BASIS)) for s in outputs
+        )
+    except MachineError:
         return False
-    first = parse_stack(outputs[0], basis=BASIS)
-    return len(first) == 1 and isinstance(first[0], Lst)
 
 
 def _spread(pairs):
@@ -52,10 +59,7 @@ def solve_indexed(solver, policy, inputs, outputs, *, attempts, joins):
         for row in given
     ):
         return result
-    if any(
-        len(row) != 1 or not isinstance(row[0], Lst) or len(row[0].items) > 192
-        for row in wanted
-    ):
+    if not all(map(_eligible, wanted)):
         return result
 
     def search(xs, ys, budget):
@@ -75,7 +79,7 @@ def solve_indexed(solver, policy, inputs, outputs, *, attempts, joins):
             result[key] += row[key]
         result["joined"] |= row["joined"]
         result["termination"] = row["termination"]
-        return row["program"]
+        return row if row["program"] is not None else None
 
     def capture(body):
         quote = ["[", *body, "]"]
@@ -129,7 +133,14 @@ def solve_indexed(solver, policy, inputs, outputs, *, attempts, joins):
         )
         predicate = search(xs, ys, attempts // 2)
         if predicate is not None:
-            quotation = (*copy_at(height), *predicate, "swap", "drop", "1", "eq?")
+            quotation = (
+                *copy_at(height),
+                *predicate["program"],
+                "swap",
+                "drop",
+                "1",
+                "eq?",
+            )
             program = [*copy_at(height - 1 - j), *capture(quotation), "filter"]
             if (
                 found := verify(program, ("indexed-filter",), "indexed-filter")
@@ -144,6 +155,7 @@ def solve_indexed(solver, policy, inputs, outputs, *, attempts, joins):
     length = search(inputs, lengths, max(1, remaining // 3) if remaining > 0 else 0)
     if length is None:
         return result
+    length = length["program"]
     if tuple(length[-len(cleanup) :]) != cleanup:
         return result | {"termination": "error"}
     program = [*length[: -len(cleanup)], *expand_program(("range",))]
@@ -175,8 +187,13 @@ def solve_indexed(solver, policy, inputs, outputs, *, attempts, joins):
         quote = copy_at(height)
         at = expand_program(("at",))
         for k, j in enumerate(aligned):
-            quote.extend([*copy_at(height - j + k), *copy_at(k + 1), *at])
-        program.extend([*capture((*quote, *body, "swap", "drop")), "map"])
+            if f"copy-{len(aligned) - 1 - k}" in body["actions"]:
+                quote.extend([*copy_at(height - j + k), *copy_at(k + 1), *at])
+            else:
+                # Preserve the compiled stack depths without indexing an
+                # irrelevant list that may be shorter on a fresh input.
+                quote.append("0")
+        program.extend([*capture((*quote, *body["program"], "swap", "drop")), "map"])
         labels += ("indexed-item",)
 
     # Check every shown stack, including items omitted from the subsample.

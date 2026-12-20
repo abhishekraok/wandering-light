@@ -1,4 +1,4 @@
-from experiments.traced_fragments.indexed import solve_indexed
+from experiments.traced_fragments.indexed import list_output, solve_indexed
 from experiments.traced_fragments.search import Solver
 from experiments.traced_fragments.words import vocabulary
 from wandering_light.stack_machine import parse_stack
@@ -7,6 +7,33 @@ from wandering_light.stack_pbe import BASIS, run_program
 
 def solver_with(*names):
     return Solver([word for word in vocabulary() if word.name in names])
+
+
+def test_indexed_requires_all_targets_to_fit_the_list_contract():
+    assert list_output(("(2)", "nil"))
+    for outputs in (
+        ("1", "(2)"),
+        ("(2)", "1"),
+        ("(2)", "1 2"),
+        (),
+        ("(2)", "(" + "0 " * 193 + ")"),
+    ):
+        assert not list_output(outputs)
+
+
+def test_unread_aligned_items_do_not_restrict_the_returned_program():
+    solver = solver_with("add")
+    result = solve_indexed(
+        solver,
+        None,
+        ("2 (8 9)", "3 (8 9 10)"),
+        ("(0 2)", "(0 2 4)"),
+        attempts=50,
+        joins=0,
+    )
+    assert result["termination"] == "found"
+    stack, _ = run_program(result["program"], parse_stack("4 (9)", basis=BASIS))
+    assert stack == parse_stack("(0 2 4 6)", basis=BASIS)
 
 
 def test_indexed_reuses_captured_offset_and_aligned_items():

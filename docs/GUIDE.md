@@ -106,8 +106,8 @@ Use the [fragment experiment](../hypotheses/traced-fragment-search.md)
 for `stack_pbe_traced_v1`. It needs a C++20 compiler and the private
 train and dev payloads. The commands below run from the repo root on
 UltraDesk. They keep outputs in the main checkout. The policy is a 262 KiB
-file of word costs, learned feature weights and training metadata. To try the saved policy,
-run the first block.
+file of word costs, feature weights and training metadata. The first
+block runs the saved policy with 20 ms per task.
 
 ```bash
 uv sync --extra dev --extra experiments
@@ -123,19 +123,33 @@ fragment_run() {
     .venv/bin/python -m "experiments.traced_fragments.$1" "${@:2}"
 }
 fragment_run run "$dev" "$out/learned.json" --slice all --attempts 50000 \
-  --lift --joins .1 --model "$policy"
+  --solve-ms 20 --timed-joins --lift --joins .1 --model "$policy"
 ```
 
 The summary has per-band solves and terminations. The neighboring
-`.rows.jsonl` file includes the expanded mark-28 programs, attempts,
-VM executions, call times and grades. Remove `--model "$policy"` for the
-fixed-cost control. Add `--solve-ms 20` to both commands to enforce the
-original 20 ms call budget. Also pass `--timed-joins` to both for the stronger deadline comparison.
-The solver will set aside 10% of the remaining search time for joins.
-Use a fresh process and output
-name for each cell. One attempt tries one word across shown examples or
-one final join probe. Calling the grader uses the hidden examples once
-search has chosen the program. A missing grade stays unscored.
+`.rows.jsonl` file includes expanded mark-28 programs, attempts, VM
+executions, solve times and grades. The 20 ms cap includes policy
+inference and program expansion. A solution returned late does not
+count. Both policies reserve 10% of remaining clock and attempts for
+combining known fragments. One attempt tries one word across shown
+examples or one final join probe. The grader gets the hidden examples
+only after selection. A missing grade stays unscored.
+
+Use a fresh process and output name per run. For each fixed control
+omit `--model "$policy"` and change the output name. To try other
+budgets, replace `--attempts 50000 --solve-ms 20 --timed-joins` in
+the first block with one of the options below, keeping `--lift --joins .1`.
+
+| Options | What changes |
+|---|---|
+| `--attempts 10000` | Reproducible short search without a clock. Try 15k fixed for the larger control. |
+| `--attempts 50000` | Primary equal-work comparison. |
+| `--attempts 100000 --indexed` | Reserve half the attempts on list outputs to infer a filter or an indexed map. |
+| `--attempts 1000000 --indexed` | Same decomposition with more search. |
+
+The two indexed runs share the attempt limit between the outer search
+and inner searches. They check the combined program on every shown
+input. Use `--indexed` only with an attempt cap and no time limit.
 
 To rebuild the policy, run these commands with the same variables. Both
 mining passes exclude the tuning groups in train. The first verified
@@ -150,7 +164,7 @@ fragment_run policy "$train" "$out/p2.npz" \
   "$out/mine1.rows.jsonl" "$out/mine2.rows.jsonl"
 ```
 
-For the paired readout and independent replay, use the following commands.
+For the paired 50k readout and independent replay, use these commands.
 The optional `--mine` in the audit checks whether any complete training
 program solves each task. It can take longer than search.
 
