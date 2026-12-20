@@ -454,17 +454,17 @@ extern "C" const char* fragment_opcode(unsigned index) {
 
 extern "C" int fragment_search(const std::int64_t* wire, std::size_t length, unsigned n,
         unsigned nw, const Spec* specs, const std::uint8_t* data, std::size_t size,
-        const unsigned* costs, std::uint64_t budget, std::uint64_t reserved, unsigned timeout_ms,
+        const unsigned* costs, std::uint64_t budget, std::uint64_t reserved, std::int64_t timeout_ns,
         unsigned* program, Stats* stats, Fit* fits, unsigned fit_capacity,
-        const double* effect, Contrast* contrasts, std::int64_t join_after_us) {
+        const double* effect, Contrast* contrasts, std::int64_t join_after_ns) {
     if (!wire || !n || n > max_examples || !nw || nw > max_actions ||
         !specs || !data || !program || !stats || !costs || reserved > budget ||
         fit_capacity > max_fits || (fit_capacity && (!fits || contrasts))) return -2;
     try {
         const auto start = Clock::now();
-        Deadline deadline(start + std::chrono::milliseconds(timeout_ms));
-        const auto join_after = reserved && join_after_us >= 0
-            ? start + std::chrono::microseconds(join_after_us) : Clock::time_point::max();
+        Deadline deadline(start + std::chrono::nanoseconds(timeout_ns));
+        const auto join_after = reserved && join_after_ns >= 0
+            ? start + std::chrono::nanoseconds(join_after_ns) : Clock::time_point::max();
         for (std::size_t i=0; i<size; ++i) if (data[i] >= words.size()) return -2;
         FragmentVM vm;
         WireReader reader(wire, length, vm, deadline);

@@ -13,11 +13,61 @@ def solver():
 
 def test_clock_can_trigger_joins_before_forward_attempts_run_out(solver):
     inputs, outputs = ("11 17", "7 -5"), ("28", "2")
-    result = solver.solve(inputs, outputs, attempts=50000, joins=0.1, join_after=0)
+    result = solver.solve(
+        inputs, outputs, attempts=50000, joins=0.1, forward_fraction=0
+    )
     assert_replays(result, inputs, outputs)
     assert result["attempts"] == result["join_attempts"] <= 5000
-    with pytest.raises(ValueError, match="join_after"):
-        solver.solve(inputs, outputs, attempts=50000, joins=0.1, join_after=-1)
+    with pytest.raises(ValueError, match="forward_fraction"):
+        solver.solve(inputs, outputs, attempts=50000, joins=0.1, forward_fraction=-1)
+
+
+@pytest.mark.parametrize("policy_ns", [50_000, 650_000])
+def test_join_and_native_deadline_share_the_clock_after_encoding(
+    solver, monkeypatch, policy_ns
+):
+    from types import SimpleNamespace
+
+    from experiments.traced_fragments import search
+
+    calls = []
+
+    def capture(*args):
+        calls.append((args[10], args[-1]))
+        return -3
+
+    ticks = iter([0, 120_000])
+    monkeypatch.setattr(
+        search, "time", SimpleNamespace(monotonic_ns=lambda: next(ticks))
+    )
+    monkeypatch.setattr(solver, "search", capture)
+    budget_ns = 20_000_000 - policy_ns
+    solver.solve(
+        ("3",),
+        ("8",),
+        attempts=50000,
+        seconds=budget_ns / 1e9,
+        joins=0.1,
+        forward_fraction=0.9,
+    )
+    ((total, forward),) = calls
+    assert total == pytest.approx(budget_ns - 120_000, abs=1)
+    assert total - forward == pytest.approx(total / 10, abs=1)
+
+
+def test_encoding_can_spend_the_remaining_clock(solver, monkeypatch):
+    from types import SimpleNamespace
+
+    from experiments.traced_fragments import search
+
+    ticks = iter([0, 100_001])
+    monkeypatch.setattr(
+        search, "time", SimpleNamespace(monotonic_ns=lambda: next(ticks))
+    )
+    monkeypatch.setattr(solver, "search", lambda *args: pytest.fail("out of time"))
+    result = solver.solve(("1",), ("1",), attempts=50000, seconds=0.0001)
+    assert result["termination"] == "timeout"
+    assert result["attempts"] == 0
 
 
 def assert_replays(result, inputs, outputs):

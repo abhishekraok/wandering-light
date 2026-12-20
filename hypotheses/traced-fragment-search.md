@@ -1,14 +1,11 @@
 # Can the solver learn which stack fragments to try first from its own searches?
 
-**Finding, December 20.** At 20 ms per task, learning which stack words
-to try from 1,412 verified search solutions raises dev solves from **293
-to 331 of 600** with the stronger schedule. The three paired gains are
-38, 42 and 43. On the 461 tasks no complete training program solves,
-the first gain is 26. At 50k attempts without the short deadline the
-gap shrinks to 19, below the preregistered 24. At 1M attempts the
-difference is inconclusive. [Figure and transfer tests](#generalization-and-the-stronger-deadline-comparison)
-· [Reproduce](../docs/GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs).
-The 300-task test split remains locked.
+**December 20.** At 50k attempts the search policy learned from
+1,412 verified programs solves 376 vs 357 of 600 dev tasks, short
+of the predicted 24 extra. With list decomposition it reaches
+399 at 1M vs 392 fixed. That difference is inconclusive. The original
+20 ms figures are superseded by the [timing correction](#correction-to-the-20-ms-comparison-and-repeat-plan).
+The 300-task test split remains locked. [Commands](../docs/GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs).
 
 ## Registration, 2026-12-20
 
@@ -494,7 +491,7 @@ further training or reference information.
 
 ## Generalization and the stronger deadline comparison
 
-![Paired solve rates by reference step count and effect of the learned costs](../reports/traced-fragment-search-20261220/figure.png)
+**The 20 ms estimates below are superseded by the [timing correction](#correction-to-the-20-ms-comparison-and-repeat-plan).**
 
 Independent stock Python replay of the first 27 traced dev cells matches
 the shown and solved flags on **11,755 returned programs** (including
@@ -650,3 +647,40 @@ cells against the same fixed-cost method at 150k and 1.5M attempts
 respectively. Expect these controls to cost more in elapsed, aggregate
 call and CPU seconds, and any remaining differences to be inconclusive.
 Do not tune the policy or the list budget on these reads.
+
+## Correction to the 20 ms comparison and repeat plan
+
+**Larger indexed controls at 3d1528b.** The 150k fixed control gets
+387 in 23.80 s (174.88 s CPU, 170.66 s in solve calls) vs 391 at
+100k learned, +25/−21. The 1.5M fixed control gets 393 in 182.37 s
+(1,391.89 CPU, 1,444.14 in calls) vs 399 at 1M learned, +21/−15.
+Both cover all three time measures. Neither difference establishes
+a learning benefit at high budgets. All 1,054 programs regrade.
+See `dev-idx-fixed{150,1500}.json`, `audit-idxcover.json` and
+`pair-idxcover*.json`.
+
+**Superseded timing.** Review found that I rounded the native deadline
+down to milliseconds while keeping the forward cutoff in microseconds.
+For example, 19.95 ms and 19.35 ms both round to 19 ms, leaving
+about 1.05 and 1.59 ms for joins. Both policies had to return within
+20 ms throughout, but the time splits were unequal. Retire the
+38–43 headline and the original clock comparison pending fresh runs.
+Use nanoseconds for both cutoffs on the same clock after subtracting
+input encoding. Keep the outer deadline, which includes inference,
+encoding, native search, expansion and return. Also log solver CPU
+time and clear the grading cache after grading so no subsequent indexed
+solve is charged for clearing it.
+
+Repeat the same two timing comparisons with the frozen model, explicit
+work cap, source checks, three paired trials, decision rule and separate
+regrade. Use the first pair for the breakdown. Check reserved time twice
+on tune first. I still predict at least 10 extra tasks in each reserved
+pair. No selection between the two schedules. The reservation in **both**
+controls remains the stronger comparison.
+
+The registered 10k point (311 vs 359) used more aggregate solve time and
+CPU under learning. Repeat both 10k policies with CPU accounting and
+add fixed controls at 15k and 20k. Compare to the first fixed control
+that covers learned 10k in elapsed time, CPU, summed solve time and
+summed solve CPU, increasing to 30k and 50k if necessary. Predict
+at least 20 extra solves over the first covering control.

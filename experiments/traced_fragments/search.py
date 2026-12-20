@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ctypes as ct
 import math
+import time
 from functools import cache
 from pathlib import Path
 
@@ -49,7 +50,7 @@ def engine():
         PTR,
         ct.c_uint64,
         ct.c_uint64,
-        UINT,
+        ct.c_int64,
         PTR,
         ct.POINTER(ct.c_uint64),
         ct.POINTER(Fit),
@@ -84,12 +85,13 @@ class Solver:
         costs=None,
         seconds=120,
         joins=0.0,
-        join_after=None,
+        forward_fraction=None,
         fits=1,
         trace=False,
         effect=None,
     ):
         """Search for fits, optionally tracing one winner or penalizing partial effects."""
+        start_ns = time.monotonic_ns()
         if not 1 <= len(inputs) <= 16 or len(inputs) != len(outputs):
             raise ValueError("expected 1-16 matched examples")
         if not 0 < attempts < 2**64 or not 0 < seconds < 2**32 / 1000:
@@ -105,8 +107,8 @@ class Solver:
                     f"effect requires {N_EFFECTS} finite weights and an intercept"
                 )
             effect = (ct.c_double * (N_EFFECTS + 1))(*effect)
-        if join_after is not None and not 0 <= join_after <= seconds:
-            raise ValueError("join_after must be within the search time allowance")
+        if forward_fraction is not None and not 0 <= forward_fraction <= 1:
+            raise ValueError("forward_fraction must be a fraction in [0, 1]")
         if not 0 <= joins <= 1:
             raise ValueError("joins must be a fraction in [0, 1]")
         reserved = min(attempts, int(attempts * joins))
@@ -121,10 +123,17 @@ class Solver:
         stats = (ct.c_uint64 * 8)()
         slots = (Fit * fits)() if fits > 1 else None
         contrasts = (Contrast * MAX_CONTRASTS)() if trace else None
-        length = (
-            -4
-            if wire is None
-            else self.search(
+        prices = (UINT * len(costs))(*costs)
+        # Charge validation and encoding before dividing the *same* remaining
+        # clock between forward expansion and inverse lookups. Rounding just
+        # one of two cutoffs to milliseconds distorted short solve windows.
+        remaining_ns = int(seconds * 1_000_000_000) - (time.monotonic_ns() - start_ns)
+        if wire is None:
+            length = -4
+        elif remaining_ns <= 0:
+            length = -3
+        else:
+            length = self.search(
                 wire,
                 len(wire),
                 len(inputs),
@@ -132,19 +141,20 @@ class Solver:
                 self.specs,
                 self.data,
                 len(self.data),
-                (UINT * len(costs))(*costs),
+                prices,
                 attempts,
                 reserved,
-                int(seconds * 1000),
+                remaining_ns,
                 path,
                 stats,
                 slots,
                 fits if slots is not None else 0,
                 effect,
                 contrasts,
-                -1 if join_after is None else int(join_after * 1_000_000),
+                -1
+                if forward_fraction is None
+                else int(remaining_ns * forward_fraction),
             )
-        )
         term = {
             -1: "exhausted",
             -2: "error",

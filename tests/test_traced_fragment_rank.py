@@ -76,6 +76,10 @@ def test_only_training_alternatives_get_graded(monkeypatch, split):
         run, "SOLVER", SimpleNamespace(words=vocabulary(), solve=search)
     )
     monkeypatch.setattr(run, "grade", grade)
+    cleared = []
+    monkeypatch.setattr(
+        run, "run_body", SimpleNamespace(cache_clear=lambda: cleared.append(len(seen)))
+    )
     tags = (
         ("mbpp", "traced", "hand-written", "steps-2")
         if split != "world-dev"
@@ -87,6 +91,7 @@ def test_only_training_alternatives_get_graded(monkeypatch, split):
     row = run.solve_one(task)
     assert row["solved"] is True
     assert seen == ([("inc",), ("dec",)] if split == "mine" else [("inc",)])
+    assert cleared == [0, len(seen)]
     assert all(("solved" in c) == (split == "mine") for c in row["candidates"])
 
 

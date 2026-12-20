@@ -11,6 +11,7 @@ import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+from time import process_time
 
 import numpy as np
 
@@ -55,6 +56,7 @@ def solve_one(task):
         "solved": None,
     }
     try:
+        cpu_start = process_time()
         start = time.monotonic()
         costs = None if POLICY is None else POLICY(task.inputs, task.outputs)
         # A deliberate solve deadline is an evaluation budget. The separate
@@ -67,6 +69,7 @@ def solve_one(task):
                 "solved": False,
                 "program": None,
                 "search_seconds": time.monotonic() - start,
+                "search_cpu_seconds": process_time() - cpu_start,
                 "attempts": 0,
                 "executions": 0,
             }
@@ -78,9 +81,7 @@ def solve_one(task):
                 task.outputs,
                 attempts=direct,
                 seconds=remaining,
-                join_after=remaining * (1 - CONFIG.joins)
-                if CONFIG.timed_joins
-                else None,
+                forward_fraction=1 - CONFIG.joins if CONFIG.timed_joins else None,
                 costs=costs,
                 joins=CONFIG.joins,
                 fits=CONFIG.fits,
@@ -114,6 +115,7 @@ def solve_one(task):
             for name in ("actions", "program", "cost"):
                 row[name] = choice[name]
         row["search_seconds"] = time.monotonic() - start
+        row["search_cpu_seconds"] = process_time() - cpu_start
         if allowance and (
             row["termination"] == "timeout"
             or (row["program"] is not None and row["search_seconds"] > allowance)
@@ -142,6 +144,8 @@ def solve_one(task):
                         c.update(shown=label.shown, solved=label.solved)
             finally:
                 signal.alarm(0)
+                # Never charge the next solve for disposing of grader state.
+                run_body.cache_clear()
             row.update(shown=score.shown, solved=score.solved)
     except TimeoutError:
         row["termination"] = "grade_timeout"

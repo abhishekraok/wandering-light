@@ -12,13 +12,11 @@ The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16
 
 ## Traced values — learning to order stack fragments
 
-**20 ms per task, 600 dev tasks.** With the same 204 stack words,
-search algorithm and final joins, a policy fitted to 1,412 verified
-training solutions solves **331 vs 293** for fixed costs. That is +6.3
-points (95% paired interval +3.7 to +9.2). Three trials add 38, 42
-and 43 solves. On 461 tasks no training program could solve by replay,
-the first pair is 201 vs 175. Training on KodCode alone adds 15–16
-solves on 369 tasks from other sources. World-v3 dev shows no benefit.
+**At 1M attempts per task** the fragment solver with list decomposition
+and learned costs reaches **399/600 (66.5%)** on traced dev in 138 s.
+Fixed costs get 392 in 116 s and 393 at 1.5M in 182 s. These gaps are
+inconclusive. The original 20 ms read is under correction after review
+found unequal rounding of the join time budget.
 
 At the original 50k attempt cap, 376 vs 357 misses the predicted
 24-task gain. The gap is only five against a more expensive 100k
@@ -27,7 +25,7 @@ over earlier solvers. At 1M attempts it solves 394 with learned costs
 and 383 with fixed costs in 159 and 120 seconds respectively. That
 difference is inconclusive. The test split is still locked.
 
-[Figure](../reports/traced-fragment-search-20261220/figure.png) · [Record](../hypotheses/traced-fragment-search.md) · [Run it](GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
+[Record](../hypotheses/traced-fragment-search.md) · [Run it](GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
 
 ## Traced values — search, then train (600 traced dev tasks, three seeds)
 
