@@ -22,14 +22,19 @@ solves on 369 CodeI/O and handwritten tasks. World-v3 dev shows no
 consistent benefit.
 
 At 10k attempts the policy solves 359 vs 324 for a 15k fixed control
-that used more CPU and wall time. At the primary 50k cap, 376 vs 357
-misses the predicted 24-task gain. With list decomposition at 1M the
-policy reaches **399/600 (66.5%)**. Fixed costs give 392 at 1M and
-393 at 1.5M. The large-budget gaps are inconclusive. The search
-algorithm itself accounts for much of the improvement over previous
-solvers. The test split is still locked.
+that used more CPU and wall time. The 35 extra solves include 17
+at 4+ reference steps. These are inference gains. The two training
+passes take 46.62 s. Charging training to one batch eliminates the
+advantage, even with a cheaper one-pass recipe.
 
-[Deadlines](../reports/traced-fragment-search-20261220/deadlines.png) · [Transfer checks](../reports/traced-fragment-search-20261220/figure.png) · [Record](../hypotheses/traced-fragment-search.md) · [Run it](GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
+At the primary 50k cap, 376 vs 357 misses the predicted 24-task gain.
+With list decomposition and 1M attempts the policy reaches **399/600
+(66.5%)**, or 397 with an additional 1.5 s deadline. Fixed costs
+give 392 at 1M and 393 at 1.5M. The large-budget gaps are inconclusive.
+The search algorithm itself accounts for much of the improvement over
+previous solvers. The test split is still locked.
+
+[Compute and training](../reports/traced-fragment-search-20261220/costs.png) · [Deadlines](../reports/traced-fragment-search-20261220/deadlines.png) · [Transfer checks](../reports/traced-fragment-search-20261220/figure.png) · [Record](../hypotheses/traced-fragment-search.md) · [Run it](GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
 
 ## Traced values — search, then train (600 traced dev tasks, three seeds)
 

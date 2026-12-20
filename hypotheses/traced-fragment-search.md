@@ -4,11 +4,16 @@
 successes on 1,412 training tasks raises traced dev coverage from
 **302 to 345 of 600**. Repeats gain 45 and 43. The policy also beats
 a fixed-cost search that used more elapsed and CPU time (359 at 10k
-attempts vs 324 at 15k). At the original 50k cap it gains 19, below
-the predicted 24. With list decomposition at 1M the solver reaches
-399/600, with an inconclusive learning effect there. The locked test
-set is unread. [Matched comparisons](#matched-inference-with-the-faster-solver)
+attempts vs 324 at 15k). Training from scratch for one batch does
+not win. At the original 50k cap the gain is 19, below the predicted
+24. With list decomposition at 1M the solver reaches 399/600, with
+an inconclusive learning effect there. The locked test set is unread.
+
+[Matched comparisons](#matched-inference-with-the-faster-solver)
+· [Larger controls](#repeating-the-10k-policy-against-larger-fixed-controls)
+· [Training cost](#when-training-counts-against-the-budget)
 · [Five deadlines](#what-learning-buys-at-each-deadline)
+· [List solver](#list-decomposition-at-matched-deadlines-on-dev)
 · [Commands](../docs/GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs).
 
 ![What the policy gains at 20 ms, by difficulty and source](../reports/traced-fragment-search-20261220/figure.png)
@@ -1536,3 +1541,86 @@ No late answer counted, no missing grades and no work overages.
 All 12,077 returned programs regrade. See `launch/devic.sh`,
 `dev-ic*.json`, `pair-ic*.json` and `audit-ic*.json` at 4db276a,
 9315ea8 and b5f2888, with solver code at 5c6e04e.
+
+## When training counts against the budget
+
+![Traced dev coverage by CPU cost, with and without training](../reports/traced-fragment-search-20261220/costs.png)
+
+**Use the fitted policy if available. There is no single-batch
+advantage from training it from scratch.** At 10k attempts the short
+pass gives 342/600, +43/−12 over fixed 10k. The fixed control covering
+its inference time and CPU at 15k gets 324, +36/−18 for learning.
+Including training changes the comparison.
+
+- The short pass plus solving costs 38.70 CPU seconds. At 30k, the
+  first fixed control covering this, both solve **342** and both
+  get **93 at 4+ steps**. They exchange 27 tasks each way (95%
+  interval −2.51 to +2.48 points). Fixed costs take 40.28 CPU seconds
+  but 7.65 s elapsed vs 11.64.
+- Requiring both elapsed and CPU coverage takes the control to 75k.
+  It gets 370 vs 342 (+15/−43 for learning, −7.47 to −2.09 points).
+  The fixed 40k and 50k runs already get more in less elapsed time.
+- The full two-pass policy solves **359**, taking 5.40 s elapsed and
+  23.48 CPU with weights ready. Including training makes that 52.02 s
+  and 302.25 CPU. Fixed 100k gets 371 in 13.46 s and 93.55 CPU. The
+  large timing difference includes the cost of running the compiler,
+  grader and optimizer in separate processes. It does not include
+  unrelated pilot runs.
+
+| Attempts at fixed prices | Solved / 600 | 4+ / 300 | Elapsed s | CPU s | Sum of solve calls, wall / CPU s |
+|---|---:|---:|---:|---:|---:|
+| 10k | 311 | 75 | 4.77 | 18.92 | 12.44 / 11.97 |
+| 15k | 324 | 81 | 5.54 | 24.71 | 17.93 / 17.15 |
+| 20k | 330 | 85 | 6.27 | 30.01 | 23.21 / 22.13 |
+| 25k | 334 | 86 | 5.70 | 35.27 | 28.45 / 27.24 |
+| 30k | 342 | 93 | 7.65 | 40.28 | 33.33 / 31.93 |
+| 40k | 350 | 99 | 8.63 | 48.25 | 41.24 / 39.54 |
+| 50k | 357 | 104 | 9.50 | 55.43 | 48.89 / 46.87 |
+| 75k | 370 | 111 | 11.96 | 72.98 | 66.97 / 64.27 |
+| 100k | 371 | 110 | 13.46 | 93.55 | 87.98 / 84.43 |
+
+**Reuse estimate.** Divide the one-time training cost by the measured
+saving per batch, round up and take the larger of the two requirements
+for CPU and elapsed time. For the short policy vs fixed 15k that gives
+17 batches. For the full policy vs fixed 15k the difference in elapsed
+time is just 0.14 s and the estimate of 334 batches is unstable. Vs
+fixed 20k (330 solved) it takes an estimated 54 batches, and vs 50k
+(357 solved) about 12. These are projections for independent batches
+of 600 with the same task mix, machine, setup and external grading.
+No multi-batch measurement or solve-rate claim about future tasks.
+
+All medians are over three fresh processes for each phase, taking
+the sum per repeat before the median for combined costs. Full
+training was measured once and charged identically in all three
+projections. The three short harvests and fits match on all
+non-time search fields and numeric arrays. Each dev point exactly
+reproduces the programs, work and grades. The new cells regrade on
+all 2,034 training and 8,622 dev returns. Evidence `launch/{cold.sh,tinycost.py,rep.py,costs.py,costfig.py}`,
+`cheap-mine1024-r*.json`, `cheap-p1024-r*.npz`, `dev-cheap-learn*.json`,
+`dev-rep*-fixed*.json`, `pair-cold*.json`, `audit-cheap*-reps.json`,
+`costs.json` and `costs.png`. The new timed runs use b5f2888 and
+c6f2034, solver code at 5c6e04e.
+
+## The ceiling on selecting among four fits
+
+**Stop at the tune ceiling.** A selector allowed to see the answers
+could get 227/291, eight more than the 400k single search. At 4+
+steps its ceiling is **76 vs 77**. It cannot meet the required
+four-task headroom in the longer bands. Do not train a selector
+or evaluate these choices on dev.
+
+| Indexed searches on tune | Solved / 291 | 4+ steps | Sum of wall / CPU seconds |
+|---|---:|---:|---:|
+| Learned 50k | 216 | 73 | 14.00 / 13.34 |
+| Fixed 50k | 204 | 59 | 15.85 / 15.16 |
+| Frequencies 50k | 204 | 60 | 22.22 / 21.27 |
+| Stronger conditioning 50k | 209 | 70 | 16.04 / 15.38 |
+| Learned 200k | 217 | 75 | 35.23 / 33.82 |
+| Learned 400k | 219 | 77 | 60.17 / 57.75 |
+
+Trying all four spends 68.10 wall and 65.15 CPU before selection.
+Of 109 tasks with different programs, 36 had both correct and
+incorrect proposals. Taking the first available fit scores 216.
+Independent grading agrees on all 1,613 programs. Evidence at
+c6f2034 in `launch/panel.{sh,py}`, `panel-*.json` including
+`panel-headroom.json` and `audit-panel.json`.
