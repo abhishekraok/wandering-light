@@ -48,3 +48,15 @@ on dev at 1M attempts) and the [local portfolio](../reports/traced-stack-dsl-rev
 its wall budget. Those are context, not the causal estimate. If a solver
 transfer check is warranted, use only the world-v3 development half. Raw
 evidence goes under `checkpoints/traced-replay-20261220/` in the main checkout.
+
+## Fixed-cost pilot on train
+
+The first [fragment search](../experiments/traced_fragments/search.cpp) with
+[fixed costs](../experiments/traced_fragments/words.py) solves 159/291 in
+17.11 s at 50k word applications per task, including 39 wrong fits among
+198 programs returned. The other 93 spent the budget. All 291 graded.
+This is the tuning slice only (`fixed50-tune.json`, working tree at 744faad).
+The next run uses the same costs to harvest the mining split. Each attempt
+applies one stack word to an ordered tuple of zero, one or two fragments
+across shown examples, stopping on invalid input. Copying an input is free
+in the attempt count. Report cache misses (actual VM runs) separately.

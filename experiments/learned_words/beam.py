@@ -39,9 +39,7 @@ MAX_DEPTH = 18
 MAX_WORDS = 1024
 
 
-@cache
-def _engine():
-    source = Path(__file__).with_suffix(".cpp")
+def compile_native(source: Path):
     compiler = shlex.split(os.environ.get("CXX", "c++"))
     with TemporaryDirectory(prefix="learned-words-beam-") as directory:
         library_path = Path(directory) / "beam.so"
@@ -61,6 +59,12 @@ def _engine():
         )
         library = ctypes.CDLL(str(library_path))
 
+    return library
+
+
+@cache
+def _engine():
+    library = compile_native(Path(__file__).with_suffix(".cpp"))
     opcode = library.traced_beam_opcode
     opcode.argtypes = (ctypes.c_uint,)
     opcode.restype = ctypes.c_char_p
@@ -130,6 +134,21 @@ def _encode_value(value: Value, wire: list[int], opcodes: dict[str, int]) -> Non
             wire.append(4)
 
 
+def encode_examples(shown, outputs, opcodes):
+    wire = []
+    try:
+        for pair in zip(shown, outputs, strict=True):
+            for text in pair:
+                stack = parse_stack(text, basis=BASIS)
+                wire.append(len(stack))
+                for value in stack:
+                    _encode_value(value, wire, opcodes)
+    except (KeyError, MachineError, OverflowError, RecursionError):
+        return None
+
+    return (ctypes.c_int64 * len(wire))(*wire)
+
+
 class Result(NamedTuple):
     program: tuple[str, ...] | None  # expanded to base ops; () is the identity
     actions: tuple[str, ...] | None  # the word names the search chose
@@ -166,18 +185,9 @@ def search(
         raise ValueError("native beam width or seed is out of bounds")
 
     native_search, opcodes = _engine()
-    wire = []
-    try:
-        for pair in zip(shown, outputs, strict=True):
-            for text in pair:
-                stack = parse_stack(text, basis=BASIS)
-                wire.append(len(stack))
-                for value in stack:
-                    _encode_value(value, wire, opcodes)
-    except (KeyError, MachineError, OverflowError, RecursionError):
+    encoded = encode_examples(shown, outputs, opcodes)
+    if encoded is None:
         return Result(None, None, "unsupported")
-
-    encoded = (ctypes.c_int64 * len(wire))(*wire)
     stats = (ctypes.c_uint64 * 2)()
     result = (ctypes.c_uint16 * MAX_DEPTH)()
     remaining_ms = int((deadline - time.perf_counter()) * 1000)
@@ -185,7 +195,7 @@ def search(
         return Result(None, None, "timeout")
     length = native_search(
         encoded,
-        len(wire),
+        len(encoded),
         len(shown),
         min(4, len(shown)),
         len(library.bodies),

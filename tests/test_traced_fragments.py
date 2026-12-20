@@ -1,0 +1,60 @@
+import pytest
+
+from experiments.traced_fragments.search import Solver
+from experiments.traced_fragments.words import expand_path, vocabulary
+from wandering_light.stack_machine import parse_stack
+from wandering_light.stack_pbe import BASIS, run_program
+
+
+@pytest.fixture(scope="module")
+def solver():
+    return Solver()
+
+
+@pytest.mark.parametrize(
+    ("inputs", "outputs"),
+    [
+        (("1 3 8", "3 1 4", "2 8 -7"), ("4", "4", "10")),
+        (("4 (5 4 -6 3)", "5 (6 2 -1)"), ("(9 8 -2 7)", "(11 7 4)")),
+        (("4 8", "3 5", "2 9", "1 7", "10 3", "4 1"), ("4", "3", "2", "1", "3", "1")),
+        (("(8 1 5)", "(3 6 7)", "(3 6 8)"), ("(1 5 8)", "(3 6 7)", "(3 6 8)")),
+        (("0 -1", "3 -2"), ("0", "3")),
+    ],
+)
+def test_fragment_replay_on_every_example(solver, inputs, outputs):
+    result = solver.solve(inputs, outputs, attempts=5000)
+    assert result["termination"] == "found"
+    for given, wanted in zip(inputs, outputs, strict=True):
+        actual, _ = run_program(result["program"], parse_stack(given, basis=BASIS))
+        assert actual == parse_stack(wanted, basis=BASIS)
+
+
+def test_search_repeats_and_spends_attempts(solver):
+    def run():
+        return solver.solve(("2", "4"), ("12", "19"), attempts=19)
+
+    result = run()
+    assert result == run()
+    assert result["attempts"] == 19
+    assert result["termination"] == "budget"
+
+
+def test_only_word_costs_change_the_order(solver):
+    words = vocabulary()
+    # Two shown fits: the sum and the product.
+    for name in ("add", "mul"):
+        costs = [1 if w.name == name else 10 for w in words]
+        result = solver.solve(("2 2", "0 0"), ("4", "0"), costs=costs, attempts=200)
+        assert result["actions"][-1] == name
+
+
+def test_fragment_routing_and_underflow():
+    words = vocabulary()
+    assert len({w.name for w in words}) == len(words)
+    n = len(words)
+    sub = next(i for i, w in enumerate(words) if w.name == "sub")
+    program, _ = expand_path([n + 1, n + 2, n + 1, sub, sub], words, 3)
+    actual, _ = run_program(program, parse_stack("9 5 7", basis=BASIS))
+    assert actual == parse_stack("1", basis=BASIS)
+    with pytest.raises(ValueError, match="underflow"):
+        expand_path([sub], words, 1)

@@ -1,0 +1,126 @@
+"""Run one capped fragment search cell. Raw rows are usable as training labels."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import multiprocessing as mp
+import signal
+import sys
+import time
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+from experiments.learned_words.run import (
+    GRADE_SECONDS,
+    _alarm,
+    band,
+    companions,
+    fresh,
+    provenance,
+    sha256,
+    summarize,
+    tuning,
+)
+from wandering_light.macro_actions import LIBRARY
+from wandering_light.stack_machine import run_body
+from wandering_light.stack_pbe import load
+from wandering_light.stack_pbe_eval import grade
+
+from .search import Solver
+
+# Construct once before fork. Neither the engine nor the policy receives a Task.
+SOLVER = None
+POLICY = None
+ATTEMPTS = 0
+
+
+def solve_one(task):
+    row = {
+        "behaviour": task.behaviour,
+        "band": band(task),
+        "family": task.tags[2],
+        "solved": None,
+    }
+    try:
+        start = time.monotonic()
+        costs = None if POLICY is None else POLICY(task.inputs, task.outputs)
+        row.update(
+            SOLVER.solve(task.inputs, task.outputs, attempts=ATTEMPTS, costs=costs)
+        )
+        row["search_seconds"] = time.monotonic() - start
+        if row["program"] is None:
+            if row["termination"] in {"exhausted", "budget", "unsupported", "arena"}:
+                row["solved"] = False
+        else:
+            print("grading", task.behaviour, file=sys.stderr, flush=True)
+            run_body.cache_clear()
+            signal.signal(signal.SIGALRM, _alarm)
+            signal.alarm(GRADE_SECONDS)
+            try:
+                score = grade(row["program"], task, empty_is_identity=True)
+            finally:
+                signal.alarm(0)
+            row.update(shown=score.shown, solved=score.solved)
+    except TimeoutError:
+        row["termination"] = "grade_timeout"
+    except Exception as exc:
+        row["termination"] = f"error: {exc!r}"
+    return row
+
+
+def main():
+    global SOLVER, ATTEMPTS
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("payload", type=Path)
+    parser.add_argument("out", type=Path)
+    parser.add_argument("--slice", choices=["mine", "tune", "all"], required=True)
+    parser.add_argument("--attempts", type=int, required=True)
+    args = parser.parse_args()
+    if args.attempts < 1:
+        parser.error("positive --attempts required")
+    meta = provenance(sys.argv)
+    start = time.monotonic()
+    SOLVER, ATTEMPTS = Solver(), args.attempts
+    tasks = load(args.payload)
+    if args.slice != "all":
+        tasks = [t for t in tasks if tuning(t.behaviour) == (args.slice == "tune")]
+    meta.update(
+        seed=0,
+        payload_sha256=sha256(args.payload),
+        macros_sha256=sha256(LIBRARY),
+        config=vars(args),
+        library=SOLVER.words,
+        source={
+            p.name: sha256(p)
+            for p in Path(__file__).parent.iterdir()
+            if p.suffix in {".cpp", ".py"}
+        },
+    )
+    files = companions(fresh(args.out))
+    rows = []
+    with (
+        files["partial"].open("x") as handle,
+        ProcessPoolExecutor(8, mp_context=mp.get_context("fork")) as pool,
+    ):
+        for row in pool.map(solve_one, tasks):
+            rows.append(row)
+            print(json.dumps(row), file=handle, flush=True)
+    summary = summarize(rows)
+    meta.update(summary=summary, wall_seconds=time.monotonic() - start)
+    files["partial"].replace(files["rows"])
+    files["tmp"].write_text(json.dumps(meta, default=str, indent=1) + "\n")
+    files["tmp"].replace(files["summary"])
+    print(
+        files["summary"],
+        summary["solved"],
+        "/",
+        summary["tasks"],
+        summary["terminations"],
+    )
+    if summary["not_run"]:
+        raise SystemExit("incomplete grades, see summary")
+
+
+if __name__ == "__main__":
+    main()
