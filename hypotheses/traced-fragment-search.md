@@ -763,3 +763,28 @@ Rerun the indexed 100k tune pair, both dev pairs and the two covering
 controls. Report any changed grades or programs and prefer the corrected
 measurements. Predict no regression, with differences confined to list
 tasks. Keep the 50/50 work division. No new dev choices.
+
+## Can the policy also learn how much each word costs to run?
+
+**Train-only experiment.** The short-time policy tries fewer words,
+yet at 10k attempts still needs more CPU than the same-cap control.
+Long expanded words were a poor proxy for work. A short filter can
+execute its predicate many times. Learn the work penalty from the
+solver's actual attempts, including failures. Instrument the bounded
+VM on the same 2,053 mining tasks with the full policy, lifts and
+joins at 10k attempts, counting fuel used on cache misses. Factor out
+the roughly fixed cost of each attempted word with an allowance of
+16 VM steps. Add either one or two times
+`log(1 + fuel / (16 * attempts))` to each price before rounding.
+Keep the original likelihood model and no change to the attempt cap.
+
+Test both on tune against the unchanged model, three 20 ms pairs
+with time reserved, plus the deterministic 10k and 50k points.
+Predict faster search and at least five more solves in the median
+20 ms comparison. Require at least five net in that median, gains
+in every repeat, a median gain at 4+ steps and at most two lost in
+aggregate at either work cap. Favor the smaller adjustment within
+two timed solves. Drop without dev if neither passes. If it passes,
+test the adjustment with the conditional policy and on its own vs
+both original policies, under a fresh registered comparison. Keep
+the VM used for inference identical.
