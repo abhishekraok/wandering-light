@@ -8,6 +8,10 @@
 namespace {
 constexpr unsigned max_cost = 160;
 constexpr unsigned path_limit = 128;
+constexpr unsigned value_bits = std::bit_width(arena_capacity - 1);
+static_assert(2 * value_bits + std::bit_width(max_actions - 1) <= 64);
+
+using FragmentVM = StackVM<true>;
 
 struct Spec {
     unsigned start, count, left, right, commutes;
@@ -73,12 +77,12 @@ struct Stats {
 
 class Search {
 public:
-    Search(VM& vm, Deadline& deadline, unsigned n, std::uint64_t budget,
+    Search(FragmentVM& vm, Deadline& deadline, unsigned n, std::uint64_t budget,
            std::uint64_t reserved, Stats& stats)
         : vm(vm), deadline(deadline), run(vm, deadline), n(n), limit(budget-reserved),
           reserved(reserved), stats(stats) {}
 
-    int solve(Reader& reader, unsigned nw, const Spec* specs,
+    int solve(WireReader<FragmentVM>& reader, unsigned nw, const Spec* specs,
               Action data, const unsigned* costs, unsigned* out) {
         std::array<Column, max_stack_height> inputs{};
         unsigned height = 0;
@@ -301,16 +305,21 @@ private:
         stats.join_attempts += terminal;
         Column values{};
         for (unsigned i = 0; i < n; ++i) {
-            Id args = 0;
-            if (a) args = vm.stacks.push(0, a->values[i]);
-            if (b) args = vm.stacks.push(args, b->values[i]);
-            const auto k = key(w, args);
+            const Id left = a ? a->values[i] : 0;
+            const Id right = b ? b->values[i] : 0;
+            // A word has fixed arity, so zero can fill unused slots.
+            const auto k = (std::uint64_t{w} << (2 * value_bits)) |
+                           (std::uint64_t{left} << value_bits) | right;
             auto found = memo.find(k);
             Id value;
             if (found != memo.end()) {
                 value = found->second;
             } else {
                 ++stats.executions;
+                vm.stacks.reset();
+                Id args = 0;
+                if (a) args = vm.stacks.push(0, left);
+                if (b) args = vm.stacks.push(args, right);
                 Id stack = run.run(moves[w].body, args);
                 value = stack == bad || vm.stacks[stack].height != 1
                     ? bad : vm.stacks[stack].value;
@@ -322,9 +331,9 @@ private:
         return (!terminal || values == target) && record(values, a, b, w);
     }
 
-    VM& vm;
+    FragmentVM& vm;
     Deadline& deadline;
-    AuthorVM run;
+    WordVM<FragmentVM> run;
     unsigned n;
     std::uint64_t limit;
     const std::uint64_t reserved;
@@ -353,8 +362,8 @@ extern "C" int fragment_search(const std::int64_t* wire, std::size_t length, uns
     try {
         Deadline deadline(Clock::now() + std::chrono::milliseconds(timeout_ms));
         for (std::size_t i=0; i<size; ++i) if (data[i] >= words.size()) return -2;
-        VM vm;
-        Reader reader(wire, length, vm, deadline);
+        FragmentVM vm;
+        WireReader reader(wire, length, vm, deadline);
         Search search(vm, deadline, n, budget, reserved, *stats);
         return search.solve(reader, nw, specs, Action(data, size), costs, program);
     } catch (const DeadlineReached&) { return -3; }

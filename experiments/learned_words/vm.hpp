@@ -178,29 +178,40 @@ struct Cell {
     bool marked;
 };
 
+template<bool Scratch>
 class Stacks {
 public:
     Stacks() {
-        constexpr unsigned reserve = 32768;
-        cells_.reserve(reserve);
-        interned_.reserve(reserve);
+        if constexpr (Scratch) {
+            cells_.reserve(256);
+        } else {
+            constexpr unsigned reserve = 32768;
+            cells_.reserve(reserve);
+            interned_.reserve(reserve);
+        }
         cells_.push_back(Cell{bad, 0, 0, false});
     }
 
     const Cell& operator[](Id id) const { return cells_[id]; }
 
+    // A scratch stack ID is valid only until the next reset.
+    void reset() requires Scratch { cells_.resize(1); }
+
     Id push(Id rest, Id value) {
         if (rest == bad || value == bad || cells_[rest].height == max_stack_height) {
             return bad;
         }
-        const auto pair = key(rest, value);
-        if (const auto found = interned_.find(pair); found != interned_.end()) {
-            return found->second;
+        std::uint64_t pair = 0;
+        if constexpr (!Scratch) {
+            pair = key(rest, value);
+            if (const auto found = interned_.find(pair); found != interned_.end()) {
+                return found->second;
+            }
         }
         if (cells_.size() >= arena_capacity) throw ArenaFull{};
         const auto id = static_cast<Id>(cells_.size());
         const unsigned height = cells_[rest].height + 1;
-        interned_.emplace(pair, id);
+        if constexpr (!Scratch) interned_.emplace(pair, id);
         const bool marked = cells_[rest].marked || value == Values::marker;
         cells_.push_back(Cell{value, rest, height, marked});
         return id;
@@ -211,9 +222,10 @@ private:
     std::unordered_map<std::uint64_t, Id> interned_;
 };
 
-class VM {
+template<bool Scratch>
+class StackVM {
 public:
-    VM() : zero_(values.integer(0)), one_(values.integer(1)) {}
+    StackVM() : zero_(values.integer(0)), one_(values.integer(1)) {}
 
     Id apply(Word word, Id stack) {
         switch (word) {
@@ -303,18 +315,21 @@ public:
     }
 
     Values values;
-    Stacks stacks;
+    Stacks<Scratch> stacks;
 
 private:
     Id zero_;
     Id one_;
 };
 
+using VM = StackVM<false>;
+
 // An int64 wire stream holds each stack's length, followed by tagged values.
 // Tags 0 and 1 carry an integer and Boolean. Tag 2 carries a list length and items.
-class Reader {
+template<class Machine>
+class WireReader {
 public:
-    Reader(const std::int64_t* wire, std::size_t length, VM& vm, Deadline& deadline)
+    WireReader(const std::int64_t* wire, std::size_t length, Machine& vm, Deadline& deadline)
         : wire_(wire), length_(length), vm_(vm), deadline_(deadline) {}
 
     Id stack() {
@@ -377,10 +392,11 @@ private:
 
     const std::int64_t* wire_;
     std::size_t length_;
-    VM& vm_;
+    Machine& vm_;
     Deadline& deadline_;
 };
 
+using Reader = WireReader<VM>;
 using Action = std::span<const std::uint8_t>;
 
 struct PackedStep {
@@ -390,9 +406,10 @@ struct PackedStep {
 };
 using PackedAction = std::vector<PackedStep>;
 
-class AuthorVM {
+template<class Machine>
+class WordVM {
 public:
-    AuthorVM(VM& vm, Deadline& deadline) : vm_(vm), deadline_(deadline) {}
+    WordVM(Machine& vm, Deadline& deadline) : vm_(vm), deadline_(deadline) {}
 
     Id run(const PackedAction& action, Id stack) {
         unsigned fuel = word_fuel;
@@ -582,8 +599,10 @@ private:
         return vm_.stacks.push(second.rest, list);
     }
 
-    VM& vm_;
+    Machine& vm_;
     Deadline& deadline_;
 };
+
+using AuthorVM = WordVM<VM>;
 
 }  // namespace

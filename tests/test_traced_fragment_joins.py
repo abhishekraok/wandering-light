@@ -99,3 +99,17 @@ def test_terminal_product_checks_exact_division_and_overflow():
     assert result["termination"] == "budget"
     assert result["attempts"] == result["join_attempts"] == 2
     assert not result["joined"]
+
+
+def test_fragment_memo_keeps_value_identity_across_scratch_stack_resets():
+    solver = Solver([w for w in vocabulary() if w.name == "sum"])
+    inputs = ("(1 2)", "(5 -1)", "()", "(1 2)")
+    outputs = ("3", "4", "0", "3")
+    result = solver.solve(inputs, outputs, attempts=1)
+    assert result["termination"] == "found"
+    assert (
+        result["executions"] == 3
+    )  # The repeated argument still shares its memo entry.
+    for given, wanted in zip(inputs, outputs, strict=True):
+        actual, _ = run_program(result["program"], parse_stack(given, basis=BASIS))
+        assert actual == parse_stack(wanted, basis=BASIS)

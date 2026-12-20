@@ -161,3 +161,29 @@ quotations. Refit on the union, keeping the older label. Expect +5–10
 tuning solves from better coverage of control flow but little incremental
 gain from the refit. A failure to beat the earlier arm favors the smaller
 vocabulary. All candidates expand to ordinary mark-28 before grading.
+
+## Larger budget and richer vocabulary on tune
+
+At 250k, the fixed direct solver scores 180/291 in 72.09 s, the learned
+direct solver 195 in 101.73 s (+23/−8). Six learned searches hit the VM's
+storage limit. `base250.json` and `policy250.json` record the exact source
+digests (d8e8fbc and a working tree adding optional words, disabled).
+Hence keeping end-to-end wall measurements matters. We will recycle
+temporary stack cells once their result values have been saved and verify
+the change against the earlier programs. The value table stays bounded.
+
+At 50k with joins, adding 48 quotations to 156 words takes the second
+fit from 199 to 213/291 in 23.36 s (+14/−0, 12 new at 4+ steps). The
+same extended library with fixed costs scores 194/291 in 19.66 s.
+Learning gives +27/−8, including a net +9 at 4–5 and +7 at 6–8.
+`lift50.json` and `lift-fixed50.json` at 8ddc20b. These decisions were
+made on tune, and nominal attempts do not equate time.
+
+**Next training check.** Many first fits fail on unseen cases. Test a
+discount for words whose shown fits often fail held-out. On mine, use
+one count per word per distinct candidate per task, shrinking the word's
+failure fraction toward the overall fraction with ten pseudo-observations.
+Add the resulting excess log failure odds to the word price (multipliers
+1 and 2). Prediction +2–4 tasks on tune with fewer false fits. Keep the
+adjustment only with an improvement in both figures. Also check how the
+final policy does on world-v3 dev without any adaptation.
