@@ -125,6 +125,8 @@ def cell(path):
         "payload_sha256": summary.get("payload_sha256"),
         "config": summary.get("config"),
         "wall_seconds": summary.get("wall_seconds"),
+        "evaluation_host": summary.get("evaluation_host"),
+        "total_wall_clock_seconds": sum(row.get("search_seconds", 0) for row in rows),
         "attempts": sum(row.get("attempts", 0) for row in rows),
         "executions": sum(row.get("executions", 0) for row in rows),
         "rows_with_search_counts": sum(

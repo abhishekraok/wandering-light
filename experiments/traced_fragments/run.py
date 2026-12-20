@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import multiprocessing as mp
+import platform
 import signal
 import sys
 import time
@@ -41,6 +42,7 @@ SOLVER = None
 POLICY = None
 CONFIG = None
 RANKER = None
+EFFECT = None
 
 
 def solve_one(task):
@@ -62,6 +64,8 @@ def solve_one(task):
                 costs=costs,
                 joins=CONFIG.joins,
                 fits=CONFIG.fits,
+                trace=CONFIG.trace,
+                effect=EFFECT,
             )
         )
         candidates = row.get("candidates", [])
@@ -100,7 +104,7 @@ def solve_one(task):
 
 
 def main():
-    global SOLVER, CONFIG, POLICY, RANKER
+    global SOLVER, CONFIG, POLICY, RANKER, EFFECT
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("payload", type=Path)
     parser.add_argument("out", type=Path)
@@ -118,7 +122,16 @@ def main():
     parser.add_argument("--skip-solved", type=Path, nargs="+")
     parser.add_argument("--fits", type=int, default=1)
     parser.add_argument("--ranker", type=Path)
+    parser.add_argument(
+        "--trace", action="store_true", help="record competing partial results on mine"
+    )
+    parser.add_argument(
+        "--effect", type=Path, help="delay intermediates with a low learned value"
+    )
+    parser.add_argument("--delay", type=float, default=2.0)
     args = parser.parse_args()
+    if args.trace and (args.slice != "mine" or args.fits != 1):
+        parser.error("--trace requires --slice mine and --fits 1")
     if args.ranker and args.fits == 1:
         parser.error("--ranker needs --fits > 1")
     if args.skip_solved and args.slice != "mine":
@@ -157,7 +170,15 @@ def main():
                 (shared, [specific.get(w.name, 0.0) for w in solver.words])
             )
         meta.update(ranker_sha256=sha256(args.ranker), ranker_training=training)
-    SOLVER, CONFIG, POLICY, RANKER = solver, args, policy, ranker
+    effect = None
+    if args.effect:
+        with np.load(args.effect) as f:
+            effect = args.delay * f["weight"]
+            meta.update(
+                effect_sha256=sha256(args.effect),
+                effect_training=json.loads(str(f["metadata"])),
+            )
+    SOLVER, CONFIG, POLICY, RANKER, EFFECT = solver, args, policy, ranker, effect
     tasks = load(args.payload)
     bands = BANDS
     if args.slice == "world-dev":
@@ -178,6 +199,12 @@ def main():
         meta["skip_sha256"] = [sha256(p) for p in args.skip_solved]
     meta.update(
         seed=0,
+        evaluation_host={
+            "node": platform.node(),
+            "machine": platform.machine(),
+            "processor": platform.processor() or None,
+            "python": platform.python_version(),
+        },
         payload_sha256=sha256(args.payload),
         macros_sha256=sha256(LIBRARY),
         vm_sha256=sha256(Path(__file__).resolve().parents[1] / "learned_words/vm.hpp"),
@@ -186,7 +213,7 @@ def main():
         source={
             p.name: sha256(p)
             for p in Path(__file__).parent.iterdir()
-            if p.suffix in {".cpp", ".py"}
+            if p.suffix in {".cpp", ".py", ".hpp"}
         },
     )
     files = companions(fresh(args.out))
@@ -199,6 +226,7 @@ def main():
             rows.append(row)
             print(json.dumps(row), file=handle, flush=True)
     summary = summarize(rows, bands=bands)
+    summary["total_wall_clock_seconds"] = sum(r.get("search_seconds", 0) for r in rows)
     meta.update(summary=summary, wall_seconds=time.monotonic() - start)
     files["partial"].replace(files["rows"])
     files["tmp"].write_text(json.dumps(meta, default=str, indent=1) + "\n")

@@ -1,7 +1,7 @@
 // Search mark-28 programs that leave the inputs untouched below one new value.
 // A word can use the top zero, one or two temporaries. Cache their effects on
 // every shown stack, so appending a program never replays its prefix.
-#include "../learned_words/vm.hpp"
+#include "effect.hpp"
 
 #include <deque>
 
@@ -9,6 +9,7 @@ namespace {
 constexpr unsigned max_cost = 160;
 constexpr unsigned path_limit = 128;
 constexpr unsigned max_fits = 64;
+constexpr unsigned max_contrasts = 128;
 constexpr unsigned value_bits = std::bit_width(arena_capacity - 1);
 static_assert(2 * value_bits + std::bit_width(max_actions - 1) <= 64);
 
@@ -42,8 +43,6 @@ Inverse inverse_for(Action body, const Spec& s) {
     }
     return Inverse::none;
 }
-using Column = std::array<Id, max_examples>;
-
 struct Hash {
     std::size_t operator()(const Column& values) const {
         std::size_t hash = 0;
@@ -73,7 +72,7 @@ unsigned emit(const Fragment& f, unsigned* out, unsigned capacity) {
 using Layer = std::array<std::vector<const Fragment*>, 3>;
 struct Stats {
     std::uint64_t attempts = 0, retained = 0, cost = 0, executions = 0;
-    std::uint64_t join_attempts = 0, joined = 0, fits = 0;
+    std::uint64_t join_attempts = 0, joined = 0, fits = 0, contrasts = 0;
 };
 
 struct Fit {
@@ -85,9 +84,10 @@ struct Fit {
 class Search {
 public:
     Search(FragmentVM& vm, Deadline& deadline, unsigned n, std::uint64_t budget,
-           std::uint64_t reserved, Stats& stats, std::span<Fit> fits)
+           std::uint64_t reserved, Stats& stats, std::span<Fit> fits,
+           const double* effect, Contrast* contrasts)
         : vm(vm), deadline(deadline), run(vm, deadline), n(n), limit(budget-reserved),
-          reserved(reserved), stats(stats), fits(fits) {}
+          reserved(reserved), stats(stats), fits(fits), effect(effect), contrasts(contrasts) {}
 
     int solve(WireReader<FragmentVM>& reader, unsigned nw, const Spec* specs,
               Action data, const unsigned* costs, unsigned* out) {
@@ -118,23 +118,85 @@ public:
         // Copying an input costs three units, independently of its position.
         current = 3;
         for (unsigned i = 0; i < height; ++i) {
-            if (record(inputs[i], nullptr, nullptr, nw+i)) return emit(winner, out, path_limit);
+            if (record(inputs[i], nullptr, nullptr, nw+i)) return complete(out);
         }
         bool spent = false;
         try {
-            if (forward(costs)) return emit(winner, out, path_limit);
+            if (forward(costs)) return complete(out);
         } catch (const BudgetSpent&) {
             if (!reserved) throw;
             spent = true;
         }
         if (reserved && !stats.fits) {
             limit = stats.attempts + reserved;
-            if (finish(costs, spent)) return emit(winner, out, path_limit);
+            if (finish(costs, spent)) return complete(out);
         }
         return spent ? -6 : -1;
     }
 
 private:
+    int complete(unsigned* out) {
+        const auto length = emit(winner, out, path_limit);
+        if (contrasts) trace_winner();
+        return length;
+    }
+
+    void trace_winner() {
+        constexpr unsigned window = 24;
+        constexpr unsigned alternatives = 12;
+        std::array<const Fragment*, path_limit> nodes;
+        unsigned count = 0;
+        auto visit = [&](auto&& self, const Fragment* fragment) -> void {
+            if (!fragment || std::find(nodes.begin(), nodes.begin() + count, fragment)
+                             != nodes.begin() + count) return;
+            nodes[count++] = fragment;
+            self(self, fragment->prefix);
+            self(self, fragment->suffix);
+        };
+        visit(visit, winner.prefix);
+        visit(visit, winner.suffix);
+        auto distance = [](unsigned a, unsigned b) { return a > b ? a - b : b - a; };
+        for (unsigned j = 0; j < count && stats.contrasts < max_contrasts; ++j) {
+            const auto& positive = *nodes[j];
+            if (!positive.prefix) continue;  // Ignore input copies and literals.
+            const unsigned ordinal = positive.ordinal;
+            const auto kind = vm.values[positive.values[0]].kind;
+            std::array<const Fragment*, 2 * window + 1> nearby;
+            unsigned size = 0;
+            for (unsigned i = ordinal > window ? ordinal - window : 0;
+                 i < bank.size() && i <= ordinal + window; ++i) {
+                const auto& other = bank[i];
+                if (other.prefix && vm.values[other.values[0]].kind == kind &&
+                    std::find(nodes.begin(), nodes.begin() + count, &other) == nodes.begin() + count) {
+                    nearby[size++] = &other;
+                }
+            }
+            if (!size) continue;
+            auto rank = [&](const Fragment* fragment) {
+                return std::tuple{distance(positive.cost, fragment->cost),
+                                  distance(ordinal, fragment->ordinal), fragment->ordinal};
+            };
+            std::sort(nearby.begin(), nearby.begin() + size,
+                      [&](auto a, auto b) { return rank(a) < rank(b); });
+            const auto preferred = describe_effect(vm.values, positive.values, target, n);
+            for (unsigned i = 0; i < std::min(size, alternatives) &&
+                                 stats.contrasts < max_contrasts; ++i) {
+                contrasts[stats.contrasts++] = {
+                    preferred, describe_effect(vm.values, nearby[i]->values, target, n)
+                };
+            }
+        }
+    }
+
+    unsigned effect_penalty(const Column& values) const {
+        const auto features = describe_effect(vm.values, values, target, n);
+        long double score = effect[effect_count];
+        for (unsigned i = 0; i < effect_count; ++i) {
+            score += static_cast<long double>(effect[i]) * features[i];
+        }
+        return static_cast<unsigned>(std::round(std::clamp(score, 0.0L, 12.0L)));
+    }
+
     bool forward(const unsigned* costs) {
         for (current = 1; current <= max_cost; ++current) {
             stats.cost = current;
@@ -309,10 +371,17 @@ private:
         if (a && !varies && n > 1) return false;
         auto [entry, added] = seen.try_emplace(values, nullptr);
         if (!added) return false;
+        if (effect && a) {
+            fragment.cost += effect_penalty(values);
+            if (fragment.cost > max_cost) {
+                seen.erase(entry);
+                return false;
+            }
+        }
         bank.push_back(fragment);
         entry->second = &bank.back();
         ++stats.retained;
-        layers[current][kind == Kind::integer ? 1 : 2].push_back(&bank.back());
+        layers[fragment.cost][kind == Kind::integer ? 1 : 2].push_back(&bank.back());
         return false;
     }
 
@@ -357,6 +426,8 @@ private:
     const std::uint64_t reserved;
     Stats& stats;
     std::span<Fit> fits;
+    const double* effect;
+    Contrast* contrasts;
     unsigned current = 0;
     Column target{};
     Fragment winner{};
@@ -375,16 +446,18 @@ extern "C" const char* fragment_opcode(unsigned index) {
 extern "C" int fragment_search(const std::int64_t* wire, std::size_t length, unsigned n,
         unsigned nw, const Spec* specs, const std::uint8_t* data, std::size_t size,
         const unsigned* costs, std::uint64_t budget, std::uint64_t reserved, unsigned timeout_ms,
-        unsigned* program, Stats* stats, Fit* fits, unsigned fit_capacity) {
+        unsigned* program, Stats* stats, Fit* fits, unsigned fit_capacity,
+        const double* effect, Contrast* contrasts) {
     if (!wire || !n || n > max_examples || !nw || nw > max_actions ||
         !specs || !data || !program || !stats || !costs || reserved > budget ||
-        fit_capacity > max_fits || (fit_capacity && !fits)) return -2;
+        fit_capacity > max_fits || (fit_capacity && (!fits || contrasts))) return -2;
     try {
         Deadline deadline(Clock::now() + std::chrono::milliseconds(timeout_ms));
         for (std::size_t i=0; i<size; ++i) if (data[i] >= words.size()) return -2;
         FragmentVM vm;
         WireReader reader(wire, length, vm, deadline);
-        Search search(vm, deadline, n, budget, reserved, *stats, {fits, fit_capacity});
+        Search search(vm, deadline, n, budget, reserved, *stats, {fits, fit_capacity},
+                      effect, contrasts);
         return search.solve(reader, nw, specs, Action(data, size), costs, program);
     } catch (const DeadlineReached&) { return -3; }
       catch (const UnsupportedExamples&) { return -4; }

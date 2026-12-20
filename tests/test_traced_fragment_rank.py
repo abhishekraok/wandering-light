@@ -59,7 +59,9 @@ def test_only_training_alternatives_get_graded(monkeypatch, split):
         return SimpleNamespace(shown=True, solved=program == ("inc",))
 
     monkeypatch.setattr(
-        run, "CONFIG", SimpleNamespace(slice=split, attempts=10, fits=2, joins=0)
+        run,
+        "CONFIG",
+        SimpleNamespace(slice=split, attempts=10, fits=2, joins=0, trace=False),
     )
     monkeypatch.setattr(
         run, "SOLVER", SimpleNamespace(words=vocabulary(), solve=search)
@@ -77,3 +79,19 @@ def test_only_training_alternatives_get_graded(monkeypatch, split):
     assert row["solved"] is True
     assert seen == ([("inc",), ("dec",)] if split == "mine" else [("inc",)])
     assert all(("solved" in c) == (split == "mine") for c in row["candidates"])
+
+
+def test_delay_only_learns_from_verified_mining_winners():
+    from experiments.traced_fragments.rank import fit_effects
+
+    rows = [
+        {"behaviour": "win", "solved": True, "contrasts": [[[1, 0], [0, 1]]]},
+        {"behaviour": "wrong", "solved": False, "contrasts": [[[0, 1], [1, 0]]]},
+        {"behaviour": "other", "solved": True, "contrasts": [[[0, 1], [1, 0]]]},
+    ]
+    weights, n, k = fit_effects(rows, {"win", "wrong"}, 1)
+    assert (n, k) == (1, 1)
+    assert np.dot(weights, [1, 0, 1]) == pytest.approx(0)
+    assert np.dot(weights, [0, 1, 1]) > 0
+    with pytest.raises(ValueError):
+        fit_effects(rows, {"wrong"}, 1)

@@ -17,7 +17,7 @@ from pathlib import Path
 import numpy as np
 
 from experiments.learned_words.run import provenance, sha256, tuning
-from wandering_light.stack_machine import Int, Lst, parse_stack
+from wandering_light.stack_machine import Int, Lst, MachineError, parse_stack
 from wandering_light.stack_pbe import BASIS, load
 
 from .words import vocabulary
@@ -93,7 +93,10 @@ def features(inputs, outputs):
     seen = set()
     for given, wanted in zip(inputs, outputs, strict=True):
         xs = parse_stack(given, basis=BASIS)
-        (y,) = parse_stack(wanted, basis=BASIS)
+        ys = parse_stack(wanted, basis=BASIS)
+        if not xs or len(ys) != 1:
+            return None  # Let the solver classify unsupported stack shapes.
+        (y,) = ys
         seen.add(y)
         args = np.array([describe(x) + compare(x, y) for x in xs], dtype=np.float64)
         rows.append([len(xs), *describe(y), *args.mean(0), *args.max(0)])
@@ -255,7 +258,13 @@ class Policy:
             return self.rounded(self.base)
         logits = m["prior"]
         if self.condition:
-            x = (features(inputs, outputs) - m["center"]) / m["scale"]
+            try:
+                row = features(inputs, outputs)
+            except (MachineError, OverflowError, RecursionError):
+                row = None
+            if row is None:
+                return self.rounded(self.base)
+            x = (row - m["center"]) / m["scale"]
             logits = logits + self.condition * (x @ m["weight"])
         price = 2 * (np.logaddexp.reduce(logits) - logits)
         # Transfer between libraries by word name. A new word starts at

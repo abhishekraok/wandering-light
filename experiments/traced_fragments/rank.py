@@ -1,4 +1,4 @@
-"""Choose among shown fits using pairs of right and wrong mining programs."""
+"""Learn from alternatives to verified programs or their subprograms on mine."""
 
 from __future__ import annotations
 
@@ -58,10 +58,6 @@ def pick(candidates, words, weight):
 
 
 def fit(rows, eligible, words, penalty):
-    import torch
-
-    torch.set_num_threads(1)
-    torch.manual_seed(0)
     pairs = []
     sizes = []
     for row in rows:
@@ -79,6 +75,36 @@ def fit(rows, eligible, words, penalty):
         raise ValueError(
             "no training tasks with a mixture of correct and wrong candidates"
         )
+    return preference(pairs, sizes, penalty)
+
+
+def fit_effects(rows, eligible, penalty):
+    """Predict which partial results are worth extending from the search trace."""
+    pairs = []
+    sizes = []
+    positive = []
+    for row in rows:
+        if row["behaviour"] not in eligible or row.get("solved") is not True:
+            continue
+        choices = row.get("contrasts")
+        if not choices:
+            continue
+        good, other = np.asarray(choices, dtype=float).transpose(1, 0, 2)
+        pairs.extend(good - other)
+        sizes.extend([len(choices)] * len(choices))
+        positive.extend(good)
+    if not pairs:
+        raise ValueError("no competing subprograms in verified mining rows")
+    w, n, k = preference(pairs, sizes, penalty)
+    # Delay effects below the median score of winning subprograms.
+    return np.r_[-w, np.median(np.asarray(positive) @ w)], n, k
+
+
+def preference(pairs, sizes, penalty):
+    import torch
+
+    torch.set_num_threads(1)
+    torch.manual_seed(0)
     delta = torch.from_numpy(np.asarray(pairs))
     weight = torch.zeros(delta.shape[1], dtype=torch.float64, requires_grad=True)
     count = torch.tensor(sizes, dtype=torch.float64)
@@ -102,6 +128,7 @@ def main():
     parser.add_argument("pool", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("--penalty", type=float, default=5)
+    parser.add_argument("--effects", action="store_true")
     args = parser.parse_args()
     allowed = {
         t.behaviour
@@ -111,7 +138,11 @@ def main():
     words = vocabulary(lift=json.loads(args.pool.read_text())["config"]["lift"])
     rows = rows_of(args.pool)
     with rows.open() as f:
-        weight, tasks, pairs = fit(map(json.loads, f), allowed, words, args.penalty)
+        rows_iter = map(json.loads, f)
+        if args.effects:
+            weight, tasks, pairs = fit_effects(rows_iter, allowed, args.penalty)
+        else:
+            weight, tasks, pairs = fit(rows_iter, allowed, words, args.penalty)
     meta = provenance(sys.argv)
     meta.update(
         seed=0,
@@ -125,7 +156,7 @@ def main():
     )
     with args.out.open("xb") as f:
         np.savez(f, weight=weight, metadata=json.dumps(meta, default=str))
-    print(f"{tasks} mixed tasks, {pairs} comparisons")
+    print(f"{tasks} tasks with alternatives, {pairs} comparisons")
 
 
 if __name__ == "__main__":

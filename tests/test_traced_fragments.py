@@ -80,6 +80,9 @@ def test_learned_costs_and_feature_symmetry():
     model["weight"][0, 0] = 10
     prices = Policy(words, model, strength=1, condition=1)(inp, out)
     assert min(prices) == prices[0] < prices[1]
+    policy = Policy(words, model, strength=1, condition=1)
+    for given, wanted in [("[ ]", "[ 5 ]"), ("[ 1 ]", "[ 2 3 ]")]:
+        assert policy([given], [wanted]) == [w.cost for w in words]
     assert Policy(words, model, strength=0, condition=1)(inp, out) == [
         w.cost for w in words
     ]
