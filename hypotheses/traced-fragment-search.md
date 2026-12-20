@@ -1018,3 +1018,32 @@ The development comparison needs to be repeated with faster storage.
 Measure the new code on training data first, including a clean
 reproduction of mining and both fits. Predict identical graded
 programs, work and fitted numeric arrays. Report discrepancies.
+
+## Replication and evaluation with compact tables
+
+The two mining searches at d795f6d produce identical programs, grades
+and work counts to the clean passes. The policy arrays for both fits
+and the KodCode-only model match byte for byte. Independent grading
+agrees on all 3,136 returns. Mining takes 16.47 and 22.64 seconds.
+The two fits take 3.64 and 3.87, bringing the **offline total to
+46.62 s elapsed, 278.77 s CPU**. Rebuilding from scratch therefore
+costs less than the original 60.50 s. Files `fast-mine{1,2}.json`,
+`fast-{p1,p2,kod}.npz` and `audit-fast-train.json`.
+
+**Repeat the comparisons on the shipping code.** Freeze d795f6d, the
+existing clean weights, search settings, comparisons and splits. Both
+sides use the compact tables. Run the three reserved 20 ms pairs at
+a 50k ceiling including the marginal, cross-source and world checks.
+Repeat the five-deadline curve with the 1M ceiling, the deterministic
+10k, 50k and 100k pairs with 15k and 20k fixed controls, and the
+indexed 100k and 1M pairs plus their 1.5× controls. If a control falls
+short of covering the measured time, move up the same ladder of fixed
+work, based only on timings. Check all ordered program and work records
+against the earlier untimed cells and independently regrade every
+returned program. No selection across repeats. Keep earlier results
+as evidence for the corresponding revision only.
+
+Predict unchanged solves at fixed work and fewer late answers at
+fixed time. I still expect a consistent gain from learning at 5 and
+20 ms and an inconclusive one at 1.5 s. The storage change itself
+is an engineering improvement common to both sides.
