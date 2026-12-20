@@ -312,3 +312,29 @@ search. The review also pointed out that on inputs with no arguments
 or several answers the policy could fail before search returned
 unsupported. Fall back to fixed costs for those shapes in a194a54. The
 traced task specification requires a single answer.
+
+## Reranking recheck and timing calibration
+
+At 4821e63 the corrected eight-fit miner produces 6,769 comparisons on
+676 mixed tasks. The selector now gains one and loses none on tune,
+214 vs 213 on 8.22M attempts. That is below the three required, at over
+twice the search work of first-fit. Drop it. Evidence
+`fits-recheck-{mine,first,picked}.json` and `rank-recheck.npz`.
+
+The learned solver spends 20.99 aggregate seconds inside solve calls at
+50k on the 291 tasks, similar to 21.02 for fixed costs, but elapsed time
+varies across processes. For a separate strict per-task comparison, give
+each solver 20 ms **and** 50k attempts, including feature extraction and
+program expansion. In the earlier tune cells 153 learned successes
+finished inside that time vs 119 fixed. Check the explicit wall limit
+on tune twice before dev. A solver that returns too late has made no
+prediction within the allowance. Still record elapsed time including
+overshoot. Compilation, loading and external grading are timed for the
+whole cell separately. A safety or grading timeout remains ungraded.
+
+Also add a fresh Python replay audit. Use the 1,224 unique full programs
+from both clean mining passes, including unused alternatives from the
+second pass. Check whether **any** solves each evaluated task, trying
+all programs when none do. This gives even a retrieval system with
+perfect selection access to the correct answer. Use the result only to
+stratify the already frozen paired reads. Never send it back to search.

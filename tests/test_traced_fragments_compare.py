@@ -76,6 +76,17 @@ def test_compares_completed_pairs_and_keeps_siblings_in_one_group(tmp_path):
     assert result["ungraded_pairs"] == ["missing@a"]
     assert result["treatment_only"] == ["unpaired@a"]
     assert result["by_family"]["kodcode"]["gained"] == 2
+    assert result["four_steps_or_more"]["gained"] == 1
+    assert result["outside_kodcode"]["paired_tasks"] == 1
+    assert result["overall"]["parent_bootstrap_95_points"] == [0.0, 100.0]
+    audit = tmp_path / "audit.json"
+    audit.write_text(
+        json.dumps({"retrieval": {"retrievable": {"one_C@b": False, "one_I@a": True}}})
+    )
+    stratified = compare(fixed, learned, audit=audit)
+    assert stratified["beyond_retrieval"]["gained"] == 1
+    assert stratified["retrievable"]["gained"] == 1
+    assert stratified["audit"]["unknown_pairs"] == 1
     assert result["by_band"]["4-5"]["gained"] == 1
     assert result["treatment"]["attempts"] == 50
     assert result["treatment"]["executions"] == 75

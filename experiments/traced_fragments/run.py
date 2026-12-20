@@ -56,11 +56,25 @@ def solve_one(task):
     try:
         start = time.monotonic()
         costs = None if POLICY is None else POLICY(task.inputs, task.outputs)
+        # A deliberate solve deadline is an evaluation budget. The separate
+        # safety timeout (including the grader alarm) stays unscored.
+        allowance = CONFIG.solve_ms / 1000 if CONFIG.solve_ms else None
+        remaining = allowance - (time.monotonic() - start) if allowance else 120
+        if remaining <= 0:
+            return row | {
+                "termination": "time_budget",
+                "solved": False,
+                "program": None,
+                "search_seconds": time.monotonic() - start,
+                "attempts": 0,
+                "executions": 0,
+            }
         row.update(
             SOLVER.solve(
                 task.inputs,
                 task.outputs,
                 attempts=CONFIG.attempts,
+                seconds=remaining,
                 costs=costs,
                 joins=CONFIG.joins,
                 fits=CONFIG.fits,
@@ -75,7 +89,15 @@ def solve_one(task):
             for name in ("actions", "program", "cost"):
                 row[name] = choice[name]
         row["search_seconds"] = time.monotonic() - start
-        if row["program"] is None:
+        if allowance and (
+            row["termination"] == "timeout"
+            or (row["program"] is not None and row["search_seconds"] > allowance)
+        ):
+            # Include serialization and expansion in time to return a solution.
+            row.update(
+                termination="time_budget", program=None, actions=None, solved=False
+            )
+        elif row["program"] is None:
             if row["termination"] in {"exhausted", "budget", "unsupported", "arena"}:
                 row["solved"] = False
         else:
@@ -112,6 +134,11 @@ def main():
         "--slice", choices=["mine", "tune", "all", "world-dev"], required=True
     )
     parser.add_argument("--attempts", type=int, required=True)
+    parser.add_argument(
+        "--solve-ms",
+        type=int,
+        help="additional wall budget per first-fit call, including inference",
+    )
     parser.add_argument("--model", type=Path)
     parser.add_argument("--condition", type=float, default=1.0)
     parser.add_argument("--strength", type=float, default=1.0)
@@ -130,6 +157,10 @@ def main():
     )
     parser.add_argument("--delay", type=float, default=2.0)
     args = parser.parse_args()
+    if args.solve_ms is not None and (
+        not 1 <= args.solve_ms < 120000 or args.fits != 1
+    ):
+        parser.error("--solve-ms requires 1-119999 milliseconds and --fits 1")
     if args.trace and (args.slice != "mine" or args.fits != 1):
         parser.error("--trace requires --slice mine and --fits 1")
     if args.ranker and args.fits == 1:

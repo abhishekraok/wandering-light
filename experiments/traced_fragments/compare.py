@@ -9,6 +9,8 @@ from collections import Counter
 from math import comb
 from pathlib import Path
 
+import numpy as np
+
 from experiments.learned_words.run import fresh, parent, provenance, rows_of, sha256
 
 from .words import vocabulary
@@ -60,6 +62,28 @@ def cluster_sign_flip(pairs):
         "nonzero_parent_groups": sum(delta != 0 for delta in groups.values()),
         "sign_flip_p": tail / ways.total() if groups else None,
     }
+
+
+def paired(pairs):
+    """Resample whole source IDs and keep the original task-weighted estimand."""
+    result = counts(pairs) | cluster_sign_flip(pairs)
+    if not pairs:
+        return result
+    groups = {}
+    for left, right in pairs:
+        group = groups.setdefault(parent(left["behaviour"]), [0, 0])
+        group[0] += int(right["solved"]) - int(left["solved"])
+        group[1] += 1
+    delta, size = np.array(list(groups.values())).T
+    rng = np.random.default_rng(0)
+    samples = []
+    for _ in range(40):
+        i = rng.integers(len(groups), size=(500, len(groups)))
+        samples.append(100 * delta[i].sum(1) / size[i].sum(1))
+    result["parent_bootstrap_95_points"] = np.quantile(
+        np.concatenate(samples), [0.025, 0.975]
+    ).tolist()
+    return result
 
 
 def fragment_tree(actions, words):
@@ -136,7 +160,7 @@ def cell(path):
     }
 
 
-def compare(control, treatment, mining_paths=()):
+def compare(control, treatment, mining_paths=(), audit=None):
     fixed, fixed_meta = cell(control)
     learned, learned_meta = cell(treatment)
     common = fixed.keys() & learned.keys()
@@ -152,7 +176,7 @@ def compare(control, treatment, mining_paths=()):
         "control_only": sorted(fixed.keys() - learned.keys()),
         "treatment_only": sorted(learned.keys() - fixed.keys()),
         "ungraded_pairs": sorted(missing),
-        "overall": counts(pairs) | cluster_sign_flip(pairs),
+        "overall": paired(pairs),
     }
     for field in ("band", "family"):
         strata = {}
@@ -165,6 +189,26 @@ def compare(control, treatment, mining_paths=()):
         result[f"mismatched_{field}"] = [
             left["behaviour"] for left, right in pairs if left[field] != right[field]
         ]
+    if "kodcode" in result["by_family"]:
+        result["outside_kodcode"] = paired(
+            [p for p in pairs if p[0]["family"] in {"codeio", "hand-written"}]
+        )
+        result["four_steps_or_more"] = paired(
+            [p for p in pairs if p[0]["band"] in {"4-5", "6-8", "9+"}]
+        )
+    if audit:
+        meta = json.loads(audit.read_text())
+        hits = meta["retrieval"]["retrievable"]
+        result["audit"] = {
+            "path": str(audit),
+            "sha256": sha256(audit),
+            "payload_sha256": meta.get("payload_sha256"),
+            "unknown_pairs": sum(hits.get(a["behaviour"]) is None for a, _ in pairs),
+        }
+        for value, name in ((True, "retrievable"), (False, "beyond_retrieval")):
+            result[name] = paired(
+                [p for p in pairs if hits.get(p[0]["behaviour"]) is value]
+            )
     if mining_paths:
         result["novelty"] = novelty(
             pairs, (row for path in mining_paths for row in read_rows(path))
@@ -181,9 +225,12 @@ def main():
     parser.add_argument("treatment", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("--mine", type=Path, nargs="+", default=[])
+    parser.add_argument(
+        "--audit", type=Path, help="separate tasks by mining-program replay"
+    )
     args = parser.parse_args()
-    result = provenance(sys.argv) | {"config": vars(args), "seed": None}
-    result.update(compare(args.control, args.treatment, args.mine))
+    result = provenance(sys.argv) | {"config": vars(args), "seed": 0}
+    result.update(compare(args.control, args.treatment, args.mine, args.audit))
     out = fresh(args.out)
     with out.open("x") as handle:
         handle.write(json.dumps(result, default=str, indent=2) + "\n")

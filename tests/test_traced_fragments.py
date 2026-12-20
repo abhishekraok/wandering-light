@@ -124,6 +124,50 @@ def test_dot_is_only_defined_in_one_orientation_on_unequal_lengths():
         assert actual == parse_stack(wanted, basis=BASIS)
 
 
+@pytest.mark.parametrize(
+    ("elapsed", "result"), [(0.005, True), (0.021, False), (0.022, False)]
+)
+def test_solve_budget_charges_inference_and_rejects_late_answers(
+    monkeypatch, elapsed, result
+):
+    from types import SimpleNamespace
+
+    from experiments.traced_fragments import run
+
+    task = SimpleNamespace(
+        inputs=("2",),
+        outputs=("3",),
+        behaviour="mock",
+        tags=("mbpp", "traced", "hand-written", "steps-1"),
+    )
+    config = SimpleNamespace(
+        slice="tune", attempts=10, fits=1, joins=0, trace=False, solve_ms=20
+    )
+    calls = []
+
+    def search(*args, seconds, **kwargs):
+        calls.append(seconds)
+        return {"program": ("inc",), "termination": "found"}
+
+    def grade(*args, **kwargs):
+        assert result
+        return SimpleNamespace(solved=True, shown=True)
+
+    # A slow policy can itself exhaust the entire allowance.
+    policy_time = 0.021 if elapsed == 0.022 else 0.003
+    clock = iter((0, policy_time, elapsed))
+    monkeypatch.setattr(run, "time", SimpleNamespace(monotonic=lambda: next(clock)))
+    monkeypatch.setattr(run, "CONFIG", config)
+    monkeypatch.setattr(run, "SOLVER", SimpleNamespace(solve=search))
+    monkeypatch.setattr(run, "grade", grade)
+    row = run.solve_one(task)
+    assert row["solved"] is result
+    assert calls == ([] if policy_time > 0.020 else [pytest.approx(0.017)])
+    if not result:
+        assert row["termination"] == "time_budget"
+        assert row["program"] is None
+
+
 def test_intermediate_goals_replay_only_proper_fragments():
     from dataclasses import make_dataclass
 

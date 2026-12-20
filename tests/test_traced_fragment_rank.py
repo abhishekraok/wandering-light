@@ -61,7 +61,9 @@ def test_only_training_alternatives_get_graded(monkeypatch, split):
     monkeypatch.setattr(
         run,
         "CONFIG",
-        SimpleNamespace(slice=split, attempts=10, fits=2, joins=0, trace=False),
+        SimpleNamespace(
+            slice=split, attempts=10, fits=2, joins=0, trace=False, solve_ms=None
+        ),
     )
     monkeypatch.setattr(
         run, "SOLVER", SimpleNamespace(words=vocabulary(), solve=search)
