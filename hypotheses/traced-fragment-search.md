@@ -1223,3 +1223,55 @@ solve time and CPU. Use 1.5× then 2× if needed. Prefer the smaller
 weight within one combined solve. Verify a winner under three paired
 20 ms repeats on tune before any dev registration. No dev read for
 a failed pilot.
+
+## List decomposition with compact tables
+
+**399/600, with a small and uncertain contribution from learning at
+this budget.** At 1M attempts, learning gains 22 and loses 15 vs
+fixed prices (+1.17 points, interval −0.93 to +3.32). Against the
+larger fixed control it gains 21 and loses 15 (−1.07 to +3.10).
+Decomposition itself helps at 100k, adding 11 with fixed prices and
+7 with learned prices compared with the corresponding direct search.
+It changes the algorithm in both arms.
+
+| Attempts, indexed | Solved / 600 | Elapsed s | CPU s | In solve calls, wall / CPU s |
+|---|---:|---:|---:|---:|
+| Fixed 100k | 382 | 13.40 | 92.77 | 85.75 / 82.27 |
+| Learned 100k | 391 | 15.05 | 95.59 | 87.55 / 84.05 |
+| Fixed 150k | 387 | 17.96 | 126.32 | 120.49 / 115.62 |
+| Fixed 1M | 392 | 74.90 | 576.34 | 586.97 / 563.71 |
+| Learned 1M | 399 | 84.92 | 627.33 | 640.12 / 614.47 |
+| Fixed 1.5M | 393 | 115.73 | 876.28 | 899.52 / 863.79 |
+
+All six cells match the preceding indexed study on every non-time
+field, including the 3,154 programs. All regraded without discrepancy.
+Both 1.5× controls cover every timing measure. See
+`dev-fastidx-*.json`, `audit-fastidx.json` and `pair-fastidx*.json`,
+with the raw outputs and time logs (7d634a8 and b3bc6e6).
+
+For **direct search** at 100k learned, the next covering fixed
+control at 150k solves 374 vs 384 (+29/−19, interval −0.67 to +4.06).
+Fixed takes 18.61 s, 132.29 CPU, 127.51 / 122.45 s summed calls.
+All 496 returns regrade. Evidence at 0ae6dd3 in `launch/workarg.sh`,
+`dev-work-fixed150.json`, `audit-work150.json` and `pair-work150.json`.
+
+## Input choice and changes across examples on tune
+
+Keep the simpler policy. Neither pilot gains four solves overall or
+two at 4+ steps on tune. No dev comparison for either one. The two
+weightings for changes add 216 features to the 199 in the original
+model. The input predictor sees 2,201 arguments on 913 solved tasks,
+of which the programs use 1,443. Its 74% training accuracy does not
+translate into more than one extra solve.
+
+| Change to the two-pass policy | 10k / 291 | 4+ steps | 50k / 291 | 4+ steps |
+|---|---:|---:|---:|---:|
+| None | 197 | 61 | 213 | 72 |
+| Input price multiplier 1 | 197 | 61 | 213 | 72 |
+| Input price multiplier 2 | 198 | 61 | 214 | 72 |
+| Changes, half weight | 200 | 62 | 214 | 73 |
+| Changes, full weight | 199 | 60 | 212 | 71 |
+
+Files at 0ae6dd3 in `launch/arguments.{py,cpp,sh}`, `arguments.npz`,
+`arg{0,1,2}-*.json`, `launch/cross.{py,sh}`, `cross{0.5,1}.npz` and
+`cross{0.5,1}-*.json`. All 2,910 calls scored within their work caps.
