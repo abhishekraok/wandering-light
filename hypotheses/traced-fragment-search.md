@@ -93,3 +93,41 @@ first-pass labels and add newly verified ones, then refit and compare at
 Keep the simpler first fit on a tie. Because all budgets exit at first fit,
 a larger cap with fixed costs can be compared to a smaller one by truncating
 at the earlier attempt number. Measure actual timings in separate runs.
+
+## Second harvest and control check
+
+At 0967bd9 the conditioned policy verifies 1,409/2,053 in 230.28 s at
+100k attempts (`policy100-mine.json`), with 219 new successes and 3 lost.
+The union gives 1,412 labels (`policy2.npz`, 4.16 s to fit). Its tuning
+read at 50k is 190/291 in 25.24 s with 231 fits (`round2-50.json`).
+Three gained and two lost, so **little evidence for another iteration**.
+Use the refit for follow-ups as specified. There is no extra solve in
+the long bands. The two mining passes change both policy and offline budget.
+
+The tuning rule groups by question ID. Applying the carve's
+`solution_groups` to the 1,765 source IDs giving clean training rows
+yields 1,677 groups with zero crossing the mining/tuning split. For
+uncertainty also swap outcomes jointly within the normalized parent IDs
+in [compare.py](../experiments/traced_fragments/compare.py).
+
+**Correction before further runs.** Review found that `dot` is directional
+on unequal lengths. It runs out of elements in one order. Both arms will
+try both orders. The earlier cells used the same incorrect pruning and
+all reported successes still passed the independent grader.
+
+## Follow-up registration on train only
+
+- Test whether finishing by joining two already visited stack effects helps
+  at 50k attempts. Reserve 10% for inverse lookups and verification in
+  both arms. I expect at least three more solves at 4+ steps in the trained
+  arm, primarily paired outputs. Drop it if the overall count falls.
+- Test whether a small cost for long stack words helps within a time limit.
+  Add 0.5 or 1 times the natural log of the expanded length to each
+  price before rounding. A time win without a solve gain only counts as
+  efficiency. Compare the 50k cells and the 250k frontier on tune.
+- The first two rounds still find few long programs. Test a policy trained
+  on intermediate goals drawn from the solver's own stack executions, and
+  separately allow more control flow through generic quotation composition.
+  Keep supervision on mine. Compare to the second-round fit at the same
+  search work. Keep changes for dev only if they buy solves on tune or
+  match within two tasks at a lower measured cost. Record final choice here.

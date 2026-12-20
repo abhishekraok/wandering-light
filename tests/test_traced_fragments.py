@@ -109,3 +109,13 @@ def test_only_solved_nontuning_train_programs_can_teach(tmp_path):
         for n in names
     ]
     assert list(training_rows(tasks, [path])) == [(tasks[0], {"sum": 1})]
+
+
+def test_dot_is_only_defined_in_one_orientation_on_unequal_lengths():
+    solver = Solver([w for w in vocabulary() if w.name == "dot"])
+    inputs, outputs = ("(2) (3 4)", "(4 1) (5 6 7)"), ("6", "26")
+    result = solver.solve(inputs, outputs, attempts=10)
+    assert result["actions"] == ("copy-1", "copy-0", "dot")
+    for given, wanted in zip(inputs, outputs, strict=True):
+        actual, _ = run_program(result["program"], parse_stack(given, basis=BASIS))
+        assert actual == parse_stack(wanted, basis=BASIS)

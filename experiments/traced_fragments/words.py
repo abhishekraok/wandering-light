@@ -56,7 +56,7 @@ def vocabulary() -> list[Word]:
     group("take drop-n at count index-of", "li", 7)
     group("remove1 cons nlargest nsmallest", "li", 10)
     group("zip cat", "ll", 8)
-    group("dot", "ll", 10, symmetric=True)
+    group("dot", "ll", 10)
     group("pack2", "ii", 8)
     group("quote", "i", 8)
     add("drop-last", "l", 9, "reverse tail reverse")
