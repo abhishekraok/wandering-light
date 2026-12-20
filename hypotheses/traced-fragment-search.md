@@ -608,3 +608,45 @@ higher solve-call time. Prefer the simple model if it passes within one
 solve of the other. Test on dev only if the rule passes. Check the
 winner's inference time including both candidate searches, selection
 and any probe work.
+
+## Indexed results and training-only selector readout
+
+All 2,607 returned programs in the five new dev cells at 7dccd7e agree
+with independent replay (`audit-index.json`). Indexing and filter
+inference help both policies. Every extra solve at 1M lies outside
+the reach of all 1,224 complete training programs, including four
+of the five learned gains on tasks with four or more reference steps.
+
+| Dev search | Fixed → learned / 600 | Gained / lost | 4+ steps / 300 | Wall s | CPU s | Solve-call s |
+|---|---:|---:|---:|---:|---:|---:|
+| Direct, 100k | 371 → 384 | | 110 → 114 | 20.15 → 21.33 | 139 → 151 | 139 → 146 |
+| Indexed, 100k | 382 → 391 | 28 / 19 | 117 → 119 | 17.85 → 21.10 | 126 → 141 | 120 → 134 |
+| Direct, 1M | 383 → 394 | | 119 → 121 | 120.17 → 158.57 | 924 → 1,196 | 950 → 1,232 |
+| Indexed, 1M | 392 → **399** | 22 / 15 | 125 → 125 | 115.79 → 138.35 | 892 → 1,050 | 915 → 1,079 |
+
+Indexing changes 100k fixed by +14/−3 and learned by +8/−1.
+At 1M the effects are +9/−0 and +5/−0. With indexing the learning
+effects are inconclusive at both budgets (paired p = .24 and .32).
+At 1M the learned search attempts fewer words (145M vs 177M) and runs
+the VM fewer times (252M vs 325M) but takes longer. It fits 544 shown
+tasks, of which 145 fail grading. Only 56 have no fit. Evidence
+`dev-learn100.json`, `dev-idx-{fixed,learn}{100,1M}.json`,
+`pair-idx*.json`. A separate audit finds zero overlap between each of
+mine, tune and dev in source IDs, normalized question IDs, carve groups
+or identical sets of shown examples (`launch/overlap.py`, `overlap.json`).
+
+**Selectors at f5d25cc.** Training produced 110 pairs with exactly
+one candidate right. The two linear preferences each score 221/291
+on tune, +10/−6 vs 200k single and +9/−5 vs always preferring
+conditional search. Their 74 long solves tie the latter and trail
+the former's 75. Summed calls take 64.84 s plus 0.007 s for the
+simple features or 1.05 s with probes. Single-policy 400k gets 219
+in 97.31 s. Neither passes the longer-task requirement. No dev runs.
+See `launch/{folds,selection}.py`, `oof-*.json`, `choices.{json,npz}`,
+`index-{learn200,fixed200,learn400}.json`.
+
+**Covering indexed inference time.** Check the two indexed learned
+cells against the same fixed-cost method at 150k and 1.5M attempts
+respectively. Expect these controls to cost more in elapsed, aggregate
+call and CPU seconds, and any remaining differences to be inconclusive.
+Do not tune the policy or the list budget on these reads.
