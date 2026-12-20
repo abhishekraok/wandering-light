@@ -148,6 +148,7 @@ def test_solve_budget_charges_inference_and_rejects_late_answers(
         trace=False,
         solve_ms=20,
         timed_joins=False,
+        indexed=False,
     )
     calls = []
 

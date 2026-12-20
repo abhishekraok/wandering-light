@@ -32,6 +32,7 @@ from wandering_light.stack_machine import run_body
 from wandering_light.stack_pbe import load
 from wandering_light.stack_pbe_eval import grade
 
+from .indexed import list_output, solve_indexed
 from .policy import Policy
 from .rank import pick
 from .search import Solver
@@ -69,11 +70,13 @@ def solve_one(task):
                 "attempts": 0,
                 "executions": 0,
             }
+        decompose = CONFIG.indexed and list_output(task.outputs)
+        direct = CONFIG.attempts // 2 if decompose else CONFIG.attempts
         row.update(
             SOLVER.solve(
                 task.inputs,
                 task.outputs,
-                attempts=CONFIG.attempts,
+                attempts=direct,
                 seconds=remaining,
                 join_after=remaining * (1 - CONFIG.joins)
                 if CONFIG.timed_joins
@@ -85,6 +88,25 @@ def solve_one(task):
                 effect=EFFECT,
             )
         )
+        if decompose and row["termination"] in {"budget", "exhausted"}:
+            run_body.cache_clear()
+            signal.signal(signal.SIGALRM, _alarm)
+            signal.alarm(GRADE_SECONDS)
+            try:
+                fallback = solve_indexed(
+                    SOLVER,
+                    POLICY,
+                    task.inputs,
+                    task.outputs,
+                    attempts=CONFIG.attempts - direct,
+                    joins=CONFIG.joins,
+                )
+            finally:
+                signal.alarm(0)
+            row["indexed_attempts"] = fallback["attempts"]
+            for name in ("attempts", "executions", "join_attempts", "retained"):
+                fallback[name] += row[name]
+            row.update(fallback)
         candidates = row.get("candidates", [])
         if candidates:
             row["selected"] = pick(candidates, SOLVER.words, RANKER)
@@ -153,6 +175,11 @@ def main():
         action="store_true",
         help="reserve the join fraction of the remaining search clock too",
     )
+    parser.add_argument(
+        "--indexed",
+        action="store_true",
+        help="give list-valued goals half the attempts for inferred loop bodies",
+    )
     parser.add_argument("--lift", action="store_true")
     parser.add_argument("--skip-solved", type=Path, nargs="+")
     parser.add_argument("--fits", type=int, default=1)
@@ -169,6 +196,12 @@ def main():
         not 1 <= args.solve_ms < 120000 or args.fits != 1
     ):
         parser.error("--solve-ms requires 1-119999 milliseconds and --fits 1")
+    if args.indexed and (
+        args.attempts < 2 or args.fits != 1 or args.trace or args.solve_ms
+    ):
+        parser.error(
+            "--indexed needs a first-fit attempt budget of at least two, without a clock or trace"
+        )
     if args.timed_joins and not (args.solve_ms and args.joins):
         parser.error("--timed-joins needs --solve-ms and --joins")
     if args.trace and (args.slice != "mine" or args.fits != 1):

@@ -69,6 +69,7 @@ def test_only_training_alternatives_get_graded(monkeypatch, split):
             trace=False,
             solve_ms=None,
             timed_joins=False,
+            indexed=False,
         ),
     )
     monkeypatch.setattr(
