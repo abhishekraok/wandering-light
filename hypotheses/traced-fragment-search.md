@@ -788,3 +788,33 @@ two timed solves. Drop without dev if neither passes. If it passes,
 test the adjustment with the conditional policy and on its own vs
 both original policies, under a fresh registered comparison. Keep
 the VM used for inference identical.
+
+## Can wrong fits improve the search policy itself?
+
+**Separate training-only check.** The earlier failure penalty was
+one scalar per word regardless of the goal. The selectors ran only
+after a search and could not recover candidates that never made the
+chart. Try using the same competing programs to *update the log-linear
+policy* before search. The output is the existing matrix and prior,
+so inference and the search algorithm stay identical.
+
+Collect pairs in which two programs fit the same shown examples but
+only one passes grading on mine, using `fits-recheck-mine`, the fixed
+and out-of-fold indexed runs, and the two clean passes. Use only the
+156 words with learned costs. Require a priced word on each side.
+Fit a linear correction to log probabilities on the same 199 features
+and a bias. Prefer the passing program's mean word score to its rival's
+with a logistic loss, one unit of total weight per task. Normalize by
+program length so the preference cannot be won by uniformly depressing
+or lifting logits. Add the fitted correction to the clean policy.
+Compare L2 penalties of 16 and 64 on tune, first at 10k and 50k, no
+indexing, unchanged lifts and joins. Keep the work penalty experiment
+separate.
+
+Predict +4 on tune at 10k. Require at least four net solves over the
+clean policy at one of the two attempt caps, at least one net at 4+
+steps at that cap and no overall regression at the other. Prefer the
+larger penalty if within one solve summed over both caps. Require a
+gain also over a policy with a higher aggregate solve CPU and elapsed
+time, using 1.5× then 2× the attempt cap if needed. Otherwise stop on
+tune. A positive result needs a fresh registration before dev.
