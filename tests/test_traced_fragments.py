@@ -58,3 +58,54 @@ def test_fragment_routing_and_underflow():
     assert actual == parse_stack("1", basis=BASIS)
     with pytest.raises(ValueError, match="underflow"):
         expand_path([sub], words, 1)
+
+
+def test_learned_costs_and_feature_symmetry():
+    import numpy as np
+
+    from experiments.traced_fragments.policy import Policy, features
+
+    words = vocabulary()
+    inp = ("4 (5 4 -6 3)", "5 (6 2 -1)")
+    out = ("(9 8 -2 7)", "(11 7 4)")
+    x = features(inp, out)
+    np.testing.assert_allclose(features(inp[::-1], out[::-1]), x)
+    np.testing.assert_allclose(features(("(5 4 -6 3) 4", "(6 2 -1) 5"), out), x)
+    model = {
+        "prior": np.zeros(len(words)),
+        "center": 0,
+        "scale": 1,
+        "weight": np.zeros((len(x), len(words))),
+    }
+    model["weight"][0, 0] = 10
+    prices = Policy(words, model, strength=1, condition=1)(inp, out)
+    assert min(prices) == prices[0] < prices[1]
+    assert Policy(words, model, strength=0, condition=1)(inp, out) == [
+        w.cost for w in words
+    ]
+
+
+def test_only_solved_nontuning_train_programs_can_teach(tmp_path):
+    import json
+    from types import SimpleNamespace
+
+    from experiments.learned_words.run import tuning
+    from experiments.traced_fragments.policy import training_rows
+
+    names = [str(i) for i in range(100)]
+    accepted, failed, dev = [s for s in names if not tuning(s)][:3]
+    held = next(s for s in names if tuning(s))
+    names = [accepted, failed, dev, held]
+    path = tmp_path / "rows.jsonl"
+    path.write_text(
+        "".join(
+            json.dumps({"behaviour": n, "solved": n != failed, "actions": ["sum"]})
+            + "\n"
+            for n in [*names, accepted]
+        )
+    )
+    tasks = [
+        SimpleNamespace(behaviour=n, split="dev" if n == dev else "train")
+        for n in names
+    ]
+    assert list(training_rows(tasks, [path])) == [(tasks[0], {"sum": 1})]

@@ -11,6 +11,8 @@ import time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+import numpy as np
+
 from experiments.learned_words.run import (
     GRADE_SECONDS,
     _alarm,
@@ -27,6 +29,7 @@ from wandering_light.stack_machine import run_body
 from wandering_light.stack_pbe import load
 from wandering_light.stack_pbe_eval import grade
 
+from .policy import Policy
 from .search import Solver
 
 # Construct once before fork. Neither the engine nor the policy receives a Task.
@@ -70,18 +73,30 @@ def solve_one(task):
 
 
 def main():
-    global SOLVER, ATTEMPTS
+    global SOLVER, ATTEMPTS, POLICY
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("payload", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("--slice", choices=["mine", "tune", "all"], required=True)
     parser.add_argument("--attempts", type=int, required=True)
+    parser.add_argument("--model", type=Path)
+    parser.add_argument("--condition", type=float, default=1.0)
+    parser.add_argument("--strength", type=float, default=1.0)
     args = parser.parse_args()
     if args.attempts < 1:
         parser.error("positive --attempts required")
     meta = provenance(sys.argv)
     start = time.monotonic()
-    SOLVER, ATTEMPTS = Solver(), args.attempts
+    solver, policy = Solver(), None
+    if args.model:
+        with np.load(args.model) as f:
+            model = dict(f)
+        meta["model_sha256"] = sha256(args.model)
+        meta["training"] = json.loads(str(model["metadata"]))
+        policy = Policy(
+            solver.words, model, strength=args.strength, condition=args.condition
+        )
+    SOLVER, ATTEMPTS, POLICY = solver, args.attempts, policy
     tasks = load(args.payload)
     if args.slice != "all":
         tasks = [t for t in tasks if tuning(t.behaviour) == (args.slice == "tune")]

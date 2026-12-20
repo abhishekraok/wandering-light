@@ -60,3 +60,10 @@ The next run uses the same costs to harvest the mining split. Each attempt
 applies one stack word to an ordered tuple of zero, one or two fragments
 across shown examples, stopping on invalid input. Copying an input is free
 in the attempt count. Report cache misses (actual VM runs) separately.
+
+The 50k fixed-cost search on the other 2,053 training tasks yields 1,193
+verified programs (58.1%) in 134.43 s. 246 further shown fits failed
+held-out and 614 spent the budget (`fixed50-mine.json` at 3b941b9).
+Fit additive-smoothed word frequencies and a regularized log-linear correction
+on summary features of the shown stacks. Compare both on tune at 50k. Also
+check a 65% mixture with fixed costs and a 1.6× conditional correction.
