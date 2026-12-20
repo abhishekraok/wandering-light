@@ -67,3 +67,29 @@ held-out and 614 spent the budget (`fixed50-mine.json` at 3b941b9).
 Fit additive-smoothed word frequencies and a regularized log-linear correction
 on summary features of the shown stacks. Compare both on tune at 50k. Also
 check a 65% mixture with fixed costs and a 1.6× conditional correction.
+
+## Word costs on the tuning slice
+
+| Costs at 50k attempts | Solved / 291 | Gained / lost vs fixed | Shown fits | Wall seconds |
+|---|---:|---:|---:|---:|
+| Fixed | 159 | — | 198 | 17.11 |
+| Same seed repeat | 159 | 0 / 0 | 198 | 29.32 |
+| Marginal | 167 | 11 / 3 | 206 | 35.52 |
+| Conditional | **189** | **35 / 5** | 225 | 29.50 |
+| 65% conditional, 35% fixed | 187 | 32 / 4 | 226 | 22.70 |
+| 1.6× conditional correction | 181 | 31 / 9 | 225 | 27.17 |
+
+The repeat matches all 291 rows apart from time. Concurrent jobs varied
+during the sweep, so these times cannot establish a fixed-time gain.
+Conditional pricing cut attempts from 6.00M to 3.94M and VM executions
+from 8.85M to 6.40M. Solves at 4–5 and 6–8 steps went from 35 and 4 to
+45 and 10. The slice has one 9+ task. No missing grades. Logs at 0f9fda6:
+`policy1.npz` (fit in 12.16 s), `{marginal,policy,blend,sharp}50.json`.
+Fixed control and repeat are `fixed50-{tune,repeat}.json`.
+
+**Second round.** Run the full conditional policy at 100k on mine, keep
+first-pass labels and add newly verified ones, then refit and compare at
+50k on tune. Expect over 100 new labels and a smaller gain, 0–6 tasks.
+Keep the simpler first fit on a tie. Because all budgets exit at first fit,
+a larger cap with fixed costs can be compared to a smaller one by truncating
+at the earlier attempt number. Measure actual timings in separate runs.
