@@ -1311,3 +1311,28 @@ how many independent batches of this size would amortize training
 against the first covering control for inference alone. Do not use
 repeated scores as independent tasks. No claim of a single-batch
 win if a cheaper or covering fixed control reaches the learned score.
+
+## Review of the shared list deadline
+
+At 100 ms on tune, direct → indexed gave 192 → 194, 191 → 194,
+190 → 193 with fixed prices, and 206 → 206, 206 → 208, 208 → 208
+with learned prices. At 1,500 ms the fixed gains were four in
+each pair and learned gains two, one of those at 4+ steps.
+
+**Before dev, correct and repeat.** Review caught an accounting
+problem. The Python replay of a list program checked the clock between
+shown inputs. A slow single input could overshoot before rejection.
+On the shorter deadline the largest overrun was 9.81 ms. One late
+failure reported exhaustion instead of a clock miss. Also, the next
+call could pay for discarding a failed fallback’s interpreter cache.
+No late answer counted. No safety alarm fired. Evidence `ic*.json`
+with the working diff saved in `launch/indexed-pilot.patch` and
+`launch/ictune.sh`.
+
+Shorten the worker alarm during replay when the solve deadline
+comes first, distinguish a budget miss from the safety guard,
+and charge cleanup to the same call. Repeat all 24 tune cells with
+the same requirements before considering a new dev comparison.
+Predict no change to the outcome at 1,500 ms. As with the direct
+search, the cutoff determines which returned solutions are eligible.
+Report actual times including any overrun.
