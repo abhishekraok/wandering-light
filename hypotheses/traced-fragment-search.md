@@ -338,3 +338,49 @@ second pass. Check whether **any** solves each evaluated task, trying
 all programs when none do. This gives even a retrieval system with
 perfect selection access to the correct answer. Use the result only to
 stratify the already frozen paired reads. Never send it back to search.
+
+The explicit 20 ms limit on tune at d928beb yields 115 and 115 fixed,
+153 and 154 learned, with 3.77 and 3.76 vs 3.00 and 3.04 aggregate
+solve-call seconds. Files `wall-{fix,fit}-{a,b}.json`.
+
+## Frozen evaluation, 2026-12-20
+
+No traced dev runs in this experiment before this entry. Use the clean,
+second-round prices (`clean-p2.npz`) against the original fixed prices.
+Both get **the same 204 words, 10% reserved for final joins, first fit,
+50,000 attempts per task**. No extra delay, length adjustment, hindsight,
+failure correction, ranker or family information. There is no access to
+a library of full training programs at inference. Both see only the same
+shown I/O and return base mark-28 tokens. Compile the engine for each cell.
+Use eight CPU workers on this host, capped as registered.
+
+1. The primary endpoint remains paired solves out of 600 on traced dev
+   at 50k. Use the original +24 and two-sided p < .05 criterion. Report
+   20,000 paired bootstrap resamples of normalized question IDs, keeping
+   all their tasks together and weighting by task. Parent IDs merge the
+   KodCode question variants. This is sensitivity to task sampling,
+   separate from the timing repeats. Also report gains at 4 or more steps
+   in the Python reference and on tasks no harvested program can solve.
+2. Measure 50k under both policies and 100k fixed three times each,
+   alternating order. Record median wall time including startup and
+   grading, aggregate time inside solve calls and total user + system
+   CPU seconds. Pair the first runs and check same-budget repeats agree.
+   Require a gain also over a fixed control whose measured times all
+   cover learned 50k. Use the first covering cap in 50k, 100k, 250k,
+   500k, 1M. Treat any gain at the same attempt cap alone as a work
+   comparison. Count VM executions separately.
+3. At **20 ms per solve call** plus the 50k ceiling, run three separate
+   pairs in alternating order. Report the range and the first pair's
+   breakdown. Demand a gain in each pair, larger than the variation
+   across repeats. This is a separate timing check. Never combine
+   programs across runs.
+4. At 50k compare marginal only (condition zero), first-round policy
+   and the KodCode-only fit. Report the latter's transfer on CodeI/O and
+   hand-written tasks together. Apply the primary pair to world-v3 dev
+   unchanged. Also run the primary pair without joins or lifts, using
+   the original 156 words. These are secondary comparisons.
+5. For scale run the main pair at 10k, 250k and 1M, plus fixed prices at
+   500k. Use **1M** as the prespecified high-budget point. No selection by
+   observed dev scores. Report bounded VM capacity stops explicitly.
+   Replay all returned programs in separate Python processes. Leave the
+   locked test split and the 44 world eval tasks alone.
