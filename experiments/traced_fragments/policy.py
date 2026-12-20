@@ -275,11 +275,16 @@ def main():
     parser.add_argument("out", type=Path)
     parser.add_argument("rows", type=Path, nargs="+")
     parser.add_argument("--reg", type=float, default=16)
+    parser.add_argument(
+        "--family", help="restrict the training harvest to one traced source family"
+    )
     parser.add_argument("--hindsight", action="store_true")
     parser.add_argument("--lift", action="store_true")
     args = parser.parse_args()
     meta = provenance(sys.argv)
     tasks = load(args.train)
+    if args.family:
+        tasks = [t for t in tasks if t.tags[2] == args.family]
     rows = list(training_rows(tasks, args.rows, hindsight=args.hindsight))
     words = vocabulary(lift=args.lift)
     model = fit(rows, words, args.reg)

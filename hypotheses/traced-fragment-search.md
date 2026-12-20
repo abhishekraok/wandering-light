@@ -233,3 +233,22 @@ three net tuning gains and no more than two losses at 50k. Account for
 any extra time. The simpler first-fit comparison stands independently.
 The search policy itself saw mining examples, so expect some selection
 bias in the training candidates. No tuning groups feed the learner.
+
+## Replication and transfer plan, before dev
+
+Regenerate the chosen two-pass harvest with corrected dot orientation and
+temporary stacks, both passes on the 156-word vocabulary without joins.
+Use these fresh weights for the final solver so reproduction starts from
+one revision. Compare to the old two-pass solver on tune before dev. Report
+any changes. No candidate selection for this replication.
+
+**Transfer across sources.** Separately learn from only the KodCode
+portion of the first, policy-free harvest (919 verified programs in the
+original run). Apply this one model on all of traced dev. Compare the
+combined CodeI/O and hand-written subset against the same fixed-price
+control. Do not route by family or supply family to the solver. Predict
+a positive gain. This tests transfer of the fitted weights. Neither the
+library nor this research program is blind to those sources.
+Also compare the main two-pass policy to the same untrained algorithm on
+the 258 members of world-v3 dev with no adaptation. Score that comparison
+even if traced dev does not improve.
