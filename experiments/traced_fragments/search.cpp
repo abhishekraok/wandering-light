@@ -8,6 +8,7 @@
 namespace {
 constexpr unsigned max_cost = 160;
 constexpr unsigned path_limit = 128;
+constexpr unsigned max_fits = 64;
 constexpr unsigned value_bits = std::bit_width(arena_capacity - 1);
 static_assert(2 * value_bits + std::bit_width(max_actions - 1) <= 64);
 
@@ -72,15 +73,21 @@ unsigned emit(const Fragment& f, unsigned* out, unsigned capacity) {
 using Layer = std::array<std::vector<const Fragment*>, 3>;
 struct Stats {
     std::uint64_t attempts = 0, retained = 0, cost = 0, executions = 0;
-    std::uint64_t join_attempts = 0, joined = 0;
+    std::uint64_t join_attempts = 0, joined = 0, fits = 0;
+};
+
+struct Fit {
+    unsigned path[path_limit];
+    unsigned length, cost;
+    std::uint64_t attempts;
 };
 
 class Search {
 public:
     Search(FragmentVM& vm, Deadline& deadline, unsigned n, std::uint64_t budget,
-           std::uint64_t reserved, Stats& stats)
+           std::uint64_t reserved, Stats& stats, std::span<Fit> fits)
         : vm(vm), deadline(deadline), run(vm, deadline), n(n), limit(budget-reserved),
-          reserved(reserved), stats(stats) {}
+          reserved(reserved), stats(stats), fits(fits) {}
 
     int solve(WireReader<FragmentVM>& reader, unsigned nw, const Spec* specs,
               Action data, const unsigned* costs, unsigned* out) {
@@ -120,7 +127,7 @@ public:
             if (!reserved) throw;
             spent = true;
         }
-        if (reserved) {
+        if (reserved && !stats.fits) {
             limit = stats.attempts + reserved;
             if (finish(costs, spent)) return emit(winner, out, path_limit);
         }
@@ -271,10 +278,21 @@ private:
         return stats.joined;
     }
 
-    bool record(const Column& values, const Fragment* a, const Fragment* b, unsigned w) {
+    bool record(const Column& values, const Fragment* a, const Fragment* b, unsigned w,
+                bool terminal = false) {
         const unsigned length = 1 + (a ? a->length : 0) + (b ? b->length : 0);
         Fragment fragment{values, a, b, w, static_cast<unsigned>(bank.size()), current, length};
         if (values == target) {
+            if (!terminal && !fits.empty()) {
+                if (length > path_limit) return false;
+                auto& fit = fits[stats.fits++];
+                fit.length = emit(fragment, fit.path, path_limit);
+                fit.cost = current;
+                fit.attempts = stats.attempts;
+                // With a forward fit, the reserved work goes to collecting further fits.
+                if (stats.fits == 1) limit += reserved;
+                if (stats.fits < fits.size()) return false;
+            }
             winner = fragment;
             return true;
         }
@@ -328,7 +346,7 @@ private:
             if (value == bad) return false;
             values[i] = value;
         }
-        return (!terminal || values == target) && record(values, a, b, w);
+        return (!terminal || values == target) && record(values, a, b, w, terminal);
     }
 
     FragmentVM& vm;
@@ -338,6 +356,7 @@ private:
     std::uint64_t limit;
     const std::uint64_t reserved;
     Stats& stats;
+    std::span<Fit> fits;
     unsigned current = 0;
     Column target{};
     Fragment winner{};
@@ -356,15 +375,16 @@ extern "C" const char* fragment_opcode(unsigned index) {
 extern "C" int fragment_search(const std::int64_t* wire, std::size_t length, unsigned n,
         unsigned nw, const Spec* specs, const std::uint8_t* data, std::size_t size,
         const unsigned* costs, std::uint64_t budget, std::uint64_t reserved, unsigned timeout_ms,
-        unsigned* program, Stats* stats) {
+        unsigned* program, Stats* stats, Fit* fits, unsigned fit_capacity) {
     if (!wire || !n || n > max_examples || !nw || nw > max_actions ||
-        !specs || !data || !program || !stats || !costs || reserved > budget) return -2;
+        !specs || !data || !program || !stats || !costs || reserved > budget ||
+        fit_capacity > max_fits || (fit_capacity && !fits)) return -2;
     try {
         Deadline deadline(Clock::now() + std::chrono::milliseconds(timeout_ms));
         for (std::size_t i=0; i<size; ++i) if (data[i] >= words.size()) return -2;
         FragmentVM vm;
         WireReader reader(wire, length, vm, deadline);
-        Search search(vm, deadline, n, budget, reserved, *stats);
+        Search search(vm, deadline, n, budget, reserved, *stats, {fits, fit_capacity});
         return search.solve(reader, nw, specs, Action(data, size), costs, program);
     } catch (const DeadlineReached&) { return -3; }
       catch (const UnsupportedExamples&) { return -4; }

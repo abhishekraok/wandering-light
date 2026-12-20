@@ -32,14 +32,15 @@ from wandering_light.stack_pbe import load
 from wandering_light.stack_pbe_eval import grade
 
 from .policy import Policy
+from .rank import pick
 from .search import Solver
 from .words import vocabulary
 
 # Construct once before fork. Neither the engine nor the policy receives a Task.
 SOLVER = None
 POLICY = None
-ATTEMPTS = 0
-JOINS = 0.0
+CONFIG = None
+RANKER = None
 
 
 def solve_one(task):
@@ -55,9 +56,20 @@ def solve_one(task):
         costs = None if POLICY is None else POLICY(task.inputs, task.outputs)
         row.update(
             SOLVER.solve(
-                task.inputs, task.outputs, attempts=ATTEMPTS, costs=costs, joins=JOINS
+                task.inputs,
+                task.outputs,
+                attempts=CONFIG.attempts,
+                costs=costs,
+                joins=CONFIG.joins,
+                fits=CONFIG.fits,
             )
         )
+        candidates = row.get("candidates", [])
+        if candidates:
+            row["selected"] = pick(candidates, SOLVER.words, RANKER)
+            choice = candidates[row["selected"]]
+            for name in ("actions", "program", "cost"):
+                row[name] = choice[name]
         row["search_seconds"] = time.monotonic() - start
         if row["program"] is None:
             if row["termination"] in {"exhausted", "budget", "unsupported", "arena"}:
@@ -69,6 +81,14 @@ def solve_one(task):
             signal.alarm(GRADE_SECONDS)
             try:
                 score = grade(row["program"], task, empty_is_identity=True)
+                if CONFIG.slice == "mine":
+                    for i, c in enumerate(candidates):
+                        label = (
+                            score
+                            if i == row["selected"]
+                            else grade(c["program"], task, empty_is_identity=True)
+                        )
+                        c.update(shown=label.shown, solved=label.solved)
             finally:
                 signal.alarm(0)
             row.update(shown=score.shown, solved=score.solved)
@@ -80,7 +100,7 @@ def solve_one(task):
 
 
 def main():
-    global SOLVER, ATTEMPTS, POLICY, JOINS
+    global SOLVER, CONFIG, POLICY, RANKER
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("payload", type=Path)
     parser.add_argument("out", type=Path)
@@ -96,7 +116,11 @@ def main():
     parser.add_argument("--joins", type=float, default=0.0)
     parser.add_argument("--lift", action="store_true")
     parser.add_argument("--skip-solved", type=Path, nargs="+")
+    parser.add_argument("--fits", type=int, default=1)
+    parser.add_argument("--ranker", type=Path)
     args = parser.parse_args()
+    if args.ranker and args.fits == 1:
+        parser.error("--ranker needs --fits > 1")
     if args.skip_solved and args.slice != "mine":
         parser.error("--skip-solved only applies to mining")
     if not 0 <= args.joins <= 1:
@@ -121,7 +145,19 @@ def main():
         length=args.length,
         risk=args.risk,
     )
-    SOLVER, ATTEMPTS, POLICY, JOINS = solver, args.attempts, policy, args.joins
+    ranker = None
+    if args.ranker:
+        with np.load(args.ranker) as f:
+            training = json.loads(str(f["metadata"]))
+            shared = f["weight"][: -len(training["word_names"])]
+            specific = dict(
+                zip(training["word_names"], f["weight"][len(shared) :], strict=True)
+            )
+            ranker = np.concatenate(
+                (shared, [specific.get(w.name, 0.0) for w in solver.words])
+            )
+        meta.update(ranker_sha256=sha256(args.ranker), ranker_training=training)
+    SOLVER, CONFIG, POLICY, RANKER = solver, args, policy, ranker
     tasks = load(args.payload)
     bands = BANDS
     if args.slice == "world-dev":
