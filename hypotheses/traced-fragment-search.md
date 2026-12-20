@@ -187,3 +187,23 @@ Add the resulting excess log failure odds to the word price (multipliers
 1 and 2). Prediction +2–4 tasks on tune with fewer false fits. Keep the
 adjustment only with an improvement in both figures. Also check how the
 final policy does on world-v3 dev without any adaptation.
+
+## Training on the remaining tasks and using failed fits
+
+At 8ddc20b the larger library, joins and second fit verify 147 of the 641
+remaining training tasks in 182.05 s. Of 494 shown fits 347 fail unseen
+cases. Refit on all 1,559 labels (`lift100-mine.json`, `policy3.npz`,
+4.28 s). The refit at 50k buys no gain. 211/291 vs 213, +2/−4. Adding
+excess failure log odds with weights 1 and 2 scores 210 and 207, with
+53 and 54 wrong fits vs 52. Keep the **second fit**, the new words at
+their fixed price and no failure penalty. The residual harvest is therefore
+unnecessary to reproduce the chosen solver. Evidence at becc46c:
+`round3-50.json`, `r3risk{1,2}.json`.
+
+Recycling temporary stacks matches every output, work count and grade of
+the preceding 50k fixed and trained cells. Times fall to 5.31 and 7.54 s.
+On the 250k direct policy check the six VM capacity stops now spend the
+budget. No program or grade changes. 14.41 s vs 101.73 s under different
+loads, no remaining arena stops (`scratch-{fixed50,lift50,direct250}.json`).
+Measure 100k and 250k with the chosen extensions on tune. Also check the
+marginal control with the extended library.
