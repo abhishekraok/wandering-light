@@ -1412,3 +1412,78 @@ Use the first pair for paired differences. Other repetitions check
 run time and determinism only. This extra accounting includes policy
 training, which the project's [solve-time metric](../docs/metrics.md#cost-to-clear)
 normally excludes.
+
+## Repeating the 10k policy against larger fixed controls
+
+**The 15k fixed control covers all four median time measures.** It
+solves 324 vs **359** learned at 10k, +46/−11 (+5.83 points, 95%
+parent interval +3.40 to +8.41). The gain is 17 at 4+ steps and
+25 beyond whole-program replay. Even 20k fixed trails by 29 (+43/−14,
++4.83 points, +2.36 to +7.47). It uses more solve time in every band.
+No single policy clears the set. As elsewhere, the training cost is
+separate here.
+
+| Policy | Solved / 600 | Elapsed s, all three | Median CPU s | Median call wall / CPU s | Million VM executions |
+|---|---:|---:|---:|---:|---:|
+| Fixed 10k | 311 | 4.76, 4.77, 4.80 | 18.92 | 12.44 / 11.97 | 7.17 |
+| Learned 10k | 359 | 5.40, 4.10, 5.46 | 23.48 | 15.23 / 14.45 | 6.22 |
+| Fixed 15k | 324 | 5.53, 5.54, 5.62 | 24.71 | 17.93 / 17.15 | 10.11 |
+| Fixed 20k | 330 | 6.28, 6.27, 6.26 | 30.01 | 23.21 / 22.13 | 12.54 |
+
+| Reference steps | Solved / 100 at fixed 15k, fixed 20k, learned 10k | Median call seconds in the same order |
+|---|---:|---:|
+| 0–1 | 91, 91, 93 | 0.72, 0.93, 0.55 |
+| 2 | 81, 81, 90 | 1.33, 1.47, 0.64 |
+| 3 | 71, 73, 78 | 2.65, 2.96, 1.55 |
+| 4–5 | 34, 35, 43 | 3.63, 4.54, 2.98 |
+| 6–8 | 31, 33, 34 | 4.33, 5.74, 4.22 |
+| 9+ | 16, 17, 21 | 5.27, 7.50, 5.29 |
+
+The time advantage over 15k is aggregate. At 9+ steps the medians
+are within 0.02 seconds and slightly favor fixed. VM executions
+count uncached word applications on individual examples. A word may
+expand into several basis operations. The execution counts are
+comparable within this solver only.
+
+All non-time fields match across all three copies of each cell. The
+independent audit of repeats two and three agrees on all 3,370
+programs. See `launch/{bracket.sh,rep.py}`, `dev-rep{2,3}-*.json`,
+`audit-directrep.json` (5c6e04e and 4db276a) and `pair-work{10,15,20}.json`.
+
+## Can agreement across different searches resolve false fits?
+
+The earlier two-search selector helped overall on tune but gained no
+long solves. The eight-fit selector saw nearby programs from a single
+ordering, many nearly identical. In the 400k indexed tune cell, 57 of
+72 misses are programs fitting all six shown examples and failing
+held-out. This motivates one more test of *diverse* fits.
+
+Spend 50k attempts each on four deterministic indexed searches with
+10% joins and lifted words. Use full learned costs, fixed costs,
+learned word frequencies, and 1.6 times the conditional correction,
+in that order. Take one fit each. Contrast with a single full-policy
+search at 200k and 400k, using fresh cells on tune. First look only
+at headroom. If an oracle choosing among those four fits cannot
+gain at least eight solves over the better single search and four
+at 4+ steps, stop. Grading the alternatives is only for measuring
+this ceiling. These grades never enter the selector.
+
+If there is room, generate the same four candidates per mining task
+with the existing four-way, parent-held-out first-pass policies.
+Train a small pairwise logistic selector on tasks with at least one
+correct and one incorrect fit. Fit on the mining groups alone. Use
+program simplicity, search effort, approach identity and agreement
+between candidates. Measure semantic agreement also on unlabeled
+inputs made by swapping a shown argument or perturbing integers
+and lists. Use regularization 5 and equal weight per task. Compare
+the selector with and without these probes to always taking the
+first available candidate. Grade only the final choice for the
+actual score.
+
+Predict that semantic agreement helps over taking the first fit.
+Require a gain on tune of at least five over the 200k single, at
+least two at 4+ steps, three overall over taking the first, and a
+gain over enough single-policy work to cover summed search and
+selection wall and CPU. Use 400k then 800k if necessary. Prefer the
+simpler selector if within one solve. Use no dev data for selection
+and no dev run without a new registration.
