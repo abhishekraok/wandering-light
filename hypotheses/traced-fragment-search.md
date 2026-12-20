@@ -1352,3 +1352,28 @@ covering learned on all four medians. Expect 15k to cover the sum of
 solve calls, and 20k to cover the entire process. The [one-harvest
 comparison](#charging-the-search-that-trained-the-policy) may reuse the
 same controls. No further choice of the search policy from dev.
+
+## Shared list deadline on tune and dev plan
+
+The corrected tune comparison passes the earlier rule. At 100 ms,
+fixed prices give 190 → 193, 191 → 193 and 191 → 192. Learned
+prices give 207 → 209, 206 → 207 and 207 → 211. At 1,500 ms,
+all three repeats give 213 → 217 fixed and 217 → 219 learned.
+The longer bands give 68 → 71 and 76 → 77. No per-task work limit
+was exceeded or late answer accepted. The largest overrun on a call
+that used the fallback fell from 9.81 ms to 0.35 ms. On the full set
+of 6,984 calls, 66 finished late, all misses. The largest overshoot
+was 3.62 ms and no safety alarm fired. Evidence `retryic*.json`,
+`launch/retryic.sh` and `launch/indexed-corrected.patch`.
+
+**Freeze the dev check.** Repeat the same comparison on 600 dev
+tasks. Four settings per deadline (direct and indexed, each with
+fixed or learned prices), three runs each, 100 and 1,500 ms, at
+most 1M attempts per task, 10% joins in work and clock, extended
+vocabulary, unchanged `clean-p2.npz`. Same checks for overrun,
+work and grading as the main curve. Keep the first pairs for
+uncertainty and show all repeat counts. Predict at least five extra
+solves from list decomposition at the longer deadline with both
+policies. Distinguish this from changing the policy with the solver
+fixed, where I expect fewer than 15 net gains at 1,500 ms. Report
+the effect even if these predictions fail.

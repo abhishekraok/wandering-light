@@ -62,6 +62,7 @@ def solve_one(task):
         # A deliberate solve deadline is an evaluation budget. The separate
         # safety timeout (including the grader alarm) stays unscored.
         allowance = CONFIG.solve_ms / 1000 if CONFIG.solve_ms else None
+        decompose = CONFIG.indexed and list_output(task.outputs)
         remaining = allowance - (time.monotonic() - start) if allowance else 120
         if remaining <= 0:
             return row | {
@@ -73,14 +74,13 @@ def solve_one(task):
                 "attempts": 0,
                 "executions": 0,
             }
-        decompose = CONFIG.indexed and list_output(task.outputs)
         direct = CONFIG.attempts // 2 if decompose else CONFIG.attempts
         row.update(
             SOLVER.solve(
                 task.inputs,
                 task.outputs,
                 attempts=direct,
-                seconds=remaining,
+                seconds=remaining / 2 if decompose and allowance else remaining,
                 forward_fraction=1 - CONFIG.joins if CONFIG.timed_joins else None,
                 costs=costs,
                 joins=CONFIG.joins,
@@ -89,7 +89,10 @@ def solve_one(task):
                 effect=EFFECT,
             )
         )
-        if decompose and row["termination"] in {"budget", "exhausted"}:
+        if decompose and (
+            row["termination"] in {"budget", "exhausted"}
+            or (allowance and row["termination"] == "timeout")
+        ):
             run_body.cache_clear()
             signal.signal(signal.SIGALRM, _alarm)
             signal.alarm(GRADE_SECONDS)
@@ -101,9 +104,13 @@ def solve_one(task):
                     task.outputs,
                     attempts=CONFIG.attempts - direct,
                     joins=CONFIG.joins,
+                    deadline=start + allowance if allowance else None,
+                    timed_joins=CONFIG.timed_joins,
                 )
             finally:
                 signal.alarm(0)
+                # Charge verification cleanup to this call on every route.
+                run_body.cache_clear()
             row["indexed_attempts"] = fallback["attempts"]
             for name in ("attempts", "executions", "join_attempts", "retained"):
                 fallback[name] += row[name]
@@ -118,7 +125,16 @@ def solve_one(task):
         row["search_cpu_seconds"] = process_time() - cpu_start
         if allowance and (
             row["termination"] == "timeout"
-            or (row["program"] is not None and row["search_seconds"] > allowance)
+            or (
+                row["search_seconds"] > allowance
+                and (
+                    row["program"] is not None
+                    or (
+                        "indexed_attempts" in row
+                        and row["termination"] in {"budget", "exhausted"}
+                    )
+                )
+            )
         ):
             # Include serialization and expansion in time to return a solution.
             row.update(
@@ -200,11 +216,9 @@ def main():
         not 1 <= args.solve_ms < 120000 or args.fits != 1
     ):
         parser.error("--solve-ms requires 1-119999 milliseconds and --fits 1")
-    if args.indexed and (
-        args.attempts < 2 or args.fits != 1 or args.trace or args.solve_ms
-    ):
+    if args.indexed and (args.attempts < 2 or args.fits != 1 or args.trace):
         parser.error(
-            "--indexed needs a first-fit attempt budget of at least two, without a clock or trace"
+            "--indexed needs a first-fit attempt budget of at least two, without a trace"
         )
     if args.timed_joins and not (args.solve_ms and args.joins):
         parser.error("--timed-joins needs --solve-ms and --joins")

@@ -147,10 +147,15 @@ the first block with one of the options below, keeping `--lift --joins .1`.
 | `--attempts 50000` | Primary equal-work comparison. |
 | `--attempts 100000 --indexed` | Reserve half the attempts on list outputs to infer a filter or an indexed map. |
 | `--attempts 1000000 --indexed` | Same decomposition with more search. |
+| `--attempts 1000000 --solve-ms 1500 --timed-joins --indexed` | Share the deadline with the list subproblems. |
 
-The two indexed runs share the attempt limit between the outer search
-and inner searches. They check the combined program on every shown
-input. Use `--indexed` only with an attempt cap and no time limit.
+With `--indexed`, tasks with list answers reserve half the attempts
+for a second search if the first fails. With a clock, the first
+search also gets half the time left after pricing. The second uses
+the remaining time to infer a filter or a length and indexed item.
+It must assemble a single mark-28 program and replay it on all shown
+inputs before returning. The outer clock includes this work. Other
+tasks use the full budget for direct search.
 
 To rebuild the policy, run these commands with the same variables. Both
 mining passes exclude the tuning groups in train. The first verified

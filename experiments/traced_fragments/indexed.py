@@ -1,5 +1,8 @@
 """Infer examples for a filter or synthesize a length and indexed item."""
 
+import signal
+import time
+
 from wandering_light.macro_actions import expand_program
 from wandering_light.stack_machine import (
     Int,
@@ -33,7 +36,17 @@ def _spread(pairs):
     return [pairs[i * (len(pairs) - 1) // 15] for i in range(16)]
 
 
-def solve_indexed(solver, policy, inputs, outputs, *, attempts, joins):
+def solve_indexed(
+    solver,
+    policy,
+    inputs,
+    outputs,
+    *,
+    attempts,
+    joins,
+    deadline=None,
+    timed_joins=False,
+):
     """Search only shown examples and charge both subproblems to one attempt cap."""
     result = {
         "program": None,
@@ -66,11 +79,27 @@ def solve_indexed(solver, policy, inputs, outputs, *, attempts, joins):
         if budget <= 0:
             result["termination"] = "budget"
             return None
+        if deadline is not None and time.monotonic() >= deadline:
+            result["termination"] = "timeout"
+            return None
         try:
             costs = policy(xs, ys) if policy is not None else None
-            row = solver.solve(xs, ys, attempts=budget, costs=costs, joins=joins)
+            clock = {}
+            if deadline is not None:
+                # Only split the time left after constructing the subproblem
+                # and predicting its prices.
+                left = deadline - time.monotonic()
+                if left <= 0:
+                    result["termination"] = "timeout"
+                    return None
+                clock["seconds"] = left * (budget / (attempts - result["attempts"]))
+                if timed_joins:
+                    clock["forward_fraction"] = 1 - joins
+            row = solver.solve(
+                xs, ys, attempts=budget, costs=costs, joins=joins, **clock
+            )
         except TimeoutError:
-            result["termination"] = "timeout"
+            result["termination"] = "indexed_safety_timeout"
             return None
         except (MachineError, ValueError) as exc:
             result.update(termination="error", error=str(exc))
@@ -91,15 +120,41 @@ def solve_indexed(solver, policy, inputs, outputs, *, attempts, joins):
 
     def verify(program, labels, route):
         program = (*program, *cleanup)
+        safety = None
         try:
+            if deadline is not None:
+                # The worker arms a separate safety alarm. During Python
+                # replay, shorten it if a single input could overrun the
+                # solve budget. Never extend an earlier safety deadline.
+                guard, _ = signal.getitimer(signal.ITIMER_REAL)
+                start = time.monotonic()
+                if start >= deadline:
+                    result["termination"] = "timeout"
+                    return None
+                if deadline - start < guard:
+                    safety = start + guard
+                    signal.setitimer(signal.ITIMER_REAL, deadline - start)
             for xs, ys in zip(given, wanted, strict=True):
+                if deadline is not None and time.monotonic() >= deadline:
+                    result["termination"] = "timeout"
+                    return None
                 replay = run_program(program, xs)
+                if deadline is not None and time.monotonic() >= deadline:
+                    result["termination"] = "timeout"
+                    return None
                 if isinstance(replay, str) or replay[0] != ys:
                     result["termination"] = "exhausted"
                     return None
         except TimeoutError:
-            result["termination"] = "timeout"
+            result["termination"] = (
+                "timeout" if safety is not None else "indexed_safety_timeout"
+            )
             return None
+        finally:
+            if safety is not None:
+                signal.setitimer(
+                    signal.ITIMER_REAL, max(1e-6, safety - time.monotonic())
+                )
         return result | {
             "program": program,
             "actions": labels,
@@ -146,7 +201,9 @@ def solve_indexed(solver, policy, inputs, outputs, *, attempts, joins):
                 found := verify(program, ("indexed-filter",), "indexed-filter")
             ) is not None:
                 return found
-        if result["termination"] in {"timeout", "error", "arena"}:
+        if result["termination"] in {"error", "arena", "indexed_safety_timeout"} or (
+            result["termination"] == "timeout" and deadline is None
+        ):
             return result
         break
 

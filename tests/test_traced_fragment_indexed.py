@@ -1,3 +1,8 @@
+from types import SimpleNamespace
+
+import pytest
+
+from experiments.traced_fragments import indexed
 from experiments.traced_fragments.indexed import list_output, solve_indexed
 from experiments.traced_fragments.search import Solver
 from experiments.traced_fragments.words import vocabulary
@@ -95,9 +100,95 @@ def test_indexed_filter_captures_threshold_and_keeps_all_matching_duplicates():
     assert stack == parse_stack("(5 5)", basis=BASIS)
 
 
-def test_runner_charges_the_direct_and_nested_search(monkeypatch):
-    from types import SimpleNamespace
+def test_nested_clock_is_split_after_pricing_and_charges_all_subcalls(monkeypatch):
+    solver = solver_with("add")
+    times = []
+    now = [1.0]
+    monkeypatch.setattr(indexed, "time", SimpleNamespace(monotonic=lambda: now[0]))
 
+    def price(xs, ys):
+        now[0] += 0.012
+        return [w.cost for w in solver.words]
+
+    def solve(xs, ys, **kwargs):
+        times.append((kwargs["seconds"], kwargs["forward_fraction"]))
+        now[0] += 0.05
+        return solver.solve(xs, ys, **kwargs)
+
+    result = solve_indexed(
+        SimpleNamespace(solve=solve),
+        price,
+        ("2", "3"),
+        ("(0 1)", "(0 1 2)"),
+        attempts=150,
+        joins=0.1,
+        deadline=1.3,
+        timed_joins=True,
+    )
+    assert result["termination"] == "found"
+    assert times[0] == pytest.approx((0.288 / 3, 0.9))
+    assert times[1] == pytest.approx((0.226, 0.9))
+    assert len(times) == 2
+
+
+def test_indexed_safety_alarm_is_distinct_from_a_spent_clock(monkeypatch):
+    def fail(xs, ys):
+        raise TimeoutError
+
+    def forbidden(xs, ys):
+        pytest.fail("no time left for prediction")
+
+    monkeypatch.setattr(indexed, "time", SimpleNamespace(monotonic=lambda: 1.0))
+    for price, limit, expected in [
+        (fail, 1.3, "indexed_safety_timeout"),
+        (forbidden, 0.9, "timeout"),
+    ]:
+        row = solve_indexed(
+            None, price, ("2",), ("(0 1)",), attempts=120, joins=0.1, deadline=limit
+        )
+        assert row["termination"] == expected
+        assert row["attempts"] == 0
+
+
+@pytest.mark.parametrize(
+    ("remaining", "expected"), [(10.0, "timeout"), (0.1, "indexed_safety_timeout")]
+)
+def test_replay_shortens_only_a_later_safety_alarm(monkeypatch, remaining, expected):
+    solver = solver_with("add")
+    alarms = []
+    clock = [10.0]
+
+    def slow(program, xs):
+        clock[0] += 0.1
+        raise TimeoutError
+
+    monkeypatch.setattr(indexed, "time", SimpleNamespace(monotonic=lambda: clock[0]))
+    monkeypatch.setattr(indexed, "run_program", slow)
+    monkeypatch.setattr(
+        indexed,
+        "signal",
+        SimpleNamespace(
+            ITIMER_REAL=0,
+            getitimer=lambda _: (remaining, 0),
+            setitimer=lambda _, seconds: alarms.append(seconds),
+        ),
+    )
+    row = solve_indexed(
+        solver,
+        None,
+        ("2", "3"),
+        ("(0 1)", "(0 1 2)"),
+        attempts=150,
+        joins=0.0,
+        deadline=10.5,
+    )
+    assert row["program"] is None
+    assert row["termination"] == expected
+    assert alarms == pytest.approx([0.5, 9.9] if remaining > 1 else [])
+
+
+@pytest.mark.parametrize("timed", [False, True])
+def test_runner_charges_the_direct_and_nested_search(monkeypatch, timed):
     from experiments.traced_fragments import run
 
     task = SimpleNamespace(
@@ -112,8 +203,8 @@ def test_runner_charges_the_direct_and_nested_search(monkeypatch):
         fits=1,
         joins=0.1,
         trace=False,
-        solve_ms=None,
-        timed_joins=False,
+        solve_ms=100 if timed else None,
+        timed_joins=timed,
         indexed=True,
     )
 
@@ -130,12 +221,24 @@ def test_runner_charges_the_direct_and_nested_search(monkeypatch):
 
     def direct(xs, ys, *, attempts, **kwargs):
         assert attempts == 50
+        if timed:
+            assert kwargs["seconds"] == pytest.approx(0.045)
+            assert kwargs["forward_fraction"] == 0.9
+            return miss(attempts) | {"termination": "timeout"}
         return miss(attempts)
 
-    def fallback(solver, policy, xs, ys, *, attempts, joins):
+    def fallback(solver, policy, xs, ys, *, attempts, joins, deadline, timed_joins):
+        assert timed_joins == timed
+        if timed:
+            assert deadline == pytest.approx(10.1)
+        else:
+            assert deadline is None
         assert attempts == 51
         return miss(attempts)
 
+    if timed:
+        ticks = iter([10, 10.01, 10.09])
+        monkeypatch.setattr(run, "time", SimpleNamespace(monotonic=lambda: next(ticks)))
     monkeypatch.setattr(run, "SOLVER", SimpleNamespace(solve=direct))
     monkeypatch.setattr(run, "CONFIG", config)
     monkeypatch.setattr(run, "solve_indexed", fallback)
