@@ -142,6 +142,7 @@ the first block with one of the options below, keeping `--lift --joins .1`.
 
 | Options | What changes |
 |---|---|
+| `--attempts 1000000 --solve-ms 100 --timed-joins` | Deadline curve. Substitute 5, 20, 100, 500 or 1500 ms. |
 | `--attempts 10000` | Reproducible short search without a clock. Try 15k fixed for the larger control. |
 | `--attempts 50000` | Primary equal-work comparison. |
 | `--attempts 100000 --indexed` | Reserve half the attempts on list outputs to infer a filter or an indexed map. |

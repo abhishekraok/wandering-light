@@ -929,3 +929,60 @@ Prefer a single augmentation if within one solve summed across the
 caps. Require the gain also to beat an original-policy control covering
 call time and solver CPU (1.5× and then 2× attempts if needed).
 Stop on tune unless these criteria pass. No new inference features.
+
+## Five matched deadlines and the cost of returning the answer
+
+![Solve rates by deadline and gains from learning](../reports/traced-fragment-search-20261220/deadlines.png)
+
+The learned search gains **55 or 56 at 5 ms**, 35–41 at 20 ms, 15–19
+at 100 ms, 10–12 at 500 ms and 4–6 at 1.5 s. Each row uses the same
+frozen search and the same one-million-attempt ceiling. Wall and CPU
+sum over solve calls, including failures and model inference. The
+intervals in the figure are for sampling source questions in the first
+pair. They exclude zero at the three shorter deadlines before adjusting
+for multiple comparisons. The other two are inconclusive.
+
+| Deadline | First, fixed → learned / 600 | Second | Third | First at 4+ steps / 300 | First beyond full replay / 461 |
+|---|---:|---:|---:|---:|---:|
+| 5 ms | 212 → 267 | 212 → 268 | 208 → 263 | 37 → 47 | 113 → 148 |
+| 20 ms | 288 → 329 | 292 → 327 | 290 → 327 | 64 → 79 | 173 → 198 |
+| 100 ms | 334 → 353 | 336 → 351 | 335 → 352 | 87 → 92 | 210 → 221 |
+| 500 ms | 356 → 366 | 354 → 366 | 355 → 367 | 95 → 100 | 226 → 234 |
+| 1,500 ms | 369 → 375 | 369 → 375 | 371 → 375 | 107 → 108 | 238 → 242 |
+
+| First pair | Wall s | CPU s | Million word executions | Late joins |
+|---|---:|---:|---:|---:|
+| 5 ms | 2.41 → 2.19 | 2.24 → 2.08 | 1.14 → 0.65 | 40 → 36 |
+| 20 ms | 7.69 → 6.33 | 7.26 → 6.03 | 3.66 → 2.25 | 10 → 10 |
+| 100 ms | 30.07 → 24.51 | 28.84 → 23.48 | 13.29 → 8.17 | 13 → 6 |
+| 500 ms | 123.16 → 101.76 | 118.18 → 97.70 | 44.98 → 27.03 | 45 → 36 |
+| 1,500 ms | 314.04 → 271.66 | 301.61 → 260.53 | 97.97 → 63.85 | 32 → 50 |
+
+The independent grader agreed on all 12,364 programs across 30 cells
+at 3572ceb and its documentation-only successor 4841fb5. Evidence
+`dev-bound*.json`, `pair-bound*.json`, `audit-bound*.json` and
+`launch/deadlines.py`. Each deadline changes the point at which the
+solver switches to joins, so these are fresh calls. They are not a
+single anytime trajectory. Late joins fitted the shown examples in
+the native solver and missed the Python return deadline. None were
+graded or credited.
+
+**New training examples at 4841fb5.** Applying programs to new inputs
+adds 1,387 goals. Composing them gives 1,400. New inputs alone give
+202/291 on tune at 10k vs 197, but only one more long solve and 212
+at 50k vs 213. Composition scores 194/208 at 10k/50k and combining
+the sources scores 198/209. No variant passes. Evidence
+`launch/augment.{py,sh}`, `augment.rows.jsonl`, `augment-*.npz`
+and `aug-*.json`. Keep the original training recipe.
+
+**Next check on train only.** Profile time spent releasing the native
+search state as part of the call at 20 ms, 1.5 s and without a deadline
+at 50k. Check whether any late returns occur on tune as well. If
+releasing search state costs at least 5% of aggregate search time at
+either of the larger budgets, try contiguous storage for per-call
+tables. Keep identical algorithms, caps and charges for both policies.
+Require every non-time field to match at 10k and 50k on tune, and
+at least 10% less summed CPU at 50k or at least three more 1.5 s
+solves on tune before adoption. Check memory use and retain full
+cleanup inside the deadline. Register the comparison before any
+updated dev runs.

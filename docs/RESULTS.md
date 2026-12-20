@@ -28,7 +28,7 @@ policy reaches **399/600 (66.5%)**. Fixed costs give 392 at 1M and
 algorithm itself accounts for much of the improvement over previous
 solvers. The test split is still locked.
 
-[Figure](../reports/traced-fragment-search-20261220/figure.png) · [Record](../hypotheses/traced-fragment-search.md) · [Run it](GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
+[Deadlines](../reports/traced-fragment-search-20261220/deadlines.png) · [Attempt counts](../reports/traced-fragment-search-20261220/figure.png) · [Record](../hypotheses/traced-fragment-search.md) · [Run it](GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
 
 ## Traced values — search, then train (600 traced dev tasks, three seeds)
 
