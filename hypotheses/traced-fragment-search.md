@@ -1,5 +1,15 @@
 # Can the solver learn which stack fragments to try first from its own searches?
 
+**Finding, December 20.** At 20 ms per task, learning which stack words
+to try from 1,412 verified search solutions raises dev solves from **293
+to 331 of 600** with the stronger schedule. The three paired gains are
+38, 42 and 43. On the 461 tasks no complete training program solves,
+the first gain is 26. At 50k attempts without the short deadline the
+gap shrinks to 19, below the preregistered 24. At 1M attempts the
+difference is inconclusive. [Figure and transfer tests](#generalization-and-the-stronger-deadline-comparison)
+· [Reproduce](../docs/GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs).
+The 300-task test split remains locked.
+
 ## Registration, 2026-12-20
 
 **Prediction.** Learning the costs of stack words from verified training
@@ -471,12 +481,95 @@ as a function of the index and original arguments. If a target is a
 subsequence, try a predicate on input elements. Call the same search and
 pricing policy on the derived examples and compose the resulting
 mark-28 code with captured inputs. Grade the complete program.
-Use 100k direct search as a control and also compare to 50k. Use 100k direct on scalar-output tasks in both arms.
+Compare against 100k of direct search and the original 50k results.
+Give scalar tasks 100k direct attempts in both arms.
 
 Test both fixed and learned costs on tune. My prediction is at least
 three net solves above the 100k conditional solver in aggregate and at
 least one at four or more reference steps. Keep only if those bars
 hold and at most one original 50k list success is lost. Count all subcalls
-and include composition in the timed solve. If the thresholds are met, compare on dev with and without learned prices in the extended
-solver and report whether it helps beyond the original policy. No
+and include composition in the timed solve. If the thresholds are met,
+compare on dev with and without learned prices in the extended solver and report whether it helps beyond the original policy. No
 further training or reference information.
+
+## Generalization and the stronger deadline comparison
+
+![Paired solve rates by reference step count and effect of the learned costs](../reports/traced-fragment-search-20261220/figure.png)
+
+Independent stock Python replay of the first 27 traced dev cells matches
+the shown and solved flags on **11,755 returned programs** (including
+repeats). Checks of 3,136 programs in the two mining runs and 334 on
+world dev also match. No incomplete checks. The 1,224 different mining
+programs solve 139/600 dev tasks with perfect selection. The other 461
+cannot be solved by replaying any of them. At 20 ms the first pair on
+those 461 is 111 → 162, +52/−1. At 50k it is 231 → 244, +27/−14
+(p = .060). Across all 600, 23 of the 35 gained at 50k use a new
+fragment tree even after commuting symmetric operands. Unseen syntax
+is a weaker test than ruling out every complete mined program on a
+particular task. Neither rules out reusing parts of programs.
+
+**Reserving time works.** The new stopping rule switches from forward
+search to joining known partial results when 90% of the search clock
+or 45k forward attempts run out, whichever comes first. The outer timer
+also charges features, predicted costs and program expansion. It
+rejects answers returned after 20 ms. The native deadline is polled
+and a worker can spend a little longer returning a miss.
+
+| 20 ms per task with time reserved | First | Second | Third |
+|---|---:|---:|---:|
+| Fixed costs | 293 | 285 | 288 |
+| Learned word frequencies | 292 | 294 | 294 |
+| Prices learned from KodCode only | 322 | 318 | 320 |
+| **Learned from both search rounds** | **331** | **327** | **331** |
+| Of those, 4+ reference steps (fixed → learned) | 67 → 84 | 65 → 80 | 60 → 83 |
+| No mining program solves the task (fixed → learned) | 175 → 201 | 171 → 197 | 171 → 200 |
+| CodeI/O and hand-written, fixed → KodCode only | 181 → 196 | 178 → 194 | 180 → 196 |
+| World-v3 dev, fixed → learned | 50 → 48 | 51 → 48 | 53 → 51 |
+
+The follow-up passes the registered bar, including the slowest repeat.
+First pair **+53/−15, +6.3 points** (95% paired interval +3.7 to +9.2,
+sign p = 4.1e−6, question-level swap p = 5.0e−6). Learning increased
+solves at 4+ reference steps (+24/−7, p = .0033) and outside complete
+program reuse (+40/−14, p = .00054). Even the fit on 919 KodCode-only
+searches helps other sources (+21/−6 of 369, p = .0059). The source
+check transfers the **weights**, not the hand-built vocabulary or the
+research design. It does not extend to world-v3. The subgroup tests
+are descriptive and unadjusted.
+
+First pair aggregate solve calls take 7.76 s fixed vs 6.41 s learned,
+including prediction. The fixed solver needs 2.28M attempts and 3.50M
+VM executions against 1.54M and 2.24M learned. Full elapsed time including
+startup and grading is 4.24 vs 4.27 s, 13.57 vs 14.38 CPU seconds.
+Grading 408 returned programs vs 367 costs extra. This is a gain at
+fixed **per-task inference** time. The 13-point figure without a join
+reserve overstates the difference against the stronger solver.
+
+At fa51247 the timing check on tune was 153/161 vs 173/176 of 291.
+The subsequent dev and world comparisons regrade 4,579 and 549 programs
+without a mismatch. Raw `reserve-{fix,fit}-{a,b}.json` on tune,
+`{dev,world}-reserve-*.json`, `audit-*.json` and `pair-*.json`.
+The [comparison code](../experiments/traced_fragments/compare.py) uses
+only recorded results. [Replay](../experiments/traced_fragments/audit.py)
+has access to the answers only for the post-run diagnostic.
+
+## Indexed list subproblems on train and evaluation plan
+
+The [indexed solver](../experiments/traced_fragments/indexed.py) first
+tries a predicate when the target is a subsequence that selects all
+instances of each retained value. Otherwise it derives the length and
+computes items as a function of the index and captured arguments. It
+uses at most 16 examples per subproblem and verifies the composed mark-28
+quotation on all shown inputs. At fa51247 this scores **216 vs 213**
+at 100k on tune with the policy, +3/−0 including two gains at 4+ steps.
+All three used indexed maps. With fixed prices it scores 209 vs 201,
++9/−1. Total call time falls from 37.55 to 31.51 s learned and from
+37.23 to 33.33 s fixed. Files `index-{fixed,learn,base,standard}.json`.
+This meets the gate, including retaining the 50k list successes.
+
+Freeze 100k for the matched comparison with the solver above. Compare
+fixed and learned and the extra effect over both respective original
+100k runs. Also check the same 50/50 split of attempts for list outputs
+at the already designated 1M scale, both price settings. Keep the learned
+policy unchanged, no dev-based parameter changes. Predict a gain for both
+policies. If the fixed-cost solver alone improves, credit decomposition
+and say so. Regrade all returned programs.

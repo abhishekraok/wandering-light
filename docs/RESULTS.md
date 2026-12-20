@@ -10,6 +10,25 @@ The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16
 
 [Record](../hypotheses/program-embeddings.md) · [Paired timing and coverage](../reports/program-embeddings-20261024/README.md)
 
+## Traced values — learning to order stack fragments
+
+**20 ms per task, 600 dev tasks.** With the same 204 stack words,
+search algorithm and final joins, a policy fitted to 1,412 verified
+training solutions solves **331 vs 293** for fixed costs. That is +6.3
+points (95% paired interval +3.7 to +9.2). Three trials add 38, 42
+and 43 solves. On 461 tasks no training program could solve by replay,
+the first pair is 201 vs 175. Training on KodCode alone adds 15–16
+solves on 369 tasks from other sources. World-v3 dev shows no benefit.
+
+At the original 50k attempt cap, 376 vs 357 misses the predicted
+24-task gain. The gap is only five against a more expensive 100k
+control. The search algorithm itself accounts for much of the advance
+over earlier solvers. At 1M attempts it solves 394 with learned costs
+and 383 with fixed costs in 159 and 120 seconds respectively. That
+difference is inconclusive. The test split is still locked.
+
+[Figure](../reports/traced-fragment-search-20261220/figure.png) · [Record](../hypotheses/traced-fragment-search.md) · [Run it](GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
+
 ## Traced values — search, then train (600 traced dev tasks, three seeds)
 
 BEST's search verified programs for 476 of 2,867 `stack_pbe_traced_v1` training tasks. Retraining BEST's recipe from scratch with them added, at matched rows and updates, lifts traced dev from **14.1% to 18.8%** (seeds 0–2: control 90 / 83 / 80, treatment 109 / 118 / 111): mean net +28.3 tasks against a registered bar of 10, ahead in every seed pair. Most of the gain is in short programs (80% in the three shortest step bands), and few gained tasks reuse a harvested program verbatim. Offering the same programs as a library without retraining gains 10 over BEST's 89.

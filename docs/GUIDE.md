@@ -100,6 +100,70 @@ public, so no token is needed) and the search it runs under. It changes
 only with a cohort measurement on
 [best-system-command (#158)](https://github.com/abhishekraok/wandering-light/issues/158).
 
+### Solve traced tasks with learned stack fragment costs
+
+Use the [fragment experiment](../hypotheses/traced-fragment-search.md)
+for `stack_pbe_traced_v1`. It needs a C++20 compiler and the private
+train and dev payloads. The commands below run from the repo root on
+UltraDesk. They keep outputs in the main checkout. The policy is a 262 KiB
+file of word costs, learned feature weights and training metadata. To try the saved policy,
+run the first block.
+
+```bash
+uv sync --extra dev --extra experiments
+main="$HOME/repos/wandering-light"
+data="$main/checkpoints/traced-values-20261207/payloads-test-carve"
+train="$data/stack_pbe_traced_v1_train.jsonl.gz"
+dev="$data/stack_pbe_traced_v1_dev.jsonl.gz"
+policy="$main/checkpoints/traced-replay-20261220/clean-p2.npz"
+out=$(mktemp -d "$main/checkpoints/fragments.XXXXXXXX")
+fragment_run() {
+  systemd-run --user --scope -p MemoryMax=12G -p MemorySwapMax=0 -- \
+    taskset -c 0-7 env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+    .venv/bin/python -m "experiments.traced_fragments.$1" "${@:2}"
+}
+fragment_run run "$dev" "$out/learned.json" --slice all --attempts 50000 \
+  --lift --joins .1 --model "$policy"
+```
+
+The summary has per-band solves and terminations. The neighboring
+`.rows.jsonl` file includes the expanded mark-28 programs, attempts,
+VM executions, call times and grades. Remove `--model "$policy"` for the
+fixed-cost control. Add `--solve-ms 20` to both commands to enforce the
+original 20 ms call budget. Also pass `--timed-joins` to both for the stronger deadline comparison.
+The solver will set aside 10% of the remaining search time for joins.
+Use a fresh process and output
+name for each cell. One attempt tries one word across shown examples or
+one final join probe. Calling the grader uses the hidden examples once
+search has chosen the program. A missing grade stays unscored.
+
+To rebuild the policy, run these commands with the same variables. Both
+mining passes exclude the tuning groups in train. The first verified
+program for a task wins. No pre-existing checkpoint is needed.
+
+```bash
+fragment_run run "$train" "$out/mine1.json" --slice mine --attempts 50000
+fragment_run policy "$train" "$out/p1.npz" "$out/mine1.rows.jsonl"
+fragment_run run "$train" "$out/mine2.json" --slice mine --attempts 100000 \
+  --model "$out/p1.npz"
+fragment_run policy "$train" "$out/p2.npz" \
+  "$out/mine1.rows.jsonl" "$out/mine2.rows.jsonl"
+```
+
+For the paired readout and independent replay, use the following commands.
+The optional `--mine` in the audit checks whether any complete training
+program solves each task. It can take longer than search.
+
+```bash
+fragment_run run "$dev" "$out/control.json" --slice all --attempts 50000 --lift --joins .1
+fragment_run run "$dev" "$out/refit.json" --slice all --attempts 50000 --lift --joins .1 \
+  --model "$out/p2.npz"
+fragment_run audit "$dev" "$out/audit.json" "$out/control.json" "$out/refit.json" \
+  --mine "$out/mine1.rows.jsonl" "$out/mine2.rows.jsonl"
+fragment_run compare "$out/control.json" "$out/refit.json" "$out/delta.json" \
+  --mine "$out/mine1.rows.jsonl" "$out/mine2.rows.jsonl" --audit "$out/audit.json"
+```
+
 ### Solve a typed-list task
 ```python
 from wandering_light.common_functions import basic_fns   # wl-core-v1, 118 functions
