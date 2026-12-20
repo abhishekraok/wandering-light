@@ -27,7 +27,7 @@ struct ListPrefix {
     std::array<Id, 8> values;
     unsigned size = 0;
 
-    ListPrefix(const Values& arena, Id list) {
+    ListPrefix(const auto& arena, Id list) {
         while (list != Values::empty_list && size < values.size()) {
             values[size++] = arena[list].head;
             list = arena[list].tail;
@@ -39,7 +39,7 @@ struct ListPrefix {
     }
 };
 
-Effect describe_effect(const Values& arena, const Column& partial, const Column& target,
+Effect describe_effect(const auto& arena, const Column& partial, const Column& target,
                        unsigned n) {
     Effect features{};
     for (unsigned i = 0; i < n; ++i) {

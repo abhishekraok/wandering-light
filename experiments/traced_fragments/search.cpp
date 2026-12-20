@@ -2,6 +2,7 @@
 // A word can use the top zero, one or two temporaries. Cache their effects on
 // every shown stack, so appending a program never replays its prefix.
 #include "effect.hpp"
+#include "table.hpp"
 
 #include <deque>
 
@@ -13,7 +14,7 @@ constexpr unsigned max_contrasts = 128;
 constexpr unsigned value_bits = std::bit_width(arena_capacity - 1);
 static_assert(2 * value_bits + std::bit_width(max_actions - 1) <= 64);
 
-using FragmentVM = StackVM<true>;
+using FragmentVM = StackVM<true, ValueArena<IdTable, IdTable, 1024>>;
 
 struct Spec {
     unsigned start, count, left, right, commutes;
@@ -229,8 +230,8 @@ private:
     }
 
     const Fragment* lookup(const Column& values) const {
-        auto found = seen.find(values);
-        return found == seen.end() ? nullptr : found->second;
+        auto found = seen.find(Hash{}(values), [&](Id i) { return bank[i].values == values; });
+        return found == seen.end() ? nullptr : &bank[found->second];
     }
 
     static bool invert_number(Inverse inverse, std::int64_t goal, std::int64_t left,
@@ -344,6 +345,7 @@ private:
     bool record(const Column& values, const Fragment* a, const Fragment* b, unsigned w,
                 bool terminal = false) {
         const unsigned length = 1 + (a ? a->length : 0) + (b ? b->length : 0);
+        if (bank.size() >= bad) throw ArenaFull{};
         Fragment fragment{values, a, b, w, static_cast<unsigned>(bank.size()), current, length};
         if (values == target) {
             if (!terminal && !fits.empty()) {
@@ -373,17 +375,13 @@ private:
         // Avoid filling the chart with constant functions. Keep input copies
         // and literal pushes even when their observed results are constant.
         if (a && !varies && n > 1) return false;
-        auto [entry, added] = seen.try_emplace(values, nullptr);
-        if (!added) return false;
+        if (lookup(values)) return false;
         if (effect && a) {
             fragment.cost += effect_penalty(values);
-            if (fragment.cost > max_cost) {
-                seen.erase(entry);
-                return false;
-            }
+            if (fragment.cost > max_cost) return false;
         }
         bank.push_back(fragment);
-        entry->second = &bank.back();
+        seen.emplace(Hash{}(values), fragment.ordinal);
         ++stats.retained;
         layers[fragment.cost][kind == Kind::integer ? 1 : 2].push_back(&bank.back());
         return false;
@@ -443,8 +441,7 @@ private:
     std::vector<Move> moves;
     std::deque<Fragment> bank;
     std::array<Layer, max_cost+1> layers;
-    std::unordered_map<Column, const Fragment*, Hash> seen;
-    std::unordered_map<std::uint64_t, Id> memo;
+    IdTable seen, memo;
 };
 }  // namespace
 

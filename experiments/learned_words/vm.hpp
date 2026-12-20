@@ -91,10 +91,11 @@ struct Value {
     unsigned size = 1;
 };
 
-class Values {
+template<class Integers = std::unordered_map<std::int64_t, Id>,
+         class Lists = std::unordered_map<std::uint64_t, Id>, unsigned reserve = 32768>
+class ValueArena {
 public:
-    Values() {
-        constexpr unsigned reserve = 32768;
+    ValueArena() {
         values_.reserve(reserve);
         ints_.reserve(reserve);
         lists_.reserve(reserve);
@@ -167,9 +168,11 @@ public:
 
 private:
     std::vector<Value> values_;
-    std::unordered_map<std::int64_t, Id> ints_;
-    std::unordered_map<std::uint64_t, Id> lists_;
+    Integers ints_;
+    Lists lists_;
 };
+
+using Values = ValueArena<>;
 
 struct Cell {
     Id value;
@@ -222,7 +225,7 @@ private:
     std::unordered_map<std::uint64_t, Id> interned_;
 };
 
-template<bool Scratch>
+template<bool Scratch, class Arena = Values>
 class StackVM {
 public:
     StackVM() : zero_(values.integer(0)), one_(values.integer(1)) {}
@@ -314,7 +317,7 @@ public:
         return stacks.push(second.rest, values.integer(number));
     }
 
-    Values values;
+    Arena values;
     Stacks<Scratch> stacks;
 
 private:

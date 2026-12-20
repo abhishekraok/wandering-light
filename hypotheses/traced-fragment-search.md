@@ -986,3 +986,35 @@ at least 10% less summed CPU at 50k or at least three more 1.5 s
 solves on tune before adoption. Check memory use and retain full
 cleanup inside the deadline. Register the comparison before any
 updated dev runs.
+
+## Compact search tables on tune
+
+At 9bbb5db releasing native state takes 7.31% fixed and 9.01%
+learned of solve-call time at 1.5 s. Of the late answers, the median
+time just to release the state is 123 ms and 164 ms respectively.
+At 50k the fractions are 4.30% and 5.54%. Replace per-node hash
+allocations with [contiguous tables](../experiments/traced_fragments/table.hpp)
+for the per-call chart, VM values and cached transitions. Collision
+resolution compares the entire column. Keep the original beam's maps,
+the per-operation semantics and all costs unchanged.
+
+The prototype at 9bbb5db reproduces **every program and work count**
+under both policies at 10k and 50k on tune. At 50k the fixed solver
+takes 15.94 instead of 21.33 CPU seconds in calls. The learned
+solver takes 14.56 instead of 21.16. At 1.5 s late joins fall from
+7 and 10 to zero in both arms. Teardown is now 0.42% and 0.49%.
+Peak process RSS from GNU time, which includes compilation, is
+219,244 vs 231,552 KiB for the learned 1.5 s run. The 12 GiB group
+limit holds. All allocations are still released on the clock.
+
+| Tune, one pair each | Before / 291 | After / 291 |
+|---|---:|---:|
+| 20 ms, fixed → learned | 162 → 180 | 168 → 186 |
+| 1.5 s, fixed → learned | 206 → 212 | 213 → 217 |
+
+This passes the CPU and solve gates. Adopt for both policies.
+Files `launch/cleanup{,-fast}.py`, `cleanup-*.json` and `flat-*.json`.
+The development comparison needs to be repeated with faster storage.
+Measure the new code on training data first, including a clean
+reproduction of mining and both fits. Predict identical graded
+programs, work and fitted numeric arrays. Report discrepancies.

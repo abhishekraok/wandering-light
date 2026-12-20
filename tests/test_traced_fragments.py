@@ -29,6 +29,45 @@ def test_fragment_replay_on_every_example(solver, inputs, outputs):
         assert actual == parse_stack(wanted, basis=BASIS)
 
 
+def test_native_tables_retain_all_keys_and_resolve_fingerprint_collisions(tmp_path):
+    from pathlib import Path
+
+    from experiments.learned_words.beam import compile_native
+
+    include = (
+        Path(__file__).resolve().parents[1] / "experiments/traced_fragments/table.hpp"
+    )
+    source = tmp_path / "check.cpp"
+    source.write_text(
+        f'#include "{include}"\n'
+        + r"""
+extern "C" int check() {
+    IdTable table;
+    if (table.find(0)) return 1;
+    // Same fingerprint, two different columns. A failed VM transition and
+    // the integer -1 must both be storable, even across several resizes.
+    table.emplace(0, 5);
+    table.emplace(0, 7);
+    table.emplace(UINT64_MAX, UINT32_MAX);
+    for (std::uint32_t i = 1; i < 50000; ++i) table.emplace(std::uint64_t{i} << 32, i);
+    for (std::uint32_t i = 1; i < 50000; ++i) {
+        auto entry = table.find(std::uint64_t{i} << 32);
+        if (!entry || entry->second != i) return 2;
+    }
+    if (table.find(0, [](auto i) { return i == 3; })) return 3;
+    for (unsigned target : {5u, 7u}) {
+        auto entry = table.find(0, [&](auto i) { return i == target; });
+        if (!entry || entry->second != target) return 4;
+    }
+    auto bad = table.find(UINT64_MAX);
+    if (!bad || bad->second != UINT32_MAX) return 5;
+    return table.size() == 50002 ? 0 : 6;
+}
+"""
+    )
+    assert compile_native(source).check() == 0
+
+
 def test_search_repeats_and_spends_attempts(solver):
     def run():
         return solver.solve(("2", "4"), ("12", "19"), attempts=19)
