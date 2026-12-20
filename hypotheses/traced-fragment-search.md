@@ -2,9 +2,10 @@
 
 **December 20.** At 20 ms per task, learning from the solver’s own
 successes on 1,412 training tasks raises traced dev coverage from
-**302 to 345 of 600**. Repeats gain 45 and 43. The policy also beats
-a fixed-cost search that used more elapsed and CPU time (359 at 10k
-attempts vs 324 at 15k). Training from scratch for one batch does
+**302 to 345 of 600**. Repeats gain 45 and 43. The [final command
+check](#reproducing-the-documented-budgets) gains 42, 52 and 47.
+At 10k attempts it solves 359 vs 324 for a fixed-cost search using
+15k attempts and more CPU and elapsed time. Training from scratch for one batch does
 not win. At the original 50k cap the gain is 19, below the predicted
 24. With list decomposition at 1M the solver reaches 399/600, with
 an inconclusive learning effect there. The locked test set is unread.
@@ -1624,3 +1625,39 @@ incorrect proposals. Taking the first available fit scores 216.
 Independent grading agrees on all 1,613 programs. Evidence at
 c6f2034 in `launch/panel.{sh,py}`, `panel-*.json` including
 `panel-headroom.json` and `audit-panel.json`.
+
+## Reproducing the documented budgets
+
+The final solver at 5c6e04e gives the following fresh 20 ms results.
+The deadline includes pricing, encoding, search and returning the
+program. These are timing repeats on the same tasks, with the saved
+two-pass weights, 50k attempts and 10% reserved for joins. The first
+triplet in the [original comparison](#matched-inference-with-the-faster-solver)
+remains the basis for the figure.
+
+| Pair | Fixed → learned / 600 | Gained / lost | 4+ reference steps / 300 | Beyond whole-program replay / 461 | Summed call wall / CPU seconds, fixed → learned |
+|---|---:|---:|---:|---:|---:|
+| 1 | 301 → 343 | 53 / 11 | 71 → 89 | 185 → 212 | 7.31 / 6.98 → 5.94 / 5.67 |
+| 2 | 298 → 350 | 59 / 7 | 68 → 94 | 181 → 219 | 7.28 / 6.94 → 5.94 / 5.68 |
+| 3 | 297 → 344 | 58 / 11 | 65 → 92 | 182 → 213 | 7.29 / 6.94 → 5.94 / 5.66 |
+
+The first difference is +7.00 points, 95% interval +4.31 to +9.84
+by parent. Across all six pairs including the earlier set, the
+net gain ranges from 42 to 52, with 18–27 extra long solves and
+27–38 beyond complete program replay. In this recheck 28 of 3,600
+calls finished late, one by over a millisecond, all misses.
+
+At 1M attempts with list decomposition and no deadline, fixed vs
+learned gives 392 vs 399 again. All 1,200 records match the preceding
+pair except timing. Total elapsed times are 75.05 vs 82.54 s and CPU
+times 566.86 vs 618.42 s. The indexed runs take 577.85 vs 630.64 s
+inside solve calls and use 324.81M vs 252.09M VM executions.
+This is an equal-work result. The 1.5M fixed control with more time
+still leaves an inconclusive six-task gap.
+
+All 3,511 returned programs from these eight cells regraded independently
+with no disagreements, missing rows or unknowns. The weights from the
+fresh training rebuild match every numeric array in the saved policy.
+See `launch/finalcheck.sh`, `dev-check20-*.json`, `dev-checkidx-*.json`,
+`pair-check20-*.json` and `audit-docs.json` at c6f2034 and a5ad959.
+No test task has been opened.

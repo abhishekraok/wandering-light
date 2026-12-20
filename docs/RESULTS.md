@@ -15,9 +15,10 @@ The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16
 **At 20 ms per task** the solver learns to prioritize stack words
 from its own verified programs. With the same 204 words and search
 algorithm, it improves traced dev from 302 to **345 of 600** (+7.2
-points, 95% paired interval +4.6 to +9.9). Three trials gain 43, 45
-and 43. Of these, 28–30 are net gains on tasks no complete training
-program can solve. A policy trained on KodCode alone adds 19–21
+points, 95% paired interval +4.6 to +9.9). The first three trials gain
+43, 45 and 43. Of these, 28–30 are net gains on tasks no complete
+training program can solve. A second set of runs on the final code
+gains 42, 52 and 47. A policy trained on KodCode alone adds 19–21
 solves on 369 CodeI/O and handwritten tasks. World-v3 dev shows no
 consistent benefit.
 
