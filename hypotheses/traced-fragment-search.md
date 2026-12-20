@@ -1499,3 +1499,40 @@ all six counts alongside the original pairs. Repeat the untimed 1M
 indexed pair once. Expect the direct deadline gain to stay positive
 and every non-time field of the indexed pair to match. Do not change
 settings based on the recheck. Audit all eight cells.
+
+## List decomposition at matched deadlines on dev
+
+**397/600 at 1.5 s** in each of three runs, using the learned prices
+and list solver. With prices fixed, enabling list decomposition gives
++12/−0, including eight more at 4+ steps. With learned prices it
+gives +5/−0 (sign p = .063, four more at 4+). The gain is small,
+and the large-budget learning effect remains inconclusive.
+
+| Deadline | Search | Fixed / 600 | Learned / 600 | First net gain from learning, 95% interval in points | First 4+ steps / 300 |
+|---|---|---:|---:|---:|---:|
+| 100 ms | Direct | 347, 350, 347 | 364, 361, 359 | +17, +0.34 to +5.40 | 97 → 100 |
+| 100 ms | With lists | 360, 360, 359 | 370, 371, 367 | +10, −0.82 to +4.22 | 104 → 104 |
+| 1.5 s | Direct | 380, 380, 380 | 392, 392, 392 | +12, −0.17 to +4.29 | 117 → 120 |
+| 1.5 s | With lists | 392, 392, 392 | 397, 397, 397 | +5, −1.28 to +2.99 | 125 → 124 |
+
+Different comparisons can give the same totals. At 1.5 s, turning on
+learning in the list solver gains 21 tasks and loses 16 (p = .51),
+including eight gains and nine losses in the longer bands. Repeating
+on the same 600 tasks does not narrow the sampling uncertainty. The
+100 ms direct results in this table are fresh repeats for the paired
+check of the list solver. The [original deadline curve](#what-learning-buys-at-each-deadline)
+reports its own runs.
+
+| First pair | Call wall s | Call CPU s | Million VM executions |
+|---|---:|---:|---:|
+| 100 ms direct | 28.46 → 22.88 | 27.25 → 21.92 | 14.97 → 9.86 |
+| 100 ms with lists | 26.73 → 21.65 | 25.62 → 20.74 | 14.25 → 9.58 |
+| 1.5 s direct | 268.61 → 227.30 | 257.96 → 218.22 | 129.99 → 90.17 |
+| 1.5 s with lists | 252.46 → 215.45 | 242.43 → 206.79 | 123.57 → 87.90 |
+
+Over 14,400 calls, 127 misses finished after their deadline, 60
+by more than a millisecond. The longest overrun was 3.98 ms.
+No late answer counted, no missing grades and no work overages.
+All 12,077 returned programs regrade. See `launch/devic.sh`,
+`dev-ic*.json`, `pair-ic*.json` and `audit-ic*.json` at 4db276a,
+9315ea8 and b5f2888, with solver code at 5c6e04e.
