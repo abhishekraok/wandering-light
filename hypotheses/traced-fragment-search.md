@@ -1377,3 +1377,38 @@ solves from list decomposition at the longer deadline with both
 policies. Distinguish this from changing the policy with the solver
 fixed, where I expect fewer than 15 net gains at 1,500 ms. Report
 the effect even if these predictions fail.
+
+## One short training pass on tune and the frozen cost comparison
+
+The 1,024-attempt harvest passes the tune requirement at 10k, +11
+with nine more long tasks, and is within one solve of the longer
+harvest. At 50k this policy ties fixed. Both cheap training sets
+have far fewer long solves than the full training set.
+
+| Policy | Training tasks solved | Offline wall / CPU s | 10k / 291 | 4+ steps | 50k / 291 | 4+ steps |
+|---|---:|---:|---:|---:|---:|---:|
+| Fixed | — | — | 176 | 44 | 194 | 56 |
+| 1,024 attempts with joins | 859 | 7.65 / 17.26 | 187 | 53 | 194 | 55 |
+| 4,096 attempts with joins | 1,085 | 8.69 / 33.41 | 188 | 54 | 200 | 61 |
+| Original first pass | 1,193 | 20.11 / 120.66 | 198 | 62 | 212 | 71 |
+| Full two passes | 1,412 | 46.62 / 278.77 | 197 | 61 | 213 | 72 |
+
+All 4,865 returned programs in the 12 new cells regrade at 5c6e04e.
+Evidence `launch/cheaptune.sh`, `cheap-*.{json,npz}` and
+`audit-cheap-{mine,tune}.json`.
+
+**Dev registration.** Use `cheap-p1024.npz` (SHA-256 84bfb51e)
+at 10k, no clock or indexing, extended words and 10% joins. Predict
+at least ten more solves than fixed 10k but no gain after charging
+training for one batch. Use the [cost ladder](#charging-the-search-that-trained-the-policy)
+with three timed runs per point, comparing the median of the sum
+of mining, fitting and solving for each replicate. Rebuild twice to
+check numeric reproducibility. Use the already registered direct
+runs for fixed 10k through 20k and any identical control already
+measured as the first repeat. Run through 100k or continue to 150k
+if needed to cover wall and CPU. Report the first covering budget
+by median cost even if its solve count is worse than a cheaper one.
+Use the first pair for paired differences. Other repetitions check
+run time and determinism only. This extra accounting includes policy
+training, which the project's [solve-time metric](../docs/metrics.md#cost-to-clear)
+normally excludes.
