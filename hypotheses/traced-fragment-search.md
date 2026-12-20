@@ -1487,3 +1487,15 @@ gain over enough single-policy work to cover summed search and
 selection wall and CPU. Use 400k then 800k if necessary. Prefer the
 simpler selector if within one solve. Use no dev data for selection
 and no dev run without a new registration.
+
+## Recheck the documented commands after adding a shared clock
+
+The list checks changed when the runner clears replay state and
+introduced a clock path even when indexing is disabled. Verify that
+the documented commands still reproduce the results. With current
+code, repeat the saved-policy and fixed pair three times at 20 ms,
+50k attempts, 10% timed joins, lifted words and no indexing. Report
+all six counts alongside the original pairs. Repeat the untimed 1M
+indexed pair once. Expect the direct deadline gain to stay positive
+and every non-time field of the indexed pair to match. Do not change
+settings based on the recheck. Audit all eight cells.
