@@ -129,10 +129,10 @@ def solve_one(index: int) -> dict:
     return row
 
 
-def summarize(rows: list[dict]) -> dict:
+def summarize(rows: list[dict], *, bands=BANDS) -> dict:
     """Counts over graded rows; ungraded ones (solved=None) are listed apart."""
     graded = [r for r in rows if r["solved"] is not None]
-    cells = {name: {"tasks": 0, "solved": 0} for name, _, _ in BANDS}
+    cells = {name: {"tasks": 0, "solved": 0} for name, _, _ in bands}
     for row in graded:
         cells[row["band"]]["tasks"] += 1
         cells[row["band"]]["solved"] += bool(row["solved"])

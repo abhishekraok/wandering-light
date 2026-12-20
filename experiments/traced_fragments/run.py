@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 
 from experiments.learned_words.run import (
+    BANDS,
     GRADE_SECONDS,
     _alarm,
     band,
@@ -24,6 +25,7 @@ from experiments.learned_words.run import (
     summarize,
     tuning,
 )
+from experiments.world_behaviours import dev_split
 from wandering_light.macro_actions import LIBRARY
 from wandering_light.stack_machine import run_body
 from wandering_light.stack_pbe import load
@@ -41,10 +43,11 @@ JOINS = 0.0
 
 
 def solve_one(task):
+    traced = "traced" in task.tags
     row = {
         "behaviour": task.behaviour,
-        "band": band(task),
-        "family": task.tags[2],
+        "band": band(task) if traced else dev_split.band(task.length),
+        "family": task.tags[2] if traced else dev_split.source(task.behaviour),
         "solved": None,
     }
     try:
@@ -81,7 +84,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("payload", type=Path)
     parser.add_argument("out", type=Path)
-    parser.add_argument("--slice", choices=["mine", "tune", "all"], required=True)
+    parser.add_argument(
+        "--slice", choices=["mine", "tune", "all", "world-dev"], required=True
+    )
     parser.add_argument("--attempts", type=int, required=True)
     parser.add_argument("--model", type=Path)
     parser.add_argument("--condition", type=float, default=1.0)
@@ -118,7 +123,13 @@ def main():
     )
     SOLVER, ATTEMPTS, POLICY, JOINS = solver, args.attempts, policy, args.joins
     tasks = load(args.payload)
-    if args.slice != "all":
+    bands = BANDS
+    if args.slice == "world-dev":
+        ids = dev_split.dev_ids()
+        tasks = [t for t in tasks if t.behaviour in ids]
+        bands = [(dev_split.band(lo), lo, hi) for lo, hi in dev_split.BANDS]
+        meta["world_dev_sha256"] = sha256(dev_split.MANIFEST)
+    elif args.slice != "all":
         tasks = [t for t in tasks if tuning(t.behaviour) == (args.slice == "tune")]
     if args.skip_solved:
         seen = set()
@@ -133,6 +144,7 @@ def main():
         seed=0,
         payload_sha256=sha256(args.payload),
         macros_sha256=sha256(LIBRARY),
+        vm_sha256=sha256(Path(__file__).resolve().parents[1] / "learned_words/vm.hpp"),
         config=vars(args),
         library=SOLVER.words,
         source={
@@ -150,7 +162,7 @@ def main():
         for row in pool.map(solve_one, tasks):
             rows.append(row)
             print(json.dumps(row), file=handle, flush=True)
-    summary = summarize(rows)
+    summary = summarize(rows, bands=bands)
     meta.update(summary=summary, wall_seconds=time.monotonic() - start)
     files["partial"].replace(files["rows"])
     files["tmp"].write_text(json.dumps(meta, default=str, indent=1) + "\n")

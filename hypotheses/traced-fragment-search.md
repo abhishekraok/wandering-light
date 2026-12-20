@@ -207,3 +207,29 @@ budget. No program or grade changes. 14.41 s vs 101.73 s under different
 loads, no remaining arena stops (`scratch-{fixed50,lift50,direct250}.json`).
 Measure 100k and 250k with the chosen extensions on tune. Also check the
 marginal control with the extended library.
+
+## Stronger controls and selection registration
+
+The conditional policy at 100k and 250k attempts scores 213 and 217 in
+9.17 and 14.35 s, fixed prices 201 and 206 in 7.26 and 11.07 s.
+A 250k repeat matches every non-time field including the program.
+Word frequency alone scores 194 at 50k, the same count as fixed prices.
+Files `{fixed,learn}{100,250}lift.json`, `learn250lift-repeat.json`,
+`marginal50lift.json`. These are still tune. Alternative policies solved
+14 of the 74 remaining misses in aggregate. All 14 already had a wrong
+fit in the trained 250k run. Failure log odds for individual words did
+not fix this.
+
+**Learn to select among shown fits.** Run the same conditional search
+with the larger vocabulary on the 2,053 mining rows. Continue up to
+eight direct fits per task at 50k total attempts. Retain the usual single
+join if none. Grade all these alternatives only on mine. Fit a regularized
+linear score for choosing the right program from its competitors. Use
+program statistics and consistency on unlabeled variations of shown
+inputs if needed. Compare to always choosing the first on the same
+pool. No access to other grades at inference. Predict +4 tasks on
+tune, larger at high ambiguity. Keep the selector only with at least
+three net tuning gains and no more than two losses at 50k. Account for
+any extra time. The simpler first-fit comparison stands independently.
+The search policy itself saw mining examples, so expect some selection
+bias in the training candidates. No tuning groups feed the learner.
