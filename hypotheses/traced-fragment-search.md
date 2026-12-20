@@ -573,3 +573,38 @@ at the already designated 1M scale, both price settings. Keep the learned
 policy unchanged, no dev-based parameter changes. Predict a gain for both
 policies. If the fixed-cost solver alone improves, credit decomposition
 and say so. Regrade all returned programs.
+
+## Learning from disagreements between searches
+
+The extra fixed control at 1.5M spends 190.17 s elapsed, 1,507.76 s
+in solve calls and 1,459.50 s CPU. It solves 385 vs 394 for 1M learned
+(+24/−15, p = .20). All 534 programs regrade. Evidence
+`dev-fixed1500.json`, `audit-1500.json` and `pair-time-high.json`.
+
+**A different choice problem on train.** Earlier we ranked successive
+programs from one chart. With 100k indexed search on tune there are
+81 tasks where the fixed and learned first fits differ. Of these, 13
+have only the fixed answer right and 16 only the learned one. The
+other side adds one further solve where learned search ran out of
+work. A perfect chooser could reach 230 vs 216. This is an upper bound,
+never a solver result.
+
+Run the fixed and conditional searches at half the attempts each. Prefer
+the only candidate on a single hit. Learn to select between two different
+shown fits from their outcomes on mine only. Generate training proposals
+out of fold. Group the 2,053 mining tasks by normalized question ID
+into four folds and use prices fitted to the other folds' first-pass
+successes. Use the original clean two-pass policy for tune and dev.
+Neither proposal can use a grade to decide whether to try the other.
+
+Test a regularized linear preference from program and search statistics
+and one adding agreement with basic output properties under unlabeled
+input perturbations. Try these two variants on tune only at 200k total
+attempts (100k each, indexed). Compare to always choosing the conditional
+answer when both fit and to single-policy indexed 200k. Predict a small
+gain. Require at least three net solves over both controls, one net gain
+at 4+ reference steps, and a gain over a single search at equal or
+higher solve-call time. Prefer the simple model if it passes within one
+solve of the other. Test on dev only if the rule passes. Check the
+winner's inference time including both candidate searches, selection
+and any probe work.
