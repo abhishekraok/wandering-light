@@ -36,6 +36,7 @@ from .search import Solver
 SOLVER = None
 POLICY = None
 ATTEMPTS = 0
+JOINS = 0.0
 
 
 def solve_one(task):
@@ -49,7 +50,9 @@ def solve_one(task):
         start = time.monotonic()
         costs = None if POLICY is None else POLICY(task.inputs, task.outputs)
         row.update(
-            SOLVER.solve(task.inputs, task.outputs, attempts=ATTEMPTS, costs=costs)
+            SOLVER.solve(
+                task.inputs, task.outputs, attempts=ATTEMPTS, costs=costs, joins=JOINS
+            )
         )
         row["search_seconds"] = time.monotonic() - start
         if row["program"] is None:
@@ -73,7 +76,7 @@ def solve_one(task):
 
 
 def main():
-    global SOLVER, ATTEMPTS, POLICY
+    global SOLVER, ATTEMPTS, POLICY, JOINS
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("payload", type=Path)
     parser.add_argument("out", type=Path)
@@ -82,21 +85,29 @@ def main():
     parser.add_argument("--model", type=Path)
     parser.add_argument("--condition", type=float, default=1.0)
     parser.add_argument("--strength", type=float, default=1.0)
+    parser.add_argument("--length", type=float, default=0.0)
+    parser.add_argument("--joins", type=float, default=0.0)
     args = parser.parse_args()
+    if not 0 <= args.joins <= 1:
+        parser.error("--joins must be a fraction in [0, 1]")
     if args.attempts < 1:
         parser.error("positive --attempts required")
     meta = provenance(sys.argv)
     start = time.monotonic()
-    solver, policy = Solver(), None
+    solver, model = Solver(), None
     if args.model:
         with np.load(args.model) as f:
             model = dict(f)
         meta["model_sha256"] = sha256(args.model)
         meta["training"] = json.loads(str(model["metadata"]))
-        policy = Policy(
-            solver.words, model, strength=args.strength, condition=args.condition
-        )
-    SOLVER, ATTEMPTS, POLICY = solver, args.attempts, policy
+    policy = Policy(
+        solver.words,
+        model,
+        strength=args.strength,
+        condition=args.condition,
+        length=args.length,
+    )
+    SOLVER, ATTEMPTS, POLICY, JOINS = solver, args.attempts, policy, args.joins
     tasks = load(args.payload)
     if args.slice != "all":
         tasks = [t for t in tasks if tuning(t.behaviour) == (args.slice == "tune")]

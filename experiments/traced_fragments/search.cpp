@@ -12,10 +12,31 @@ constexpr unsigned path_limit = 128;
 struct Spec {
     unsigned start, count, left, right, commutes;
 };
+enum class Inverse { none, sum, difference, product, concatenate, pair };
+
 struct Move {
     PackedAction body;
     unsigned left, right, commutes;
+    Inverse inverse;
 };
+
+Inverse inverse_for(Action body, const Spec& s) {
+    if (s.left == 2 && s.right == 2 && body.size() == 1 && body[0] == cat) {
+        return Inverse::concatenate;
+    }
+    if (s.left != 1 || s.right != 1) return Inverse::none;
+    if (body.size() == 1) {
+        switch (body[0]) {
+        case add: return Inverse::sum;
+        case sub: return Inverse::difference;
+        case mul: return Inverse::product;
+        }
+    }
+    if (std::ranges::equal(body, std::array{nil, swap, cons, swap, cons})) {
+        return Inverse::pair;
+    }
+    return Inverse::none;
+}
 using Column = std::array<Id, max_examples>;
 
 struct Hash {
@@ -31,7 +52,7 @@ struct Fragment {
     const Fragment* prefix;
     const Fragment* suffix;
     unsigned word;
-    unsigned ordinal;
+    unsigned ordinal, cost, length;
 };
 
 unsigned emit(const Fragment& f, unsigned* out, unsigned capacity) {
@@ -47,12 +68,15 @@ unsigned emit(const Fragment& f, unsigned* out, unsigned capacity) {
 using Layer = std::array<std::vector<const Fragment*>, 3>;
 struct Stats {
     std::uint64_t attempts = 0, retained = 0, cost = 0, executions = 0;
+    std::uint64_t join_attempts = 0, joined = 0;
 };
 
 class Search {
 public:
-    Search(VM& vm, Deadline& deadline, unsigned n, std::uint64_t budget, Stats& stats)
-        : vm(vm), deadline(deadline), run(vm, deadline), n(n), budget(budget), stats(stats) {}
+    Search(VM& vm, Deadline& deadline, unsigned n, std::uint64_t budget,
+           std::uint64_t reserved, Stats& stats)
+        : vm(vm), deadline(deadline), run(vm, deadline), n(n), limit(budget-reserved),
+          reserved(reserved), stats(stats) {}
 
     int solve(Reader& reader, unsigned nw, const Spec* specs,
               Action data, const unsigned* costs, unsigned* out) {
@@ -76,25 +100,42 @@ public:
             if (s.start > data.size() || !s.count || s.count > data.size()-s.start ||
                 s.left > 2 || s.right > 2 || (!s.left && s.right) ||
                 !costs[i] || costs[i] > max_cost) return -2;
-            moves.push_back({run.prepare(data.subspan(s.start, s.count)),
-                             s.left, s.right, s.commutes});
+            const auto body = data.subspan(s.start, s.count);
+            moves.push_back({run.prepare(body), s.left, s.right, s.commutes,
+                             reserved ? inverse_for(body, s) : Inverse::none});
         }
         // Copying an input costs three units, independently of its position.
         current = 3;
         for (unsigned i = 0; i < height; ++i) {
             if (record(inputs[i], nullptr, nullptr, nw+i)) return emit(winner, out, path_limit);
         }
+        bool spent = false;
+        try {
+            if (forward(costs)) return emit(winner, out, path_limit);
+        } catch (const BudgetSpent&) {
+            if (!reserved) throw;
+            spent = true;
+        }
+        if (reserved) {
+            limit = stats.attempts + reserved;
+            if (finish(costs, spent)) return emit(winner, out, path_limit);
+        }
+        return spent ? -6 : -1;
+    }
+
+private:
+    bool forward(const unsigned* costs) {
         for (current = 1; current <= max_cost; ++current) {
             stats.cost = current;
-            for (unsigned w = 0; w < nw; ++w) {
+            for (unsigned w = 0; w < moves.size(); ++w) {
                 if (costs[w] > current) continue;
                 const unsigned rest = current - costs[w];
                 const auto& m = moves[w];
                 if (!m.left) {
-                    if (rest == 0 && apply(w, nullptr, nullptr)) return emit(winner, out, path_limit);
+                    if (rest == 0 && apply(w, nullptr, nullptr)) return true;
                 } else if (!m.right) {
                     for (auto a : layers[rest][m.left]) {
-                        if (apply(w, a, nullptr)) return emit(winner, out, path_limit);
+                        if (apply(w, a, nullptr)) return true;
                     }
                 } else {
                     for (unsigned k = 1; k < rest; ++k) {
@@ -103,19 +144,132 @@ public:
                         for (auto a : layers[k][m.left]) {
                             for (auto b : rhs) {
                                 if (m.commutes && a->ordinal > b->ordinal) continue;
-                                if (apply(w, a, b)) return emit(winner, out, path_limit);
+                                if (apply(w, a, b)) return true;
                             }
                         }
                     }
                 }
             }
         }
-        return -1;
+        return false;
     }
 
-private:
+    const Fragment* lookup(const Column& values) const {
+        auto found = seen.find(values);
+        return found == seen.end() ? nullptr : found->second;
+    }
+
+    static bool invert_number(Inverse inverse, std::int64_t goal, std::int64_t left,
+                              std::int64_t& right) {
+        switch (inverse) {
+        case Inverse::sum: return !__builtin_sub_overflow(goal, left, &right);
+        case Inverse::difference: return !__builtin_sub_overflow(left, goal, &right);
+        case Inverse::product:
+            // A zero left argument has no unique inverse even for a zero goal.
+            if (!left || (goal == std::numeric_limits<std::int64_t>::min() && left == -1)
+                || goal % left) return false;
+            right = goal / left;
+            return true;
+        default: return false;
+        }
+    }
+
+    const Fragment* right_operand(Inverse inverse, const Fragment& a) {
+        Column right{};
+        for (unsigned i = 0; i < n; ++i) {
+            if (inverse == Inverse::concatenate) {
+                Id prefix = a.values[i];
+                Id rest = target[i];
+                while (prefix != Values::empty_list) {
+                    if (rest == Values::empty_list || vm.values[prefix].head != vm.values[rest].head)
+                        return nullptr;
+                    prefix = vm.values[prefix].tail;
+                    rest = vm.values[rest].tail;
+                }
+                right[i] = rest;
+            } else {
+                std::int64_t value;
+                if (!invert_number(inverse, vm.values[target[i]].number,
+                                   vm.values[a.values[i]].number, value)) return nullptr;
+                right[i] = vm.values.integer(value);
+            }
+        }
+        return lookup(right);
+    }
+
+    bool finish(const unsigned* costs, bool& spent) {
+        const auto kind = vm.values[target[0]].kind;
+        if (kind != Kind::integer && kind != Kind::list) return false;
+        for (unsigned i = 1; i < n; ++i) {
+            if (vm.values[target[i]].kind != kind) return false;
+        }
+
+        Fragment best{};
+        best.cost = std::numeric_limits<unsigned>::max();
+        auto consider = [&](unsigned w, const Fragment* a, const Fragment* b) {
+            if (!a || !b || a->length + b->length >= path_limit) return;
+            const unsigned cost = a->cost + b->cost + costs[w];
+            if (cost < best.cost) best = Fragment{target, a, b, w, 0, cost, 0};
+        };
+        auto probe = [&]() {
+            // Save the last attempt for checking the best join in the VM.
+            if (limit - stats.attempts <= 1) {
+                spent = true;
+                return false;
+            }
+            deadline.tick();
+            ++stats.attempts;
+            ++stats.join_attempts;
+            return true;
+        };
+
+        const unsigned args = kind == Kind::integer ? 1 : 2;
+        std::vector<unsigned> inverse_words;
+        for (unsigned w = 0; w < moves.size(); ++w) {
+            auto inverse = moves[w].inverse;
+            if (inverse == Inverse::pair && kind == Kind::list) {
+                if (!probe()) break;
+                Column left{}, right{};
+                for (unsigned i = 0; i < n; ++i) {
+                    const auto& pair = vm.values[target[i]];
+                    if (pair.length != 2 || vm.values[pair.head].kind != Kind::integer ||
+                        vm.values[vm.values[pair.tail].head].kind != Kind::integer) break;
+                    left[i] = pair.head;
+                    right[i] = vm.values[pair.tail].head;
+                    if (i + 1 == n) consider(w, lookup(left), lookup(right));
+                }
+            } else if (inverse != Inverse::none && inverse != Inverse::pair &&
+                       moves[w].left == args) {
+                inverse_words.push_back(w);
+            }
+        }
+
+        if (inverse_words.empty() && !best.prefix) return false;
+        bool exhausted = false;
+        // Enumerate one known operand by partial cost, and hash-lookup its complement.
+        for (unsigned cost = 2; cost <= 2 * max_cost && cost < best.cost && !exhausted; ++cost) {
+            for (unsigned w : inverse_words) {
+                if (cost <= costs[w] || cost - costs[w] > max_cost) continue;
+                for (auto a : layers[cost-costs[w]][args]) {
+                    if (!probe()) {
+                        exhausted = true;
+                        break;
+                    }
+                    consider(w, a, right_operand(moves[w].inverse, *a));
+                }
+                if (exhausted) break;
+            }
+        }
+        if (!best.prefix) return false;
+        current = best.cost;
+        stats.cost = current;
+        stats.joined = apply(best.word, best.prefix, best.suffix, true);
+        return stats.joined;
+    }
+
     bool record(const Column& values, const Fragment* a, const Fragment* b, unsigned w) {
-        Fragment fragment{values, a, b, w, static_cast<unsigned>(bank.size())};
+        const unsigned length = 1 + (a ? a->length : 0) + (b ? b->length : 0);
+        Fragment fragment{values, a, b, w, static_cast<unsigned>(bank.size()), current, length};
         if (values == target) {
             winner = fragment;
             return true;
@@ -131,17 +285,20 @@ private:
         // Avoid filling the chart with constant functions. Keep input copies
         // and literal pushes even when their observed results are constant.
         if (a && !varies && n > 1) return false;
-        if (!seen.insert(values).second) return false;
+        auto [entry, added] = seen.try_emplace(values, nullptr);
+        if (!added) return false;
         bank.push_back(fragment);
+        entry->second = &bank.back();
         ++stats.retained;
         layers[current][kind == Kind::integer ? 1 : 2].push_back(&bank.back());
         return false;
     }
 
-    bool apply(unsigned w, const Fragment* a, const Fragment* b) {
+    bool apply(unsigned w, const Fragment* a, const Fragment* b, bool terminal = false) {
         deadline.tick();
-        if (stats.attempts == budget) throw BudgetSpent{};
+        if (stats.attempts == limit) throw BudgetSpent{};
         ++stats.attempts;
+        stats.join_attempts += terminal;
         Column values{};
         for (unsigned i = 0; i < n; ++i) {
             Id args = 0;
@@ -162,14 +319,15 @@ private:
             if (value == bad) return false;
             values[i] = value;
         }
-        return record(values, a, b, w);
+        return (!terminal || values == target) && record(values, a, b, w);
     }
 
     VM& vm;
     Deadline& deadline;
     AuthorVM run;
     unsigned n;
-    std::uint64_t budget;
+    std::uint64_t limit;
+    const std::uint64_t reserved;
     Stats& stats;
     unsigned current = 0;
     Column target{};
@@ -177,7 +335,7 @@ private:
     std::vector<Move> moves;
     std::deque<Fragment> bank;
     std::array<Layer, max_cost+1> layers;
-    std::unordered_set<Column, Hash> seen;
+    std::unordered_map<Column, const Fragment*, Hash> seen;
     std::unordered_map<std::uint64_t, Id> memo;
 };
 }  // namespace
@@ -188,16 +346,16 @@ extern "C" const char* fragment_opcode(unsigned index) {
 
 extern "C" int fragment_search(const std::int64_t* wire, std::size_t length, unsigned n,
         unsigned nw, const Spec* specs, const std::uint8_t* data, std::size_t size,
-        const unsigned* costs, std::uint64_t budget, unsigned timeout_ms,
+        const unsigned* costs, std::uint64_t budget, std::uint64_t reserved, unsigned timeout_ms,
         unsigned* program, Stats* stats) {
     if (!wire || !n || n > max_examples || !nw || nw > max_actions ||
-        !specs || !data || !program || !stats || !costs) return -2;
+        !specs || !data || !program || !stats || !costs || reserved > budget) return -2;
     try {
         Deadline deadline(Clock::now() + std::chrono::milliseconds(timeout_ms));
         for (std::size_t i=0; i<size; ++i) if (data[i] >= words.size()) return -2;
         VM vm;
         Reader reader(wire, length, vm, deadline);
-        Search search(vm, deadline, n, budget, *stats);
+        Search search(vm, deadline, n, budget, reserved, *stats);
         return search.solve(reader, nw, specs, Action(data, size), costs, program);
     } catch (const DeadlineReached&) { return -3; }
       catch (const UnsupportedExamples&) { return -4; }

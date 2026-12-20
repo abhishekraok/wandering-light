@@ -101,11 +101,55 @@ def features(inputs, outputs):
     return np.concatenate(([len(seen) / len(rows)], a.mean(0), a.std(0)))
 
 
-def training_rows(tasks, paths):
+def subgoals(task, actions, words):
+    """Use proper fragments of a verified solution as extra training goals.
+
+    The program stack below stores one postfix fragment per temporary.
+    Only original shown inputs enter replay, and nothing here is called
+    during solving.
+    """
+    from dataclasses import replace
+
+    from wandering_light.stack_machine import Config, format_stack
+    from wandering_light.stack_pbe import run_program
+
+    from .words import expand_path
+
+    stacks = [parse_stack(x, basis=BASIS) for x in task.inputs]
+    ids = {word.name: i for i, word in enumerate(words)}
+    fragments = []
+    seen = set()
+    for a in actions[:-1]:
+        if a.startswith("copy-"):
+            fragments.append([a])
+            continue
+        start = len(fragments) - len(words[ids[a]].args)
+        fragment = (*[token for part in fragments[start:] for token in part], a)
+        fragments[start:] = [fragment]
+        if len(fragment) == 1 or fragment in seen:
+            continue
+        seen.add(fragment)
+        indices = [
+            ids[t] if t in ids else len(words) + int(t.removeprefix("copy-"))
+            for t in fragment
+        ]
+        program, _ = expand_path(indices, words, len(stacks[0]))
+        outputs = []
+        for stack in stacks:
+            result = run_program(program, stack)
+            if isinstance(result, str):
+                break
+            outputs.append(format_stack(Config(result[0])))
+        if len(outputs) == len(stacks) and len(set(outputs)) > 1:
+            yield replace(task, outputs=tuple(outputs)), Counter(fragment)
+
+
+def training_rows(tasks, paths, *, hindsight=False):
     """One label per mining task. Earlier verified trajectories win ties."""
     by_name = {
         t.behaviour: t for t in tasks if not tuning(t.behaviour) and t.split == "train"
     }
+    words = vocabulary()
     used = set()
     for path in paths:
         with path.open() as f:
@@ -116,6 +160,8 @@ def training_rows(tasks, paths):
                     continue
                 used.add(name)
                 yield by_name[name], Counter(row["actions"])
+                if hindsight:
+                    yield from subgoals(by_name[name], row["actions"], words)
 
 
 def fit(rows, words, regularization):
@@ -155,21 +201,27 @@ def fit(rows, words, regularization):
 
 
 class Policy:
-    def __init__(self, words, model, *, strength, condition):
+    def __init__(self, words, model, *, strength, condition, length=0):
         self.base = np.array([w.cost for w in words])
         self.strength = strength
         self.condition = condition
         self.model = model
+        self.extra = length * np.log([len(w.body) for w in words])
 
     def __call__(self, inputs, outputs):
         m = self.model
+        if m is None:
+            return self.rounded(self.base)
         logits = m["prior"]
         if self.condition:
             x = (features(inputs, outputs) - m["center"]) / m["scale"]
             logits = logits + self.condition * (x @ m["weight"])
         price = 2 * (np.logaddexp.reduce(logits) - logits)
         blended = self.base + self.strength * (price - self.base)
-        return np.clip(np.rint(blended), 3, 24).astype(int).tolist()
+        return self.rounded(blended)
+
+    def rounded(self, costs):
+        return np.clip(np.rint(costs + self.extra), 3, 24).astype(int).tolist()
 
 
 def main():
@@ -178,9 +230,10 @@ def main():
     parser.add_argument("out", type=Path)
     parser.add_argument("rows", type=Path, nargs="+")
     parser.add_argument("--reg", type=float, default=16)
+    parser.add_argument("--hindsight", action="store_true")
     args = parser.parse_args()
     meta = provenance(sys.argv)
-    rows = list(training_rows(load(args.train), args.rows))
+    rows = list(training_rows(load(args.train), args.rows, hindsight=args.hindsight))
     words = vocabulary()
     model = fit(rows, words, args.reg)
     meta.update(
@@ -189,11 +242,12 @@ def main():
         word_names=[w.name for w in words],
         train_sha256=sha256(args.train),
         rows_sha256=[sha256(p) for p in args.rows],
-        fit_tasks=len(rows),
+        fit_tasks=len({t.behaviour for t, _ in rows}),
+        fit_goals=len(rows),
     )
     with args.out.open("xb") as f:
         np.savez(f, **model, metadata=json.dumps(meta, default=str))
-    print(f"Wrote {args.out}, {len(rows)} verified labels")
+    print(f"Wrote {args.out}, {len(rows)} goals")
 
 
 if __name__ == "__main__":

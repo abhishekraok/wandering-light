@@ -131,3 +131,9 @@ all reported successes still passed the independent grader.
   Keep supervision on mine. Compare to the second-round fit at the same
   search work. Keep changes for dev only if they buy solves on tune or
   match within two tasks at a lower measured cost. Record final choice here.
+
+The direction fix changes no solves at 50k. Fresh fixed and second-round
+cells score 159 and 190 in 18.88 and 24.65 s. The log-length penalties
+0.5 and 1 give 187 in 19.56 s and 184 in 18.16 s. Some time saved, fewer
+solves. Keep the original pricing. Evidence `fixed50-v2.json`,
+`r2-50-{v2,l05,l1}.json`, working tree at fe1494a.

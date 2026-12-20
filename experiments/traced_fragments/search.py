@@ -33,6 +33,7 @@ def engine():
         ct.c_size_t,
         PTR,
         ct.c_uint64,
+        ct.c_uint64,
         UINT,
         PTR,
         ct.POINTER(ct.c_uint64),
@@ -54,18 +55,24 @@ class Solver:
         self.specs = (UINT * len(specs))(*specs)
         self.data = (ct.c_uint8 * len(data))(*data)
 
-    def solve(self, inputs, outputs, *, attempts, costs=None, seconds=120):
+    def solve(self, inputs, outputs, *, attempts, costs=None, seconds=120, joins=0.0):
+        """Reserve a fraction of attempts for inverse lookups after forward search."""
         if not 1 <= len(inputs) <= 16 or len(inputs) != len(outputs):
             raise ValueError("expected 1-16 matched examples")
         if not 0 < attempts < 2**64 or not 0 < seconds < 2**32 / 1000:
             raise ValueError("bad budget")
+        if not 0 <= joins <= 1:
+            raise ValueError("joins must be a fraction in [0, 1]")
+        reserved = min(attempts, int(attempts * joins))
+        if reserved < 2:
+            reserved = 0  # An inverse probe and its VM check need two attempts.
         if costs is None:
             costs = [w.cost for w in self.words]
         if len(costs) != len(self.words) or any(not 1 <= c <= 160 for c in costs):
             raise ValueError("one cost in [1,160] per word")
         wire = encode_examples(inputs, outputs, self.opcodes)
         path = (UINT * 128)()
-        stats = (ct.c_uint64 * 4)()
+        stats = (ct.c_uint64 * 6)()
         length = (
             -4
             if wire is None
@@ -79,6 +86,7 @@ class Solver:
                 len(self.data),
                 (UINT * len(costs))(*costs),
                 attempts,
+                reserved,
                 int(seconds * 1000),
                 path,
                 stats,
@@ -103,4 +111,6 @@ class Solver:
             "retained": stats[1],
             "cost": stats[2],
             "executions": stats[3],
+            "join_attempts": stats[4],
+            "joined": bool(stats[5]),
         }

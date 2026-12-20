@@ -119,3 +119,17 @@ def test_dot_is_only_defined_in_one_orientation_on_unequal_lengths():
     for given, wanted in zip(inputs, outputs, strict=True):
         actual, _ = run_program(result["program"], parse_stack(given, basis=BASIS))
         assert actual == parse_stack(wanted, basis=BASIS)
+
+
+def test_intermediate_goals_replay_only_proper_fragments():
+    from dataclasses import make_dataclass
+
+    from experiments.traced_fragments.policy import subgoals
+
+    task = make_dataclass("Examples", ["inputs", "outputs"])(
+        ("1 2", "2 4"), ("9", "36")
+    )
+    actions = ["copy-1", "copy-0", "add", "sq"]
+    ((subtask, counts),) = subgoals(task, actions, vocabulary())
+    assert subtask.outputs == ("[ 3 ]", "[ 6 ]")
+    assert counts == {"copy-1": 1, "copy-0": 1, "add": 1}
