@@ -12,13 +12,14 @@ The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16
 
 ## Traced values — learning to order stack fragments
 
-**At 20 ms per task** a policy learned from the solver’s own verified
-programs improves traced dev from 296 to **331 of 600** on the same
-search engine (+5.8 points, 95% paired interval +3.3 to +8.5). Three
-paired trials gain 35, 37 and 40. This includes 22–25 gains beyond
-what replaying the training solutions could solve. Training on KodCode
-alone adds 13–15 solves on 369 CodeI/O and handwritten tasks. World-v3
-dev shows no gain.
+**At 20 ms per task** the solver learns to prioritize stack words
+from its own verified programs. With the same 204 words and search
+algorithm, it improves traced dev from 302 to **345 of 600** (+7.2
+points, 95% paired interval +4.6 to +9.9). Three trials gain 43, 45
+and 43. Of these, 28–30 are net gains on tasks no complete training
+program can solve. A policy trained on KodCode alone adds 19–21
+solves on 369 CodeI/O and handwritten tasks. World-v3 dev shows no
+consistent benefit.
 
 At 10k attempts the policy solves 359 vs 324 for a 15k fixed control
 that used more CPU and wall time. At the primary 50k cap, 376 vs 357
@@ -28,7 +29,7 @@ policy reaches **399/600 (66.5%)**. Fixed costs give 392 at 1M and
 algorithm itself accounts for much of the improvement over previous
 solvers. The test split is still locked.
 
-[Deadlines](../reports/traced-fragment-search-20261220/deadlines.png) · [Attempt counts](../reports/traced-fragment-search-20261220/figure.png) · [Record](../hypotheses/traced-fragment-search.md) · [Run it](GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
+[Deadlines](../reports/traced-fragment-search-20261220/deadlines.png) · [Transfer checks](../reports/traced-fragment-search-20261220/figure.png) · [Record](../hypotheses/traced-fragment-search.md) · [Run it](GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
 
 ## Traced values — search, then train (600 traced dev tasks, three seeds)
 

@@ -1,16 +1,16 @@
 # Can the solver learn which stack fragments to try first from its own searches?
 
-**December 20.** Learning from 1,412 verified stack programs buys
-**35–40 extra dev solves at 20 ms per task**. At 10k attempts it
-also beats a fixed-cost search with 15k attempts that took more
-elapsed and CPU time, 359 vs 324. At the original 50k cap the gain
-is 19, below the predicted 24. The highest coverage with list
-decomposition is 399/600 at 1M, with a small, inconclusive learning
-effect there. The locked test split remains unread.
-[Corrected times and generalization](#corrected-time-comparison-at-b6b97b4) ·
-[Commands](../docs/GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs).
+**December 20.** At 20 ms per task, learning from the solver’s own
+successes on 1,412 training tasks raises traced dev coverage from
+**302 to 345 of 600**. Repeats gain 45 and 43. The policy also beats
+a fixed-cost search that used more elapsed and CPU time (359 at 10k
+attempts vs 324 at 15k). At the original 50k cap it gains 19, below
+the predicted 24. With list decomposition at 1M the solver reaches
+399/600, with an inconclusive learning effect there. The locked test
+set is unread. [Matched comparisons](#matched-inference-with-the-faster-solver)
+· [Commands](../docs/GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs).
 
-![Paired solves at 20 ms and gains across budgets](../reports/traced-fragment-search-20261220/figure.png)
+![What the policy gains at 20 ms, by difficulty and source](../reports/traced-fragment-search-20261220/figure.png)
 
 ## Registration, 2026-12-20
 
@@ -1067,3 +1067,64 @@ solves at 1,500 ms with learned costs, at least one net at 4+ steps
 there and no regression in the median at 100 ms. Compare both price
 settings. Predict a small gain for the longer deadline. Do not use
 the locked test split. Freeze a dev comparison only on passing.
+
+## Matched inference with the faster solver
+
+**At 20 ms on traced dev, 302 → 345 of 600.** The first pair gains
+53 tasks and loses 10 (+7.17 percentage points, 95% interval +4.60
+to +9.90 resampling whole questions, paired sign p = 3.4e−8 and
+parent-swap p = 5.9e−8). The next pairs gain 45 and 43 net. All use
+the same 204 words, first fit, 50k attempt ceiling, 10% reserved for
+joins in both time and work, and the same native engine at 4cf091d.
+Only the estimated cost of each word varies. The answer must return
+within 20 ms, including model inference.
+
+| 20 ms comparison | First | Second | Third |
+|---|---:|---:|---:|
+| Fixed → two-pass / 600 | 302 → 345 | 300 → 345 | 301 → 344 |
+| 4+ reference steps / 300 | 71 → 90 | 70 → 91 | 69 → 89 |
+| No complete training program can solve it / 461 | 185 → 214 | 184 → 214 | 185 → 213 |
+| Fixed → word frequencies alone / 600 | 302 → 305 | 300 → 304 | 301 → 302 |
+| CodeI/O and handwritten, fixed → KodCode-only policy / 369 | 190 → 211 | 190 → 211 | 190 → 209 |
+| World-v3 dev, fixed → two-pass / 258 | 50 → 53 | 54 → 52 | 54 → 52 |
+
+The first gain on the 461 tasks is +39/−10 (+6.29 points, interval
++3.38 to +9.46). For the policy trained on 919 KodCode solutions, the
+first gain on other sources is +26/−5 (+5.69 points, +2.82 to +8.99).
+These are two forms of generalization within the traced distribution.
+The second test checks the learned weights. The vocabulary and research
+design have seen these sources. There is no consistent benefit on
+world-v3 dev. The most difficult reference band is weakly represented
+on tune. All subgroup intervals are descriptive.
+
+The first pair spends 7.28 vs 5.93 s inside solve calls (6.95 vs
+5.66 s of solver CPU), with 4.09M vs 2.60M VM word executions.
+The entire cells, including compilation, startup and grading, take
+4.07 vs 4.17 s (13.18 vs 13.96 CPU). There were more programs to
+grade, 431 instead of 383. Policy training is a separate 46.62 s.
+For new tasks the policy needs a single small matrix product and
+no program bank or training examples.
+
+**Independent of the clock.** Every non-time field matches the earlier
+eight direct work cells, including program, termination and VM counts.
+15k fixed still covers 10k learned on all four measures. Even at 20k
+fixed the learned solver gets 29 more at 10k. At the original 50k
+endpoint the net 19 still misses the prediction of 24, and beats the
+100k control by just five.
+
+| Direct search | Solved / 600 | Wall s | CPU s | Calls wall / CPU s | Million VM executions |
+|---|---:|---:|---:|---:|---:|
+| Fixed 10k | 311 | 4.76 | 18.77 | 12.32 / 11.78 | 7.17 |
+| **Learned 10k** | **359** | 5.40 | 23.50 | 15.24 / 14.58 | 6.22 |
+| Fixed 15k | 324 | 5.53 | 24.71 | 17.93 / 17.15 | 10.11 |
+| Fixed 20k | 330 | 6.28 | 29.98 | 23.21 / 22.13 | 12.54 |
+| Fixed 50k | 357 | 8.31 | 55.43 | 48.95 / 46.97 | 26.91 |
+| Learned 50k | 376 | 10.38 | 61.04 | 53.07 / 50.91 | 21.59 |
+| Fixed 100k | 371 | 13.31 | 93.55 | 88.05 / 84.49 | 46.93 |
+| Learned 100k | 384 | 15.57 | 99.64 | 92.80 / 89.09 | 36.87 |
+
+The independent audit agrees on all 8,470 returned programs in these
+20 traced cells and 620 in the six world cells. See `launch/frozen.sh`,
+`launch/gains.py`, `dev-{speed,work}-*.json`, `world-speed-*.json`,
+`pair-{speed,work}*.json` and `audit-speed{,world}.json` with adjacent
+time logs and raw rows.
