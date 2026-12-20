@@ -252,3 +252,38 @@ library nor this research program is blind to those sources.
 Also compare the main two-pass policy to the same untrained algorithm on
 the 258 members of world-v3 dev with no adaptation. Score that comparison
 even if traced dev does not improve.
+
+## Reranking result and clean replication
+
+At b15eaf2, eight-fit mining gives 676 mixed tasks and 6,682 pairwise
+comparisons. The ranker scores **211 vs 213** on tune, +1/−3 on the
+same pool. Both spend 9.57M attempts, 10.78 and 12.37 s. Drop it.
+The extra work and the 90 mining tasks with a later correct candidate
+did not translate to better selection. Files `fit8-{mine,first,picked}.json`
+and `rank.npz`.
+
+At 57ba14f, the fresh two passes give the same 1,193 and 1,409 successes
+in 21.53 and 32.43 s, 1,412 different tasks together. All training programs
+and grades match. Some work counts and one program cost change with the
+direction fix. Fits take 3.76 and 2.78 s. The refit scores **213/291** on
+tune with every non-time field identical to `scratch-lift50`. Use
+`clean-p2.npz` (SHA-256 d61a6c0b) and `clean-kod.npz` (919 labels,
+8bf991a7) for the registered comparisons. Evidence `clean-{mine1,mine2,tune50}.json`,
+`clean-p1.npz` and the respective `.time` files.
+
+## Can the learner also guide intermediate results?
+
+A bag of words cannot tell which of many cheap fragments to use again.
+Before opening dev, try ranking the values those fragments compute on the
+shown examples. From the 2,053 mining tasks, run the two-pass policy with
+joins and the extended library at 50k. When a winner passes the independent
+grader, compare its proper computed fragments to alternatives of the same
+type near them in search order. Fit a regularized pairwise linear model on
+relations between these effects and the goal. At solve time delay the next
+use of unlikely effects by 0 to 12 cost units. No penalty for input copies,
+literal words or final fits. Try 2× and 4× the shortfall from the median
+positive score. Predict at least four extra solves on tune, mostly on long
+tasks. Require at least three net solves over the conditional policy at
+50k and a gain over the same policy with enough search to cover its CPU
+time. Otherwise drop it. Also measure the original policies at 10k and 25k
+to see how much learning substitutes for search when time is tight.
