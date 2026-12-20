@@ -200,8 +200,38 @@ def fit(rows, words, regularization):
     }
 
 
+def failure_odds(tasks, paths, words):
+    """Smoothed log odds of a wrong fit, relative to all shown fits on mine."""
+    mine = {
+        t.behaviour for t in tasks if t.split == "train" and not tuning(t.behaviour)
+    }
+    candidates = {}
+    for p in paths:
+        with p.open() as f:
+            for r in map(json.loads, f):
+                if (
+                    r["behaviour"] in mine
+                    and r.get("shown")
+                    and r["solved"] is not None
+                ):
+                    key = (r["behaviour"], tuple(r["actions"]))
+                    candidates[key] = r["solved"]
+    right = Counter()
+    wrong = Counter()
+    for (_, actions), solved in candidates.items():
+        (right if solved else wrong).update(set(actions))
+    base = (len(candidates) - sum(candidates.values()) + 1) / (len(candidates) + 2)
+
+    def odds(name):
+        return math.log(
+            (wrong[name] + 10 * base) / (right[name] + 10 * (1 - base))
+        ) - math.log(base / (1 - base))
+
+    return np.array([odds(w.name) for w in words])
+
+
 class Policy:
-    def __init__(self, words, model, *, strength, condition, length=0):
+    def __init__(self, words, model, *, strength, condition, length=0, risk=0):
         self.base = np.array([w.cost for w in words])
         self.strength = strength
         self.condition = condition
@@ -216,6 +246,8 @@ class Policy:
         self.active = [i for i, name in enumerate(names) if name in index]
         self.ids = [index[names[i]] for i in self.active]
         self.extra = length * np.log([len(w.body) for w in words])
+        if risk:
+            self.extra[self.active] += risk * model["failure"][self.ids]
 
     def __call__(self, inputs, outputs):
         m = self.model
@@ -247,9 +279,11 @@ def main():
     parser.add_argument("--lift", action="store_true")
     args = parser.parse_args()
     meta = provenance(sys.argv)
-    rows = list(training_rows(load(args.train), args.rows, hindsight=args.hindsight))
+    tasks = load(args.train)
+    rows = list(training_rows(tasks, args.rows, hindsight=args.hindsight))
     words = vocabulary(lift=args.lift)
     model = fit(rows, words, args.reg)
+    model["failure"] = failure_odds(tasks, args.rows, words)
     meta.update(
         seed=0,
         config=vars(args),

@@ -167,3 +167,41 @@ def test_untrained_words_retain_fixed_costs_when_the_library_changes():
     words = vocabulary(lift=True)
     costs = Policy(words, model, strength=1, condition=0)(None, None)
     assert costs == [3 if w.name == "inc" else w.cost for w in words]
+
+
+def test_risk_discount_deduplicates_and_ignores_nonsolutions(tmp_path):
+    import json
+    from types import SimpleNamespace
+
+    import numpy as np
+
+    from experiments.learned_words.run import tuning
+    from experiments.traced_fragments.policy import failure_odds
+
+    name = next(str(i) for i in range(100) if not tuning(str(i)))
+    tasks = [SimpleNamespace(behaviour=name, split="train")]
+
+    def row(ops, good, shown=True):
+        return json.dumps(
+            {"behaviour": name, "actions": ops, "shown": shown, "solved": good}
+        )
+
+    rows = [
+        row(["sq", "sq"], True),
+        row(["sq", "sq"], True),
+        row(["inc"], False),
+        row(["dec"], False, False),
+    ]
+    path = tmp_path / "fits.jsonl"
+    path.write_text("\n".join(rows))
+    words = vocabulary()
+    result = dict(
+        zip(
+            [w.name for w in words],
+            failure_odds(tasks, [path, path], words),
+            strict=True,
+        )
+    )
+    assert result["inc"] == pytest.approx(np.log(6 / 5))
+    assert result["sq"] == pytest.approx(-result["inc"])
+    assert result["dec"] == 0

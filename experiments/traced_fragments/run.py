@@ -86,6 +86,7 @@ def main():
     parser.add_argument("--model", type=Path)
     parser.add_argument("--condition", type=float, default=1.0)
     parser.add_argument("--strength", type=float, default=1.0)
+    parser.add_argument("--risk", type=float, default=0.0)
     parser.add_argument("--length", type=float, default=0.0)
     parser.add_argument("--joins", type=float, default=0.0)
     parser.add_argument("--lift", action="store_true")
@@ -95,6 +96,8 @@ def main():
         parser.error("--skip-solved only applies to mining")
     if not 0 <= args.joins <= 1:
         parser.error("--joins must be a fraction in [0, 1]")
+    if args.risk and args.model is None:
+        parser.error("--risk requires a fitted policy")
     if args.attempts < 1:
         parser.error("positive --attempts required")
     meta = provenance(sys.argv)
@@ -111,6 +114,7 @@ def main():
         strength=args.strength,
         condition=args.condition,
         length=args.length,
+        risk=args.risk,
     )
     SOLVER, ATTEMPTS, POLICY, JOINS = solver, args.attempts, policy, args.joins
     tasks = load(args.payload)
