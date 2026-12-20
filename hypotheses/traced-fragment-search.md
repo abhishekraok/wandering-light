@@ -1047,3 +1047,23 @@ Predict unchanged solves at fixed work and fewer late answers at
 fixed time. I still expect a consistent gain from learning at 5 and
 20 ms and an inconclusive one at 1.5 s. The storage change itself
 is an engineering improvement common to both sides.
+
+## Can the list solver also improve coverage at equal wall time?
+
+The list fallback has so far had only a work cap. To compare it at
+fixed solve time, keep the 50/50 split on tasks with list answers,
+in both remaining time and attempts. Give the filter or length
+subproblem its current share of the remaining work and time. Give
+unused time to the remaining subproblem. Use the same per-call deadline
+including pricing, input encoding, assembling the final quotation,
+replaying all shown examples and returning. Timeouts of the separate
+safety guard remain ungraded. Keep the direct search for all other
+tasks.
+
+Compare the direct and indexed modes at 1,500 ms and 100 ms, with
+1M maximum attempts and 10% reserved for joins. Run three paired
+comparisons at each on tune. Require a median gain of at least two
+solves at 1,500 ms with learned costs, at least one net at 4+ steps
+there and no regression in the median at 100 ms. Compare both price
+settings. Predict a small gain for the longer deadline. Do not use
+the locked test split. Freeze a dev comparison only on passing.
