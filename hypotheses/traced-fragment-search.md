@@ -1,0 +1,50 @@
+# Can the solver learn which stack fragments to try first from its own searches?
+
+## Registration, 2026-12-20
+
+**Prediction.** Learning the costs of stack words from verified training
+searches will buy at least 4 percentage points on traced dev at fixed solve
+compute. I expect part of the gain to survive on tasks requiring at least four
+Python steps, and on tasks whose solutions were never found verbatim in
+training. A gain only on repeated programs would change the conclusion to
+retrieval. A gain only over a different search algorithm would establish
+nothing about learning.
+
+[Retraining the small policy](traced-search-then-train.md) helped a slow beam.
+[Mining frequent words](learned-library-words.md) helped a fast one, but
+rarely reached the longer tasks. Here the unit to reuse inside a search is a
+stack program fragment that preserves the input stack and leaves one value
+on top. Keep one cheap representative per observed stack effect. Compose
+fragments using ordinary stack operations and quotations from mark-28.
+Search and return stack programs throughout. The solver only sees shown
+stacks. No Python expression search, translated labels, previous models,
+task names, reference summaries or held-out feedback at inference.
+
+**Learning.** Bootstrap by solving clean training tasks, keep programs passing
+the stock grader on shown and hidden cases, then fit word costs from those
+programs. Contrast fixed costs, a learned marginal frequency prior and a
+policy conditioned on properties of the shown examples. Try another pass
+over unsolved training rows if the first helps. Tune using only the 291
+source-group slice defined by [tuning](../experiments/learned_words/run.py).
+Mine from the other 2,053 rows of train (gzip f605bfc0). Track coverage,
+wrong fits and time. Before reading dev, freeze the algorithm, parameters,
+budget, training set and comparisons here. No use of the locked test split.
+
+**Primary comparison.** Switch learning off in the same search with the
+same vocabulary, legality checks, duplicate handling, stopping rule and
+per-task work cap. Compare paired held-out solves with the unmodified
+grader on all 600 dev rows (gzip c2ff6e0a). Report timing as well as
+attempts, including startup, fitting-program selection, grading and output,
+one fresh process per cell on CPUs 0–7 under 12 GiB with no swap.
+Training is offline and costed separately. Repeat a same-seed tuning cell
+to measure noise. Require the gain to exceed that noise, meet the 24-task
+prediction and pass a two-sided paired sign test at 5%. Report both directions
+and paired uncertainty. Use a larger fixed-cost control as well if needed
+to cover learned inference time. Missing grades stay missing.
+
+**Scale.** Also compare against the strongest published single beam (32%
+on dev at 1M attempts) and the [local portfolio](../reports/traced-stack-dsl-review-20261213/README.md)
+(59%, selected on dev, 778 s on eight CPUs). Aim to beat the latter inside
+its wall budget. Those are context, not the causal estimate. If a solver
+transfer check is warranted, use only the world-v3 development half. Raw
+evidence goes under `checkpoints/traced-replay-20261220/` in the main checkout.
