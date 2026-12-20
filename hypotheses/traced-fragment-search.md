@@ -1128,3 +1128,29 @@ The independent audit agrees on all 8,470 returned programs in these
 `launch/gains.py`, `dev-{speed,work}-*.json`, `world-speed-*.json`,
 `pair-{speed,work}*.json` and `audit-speed{,world}.json` with adjacent
 time logs and raw rows.
+
+## Learning which arguments to read
+
+In the first two mining passes 913 verified solutions take two or
+three arguments. Of those, 608 ignore at least one. The word model
+averages over arguments and always charges three for a copy. Test
+a model of the missing decision using the same 1,412 solutions.
+No position, name or source features.
+
+Predict whether each input occurs at all from the shown properties
+of that argument and the goal. Use a logistic model with L2 penalty
+16 on multi-argument tasks. Preserve the most probable input's price.
+For each other input add one or two times the log ratio of the highest
+probability to its own probability, rounded and capped at six extra
+units. Use the cheaper representative if input columns match. Single
+inputs stay unchanged. Test the sum of both policies' prediction
+and search times.
+
+On tune predict that discounting relevant inputs increases coverage
+at 10k. Require at least four net gains at 10k or 50k, two net at
+4+ reference steps, no regression at the other cap, and a gain over
+the same solver with sufficient work to cover both aggregate call
+time and solver CPU. Use 1.5× or 2× attempts for that control if
+needed. Prefer the gentler choice if within one summed solve. Check
+a winner under the 20 ms schedule on tune before considering a dev
+registration. No dev read if neither passes.
