@@ -1197,3 +1197,29 @@ correction for multiple comparisons.
 Evidence at 4caf043, 1db7512 and 7d634a8 (identical solver code at
 d795f6d), `launch/{frozen.sh,rapid.py}`, `rapid.png`, `dev-rapid*.json`,
 `pair-rapid*.json`, `audit-rapid*.json`, raw rows and time logs.
+
+## Can changes across examples reveal the operations?
+
+The current features summarize each shown pair in isolation, then
+take means and standard deviations. They do not directly measure
+how changes in an argument track changes in the output. A function
+that adds three to its input preserves pairwise differences, even
+if its inputs are nowhere near three.
+
+Use the same 1,412 verified programs and regularization. For each
+argument compare the length, sum, minimum, maximum, first and last
+value with the length and sum of the result across pairs of examples.
+Measure changes in order, absolute size and ties, equality or reversal
+of differences, and proportionality. Pool over arguments without
+identifiers or positions. For integers use the singleton sequence.
+Add this block at full or half weight after standardization. Predict
+a benefit on unseen arithmetic tasks and a small time overhead.
+
+On tune, compare against ordinary conditional pricing at 10k and
+50k attempts, using the same 204 words and 10% joins. Require at least
+four net gains at one cap with two net at 4+ steps, no regression at
+the other and a gain over enough extra attempts to cover aggregate
+solve time and CPU. Use 1.5× then 2× if needed. Prefer the smaller
+weight within one combined solve. Verify a winner under three paired
+20 ms repeats on tune before any dev registration. No dev read for
+a failed pilot.
