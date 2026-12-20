@@ -818,3 +818,26 @@ larger penalty if within one solve summed over both caps. Require a
 gain also over a policy with a higher aggregate solve CPU and elapsed
 time, using 1.5× then 2× the attempt cap if needed. Otherwise stop on
 tune. A positive result needs a fresh registration before dev.
+
+## Do pairs of operations transfer as reusable words?
+
+The word policy treats a program as a bag of operations. Among the
+1,412 verified mining programs, 1,081 contain adjacent parent and
+child operations that can be compiled as a one- or two-argument word.
+Test learning the common pairs. For each child position, count the
+number of different tasks showing that pair in a verified tree.
+Take pairs supported by at least four tasks and with positive log
+association, dropping exact duplicate bodies. Expand them to mark-28.
+The parent of a new word can itself be used on any computed arguments.
+No whole program or I/O lookup.
+
+Compare the policy to the same policy plus these words priced at the
+sum of their constituents minus one or two times
+`log(tasks * pair_support / (parent_support * child_support))`,
+rounded with floor three. Use 10k and 50k on tune. Predict more long
+solves. Require at least four net, two on 4+ steps, at one cap and
+at most two net lost at the other. Prefer the lower multiplier within
+one summed solve. Check any winner with further original-policy work
+covering solver CPU and elapsed time at the winning cap. No dev check
+without the gate and a separate registration. This check uses only
+the original clean policy.
