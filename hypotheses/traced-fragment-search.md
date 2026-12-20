@@ -841,3 +841,61 @@ one summed solve. Check any winner with further original-policy work
 covering solver CPU and elapsed time at the winning cap. No dev check
 without the gate and a separate registration. This check uses only
 the original clean policy.
+
+## Results of the list checks and the three training pilots
+
+At 70d5b51 and its documentation-only successors 3e83242 and deb127a,
+the indexed changes preserve every grade and work count on both
+splits. Three fixed and two learned quotations change on tune. On
+dev one fixed quotation changes at each of 100k, 1M and 1.5M.
+All learned programs match. Replaying all 3,154 returns gives no
+disagreements. See `iv-{fixed,learn}.json`, `dev-iv-*.json`,
+`audit-iv.json` and `pair-iv*.json`.
+
+| Indexed on dev | Solved / 600 | Elapsed s | CPU s | In solve calls, wall / CPU s |
+|---|---:|---:|---:|---:|
+| Fixed 100k | 382 | 17.28 | 123.08 | 117.85 / 113.13 |
+| Learned 100k | 391 | 19.21 | 136.90 | 130.82 / 125.68 |
+| Fixed 150k | 387 | 25.43 | 173.60 | 170.12 / 163.29 |
+| Fixed 1M | 392 | 115.23 | 887.77 | 911.62 / 875.71 |
+| Learned 1M | **399** | 138.09 | 1,048.87 | 1,078.01 / 1,035.35 |
+| Fixed 1.5M | 393 | 180.15 | 1,374.09 | 1,418.02 / 1,361.94 |
+
+**Keep the original conditional policy.** No further dev runs for
+any of the three pilots at 5d0daa4. All numbers below are tune.
+
+| Update to the learned prices | At 10k / 291 | At 50k / 291 |
+|---|---:|---:|
+| None | 197 | 213 |
+| Execution penalty ×1, ×2 | 192, 192 | 202, 202 |
+| Conditional preferences, penalty 16, 64 | 190, 196 | 203, 210 |
+| Reusable pairs, association ×1, ×2 | 198, 198 | 213, 211 |
+
+- The profiling pass measured 4.51M word trials and 1.45B fuel on
+  10.00M VM runs in 7.00 s. At 20 ms the unadjusted policy solves
+  181/183/182. The penalties give 181/180/181 and 185/180/184.
+  The stronger penalty doubles median work from 0.61M to 1.22M
+  attempts but reduces median long solves from 52 to 49. It is
+  cheaper and solves fewer long tasks. Evidence `launch/fuel.{py,sh}`, `fuel-*.json`.
+- 632 mining tasks supply 5,418 preference pairs. The summed training
+  loss improves from 435 to 272 or 349, without generalization.
+  Evidence `launch/prefer.{py,sh}`, `pref*.npz` and `pref*.json`.
+- The two-word pass finds 93 reusable entries. One extra solve at
+  10k falls below the gate. See `launch/adjacent.{py,sh}`,
+  `adjacent.json` and `adjacent{1,2}-*.json`.
+
+## How does the gain depend on the time available?
+
+**Frozen deadline curve.** Users can set a time limit more easily
+than they can price an attempt. Measure fixed and learned on the
+original 204-word search, first fit, 10% reserved for joins in both
+work and actual time, without list decomposition. Keep a common
+1M attempt ceiling for the entire curve. Test 5, 20, 100, 500 and
+1,500 ms per task. Use the same clean weights throughout. Alternate
+order within three paired repeats per point, report every point and
+regrade all returns. Report first pairs for paired uncertainty and
+all repeats for variation. The 20 ms point here has a higher work
+ceiling than the earlier 50k comparison. Expect a consistent gain
+at 20 ms and 100 ms, less than ten solves in the median at 1,500 ms
+and possible losses to feature overhead at 5 ms. This measures a
+frozen solver. Do not choose settings from the curve.
