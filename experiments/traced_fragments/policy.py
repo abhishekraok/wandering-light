@@ -149,7 +149,7 @@ def training_rows(tasks, paths, *, hindsight=False):
     by_name = {
         t.behaviour: t for t in tasks if not tuning(t.behaviour) and t.split == "train"
     }
-    words = vocabulary()
+    words = vocabulary(lift=True)
     used = set()
     for path in paths:
         with path.open() as f:
@@ -206,6 +206,15 @@ class Policy:
         self.strength = strength
         self.condition = condition
         self.model = model
+        names = [w.name for w in words]
+        known = (
+            json.loads(str(model["metadata"]))["word_names"]
+            if model is not None and "metadata" in model
+            else names
+        )
+        index = {name: i for i, name in enumerate(known)}
+        self.active = [i for i, name in enumerate(names) if name in index]
+        self.ids = [index[names[i]] for i in self.active]
         self.extra = length * np.log([len(w.body) for w in words])
 
     def __call__(self, inputs, outputs):
@@ -217,7 +226,11 @@ class Policy:
             x = (features(inputs, outputs) - m["center"]) / m["scale"]
             logits = logits + self.condition * (x @ m["weight"])
         price = 2 * (np.logaddexp.reduce(logits) - logits)
-        blended = self.base + self.strength * (price - self.base)
+        # Transfer between libraries by word name. A new word starts at
+        # its fixed price until the next training harvest teaches it.
+        estimate = self.base.astype(float)
+        estimate[self.active] = price[self.ids]
+        blended = self.base + self.strength * (estimate - self.base)
         return self.rounded(blended)
 
     def rounded(self, costs):
@@ -231,10 +244,11 @@ def main():
     parser.add_argument("rows", type=Path, nargs="+")
     parser.add_argument("--reg", type=float, default=16)
     parser.add_argument("--hindsight", action="store_true")
+    parser.add_argument("--lift", action="store_true")
     args = parser.parse_args()
     meta = provenance(sys.argv)
     rows = list(training_rows(load(args.train), args.rows, hindsight=args.hindsight))
-    words = vocabulary()
+    words = vocabulary(lift=args.lift)
     model = fit(rows, words, args.reg)
     meta.update(
         seed=0,

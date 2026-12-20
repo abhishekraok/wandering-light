@@ -133,3 +133,37 @@ def test_intermediate_goals_replay_only_proper_fragments():
     ((subtask, counts),) = subgoals(task, actions, vocabulary())
     assert subtask.outputs == ("[ 3 ]", "[ 6 ]")
     assert counts == {"copy-1": 1, "copy-0": 1, "add": 1}
+
+
+@pytest.mark.parametrize(
+    ("name", "inputs", "outputs"),
+    [
+        ("where-eq?", ("(7 2 7) 7", "(5 3 3) 3"), ("(0 2)", "(1 2)")),
+        ("filter-member", ("(7 2 7) (2 6)", "(5 3 3) (3 1)"), ("(2)", "(3 3)")),
+        ("at-even?", ("(2 1 4)", "(7 8 1 3)"), ("(2 4)", "(7 1)")),
+        ("if-odd-sq", ("(2 1 3)", "(7 8 1 3)"), ("(2 1 9)", "(49 8 1 9)")),
+    ],
+)
+def test_lifted_quotations(name, inputs, outputs):
+    words = vocabulary(lift=True)
+    assert len({w.name for w in words}) == len(words)
+    result = Solver([w for w in words if w.name == name]).solve(
+        inputs, outputs, attempts=30
+    )
+    assert result["actions"][-1] == name
+    for given, wanted in zip(inputs, outputs, strict=True):
+        actual, _ = run_program(result["program"], parse_stack(given, basis=BASIS))
+        assert actual == parse_stack(wanted, basis=BASIS)
+
+
+def test_untrained_words_retain_fixed_costs_when_the_library_changes():
+    import json
+
+    import numpy as np
+
+    from experiments.traced_fragments.policy import Policy
+
+    model = {"prior": np.zeros(1), "metadata": json.dumps({"word_names": ["inc"]})}
+    words = vocabulary(lift=True)
+    costs = Policy(words, model, strength=1, condition=0)(None, None)
+    assert costs == [3 if w.name == "inc" else w.cost for w in words]

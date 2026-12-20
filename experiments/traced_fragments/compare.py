@@ -81,7 +81,7 @@ def fragment_tree(actions, words):
 
 
 def novelty(pairs, mining_rows):
-    words = {word.name: word for word in vocabulary()}
+    words = {word.name: word for word in vocabulary(lift=True)}
     programs, trees = set(), set()
     for row in mining_rows:
         if row["solved"] is True:

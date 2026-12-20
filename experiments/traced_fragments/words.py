@@ -15,7 +15,7 @@ class Word(NamedTuple):
     commutes: bool
 
 
-def vocabulary() -> list[Word]:
+def vocabulary(*, lift=False) -> list[Word]:
     """Fixed library for both arms. Lift predicates to filters and maps.
 
     All bodies execute on the stack machine, including captured arguments.
@@ -115,6 +115,8 @@ def vocabulary() -> list[Word]:
     for name in ["sub", "div", "mod", "pow"]:
         add(f"map-swap-{name}", "li", 11, f"[ swap {name} ] swap cons map")
     add("gather", "ll", 11, "[ swap at ] swap cons map")
+    if lift:
+        words.extend(lifted_words())
     return words
 
 
@@ -149,3 +151,67 @@ def expand_path(path: list[int], words: list[Word], height: int):
         raise ValueError("expected one result")
     program.extend(["swap", "drop"] * height)
     return tuple(program), tuple(actions)
+
+
+def lifted_words():
+    """Lift scalar stack words into positions usually buried inside a quotation.
+
+    Enumerating (index, item) lets the same predicate select *by* index
+    or return indices of selected items. Closed unary bodies can be run
+    conditionally without changing the VM or exposing any task identity.
+    """
+    extra = []
+
+    def add(name, args, body):
+        extra.append(Word(name, args, 13, tuple(expand_program(body.split())), False))
+
+    for predicate in ("even?", "odd?", "prime?"):
+        add(f"at-{predicate}", "l", f"enumerate [ head {predicate} ] filter seconds")
+        add(
+            f"where-{predicate}",
+            "l",
+            f"enumerate [ second {predicate} ] filter [ head ] map",
+        )
+    for predicate in ("eq?", "lt?", "gt?", "ge?", "le?", "divides?"):
+        # Insert the captured argument just before the comparison.
+        add(
+            f"where-{predicate}",
+            "li",
+            f"[ enumerate ] dip [ second ] swap quote cat [ {predicate} ] cat filter [ head ] map",
+        )
+    for label, body in (
+        ("member", "swap contains 1 eq?"),
+        ("absent", "swap contains 0 eq?"),
+    ):
+        add(f"filter-{label}", "ll", f"[ {body} ] swap cons filter")
+    add("filter-multiple", "li", "[ swap divides? ] swap cons filter")
+    add("filter-nonmultiple", "li", "[ divides? not ] swap cons filter")
+    add("map-constant", "li", "[ swap drop ] swap cons map")
+
+    transforms = {
+        "inc": "inc",
+        "dec": "dec",
+        "neg": "neg",
+        "sq": "sq",
+        "double": "dup add",
+        "cube": "dup sq mul",
+    }
+    for name, body in transforms.items():
+        for tag, guard in (
+            ("even", "even?"),
+            ("odd", "odd?"),
+            ("pos", "0 gt?"),
+            ("neg", "0 lt?"),
+        ):
+            add(f"if-{tag}-{name}", "l", f"[ [ {guard} ] [ {body} ] [ ] ifte ] map")
+    for name in (
+        "bitlen",
+        "popcount",
+        "isqrt",
+        "digit-sum",
+        "digit-product",
+        "factorial",
+        "pow2",
+    ):
+        add(f"map-{name}", "l", f"[ {name} ] map")
+    return extra

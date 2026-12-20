@@ -137,3 +137,27 @@ cells score 159 and 190 in 18.88 and 24.65 s. The log-length penalties
 0.5 and 1 give 187 in 19.56 s and 184 in 18.16 s. Some time saved, fewer
 solves. Keep the original pricing. Evidence `fixed50-v2.json`,
 `r2-50-{v2,l05,l1}.json`, working tree at fe1494a.
+
+## Intermediate goals and terminal joins
+
+At d8e8fbc, replaying proper fragments of the 1,412 solutions as extra
+targets gives 2,788 training goals (`hindsight.npz`, fit in 6.66 s).
+It solves 191/291 in 28.54 s at 50k, +3/−2 versus 190 (`hind50.json`).
+Little change. Joins do better. Reserving 5k of 50k attempts to look up
+complements to known stack effects, including a VM check of the cheapest
+match, scores 199, +9/−0 over the refit (5 new at 4+ steps). It returns
+26 more fits, 17 of which fail held-out. With fixed costs it scores 182
+(+23/−0). Learning's paired gain with joins in both arms is 25 gained and
+8 lost (`join50.json` and `join-fixed50.json`, 21.95 and 18.43 s).
+Keep joins for the strong comparison. A separate direct-only contrast
+will distinguish gains from bringing two fragments together.
+
+**Generic quotation experiment.** Lift scalar words under maps, filters
+and conditionals. Project indices and items out of enumerated lists. Score
+new words at fixed cost 13 until learned. Compare on tune under matched
+search work in both arms. Harvest the remaining 641 mining tasks (only
+those without an earlier verified label) at 100k with joins and these
+quotations. Refit on the union, keeping the older label. Expect +5–10
+tuning solves from better coverage of control flow but little incremental
+gain from the refit. A failure to beat the earlier arm favors the smaller
+vocabulary. All candidates expand to ordinary mark-28 before grading.

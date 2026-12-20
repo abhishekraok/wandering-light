@@ -31,6 +31,7 @@ from wandering_light.stack_pbe_eval import grade
 
 from .policy import Policy
 from .search import Solver
+from .words import vocabulary
 
 # Construct once before fork. Neither the engine nor the policy receives a Task.
 SOLVER = None
@@ -87,14 +88,18 @@ def main():
     parser.add_argument("--strength", type=float, default=1.0)
     parser.add_argument("--length", type=float, default=0.0)
     parser.add_argument("--joins", type=float, default=0.0)
+    parser.add_argument("--lift", action="store_true")
+    parser.add_argument("--skip-solved", type=Path, nargs="+")
     args = parser.parse_args()
+    if args.skip_solved and args.slice != "mine":
+        parser.error("--skip-solved only applies to mining")
     if not 0 <= args.joins <= 1:
         parser.error("--joins must be a fraction in [0, 1]")
     if args.attempts < 1:
         parser.error("positive --attempts required")
     meta = provenance(sys.argv)
     start = time.monotonic()
-    solver, model = Solver(), None
+    solver, model = Solver(vocabulary(lift=args.lift)), None
     if args.model:
         with np.load(args.model) as f:
             model = dict(f)
@@ -111,6 +116,15 @@ def main():
     tasks = load(args.payload)
     if args.slice != "all":
         tasks = [t for t in tasks if tuning(t.behaviour) == (args.slice == "tune")]
+    if args.skip_solved:
+        seen = set()
+        for path in args.skip_solved:
+            with path.open() as f:
+                seen.update(
+                    r["behaviour"] for r in map(json.loads, f) if r["solved"] is True
+                )
+        tasks = [t for t in tasks if t.behaviour not in seen]
+        meta["skip_sha256"] = [sha256(p) for p in args.skip_solved]
     meta.update(
         seed=0,
         payload_sha256=sha256(args.payload),
