@@ -899,3 +899,33 @@ ceiling than the earlier 50k comparison. Expect a consistent gain
 at 20 ms and 100 ms, less than ten solves in the median at 1,500 ms
 and possible losses to feature overhead at 5 ms. This measures a
 frozen solver. Do not choose settings from the curve.
+
+## Can the search make more varied training goals from its solutions?
+
+The earlier hindsight trial reused intermediate results on their
+original inputs. Try two ways of generating **new** I/O goals using
+only the original two passes and the mining split. Keep at most
+one of each per verified solution. Start with seed zero.
+
+- Apply a verified solution to the shown stacks of a different mining
+  question with the same argument types. Retain the task's word counts.
+- Follow a verified solution by a different mining question's verified
+  unary program of the right input type. Count the inner words once per
+  use of the outer program's argument, as in a tree. Execute the
+  combined program to get labels. Require that the composition changes
+  the shown answer.
+
+Try up to eight compatible questions per task. Keep well-formed,
+varying outputs bounded for replay. Generated labels mean that the
+program executes on these examples, with no claim about the original
+problem on counterfactual inputs. Fit the original log-linear policy
+on real labels plus each source alone or both, scaling the L2 weight
+proportionally to the number of supervised word occurrences.
+
+Predict that compositions help longer tasks at small budgets. On tune
+at 10k and 50k require at least four extra solves at one cap, two of
+them net at 4+ reference steps, and no regression at the other cap.
+Prefer a single augmentation if within one solve summed across the
+caps. Require the gain also to beat an original-policy control covering
+call time and solver CPU (1.5× and then 2× attempts if needed).
+Stop on tune unless these criteria pass. No new inference features.
