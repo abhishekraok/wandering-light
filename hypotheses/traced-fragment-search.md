@@ -1336,3 +1336,19 @@ the same requirements before considering a new dev comparison.
 Predict no change to the outcome at 1,500 ms. As with the direct
 search, the cutoff determines which returned solutions are eligible.
 Report actual times including any overrun.
+
+## Does 15k fixed really cover 10k learned?
+
+The [direct work comparison](#matched-inference-with-the-faster-solver)
+gives a 35-task gain over fixed 15k, but just 0.13 s separates
+whole-process elapsed times in one run. Check the bracket, including
+the more conservative 20k control. Freeze the same weights, 204 words
+and 10% joins without a deadline. Run two more complete sets of the
+fixed 10k, 15k and 20k and learned 10k cells in fresh processes, with
+order reversed in the second set. Require exactly the same programs
+and work. Compare medians of process and solve-call wall and CPU times.
+Report all controls, per-band results and the first fixed control
+covering learned on all four medians. Expect 15k to cover the sum of
+solve calls, and 20k to cover the entire process. The [one-harvest
+comparison](#charging-the-search-that-trained-the-policy) may reuse the
+same controls. No further choice of the search policy from dev.
