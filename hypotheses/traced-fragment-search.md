@@ -8,6 +8,7 @@ attempts vs 324 at 15k). At the original 50k cap it gains 19, below
 the predicted 24. With list decomposition at 1M the solver reaches
 399/600, with an inconclusive learning effect there. The locked test
 set is unread. [Matched comparisons](#matched-inference-with-the-faster-solver)
+· [Five deadlines](#what-learning-buys-at-each-deadline)
 · [Commands](../docs/GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs).
 
 ![What the policy gains at 20 ms, by difficulty and source](../reports/traced-fragment-search-20261220/figure.png)
@@ -932,7 +933,8 @@ Stop on tune unless these criteria pass. No new inference features.
 
 ## Five matched deadlines and the cost of returning the answer
 
-![Solve rates by deadline and gains from learning](../reports/traced-fragment-search-20261220/deadlines.png)
+These timings precede compact tables. The original plot is saved as
+`deadlines.png` in the run directory. See the [current curve](#what-learning-buys-at-each-deadline).
 
 The learned search gains **55 or 56 at 5 ms**, 35–41 at 20 ms, 15–19
 at 100 ms, 10–12 at 500 ms and 4–6 at 1.5 s. Each row uses the same
@@ -1154,3 +1156,44 @@ time and solver CPU. Use 1.5× or 2× attempts for that control if
 needed. Prefer the gentler choice if within one summed solve. Check
 a winner under the 20 ms schedule on tune before considering a dev
 registration. No dev read if neither passes.
+
+## What learning buys at each deadline
+
+![Solve rates by deadline and gains from learning](../reports/traced-fragment-search-20261220/deadlines.png)
+
+**Learning helps most when inference is cheap.** At 5 ms it adds 53–60
+solves, including 21–22 at 4+ reference steps. At 1.5 s, it adds 12 in
+all three repeats, but these are the same tasks. The first-pair interval
+includes zero. The 20 ms point on this curve imposes a **1M** attempt
+ceiling like the other four points. The [50k comparison](#matched-inference-with-the-faster-solver)
+has a different stopping rule. With a smaller work budget, a search
+can move to the final joins sooner.
+
+| Deadline | First, fixed → learned / 600 | Second | Third | First 95% interval, points | First at 4+ steps / 300 | First beyond full replay / 461 |
+|---|---:|---:|---:|---:|---:|---:|
+| 5 ms | 234 → 294 | 232 → 289 | 239 → 292 | +6.71 to +13.45 | 41 → 63 | 133 → 167 |
+| 20 ms | 299 → 337 | 300 → 336 | 298 → 339 | +3.57 to +9.23 | 68 → 85 | 183 → 206 |
+| 100 ms | 347 → 363 | 346 → 362 | 347 → 365 | 0.00 to +5.33 | 97 → 100 | 223 → 231 |
+| 500 ms | 377 → 386 | 377 → 386 | 376 → 387 | −0.82 to +3.86 | 113 → 116 | 246 → 253 |
+| 1,500 ms | 380 → 392 | 380 → 392 | 380 → 392 | −0.17 to +4.29 | 117 → 120 | 249 → 259 |
+
+| First pair | Summed call wall s | Summed call CPU s | Million VM executions | Late joins |
+|---|---:|---:|---:|---:|
+| 5 ms | 2.27 → 2.07 | 2.12 → 1.94 | 1.31 → 0.71 | 7 → 13 |
+| 20 ms | 7.37 → 6.06 | 7.03 → 5.77 | 3.95 → 2.52 | 0 → 4 |
+| 100 ms | 28.47 → 22.90 | 27.27 → 21.94 | 14.69 → 9.68 | 0 → 2 |
+| 500 ms | 110.69 → 90.51 | 106.27 → 86.88 | 54.93 → 36.16 | 0 → 0 |
+| 1,500 ms | 269.57 → 227.68 | 258.73 → 218.69 | 128.45 → 89.67 | 0 → 0 |
+
+The limits apply to returning the answer. Of 18,000 calls, 591 returned
+control after the deadline, 58 by more than one millisecond. Those
+calls earned no credit. They are included in the timing, as are all
+failed searches. All 13,347 returned programs pass the independent
+check of both the shown and held-out grading decisions, including the
+incorrect answers. No missing rows or grades, no late answers accepted
+and no attempt overages. Intervals resample source questions with no
+correction for multiple comparisons.
+
+Evidence at 4caf043, 1db7512 and 7d634a8 (identical solver code at
+d795f6d), `launch/{frozen.sh,rapid.py}`, `rapid.png`, `dev-rapid*.json`,
+`pair-rapid*.json`, `audit-rapid*.json`, raw rows and time logs.
