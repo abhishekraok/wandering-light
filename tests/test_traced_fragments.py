@@ -141,7 +141,13 @@ def test_solve_budget_charges_inference_and_rejects_late_answers(
         tags=("mbpp", "traced", "hand-written", "steps-1"),
     )
     config = SimpleNamespace(
-        slice="tune", attempts=10, fits=1, joins=0, trace=False, solve_ms=20
+        slice="tune",
+        attempts=10,
+        fits=1,
+        joins=0,
+        trace=False,
+        solve_ms=20,
+        timed_joins=False,
     )
     calls = []
 

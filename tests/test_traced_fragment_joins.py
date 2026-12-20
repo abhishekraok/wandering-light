@@ -11,6 +11,15 @@ def solver():
     return Solver()
 
 
+def test_clock_can_trigger_joins_before_forward_attempts_run_out(solver):
+    inputs, outputs = ("11 17", "7 -5"), ("28", "2")
+    result = solver.solve(inputs, outputs, attempts=50000, joins=0.1, join_after=0)
+    assert_replays(result, inputs, outputs)
+    assert result["attempts"] == result["join_attempts"] <= 5000
+    with pytest.raises(ValueError, match="join_after"):
+        solver.solve(inputs, outputs, attempts=50000, joins=0.1, join_after=-1)
+
+
 def assert_replays(result, inputs, outputs):
     assert result["termination"] == "found"
     assert result["joined"]

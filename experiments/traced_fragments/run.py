@@ -75,6 +75,9 @@ def solve_one(task):
                 task.outputs,
                 attempts=CONFIG.attempts,
                 seconds=remaining,
+                join_after=remaining * (1 - CONFIG.joins)
+                if CONFIG.timed_joins
+                else None,
                 costs=costs,
                 joins=CONFIG.joins,
                 fits=CONFIG.fits,
@@ -145,6 +148,11 @@ def main():
     parser.add_argument("--risk", type=float, default=0.0)
     parser.add_argument("--length", type=float, default=0.0)
     parser.add_argument("--joins", type=float, default=0.0)
+    parser.add_argument(
+        "--timed-joins",
+        action="store_true",
+        help="reserve the join fraction of the remaining search clock too",
+    )
     parser.add_argument("--lift", action="store_true")
     parser.add_argument("--skip-solved", type=Path, nargs="+")
     parser.add_argument("--fits", type=int, default=1)
@@ -161,6 +169,8 @@ def main():
         not 1 <= args.solve_ms < 120000 or args.fits != 1
     ):
         parser.error("--solve-ms requires 1-119999 milliseconds and --fits 1")
+    if args.timed_joins and not (args.solve_ms and args.joins):
+        parser.error("--timed-joins needs --solve-ms and --joins")
     if args.trace and (args.slice != "mine" or args.fits != 1):
         parser.error("--trace requires --slice mine and --fits 1")
     if args.ranker and args.fits == 1:

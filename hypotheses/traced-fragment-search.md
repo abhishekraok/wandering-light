@@ -384,3 +384,99 @@ Use eight CPU workers on this host, capped as registered.
    observed dev scores. Report bounded VM capacity stops explicitly.
    Replay all returned programs in separate Python processes. Leave the
    locked test split and the 44 world eval tasks alone.
+
+## Frozen dev reads, 939ee98
+
+The first pair is **+19/600, 35 gains and 16 losses**. The exact
+two-sided sign p is .011, the parent-swap p .014 and the 95% bootstrap
+interval +0.8 to +5.6 points. It **misses the registered +24**. The
+same 600 rows, including every program and work count, repeat three
+times at 50k and in the 100k fixed control. Median elapsed time is 11.50 s
+fixed, 14.71 s learned and 20.15 s at 100k fixed. Median aggregate
+solve-call time is 72.45, 84.87 and 137.01 s. CPU time is 76.44, 90.54
+and 138.05 s. Learning beats the first covering control by just 5
+(+26/−21, p = .56). At 4+ reference steps it gains 14 and loses 10 vs
+50k, gains 11 and loses 13 vs 100k.
+
+At the separate **20 ms per task** ceiling, fixed costs score
+211 / 209 / 215 and learned costs 289 / 289 / 290. The first pair
+gains 79 and loses one, +13.0 points (95% interval +10.1 to +16.0).
+At 4+ steps it gains 25 and loses none. Calls total 8.05 vs 6.77 s.
+The entire cell, including grading more returned programs, takes 4.05 vs
+4.25 s (12.13 vs 12.87 CPU seconds). No joins in any of the six cells.
+
+At 50k, marginal frequencies solve 362, the first policy 369 and the
+KodCode-only policy 371. The latter scores 234 vs 227 on the other two
+sources (+16/−9, p = .23). On world-v3 dev the full policy scores
+68 vs 71 (+4/−7, p = .55). Both fail one unsupported input with a
+431-bit integer. Neither transfer check establishes a benefit at this cap.
+Removing joins and the extra 48 quotations in both arms gives 335 vs
+295 (+50/−10), 12.40 vs 12.23 s, including 76 vs 52 at 4+ steps.
+
+| Attempts per task | Fixed / 600 | Learned / 600 | Elapsed seconds, fixed / learned |
+|---|---:|---:|---:|
+| 10k | 311 | 359 | 5.14 / 4.60 |
+| 50k | 357 | 376 | 11.50 / 14.71 |
+| 100k | 371 | — | 20.15 / — |
+| 250k | 379 | 389 | 39.36 / 45.90 |
+| 500k | 380 | — | 66.43 / — |
+| 1M | 383 | **394** | 120.17 / 158.57 |
+
+At 1M the 26 gains and 15 losses are inconclusive (p = .12). Both
+surpass the older portfolio's 354 in 778 s, a contextual comparison
+only. Even at 50k the new fixed-cost solver alone reaches 357. Crediting
+the entire improvement over the earlier beam to learning would be wrong.
+Evidence `dev-{fixed,learn}*.json`, `dev-clock-*.json`,
+`dev-{marginal,kod,first}50.json`, `dev-direct-*.json`,
+`world-{fixed,learn}50.json` with adjacent raw rows and GNU time logs.
+Post-run replay and selection diagnostics follow below.
+
+## Does learning still help when both solvers reserve time for joins?
+
+**Follow-up after the first dev read.** The 20 ms cap can expire long
+before 45k forward attempts. Neither solver used a single join in its
+first two timed **tune** runs. Among the 10k tuning solves, 47 of 176
+fixed and 17 of 197 learned came from joining two partial results.
+This makes the short-clock control weaker than it could be. No price,
+weight, feature or library changes.
+
+Give both solvers the same fraction of remaining search time for final
+joins as of work (10%). Stop forward expansion at the earlier limit.
+Keep the 20 ms call budget and 50k work cap. Check timing twice on
+tune, then evaluate three pairs on traced dev in alternating order
+regardless of the result. Predict a smaller positive gain exceeding
+the repeat variation, with at least ten more solves over fixed prices
+in each pair. Compare to marginal frequencies alone and to learning
+from KodCode alone. On world-v3 dev repeat the fixed vs learned pair.
+Report the first pair and ranges, exactly as for the original clock.
+Include all completed programs in a separate regrade. This follow-up
+measures a new schedule, not an independent dataset.
+
+The 1M learned policy took more time than 1M fixed. Add a 1.5M fixed
+control to bracket it in real compute. Use 2M fixed if needed to cover
+all three time measures. Do not select on solve count.
+
+## Reusing the search policy inside inferred list computations
+
+**Train-only follow-up.** [Direct map proposals](root-map-search.md)
+rarely applied on v4. [Oracle bodies](oracle-waypoints.md) helped on
+traced tasks but were given by the reference. Try inferring body examples
+without a witness. Among the 78 misses on the 291 tuning tasks, 31 have
+list outputs and 16 of those have no fit. Just 8 of the 31 preserve the
+length of an input list across all shown examples.
+
+On list-output problems, spend the first 50k attempts as before. On
+a miss, spend up to 50k more to infer a length and solve for each item
+as a function of the index and original arguments. If a target is a
+subsequence, try a predicate on input elements. Call the same search and
+pricing policy on the derived examples and compose the resulting
+mark-28 code with captured inputs. Grade the complete program.
+Use 100k direct search as a control and also compare to 50k. Use 100k direct on scalar-output tasks in both arms.
+
+Test both fixed and learned costs on tune. My prediction is at least
+three net solves above the 100k conditional solver in aggregate and at
+least one at four or more reference steps. Keep only if those bars
+hold and at most one original 50k list success is lost. Count all subcalls
+and include composition in the timed solve. If the thresholds are met, compare on dev with and without learned prices in the extended
+solver and report whether it helps beyond the original policy. No
+further training or reference information.

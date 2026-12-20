@@ -85,9 +85,10 @@ class Search {
 public:
     Search(FragmentVM& vm, Deadline& deadline, unsigned n, std::uint64_t budget,
            std::uint64_t reserved, Stats& stats, std::span<Fit> fits,
-           const double* effect, Contrast* contrasts)
+           const double* effect, Contrast* contrasts, Clock::time_point join_after)
         : vm(vm), deadline(deadline), run(vm, deadline), n(n), limit(budget-reserved),
-          reserved(reserved), stats(stats), fits(fits), effect(effect), contrasts(contrasts) {}
+          reserved(reserved), stats(stats), fits(fits), effect(effect), contrasts(contrasts),
+          join_after(join_after) {}
 
     int solve(WireReader<FragmentVM>& reader, unsigned nw, const Spec* specs,
               Action data, const unsigned* costs, unsigned* out) {
@@ -390,7 +391,11 @@ private:
 
     bool apply(unsigned w, const Fragment* a, const Fragment* b, bool terminal = false) {
         deadline.tick();
-        if (stats.attempts == limit) throw BudgetSpent{};
+        // Reaching either forward cap transfers control to finish(). The
+        // absolute deadline still applies during inverse lookup and replay.
+        if (stats.attempts == limit ||
+            (join_after != Clock::time_point::max() && !terminal && !stats.fits &&
+             stats.attempts % 16 == 0 && Clock::now() >= join_after)) throw BudgetSpent{};
         ++stats.attempts;
         stats.join_attempts += terminal;
         Column values{};
@@ -431,6 +436,7 @@ private:
     std::span<Fit> fits;
     const double* effect;
     Contrast* contrasts;
+    Clock::time_point join_after;
     unsigned current = 0;
     Column target{};
     Fragment winner{};
@@ -450,17 +456,20 @@ extern "C" int fragment_search(const std::int64_t* wire, std::size_t length, uns
         unsigned nw, const Spec* specs, const std::uint8_t* data, std::size_t size,
         const unsigned* costs, std::uint64_t budget, std::uint64_t reserved, unsigned timeout_ms,
         unsigned* program, Stats* stats, Fit* fits, unsigned fit_capacity,
-        const double* effect, Contrast* contrasts) {
+        const double* effect, Contrast* contrasts, std::int64_t join_after_us) {
     if (!wire || !n || n > max_examples || !nw || nw > max_actions ||
         !specs || !data || !program || !stats || !costs || reserved > budget ||
         fit_capacity > max_fits || (fit_capacity && (!fits || contrasts))) return -2;
     try {
-        Deadline deadline(Clock::now() + std::chrono::milliseconds(timeout_ms));
+        const auto start = Clock::now();
+        Deadline deadline(start + std::chrono::milliseconds(timeout_ms));
+        const auto join_after = reserved && join_after_us >= 0
+            ? start + std::chrono::microseconds(join_after_us) : Clock::time_point::max();
         for (std::size_t i=0; i<size; ++i) if (data[i] >= words.size()) return -2;
         FragmentVM vm;
         WireReader reader(wire, length, vm, deadline);
         Search search(vm, deadline, n, budget, reserved, *stats, {fits, fit_capacity},
-                      effect, contrasts);
+                      effect, contrasts, join_after);
         return search.solve(reader, nw, specs, Action(data, size), costs, program);
     } catch (const DeadlineReached&) { return -3; }
       catch (const UnsupportedExamples&) { return -4; }

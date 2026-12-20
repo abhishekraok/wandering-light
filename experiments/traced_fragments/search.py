@@ -56,6 +56,7 @@ def engine():
         UINT,
         ct.POINTER(ct.c_double),
         ct.POINTER(Contrast),
+        ct.c_int64,
     )
     search.restype = ct.c_int
     return search, opcodes
@@ -83,6 +84,7 @@ class Solver:
         costs=None,
         seconds=120,
         joins=0.0,
+        join_after=None,
         fits=1,
         trace=False,
         effect=None,
@@ -103,6 +105,8 @@ class Solver:
                     f"effect requires {N_EFFECTS} finite weights and an intercept"
                 )
             effect = (ct.c_double * (N_EFFECTS + 1))(*effect)
+        if join_after is not None and not 0 <= join_after <= seconds:
+            raise ValueError("join_after must be within the search time allowance")
         if not 0 <= joins <= 1:
             raise ValueError("joins must be a fraction in [0, 1]")
         reserved = min(attempts, int(attempts * joins))
@@ -138,6 +142,7 @@ class Solver:
                 fits if slots is not None else 0,
                 effect,
                 contrasts,
+                -1 if join_after is None else int(join_after * 1_000_000),
             )
         )
         term = {
