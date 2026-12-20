@@ -1275,3 +1275,39 @@ translate into more than one extra solve.
 Files at 0ae6dd3 in `launch/arguments.{py,cpp,sh}`, `arguments.npz`,
 `arg{0,1,2}-*.json`, `launch/cross.{py,sh}`, `cross{0.5,1}.npz` and
 `cross{0.5,1}-*.json`. All 2,910 calls scored within their work caps.
+
+## Charging the search that trained the policy
+
+**Can the gain survive paying for learning once?** All the main
+comparisons above fix the compute to solve each new task. A user
+starting without weights and solving a single small batch would
+also pay to mine the programs and fit the policy. Count that cost.
+
+Use a single fixed-price harvest on the 2,053 mining tasks, the original
+156 words with 10% of the work reserved for joins and no lifting. Cap
+at 1,024 or 4,096 attempts per task. Fit the unchanged conditional
+model once on all verified returns from that pass. Use separate fresh
+processes for mining, fitting and solving, including compilation and
+grading. Compare on tune at **10k** and **50k** attempts with the
+standard 204 words and 10% joins. Check the same caps on a fixed
+control, the usual full policy and the one-pass, 50k-cost training
+harvest already available. Expect the cheaper harvest to keep much of
+the gain, with most of its losses on longer tasks.
+
+Select the smaller harvest if within two tuning solves of the larger
+one at 10k. For dev require a gain on tune of at least 10 over fixed
+10k and at least 3 among tasks with 4+ steps. Otherwise report the
+pilot and stop this comparison. At no point pool the two harvests.
+
+Before dev freeze the weights and a comparison at 10k. Compare to
+fixed costs on the same **total CPU** budget for one batch of 600 and,
+separately, on a budget covering both CPU and elapsed time. To give
+the fixed policy the advantage, use the first **larger** measured
+control on the 10k, 15k, 20k, 25k, 30k, 40k, 50k, 75k, 100k, 150k
+ladder. Use times alone to move up. Include all grading and startup
+in both budgets, and repeat the selected comparison three times for
+time variation. Count mining and fitting once per batch. Also estimate
+how many independent batches of this size would amortize training
+against the first covering control for inference alone. Do not use
+repeated scores as independent tasks. No claim of a single-batch
+win if a cheaper or covering fixed control reaches the learned score.
