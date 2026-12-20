@@ -32,6 +32,16 @@ def test_collects_fits_in_discovery_order_and_matches_first_fit():
             assert actual == parse_stack(wanted, basis=BASIS)
 
 
+def test_further_candidates_can_use_an_input_that_already_fits():
+    solver = solver_with("min2")
+    result = solver.solve(("1 4", "2 5"), ("1", "2"), attempts=10, fits=2)
+    first, second = result["candidates"]
+    assert first["actions"] == ("copy-1",)
+    assert second["actions"] == ("copy-0", "copy-1", "min2")
+    hidden = parse_stack("8 3", basis=BASIS)
+    assert run_program(second["program"], hidden)[0] == parse_stack("3", basis=BASIS)
+
+
 def test_returns_partial_forward_fits_at_budget_without_extra_work():
     solver = solver_with("1", "2")
     result = solver.solve(("12", "19"), ("1", "1"), attempts=1, fits=2)

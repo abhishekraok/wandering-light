@@ -287,3 +287,28 @@ tasks. Require at least three net solves over the conditional policy at
 50k and a gain over the same policy with enough search to cover its CPU
 time. Otherwise drop it. Also measure the original policies at 10k and 25k
 to see how much learning substitutes for search when time is tight.
+
+## Cheap search, partial values and a check on candidate selection
+
+At 10k the fixed and learned solvers score 176 and 197 on tune, in 3.21
+and 3.47 s. At 25k they score 189 and 205 in 4.29 and 7.79 s.
+Files `{fixed,learn}{10,25}lift.json`.
+
+At a194a54, the conditional policy with joins plus quotations solves
+1,543/2,053 mining tasks at 50k. Among 1,077 tasks with computed
+subfragments and comparable alternatives there are 16,924 comparisons.
+Delaying unlikely intermediate results by 2× and 4× scores **212 and
+205** against 213 on tune (+1/−2 and +1/−9). Drop both.
+Evidence `effect-mine.json`, `effect.npz`, `effect{2,4}.json`.
+
+**Review correction.** Multi-fit search initially treated a shown match as
+terminal even while collecting further candidates. In particular an input
+that matched the shown outputs could never be used again. If x ≤ y on
+all shown inputs, this blocks finding min(x, y) after x. Retain one
+representative of the matching column while collecting alternatives,
+add a regression test and repeat the eight-fit comparison using the clean
+weights. Same decision rule as above. This cannot affect single-fit
+search. The review also pointed out that on inputs with no arguments
+or several answers the policy could fail before search returned
+unsupported. Fall back to fixed costs for those shapes in a194a54. The
+traced task specification requires a single answer.

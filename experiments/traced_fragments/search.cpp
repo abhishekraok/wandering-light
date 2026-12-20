@@ -353,10 +353,13 @@ private:
                 fit.attempts = stats.attempts;
                 // With a forward fit, the reserved work goes to collecting further fits.
                 if (stats.fits == 1) limit += reserved;
-                if (stats.fits < fits.size()) return false;
             }
-            winner = fragment;
-            return true;
+            if (terminal || stats.fits == fits.size()) {
+                winner = fragment;
+                return true;
+            }
+            // The goal can occur inside another fitting program too.
+            // Keep the first such effect in the chart while looking for more.
         }
         auto kind = vm.values[values[0]].kind;
         if (kind != Kind::integer && kind != Kind::list) return false;
