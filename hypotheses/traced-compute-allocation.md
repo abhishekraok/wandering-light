@@ -106,3 +106,40 @@ be used inside one of those folds without fresh training.
 Evidence `launch/{effort.py,effort-pilot.sh,learning-controls.sh,learning-resume.sh,stat-fit.sh}`,
 `efi-*.json`, `audit-efi.json`, `eff-sim-*.json` and
 `sim*-*.json` in the experiment folder.
+
+## Measuring the stopping decision on tune
+
+**At 50k the ungraded predictor saves more than 20%, but
+this does not hold at every budget.** Use 2k attempts on
+low-scoring tasks. The first predictor keeps all but the
+bottom 10% of training scores for an answer per unit
+predicted cost. The second keeps all but the bottom 20%
+of predicted answer scores, ignoring cost. Both are
+trained on the first ungraded stream. Values in the CPU
+and wall columns are summed solve seconds at 50k, averaged
+across the two run orders.
+
+| Stop rule | 5 vs 20 ms | 50k | CPU s | Wall s | 75k | 100k |
+|---|---:|---:|---:|---:|---:|---:|
+| Always continue | 69.59% | 73.88% | 8.13 | 8.57 | 74.57% | 75.26% |
+| Answer per cost | 68.21% | 73.88% | 6.04 | 6.41 | 74.23% | 74.57% |
+| Answer | 68.04% | 73.88% | 6.00 | 6.33 | 74.23% | 74.57% |
+| Smaller problem | 68.90% | 73.88% | 6.76 | 7.12 | 74.57% | 75.26% |
+| Lower predicted cost | 68.04% | 73.54% | 5.88 | 6.22 | 73.88% | 74.57% |
+| Random | — | 72.51% | 5.89 | 6.21 | — | — |
+
+All 50k rows except predicted cost and random give 64.60%
+on 4+ steps. The best supervised predictor saves similar
+work, 5.93 CPU and 6.26 wall seconds at 50k. Decision time
+is included. Under fixed attempts, every path matches
+the appropriate uniform run. No late answer counted.
+All regrades agree. See `launch/{effort-confirm.sh,effort2.py}`,
+`efr-*.json` and `audit-efr.json` in the same folder.
+
+Confirm the two answer predictors and simple size on
+excluded training groups at 50k, 75k and 20 ms, also the
+simpler answer predictor and size at 100k. Include cost
+and random at 50k. Fit only from the stream inside each
+fold and remove the unused grade targets entirely. A change
+in solve rate matters even if there is a large cost saving.
+Do not choose a rule from dev.
