@@ -1183,3 +1183,42 @@ existing matched jobs, checking agreement on the first
 block and regrading all new answers. No sweep. Since
 the earlier outcomes motivated this experiment, treat
 it as exploratory even if it passes.
+
+## Discounting old evidence helps one direction and hurts overall
+
+**Keep full retention as the default.** Giving old evidence
+the weight of a batch helps precisely where the price learner
+had interfered. When entering the list block, discounting
+raises 67.11% to 69.24% relative to keeping full base statistics
+with an empty function table. This is +2.13 points [1.08,
+3.23] with 2.02% less CPU and 2.03% less elapsed. Relative
+to keeping everything, it gains 2.47 points [1.17, 3.76].
+Relative to a fresh start the difference is inconclusive
+at +0.63 [−0.11, 1.39].
+
+![Comparison of prior weights](../reports/traced-open-search-20261220/prior-weight.png)
+
+| Workload | Reset | Full retention | Discount | Change vs full in points | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| Random partition | 69.30% | 73.49% | 70.94% | −2.55 [−3.29, −1.83] | +3.43% | −0.16% |
+| Goal change | 70.63% | 70.66% | 71.36% | +0.70 [−0.11, 1.50] | −6.08% | −6.36% |
+| Input count change | 70.37% | 71.94% | 71.26% | −0.68 [−1.51, 0.18] | +3.48% | +1.67% |
+| Equal mixture | 70.10% | 72.03% | 71.19% | −0.84 [−1.37, −0.32] | +0.09% | −1.74% |
+
+On the mixture the discounted learner beats a fresh start by
+1.09 points [0.73, 1.46] and saves 3.94% CPU and 4.09% elapsed.
+Against retaining everything it loses 1.17 points on 4+
+[−2.23, −0.14]. It also clears the function table, so only
+the comparison with full base statistics and an empty table
+isolates discounting. No universal discount or reset rule
+earns a place here. A learner should prefer evidence about
+the usefulness of prior knowledge over the novelty of the
+requests alone. How to obtain that evidence cheaply remains
+open.
+
+First blocks agree, update histories reconstruct, independent
+grading reproduces every result, and attempts stay within the
+cap. Jobs used the same prebuilt engine in separate processes.
+The historic controls ran at different times, so small timing
+margins are weak evidence. See `launch/{discount-history.sh,discount.py,dscheck.py,plot-prior-weight.py}`,
+`ds-proof.json` and `audit-ds.json` beside the other experiments.

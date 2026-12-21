@@ -167,6 +167,9 @@ Resetting when most new requests exceed the old feature ranges
 predicts that asymmetry. It fails on a new partition by number
 of inputs. Every incoming batch triggers a reset, yet retaining
 memory would improve 70.37% to 71.94% with 5.55% less CPU.
+[Discounting earlier experience](../hypotheses/traced-stream-learning.md#discounting-old-evidence-helps-one-direction-and-hurts-overall)
+recovers the loss on entering the list block, yet trails full
+retention 71.19% to 72.03% across the mixture of partitions.
 These are paired training streams outside tune. No grades enter
 the learner. Costs include both blocks and learning.
 
