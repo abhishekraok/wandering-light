@@ -655,7 +655,7 @@ evaluation, fixed-price delayed evaluation, and learned functions
 without delay. Check 10 and 50 ms as sensitivity with original,
 delayed and combined learned solvers and a fixed delayed control.
 Check the KodCode-only word policy against fixed prices on the
-other sources at 20 ms. The computed fit uses only shown data.
+other sources at 20 ms. At inference the search sees only shown data. Training uses verified mining programs.
 
 Without the deadline check 10k, 15k and 50k. Compare the combined
 method at 15k vs original 10k on both summed wall and CPU, then
@@ -671,3 +671,73 @@ The same original-price comparison, tests on 4+ steps and beyond
 exhaustive training-program retrieval, paired source intervals and
 fresh independent grades apply. Downstream comparisons are diagnostic.
 No method selection on dev. No locked test.
+
+## Delaying execution on traced dev
+
+**The new engine saves 30% of solver CPU for the same search.
+Spending those savings on more search with learned functions gives
+a higher solve rate.** The first 20 ms difference falls short of
+the +1.5 point prediction. This dev split has been evaluated
+repeatedly. The locked test is untouched. The paired intervals below
+resample source parents and omit timing variation and selection
+across budgets.
+
+| Budget | Earlier learned → delayed with learned functions | Change, points (95% interval) | Solver wall / CPU change |
+|---|---:|---:|---:|
+| 10 ms | 54.17% → 56.00% | +1.83 (+0.16, +3.63) | −8.45% / −8.83% |
+| 20 ms, primary | 57.17% → 58.50% | +1.33 (−0.63, +3.32) | −7.95% / −8.08% |
+| 50 ms | 60.50% → 61.33% | +0.83 (−1.02, +2.73) | −11.70% / −11.83% |
+| 10k → 10k | 59.83% → 60.33% | +0.50 (−1.21, +2.21) | −34.34% / −34.29% |
+| 10k → 15k | 59.83% → 61.00% | +1.17 (−0.51, +2.89) | −11.14% / −11.39% |
+| 50k → 50k | 62.67% → 64.00% | +1.33 (−0.52, +3.24) | −32.13% / −32.22% |
+| 50k → 75k | 62.67% → 64.83% | +2.17 (+0.31, +4.13) | −6.97% / −6.98% |
+
+At equal attempted work without changing the vocabulary, returned
+programs and attempts agree 100% at 10k, 15k and 50k. Solve CPU
+drops 30.50% at 10k and 30.04% at 50k. At 75k the incremental
+effect of adding functions is +1.33 points (−0.80 to +3.38).
+The 50k → 75k combined improvement is +3.00 points on 4+ steps
+(−0.31 to +6.47) and +2.17 points beyond training-program replay
+(−0.21 to +4.60). That comparison spends 40.79% more logical
+attempts but 5.26% fewer VM executions, 50.15 → 46.65 solver CPU
+seconds, and 60.68 → 58.03 full-process CPU seconds. The smaller
+10k → 15k comparison also saves solve time and full CPU, though
+whole-job elapsed time rises from 4.28 to 5.40 s.
+
+**Separating learning.** At 20 ms with the same delayed engine
+and no new functions, learning prices takes dev from 50.67% to
+57.83% (+7.17 points, +4.44 to +10.05). Training on KodCode alone
+takes the other sources from 52.03% to 57.45% (+5.42 points,
++2.51 to +8.64). The combined method reaches 58.50% against the
+same 50.67% fixed control (+7.83 points, +5.21 to +10.61), gaining
+6.72 points (+3.86 to +9.79) beyond replay. Adding functions to
+the delayed learner alone gains +0.67 points (−1.19 to +2.52).
+The original and combined solvers repeat at 57.67% vs 58.67%,
+then 57.50% vs 58.83%. On the first run, adding delay alone to
+the original gives 57.83%, adding functions alone gives 57.67%.
+At 15k the combined method solves 61.00% vs 55.00% at 20k fixed
+with 8.45% less solver CPU (+6.00 points, +3.47 to +8.72).
+
+The model is reused. The [faster training reproduction](traced-fragment-search.md#matched-inference-with-the-faster-solver)
+takes 46.62 s elapsed / 278.77 s CPU. Replacing its last fit
+(3.87 / 3.62 s) with the library fit (3.01 / 4.04 s) gives an
+estimated 45.76 / 279.19 s. Charging that to a single pass
+eliminates the cost advantage against fixed prices. The original
+slower harvest for the model used here cost more.
+
+Evidence with solver 67cb046, `launch/lazy-dev.sh`, `ld-*.json`,
+`ld-*.time`, `pair-{m*,10-*,15-*,20-*,50-*,75-*}.json`,
+`verified96.time` and `audit-{ldtime,ldcaps}.json`. Full regrading
+agrees on 100% of returns. Late calls (0.69% of timed solves) all
+missed. Intervals use the same exhaustive replay audit as above.
+
+### Repeating the higher-cap comparison
+
+Repeat 50k original vs 75k delayed with functions in both orders,
+also checking 10k vs 15k. Require identical programs and lower median
+solver CPU and summed wall for each comparison to stand. Check the
+larger control with the same delayed engine, fixed prices and no
+functions. Use 75k, then 100k or 125k if needed to cover 75k combined
+on CPU and solver wall. Recheck 10 ms in alternating order since
+its diagnostic interval just excludes zero. Keep the existing
+primary 20 ms result.
