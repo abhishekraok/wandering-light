@@ -882,5 +882,6 @@ learner. The increase from adding corrections to learned
 functions alone is still uncertain.
 
 All returns replayed. See `cd-prev-1500-summary.json`,
-`cd-extra-costs.log`, `audit-cd-prev-1500.json` and
+`cd-extra-costs.{log,json}`, `launch/plot-cold-coverage.py`,
+`audit-cd-prev-1500.json` and
 `audit-cd-prev-1250-1500r2r3.json` in the campaign directory.
