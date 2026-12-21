@@ -71,6 +71,8 @@ On first encounters in a training stream it reaches **71.20%** against
 11.39% less CPU. The [same price update](hypotheses/search-learning-across-machines.md)
 also improves typed function search when trained there from scratch.
 
+![Solve-rate and cost changes across search engines](reports/traced-open-search-20261220/transfer.png)
+
 ### Earlier benchmarks
 
 ![Accuracy against cost on the stack_pbe_v4 40-task sample](reports/stack-pbe-v4-effort-sweep-20260927/accuracy_vs_cost.png)

@@ -421,3 +421,27 @@ out of an equal budget by changing the order of search.
   prices alone. Cover higher costs with 6.25%, 12.5%, 25%,
   then 50% extra primitive calls if needed. No traced model
   selection from this comparison.
+
+### Which parts transfer?
+
+[![Learning from search on two machines](../reports/traced-open-search-20261220/transfer.png)](../reports/traced-open-search-20261220/transfer.png)
+
+The most portable result so far is learning an action's
+cost from its occurrence in the solver's own submission.
+On typed lists, even counting alone improves on uniform
+search with extra calls. On the [traced stream](streaming-function-discovery.md#changing-the-action-set-during-learning),
+the same learner also benefits from creating new operations.
+Whether a solver can usefully change its action space
+depends on the cost of adding a branch and how often the
+new action helps. The [traced dev comparison](traced-counterexample-teacher.md#training-and-one-dev-pass)
+uses grades during learning and charges all training to
+one pass. The streams learn from their own submissions
+only. Accuracy levels across these settings are not
+comparable. The figure compares each intervention with
+its own control. It shows selected results at longer
+budgets. See the shorter-budget limits above.
+
+Source files for the figure are `launch/plot-transfer.py`,
+`cd-extra-costs.json`, `cd-summary.json`,
+`cd-prev-1500-summary.json`, `bo-orders.json` and
+`d{u,t}-check.json` in the campaign directory.
