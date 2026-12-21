@@ -1021,3 +1021,28 @@ positive paired intervals, positive 4+ and both costs
 covered to go further than this directional check.
 Even then, both regimes informed the design. This cannot
 establish performance on new shifts or locate a boundary.
+
+### Does new work lie outside the range of earlier experience?
+
+The bidirectional comparison now shows why a symmetric
+change detector may be insufficient. Carrying all statistics
+helps going from list to other goals by 1.51 points and
+hurts in reverse by 1.84. This is a retrospective diagnostic
+of that asymmetry. The two direction results motivated it.
+
+Keep only a minimum and maximum per coordinate of the
+relation vector over **requests** in the first block.
+Reset if a strict majority of the next batch's requests
+have any coordinate beyond the old range, allowing 1e−9
+for floating-point error. Compare on the same paired
+streams and with the same accounting as the mean test.
+No separate choice of coordinates, refitting, grades,
+partition indicators or threshold search. Predict a reset
+on entering the list block and retention otherwise.
+A failure in either direction, or no increase over always
+remembering on the mixture, would weaken this account.
+
+Shape is visible in the representation, so this tests
+whether a cheap generic statistic can express the
+asymmetry on these particular blocks. It cannot test
+generalization to different distribution shifts.
