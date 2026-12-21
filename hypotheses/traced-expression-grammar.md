@@ -145,3 +145,17 @@ a shuffled 2-unit control at 10k and 20 ms. Compare 10k to 20k then
 25k with the library alone to cover cost. Apply the original
 criteria against the library for deciding whether to confirm.
 The uncompressed contextual policy remains a diagnostic.
+
+### Context on compressed trees
+
+Stop on tune. At 10k the floor-3 version reaches 71.48% with
+4.28 s wall and 4.08 CPU, vs the library alone at 70.79% with
+3.16 / 3.01 s. The latter already reaches 71.48% at 20k
+and 71.82% at 25k. Its 4–8 score at 20k is 57.50% vs 56.22%
+with context. At 20 ms the best adjusted score ties 68.04%,
+at higher cost. At 50k the 1-unit variant gains 72.51% → 73.54%
+but costs 13.68 vs 9.38 CPU seconds. All returned programs
+regrade consistently. See `launch/{edgecombo.py,context-combo.sh}`,
+`edgecombo.npz`, `ec-*.json`, `audit-ecombo.json`. Retain the
+simpler solver. The [next experiment](traced-fast-bootstrap.md)
+instead attacks the cost of obtaining a useful prior.
