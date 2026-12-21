@@ -119,3 +119,29 @@ holds at a matched cost with a positive long-task change, including
 against the library at that cost. If the library wins overall but
 loses on long tasks, test the combination on tune before dropping
 the idea.
+
+### Matching context cost
+
+The extra ordering is useful but expensive. At 10k the contextual
+model reaches 70.79% with 5.30 s wall / 5.05 s CPU. The first
+original-policy budget covering both is 20k at 69.42%. The equally
+weighted score changes from 67.72% to 69.56% and the 4–8 average
+from 54.94% to 57.88%. Keeping the minimum word price at 3
+reaches 70.45% with 4.97 / 4.76 s and 54.30% on 4–8.
+At 20 ms the median balanced score moves from 62.35% to 64.67%.
+At 50k the original reaches 73.20% vs 73.54% with context,
+which consumes 14.55 CPU seconds. Replays agree 100%.
+See `launch/{context-compare.sh,edgeplus.py}`,
+`ep-*.json` and `audit-ep.json`.
+
+The previously learned functions already reach 71.48% at
+15k with 4.15 / 3.93 s and a 57.50% 4–8 average. This is
+above the contextual policy overall but slightly below it on
+long tasks. Test whether the advantage on 4–8 adds to the
+library. Fit the same context counts on compressed trees. Compare
+2 units per nat, the price floor of 3, and 1 unit per nat against
+the library without context on tune at 10k, 20 ms and 50k. Include
+a shuffled 2-unit control at 10k and 20 ms. Compare 10k to 20k then
+25k with the library alone to cover cost. Apply the original
+criteria against the library for deciding whether to confirm.
+The uncompressed contextual policy remains a diagnostic.
