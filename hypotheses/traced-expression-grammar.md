@@ -433,3 +433,79 @@ extra assumptions about how programs execute. Do not promote a
 policy that consistently loses on other sources at matched time.
 A gain after spending the savings must cover the resulting
 cost. Use intermediate 60k, 65k and 70k measures as needed.
+
+## A hard cost filter loses useful compositions
+
+The teacher now collects the profile during learning. Each
+fold's programs, grades, attempts and joins match the original
+teacher exactly. On tune the learned filter alone moves 69.24%
+to 70.10% at 20 ms averaged over both orders. At 50k it moves
+73.88% to 73.54%, using 6.08 vs 8.39 solver CPU seconds.
+Reinvesting at 75k reaches 75.26%, 2.98% less CPU and 3.29%
+less summed wall than the original 50k. Host load was lighter
+than in the earlier pilot.
+
+| Excluded training groups | 20 ms | 50k | 50k CPU change | 75k | 75k CPU s |
+|---|---:|---:|---:|---:|---:|
+| Student | 70.58% | 75.69% | — | — | — |
+| Extra profile and static rules | 71.31% | 75.55% | −29.07% | 75.89% | 54.19 |
+| Teacher profile and static rules | 71.02% | 75.55% | −29.77% | 75.74% | 53.04 |
+| Teacher profile alone | 71.26% | 75.40% | −26.67% | 75.79% | 55.91 |
+
+The last row saves 26.62% summed wall at 50k, with −0.29
+points [−0.87, 0.24] vs no filter. At 75k it gives +0.10
+[−0.49, 0.68] over the original 50k for 55.91 vs 57.17
+CPU seconds and 58.79 vs 60.10 summed wall. At 20 ms
+the effect is +0.68 [−0.15, 1.50], +1.40 [0.14, 2.75]
+on 4+ steps. This clears the pooled compute screen. The
+gain in solves is uncertain.
+
+Transfer after training on KodCode gives 81.97% at 20 ms
+with or without the learned filter. The 50k score on other
+sources falls from 86.76% to 86.48%, and stays at 86.48%
+even at 75k, still with less work. The 4+ point estimate
+on this sparse transfer slice is 50.00% vs 37.50%. In
+every fold most of the lost solutions at 75k vs 50k have
+a forbidden edge in the original solution tree, including
+100% of losses in the transfer check. A hard filter can
+suppress a useful combination even at a larger budget.
+
+Independent replay agrees with all grades and no late
+solutions count. See `launch/{profile-confirm.sh,repeat-profile.sh,cost-profile-folds.sh,pfteach.py,pftrial.py}`,
+`pmr-*.json`, `gz*-*.json`, `gz-grouped.json`,
+`audit-pmr.json`, `audit-{gz,pf}*.json` and
+`pf-*challenge.npz` in the existing experiment directory.
+
+### Can new evidence override the filter?
+
+**Prediction.** An expensive pair never seen in a solution
+can be worth trying on a problem where the current policy
+predicts both operations. Prefer a conditional veto that
+requires no extra learned parameters. Alternatively protect
+the first few attempts at each pair or allow a short initial
+search without any veto. Compare on tune against the learned
+filter alone and the unmodified student, no static rules.
+
+- Start with the same profile and coverage of 50% of
+  unprotected work. For each proposed pair compare the sum
+  of current word prices to twice the price under the uniform
+  distribution. Exempt cheap pairs. Try thresholds at and
+  up to six price units below that value. Compare protecting
+  a cheap parent alone, cheap child alone and either. Also
+  test smaller exclusion fractions of 25% and 35% directly.
+- Compare exemptions for the first 1, 4 or 16 applications
+  of each blocked pair in a problem, or the first 0.5k, 2k
+  or 5k attempts. These alternatives pay for all extra work.
+  Joins and reads keep the same treatment. Record time in
+  addition to attempts as usual.
+- First screen 50k, reinvest at 60k–75k as needed, and
+  check 20 ms. Prefer the simplest rule retaining 15% CPU
+  and summed wall savings at 50k with no tuning loss,
+  allowing up to 0.5 points if inconclusive. Confirm on
+  excluded groups with the same gate, preferring recovery
+  of novel compositions across sources. Include a comparison
+  against using only current prices without the measured
+  profile if the price exemption wins. Require improvement
+  overall and on 4+ at matched time for an accuracy claim.
+  Keep the earlier hard filter as a benchmark. No dev
+  selection. Register any dev test after this check.
