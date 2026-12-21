@@ -309,3 +309,56 @@ passes the rename check including examples with shared
 new symbols. See `launch/relational-replay.py`,
 `relational-port.json`, `adapter-check.log` and
 `rd0-x*-port.npz`.
+
+## Learning from anonymous relations on first encounters
+
+**The question matters beyond action frequency.** Without
+shown numeric identities, order or arithmetic in the predictor,
+the [shared relation features](../experiments/relational_features.py)
+retain 96.58% of the usual ridge improvement over the equal
+starting table. Stable action IDs and an executor that handles
+real values are still needed. The ungraded streams below have
+identical group orders and no tuning groups. Rates average
+across orders and include the period before the first update.
+CPU and elapsed are for the entire process.
+
+| Update from equal prices unless marked | Solved | 4+ | Second half | CPU (s) | Elapsed (s) |
+|---|---:|---:|---:|---:|---:|
+| Stay equal | 62.93% | 43.68% | 61.81% | 173.81 | 34.17 |
+| Count actions | 66.42% | 48.55% | 66.51% | 126.47 | 28.31 |
+| Count actions with 6.25% extra search | 66.57% | 48.78% | 66.71% | 130.00 | 28.85 |
+| Ridge, standard features | 69.57% | 51.97% | 70.86% | 126.33 | 28.37 |
+| Ridge, relations | **69.35%** | **51.17%** | **70.30%** | **127.13** | **28.51** |
+| Refit, standard features | 69.05% | 52.15% | 70.01% | 122.19 | 28.68 |
+| Refit, relations | 69.09% | 51.59% | 69.94% | 122.82 | 28.47 |
+| Refit with functions, standard | 69.85% | 52.76% | 71.61% | 124.30 | 29.01 |
+| Refit with functions, relations | 69.91% | 52.67% | 71.61% | 125.75 | 29.07 |
+| Given table, fixed | 67.17% | 46.77% | 66.42% | 96.84 | 24.02 |
+| Given table, 50% extra | 68.44% | 48.88% | 67.69% | 118.04 | 26.76 |
+| Given table, 100% extra | 69.80% | 51.83% | 69.03% | 135.29 | 29.09 |
+
+At 50k attempts the anonymous learner gains +6.41 points
+[5.22, 7.62] over the same starting prices, at 26.86% less
+total CPU and 16.59% less elapsed. Compared with counting at the same
+budget, ridge costs 0.52% more CPU and 0.70% more elapsed. Giving it 6.25% more
+attempts covers both costs on every order. Against that
+stronger control ridge gains +2.78 points [2.02, 3.56]
+overall and +2.39 [1.19, 3.61] on 4+, at 2.21% lower CPU
+and 1.20% lower elapsed. Intervals pair by source across
+orders. [Typed lists](search-learning-across-machines.md#what-counting-alone-explains)
+did not clearly pass the same test of conditioning.
+
+The standard learner is slightly ahead, with a change of
+−0.23 points [−0.76, 0.30] going to relations. Anonymity
+adds 0.63% CPU and 0.48% elapsed. At a cost covering the
+anonymous model, keeping the given table through 100k
+is competitive (change −0.45 [−1.59, 0.67]). Anonymity
+does not remove the cost of starting without a good prior.
+All submitted answers agree on independent replay, including
+the incorrect 22.10% of anonymous ridge submissions. No
+grade enters training.
+
+See `launch/{opaque-stream.sh,opaque-orders.sh,pool-rd-shuffles.sh,streamreport.py}`,
+`rd-shuffles.json`, `ri-checks.json`, `rd*-*.monotonic.json`,
+`ri*-count.monotonic.json` and `audit-{rd0,rd1,rd2,ri}.json`
+in the same directory.
