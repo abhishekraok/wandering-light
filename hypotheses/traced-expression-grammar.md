@@ -159,3 +159,54 @@ regrade consistently. See `launch/{edgecombo.py,context-combo.sh}`,
 `edgecombo.npz`, `ec-*.json`, `audit-ecombo.json`. Retain the
 simpler solver. The [next experiment](traced-fast-bootstrap.md)
 instead attacks the cost of obtaining a useful prior.
+
+## Can a simple learned rule skip unproductive combinations?
+
+**Prediction before the experiment.** Reordering every possible
+edge was expensive. A binary decision made before executing a word
+can be cheap. Learn which parent and child operations are worth
+combining from the solved programs and from the cost of trying them
+during the mining searches. This is inspired by
+[PHOG](https://proceedings.mlr.press/v48/bielik16.html).
+Also check two general optimizations to the unlearned search.
+
+- Don't propose a nonliteral composition whose operands are all
+  constant on the shown data when the goal varies. Such a result
+  can't directly solve and would already be thrown away. It is
+  safe to recognize only some of these. Copy leaves and literal
+  pushes remain available. Compare at unchanged attempt caps
+  and validate the skipped work by matching the original with
+  skipped proposals charged in a separate control.
+- A binary application needs a second operand. Include a lower
+  bound for it in the delay before promoting pending results.
+  Check that this does not change the answers or attempts in
+  cap-only search. Keep a fixed-cost comparison without any
+  mask. Spend saved attempts on other candidates.
+- Use verified compressed training trees (or the old uncompressed
+  trees) to whitelist observed parent-child pairs by argument
+  position, pooling commutative slots. Start conservatively with
+  well-observed parents or children. Keep reads, optionally keep
+  novel or rare parent and child operations. Also collect how often
+  these edges were **tried** on mining tasks, with an optional
+  fuel weighting. Start by removing never-successful edges with
+  large exposure, then try a blanket block on unseen compositions.
+  Forbid up to 25%, 50%, 75% or all of eligible training exposure.
+  Test a shuffled removal control. No extra model at inference
+  beyond a table of bits. Joins may use any word. Measure time
+  including skipped candidates, and allow them to spend no VM
+  attempts. A blocked novel composition may be a lost solution.
+  Track that cost on fresh groups.
+
+On tune first. Use the delayed function policy with lifted words
+and 10% joins. Check 10k and 20 ms with 50k ceiling, then 50k
+on finalists. Compare at 15k, 20k and larger as needed to cover
+solver wall and CPU if a variant costs more. Require +1.5 points
+over the unmasked version on ordinary score at a matched budget
+with no regression at 4+ steps, or 15% less solve CPU and wall
+without a solve loss. Attribute only the gain beyond the best
+unlearned version and a shuffled control to learning. Keep a
+simpler engineering change separately for a repeatable 10%
+saving without losses or +1 point at a matched deadline. Repeat
+timed finalists and check on groups excluded from training before
+any dev decision. No locked test. Code and raw data in the
+campaign directory under `checkpoints/traced-open-20261220/`.

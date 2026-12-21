@@ -55,3 +55,57 @@ on source groups excluded from fitting or a held-out source
 before deciding on dev. Freeze the comparison before any dev
 read. No locked test. All artifacts, including pilot code, under
 `checkpoints/traced-open-20261220/` in the main checkout.
+
+## First results on tune
+
+**The proposals help a little. Learning how to price them has not
+beaten a fixed price convincingly.** A logistic model fits binary
+occurrence in a verified program with a separate intercept for
+each known literal and features shared across them. Price new
+candidates by subtracting twice their shared score from 12, with
+the usual rounding and clipping. The strongest signals are exact
+scale, remainder and division relationships on integers.
+
+| Variant | 10k | 50k | 20 ms |
+|---|---:|---:|---:|
+| Original learned library | 70.79% | 72.51% | 68.38% |
+| Add the next integers, cost 10 | 71.13% | 73.88% | 68.04% |
+| Infer, cost 6 | 71.82% | 73.54% | 69.42% |
+| Infer, learned prices | 72.16% | 73.88% | 69.76% |
+
+The table adds at most four literals. The 20 ms values are medians
+in alternating orders except the single fixed-extension run.
+For the learned proposals, median CPU at that deadline is 1.98 s
+vs 1.97 s for the original. The score difference of 1.38 points
+falls just short of the prediction. At 50k the same comparison
+takes 8.98 vs 9.47 solver CPU s, yielding 63.72% on 4+ steps
+in both. The deterministic pilots ran on cores 8–15 alongside
+[the cold-start study](traced-fast-bootstrap.md) on cores 0–7,
+with substantial timing noise. No precise speed claim.
+
+Gains include quotient and remainder tasks requiring unfamiliar
+divisors. The learned prices also make a joint quotient and
+remainder cheap enough. Promoting familiar values wins on an
+append task and loses on a list aggregation. The fixed extension
+helps on compositions involving the next integer but misses the
+larger values. All returns regrade consistently. Evidence in
+`launch/{lit.py,litverify.py,literal-*.sh,boot-extend.sh}`,
+`lit.json`, `lit-*.json`, `audit-lit{caps,ms,rep}.json` in the
+campaign directory. No dev evaluation.
+
+### Second screen
+
+The matched gains suggest a missing capability. Try the registered
+extended teacher. Also allow a relation **after** taking a difference
+between output and input, or removing a common multiplicative
+factor from the outputs. These are ways to bind a hole buried in a
+composition. Charge each transformation and probe to the same budget.
+Try summing or subtracting two input columns first. Include extending
+lists by a constant prefix or suffix shared by the shown outputs.
+Use only literal values determined by these rules or by verified
+training searches. Compare to a similarly sized unconditional
+vocabulary of small values and a simple uniform price. Carry over
+the earlier gates, including learning vs the fixed proposals. If
+the learned score is unhelpful on the extended pool, use a fixed
+version for a grouped check only when the proposals themselves
+pass. Evaluate the teacher cost separately.

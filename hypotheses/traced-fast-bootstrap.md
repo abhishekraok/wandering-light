@@ -130,3 +130,43 @@ to other sources transfer run. Compare fixed at 10k, 12.5k, 15k,
 ordinary folds, extending the ladder as needed. The +2 point
 and positive long-program gate above still applies. Only repeat
 if a conclusion depends on timing. Do not open dev on a negative.
+
+## Single-pass results outside the fitting groups
+
+**No cold win.** On pooled held-out training groups the cheap teacher
+helps with fixed attempts. At 10k, fixed prices score 60.20%,
+the 128-attempt teacher scores 62.79%, and the extra-pair teacher
+scores 62.64%. Spending the training budget on additional fixed
+search closes the gap.
+
+| Training and solving | Pooled solve | 4+ steps | CPU s | Elapsed s |
+|---|---:|---:|---:|---:|
+| Fixed 12.5k | 61.47% | 37.22% | 52.89 | 15.31 |
+| Fixed 15k | 62.40% | 38.90% | 55.37 | 15.49 |
+| Fixed 17.5k | 62.98% | 40.31% | 60.57 | 15.84 |
+| Fixed 25k | 64.98% | 43.54% | 68.97 | 16.74 |
+| Shown-only 10k | 62.79% | 40.17% | 55.10 | 15.68 |
+| Extra pairs 10k | 62.64% | 40.45% | 56.44 | 15.86 |
+| Fixed 30 ms | 62.10% | 38.06% | 50.92 | 14.78 |
+| Shown-only 20 ms | 61.71% | 38.06% | 46.90 | 14.63 |
+
+On the first covering budgets the differences are −0.19 points
+(95% grouped interval −1.37 to +0.97), −2.34 (−3.54 to −1.16)
+and −0.39 (−1.54 to +0.75), respectively. Covering elapsed
+time is noisy, especially 15.84 vs 15.86 s. Even using 12.5k
+fixed would miss the +2 point requirement for both 10k learners.
+The 20 ms version misses it even against 20 ms fixed (60.45%).
+Some runs overlapped deterministic [constant inference](traced-literal-invention.md)
+on disjoint cores. No result near the decision boundary.
+
+Trained only on KodCode, the 128-attempt variant scores 79.44%
+on the remaining sources vs 77.75% fixed at 30k. The corresponding
+elapsed times differ by 0.01 s, and 40k fixed already reaches
+79.44%. The extra-pair teacher ties 35k fixed at 78.59%. With
+deadlines, 79.15% vs 75.77% fixed at 40 ms. The long slice
+is sparse and flat at 50.00% throughout. This transfer check
+cannot rescue the pooled comparison. Stop before dev.
+
+All independent regrades agree. See `launch/{boot-folds.sh,boot-extend.sh,bootcomp.py}`,
+`bf*-*.{json,rows.jsonl,monotonic.json}`, `bf-grouped.json` and
+`audit-bf*.json` in the campaign directory.
