@@ -841,3 +841,36 @@ at 50k in rotated orders. Exclude any training answer that
 can solve the dev task for the beyond-replay check. Use
 the same decomposition-free solver and independent checks.
 No new settings or tuning on evaluation tasks.
+
+### Fixed vocabulary on dev
+
+**At 50k, the price-only refit saves 23.79% solver CPU
+and 23.83% summed wall time at unchanged accuracy.** This
+holds for the model fit to its own ungraded submissions.
+The filter suppresses expensive action pairs that never
+occurred in those answers. It saved 18.59% CPU and 17.30%
+elapsed on the whole evaluation job. These timings start
+with a frozen predictor and exclude learning.
+
+| Dev, attempt cap | Unfiltered | Filtered | Filtered 4+ | Filter CPU change | Filter wall change |
+|---|---:|---:|---:|---:|---:|
+| Refit 50k | 62.33% | 62.33% | 36.33% | −23.79% | −23.83% |
+| Reinvest at 60k | 62.33% | 63.00% | 37.33% | −11.98% | −11.74% |
+| Reinvest at 65k | 62.33% | 63.33% | 37.67% | −7.02% | −7.04% |
+| Ridge 50k | 62.83% | 62.17% | 36.33% | −24.43% | −24.46% |
+| Reinvest at 60k | 62.83% | 62.33% | 36.33% | −13.85% | −13.66% |
+| Reinvest at 65k | 62.83% | 62.33% | 36.33% | −6.67% | −6.74% |
+
+The control stays at 50k. Medians of rotated timings for
+50k, single comparisons for the extra work. Refit passes
+the cost screen on point estimates. Its paired change
+at 50k is +0.00 points [−0.67, 0.67], leaving some risk
+of regression. At 65k it gains +1.00 [0.00, 2.10], falling
+short of the positive interval criterion. Beyond whole
+training submissions it moves 49.89% → 51.25%. For ridge
+the 50k loss of 0.67 points [0.16, 1.40] misses the
+tolerance. With the 20 ms deadline the refit moves
+58.89% → 58.61% and ridge 56.89% → 57.06%, both uncertain.
+All grades matched replay, late runs got no credit. See
+`launch/ungraded-cost-dev.sh`, `nm-*.monotonic.json`,
+`nm-summary.json` and `audit-nm.json`.

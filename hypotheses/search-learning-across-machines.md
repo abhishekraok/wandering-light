@@ -380,3 +380,44 @@ Archived in `interrupted-typed-horizon/`. With separate
 filenames all cells completed and grades agree 100% on
 fresh replay. See `launch/{typed-doubling.sh,typed-horizon-cell.sh,typed-horizon.py,typed-horizon-check.py}`,
 `th*-*.monotonic.json` and `th-check.json`.
+
+## Can the same learner invent actions on the second machine?
+
+The [bounded learner](streaming-function-discovery.md)
+gained from replacing parts of its own answers with new
+actions. The [earlier compression experiment](basis-growth-mdl.md)
+found a large branching penalty on typed lists. Does
+pricing the new functions using the same online statistics
+pay that cost when every primitive is charged? There is
+no interpreter shortcut here. The learner must get more
+out of an equal budget by changing the order of search.
+
+* Use the same originals, changed goals, type bound, joint
+  features, initial prices and known-length updates as
+  above. Use [the same candidate counters and price
+  estimator](../experiments/search_prices.py). On a chain
+  the analog of a subtree is a contiguous sequence. Count
+  sequences of two to seven primitive actions at most once
+  per path. Choose those saving the most tokens using the
+  same rule as on stack trees with one argument. Keep the
+  16× table with a cap of 96 functions. Also test limiting
+  active additions to 8 or 24 while keeping the statistics.
+* For a simple control on the cost of extra branches, allow
+  a learned function only as the last step. Its result type
+  must match the goal, and it may end the search but does
+  not enqueue new nodes. Use the base type bound for this
+  control only if admissible, otherwise lower it with all
+  available final steps. Charge every primitive actually
+  attempted, including calls within failed chains. Never
+  expose intermediate results or reuse execution results
+  across requests. Record and replay expanded actions.
+* Screen at 1024 on the original seed 0. Compare to a fresh
+  price-only learner, including the entire job. Predict a
+  gain concentrated on distance 4+. Require at least half
+  a point overall with positive 4+ or a saving of 10% on
+  both clocks at no lower accuracy to pursue replication
+  on more seeds and changed goals. For a positive result
+  require the original paired and timing checks against
+  prices alone. Cover higher costs with 6.25%, 12.5%, 25%,
+  then 50% extra primitive calls if needed. No traced model
+  selection from this comparison.
