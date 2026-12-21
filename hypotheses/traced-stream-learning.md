@@ -269,3 +269,66 @@ overall and on 4+ steps on each order still applies.
 Also freeze the policy as of halfway and check its transfer
 to unseen groups before any dev evaluation. No learning
 on downstream evaluation tasks.
+
+## Transfer of a feedback-free harvest
+
+**A learner can work without grades and use them later.**
+Hold the programs found during search fixed, then fit one
+policy and library for future tasks. The stream searches use
+no correctness feedback. Each starts with fixed prices, learns
+prices after 12.5%, 25% and 50% of groups, and leaves the
+action set unchanged during mining. A separate fit either
+uses all first submissions or learns from the verified ones.
+The two streams below refer to their training search caps.
+All submitted programs match the shown pairs.
+
+| Search generating the labels | Fit at end | 10k tune | 20 ms tune | 50k tune | 4+ at 50k |
+|---|---|---:|---:|---:|---:|
+| 10k fixed | All | 64.26% | 63.92% | 69.07% | 55.75% |
+| 10k fixed | Verified | 65.98% | 64.26% | 70.79% | 57.52% |
+| 10k stream | All | 66.67% | 65.29% | 70.79% | 56.64% |
+| 10k stream | Verified | 68.04% | 65.64% | 71.13% | 57.52% |
+| 50k fixed | All | 69.42% | 67.35% | 71.48% | 60.18% |
+| 50k fixed | Verified | 69.42% | 68.73% | 73.20% | 63.72% |
+| 50k stream | All | 69.07% | 66.67% | 72.16% | 61.06% |
+| 50k stream | All, matched mass | 69.76% | 67.01% | 72.51% | 61.95% |
+| 50k stream | Verified | 70.45% | 68.38% | 74.91% | 66.37% |
+| Earlier library | Verified | 70.79% | 67.01% | 72.51% | 63.72% |
+| Full active student | Verified | 71.48% | 68.38% | 73.88% | 64.60% |
+
+The feedback-free final fit misses the target at 50k. The
+verified fit on the stream harvest gains 1.72 points at 50k
+vs the same fit on fixed-price searches, and uses 7.18 vs 7.37
+solver CPU s, 7.58 vs 7.81 summed wall. The apparent gains over
+the full student are small, and scores at 10k are lower.
+Loading all mining groups instead of the stream ordering
+reproduces the original single-pass verified parameters exactly.
+Each fit uses the same optimizer, regularization and library
+limit as before. The all-submission version never needs a
+correctness signal, except in the matched-mass scientific control.
+Independent regrading agrees on 100% of returns. Timings span
+variable machine load. See
+`launch/{imitate-first.sh,imitate-stream.sh,nojudge.py,cover-resume.sh}`,
+`nbfit-{a,b}.log`, `nb-*.npz`, `nbt-*.json` and
+`audit-nbt{10,ms,50}.json`.
+
+### Confirm whether learning during work improves the next policy
+
+Take the same held-out folds, including the KodCode transfer.
+For each, use a fresh 50k stream without correctness feedback
+and fit a verified model with functions at the end. Compare
+against the same final fit on a single 50k fixed pass, the
+all-submission fit and the full active teacher. Include the
+purely self-taught prices and functions learned halfway through
+the stream as a separate control. The submitted programs of the
+first half do not depend on later function induction. Reproduce
+that update from the recorded prefix and verify equivalence
+to an actual integrated run. Compare 10k attempts, 20 ms with
+50k ceiling and 50k attempts on future tasks. Use twice the
+attempts for cheaper controls if needed. Keep the same positive
+overall and long-task criterion as for the smaller teacher.
+The primary contrast for the value of the stream is at 50k
+against the verified one-pass model. The primary contrast
+for a learner with no grade signal is against fixed search.
+Keep the full active teacher if it performs materially better.
+Do not transfer across evaluation tasks or use their feedback.

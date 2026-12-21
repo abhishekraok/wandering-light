@@ -119,3 +119,33 @@ and charge all probe attempts as before. Prefer the standard
 version unless the gains hold up overall and on 4+ steps.
 No support so far for doing more work to select questions
 by correlation to the solution.
+
+### Held-out comparisons
+
+**The small improvement with cheap questions does not hold up
+across budgets.** Each fold ranks operation costs on its own
+training tasks and pays to query the selected operations on new
+problems. The full student alone is the control.
+
+| Input representation | 20 ms | 10k | 50k | 50k on other sources |
+|---|---:|---:|---:|---:|
+| Standard | 69.51% | 71.94% | 75.69% | 86.76% |
+| Cheap probes | 68.29% | 70.97% | 74.72% | 86.20% |
+| Combined | 70.09% | 72.48% | 75.26% | 85.35% |
+
+With the combined features the changes are +0.58 points
+[−0.29, 1.45], +0.54 [−0.20, 1.26] and −0.44 [−1.11, 0.24]
+in the first three columns. At 20 ms the 4+ change is just
++0.14. The cheap probes alone lose 1.22 points at 20 ms
+[−2.27, −0.19]. Solver CPU with both features is within 1%
+of the standard model at all budgets. The full probe collection
+before the first screen cost 27.47 CPU s. Keep the standard
+learner. Intervals resample generating programs on held-out
+training groups. The last column trains only on KodCode.
+
+All grades independently reproduced. The stream runner landed
+during this study. These cells have the stream disabled and
+the same prediction and search routines. See
+`launch/{qfold-train-a.sh,qfold-train-b.sh,cover-resume.sh,pairfold.py}`,
+`qs*-cheap-24-*.npz`, `gq*-*.json`, `audit-gq*.json`,
+`qs-collect.time` and `gq-grouped.json`.
