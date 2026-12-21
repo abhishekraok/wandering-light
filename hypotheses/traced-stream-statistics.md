@@ -212,3 +212,32 @@ orders. Do not credit a speed benefit to the fixed-memory
 method unless it beats refitting on both clocks.
 Test the [role of features](traced-relational-transfer.md)
 independently of the starting prices.
+
+### What survives when the learner is frozen?
+
+Use precisely the model acquired by halfway and apply it
+without changes to traced dev. Keep the 50k cap and measure
+with and without 20 ms including inference. Repeat deadlines
+with rotated orders and average over placements. Check
+independent shuffled training orders on the main comparison.
+The primary contrasts are price-only with a uniform start
+and ridge vs the same uniform starting table and vs the
+standard fixed table. Include a refit on the same schedule
+with the same initial costs. Also check ordinary starts with
+ridge, and learning functions from uniform starts. These
+models have all seen the same share of the training stream
+within one order. No additional training on the final half.
+Use paired intervals by source, including 4+ steps, with
+variation across training orders reported separately.
+
+Predict that the fixed-size update improves on its starting
+table at both limits and saves at least 15% of solver CPU
+and summed wall relative to the same start at 50k. Require
+a positive interval overall and a positive change on 4+
+before claiming a solve advantage. Compare the equal-start
+policy against the stronger standard table and ordinary
+refits in the same vocabulary. Distinguish any gain from
+the advantage of knowing the initial costs. Training
+overhead has already been charged for the stream and this
+is a warm deployment comparison. Keep the whole-job
+costs visible. No extrapolation to a new language.

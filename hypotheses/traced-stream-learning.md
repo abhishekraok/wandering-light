@@ -701,3 +701,41 @@ unseen solutions, especially when the source changes.
    the same cost controls and no reuse of later outcomes.
    Recheck full grades, never train on evaluation tasks and
    keep raw evidence in the same folder.
+
+## Can a learner spend less on the next question without looking at grades?
+
+**Prediction.** When a batch finishes, use the costs of
+attempted operations and its own answers to decide which
+combinations to skip in the next batch. Past answers
+also teach the existing prices and, optionally, functions.
+Both positive and negative evidence come from the same
+computation. A wrong answer can mistakenly protect an edge,
+but so can the right answer to an unrepresentative problem.
+The benefit must pay for the bookkeeping.
+
+Apply only the [frozen 35% rule](traced-expression-grammar.md#a-lighter-filter-on-held-out-groups).
+Use the accumulated work of previous phases and protect
+all their submissions, compressed on a vocabulary change.
+Do not reuse a mask or profile from another stream. Include
+the standard refit, with and without function discovery,
+and a price-only fixed-memory control if it is competitive
+in the frozen cost experiment. Also test estimates using
+only the most recent phase of work. This lets the learner
+revisit previously suppressed choices, at the risk of
+repeating work. Always protect all earlier submissions.
+No grade features and no recovery attempts.
+
+Use the same shuffled order and nominal cap of 50k.
+Compare a fresh unfiltered run, one with the counters but
+no filtering and one with filtering. Charge all work from
+process launch through the final grade. Predict at least
+10% lower total CPU and no elapsed regression for a loss
+at most half a point. For an accuracy claim require a
+positive paired interval with a positive 4+ change within
+both clocks. If near the cost target repeat the strongest
+simple variants on the other shuffles and spend part of
+the savings at 55k or 60k, including a price-only control.
+If a profile drops more than half a point on the first
+order, keep the unfiltered comparison. Test on the stream
+only, no dev, no locked test. Recheck all grades and
+verify that the decisions precede the tasks they affect.
