@@ -65,3 +65,57 @@ mining groups excluded from fitting or a held-out source before
 attributing a gain. Freeze any dev comparison before running it.
 All new output under `checkpoints/traced-open-20261220/` in the
 main checkout, including the pilot source under `launch/`.
+
+## First screens
+
+The cost of reading an input learns little on its own. At 10k
+attempts the best interpolation on tune is 67.70% → 68.73%
+(65.79% → 66.54% balanced) at half weight without type splitting.
+CPU rises from 3.62 to 3.83 s. Full weight gives 68.38%, tying
+the version ignoring input position. The typed model reaches just
+63.92% despite assigning the less common return type to only
+0.39% of non-read occurrences. A fixed read probability within
+each type restores 68.04%. At 20 ms no model improves the 62.59%
+balanced control by even half a point. Stop the read variants.
+Evidence `launch/{gram.py,gram-screen.sh}`, `grammar.npz` and
+`gram-*.json` at c241300.
+
+The cost of the parent-child combination looks more promising.
+The pilot estimates the log ratio of the probability of a child
+operation in its specific operand slot to its probability in a
+random slot of that type. It clips adjustments to −2 through +4
+per slot, incorporating each slot's best discount into the base
+word price (floor 1). Copies share a child symbol. Forward search
+orders shifted groups but keeps just the first representative per
+effect. This can prune an alternative that would be cheaper inside
+a later parent. Final joins include both edge costs when comparing
+proposals. The all-zero model exactly reproduces ordinary search
+at 10k, including program and attempt counts.
+
+| Tune | 20 ms | 20 ms balanced | 10k | 10k balanced | 10k balanced 4–8 | 10k CPU s |
+|---|---:|---:|---:|---:|---:|---:|
+| All zero | 65.64% | 63.25% | 67.70% | 65.79% | 50.72% | 3.62 |
+| 1 unit per nat | 65.29% | 63.35% | 70.10% | 69.06% | 57.24% | 5.29 |
+| 2 units per nat | 66.67% | 64.86% | 70.79% | 69.56% | 57.88% | 4.99 |
+| Shuffled, 2 | 61.86% | 59.39% | 67.01% | 65.14% | 51.36% | 5.21 |
+| Discount seen edges | 63.57% | 60.75% | 65.64% | 63.62% | 48.60% | 3.17 |
+
+An initial import check caught the default solver instead of the
+scratch one before any search. The corrected runs explicitly load
+the scratch engine. Fresh grading agrees on 100% of returns.
+Evidence `launch/{edge.py,edge.patch,context-b.sh}`, `edge.npz`,
+`edge-*.json`, `audit-edge.json` and `context.log`.
+
+### Cost follow-up
+
+Discounting an operation to cost 1 forces the delayed search to
+complete intermediate results early. Try keeping the old minimum
+of 3. Compare with the unrestricted discounts, their shuffled
+control and the unmodified engine. Repeat 20 ms in alternating
+order. Check 10k and 50k, and give the original engine 15k, 17.5k
+and then 20k if necessary to cover both costs. Also compare at
+10k to the function library alone. Continue if the original gate
+holds at a matched cost with a positive long-task change, including
+against the library at that cost. If the library wins overall but
+loses on long tasks, test the combination on tune before dropping
+the idea.
