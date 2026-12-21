@@ -210,3 +210,45 @@ saving without losses or +1 point at a matched deadline. Repeat
 timed finalists and check on groups excluded from training before
 any dev decision. No locked test. Code and raw data in the
 campaign directory under `checkpoints/traced-open-20261220/`.
+
+### Cheap edge decision at 10k and controls
+
+The static check recognizing compositions only of literal pushes
+and the tighter bound on promotion each reproduce 100% of
+programs and attempt counts when the skipped pushes are charged
+as before. The bound cuts solver CPU from 3.10 to 2.91 s.
+Returning the attempts that would compose only literals leaves
+the original score unchanged with 3.02 s CPU including the bound.
+See `launch/{cuts-start.sh,cut2.py,cut2-src/}`, `cut2.npz` and
+`cc-*-10.json` in the campaign directory.
+
+Of tried edges between operations, excluding reads, 80.2%
+never occur in the verified compressed training paths. These
+edges account for 91.5% of the cost estimate, one per try plus
+immediate screening fuel divided by 16. Split each attempt's
+statistics by operand slot with equal credit for both slots.
+Full blocking drops 70.79% to 62.89% on tune. Among these
+never-successful edges, blocking the most frequently tried half
+of *exposure* gets 70.79% at 3.91 CPU s. Blocking instead by
+*work* to half of eligible work reaches the same score at
+2.31 s. It blocks 16.27% of observed edges by frequency,
+45.79% by cost. Blocking to 25% or 75% of eligible work
+gets 70.79% and 70.45% at 2.58 and 2.01 s. Shuffling the
+50% work mask across compatible parent slots gets 69.42%
+at 3.32 s. The implementation is confined to the pilot.
+
+**Additional controls before confirmation.** Does protecting the
+verified applications help? Compare the 50% work cutoff above
+with an unprotected cutoff blocking the same share of work,
+including successful edges. Try cutoffs on *average* fuel per
+attempt, with weak shrinkage for rare edges. Compare a control
+charging no fuel when learning the mask and one that shuffles
+within argument type. Include a variant recovering the protected
+edges from cheap successes found during profiling in addition
+to the existing labels. Also test the learned mask without the
+static skipping optimizations to isolate its contribution.
+No supervising task metadata. Keep only variants meeting the
+original gate. Check 10k and 20 ms. For promising masks test
+15k vs the original 10k, 50k and 75k vs 50k. Repeat controls
+and finalists, extending the comparison to cover solve costs.
+Use the frozen training folds before any further evaluation.
