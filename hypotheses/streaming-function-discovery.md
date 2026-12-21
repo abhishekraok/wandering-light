@@ -424,3 +424,47 @@ if the export rule is inconclusive. No changes based on
 dev outcomes, no test. This is an additional deployment
 check motivated by the schedule, after seeing some of
 the old snapshots on dev.
+
+## Transfer of the last active policy at 1M
+
+**The online advantage of the dictionary is uncertain on
+dev, even with more search.** Both representations gain
+0.89 points over their own price learners. The standard
+features give a paired interval of [−0.29, 2.15], with
++0.33 [−1.55, 2.23] on 4+. For relations the corresponding
+interval is [−0.23, 2.01] and the 4+ change +0.89 [−1.09,
+2.79]. Below, CPU and elapsed include the **entire**
+training stream plus one dev pass, summed within order
+before taking medians. Rates average over orders. Each
+dev model is the last active policy in its online run.
+
+| Features and learner | Solved | 4+ | Beyond own archives | CPU s | Elapsed s |
+|---|---:|---:|---:|---:|---:|
+| Standard prices | 66.72% | 43.67% | 55.56% | 612.05 | 94.58 |
+| Standard with functions | 67.61% | 44.00% | 56.49% | 625.65 | 96.46 |
+| Relations prices | 66.06% | 43.67% | 54.85% | 631.09 | 97.98 |
+| Relations with functions | 66.94% | 44.56% | 55.63% | 608.35 | 94.52 |
+| Earlier verified prices at 1.5M | 66.50% | 41.67% | 54.93% | 759.33 | 111.06 |
+| Fixed at 2.5M | 66.00% | 42.33% | 54.93% | 831.09 | 110.62 |
+
+Relative to their own price learners, functions cost
+2.22% more CPU and 1.98% more elapsed for standard, 3.60%
+and 3.53% less for relations. The same signs hold for
+means. At 1M the earlier verified price learner is cheaper
+on both clocks. Fixed at 2M covers only CPU. Against
+the covering historical controls shown in the table,
+standard with functions gains +1.11 [−0.61, 2.85] and
++1.61 [−0.34, 3.56] respectively. This is weaker evidence
+of transfer than the [verified library](traced-counterexample-teacher.md#training-and-one-dev-pass).
+
+Replaying the entire union of submitted programs solves
+29.00% of dev. On the rest, standard with functions gains
++0.94 [−0.61, 2.59] over its own prices and +1.56
+[−0.96, 4.15] over the fixed 2.5M control. For the separate
+diagnostic excluding the earlier verified archive, standard
+improves 57.15% → 58.05% and relations 56.40% → 57.30%.
+All replay outcomes were definite. All graded outputs and
+budgets checked. See
+`launch/{long-bounded-dev.sh,bounded-longcost.py,check-bounded-replay.sh,blarchive.py}`,
+`bl-{summary,cost,novel}.json`, `audit-bl.json` and
+`audit-bl-union.json` in the campaign folder.
