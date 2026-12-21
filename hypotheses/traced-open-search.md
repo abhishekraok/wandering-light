@@ -412,3 +412,53 @@ at 20 ms against shortest and the incumbent. Require a positive
 paired lower bound to claim an accuracy gain. Regrade every return.
 Full policy training and the extra selector search are one-time costs
 to be disclosed even if inference is cheaper.
+
+## Selection on traced dev
+
+![Accuracy and CPU with a learned example selector and learned functions](../reports/traced-open-search-20261220/selector.png)
+
+**Less inference work, uncertain accuracy.** Using learned functions
+and a learned triple at 10k attempts saves 32.20% of solve CPU and
+32.00% of summed call time. The accuracy difference from using all
+examples with the original policy is −0.33 points. The confidence
+interval allows a loss greater than the predicted one-point limit.
+Spending most of the saved time on more attempts does not establish
+a solve-rate gain.
+
+| Search | Solve rate | Change, points (95% interval) | 4+ steps | Beyond replay | Summed wall / CPU s | Process elapsed / CPU s |
+|---|---:|---:|---:|---:|---:|---:|
+| Original 10k | 59.83% | — | 32.67% | 49.46% | 15.09 / 14.41 | 5.48 / 23.54 |
+| Combined 10k | 59.50% | −0.33 (−2.15 to +1.47) | 32.00% | 48.59% | 10.26 / 9.77 | 3.56 / 18.65 |
+| Combined 12.5k | 60.00% | +0.17 (−1.60 to +1.94) | 32.33% | 49.24% | 12.39 / 11.83 | 5.21 / 20.78 |
+| Combined 15k | 60.00% | +0.17 (−1.69 to +2.02) | 32.67% | 49.24% | 14.22 / 13.58 | 5.44 / 22.86 |
+
+The selector training run including both explored widths takes
+58.76 s elapsed, 443.11 CPU s, on top of the word policy training.
+Charging even that extra CPU to a single pass removes the savings.
+The 96-function fit replaces the second word fit and costs 3.01 s
+elapsed and 4.04 CPU s. A runtime improvement against the original
+here measures the combined method.
+
+| 20 ms, timed joins | First | Repeat | Repeat |
+|---|---:|---:|---:|
+| Original | 57.67% | 57.33% | 57.50% |
+| Add functions | 58.17% | 58.00% | 57.83% |
+| Learned selection alone | 57.67% | 57.33% | 57.50% |
+| Functions and shortest triple | 55.67% | 56.00% | 55.67% |
+| Functions and learned triple | 58.17% | 58.33% | 58.67% |
+
+The first paired difference against the original is +0.50 points
+(−1.42 to +2.46). With the functions fixed, learning which examples
+to use beats the shortest triple by 2.50 points (+0.87 to +4.26)
+and gains 2.60 points (+0.63 to +4.79) beyond training-program
+replay. Against using all examples with the functions, the first
+difference is 0.00 points (−1.04 to +1.03). The selector matters
+once the subset is imposed. It has not demonstrated a solve-rate
+advantage over unrestricted search. Keep as a pilot while testing
+delayed evaluation. The held-out grader agrees on 100% of returns.
+Late calls (1.50% under the clock) all counted as misses.
+
+Evidence at 649e8c2 plus the archived `launch/subset.patch`,
+`launch/{select-dev.sh,selectset.py,plot-selector.py}`, `devsel-*.json`,
+`pair-devsel-*.json`, `audit-devsel.json`, `sel-{mining,fit}.time`
+and `verified96.time`.
