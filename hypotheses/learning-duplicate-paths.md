@@ -52,3 +52,39 @@ no use of reference answers, hidden grades or domain rules.
 
 Keep new code for pilots, costs, data digests and records in
 `checkpoints/learning-value-20261221/` in the main checkout.
+
+## Do the saved calls pay for the decision?
+
+On the initial discovery order, allocating freed calls
+to deeper search improves solve rate. Replaying the same
+limit while charging skipped calls gives almost no change.
+The initial timings also show that fewer calls can cost
+more. Timing changed during this block, especially on the
+later controls. The first period and the full unmodified
+solver reproduce the original paths and costs in calls.
+All returned paths replayed successfully.
+
+| Filter | Solve | 4+ steps | Change in CPU | Change in elapsed |
+|---|---:|---:|---:|---:|
+| Original | 45.05% | 14.19% | — | — |
+| Observe only | 45.05% | 14.19% | +2.83% | +3.35% |
+| No discoveries, minimum 8 | 46.91% | 16.62% | +7.42% | +6.98% |
+| No discoveries, minimum 32 | 46.97% | 16.62% | +6.98% | +5.86% |
+| No discoveries, minimum 128 | 46.76% | 16.29% | +6.06% | +5.23% |
+| At most 1% | 46.86% | 16.62% | +8.81% | +7.56% |
+| At most 5% | 47.07% | 16.79% | +9.28% | +7.95% |
+| At most 20% | 46.65% | 16.54% | +9.00% | +7.75% |
+| Always successful duplicate | 46.91% | 16.54% | +16.62% | +15.93% |
+| Charge skipped calls, minimum 32 | 45.11% | 14.27% | +23.72% | +22.77% |
+| Random matched by type, minimum 32 | 41.65% | 13.27% | +46.24% | +44.61% |
+| Ignore predecessor, minimum 32 | 45.27% | 14.53% | +32.49% | +31.73% |
+
+At the 5% cutoff, charging skips gives 44.89%, random
+41.12% and ignoring the predecessor 45.21%. The last
+control at 20% gets 41.44%. Check the smallest change
+to the algorithm within half a point of the best, no
+discoveries after at least 128 trials. Run fresh controls
+at equal, 10% and 25% larger budgets on the same order
+before deciding whether this passes the screen. See
+`launch/{duplicate.py,duplicate-run.py,duplicate-pilot.sh,dp-check.py}`
+and `dp1-proof.json`.

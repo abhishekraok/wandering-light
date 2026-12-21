@@ -294,3 +294,30 @@ source code. Require positive intervals vs generic controls
 at covered costs. Give the control 10% and then 25% more
 total work as necessary. Profiler cost is separate because
 the forward pass also returns programs.
+
+### Multiple learned steps in traced search
+
+Before measuring, try the transfer that mattered for typed
+chains. Apply learned predecessors to predecessors. When
+a forward action re-creates the current target on *all*
+examples, its input becomes a new target with a witnessed
+continuation. Order the backward search by accumulated price.
+Keep seen columns, store the path, and look up a meeting
+point in the existing chart. Count all attempts including
+checking the forward direction in the same reverse reserve.
+No operation-specific inverses. Require a v4 check before
+adoption. The [earlier depth-two experiment](traced-open-search.md#negative-screens-and-reproduction)
+tested an ordering of prescribed suffixes.
+
+Use the learned tables already fixed, unchanged prices, 10%
+reserve on 10k and 50k caps on tune. Compare the one-step
+algorithm, one step under the new scheduler and depth limits
+2, 4 and 8. Include shuffled partners and the original
+handwritten joins. Give cheaper controls 25%, 50% and 100%
+more work as needed. Require at least a point over the best
+one-step learned control plus positive change at 4+, or
+at least 15% lower job costs without solve loss. Check for
+a positive paired change at covered cost over the held-out
+training groups before claiming a benefit from longer paths.
+Require a separate gain over the handwritten solver before
+claiming improved accuracy over the deployed system.
