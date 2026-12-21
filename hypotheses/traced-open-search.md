@@ -312,3 +312,69 @@ the deadline) were scored as misses. See `launch/devlib.sh`,
 `launch/plot-library.py` and the [reproduction commands](../docs/GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs).
 The paired comparisons use the same original mining-program replay
 audit, `checkpoints/traced-replay-20261220/audit-dev.json`.
+
+## Subset results on train and confirmation plan
+
+The learned selector recovers much of the loss from naive selection.
+At 20 ms it falls below the gate against all examples. At 10k a
+combination with the learned library qualifies on compute. It uses
+36% less solver CPU with a higher balanced solve rate and 4–8 score
+than the *original* learned baseline. It loses to the full refit on
+accuracy. The advantage over cheap selection at matched compute is
+still open.
+
+| On tune | 20 ms balanced | 10k balanced | 10k ordinary | 10k 4–8 | 10k wall / CPU s | 50k balanced |
+|---|---:|---:|---:|---:|---:|---:|
+| All examples | 60.07% | 65.79% | 67.70% | 50.72% | 5.62 / 5.32 | 71.65% |
+| First pair | 51.61% | 53.81% | 54.64% | 42.01% | 4.25 / 4.00 | 57.63% |
+| Shortest triple | 58.86% | 60.83% | 63.23% | 41.63% | 3.41 / 3.20 | 69.46% |
+| Learned pair | 60.58% | 61.03% | 63.23% | 44.38% | 3.64 / 3.40 | 66.29% |
+| Learned triple | 61.84% | 63.70% | 65.29% | 46.68% | 4.09 / 3.89 | 69.46% |
+| Refit, all examples | 63.50% | 68.37% | 70.79% | 55.39% | 4.86 / 4.63 | 70.32% |
+| Refit, shortest triple | 62.95% | 63.96% | 65.98% | 48.15% | 2.94 / 2.76 | 66.77% |
+| Refit, learned triple | 63.67% | 66.37% | 68.73% | 52.64% | 3.55 / 3.38 | 67.73% |
+
+At 9041827 with `launch/subset.patch`, search on the mining pool
+assigned each shown example to overlapping subsets using cyclic
+windows in a random permutation. The fit predicts success and log
+CPU milliseconds (plus one inside the log) relative to each task's
+mean. Subtract 0.10 times predicted log cost from success. The lower
+weight 0.03 and a preference for distinct targets did not improve
+the screen. Collecting rewards for both widths took 57.99 s elapsed
+and 442.41 CPU s. Independent regrading of the finalists and
+controls agreed throughout. See `launch/{selectset.py,select-start.sh,select-combined.sh}`,
+`chooser.{json,npz}`, `sel-*.json`, `sellib-*.json` and `audit-select.json`.
+
+**Freeze the combination.** Repeat the 10k comparison in alternating
+order. Check the first shortest-triple refit control at 10k, 12.5k,
+15k or 20k covering the learned selector's wall and CPU. Refit the
+selector on each previous fold's in-fold training data using the
+corresponding pre-library policy to generate rewards, skipping the
+unused pair outcomes. Compare on the excluded folds with the same
+10k cap and at 20 ms. Use the same pooling rule as before. Predict
+at least 25% savings at 10k, with ≤1 point loss, and better than the
+original at 20 ms. Stop on train if 10k accuracy falls by more than
+a point and 20 ms fails to improve by ≥1 point.
+
+## Can the search defer execution without losing distinctions?
+
+Evaluate a proposed solution
+on a cheap example and stop at the first discrepancy. Complete the
+column only when the expression is cheap enough to become an input to
+another action. Merge only on the full shown effect. This should
+preserve first-fit forward order, but inverse joins now have a smaller
+completed chart. The same proposal gets one attempt, including its
+later completion, and all actual executions count. Compare first
+example, shortest by serialized I/O length and a cheap ordering
+preferring rare outputs. Try a learned screen that permits early
+termination only with likely root words. Fit this preference on final
+operations from verified mining paths. Contrast to delaying no word,
+and to a marginal root ordering from the same labels.
+
+Use original learned prices for the first comparisons, tune only.
+Predict ≥25% CPU and wall savings with no balanced loss at 10k or
+≥2 points balanced at 20 ms. Recheck at 50k. Require ≥1 additional
+point or 10% savings at equal accuracy to attribute a gain to the
+learned root preference. If the new search works, compare fixed vs
+learned word prices in that search too. Keep the previous timing,
+long-task and confirmation criteria.
