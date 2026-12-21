@@ -151,6 +151,15 @@ whereas their prices were fixed in the previous policy.
 | 10k | 70.19% | 71.36% | 71.94% | 54.63% | −14.54% |
 | 50k | 73.55% | 74.96% | 75.69% | 60.96% | −17.15% |
 
+![Verified search and corrections on held-out training groups](../reports/traced-open-search-20261220/teacher.png)
+
+Over the ordinary refit alone the active teacher gains +0.73
+points [0.24, 1.23] at 50k and +0.58 [0.10, 1.09] at 10k. The
+20 ms difference is +0.34 [−0.35, 1.04]. These are secondary
+comparisons and include the larger harvest from active search.
+See `launch/plot-teacher.py` and the PNG metadata for the
+contrasts and source digests.
+
 At 20 ms the change from the original is +2.34 points [1.38, 3.31].
 At 50k it is +2.14 [1.32, 3.01] with 17.23% less summed wall and
 a 3.65 point gain on 4+ steps. Ordinary gets +1.41 [0.67, 2.20].
