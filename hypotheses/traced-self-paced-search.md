@@ -202,3 +202,30 @@ and independent grades checked. See
 `launch/{self-paced.sh,self-paced-more.sh,self-paced-flat.sh,pace.py,paceproof.py}`,
 `pk{,b,c}-checked.json` and `audit-pk{,b,c}.json` in the
 campaign directory.
+
+### Does the restart saving replicate?
+
+**The CPU saving does. The accuracy requirement fails.**
+At 512 then 4k with equal initial prices, the learner
+reaches 69.12% regardless of arrival order. A whole
+batch is available and an update uses all eligible
+answers. The ordinary ridge stream averages 69.57%.
+The difference is −0.45 points [−1.59, 0.66], with
+15.48% less CPU and 6.96% less elapsed. This misses
+the registered target of no decline. Compared to the
+stronger [doubling rule](traced-stream-statistics.md#earlier-updates-help-from-an-equal-start)
+at 70.73%, the change is −1.61 [−2.77, −0.46], with
+12.24% less CPU and 5.67% less elapsed. For 4+ the
+difference is −2.57 [−4.60, −0.62]. The ordinary stream
+predicts a new group only once. Restarting can still beat
+fixed prices under exactly the same restarts (61.42% →
+69.12%, 30.31% less CPU and 18.07% less elapsed).
+
+These are paired differences clustered over sources
+across the orders. All attempts and grades checked.
+The pooled comparison retains the first order of the
+original pilot and uses the fresh fixed restart control.
+A rerun of the original stream control agreed at 69.02%.
+The doubling comparison uses the earlier timing block.
+No transfer trial. See `launch/{pace-confirm.sh,paceagain.py,streamreport.py}`,
+`pr*-checked.json`, `audit-pr*.json` and `pr-orders.json`.
