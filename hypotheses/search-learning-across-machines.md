@@ -61,3 +61,29 @@ and [the cost of changing its vocabulary](basis-growth-mdl.md).
 No typed-list results tune the traced solver. The object of transfer is the learning rule. The model
 starts empty. No validation or test tasks. Evidence under
 `checkpoints/traced-open-20261220/` in the main checkout.
+
+### A stronger control using the type system
+
+Estimating type compatibility from data would be a weak
+reason to learn when compatibility is already given. Before
+seeing the outcome, add a graph heuristic for the typed-list
+machine. Compute a lower bound on remaining price by ignoring
+values and finding the cheapest path between types. This
+summarizes the declared signatures only. Order an edge by
+the price paid through that edge plus the bound for its output
+type. A consistent bound keeps first visits cheapest, and
+when there are ties preserve insertion order. Check the
+implementation against the queue on shortest solution lengths
+when both get an answer under equal prices.
+
+Use this heuristic with uniform, marginal, type-conditioned
+and type-plus-relation prices. Same 256 attempts and stream
+orders. Prefer the faster implementation of the uniform
+control if two are equivalent. Include the cost of computing
+the bound and charge total CPU and elapsed. Use the same
+coverage ladder. Test whether context helps over marginal
+frequency here too. If a gain over breadth-first search
+disappears against this control, limit the transfer claim
+to the weaker baseline. If it holds, investigate how much
+of the further improvement needs values, by checking
+type-plus-relation against type alone.
