@@ -1,0 +1,54 @@
+# Can the solver learn which paths repeat work?
+
+## Before the pilot, 2026-12-21 Pacific
+
+[Cycles](learning-to-undo-search.md) taught the typed solver to
+work backward. More often a new result equals *some other*
+value already encountered by search. Can this teach useful
+knowledge of which computations can be skipped? This is related
+to Taylor and Korf's [learning to prune duplicate paths](https://aaai.org/Papers/AAAI/1993/AAAI93-113.pdf).
+These are empirical generalizations. There is no completeness
+guarantee. Harmless steps can appear redundant because other
+steps are cheap on the training distribution.
+
+Unlike the [per-question reward for new values](traced-operator-credit.md)
+or the [filter for expensive compositions](traced-expression-grammar.md),
+look for redundant **pairs** on past requests. Measure the chance
+that a call yields a new state after a particular preceding call.
+Give the first incoming path credit for a new state. Failed
+executions get no credit. Learn from failed searches too, with
+no use of reference answers, hidden grades or domain rules.
+
+* Start on the typed [discovery stream](search-learning-across-machines.md)
+  at 1024 calls as in the reversal experiment. Collect pair
+  counts in the first 12.5% of the stream, then freeze a filter.
+  Start with no observed discoveries after at least 8, 32, or
+  128 trials. Try 1%, 5% and 20% cutoffs after 32 trials.
+  Keep the action prices, online fitting schedule and type
+  bound. Never prune root calls. Charge checks and learning in
+  real time. Allow skipping to free execution budget. Include
+  a control still charging the skips to test overgeneralization
+  and a random filter matched by action types or by proposal
+  mass. Check a second control using only the operation attempted,
+  ignoring its predecessor. Try pruning only pairs that
+  consistently produce a duplicate without raising too.
+* Compare with forward search and if useful check compatibility
+  with learned reverse search, keeping verified joins exempt.
+  Require a point of solve improvement including positive change
+  on longer questions at no added cost, or at least 10% lower
+  CPU and elapsed at the same or higher solve rate. Advance
+  from the initial order to a rotating comparison across seeds
+  0, 1, 2 and the changed-goal stream only if the screen passes.
+  Prefer the most conservative within half a point. Give cheaper
+  competitors 10%, 25%, 50%, then 100% extra calls as needed
+  to cover cost. Require a positive paired 95% interval over
+  roots and a positive 4+ change at covered cost against the
+  strongest unlearned control to claim improved solving.
+* If useful, try the same idea on traced. An incomplete delayed
+  column tells us nothing about whether it would have discovered
+  a new value. Count only fully adjudicated proposals. A
+  separate registration will specify pairing, controls and
+  deployment budgets. No tuning on dev, no locked test.
+
+Keep new code for pilots, costs, data digests and records in
+`checkpoints/learning-value-20261221/` in the main checkout.
