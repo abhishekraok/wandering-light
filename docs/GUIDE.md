@@ -314,6 +314,36 @@ fragment_run run "$dev" "$out/student-long.json" --slice all --attempts 1000000 
   --lift --joins .1 --indexed --lazy --model "$out/student.npz"
 ```
 
+For the [single-pass cost comparison](../hypotheses/traced-counterexample-teacher.md#training-and-one-dev-pass),
+add `--lazy` to both mining searches and skip prior successes
+in the second, as in the cheaper rebuild above. Use the same
+built native library for all jobs. The recorded run sets
+`CXX` to `.venv/bin/python $main/checkpoints/traced-open-20261220/launch/native_cache.py`
+to reuse the build on the evaluation machine. Without that
+local cache, process time also includes a fresh C++ build.
+Keep the grader and launcher inside the timed jobs.
+
+```bash
+fragment_run run "$dev" "$out/price-long.json" --slice all --attempts 1000000 \
+  --lift --joins .1 --indexed --lazy --model "$out/p2.npz"
+fragment_run run "$dev" "$out/functions-long.json" --slice all --attempts 1000000 \
+  --lift --joins .1 --indexed --lazy --model "$out/library.npz"
+fragment_run run "$dev" "$out/fixed-long.json" --slice all --attempts 2000000 \
+  --lift --joins .1 --indexed --lazy
+fragment_run run "$dev" "$out/fixed-extra.json" --slice all --attempts 2500000 \
+  --lift --joins .1 --indexed --lazy
+```
+
+For each learner sum the training and deployment costs
+within a run order, then take the median over orders.
+Charge each model its own first search, first fit and
+second search. Charge the earlier model only its own
+final fit and the library model only the library fit.
+The corrected student pays for the full library recipe
+plus the correction search and student fit. Fixed prices
+pay for deployment only. Match on both CPU and elapsed
+time.
+
 To reproduce the [higher-budget comparison](../hypotheses/traced-open-search.md#delaying-execution-on-traced-dev)
 with the two models above, keep the grade separate from search time.
 

@@ -10,6 +10,24 @@ The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16
 
 [Record](../hypotheses/program-embeddings.md) · [Paired timing and coverage](../reports/program-embeddings-20261024/README.md)
 
+## Traced values — paying for training on one dev pass
+
+**Learning reusable functions improves 66.50% to 69.00%**
+on `stack_pbe_traced_v1` dev. Both learners have 1M attempts
+and the same execution engine. The gain is +2.50 percentage
+points [0.78, 4.37] with 2.63% less total CPU and 2.34% less
+elapsed time, including all training. On problems requiring
+four or more reference steps it moves 41.67% to 46.00%.
+
+With extra training to challenge wrong fits, the solver reaches
+69.50%. Giving fixed search enough work to cover training and
+deployment reaches 66.00%. Learning saves 19.58% of CPU and 7.84%
+of elapsed time. It mostly changes **which** program is returned
+when several satisfy the examples. The gain over learning
+functions alone is uncertain. The locked test remains untouched.
+
+[Costs](../reports/traced-open-search-20261220/cold.png) · [Record](../hypotheses/traced-counterexample-teacher.md#training-and-one-dev-pass) · [Replication](GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
+
 ## Traced values — transfer at longer budgets
 
 **69.50% vs 66.50% on traced dev at the same 1M attempt ceiling**,

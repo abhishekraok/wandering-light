@@ -796,3 +796,72 @@ the closest single-run comparison as well if timings vary.
 Predict the learned functions alone will still gain at least
 two points. This is a follow-up to an observed fixed-attempt
 result. Keep all policies and solvers frozen.
+
+## Training and one dev pass
+
+![Solve rate and full cost](../reports/traced-open-search-20261220/cold.png)
+
+**At long budgets the learned functions pay for their own
+training.** With the same 1M cap and the same engine, adding
+a library and learning prices on the shorter expressions
+reaches 69.00% vs 66.50% for the original price learner. With
+all training charged to this single pass it uses 2.63% less
+CPU and 2.34% less elapsed time. The paired gain is +2.50
+points [0.78, 4.37], +4.33 [1.38, 7.66] on 4+ steps. The
+time difference is small, with the same sign in every order.
+A smaller gap on the previous short-budget cold tests did
+not pay for training.
+
+| Search | Attempt cap | Dev | 4+ | Train CPU s | Combined CPU s | Combined elapsed s |
+|---|---:|---:|---:|---:|---:|---:|
+| Fixed | 1M | 65.33% | 41.67% | — | 330.48 | 44.19 |
+| Fixed | 1.5M | 65.50% | 42.00% | — | 510.05 | 68.17 |
+| Fixed | 2M | 65.33% | 42.00% | — | 642.96 | 85.81 |
+| Fixed | 2.5M | 66.00% | 42.33% | — | 831.09 | 110.62 |
+| Earlier learner | 1M | 66.50% | 41.67% | 141.39 | 576.05 | 85.12 |
+| Learn functions | 1M | 69.00% | 46.00% | 141.84 | 560.92 | 83.12 |
+| Also challenge incorrect fits | 1M | **69.50%** | **46.33%** | 277.87 | 668.37 | 101.95 |
+| Ungraded final fit | 1M | 67.33% | 44.00% | 105.54 | 483.26 | 82.31 |
+
+The primary corrected student gains **+3.50 points [1.19,
+5.90]** over fixed at 2.5M, the first control covering both
+clocks. It saves 19.58% total CPU and 7.84% elapsed. The
+4+ gain is +4.00 [0.60, 7.66]. Beyond replay of any verified
+training answer, it improves 56.63% → 60.00%, +3.37
+[0.69, 6.24]. The simpler library learner clears its own
+covering budget of 2M by +3.67 [1.57, 5.88], with 12.76%
+less CPU and 3.13% less elapsed. The ungraded learner also
+costs less than 2M fixed but its +2.00 [−0.50, 4.41] is
+uncertain. Beyond replay of its own ungraded submissions
+it gains +2.05 [−1.23, 5.24]. These learners differ in how
+they collected their training programs.
+
+**What changed?** The corrected learner finds programs fitting
+the shown examples on 91.33% of tasks vs 91.67% for fixed at 2.5M.
+Among returned programs, 76.09% vs 72.00% pass hidden
+grading. Transitions between wrong and right answers account
+for +3.17 [1.00, 5.43] of the +3.50 points. Transitions between
+no program and a right answer explain +0.33 [−0.48, 1.17].
+Likewise for the library learner vs the earlier price learner,
++2.33 and +0.17 of +2.50. These are descriptive paired
+transitions. They motivate a [separate test of feedback
+from rejected answers](traced-relative-feedback.md).
+
+Full jobs include startup, data loading, training searches,
+fits, deployment and grading with the same prebuilt engine.
+The later independent audit is outside both budgets. All
+solvers defer work and use identical list decomposition.
+We summed stages within each order before taking medians.
+The entire build and close comparisons ran in rotated order.
+The 1M and 1.5M fixed readings are single controls. Fitted
+weights, words, output programs and attempts reproduce exactly
+across the repetitions. Every grade agrees on independent
+replay. The unused optional failure statistic differs in the
+faster rebuild. The intervals resample generating programs,
+conditioning on the trained model. Dev has informed prior
+investigation and the locked test remains untouched.
+
+See `launch/{cold-dev.sh,cold-repeat.sh,cold-price.sh,fullcost.py,transition.py,plot-cold.py}`,
+`cd-costs.json`, `cd{,r2,r3}-*.{json,npz}`, `cd-summary.json`,
+`cd-2500-summary.json`, `cd-ungraded.json`, `cd-changes.json`
+and `audit-cd*.json` under the campaign directory.
