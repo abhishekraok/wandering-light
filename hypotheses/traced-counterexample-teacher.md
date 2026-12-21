@@ -407,3 +407,14 @@ two-stage control. Use the same held-out folds, same fresh
 controls and the same run order reversal as for the full
 teacher. Score the actual models, with no label-mass adjustment
 that would require training from another recipe.
+
+### Cheapest progressive control
+
+Repeating 20 ms with 2k then 48k ordinary training gives 68.38%
+and 67.70%, averaging 68.04% vs 67.35% for the single ordinary
+pass and 67.18% for both 2k, 8k, 40k ordinary and the full
+active student. Average 4+ scores are 54.42% except for
+the three-stage ordinary fit at 51.33%. This is close enough
+to advance both the two-stage and three-stage versions.
+Every recorded answer regraded identically. See
+`launch/cost-folds.sh`, `pmx{a,b}-ms-*.json` and `audit-pmx.json`.

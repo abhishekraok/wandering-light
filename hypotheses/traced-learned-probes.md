@@ -93,3 +93,29 @@ No evidence to prefer the learned association criterion.
 See `launch/{questions.py,signals-src/,replay-and-questions.sh}`,
 `questions.npz`, `qs-*.npz`, `qs-{collect,fit-1}.log`, `sg-*.json`
 and `audit-sg.json`.
+
+### Repeats and held-out plan
+
+Under 20 ms, same model and search, standard features alone
+reach 67.35% and 66.32%. Replacing them with the cheapest
+probes gives 69.42% and 67.35%. Combining both gives 69.42%
+and 68.73%, mean 69.07% vs 66.84% and mean 54.87% vs 53.10%
+on 4+ steps. At 50k the combined representation spends 0.27%
+of its proposals and 1.40% of VM executions on the questions,
+the replacement 0.25% and 1.34%. Measured solver CPU for the
+combined policy was lower in the first order and higher in
+the second, 10.57 vs 11.83 s and 12.73 vs 12.03 s. The apparent
+speedup from cost-adjusted residual probes also disappears,
+11.08 and 12.76 s. Late returns were 2.18% of the timed calls,
+all misses. Independent grading agrees on every answer. See
+`launch/first-contact.sh`, `sq-*.json` and `audit-sq.json`.
+
+The combined version passes the deadline screen and the
+replacement is a useful control. Follow both on all the same
+held-out groups as the [full student](traced-counterexample-teacher.md).
+Collect the cost rankings and train the classifiers independently
+on every fold. Check 20 ms, 10k and 50k. Use the same features
+and charge all probe attempts as before. Prefer the standard
+version unless the gains hold up overall and on 4+ steps.
+No support so far for doing more work to select questions
+by correlation to the solution.
