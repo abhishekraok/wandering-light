@@ -274,6 +274,7 @@ def solve_batches(batches, meta):
     config = CONFIG
     base = SOLVER.words
     history = []
+    doubling = getattr(config, "stream_doubling", False)
     relational = getattr(config, "stream_relations", False)
     moments = (
         stream.Moments(base, relational=relational)
@@ -281,6 +282,7 @@ def solve_batches(batches, meta):
         else None
     )
     update_cpu = 0.0
+    model = None
     fixed = {}
     if config.feedback == "fixed":
         # Keep the stage labels without charging extra forks to the control.
@@ -315,12 +317,6 @@ def solve_batches(batches, meta):
                 )
             )
             update_cpu = 0.0
-            if stage == 4 and config.save_stream:
-                with config.save_stream.open("xb") as handle:
-                    np.savez(
-                        handle, **model, metadata=json.dumps(meta | record, default=str)
-                    )
-                meta["stream_model_sha256"] = sha256(config.save_stream)
         if not batch:
             continue
         with ProcessPoolExecutor(8, mp_context=mp.get_context("fork")) as pool:
@@ -328,7 +324,11 @@ def solve_batches(batches, meta):
                 if config.stream:
                     row["stream_stage"] = fixed.get(task.behaviour, stage)
                 yield row
-                if config.stream and config.feedback != "fixed" and stage < 4:
+                if (
+                    config.stream
+                    and config.feedback != "fixed"
+                    and (doubling or stage < 4)
+                ):
                     accept = (
                         row.get("program") is not None
                         if config.feedback == "submitted"
@@ -341,6 +341,10 @@ def solve_batches(batches, meta):
                             update_cpu += process_time() - start
                         else:
                             history.append((task, row["actions"]))
+    if model is not None and config.save_stream:
+        with config.save_stream.open("xb") as handle:
+            np.savez(handle, **model, metadata=json.dumps(meta | record, default=str))
+        meta["stream_model_sha256"] = sha256(config.save_stream)
 
 
 def main():
@@ -431,11 +435,16 @@ def main():
         action="store_true",
         help="predict prices from sizes, depth and repeated symbols only",
     )
+    parser.add_argument(
+        "--stream-doubling",
+        action="store_true",
+        help="refresh ridge prices at doubling group counts without needing the horizon",
+    )
     parser.add_argument("--stream-seed", type=int, default=0)
     parser.add_argument(
         "--save-stream",
         type=Path,
-        help="save the policy used on the final half of the stream",
+        help="save the policy used on the final batch of the stream",
     )
     args = parser.parse_args()
     if args.stream:
@@ -457,8 +466,11 @@ def main():
         args.feedback = args.feedback or "submitted"
         if args.stream_ridge and (args.stream_library or args.feedback == "fixed"):
             parser.error("--stream-ridge learns prices in a fixed vocabulary")
+        if args.stream_doubling and not args.stream_ridge:
+            parser.error("--stream-doubling requires --stream-ridge")
     elif (
         args.feedback
+        or args.stream_doubling
         or args.stream_library
         or args.stream_seed
         or args.save_stream
@@ -558,7 +570,12 @@ def main():
     bands = BANDS
     if args.stream:
         group_start, group_cpu = time.monotonic(), process_time()
-        batches = stream.batches(tasks, args.stream, seed=args.stream_seed)
+        batches = stream.batches(
+            tasks,
+            args.stream,
+            seed=args.stream_seed,
+            vocabulary_size=len(SOLVER.words) if args.stream_doubling else None,
+        )
         meta.update(
             grouping_seconds=time.monotonic() - group_start,
             grouping_cpu_seconds=process_time() - group_cpu,

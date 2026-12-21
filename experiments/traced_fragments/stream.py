@@ -11,13 +11,13 @@ from collections import Counter, defaultdict
 import numpy as np
 
 from experiments.learned_words.run import parent, tuning
-from experiments.search_prices import ActionMoments
+from experiments.search_prices import ActionMoments, doubling_batches
 
 from . import library
 from .policy import features, relation_features
 
 
-def batches(tasks, sources, *, seed):
+def batches(tasks, sources, *, seed, vocabulary_size=None):
     """Keep each generating program and all its copies in a single batch."""
     from experiments.traced_values.carve import solution_groups
 
@@ -44,6 +44,11 @@ def batches(tasks, sources, *, seed):
         if not any(tuning(t.behaviour) for t in group)
     )
     random.Random(seed).shuffle(order)
+    if vocabulary_size is not None:
+        return [
+            (seen, [t for key in keys for t in by_group[key]])
+            for seen, keys in doubling_batches(order, vocabulary_size)
+        ]
     # Doubling the prefix keeps the total volume of replay linear.
     result = []
     for a, b in ((0, 1), (1, 2), (2, 4), (4, 8)):

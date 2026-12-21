@@ -240,6 +240,18 @@ fragment_run run "$dev" "$out/ridge.json" --slice all --attempts 50000 \
   --model "$out/ridge.npz" --lift --joins .1 --lazy --uniform
 ```
 
+If the learner cannot know how long the stream will last,
+add `--stream-doubling` to `--stream-ridge`. Updates begin
+after a quarter of the vocabulary size in source groups,
+rounded down with a minimum of one. Each successive prefix
+is twice as long. The log uses previous group counts as stage
+labels. The benchmark still prepares the order ahead of time
+to keep duplicate sources together. As above, `--save-stream`
+saves the predictor used for the last batch, if one was
+learned. For another search engine, use `doubling_batches`
+from `experiments.search_prices` on a group iterator. It only
+reads the current batch.
+
 To remove numeric features from the prediction step, add
 `--stream-relations` to the training invocation. This works
 with the ridge estimator or with a full refit. The checkpoint

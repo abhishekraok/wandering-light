@@ -39,6 +39,11 @@ def test_schedule_groups_duplicate_solutions_and_excludes_tune(tmp_path, monkeyp
     assert a == stages(1) and a != stages(2)
     assert set(a) == {t.behaviour for t in data[2:]}
     assert a["i2@a"] == a["i2@b"] == a["i3@a"]
+    chunks = stream.batches(data, sources, seed=1, vocabulary_size=8)
+    assert [i for i, group in chunks] == [0, 2, 4, 8]
+    assert [t.behaviour for _, group in chunks for t in group] == list(a)
+    extended = {t.behaviour: j for j, batch in chunks for t in batch}
+    assert extended["i2@a"] == extended["i2@b"] == extended["i3@a"]
     data[0].split = "dev"
     with pytest.raises(ValueError, match="training"):
         stream.batches(data, sources, seed=0)
@@ -86,8 +91,12 @@ def test_refit_separates_problems_using_shown_pairs():
 
 
 @pytest.mark.parametrize("feedback", ["submitted", "verified", "fixed"])
-@pytest.mark.parametrize("ridge", [False, True])
-def test_first_submission_precedes_each_update(tmp_path, monkeypatch, feedback, ridge):
+@pytest.mark.parametrize(
+    ("ridge", "doubling"), [(False, False), (True, False), (True, True)]
+)
+def test_first_submission_precedes_each_update(
+    tmp_path, monkeypatch, feedback, ridge, doubling
+):
     # A wrong fit can teach a later batch in submitted mode only.
     data = [task("wrong"), task("right"), task("unsolved"), task("last")]
     out = tmp_path / "final.npz"
@@ -96,6 +105,7 @@ def test_first_submission_precedes_each_update(tmp_path, monkeypatch, feedback, 
         feedback=feedback,
         stream_library=0,
         stream_ridge=ridge and feedback != "fixed",
+        stream_doubling=doubling and feedback != "fixed",
         lazy=True,
         save_stream=out,
         strength=1,
@@ -122,8 +132,9 @@ def test_first_submission_precedes_each_update(tmp_path, monkeypatch, feedback, 
 
     monkeypatch.setattr(run, "solve_one", submit)
     meta = {"updates": []}
-    rows = list(run.solve_batches([(0, data[:1]), (1, data[1:3]), (4, data[3:])], meta))
-    assert [r["stream_stage"] for r in rows] == [0, 1, 1, 4]
+    a, b = (8, 16) if args.stream_doubling else (1, 4)
+    rows = list(run.solve_batches([(0, data[:1]), (a, data[1:3]), (b, data[3:])], meta))
+    assert [r["stream_stage"] for r in rows] == [0, a, a, b]
     assert seen == [
         ("wrong", False),
         ("right", feedback == "submitted"),
@@ -152,6 +163,7 @@ def test_first_submission_precedes_each_update(tmp_path, monkeypatch, feedback, 
     "args",
     [
         ["--slice", "all"],
+        ["--slice", "mine", "--stream-doubling"],
         ["--slice", "tune"],
         ["--slice", "mine", "--counterexamples"],
         ["--slice", "mine", "--model", "old"],
@@ -170,6 +182,8 @@ def test_stream_only_on_fresh_mining_tasks(args, monkeypatch, capsys):
     message = (
         "--stream-ridge learns" if "--stream-ridge" in args else "--stream requires"
     )
+    if "--stream-doubling" in args:
+        message = "--stream-doubling requires"
     assert message in capsys.readouterr().err
 
 

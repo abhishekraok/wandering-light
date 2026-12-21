@@ -1,7 +1,23 @@
 import numpy as np
 import pytest
 
-from experiments.search_prices import ActionMoments, prices
+from experiments.search_prices import ActionMoments, doubling_batches, prices
+
+
+def test_doubling_schedule_consumes_only_the_current_batch():
+    consumed = []
+
+    def requests():
+        for i in range(10):
+            consumed.append(i)
+            yield i
+
+    schedule = doubling_batches(requests(), 8)
+    assert next(schedule) == (0, [0, 1])
+    assert consumed == [0, 1]
+    assert list(schedule) == [(2, [2, 3]), (4, [4, 5, 6, 7]), (8, [8, 9])]
+    assert list(doubling_batches([], 1)) == []
+    assert list(doubling_batches(range(3), 1)) == [(0, [0]), (1, [1]), (2, [2])]
 
 
 def test_prices_depend_on_the_query_and_a_frozen_snapshot_does_not_drift():

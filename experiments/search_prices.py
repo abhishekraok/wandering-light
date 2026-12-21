@@ -5,7 +5,23 @@ the actions in its submitted path. A snapshot is a dictionary of arrays.
 Storage between requests is independent of the length of the stream.
 """
 
+from itertools import islice
+
 import numpy as np
+
+
+def doubling_batches(groups, vocabulary_size):
+    """Yield (groups already served, next group batch) without looking ahead.
+
+    Refresh search prices after a quarter vocabulary of requests, then
+    whenever that prefix doubles. The scheduler buffers one batch. A
+    group can be one request or all variants of a common source.
+    """
+    it = iter(groups)
+    start, stop = 0, max(1, vocabulary_size // 4)
+    while batch := list(islice(it, stop - start)):
+        yield start, batch
+        start, stop = stop, 2 * stop
 
 
 def prices(model, row=None, *, condition=1):
