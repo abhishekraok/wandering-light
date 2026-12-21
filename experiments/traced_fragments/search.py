@@ -8,6 +8,8 @@ import time
 from functools import cache
 from pathlib import Path
 
+import numpy as np
+
 from experiments.learned_words.beam import compile_native, encode_examples
 from wandering_light.stack_machine import MARK_OPS
 
@@ -38,7 +40,7 @@ def engine():
     opcode.argtypes = (UINT,)
     opcode.restype = ct.c_char_p
     opcodes = {opcode(i).decode("ascii"): i for i in range(len(MARK_OPS))}
-    search = library.fragment_search
+    search = library.fragment_search_v2
     search.argtypes = (
         ct.POINTER(ct.c_int64),
         ct.c_size_t,
@@ -59,16 +61,31 @@ def engine():
         ct.POINTER(Contrast),
         UINT,
         ct.c_int64,
+        ct.POINTER(ct.c_uint8),
+        ct.POINTER(ct.c_uint64),
     )
     search.restype = ct.c_int
     return search, opcodes
 
 
 class Solver:
-    def __init__(self, words=None, *, lazy=False):
+    def __init__(self, words=None, *, lazy=False, blocked=None, profile=False):
         self.lazy = lazy
         self.search, self.opcodes = engine()
         self.words = vocabulary() if words is None else words
+        shape = (len(self.words), 2, len(self.words))
+        if profile and not lazy:
+            raise ValueError("work profiles require lazy screening")
+        self.work = np.zeros(shape, dtype=np.uint64) if profile else None
+        self._work = (
+            self.work.ctypes.data_as(ct.POINTER(ct.c_uint64)) if profile else None
+        )
+        self._blocked = None
+        if blocked is not None:
+            mask = np.array(blocked, dtype=np.uint8, order="C")
+            if mask.shape != shape:
+                raise ValueError("expected one pair of word masks per operation")
+            self._blocked = mask.ctypes.data_as(ct.POINTER(ct.c_uint8))
         specs = []
         data = []
         for word in self.words:
@@ -132,7 +149,7 @@ class Solver:
             raise ValueError("one cost in [1,160] per word")
         wire = encode_examples(inputs, outputs, self.opcodes)
         path = (UINT * PATH_LIMIT)()
-        stats = (ct.c_uint64 * 8)()
+        stats = (ct.c_uint64 * 9)()
         slots = (Fit * fits)() if fits > 1 else None
         contrasts = (Contrast * MAX_CONTRASTS)() if trace else None
         prices = (UINT * len(costs))(*costs)
@@ -167,6 +184,8 @@ class Solver:
                 -1
                 if forward_fraction is None
                 else int(remaining_ns * forward_fraction),
+                self._blocked,
+                self._work,
             )
         term = {
             -1: "exhausted",
@@ -190,6 +209,7 @@ class Solver:
             "executions": stats[3],
             "join_attempts": stats[4],
             "joined": bool(stats[5]),
+            "skipped": stats[8],
         }
         if slots is not None:
             candidates = []

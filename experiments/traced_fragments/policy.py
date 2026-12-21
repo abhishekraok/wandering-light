@@ -20,7 +20,8 @@ from experiments.learned_words.run import provenance, sha256, tuning
 from wandering_light.stack_machine import Int, Lst, MachineError, parse_stack
 from wandering_light.stack_pbe import BASIS, load
 
-from .library import induce, learned_words
+from . import work
+from .library import compress_paths, counts, learned_words
 from .words import vocabulary
 
 
@@ -352,7 +353,18 @@ def main():
         default=0,
         help="mine and reprice typed functions from verified expression trees",
     )
+    parser.add_argument(
+        "--work-profile", type=Path, help="measurements from the training search"
+    )
+    parser.add_argument(
+        "--skip-fraction",
+        type=float,
+        default=0.35,
+        help="share of work on unused pairs to filter when a profile is supplied",
+    )
     args = parser.parse_args()
+    if not 0 <= args.skip_fraction <= 1:
+        parser.error("--skip-fraction must be in [0,1]")
     submitted = args.feedback == "submitted"
     if args.library_size < 0 or (args.library_size and args.hindsight):
         parser.error(
@@ -364,9 +376,10 @@ def main():
         tasks = [t for t in tasks if t.tags[2] == args.family]
     words = vocabulary(lift=args.lift)
     if args.library_size:
-        rows, extra, compression = induce(
+        paths, extra, compression = compress_paths(
             training_paths(tasks, args.rows, submitted=submitted), args.library_size
         )
+        rows = counts(paths)
         words.extend(learned_words(extra))
         meta.update(extra=extra, compression=compression)
     else:
@@ -375,6 +388,21 @@ def main():
                 tasks, args.rows, hindsight=args.hindsight, submitted=submitted
             )
         )
+    if args.work_profile:
+        names = {w.name for w in words}
+        if not args.library_size:
+            paths = list(
+                training_paths(tasks, args.rows, words=names, submitted=submitted)
+            )
+        if args.extend:
+            seen = {task.behaviour for task, _ in paths}
+            paths.extend(
+                (task, path)
+                for task, path in training_paths(
+                    tasks, args.extend, words=names, submitted=submitted
+                )
+                if task.behaviour not in seen
+            )
     if args.extend:
         rows, added, reweight = extend_rows(
             rows, tasks, args.extend, words, submitted=submitted
@@ -385,6 +413,17 @@ def main():
             reweight=reweight,
         )
     model = fit(rows, words, args.reg)
+    if args.work_profile:
+        measured = work.read(
+            args.work_profile,
+            words,
+            train_sha256=sha256(args.train),
+            family=args.family,
+        )
+        model["blocked"] = work.filter_pairs(
+            words, measured, (a for _, a in paths), args.skip_fraction
+        )
+        meta["work_sha256"] = sha256(args.work_profile)
     if not submitted:
         model["failure"] = failure_odds(tasks, args.rows, words)
     meta.update(

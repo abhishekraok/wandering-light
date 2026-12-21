@@ -63,6 +63,19 @@ def _invent(pattern, index, words):
 
 def induce(examples, limit):
     """Return compressed fit rows, named word metadata and the compression fraction."""
+    paths, extra, fraction = compress_paths(examples, limit)
+    return counts(paths), extra, fraction
+
+
+def counts(paths):
+    return [
+        (t, Counter(a for a in actions if not a.startswith("copy-")))
+        for t, actions in paths
+    ]
+
+
+def compress_paths(examples, limit):
+    """Preserve compressed paths so a learner can inspect the edges."""
     words = {word.name: word for word in vocabulary(lift=True)}
     trees, patterns = {}, {}
     support = Counter()
@@ -121,7 +134,7 @@ def induce(examples, limit):
     original, compressed = 0, 0
     for task, tree in trees.values():
         actions = compress(tree)
-        rows.append((task, Counter(a for a in actions if not a.startswith("copy-"))))
+        rows.append((task, actions))
         original += len(_parts(tree))
         compressed += len(actions)
     extra = [

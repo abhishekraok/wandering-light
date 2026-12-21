@@ -44,6 +44,35 @@ def test_schedule_groups_duplicate_solutions_and_excludes_tune(tmp_path, monkeyp
         stream.batches(data, sources, seed=0)
 
 
+def test_ridge_reproduces_batch_moments_and_ignores_input_reads():
+    words = [w for w in vocabulary() if w.name in {"sq", "neg"}]
+    learner = stream.Moments(words)
+    a, b = task("a"), task("b", ("-2", "-3"))
+    with pytest.raises(ValueError, match="empty"):
+        learner.estimate()
+    learner.observe(a, ["copy-0"])
+    initial, meta = learner.estimate()
+    np.testing.assert_allclose(np.exp(initial["prior"]), 0.5)
+    learner.observe(a, ["copy-0", "sq", "sq"])
+    learner.observe(b, ["copy-0", "neg"])
+    model, after = learner.estimate()
+    assert after["state_bytes"] == meta["state_bytes"]
+    assert after["training_sha256"] != meta["training_sha256"]
+    xs = np.stack([stream.features(t.inputs, t.outputs) for t in (a, a, b)])
+    ys = np.array(
+        [[w.name == name for w in words] for name in ("sq", "sq", "neg")], float
+    )
+    z = (xs - xs.mean(0)) / xs.std(0).clip(0.25)
+    expected = (
+        np.linalg.solve(
+            z.T @ z / 3 + 0.05 * np.eye(z.shape[1]), z.T @ ys / (ys.sum(0) + 16)
+        )
+        * 0.5
+    )
+    np.testing.assert_allclose(model["weight"], expected, atol=1e-10)
+    np.testing.assert_allclose(np.exp(model["prior"]), (ys.sum(0) + 1) / 5)
+
+
 def test_refit_separates_problems_using_shown_pairs():
     words = vocabulary()
     a, b = task("a"), task("b", ("-2", "-3"))
@@ -57,7 +86,8 @@ def test_refit_separates_problems_using_shown_pairs():
 
 
 @pytest.mark.parametrize("feedback", ["submitted", "verified", "fixed"])
-def test_first_submission_precedes_each_update(tmp_path, monkeypatch, feedback):
+@pytest.mark.parametrize("ridge", [False, True])
+def test_first_submission_precedes_each_update(tmp_path, monkeypatch, feedback, ridge):
     # A wrong fit can teach a later batch in submitted mode only.
     data = [task("wrong"), task("right"), task("unsolved"), task("last")]
     out = tmp_path / "final.npz"
@@ -65,6 +95,7 @@ def test_first_submission_precedes_each_update(tmp_path, monkeypatch, feedback):
         stream=True,
         feedback=feedback,
         stream_library=0,
+        stream_ridge=ridge and feedback != "fixed",
         lazy=True,
         save_stream=out,
         strength=1,
@@ -107,6 +138,11 @@ def test_first_submission_precedes_each_update(tmp_path, monkeypatch, feedback):
         if feedback == "submitted":
             wanted.insert(0, (data[0], ("copy-0", "sq")))
         _, expected, info = stream.refit(wanted, vocabulary())
+        if ridge:
+            learner = stream.Moments(vocabulary())
+            for t, actions in wanted:
+                learner.observe(t, actions)
+            expected, _ = learner.estimate()
         assert meta["updates"][-1]["training_sha256"] == info["training_sha256"]
         with np.load(out) as archive:
             np.testing.assert_array_equal(archive["weight"], expected["weight"])
@@ -119,6 +155,8 @@ def test_first_submission_precedes_each_update(tmp_path, monkeypatch, feedback):
         ["--slice", "tune"],
         ["--slice", "mine", "--counterexamples"],
         ["--slice", "mine", "--model", "old"],
+        ["--slice", "mine", "--stream-ridge", "--stream-library", "3"],
+        ["--slice", "mine", "--stream-ridge", "--feedback", "fixed"],
     ],
 )
 def test_stream_only_on_fresh_mining_tasks(args, monkeypatch, capsys):
@@ -129,7 +167,10 @@ def test_stream_only_on_fresh_mining_tasks(args, monkeypatch, capsys):
     )
     with pytest.raises(SystemExit):
         run.main()
-    assert "--stream requires" in capsys.readouterr().err
+    message = (
+        "--stream-ridge learns" if "--stream-ridge" in args else "--stream requires"
+    )
+    assert message in capsys.readouterr().err
 
 
 def test_source_outside_payload_can_link_two_tasks(tmp_path, monkeypatch):

@@ -33,7 +33,9 @@ def test_join_and_native_deadline_share_the_clock_after_encoding(
     calls = []
 
     def capture(*args):
-        calls.append((args[10], args[-1]))
+        forward, blocked, work = args[-3:]
+        assert blocked is None and work is None
+        calls.append((args[10], forward))
         return -3
 
     ticks = iter([0, 120_000])

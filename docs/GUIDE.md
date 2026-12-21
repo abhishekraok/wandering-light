@@ -224,6 +224,22 @@ entire training invocation on the same machine and include setup,
 grouping, learning and grading. The reported comparisons use the same
 prebuilt native engine across policies.
 
+For the [fixed-memory experiment](../hypotheses/traced-stream-statistics.md),
+use `--uniform` to give every operation the same initial cost
+except reads. Compare with a fixed stream using `--uniform` too.
+With `--stream-ridge`, the updater keeps feature moments
+and word frequencies. This controls learning memory only.
+The runner still stores the task order and writes answers
+for evaluation. Keep the vocabulary fixed for these updates.
+
+```bash
+fragment_run run "$train" "$out/moments.json" --slice mine --attempts 50000 \
+  --lift --joins .1 --lazy --uniform --stream "$sources" --feedback submitted \
+  --stream-ridge --save-stream "$out/ridge.npz"
+fragment_run run "$dev" "$out/ridge.json" --slice all --attempts 50000 \
+  --model "$out/ridge.npz" --lift --joins .1 --lazy --uniform
+```
+
 To fit once more on all the submissions after the stream, run the
 stream with prices alone. This keeps every path in the original
 vocabulary. The final fit can then induce functions from the complete
@@ -267,6 +283,22 @@ files in the same order so learned names have the same meaning. This
 refits the word prices, leaving optional failure penalties unchanged.
 Use `--model "$out/student.npz" --lift --joins .1 --lazy` on new tasks.
 The student never asks for a counterexample.
+
+The [work filter](../hypotheses/traced-expression-grammar.md#a-lighter-filter-on-held-out-groups)
+is optional. To learn it during the same correction pass, add
+`--record-work "$out/work.npz"` to the training search and
+`--work-profile "$out/work.npz"` to the student fit above.
+Use fresh output names for a new run. The policy contains the
+resulting filter. When loaded, it skips costly operation pairs
+absent from the training solutions. By default the filter covers
+35% of the work on those unused pairs. Reads, newly introduced
+operations and final joins stay available. A combination needed
+for a new solution may be skipped. To keep the original search
+space, fit without the profile. Generate the profile inside the same
+training fold. A family restriction on a later fit cannot remove
+work collected on other families. Profiles can also be recorded
+during a price-only training stream and used with its final
+`--feedback submitted` fit.
 
 For the [long-budget dev comparison](../hypotheses/traced-counterexample-teacher.md#what-survives-at-a-long-budget),
 use the same attempts and list decomposition for both policies. Add

@@ -414,7 +414,7 @@ class WordVM {
 public:
     WordVM(Machine& vm, Deadline& deadline) : vm_(vm), deadline_(deadline) {}
 
-    Id run(const PackedAction& action, Id stack) {
+    Id run(const PackedAction& action, Id stack, unsigned* spent = nullptr) {
         unsigned fuel = word_fuel;
         for (const auto& op : action) {
             if (op.captured == bad) {
@@ -429,6 +429,7 @@ public:
             }
             if (stack == bad) break;
         }
+        if (spent) *spent += word_fuel - fuel;
         return stack;
     }
 

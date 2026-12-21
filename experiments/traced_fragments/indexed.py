@@ -106,6 +106,7 @@ def solve_indexed(
             return None
         for key in ("attempts", "executions", "join_attempts", "retained", "cost"):
             result[key] += row[key]
+        result["skipped"] = result.get("skipped", 0) + row.get("skipped", 0)
         result["joined"] |= row["joined"]
         result["termination"] = row["termination"]
         return row if row["program"] is not None else None

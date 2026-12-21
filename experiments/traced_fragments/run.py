@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import multiprocessing as mp
 import platform
 import signal
@@ -33,7 +34,7 @@ from wandering_light.stack_machine import run_body
 from wandering_light.stack_pbe import load
 from wandering_light.stack_pbe_eval import _matches, grade
 
-from . import stream
+from . import stream, work
 from .indexed import list_output, solve_indexed
 from .library import learned_words
 from .policy import Policy
@@ -70,7 +71,9 @@ def solve_with_counterexamples(solver, task, *, attempts, seconds, costs, joins)
     pairs = list(zip(task.held_out_inputs, task.held_out_outputs, strict=True))
     inputs, outputs = list(task.inputs), list(task.outputs)
     deadline = time.monotonic() + seconds
-    work = dict.fromkeys(("attempts", "executions", "retained", "join_attempts"), 0)
+    work = dict.fromkeys(
+        ("attempts", "executions", "retained", "join_attempts", "skipped"), 0
+    )
     extra_pairs, failed_fits = [], []
     while True:
         remaining = deadline - time.monotonic()
@@ -85,6 +88,7 @@ def solve_with_counterexamples(solver, task, *, attempts, seconds, costs, joins)
             costs=costs,
             joins=joins,
         )
+        result.setdefault("skipped", 0)
         for key in work:
             work[key] += result[key]
         program = result["program"]
@@ -189,6 +193,7 @@ def solve_one(task):
             row["indexed_attempts"] = fallback["attempts"]
             for name in ("attempts", "executions", "join_attempts", "retained"):
                 fallback[name] += row[name]
+            fallback["skipped"] = row.get("skipped", 0) + fallback.get("skipped", 0)
             row.update(fallback)
         candidates = row.get("candidates", [])
         if candidates:
@@ -245,33 +250,65 @@ def solve_one(task):
     return row
 
 
+def _profile_chunk(tasks):
+    # Each fork owns its counters. Return one table per chunk, not per problem.
+    SOLVER.work.fill(0)
+    rows = [solve_one(t) for t in tasks]
+    return rows, SOLVER.work
+
+
+def _batch_results(pool, tasks):
+    if getattr(SOLVER, "work", None) is None:
+        return pool.map(solve_one, tasks)
+    rows = [None] * len(tasks)
+    chunks = [tasks[i::8] for i in range(8)]
+    for i, (part, mass) in enumerate(pool.map(_profile_chunk, chunks)):
+        rows[i::8] = part
+        SOLVER.work += mass
+    return rows
+
+
 def solve_batches(batches, meta):
     """Each pool inherits one immutable policy, trained on earlier batches only."""
     global SOLVER, POLICY  # noqa: PLW0603 - inherited by the next forked pool
     config = CONFIG
     base = SOLVER.words
     history = []
+    moments = stream.Moments(base) if getattr(config, "stream_ridge", False) else None
+    update_cpu = 0.0
     fixed = {}
     if config.feedback == "fixed":
         # Keep the stage labels without charging extra forks to the control.
         fixed = {t.behaviour: i for i, tasks in batches for t in tasks}
         batches = [(0, [t for _, tasks in batches for t in tasks])]
     for stage, batch in batches:
-        if stage and history:
+        if stage and (history or (moments and moments.gram is not None)):
             start = process_time()
-            words, model, record = stream.refit(
-                history,
-                base,
-                library_size=config.stream_library if stage == 4 else 0,
-                conditional=bool(config.condition),
-            )
-            SOLVER = Solver(words, lazy=config.lazy)
+            if moments:
+                words = base
+                model, record = moments.estimate()
+            else:
+                words, model, record = stream.refit(
+                    history,
+                    base,
+                    library_size=config.stream_library if stage == 4 else 0,
+                    conditional=bool(config.condition),
+                )
+            previous = getattr(SOLVER, "work", None)
+            SOLVER = Solver(words, lazy=config.lazy, profile=previous is not None)
+            if previous is not None:
+                SOLVER.work[: len(base), :, : len(base)] = previous
             POLICY = Policy(
                 words, model, strength=config.strength, condition=config.condition
             )
             meta["updates"].append(
-                dict(stage=stage, cpu_seconds=process_time() - start, **record)
+                dict(
+                    stage=stage,
+                    cpu_seconds=update_cpu + process_time() - start,
+                    **record,
+                )
             )
+            update_cpu = 0.0
             if stage == 4 and config.save_stream:
                 with config.save_stream.open("xb") as handle:
                     np.savez(
@@ -281,7 +318,7 @@ def solve_batches(batches, meta):
         if not batch:
             continue
         with ProcessPoolExecutor(8, mp_context=mp.get_context("fork")) as pool:
-            for task, row in zip(batch, pool.map(solve_one, batch), strict=True):
+            for task, row in zip(batch, _batch_results(pool, batch), strict=True):
                 if config.stream:
                     row["stream_stage"] = fixed.get(task.behaviour, stage)
                 yield row
@@ -292,7 +329,12 @@ def solve_batches(batches, meta):
                         else row["solved"]
                     )
                     if accept:
-                        history.append((task, row["actions"]))
+                        if moments:
+                            start = process_time()
+                            moments.observe(task, row["actions"])
+                            update_cpu += process_time() - start
+                        else:
+                            history.append((task, row["actions"]))
 
 
 def main():
@@ -310,6 +352,11 @@ def main():
         help="additional wall budget per first-fit call, including inference",
     )
     parser.add_argument("--model", type=Path)
+    parser.add_argument(
+        "--record-work",
+        type=Path,
+        help="save work by operation pair during lazy mining",
+    )
     parser.add_argument("--condition", type=float, default=1.0)
     parser.add_argument("--strength", type=float, default=1.0)
     parser.add_argument("--risk", type=float, default=0.0)
@@ -363,6 +410,16 @@ def main():
         default=0,
         help="induce up to this many words at the last stream update",
     )
+    parser.add_argument(
+        "--uniform",
+        action="store_true",
+        help="start all non-read words at the same cost",
+    )
+    parser.add_argument(
+        "--stream-ridge",
+        action="store_true",
+        help="estimate prices with fixed-size feature moments instead of replaying past answers",
+    )
     parser.add_argument("--stream-seed", type=int, default=0)
     parser.add_argument(
         "--save-stream",
@@ -387,7 +444,15 @@ def main():
         if args.feedback == "fixed" and (args.stream_library or args.save_stream):
             parser.error("a fixed stream cannot learn or save a policy")
         args.feedback = args.feedback or "submitted"
-    elif args.feedback or args.stream_library or args.stream_seed or args.save_stream:
+        if args.stream_ridge and (args.stream_library or args.feedback == "fixed"):
+            parser.error("--stream-ridge learns prices in a fixed vocabulary")
+    elif (
+        args.feedback
+        or args.stream_library
+        or args.stream_seed
+        or args.save_stream
+        or args.stream_ridge
+    ):
         parser.error("stream options require --stream")
     if args.solve_ms is not None and (
         not 1 <= args.solve_ms < 120000 or args.fits != 1
@@ -411,6 +476,8 @@ def main():
             "--counterexamples requires --slice mine and first-fit search without "
             "--indexed, --solve-ms, --trace or --effect"
         )
+    if args.record_work and (args.slice != "mine" or not args.lazy):
+        parser.error("--record-work needs --slice mine and --lazy")
     if args.timed_joins and not (args.solve_ms and args.joins):
         parser.error("--timed-joins needs --solve-ms and --joins")
     if args.trace and (args.slice != "mine" or args.fits != 1):
@@ -428,6 +495,9 @@ def main():
     meta = provenance(sys.argv)
     start = time.monotonic()
     words = vocabulary(lift=args.lift)
+    if args.uniform:
+        cost = round(2 * math.log(len(words)))
+        words = [w._replace(cost=cost) for w in words]
     model = None
     if args.model:
         with np.load(args.model) as f:
@@ -435,7 +505,14 @@ def main():
         meta["model_sha256"] = sha256(args.model)
         meta["training"] = json.loads(str(model["metadata"]))
         words.extend(learned_words(meta["training"].get("extra", [])))
-    solver = Solver(words, lazy=args.lazy)
+    options = {}
+    if model is not None and "blocked" in model:
+        options["blocked"] = work.align(
+            model["blocked"], meta["training"]["word_names"], words
+        )
+    if args.record_work:
+        options["profile"] = True
+    solver = Solver(words, lazy=args.lazy, **options)
     policy = Policy(
         solver.words,
         model,
@@ -482,7 +559,7 @@ def main():
         meta["world_dev_sha256"] = sha256(dev_split.MANIFEST)
     elif args.slice != "all":
         tasks = [t for t in tasks if tuning(t.behaviour) == (args.slice == "tune")]
-    if args.counterexamples:
+    if args.counterexamples or args.record_work:
         tasks = [t for t in tasks if t.split == "train"]
     if args.skip_solved:
         seen = set()
@@ -524,6 +601,16 @@ def main():
     summary["total_wall_clock_seconds"] = sum(r.get("search_seconds", 0) for r in rows)
     meta.update(summary=summary, wall_seconds=time.monotonic() - start)
     files["partial"].replace(files["rows"])
+    if args.record_work and not summary["not_run"]:
+        info = meta | {
+            "word_names": [w.name for w in SOLVER.words],
+            "rows_sha256": sha256(files["rows"]),
+        }
+        with args.record_work.open("xb") as handle:
+            np.savez_compressed(
+                handle, work=SOLVER.work, metadata=json.dumps(info, default=str)
+            )
+        meta["work_sha256"] = sha256(args.record_work)
     files["tmp"].write_text(json.dumps(meta, default=str, indent=1) + "\n")
     files["tmp"].replace(files["summary"])
     if summary["not_run"]:

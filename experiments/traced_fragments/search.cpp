@@ -87,7 +87,7 @@ unsigned emit(const Fragment& f, unsigned* out, unsigned capacity) {
 using Layer = std::array<std::vector<const Fragment*>, 3>;
 struct Stats {
     std::uint64_t attempts = 0, retained = 0, cost = 0, executions = 0;
-    std::uint64_t join_attempts = 0, joined = 0, fits = 0, contrasts = 0;
+    std::uint64_t join_attempts = 0, joined = 0, fits = 0, contrasts = 0, skipped = 0;
 };
 
 struct Fit {
@@ -101,10 +101,10 @@ public:
     Search(FragmentVM& vm, Deadline& deadline, unsigned n, std::uint64_t budget,
            std::uint64_t reserved, Stats& stats, std::span<Fit> fits,
            const double* effect, Contrast* contrasts, Clock::time_point join_after,
-           bool lazy)
+           bool lazy, const std::uint8_t* blocked, std::uint64_t* work)
         : vm(vm), deadline(deadline), run(vm, deadline), n(n), limit(budget-reserved),
           reserved(reserved), stats(stats), fits(fits), effect(effect), contrasts(contrasts),
-          join_after(join_after),
+          join_after(join_after), blocked(blocked), work(work),
           pending(lazy ? std::make_unique<PendingLayers>() : nullptr) {}
 
     int solve(WireReader<FragmentVM>& reader, unsigned nw, const Spec* specs,
@@ -463,7 +463,8 @@ private:
         return &bank.back();
     }
 
-    Id evaluate(unsigned w, const Fragment* a, const Fragment* b, unsigned i) {
+    Id evaluate(unsigned w, const Fragment* a, const Fragment* b, unsigned i,
+                unsigned* fuel = nullptr) {
         const Id left = a ? a->values[i] : 0;
         const Id right = b ? b->values[i] : 0;
         // A word has fixed arity, so zero can fill unused slots.
@@ -475,7 +476,7 @@ private:
         Id args = 0;
         if (a) args = vm.stacks.push(0, left);
         if (b) args = vm.stacks.push(args, right);
-        Id stack = run.run(moves[w].body, args);
+        Id stack = run.run(moves[w].body, args, fuel);
         const Id value = stack == bad || vm.stacks[stack].height != 1
             ? bad : vm.stacks[stack].value;
         if (memo.size() < transition_capacity) memo.emplace(k, value);
@@ -484,13 +485,13 @@ private:
 
     // A proposal is charged once at screening. Every VM miss is charged
     // where it runs, including the work deferred to a later cost layer.
-    bool screen(unsigned w, const Fragment* a, const Fragment* b) {
-        const Id first = evaluate(w, a, b, 0);
+    bool screen(unsigned w, const Fragment* a, const Fragment* b, unsigned* fuel = nullptr) {
+        const Id first = evaluate(w, a, b, 0, fuel);
         if (first == bad) return false;
         if (first == target[0]) {
             unsigned i = 1;
             for (; i < n; ++i) {
-                Id result = evaluate(w, a, b, i);
+                Id result = evaluate(w, a, b, i, fuel);
                 if (result == bad) return false;
                 if (result != target[i]) break;
             }
@@ -539,10 +540,30 @@ private:
         // absolute deadline still applies during inverse lookup and replay.
         if (stats.attempts == limit ||
             (join_after != Clock::time_point::max() && !terminal && !stats.fits &&
-             stats.attempts % 16 == 0 && Clock::now() >= join_after)) throw BudgetSpent{};
+             (stats.attempts + stats.skipped) % 16 == 0 && Clock::now() >= join_after))
+            throw BudgetSpent{};
+        // Only forward applications of one word to another have learned edges.
+        // Reads have indices >= nw. Neither the final join nor its probes are filtered.
+        const auto nw = moves.size();
+        const auto row = 2 * w * nw;
+        if (blocked && !terminal && a &&
+            ((a->word < nw && blocked[row + a->word]) ||
+             (b && b->word < nw && blocked[row + nw + b->word]))) {
+            ++stats.skipped;
+            return false;
+        }
         ++stats.attempts;
         stats.join_attempts += terminal;
-        if (pending && !terminal) return screen(w, a, b);
+        if (pending && !terminal) {
+            if (!work || !a) return screen(w, a, b);
+            // Each operand sees one proposal (16 units) plus the immediate
+            // VM fuel on misses. Completion of a deferred column is separate.
+            unsigned fuel = 0;
+            bool hit = screen(w, a, b, &fuel);
+            if (a->word < nw) work[row + a->word] += 16 + fuel;
+            if (b && b->word < nw) work[row + nw + b->word] += 16 + fuel;
+            return hit;
+        }
         Column values{};
         for (unsigned i = 0; i < n; ++i) {
             const Id value = evaluate(w, a, b, i);
@@ -563,6 +584,8 @@ private:
     const double* effect;
     Contrast* contrasts;
     Clock::time_point join_after;
+    const std::uint8_t* blocked;
+    std::uint64_t* work;
     std::unique_ptr<PendingLayers> pending;
     std::vector<Pending*> buckets;
     unsigned promote_after = max_cost;
@@ -580,12 +603,12 @@ extern "C" const char* fragment_opcode(unsigned index) {
     return index < words.size() ? words[index] : nullptr;
 }
 
-extern "C" int fragment_search(const std::int64_t* wire, std::size_t length, unsigned n,
+extern "C" int fragment_search_v2(const std::int64_t* wire, std::size_t length, unsigned n,
         unsigned nw, const Spec* specs, const std::uint8_t* data, std::size_t size,
         const unsigned* costs, std::uint64_t budget, std::uint64_t reserved, std::int64_t timeout_ns,
         unsigned* program, Stats* stats, Fit* fits, unsigned fit_capacity,
         const double* effect, Contrast* contrasts, unsigned lazy,
-        std::int64_t join_after_ns) {
+        std::int64_t join_after_ns, const std::uint8_t* blocked, std::uint64_t* work) {
     if (!wire || !n || n > max_examples || !nw || nw > max_actions ||
         !specs || !data || !program || !stats || !costs || reserved > budget ||
         fit_capacity > max_fits || (fit_capacity && (!fits || contrasts)) ||
@@ -599,7 +622,7 @@ extern "C" int fragment_search(const std::int64_t* wire, std::size_t length, uns
         FragmentVM vm;
         WireReader reader(wire, length, vm, deadline);
         Search search(vm, deadline, n, budget, reserved, *stats, {fits, fit_capacity},
-                      effect, contrasts, join_after, lazy);
+                      effect, contrasts, join_after, lazy, blocked, work);
         return search.solve(reader, nw, specs, Action(data, size), costs, program);
     } catch (const DeadlineReached&) { return -3; }
       catch (const UnsupportedExamples&) { return -4; }

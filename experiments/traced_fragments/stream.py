@@ -78,6 +78,69 @@ def fit(rows, words, *, conditional, regularization=16, steps=40):
     return {"prior": prior, "center": center, "scale": scale, "weight": weight}
 
 
+class Moments:
+    """One-pass estimator of relative word frequencies from fixed-size moments.
+
+    Each word occurrence is one observation of the task. Ridge predicts
+    the relative change from the marginal rate. Shrink classes with little
+    evidence, then damp that prediction before adding it to the log prior.
+    """
+
+    def __init__(self, words):
+        self.index = {w.name: i for i, w in enumerate(words)}
+        self.frequency = np.zeros(len(words))
+        self.gram = self.cross = None
+        self.digest = hashlib.sha256(b"[")
+
+    def observe(self, task, actions):
+        x = features(task.inputs, task.outputs)
+        if self.gram is None:
+            self.gram = np.zeros((len(x), len(x)))
+            self.cross = np.zeros((len(x), len(self.index)))
+        else:
+            self.digest.update(b", ")
+        self.digest.update(json.dumps([task.behaviour, actions]).encode())
+        y = np.zeros_like(self.frequency)
+        for name in actions:
+            if name in self.index:
+                y[self.index[name]] += 1
+        self.gram += np.outer(x * y.sum(), x)
+        self.cross += np.outer(x, y)
+        self.frequency += y
+
+    def estimate(self):
+        if self.gram is None:
+            raise ValueError("cannot estimate from an empty stream")
+        digest = self.digest.copy()
+        digest.update(b"]")
+        meta = {
+            "word_names": list(self.index),
+            "extra": [],
+            "training_sha256": digest.hexdigest(),
+            "state_bytes": self.gram.nbytes + self.cross.nbytes + self.frequency.nbytes,
+        }
+        n = self.frequency
+        total = n.sum()
+        prior = np.log((n + 1) / (total + len(n)))
+        if not total:
+            return {"prior": prior}, meta  # all paths were reads
+        center = self.cross.sum(1) / total
+        cov = self.gram / total - np.outer(center, center)
+        scale = np.sqrt(np.diag(cov).clip(0)).clip(0.25)
+        cov /= np.outer(scale, scale)
+        residual = (self.cross - center[:, None] * n) / scale[:, None]
+        # 16 pseudo-observations at the mean, 5% ridge, half strength.
+        weight = 0.5 * np.linalg.solve(
+            cov + 0.05 * np.eye(len(center)), residual / (n + 16)
+        )
+        return {
+            "prior": prior,
+            "center": center,
+            "scale": scale,
+            "weight": weight,
+        }, meta
+
+
 def refit(examples, words, *, library_size=0, conditional=True):
     """Fit in the original language until the last update, then induce once."""
     if library_size:
