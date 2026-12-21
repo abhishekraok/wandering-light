@@ -54,3 +54,46 @@ added to the search.
 
 Keep the pilot code, metadata, costs and regrades in
 `checkpoints/traced-open-20261220/` in the main checkout.
+
+## Memory compared with the global fit
+
+**Memory is useful, but the fitted model generalizes better
+here.** Entries store normalized vectors of shown features
+and the relative frequencies of operations in verified
+programs. The local predictor uses an inverse squared
+distance weight and backs off to the marginal. The hybrid
+uses the same local prediction in a mixture with the fitted
+student. The alternate predictions metric compares square
+roots of the two fitted distributions.
+
+| Predictor | 10k | 50k | 4+ at 50k |
+|---|---:|---:|---:|
+| Marginal alone | 68.04% | 72.51% | 61.95% |
+| Local 80%, neighborhood 16 | 65.98% | 70.45% | 58.41% |
+| Same, shuffled associations | 61.86% | 67.35% | 52.21% |
+| Same, types and argument count only | 61.51% | 68.73% | 57.52% |
+| Local 80%, neighborhood 64 | 69.07% | 70.79% | 58.41% |
+| Local 50%, neighborhood 16 | 68.04% | 72.16% | 61.06% |
+| Global fit | 71.48% | 73.88% | 64.60% |
+| Hybrid 25%, neighborhood 4 | 71.48% | 73.88% | 64.60% |
+| Hybrid 25%, predictions metric, neighborhood 16 | 71.82% | 74.23% | 65.49% |
+
+None of the lookup variants reached the fixed-attempt
+criterion. Memory preparation took 0.74 CPU s vs a 1.45 s
+linear fit, after 0.10 s of shared library preparation.
+The table on disk uses 3.55 MiB. The initial 20 ms comparison
+of global to the smallest hybrid averaged 65.29% to 67.01%,
+with a replay audit on disjoint cores. In isolation the same
+comparison averaged 68.73% to 68.84% with 3.8% more solver
+CPU and 4.2% more summed wall. The predictions version reached
+68.38% and a local exponential kernel hybrid 69.19%. The
+hybrid with shuffled associations and inverse distance
+weighting gave 69.53%. No evidence to justify
+extra state and lookup for this student. Stop on tune.
+
+The first regrading process ended with a termination signal
+before writing a result. Fresh independent regrading agreed
+on 100% of answers, including deadline repeats. No late answer
+scored. See `launch/{remember.py,episodic-vs-linear.sh,effort-pilot.sh,learning-controls.sh,memory-and-cold.sh}`,
+`mem-prepare.log`, `mem-traces.npz`, `ep{m,s,r}-*.json`
+and `audit-{epm-again,eps,epr}.json`.
