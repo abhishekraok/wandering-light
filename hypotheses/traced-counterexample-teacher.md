@@ -457,3 +457,71 @@ and no late return counts as a solve. A separate profiling
 job on other cores overlapped part of the clock runs. See
 `launch/{cover-resume.sh,pairfold.py}`, `gs*-*.{json,npz}`,
 `audit-gs*.json` and `gs-grouped.json` in the experiment folder.
+
+## Freeze the counterexample student for dev, 2026-12-21 Pacific
+
+**Prediction.** The [held-out training gains](#challenge-vs-ordinary-search-2026-12-21-pacific)
+will carry over, especially at short budgets. The main
+comparison is the full student (`full-student.npz`) vs
+the original learned policy with the *same* 96 functions
+(`verified96.npz`), delayed execution, lifted operations and
+10% reserved for joins. The student was fitted on additional
+training solutions acquired through counterexamples. Neither
+solver sees private examples, grades or other evaluation tasks.
+This is a new method on a previously inspected dev set. No
+parameter or method selection from dev. No locked test.
+
+- At 20 ms including pricing, program construction and return,
+  use a 50k attempt ceiling and timed joins. Run fresh alternating
+  orders, seeds fixed, three repetitions. Primary read is the mean
+  change. Check individual signs and a paired 95% bootstrap by
+  source, keeping repeats together. Target +1.5 percentage points,
+  positive on 4+ steps and on problems beyond whole-program
+  replay, with no increase in mean solver CPU or summed wall.
+  Report a possible effect separately from a clear one if the
+  source interval crosses zero. Check that late answers never
+  score. Compare to a matched ordinary refit without challenges
+  before attributing the change to feedback. Include fixed
+  prices and the earlier policy without learned functions.
+- At 10k, 50k and 75k attempts try the same policies. Include
+  the older eager 50k learner for continuity. Check at 100k
+  for spending the savings, extending fixed and the original
+  library control to 125k or 150k as needed. Cover cheaper
+  short controls also with 12.5k, 15k or 20k as needed.
+  Compare 10k, 50k, 75k and 100k students with the nearest
+  original cap covering **both** CPU and solve wall. Repeat
+  close cost comparisons with reversed order and use the
+  median. Report whether the previous 64.83% at 75k improves
+  at its compute. A speed claim needs 15% savings on both
+  clocks and no loss in solve rate. Use VM executions as a
+  separate diagnostic. Compare 4+ steps, other sources and
+  tasks beyond full replay. Check all returned programs by
+  independent grading.
+- As secondary checks, compare at 1M attempts with the same
+  list decomposition as the earlier 66.50% policy. Include
+  direct search and both learners under the new engine.
+  Check the 1.5 s deadline with list decomposition as well,
+  with a 1M ceiling. Avoid optimizing the decomposition.
+  Check transfer at 20 ms and 50k after training only on
+  KodCode, scoring the other traced families. Separately
+  evaluate frozen models on just the world-v3 dev half
+  at 20 ms and 50k. Transfer is diagnostic.
+- Report the full training cost separately. Also try to
+  reproduce the exact policies from scratch with delayed
+  execution and no second search of earlier successes.
+  Independently regrade the harvest and compare the actual
+  induction, paths and parameters. If they differ, revert to
+  the original training commands for the cost. Charge library
+  construction separately for reuse and show what happens if a
+  single pass must pay for every prior training search and fit.
+  Count all jobs from launch with the same native build, and
+  solver CPU and elapsed time inside calls separately. Compute
+  includes unsuccessful calls. Apply all normal safety limits.
+
+Replay uses the union of original and additional verified
+training programs for the active teacher. For analysis of
+ordinary vs active also check the union of both harvests.
+Use a separate stream registration for models trained on
+unverified paths. Keep evidence under the existing checkpoint
+folder. Only the original vs full student at 20 ms is primary.
+All other contrasts are descriptive.
