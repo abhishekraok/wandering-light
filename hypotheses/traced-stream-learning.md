@@ -989,3 +989,35 @@ order. Only one keeps what it has learned.
   check resetting just the candidate dictionary and
   keeping base prices to test what causes the loss.
   No model selection on dev or use of the locked test.
+
+### Can the requests alone say when to forget?
+
+The pilot finds a benefit from keeping memory on random
+partitions (69.65% → 73.36%) and a loss on entering the list
+block (68.32% → 66.23%). That triggers both repeats and the
+prices-only diagnostic. It also motivates an exploratory
+check of a decision rule. No tuning of the rule after this
+registration.
+
+Use the [difference of feature means](https://jmlr.org/papers/v13/gretton12a.html)
+with a linear kernel. Form a relation vector per source by
+averaging its shown-request vectors. Compare all old sources
+to just the first incoming batch at the known boundary.
+Reset when the squared distance exceeds four times the
+sum of the two estimated sampling variances of those means
+(trace of the unbiased covariance divided by the group
+count within each block). Four is a heuristic. No shape
+partition indicator, grades or submitted programs as inputs.
+
+Replay the chosen full job since both choices have identical
+first blocks. Add the measured cost of computing features
+and making the decision from scratch to each chosen job.
+Compare to always resetting and always keeping memory on
+an equal mixture of the random and shifted streams. Pair
+on source across orders and partitions. Expect retention
+on random blocks, reset on shape changes and positive
+point estimates against both fixed strategies. Require
+positive paired intervals, positive 4+ and both costs
+covered to go further than this directional check.
+Even then, both regimes informed the design. This cannot
+establish performance on new shifts or locate a boundary.
