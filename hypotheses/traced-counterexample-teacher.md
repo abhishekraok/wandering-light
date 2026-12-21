@@ -292,3 +292,29 @@ and `launch/teacher-reproduction.sh`, `tc-{main,c10,c10b}.json`,
 `{full-student,tc-mid,tc-final}.npz` and `audit-{tc,tc2}.json`.
 Only the teacher can request a counterexample, from a training
 problem outside the tuning split.
+
+## What did the restart buy?
+
+**The gain in training coverage comes mostly from predicting the
+useful actions for each problem.** With counterexamples, the
+10k then 40k schedule reaches 73.11% verified on training groups
+when it restarts from unchanged prices, 74.28% from learning only
+global word frequency, and 81.34% with conditional prices. On
+4+ steps the rates are 51.97%, 56.04% and 64.89%. These costs
+differ. The corresponding solver CPU times are 112.03, 105.67
+and 120.23 s excluding fitting. At 2k then 8k, the same control
+sequence gives 63.42%, 64.05% and 71.65% with counterexamples
+or 59.08%, 60.20% and 66.10% without them.
+
+Repricing twice, at 2k then 8k then 40k, gives 81.59% with
+counterexamples and 73.89% without, with 65.87% and 57.02%
+on 4+ steps. Solver CPU alone is 100.26 vs 70.67 s. The full
+mining jobs use 145.36 vs 121.71 CPU s before adding the fits.
+The larger ordinary 10k then 60k control reaches 74.33% overall,
+56.88% on 4+ steps, with 100.66 solver and 153.73 full CPU s
+before fitting. These are training outcomes. System load was
+variable, and the runs overlap some checks or single-thread fits
+on other cores. The replay audit accounts for earlier successes
+exactly and agrees on 100% of recorded answers. Evidence in
+`launch/teacher-reproduction.sh`, `sp-{c10f,c10p,c2f,c2p,o2f,o2p,c2z,o2z,o10x}.json`,
+`fit-sph.log` and `audit-sph.json`.

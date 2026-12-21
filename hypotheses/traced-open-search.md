@@ -763,3 +763,63 @@ short repeats (3.33%) receive no credit. Evidence in
 `launch/{lazy-repeat.sh,plot-delayed.py}`, `ld-*r{2,3}-*.json`,
 `ld-{75,100}-fixed.json`, `pair-100-fixed-75-learned.json` and
 `audit-ldrepeat.json`. [Commands](../docs/GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs).
+
+## Can a solver consolidate skills through replay? 2026-12-21 Pacific
+
+[Progressive mining](traced-counterexample-teacher.md) has been
+learning from the first verified solution to each problem. When the
+vocabulary improves, a better algorithm may exist for an **old**
+task even when the exact syntactic pattern never occurred in the
+original program. Solve some of these tasks again. If the solver can
+express them more simply with its new vocabulary, use that as a
+new demonstration. The forecast is that old problems teach the
+solver to use new functions on fresh problems.
+
+This combines the wake and library updates of
+[DreamCoder](https://arxiv.org/abs/2006.08381) and
+[AbstractBeam](https://arxiv.org/abs/2405.17514) with the idea
+in [PowerPlay](https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2013.00313/full)
+that reducing the work of an old task can be progress. A shorter
+archive alone is insufficient evidence. The target is cheaper or
+more successful search on new problems.
+
+1. **Replay without expanding the task set.** Keep the active
+   student's full archive and library fixed. Revisit the training
+   groups with the active policy, 10k attempts, rejecting incorrect
+   fits and requesting counterexamples under the same ceiling.
+   Apply the current syntactic compression to each earlier path
+   before scoring. Compare old demonstrations, replacing a path
+   only for a reduction in its predicted search cost, and replacing
+   for a reduction in node count. Also try using both verified
+   paths at half weight where possible. Compare the new use of
+   learned functions and how much these replacements reduce cost.
+   Do not attribute any effect to new problems in this comparison.
+   Try 2k as a cheaper alternative if useful.
+2. **Exploration.** Separately add new verified paths, including
+   those that use the new vocabulary in an earlier learning round.
+   Try a schedule with a 10k first pass followed by 40k on remaining
+   problems, inducing functions before vs after this search. Compare
+   the same budget with only fixed operations during mining.
+   Allow a further 100k on the still unsolved training problems
+   and compare to leaving the first policy unchanged. This asks if
+   the learner improves the frontier even when the benchmark has
+   finite support. Report additional cost and any failures.
+3. **Retirement.** Remove unused learned functions and refit,
+   preserving the meaning of all retained paths. Also try filtering
+   the abstraction candidates by their actual reuse or reranking
+   them using the savings predicted by the conditional model if
+   the replay shows substantial competition among them.
+
+Follow the same vocabulary and example visibility as the active
+teacher. Keep total supervised word mass fixed at the baseline and
+L2 at 16. Measure full costs separately. On tune compare to the
+unchanged active student and a same-schedule student at 10k, 50k
+and 20 ms with 50k ceiling. For a transfer claim require at least
++1.5 points at one matched cost, no loss at 4+ steps there and
+at most half a point loss at the other fixed attempt cap, or 15%
+less CPU and wall time without loss. Repeat close clocks in both
+orders. Give cheaper controls 12.5k, 15k or 20k and 60k, 75k or
+100k to cover both costs. Check finalists on the same held-out
+training groups and across sources, requiring a positive overall
+and 4+ step change before dev. Do not open the locked test.
+Evidence under `checkpoints/traced-open-20261220/`.
