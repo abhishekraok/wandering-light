@@ -372,3 +372,44 @@ above. These are warm solver results on previously used
 dev. See `launch/{frozen-constant-memory.sh,aggregate.py,plot-fixed-memory.py}`,
 `ns-*.json`, `ns-summary.json`, `audit-ns.json` and
 `ad-groups.json`. No locked test.
+
+## Can the learner run without knowing the length of the stream?
+
+**Prediction, 2026-12-21 Pacific.** A fixed fraction of a
+finite experiment can be a long time to wait before learning.
+Use the quantity of evidence from answered requests as a
+clock. The first update may be worse on its own, but it could
+make the next period more productive. The pilot compares the
+same [fixed-size estimator](../experiments/traced_fragments/stream.py)
+on first encounters only. An external scheduler still prepares
+the stream and keeps related problems together for measurement.
+
+* Use equal initial prices and, separately, the standard
+  ones. Update after seeing as many priced actions in
+  submissions as there are choices in the vocabulary, then
+  each time that threshold doubles. Inspect progress between
+  complete groups in small parallel batches. Include a simpler
+  schedule based only on the number of source groups seen.
+  Give it a first update at one quarter of the vocabulary
+  size and double from there. No data from future problems
+  or their difficulty enters either schedule. Charge updating
+  the statistics on the final half as well, as the stream
+  could continue. No other changes, no grades or restarts.
+* Use 50k proposals and the same seed 0 order outside tune.
+  Compare to fixed search and the ordinary horizon-dependent
+  ridge schedule from the same prior. Look for more accurate
+  answers early and at least half a point on the whole stream
+  without increasing either total CPU or elapsed. Check the
+  cumulative action statistic, the order of every fit and
+  the grades independently. Check the same rule on other
+  orders for positive results. Compare by source and require
+  a positive 95% interval and positive 4+ change to claim
+  an improvement over the finite-horizon learner.
+* Even if both schedules miss the improvement gate, retaining
+  the gains over fixed within one point and 10% of both
+  clocks of finite-horizon ridge makes a schedule interesting
+  as a simpler operating assumption. Prefer the group schedule
+  if close. If this works test it on the [other
+  machine](search-learning-across-machines.md), using only
+  the discovery stream. This is a check on the learning
+  procedure, without a dev or locked-test evaluation.
