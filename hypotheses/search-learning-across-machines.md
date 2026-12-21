@@ -87,3 +87,118 @@ disappears against this control, limit the transfer claim
 to the weaker baseline. If it holds, investigate how much
 of the further improvement needs values, by checking
 type-plus-relation against type alone.
+
+## Transfer at the middle budget
+
+![Two implementations of search on a new machine](../reports/traced-open-search-20261220/typed.png)
+
+**The learning rule transfers. The features matter.** The
+typed-list stream starts with no knowledge from the stack
+learner. Before a search, it predicts a price for each
+function. After a batch, the input and output features and
+the names in the submitted chains update the same moments.
+Only results so far can affect a price. We used the first
+answer to each request, and the next request always has
+a new input root. The learner uses no recorded optimal path,
+distance or grade. Requests specify one target value fully,
+unlike the stack questions where examples leave ambiguity.
+This is the discovery split only.
+
+| Search | Attempts | Solve | 4+ | Job CPU s | Elapsed s |
+|---|---:|---:|---:|---:|---:|
+| Breadth-first | 256 | 22.87% | 0.00% | 12.87 | 2.01 |
+| Breadth-first | 320 | 24.89% | 0.00% | 16.61 | 2.60 |
+| Marginal frequency | 256 | 25.48% | 0.03% | 14.75 | 2.38 |
+| Types only | 256 | 26.95% | 0.28% | 15.12 | 2.42 |
+| Relations only | 256 | 27.07% | 0.31% | 14.85 | 2.41 |
+| Types and relations | 256 | 27.84% | 0.64% | 15.03 | 2.41 |
+| Type bound, uniform | 256 | 31.06% | 0.50% | 12.69 | 2.04 |
+| Type bound, uniform | 320 | 32.50% | 0.84% | 15.82 | 2.47 |
+| Type bound, uniform | 384 | 34.04% | 1.60% | 18.81 | 2.85 |
+| Type bound, frequency | 256 | 33.85% | 2.27% | 14.44 | 2.42 |
+| Type bound, types | 256 | 33.60% | 2.74% | 15.08 | 2.48 |
+| Type bound, both | 256 | **35.00%** | **4.34%** | 14.89 | 2.49 |
+
+The primary type-only learner beats breadth-first search
+at 320 attempts by +2.06 points [1.26, 2.85] using 9.00%
+less CPU and 7.20% less elapsed. Type and relation features
+gain +2.94 [2.09, 3.81] at 9.52% less CPU and 7.49%
+less elapsed. Marginals gain only +0.59 [−0.20, 1.35].
+Simple knowledge of which types are connected beats all
+these at equal attempts. The bound is the shortest cost
+between types in the graph of declared signatures. Every
+actual path must pay at least that much. We queue pending
+calls by the cost including the bound and break ties by
+insertion order.
+
+**With this bound, the type-only result no longer clears
+the bar.** The 320 uniform control is cheaper on elapsed
+by a narrow margin. At 384 the type-only learner changes
+the solve rate by −0.44 [−1.31, 0.39]. Combining types with
+relations gains +0.96 [0.09, 1.83], +2.74 [1.93, 3.61] on
+4+, using 20.83% less CPU and 12.65% less elapsed. Relations
+compare opaque leaves, overlaps and repeated symbols across
+examples. On the same cap they improve on the type-only
+learner by +1.40 [0.90, 1.93], with 1.27% less CPU and
+0.47% more elapsed. They add +1.15 [0.59, 1.76] over the
+marginal at 3.11% more CPU and 3.04% more elapsed. The
+learner keeps 0.308 MiB in numerical statistics with the
+combined features or 0.027 MiB using types alone.
+
+### Sensitivity to the attempt budget
+
+Without the type bound at 64 attempts, types alone give
+18.01% vs 16.81% fixed. Uniform at 96 reaches 18.88%
+with slightly less elapsed, and at 128 reaches 19.79%
+covering both clocks. The combined model reaches 18.58%
+and loses to the covering control at 96. At 1024 attempts
+the combined learner reaches 39.98% vs 36.44% at 1280
+fixed, +3.55 [2.57, 4.54] with 17.43% less CPU and
+14.81% less elapsed. On 4+ it improves 3.19% → 8.12%.
+Over the same control types alone gain +1.38 [0.51, 2.27].
+
+Job means over orders 0, 1 and 2. Intervals resample roots
+and keep all orders of each together. All returned paths
+replayed successfully in a separate executor. Uniform
+search reproduced every queue path and attempt count.
+All matched uniform type-bound solutions had the same
+length as breadth-first solutions when both found a path.
+All stages match the preceding submissions by digest.
+Clocks include launch, reading prepared requests, online
+training, search and verifying the answers. Offline sampling
+of questions, preparing the sanitized input and the second
+audit are separate. Process clocks use monotonic time because
+the host wall clock occasionally jumped. Closely matched
+time estimates warrant a fresh interleaved comparison.
+
+See `launch/{deepinit.py,deepsolve.py,deepaudit.py,typebound.py,typedcheck.py}`,
+`launch/{typed-first,typed-orders,typed-bound-check,typed-control-budgets,typed-strong-control,typed-check-cost-ladder}.sh`,
+`deep-{in.jsonl,meta.json}`, `dp-repeats.json`, `da-check.json`,
+`d{p,a}-cover-*.json`, `d{p,a}*-*.monotonic.json` and
+`launch/plot-typed.py` in the campaign directory.
+
+### Rebuild without the stack adapter
+
+Extract the estimator as a small array-based API. Require
+identical model parameters and rounded prices on the stack
+stream. Replace the experimental typed-list adapters with
+the same API and verify agreement on the ordered paths
+above. Recheck the middle budget in interleaved order with
+the covering controls, and test the type bound at 1024
+against 1280, extending the comparison if either clock
+requires it. Keep the same rule, tie order and features. A
+conditional predictor can reuse the compiled type priorities
+within a batch for identical type pairs. Charge the actual
+lookup and inference costs.
+
+Test generality on a second stream consisting of the largest
+task digest per discovery root. Leave out roots without a
+different target. Start the learner empty, keep the type
+bound and the combined features, and measure 256 and 1024
+attempts with the same 25%, 50%, 100% ladder. Compare with
+uniform and marginal frequency. Predict a positive mean
+change overall and on 4+ over both controls in the larger
+search. The earlier positive interval and full-cost criteria
+still apply. This changes the sampled destinations while
+retaining the root distribution. No comparison to validation
+or test.
