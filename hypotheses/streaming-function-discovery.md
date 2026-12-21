@@ -468,3 +468,69 @@ budgets checked. See
 `launch/{long-bounded-dev.sh,bounded-longcost.py,check-bounded-replay.sh,blarchive.py}`,
 `bl-{summary,cost,novel}.json`, `audit-bl.json` and
 `audit-bl-union.json` in the campaign folder.
+
+## Export after learning from every submission
+
+**The learner using only shape and equality benefits from
+a library on dev at the same attempt ceiling and lower
+measured cost.** At 1M the gain over its own price learner
+is +1.44 points [0.11, 2.79] with 2.47% less CPU and 1.34%
+less elapsed, including the whole stream. Means also drop
+3.08% and 3.13%. On 4+ the estimate is +2.11 [−0.11,
+4.43]. Outside the union of all their submitted programs
+it gains +1.80 [0.09, 3.59]. Intervals are paired by
+generating program across shuffles. This is a secondary
+comparison, with small timing margins and no adjustment
+for multiple comparisons.
+
+| Final update, 1M | Dev | 4+ | Outside replay | CPU s | Elapsed s |
+|---|---:|---:|---:|---:|---:|
+| Standard prices | 66.56% | 43.44% | 55.40% | 580.07 | 89.59 |
+| Standard with functions | 68.11% | 44.89% | 56.96% | 619.67 | 97.23 |
+| Relations prices | 66.28% | 43.22% | 54.77% | 599.37 | 92.59 |
+| Relations with functions | 67.72% | 45.33% | 56.57% | 584.56 | 91.35 |
+
+For standard features, the **primary** comparison, functions
+gain +1.56 [0.28, 2.89] but cost 6.83% more CPU and 8.53%
+more elapsed (means +2.35% and +2.69%). These comparisons
+hold the starting prices and learning rule fixed. Introducing
+functions can also change what the learner submits and
+trains on. Standard with functions vs the historical
+controls at 1.5M learned and 2.5M fixed gains +1.61
+[−0.21, 3.50] and +2.11 [−0.18, 4.42] respectively.
+
+**The effect of one more update itself is uncertain.**
+Relative to freezing the last policy used in the stream,
+the change is +0.50 [−0.51, 1.51] for standard with functions
+and +0.78 [−0.11, 1.69] with relations. For standard this
+uses 0.96% less CPU but 0.80% more elapsed (means 6.07%
+and 5.05% less). Prices alone change −0.17 and +0.22
+points. Leave the default alone. Use
+[`--stream-final`](../docs/GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
+to export after the final observation. The new library
+retains 79.86% of previous patterns with standard features
+and 78.12% with relations. All submissions, grades, attempts
+and update prefixes agree with the previous streams.
+Independently expanding the answers and tracking candidates
+reproduces the final parameters bit for bit.
+
+See `launch/{final-training.sh,final-proof.py,final-dev-pass.sh,final-cost.py}`,
+`fe*-*.npz`, `fe-proof.json`, `fd-{summary,cost}.json`,
+`audit-{fe,fd}.json` and `audit-bl-union.json`.
+
+### Control for VM calls as well as clocks
+
+The dictionaries change which programs are tried.
+Despite lower time, the relations learner executes 4.12%
+to 14.32% more VM calls on dev across the orders. These
+are uncached [word evaluations](../experiments/traced_fragments/search.cpp),
+a different unit from primitive instructions or candidate
+attempts. Standard also takes longer. Give each **price-only**
+control 25% more attempts. If the median total CPU, elapsed,
+attempts or VM calls across training and dev fail to cover
+the library, try 50% then 100% extra attempts. Use the same
+frozen exports, grading, and own-archive check. Retain both
+feature sets. I expect the gain to narrow. Require a positive
+paired interval with positive 4+ and both budgets covered
+before claiming an advantage robust to the accounting
+choice. No adjustments to the learner.
