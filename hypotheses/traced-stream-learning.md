@@ -1341,3 +1341,62 @@ or show the comparison against the stronger control given
 comparison only if necessary. Report first-block timing
 variation where measurable. A new split would be needed
 to test the decision rule beyond the regimes that motivated it.
+
+## First-batch prediction helps on a particular transition
+
+![Choosing which old experience to discount](../reports/learning-value-20261221/live.png)
+
+**At equal attempts the rule helped on entry to list outputs.**
+The predictor discounts old evidence on every such transition
+and keeps it on every other one. Entering the list block, the
+solve rate improves from 66.78% to 68.32%, +1.55 points [0.52,
+2.57]. On 4+ reference steps it improves from 49.24% to 52.00%.
+Starting with a discount immediately would have reached 69.24%
+on this transition. Having to form an opinion from the first
+batch costs 0.92 points here. With a fresh start the rate would
+have been 68.62%.
+
+On the mixture, 72.03% to 72.26%, +0.23 [0.08, 0.38] vs
+retaining, and 55.06% to 55.54% on 4+. This is also above
+applying a discount everywhere (71.19%) and starting over
+(70.10%). Intervals resample source programs, preserving
+different appearances across orders and shifts. Both controls
+use their earlier records. The rule was developed on these
+shifts. The results measure the live decision and its cost.
+
+Calculating the decision takes 0.049 CPU s per stream on
+average. First-block solver CPU varied by +0.37%. Job CPU
+including both blocks rose 0.77%, elapsed 0.40% vs the new
+retention run. For entry to lists alone CPU rose 2.26% and
+elapsed 0.55%. Use the registered 5% extra incoming work
+comparison before claiming a compute gain.
+
+Every decision matched the independent log ratios. The original
+retention paths and all eligible update histories reproduced,
+and independent replay agreed on 100% of returns. See
+`launch/{live-prediction.sh,choose.py,verify-live.sh,livecheck.py,plot-live.py}`,
+`lv*.rows.jsonl`, `lv-proof.json` and `audit-lv.json` under
+`checkpoints/learning-value-20261221/`.
+
+### A shift defined by source, before a new run
+
+Can the same log-loss decision survive a change unrelated to the
+partition that motivated it? Take the training source groups from
+the same streams and divide them by whether any member comes
+from KodCode. Run both directions, orders 0, 1 and 2, without
+refitting the decision rule. No source labels or task lengths
+enter the model. Keep the original 50k cap for both treatments
+and include the retained control at 52.5k on incoming work if
+either clock is higher. Charge both blocks as before. Check
+the log ratios by recomputing the frozen predictors from the
+retained paths. Stop with this external check unless it points
+to a transferable improvement.
+
+I expect to retain history on most of this workload despite
+the change. Require less than a half-point loss on incoming
+work and on longer tasks vs keeping the model. A tie from
+choosing retention throughout demonstrates stability only.
+For positive evidence require a positive paired interval vs
+retention on this new split including longer tasks, with
+CPU and elapsed covered. Regardless of the outcome, the
+known boundary and common action language limit this test.
