@@ -218,3 +218,60 @@ finite training pool. This experiment does not invent tasks.
 All pilots under `checkpoints/traced-open-20261220/`. The main
 comparisons exclude inferred constants and special handling of
 list outputs. Keep the generic search and learning rules isolated.
+
+### One pass and first progressive harvest
+
+**A refit during mining improves verified coverage.** These are
+training scores. Run 2k or 10k attempts per group with fixed
+prices. Reprice the primitive and lifted actions from verified
+training counts. Only try still-unsolved groups in the second
+stage. Each stage starts with the original shown pairs. The
+active teacher can ask for a counterexample in either stage.
+Require final verification on all training pairs as usual.
+
+| Mining budget per group | Ordinary | With counterexamples | 4+ ordinary | 4+ with counterexamples | CPU s ordinary / active |
+|---|---:|---:|---:|---:|---:|
+| 2k | 46.96% | 49.44% | 17.84% | 18.82% | 26.29 / 32.57 |
+| 10k | 60.20% | 64.83% | 35.96% | 38.76% | 67.93 / 73.64 |
+| 2k then 8k | 66.10% | 71.65% | 43.68% | 49.16% | 65.14 / 83.27 |
+| 50k | 67.17% | 73.84% | 46.77% | 52.95% | 117.19 / 147.05 |
+| 2k then 48k | 71.75% | 79.54% | 52.39% | 61.10% | 123.62 / 157.54 |
+| 10k then 40k | 73.70% | 81.34% | 56.04% | 64.89% | 138.67 / 165.78 |
+
+CPU here includes the launch and stock grade for each search,
+excludes fitting and any independent audit. The measured solver
+CPU for 50k and 10k then 40k is 116.66 and 120.23 s on the active
+teacher. Some overlap with feature collection on disjoint cores.
+Account for the additional fit in comparisons. On tune with a
+50k inference cap, the new 2k and 10k active teachers with
+functions and matched mass reach 65.29% and 70.45% vs 73.88%
+for the full student. At 10k they reach 62.54% and 67.35%
+vs 71.48%. One pass at 10k without normalizing gets 70.10%
+and 67.35% respectively. Without functions that is 69.42%
+and 65.64%. Insufficient by the registered criterion.
+
+All expected mining rows are present. For the later searches,
+the entire difference between the initial and attempted groups
+is explained by earlier successes as intended. Independent
+grading agrees on 100% of returns. See
+`launch/{discovery-and-cheap.sh,progressive-harvest.sh,teacher.py,mono.py}`,
+`sm-*.json`, `sp-*.{json,npz}`, `fit-sp.log`,
+`audit-{spfirst,spp,sm}.json`.
+
+### Is it learning or the restart?
+
+Check restarting with **unchanged** prices on the same remaining
+problems at 10k then 40k with counterexamples and 2k then 8k
+with and without counterexamples. Compare a marginal frequency
+refit and conditioning on the task, using the same labels. Keep
+the existing optimizer and the original 10% joins. With a new
+verified frontier at 2k then 8k, also try a third 40k stage.
+Compare to a larger ordinary budget per group, starting with
+10k then 60k, so the teacher can spend as much CPU as the
+active version. Extend further if needed for a training-cost
+claim. For any winning active refit check subsets of its whole
+harvest matched to the ordinary harvest size, seeds 0 and 1.
+Credit improvement to data quality only if the sign holds in
+both, else report as combined effects. The decision about final
+inference still uses the earlier tune and held-out tests. Prefer
+the simplest schedule that passes.
