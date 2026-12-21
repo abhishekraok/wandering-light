@@ -246,3 +246,43 @@ matched time or ≥10% further savings at equal or better accuracy.
 Require the original gate over full search for either claim, and
 repeat at the chosen cap. If the function refit or this screen clears
 its gate also test their combination. Freeze before dev.
+
+## Grouped confirmation and frozen dev comparison
+
+**The accuracy improvement survives refitting by group. The predicted
+speedup does not.** The library improves over the previously learned
+prices, with a smaller change than predicted at 20 ms. The intervals
+below are paired by training source group, with the learned policies
+held fixed. They omit training and timing variance.
+
+| Panel | Budget | Original → refit | Change, points (95% interval) | 4+ steps | Solver wall / CPU change |
+|---|---|---:|---:|---:|---:|
+| Pooled excluded folds | 20 ms | 65.66% → 66.93% | +1.27 (+0.15 to +2.39) | 45.65% → 46.35% | −1.61% / −1.56% |
+| Pooled excluded folds | 10k | 68.78% → 70.19% | +1.41 (+0.40 to +2.43) | 49.44% → 51.40% | −0.93% / −1.02% |
+| Train on KodCode alone | 20 ms | 80.28% → 80.00% | −0.28 (−1.99 to +1.36) | 37.50% → 37.50% | −3.04% / −1.68% |
+| Train on KodCode alone | 10k | 81.41% → 81.69% | +0.28 (−0.58 to +1.35) | 37.50% → 37.50% | −8.50% / −8.89% |
+
+Balanced rates on the pooled comparison are 61.83% → 62.96% at
+20 ms and 65.11% → 66.49% at 10k. The additional training-family
+panel lacks 6–8 and 9+ support and gives no clear transfer result.
+All training parent IDs matched their sources, and regrading agreed
+on 100% of returned programs. The first aggregation attempts misread
+a nested mismatch object and assumed a missing band existed. Neither
+changed the search cells. Evidence at 367fc08 with documentation
+changes in b439247. See `launch/{makefolds.py,fold-run.sh,foldstats.py}`,
+`folds.json`, `audit-fold*.json` and `fold-results.json`.
+
+**Freeze for dev.** Compare `verified96.npz` with the original
+`clean-p2.npz` at a 20 ms outer deadline and 50k ceiling, in alternating
+order. Predict ≥1 percentage point of improvement, positive at 4+
+steps and beyond all whole training programs. Use the first pair
+for the source-parent bootstrap, repeats for timing sensitivity.
+At a 10k deterministic cap, predict a gain with little time change.
+If the refit costs more in either aggregate solve time measure, give
+the original 12.5k, then 15k or 20k if still short. Use the first
+budget covering both measures. Check 50k without a deadline as
+a diagnostic. Credit an accuracy gain with uncertainty excluding
+zero only if the paired interval excludes zero. Regrade every return
+and reuse the previous exhaustive matching-program audit on the
+same data. No selection on dev. Future joint comparisons remain
+conditional on the training screens above.
