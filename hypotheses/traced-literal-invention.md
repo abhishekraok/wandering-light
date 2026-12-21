@@ -174,3 +174,22 @@ interval excluding zero for a separate confirmation on dev.
 If it passes, test the combination with efficient search learned
 from [execution costs](traced-expression-grammar.md) separately.
 Otherwise stop expanding the proposals. No test split.
+
+### Repeated timing and a simpler version
+
+The median solve rate at 20 ms is 67.35% for delayed search with
+learned functions, 70.79% for adding inferred constants at a
+uniform price of 6, 70.79% at price 3, and 71.13% with learned
+prices. At 10k and 50k the two uniform prices match at 73.20%
+and 74.91%. With price 6, solve CPU falls from 3.11 to 2.89 s
+and 9.40 to 8.03 s respectively. Adding a scoring model
+only gets to 73.54% and 75.26% with 2.91 and 8.05 s CPU.
+Keep the original price of 6 for the grouped comparison.
+Remove the scorer, retain at most four new integers in order
+of increasing magnitude, also propose the maximal fixed prefix
+and suffix of flat list outputs. Charge all relation probes.
+Use the shorter code after matching untimed pilot answers,
+attempts and grades. All logged answers regrade correctly.
+See `launch/literal-and-students.sh`, `lrep-*.json` and
+`audit-litfixed.json`. The evidence so far supports inferring
+values, without a specific advantage for learning their prices.
