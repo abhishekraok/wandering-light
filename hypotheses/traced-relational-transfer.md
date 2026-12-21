@@ -362,3 +362,55 @@ See `launch/{opaque-stream.sh,opaque-orders.sh,pool-rd-shuffles.sh,streamreport.
 `rd-shuffles.json`, `ri-checks.json`, `rd*-*.monotonic.json`,
 `ri*-count.monotonic.json` and `audit-{rd0,rd1,rd2,ri}.json`
 in the same directory.
+
+## Transfer of the halfway snapshot
+
+**A smaller predictor suffices for much of the gain but misses
+the 70% retention target at 20 ms.** The anonymous predictor
+learns from the relations between examples, with no numeric
+magnitudes or action semantics. It uses 48.03% less numerical
+training state. Its 66.19% retention compares the gains of
+both models over the given fixed table. Using only the attempt
+cap gives 80.49% retention. All models start from equal
+prices except the fixed table. The models and extraction
+rules were frozen before this comparison.
+
+| Traced dev | 20 ms | 4+ | 50k | 4+ |
+|---|---:|---:|---:|---:|
+| Equal prices | 41.19% | 15.83% | 54.83% | 28.67% |
+| Given fixed table | 50.47% | 22.17% | 59.50% | 34.67% |
+| Count only | 51.00% | 24.44% | 58.83% | 34.78% |
+| Ridge, standard | 56.31% | 30.44% | 61.78% | 36.67% |
+| Ridge, relations | 54.33% | 28.06% | 61.33% | 36.67% |
+| Refit with functions, relations | 56.00% | 28.89% | 62.11% | 36.33% |
+
+At 20 ms and a 50k attempt cap, anonymous ridge beats
+fixed by +3.86 points [1.91, 5.92], +5.89 [3.17, 9.05]
+on 4+. Relative to counting it gains +3.33 [1.91, 4.89].
+It trails standard ridge by 1.97 [0.82, 3.22] while using
+2.53% more solver CPU and 2.60% more solver wall. The
+version with an archive, refitting and function discovery
+regains 1.67 points [0.21, 3.19] over anonymous ridge.
+This changes both training and vocabulary.
+
+Against the given table, anonymous ridge uses 6.62% less
+solver CPU and 6.41% less summed wall. The full evaluation
+cost increases 9.96% in CPU and 10.77% elapsed. Without
+the deadline the advantage over that table is uncertain
+(+1.83 [−0.15, 3.86]) at 39.06% more solver CPU and 40.29%
+more solver wall. Against equal prices at 50k it gains +6.50
+[4.26, 8.86] with 29.74% lower whole CPU and 27.19% lower
+elapsed. Use standard features for the short deadline.
+No locked test.
+
+All grades replayed, with no credit for late responses.
+Intervals pair by generating program over shuffled training
+orders and rotated timings. The second clock comparison
+was interrupted externally before the count-only cell for
+order 1 ran. Preserved the logs, ran the remaining cells
+with the same cap and included only completed jobs. See
+[figure](../reports/traced-open-search-20261220/relations.png),
+[usage](../docs/GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs),
+`launch/{opaque-dev.sh,finish-opaque-dev.sh,aggregate.py,plot-relations.py}`,
+`interrupted-rx1-clock2-same/`, `rx-summary.json`, `rx*-*.monotonic.json`
+and `audit-rx.json` in the same directory.

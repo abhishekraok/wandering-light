@@ -110,6 +110,12 @@ vs the latter but costs 13.71% more CPU including startup and
 grading. Starting the learner itself at the standard prices
 gives 56.22%, an inconclusive difference.
 
+[Using only shape and equality](../hypotheses/traced-relational-transfer.md#transfer-of-the-halfway-snapshot)
+in the predictor takes 0.319 MiB. It reaches 69.35% online
+vs counting at 66.57% with 6.25% more attempts. On frozen
+dev at 20 ms it retains [66.19% of the gain](../reports/traced-open-search-20261220/relations.png)
+over the given fixed prices, below the 70% target.
+
 [Stream](../reports/traced-open-search-20261220/neutral.png) · [Transfer](../reports/traced-open-search-20261220/fixed-memory.png) · [Details](../hypotheses/traced-stream-statistics.md#what-the-initial-prices-buy)
 
 ## Traced values — learning during search
