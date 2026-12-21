@@ -402,3 +402,78 @@ See `launch/{stream-confirmation.sh,watch.py,readstream.py,plot-stream.py,half.p
 `pl*-*.{json,monotonic.json,rows.jsonl}`, `pl-pairs.json`,
 `audit-pl{0,1,2}.json`, `source-{check,label-check}.json`
 and `gk-full-{half,grade}.npz` in the experiment folder.
+
+## Does a frozen learner transfer?
+
+**Yes for learning without grades. No evidence that learning
+during collection improves the final verified model.**
+Each model sees only its own training fold. The table pools
+the complementary groups. The right column is the separate
+check on other families after training only on KodCode.
+
+| Training source and fit | 20 ms | 10k | 50k | 4+ at 50k | Transfer at 50k |
+|---|---:|---:|---:|---:|---:|
+| No learning | 58.55% | 60.20% | 67.17% | 46.77% | 79.72% |
+| Stream, halfway, all submissions | 66.49% | 67.61% | 71.60% | 54.78% | 84.79% |
+| Stream, final, all submissions | 69.22% | 70.48% | 73.70% | 57.87% | 85.07% |
+| Stream, final, verified | 69.12% | 71.16% | 74.14% | 58.01% | 85.35% |
+| Fixed search, final, verified | 69.46% | 70.77% | 74.14% | 58.29% | 85.63% |
+| Full counterexample student | 70.29% | 71.94% | 75.69% | 60.96% | 86.76% |
+
+For the predeclared 50k comparisons, learning during mining
+changes final verified performance by 0.00 points [−0.97, 0.95]
+vs fixed mining. This also loses 0.28 points at 4+.
+Filtering the stream at the end changes 73.70% to 74.14%
+(+0.44 [−0.39, 1.27]). The apparent tuning advantage did
+not replicate. Retain the full teacher for verified training.
+
+Freezing after half the stream gives +4.43 points [2.79, 6.09]
+vs fixed at 50k, with 9.51% less solver CPU and 4.80% less
+summed solver wall. At 20 ms it gains 7.94 [6.20, 9.68] and
+uses 23.45% less CPU. These are search times on held-out
+tasks. When training on KodCode only the halfway learner gains
+5.07 [2.25, 8.05] at 50k, using 4.29% more CPU there and
+18.13% less at 20 ms, where it gains 7.32 [3.70, 11.14].
+The final model without grades gains 6.53 [4.85, 8.22] at
+50k on the pooled groups and 5.35 [2.69, 8.21] on the other
+families. That model uses all submissions from the price-only
+stream for a final library and the offline optimizer.
+
+The replay check agrees on every returned answer. The
+mining folds cover exactly the intended groups. Late answers
+get no credit. Clock costs vary with host load, particularly
+on the second fold. See `launch/{stream-transfer.sh,nojudge.py,half.py,pairfold.py,othergroups.py}`,
+`gk*.{json,npz}`, `nb*-online-blind.npz`, `audit-gk*.json`,
+`gk-grouped.json` and `gk-second.json`.
+
+## Frozen test of reuse on dev, before running
+
+Take the integrated learner that never used a training grade.
+Freeze the checkpoint that served the second half of each
+50k training stream. **Primary.** Compare the mean solve rate
+at 50k to fixed 50k and then to fixed 75k and 100k with the
+same engine. Use the original seed 0 and report sensitivity
+across all stream shuffles. Expect +3 points vs fixed 50k
+and a positive 4+ and beyond-replay change. For a compute
+claim require a positive gain with no more summed solver
+wall or CPU, extending fixed to 125k or 150k if needed.
+Use paired intervals by source, with repeats kept together.
+At 20 ms with 50k ceiling, interleave fresh fixed and frozen
+checkpoints in alternating orders. Seed 0 is primary at the
+deadline. Check transfer after training only on KodCode.
+Check the seed 0 price-only checkpoint and the final fit
+to all submissions from that stream at 50k and 20 ms.
+Keep the [full counterexample student](traced-counterexample-teacher.md)
+as reference. For the beyond-replay diagnostic, test every
+program actually submitted before each checkpoint update,
+including incorrect fits. The final fit uses the complete
+price-only stream. Keep its replay pool separate.
+
+All development-set scores come from frozen models. Separate
+the cost of using an existing checkpoint from paying for
+training. Also consider a sequence where the stream and the
+later problems are both real work. Charge every process in
+that case and report each stage separately, comparing to fixed
+controls that also did the earlier work. As a stricter cold
+case charge the entire stream against dev without crediting
+the earlier answers. Make no claim about the locked test.
