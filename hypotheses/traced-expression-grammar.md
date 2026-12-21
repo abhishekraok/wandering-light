@@ -621,3 +621,43 @@ cost saving from an accuracy claim, which requires a
 positive interval and a positive change on 4+ within
 both costs or the shared deadline. Check problems beyond
 whole-program replay. Do not use dev to set the threshold.
+
+### A direct implementation
+
+The [native search](../experiments/traced_fragments/search.cpp)
+records each proposed parent and child, by argument position,
+in units of 1/16 of a proposal. The immediate screening fuel
+adds that many units. The [learner](../experiments/traced_fragments/work.py)
+protects every observed edge after compression, pools symmetric
+arguments and filters the most expensive unused edges.
+A rejected pair still pays the cost of checking it. The
+attempt count advances only when an application is tried.
+The solver clock charges both. The mask is per solver, stored
+in the fitted model. Profiles come only from mining tasks
+in the training split. Induced functions with the same
+name but different code do not share measurements.
+
+Rerunning the counterexample teacher with profiling gives
+100% agreement with the earlier programs and attempt counts.
+After pooling symmetric slots the entire measured work table,
+mask, library and word predictor reproduce exactly. The mask
+covers 31.43% of observed pair work overall. On tune, every
+returned program and attempt count at 50k and 65k matches
+the pilot. All regrades agree. The profiled correction pass
+and fitting cost 130.48 + 4.82 CPU s and 19.31 + 5.14 elapsed s.
+Costs fluctuate across runs. Repeat under common conditions
+before assessing the overhead.
+
+The first synthetic work test assumed negation was primitive.
+It uses three operations, as reflected in the corrected test.
+The extended native interface also needed the deadline test
+to read its new argument position. Both pass. A review caught
+a potential cross-library naming collision and a risk of
+profiling non-training tasks if given a different payload.
+Both have regression tests. These runs used training-only
+inputs and exactly matching vocabularies for the teacher and student.
+
+See [commands](../docs/GUIDE.md), `launch/{validate-work-and-memory.sh,nwverify.py,pfteach.py}`,
+`nw-{third,baseline-50,active-50,active-65}.json`,
+`nw-{work,active}.npz`, `nw-test.log`, `audit-nw{,-third}.json`,
+`work-retry.log` and `work-sig.log` in the same directory.
