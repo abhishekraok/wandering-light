@@ -616,3 +616,58 @@ With learned functions solve rate on tune is 70.79% and 71.48% at
 Keep both variants in the grouped check. Use the same held-out folds
 and family holdout as above. Measure 20 ms, 10k, and 15k delayed
 against 10k eager. Compare to delaying alone at each cap.
+
+## Confirmation outside the fitting groups and frozen dev checks
+
+Using the splits from the [first library check](#grouped-confirmation-and-frozen-dev-comparison),
+no fold model was trained or re-mined on its corresponding held-out
+groups. The family check trains on KodCode and scores the held-out
+sources within train. All 10k original-price programs and attempts
+match with and without delayed execution. All grades complete,
+independent replay agreement 100%.
+
+| Panel | Before → after | Solve rate | Difference in points (95% interval) | 4+ change | Solver wall / CPU change |
+|---|---|---:|---:|---:|---:|
+| Excluded groups | 20 ms → delayed | 65.85% → 67.27% | +1.41 (+0.73, +2.13) | +1.54 | −11.92% / −10.29% |
+| Excluded groups | 20 ms → delayed with functions | 65.85% → 68.14% | +2.29 (+1.15, +3.45) | +1.83 | −13.84% / −11.99% |
+| Excluded groups | 10k → 10k delayed | 68.78% → 68.78% | 0.00 (0.00, 0.00) | 0.00 | −29.79% / −30.54% |
+| Excluded groups | 10k → 10k delayed with functions | 68.78% → 70.19% | +1.41 (+0.40, +2.43) | +1.97 | −34.24% / −34.25% |
+| Excluded groups | 10k → 15k delayed with functions | 68.78% → 71.31% | +2.53 (+1.49, +3.61) | +4.07 | −13.20% / −14.28% |
+| Other sources | 20 ms → delayed with functions | 80.28% → 81.69% | +1.41 (+0.29, +2.76) | 0.00 | −11.93% / −13.92% |
+| Other sources | 10k → 15k delayed with functions | 81.41% → 81.97% | +0.56 (−0.55, +1.72) | 0.00 | −20.59% / −21.34% |
+
+Against delayed evaluation alone, adding learned functions at 20 ms
+gains +0.88 points (−0.24 to +1.97) in the pooled folds. At 15k
+the increment is +1.85 points (+0.82 to +2.88). Transfer of this
+additional learning is still uncertain. See `confirm-grouped.json`,
+`confirm*-*.json`, `audit-confirm*.json` and
+`launch/{lz-grouped.sh,foldcomp.py}` with solver 67cb046.
+
+### Freeze on 2026-12-20 Pacific
+
+Primary comparison on the previously evaluated traced dev split
+is the original learned solver vs delayed execution with the
+96 learned functions, 20 ms per task with 50k attempt ceiling
+and timed joins. Alternate the order, use the first pair for
+the interval, repeats for sensitivity. Predict +1.5 points or
+better with lower CPU. Also compare with original-price delayed
+evaluation, fixed-price delayed evaluation, and learned functions
+without delay. Check 10 and 50 ms as sensitivity with original,
+delayed and combined learned solvers and a fixed delayed control.
+Check the KodCode-only word policy against fixed prices on the
+other sources at 20 ms. The computed fit uses only shown data.
+
+Without the deadline check 10k, 15k and 50k. Compare the combined
+method at 15k vs original 10k on both summed wall and CPU, then
+compare both 15k methods. If the original 10k does not cover the
+combined cost, use 12.5k and then 15k for the original. Include a
+fixed delayed control up to 20k, then 25k if needed. At 50k compare
+the two delayed methods to the original 50k. Also test 75k with
+both delayed versions for a higher-budget comparison. Summarize
+actual cost. Recheck deterministic claims on fresh runs if coverage
+depends on noise. Record the prior cost of mining and fitting
+separately, including whether charging it changes the conclusion.
+The same original-price comparison, tests on 4+ steps and beyond
+exhaustive training-program retrieval, paired source intervals and
+fresh independent grades apply. Downstream comparisons are diagnostic.
+No method selection on dev. No locked test.
