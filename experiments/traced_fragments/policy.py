@@ -20,6 +20,7 @@ from experiments.learned_words.run import provenance, sha256, tuning
 from wandering_light.stack_machine import Int, Lst, MachineError, parse_stack
 from wandering_light.stack_pbe import BASIS, load
 
+from .library import induce, learned_words
 from .words import vocabulary
 
 
@@ -147,12 +148,11 @@ def subgoals(task, actions, words):
             yield replace(task, outputs=tuple(outputs)), Counter(fragment)
 
 
-def training_rows(tasks, paths, *, hindsight=False):
+def verified_paths(tasks, paths):
     """One label per mining task. Earlier verified trajectories win ties."""
     by_name = {
         t.behaviour: t for t in tasks if not tuning(t.behaviour) and t.split == "train"
     }
-    words = vocabulary(lift=True)
     used = set()
     for path in paths:
         with path.open() as f:
@@ -162,9 +162,15 @@ def training_rows(tasks, paths, *, hindsight=False):
                 if row.get("solved") is not True or name not in by_name or name in used:
                     continue
                 used.add(name)
-                yield by_name[name], Counter(row["actions"])
-                if hindsight:
-                    yield from subgoals(by_name[name], row["actions"], words)
+                yield by_name[name], row["actions"]
+
+
+def training_rows(tasks, paths, *, hindsight=False):
+    words = vocabulary(lift=True)
+    for task, actions in verified_paths(tasks, paths):
+        yield task, Counter(actions)
+        if hindsight:
+            yield from subgoals(task, actions, words)
 
 
 def fit(rows, words, regularization):
@@ -289,13 +295,30 @@ def main():
     )
     parser.add_argument("--hindsight", action="store_true")
     parser.add_argument("--lift", action="store_true")
+    parser.add_argument(
+        "--library-size",
+        type=int,
+        default=0,
+        help="mine and reprice typed functions from verified expression trees",
+    )
     args = parser.parse_args()
+    if args.library_size < 0 or (args.library_size and args.hindsight):
+        parser.error(
+            "--library-size must be nonnegative and cannot be combined with --hindsight"
+        )
     meta = provenance(sys.argv)
     tasks = load(args.train)
     if args.family:
         tasks = [t for t in tasks if t.tags[2] == args.family]
-    rows = list(training_rows(tasks, args.rows, hindsight=args.hindsight))
     words = vocabulary(lift=args.lift)
+    if args.library_size:
+        rows, extra, compression = induce(
+            verified_paths(tasks, args.rows), args.library_size
+        )
+        words.extend(learned_words(extra))
+        meta.update(extra=extra, compression=compression)
+    else:
+        rows = list(training_rows(tasks, args.rows, hindsight=args.hindsight))
     model = fit(rows, words, args.reg)
     model["failure"] = failure_odds(tasks, args.rows, words)
     meta.update(
@@ -309,7 +332,7 @@ def main():
     )
     with args.out.open("xb") as f:
         np.savez(f, **model, metadata=json.dumps(meta, default=str))
-    print(f"Wrote {args.out}, {len(rows)} goals")
+    print(f"Wrote {args.out}")
 
 
 if __name__ == "__main__":

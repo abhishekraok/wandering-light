@@ -34,6 +34,7 @@ from wandering_light.stack_pbe import load
 from wandering_light.stack_pbe_eval import grade
 
 from .indexed import list_output, solve_indexed
+from .library import learned_words
 from .policy import Policy
 from .rank import pick
 from .search import Solver
@@ -236,12 +237,15 @@ def main():
         parser.error("positive --attempts required")
     meta = provenance(sys.argv)
     start = time.monotonic()
-    solver, model = Solver(vocabulary(lift=args.lift)), None
+    words = vocabulary(lift=args.lift)
+    model = None
     if args.model:
         with np.load(args.model) as f:
             model = dict(f)
         meta["model_sha256"] = sha256(args.model)
         meta["training"] = json.loads(str(model["metadata"]))
+        words.extend(learned_words(meta["training"].get("extra", [])))
+    solver = Solver(words)
     policy = Policy(
         solver.words,
         model,
@@ -323,15 +327,14 @@ def main():
     files["partial"].replace(files["rows"])
     files["tmp"].write_text(json.dumps(meta, default=str, indent=1) + "\n")
     files["tmp"].replace(files["summary"])
-    print(
-        files["summary"],
-        summary["solved"],
-        "/",
-        summary["tasks"],
-        summary["terminations"],
-    )
     if summary["not_run"]:
         raise SystemExit("incomplete grades, see summary")
+    rate = (
+        f"{summary['solved'] / summary['tasks']:.2%}"
+        if summary["tasks"]
+        else "no tasks"
+    )
+    print(files["summary"], rate)
 
 
 if __name__ == "__main__":
