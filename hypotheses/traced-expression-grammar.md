@@ -538,3 +538,25 @@ history at 20 ms and 50k. If the simple result repeats
 take 35% as primary on excluded groups. No new parameters
 will be selected from the latter. Use the same thresholds
 as in the last registration.
+
+## Repeating on idle cores
+
+In alternating tune orders at 20 ms the 35% rule gets
+70.62% vs 69.24% for the student alone, +1.37 points
+[−0.17, 3.02]. The 4+ change is +1.77 [0.00, 4.17].
+At 50k the change from 73.88% to 74.57% saves 24.27% CPU
+and 24.31% summed wall. At 70k it keeps a smaller saving,
+7.74 vs 8.25 CPU seconds and 8.14 vs 8.68 summed wall,
+at 74.91%. Other 50k results replicate the first screen.
+Pruning on parent price alone without history gives 71.48%
+and 5.72 CPU seconds, compared with 73.88% and 6.70 CPU
+seconds if the filter also requires a poor work profile.
+The latter has no advantage over the simpler 35% rule.
+
+Use 35% coverage as specified on excluded groups. Keep
+25% and 50% for context. Check 60k and 65k, also 70k
+for spending any remaining savings on the primary rule.
+Report the other-source change before any use on dev.
+See `launch/override-clock.sh`, `od-*.json` and
+`audit-od.json`. All answers regrade identically.
+No late answer counted.

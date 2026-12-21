@@ -10,6 +10,19 @@ The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16
 
 [Record](../hypotheses/program-embeddings.md) · [Paired timing and coverage](../reports/program-embeddings-20261024/README.md)
 
+## Traced values — transfer at longer budgets
+
+**69.50% vs 66.50% on traced dev at the same 1M attempt ceiling**,
++3.00 percentage points [0.84, 5.26]. At four or more reference steps
+the change is 41.67% → 46.33%. Adding a 1.5 s deadline gives 68.33%
+vs 66.17%. With no list decomposition the new solver still gets
+69.17% at 1M. The combination of learned functions and delayed execution
+already reaches 69.00% with decomposition. The extra gain from teaching
+with counterexamples is uncertain at this budget. These are frozen
+policies, with training cost measured separately.
+
+[Figure](../reports/traced-open-search-20261220/large.png) · [Details and costs](../hypotheses/traced-counterexample-teacher.md#what-survives-at-a-long-budget) · [Run it](GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
+
 ## Traced values — transfer to dev at 20 ms
 
 **A solver trained on its own ungraded submissions reaches 59.28%

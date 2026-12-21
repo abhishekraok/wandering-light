@@ -697,3 +697,75 @@ answers credited. See `launch/cross-family-dev.sh`,
 `a{x,w}-summary.json`, `audit-{ax,aw}.json`,
 `studentx-challenge-full.npz`, `nbx-online-blind.npz`
 and `gkx-half.npz` in the same folder.
+
+## What survives at a long budget?
+
+[The 1M comparison](../reports/traced-open-search-20261220/large.png)
+uses the earlier list decomposition throughout the table.
+The gap to the earlier solver is clear. The additional
+effect of teaching the library with counterexamples is small.
+
+| Frozen policy | 1.5 s | 4+ | Solver CPU s | 1M only | 4+ | Solver CPU s |
+|---|---:|---:|---:|---:|---:|---:|
+| Fixed, delayed | 65.33% | 41.33% | 163.70 | 65.33% | 41.67% | 357.73 |
+| Earlier prices, eager | 66.17% | 41.33% | 206.38 | 66.50% | 41.67% | 788.48 |
+| Learned functions, delayed | 68.17% | 44.33% | 165.36 | 69.00% | 46.00% | 463.27 |
+| Counterexample student, delayed | **68.33%** | **44.67%** | 155.38 | **69.50%** | **46.33%** | 411.51 |
+
+Both comparisons cap proposals at 1M. At the additional
+1.5 s deadline, the student gains +3.00 points [0.50, 5.56]
+over fixed, +2.17 [0.16, 4.31] over earlier and +0.17
+[−0.89, 1.24] over the original library. It uses 5.08%,
+24.71% and 6.03% less solver CPU respectively. This is a
+single timed order. Treat small gaps as inconclusive.
+
+With only the attempt cap the student gains +3.00 points
+[0.84, 5.26] over the earlier policy. It gains +4.67
+[1.27, 8.42] on 4+ steps and +3.60 [0.91, 6.48] on dev
+beyond verified whole-program replay (56.40% → 60.00%).
+The savings are 25.80% of VM executions, 47.81% solver
+CPU and 47.93% summed solver wall. Part of the cost-only
+comparison ran during other untimed jobs on separate cores.
+The student uses **15.03% more** solver CPU than fixed at
+the same attempt cap. The +0.50 [−0.67, 1.69] vs the
+original library is uncertain. The same student without
+list decomposition gets 69.17% vs 68.83% without
+corrections. With the older eager reference that gives
++2.67 [0.51, 4.92] even without the specialized decomposition.
+
+All answers regrade identically. No answers returned past
+the deadline count. A previously used dev set, no locked
+test. See `launch/{million-dev.sh,aggregate.py,plot-large.py}`,
+`ah-*.json`, `ah-summary.json` and `audit-ah.json`.
+
+### Charge training to this one pass
+
+**Prediction.** At long budgets, spending all prior learning
+costs on additional fixed search still leaves a solve gap.
+Test this with a fresh monotonic clock from process launch,
+the same prebuilt native code, identical decomposition and
+independent grades. Use the cheaper exact rebuild above and
+charge each training search, fit and library construction.
+The primary cold comparison is the 1M counterexample student
+with all that training vs fixed at the smallest larger cap
+covering its total job CPU **and** elapsed. Test fixed 1M,
+1.5M, 2M, 2.5M, 3M and if needed 4M or 5M. Stop extending
+when both clocks are covered or fixed stalls on resource
+limits. Include the learned library before counterexamples
+with its own cost, and the original price policy with the
+delayed engine. As a separate check, try the full ungraded
+fit from seed 0, including the entire price-only training
+stream and final fit. Give no credit for the training answers.
+
+Repeat close timing comparisons in reverse order and use
+medians. The host load during the initial 1M comparisons
+differed, so use a fresh block for the primary cold read.
+Also repeat 1.5 s with orders rotated, both original and
+delayed price policies as controls. Keep the ungraded learner
+separate. No changes in parameters. A positive paired effect
+with a 95% source interval above zero, positive on 4+ steps,
+and both costs covered is evidence of an improvement at cold
+start. Otherwise label the gap uncertain. Include the paired
+beyond-replay check. Check that the role of execution order
+is separable from that of learning functions. No work on
+the locked test.

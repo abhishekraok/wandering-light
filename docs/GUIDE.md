@@ -268,6 +268,18 @@ refits the word prices, leaving optional failure penalties unchanged.
 Use `--model "$out/student.npz" --lift --joins .1 --lazy` on new tasks.
 The student never asks for a counterexample.
 
+For the [long-budget dev comparison](../hypotheses/traced-counterexample-teacher.md#what-survives-at-a-long-budget),
+use the same attempts and list decomposition for both policies. Add
+`--solve-ms 1500 --timed-joins` to both for the deadline comparison
+and change the output names.
+
+```bash
+fragment_run run "$dev" "$out/earlier-long.json" --slice all --attempts 1000000 \
+  --lift --joins .1 --indexed --model "$policy"
+fragment_run run "$dev" "$out/student-long.json" --slice all --attempts 1000000 \
+  --lift --joins .1 --indexed --lazy --model "$out/student.npz"
+```
+
 To reproduce the [higher-budget comparison](../hypotheses/traced-open-search.md#delaying-execution-on-traced-dev)
 with the two models above, keep the grade separate from search time.
 
