@@ -24,7 +24,11 @@ With extra training to challenge wrong fits, the solver reaches
 deployment reaches 66.00%. Learning saves 19.58% of CPU and 7.84%
 of elapsed time. It mostly changes **which** program is returned
 when several satisfy the examples. The gain over learning
-functions alone is uncertain. The locked test remains untouched.
+functions alone is uncertain. Giving the earlier learner 1.5M
+attempts covers the corrected learner on both clocks. The
+earlier learner gets 66.50%, and the corrected learner
+[saves 11.98% CPU and 8.21% elapsed](../hypotheses/traced-counterexample-teacher.md#cold-comparison-to-extra-search-by-the-original-learner).
+The locked test remains untouched.
 
 [Costs](../reports/traced-open-search-20261220/cold.png) · [Record](../hypotheses/traced-counterexample-teacher.md#training-and-one-dev-pass) · [Replication](GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
 
@@ -43,14 +47,14 @@ policies, with training cost measured separately.
 
 ## Traced values — transfer to dev at 20 ms
 
-**A solver trained on its own ungraded submissions reaches 59.28%
-vs 50.17% with fixed prices.** The seed 0 final fit gains +9.11
-percentage points [6.48, 11.92] at the same per-problem deadline.
-On problems beyond replay of any complete training answer it still
-gains +8.73 [5.51, 12.22]. Its search takes 18.17% less CPU. The
-whole dev job including launch and grading takes 14.36% more CPU.
-Charging an entire earlier stream solely to this dev pass would
-be more expensive still.
+**A solver trained on its own ungraded submissions reaches 59.37%
+vs 50.28% with fixed prices.** Averaging over training orders,
+the final fit gains +9.09 percentage points [6.65, 11.70] at
+the same deadline. Outside replay of any archived program the
+gain ranges from 7.71 to 9.32 points. Search takes 18.39% less
+CPU. With startup and grading, total CPU increases by 13.02%
+and elapsed by 13.00%. These [repeated comparisons](../hypotheses/traced-stream-learning.md#the-cost-of-not-seeing-grades)
+exclude training. The figure shows the separate seed 0 check.
 
 With verification available in training, challenging a wrong
 fit and continuing search teaches better prices for the same

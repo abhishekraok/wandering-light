@@ -202,3 +202,25 @@ search. The earlier positive interval and full-cost criteria
 still apply. This changes the sampled destinations while
 retaining the root distribution. No comparison to validation
 or test.
+
+### How much do the question features buy over counting?
+
+The pilot and the first shuffle with the shared implementation
+show why the size of the control increment matters. At 1024
+attempts in the first new shuffle the entire conditional job
+costs about 4% more than learning just the action frequencies.
+Moving up by 25% on the cheaper model can cover much more than
+the difference.
+
+Keep the registered 25% comparisons. Separately, measure the
+simpler learner's gain over uniform search on both streams at
+both budgets. Use the same grouping, averages and criteria.
+If the conditional learner has a gain against frequency at the
+same cap but does not win cleanly at covered cost, insert
+frequency controls with 6.25% and 12.5% extra attempts, measured
+fresh across all shuffles. Report the first control to cover
+*both* clocks and the full ladder. Require a positive interval
+on both streams at the same budget for a general cost claim
+about conditioning. This is a sensitivity analysis following
+a preliminary timing. Avoid interpreting point differences
+within timing noise as evidence for more complexity.
