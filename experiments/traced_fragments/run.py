@@ -275,6 +275,7 @@ def solve_batches(batches, meta):
     base = SOLVER.words
     history = []
     doubling = getattr(config, "stream_doubling", False)
+    final = getattr(config, "stream_final", False)
     relational = getattr(config, "stream_relations", False)
     moments = (
         stream.Moments(
@@ -329,7 +330,7 @@ def solve_batches(batches, meta):
                 if (
                     config.stream
                     and config.feedback != "fixed"
-                    and (doubling or stage < 4)
+                    and (final or doubling or stage < 4)
                 ):
                     accept = (
                         row.get("program") is not None
@@ -343,6 +344,13 @@ def solve_batches(batches, meta):
                             update_cpu += process_time() - start
                         else:
                             history.append((task, row["actions"]))
+    if final and moments.ready:
+        # Export only. A post-stream estimate cannot affect any submitted answer.
+        start = process_time()
+        model, record = moments.estimate()
+        meta["final_update"] = dict(
+            cpu_seconds=update_cpu + process_time() - start, **record
+        )
     if model is not None and config.save_stream:
         with config.save_stream.open("xb") as handle:
             np.savez(handle, **model, metadata=json.dumps(meta | record, default=str))
@@ -453,7 +461,12 @@ def main():
     parser.add_argument(
         "--save-stream",
         type=Path,
-        help="save the policy used on the final batch of the stream",
+        help="save the last active policy, or the post-stream estimate with --stream-final",
+    )
+    parser.add_argument(
+        "--stream-final",
+        action="store_true",
+        help="include the last batch in the saved ridge estimate after all submissions",
     )
     args = parser.parse_args()
     if args.stream:
@@ -484,9 +497,12 @@ def main():
                 parser.error("work counters require stable action IDs across updates")
         if args.stream_doubling and not args.stream_ridge:
             parser.error("--stream-doubling requires --stream-ridge")
+        if args.stream_final and not (args.stream_ridge and args.save_stream):
+            parser.error("--stream-final requires --stream-ridge and --save-stream")
     elif (
         args.feedback
         or args.stream_doubling
+        or args.stream_final
         or args.stream_grow
         or args.stream_library
         or args.stream_seed

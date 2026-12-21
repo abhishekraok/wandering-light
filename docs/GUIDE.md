@@ -248,7 +248,15 @@ is twice as long. The log uses previous group counts as stage
 labels. The benchmark still prepares the order ahead of time
 to keep duplicate sources together. As above, `--save-stream`
 saves the predictor used for the last batch, if one was
-learned. For another search engine, use `doubling_batches`
+learned. To deploy after the stream ends, add `--stream-final`
+to a ridge run with `--save-stream`. This includes the last batch
+in the exported prices and optional library. The summary records
+this estimate as `final_update`. The `updates` list still describes
+only policies used during the stream. No past answers are replayed.
+Compare on fresh questions and leave this flag off to reproduce
+the last active policy.
+
+For another search engine, use `doubling_batches`
 from `experiments.search_prices` on a group iterator. It only
 reads the current batch.
 

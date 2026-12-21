@@ -92,10 +92,17 @@ def test_refit_separates_problems_using_shown_pairs():
 
 @pytest.mark.parametrize("feedback", ["submitted", "verified", "fixed"])
 @pytest.mark.parametrize(
-    ("ridge", "doubling"), [(False, False), (True, False), (True, True)]
+    ("ridge", "doubling", "final"),
+    [
+        (False, False, False),
+        (True, False, False),
+        (True, True, False),
+        (True, False, True),
+        (True, True, True),
+    ],
 )
 def test_first_submission_precedes_each_update(
-    tmp_path, monkeypatch, feedback, ridge, doubling
+    tmp_path, monkeypatch, feedback, ridge, doubling, final
 ):
     # A wrong fit can teach a later batch in submitted mode only.
     data = [task("wrong"), task("right"), task("unsolved"), task("last")]
@@ -106,6 +113,7 @@ def test_first_submission_precedes_each_update(
         stream_library=0,
         stream_ridge=ridge and feedback != "fixed",
         stream_doubling=doubling and feedback != "fixed",
+        stream_final=final and feedback != "fixed",
         lazy=True,
         save_stream=out,
         strength=1,
@@ -149,14 +157,20 @@ def test_first_submission_precedes_each_update(
         if feedback == "submitted":
             wanted.insert(0, (data[0], ("copy-0", "sq")))
         _, expected, info = stream.refit(wanted, vocabulary())
+        assert meta["updates"][-1]["training_sha256"] == info["training_sha256"]
+        if final and feedback == "submitted":
+            wanted.append((data[-1], ("copy-0", "sq")))
         if ridge:
             learner = stream.Moments(vocabulary())
             for t, actions in wanted:
                 learner.observe(t, actions)
-            expected, _ = learner.estimate()
-        assert meta["updates"][-1]["training_sha256"] == info["training_sha256"]
+            expected, info = learner.estimate()
+        assert ("final_update" in meta) == final
         with np.load(out) as archive:
+            saved = json.loads(str(archive["metadata"]))
+            assert saved["training_sha256"] == info["training_sha256"]
             np.testing.assert_array_equal(archive["weight"], expected["weight"])
+            np.testing.assert_array_equal(archive["prior"], expected["prior"])
 
 
 @pytest.mark.parametrize(
@@ -164,6 +178,8 @@ def test_first_submission_precedes_each_update(
     [
         ["--slice", "all"],
         ["--slice", "mine", "--stream-doubling"],
+        ["--slice", "mine", "--stream-ridge", "--stream-final"],
+        ["--slice", "mine", "--stream-final", "--save-stream", "out.npz"],
         ["--slice", "tune"],
         ["--slice", "mine", "--counterexamples"],
         ["--slice", "mine", "--model", "old"],
@@ -184,7 +200,36 @@ def test_stream_only_on_fresh_mining_tasks(args, monkeypatch, capsys):
     )
     if "--stream-doubling" in args:
         message = "--stream-doubling requires"
+    if "--stream-final" in args:
+        message = "--stream-final requires"
     assert message in capsys.readouterr().err
+
+
+def test_export_from_a_stream_shorter_than_the_first_update(tmp_path, monkeypatch):
+    out = tmp_path / "short.npz"
+    args = SimpleNamespace(
+        stream=True,
+        feedback="submitted",
+        stream_ridge=True,
+        stream_doubling=True,
+        stream_final=True,
+        save_stream=out,
+    )
+    monkeypatch.setattr(run, "CONFIG", args)
+    monkeypatch.setattr(run, "SOLVER", SimpleNamespace(words=vocabulary()))
+    monkeypatch.setattr(run, "ProcessPoolExecutor", lambda *a, **kw: nullcontext(None))
+    row = {"program": ("sq",), "actions": ("copy-0", "sq"), "solved": False}
+    monkeypatch.setattr(run, "_batch_results", lambda pool, batch: [row])
+    meta = {"updates": []}
+    stream_rows = run.solve_batches([(0, [task("first")])], meta)
+    assert next(stream_rows)["stream_stage"] == 0
+    assert not out.exists()
+    assert not list(stream_rows)
+    assert not meta["updates"]
+    assert meta["stream_model_sha256"] == run.sha256(out)
+    with np.load(out) as archive:
+        saved = json.loads(str(archive["metadata"]))
+        assert saved["training_sha256"] == meta["final_update"]["training_sha256"]
 
 
 def test_source_outside_payload_can_link_two_tasks(tmp_path, monkeypatch):
