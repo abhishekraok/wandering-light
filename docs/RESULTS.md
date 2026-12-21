@@ -72,6 +72,26 @@ separately interleaved comparisons on dev. No locked test.
 
 [Figure](../reports/traced-open-search-20261220/dev.png) · [Ungraded submissions](../hypotheses/traced-stream-learning.md#reusing-a-frozen-learner-on-traced-dev) · [Corrections](../hypotheses/traced-counterexample-teacher.md#correcting-a-training-fit-helps-at-20-ms-on-dev) · [Commands](GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
 
+## Learning to work backward from wasted search
+
+**Keeping track of which actions undo each other improves
+first-encounter solve rate from 44.95% to 51.40% on typed
+lists.** On chains at least four steps long the rate moves
+from 14.33% to 24.46%. Both learners start with equal prices
+and update from their own submissions. Reversal learns from
+failed paths too. When an action undoes another often enough,
+try it from the goal, verify forward and join to any path
+that arrives at this predecessor. Both directions share 1024
+calls. Job CPU falls 6.13%, elapsed 7.64%.
+
+Replace every goal, keep the roots and start again. The
+result is 44.13% to 50.78% with 6.65% less CPU and 5.38%
+less elapsed. Giving forward search 25% more calls reaches
+46.15%. The comparison uses the discovery split of
+`deep-corpus-v2` with the typed `wl-core-v1` basis.
+
+[Figure](../reports/learning-value-20261221/undo.png) · [Experiment and controls](../hypotheses/learning-to-undo-search.md#learning-an-inverse-transfers-to-changed-targets)
+
 ## The same update on two machines
 
 **A [small online learner](../experiments/search_prices.py)

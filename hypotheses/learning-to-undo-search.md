@@ -155,3 +155,56 @@ covered. Repeat with excluded sources including profile
 collection only on the remaining groups. Require positive
 intervals vs the unlearned rules before concluding the
 inverses transfer. Do not train from evaluation examples.
+
+## Learning an inverse transfers to changed targets
+
+![First encounters with backward search](../reports/learning-value-20261221/undo.png)
+
+**Search can learn from attempts that go nowhere.** The
+first 12.5% of requests use forward search alone. Keep
+statistics of consecutive actions that return to their
+starting state. Use a promising second action to suggest
+how to undo the first on *later* requests, retaining the
+backward link only if executing forward reaches the target.
+The solver continues learning prices in every arm.
+
+| First encounters | Original goals | Distance 4+ | Changed goals | Distance 4+ |
+|---|---:|---:|---:|---:|
+| Forward | 44.95% | 14.33% | 44.13% | 13.95% |
+| Forward, 25% extra calls | 46.40% | 16.26% | 46.15% | 16.67% |
+| Cheapest compatible | 45.74% | 15.53% | 45.02% | 15.25% |
+| Use the operation itself if possible | 46.08% | 16.18% | 45.71% | 16.56% |
+| Shuffle learned partners within types | 47.00% | 17.46% | 46.35% | 17.30% |
+| Learn reverse partners | **51.40%** | **24.46%** | **50.78%** | **24.17%** |
+| Frequency prices alone | 44.06% | 12.23% | 42.70% | 11.30% |
+| Frequency prices plus reversal | 50.46% | 22.59% | 49.59% | 21.90% |
+
+Over orders 0, 1 and 2, the change over forward search
+is **+6.45 points [5.43, 7.48]** and **+6.65 [5.62, 7.66]**.
+Actual calls fall 5.89% and 5.59%, CPU 6.13% and 6.65%,
+elapsed 7.64% and 5.38%, respectively. The learned partners
+beat the strongest shuffled comparison by +4.40 [3.53, 5.28]
+and +4.43 [3.63, 5.27], also at lower CPU and elapsed. The
+additional forward budget still trails by 5.00 and 4.63
+points despite using over 20% more of both clocks. Each
+stream learns from scratch. Every target changes in the second
+stream, with the same roots. Intervals resample roots and keep
+all appearances together within a stream.
+
+Even dropping all context features, learning reverse links
+improves solve rate by 6.40 and 6.90 points and reduces
+job CPU by 11.85% and 9.22%. With backward search enabled,
+conditional prices add 0.94 and 1.19 points at an extra
+4.14% and 4.02% CPU, 5.21% and 6.29% elapsed. Check the
+registered cost ladder for that incremental comparison.
+
+The new forward runs matched the earlier answers and call
+counts, cold replays verified 100% of submissions, and
+the opportunity counts, chosen rules and update histories
+checked. This is a result for `wl-core-v1` on discovery
+streams, separate from the traced benchmark. See
+`launch/{typed-confirm.sh,ur-run.py,ur-check.py,undo.py,plot-undo.py}`,
+`ur{1,2}-proof.json` and corresponding raw rows. Before
+adopting this in the typed solver, require exact paths and
+work on these same comparisons for the integrated method
+and unchanged forward control.
