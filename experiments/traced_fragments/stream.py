@@ -11,6 +11,7 @@ from collections import Counter, defaultdict
 import numpy as np
 
 from experiments.learned_words.run import parent, tuning
+from experiments.search_prices import ActionMoments
 
 from . import library
 from .policy import features
@@ -79,66 +80,31 @@ def fit(rows, words, *, conditional, regularization=16, steps=40):
 
 
 class Moments:
-    """One-pass estimator of relative word frequencies from fixed-size moments.
-
-    Each word occurrence is one observation of the task. Ridge predicts
-    the relative change from the marginal rate. Shrink classes with little
-    evidence, then damp that prediction before adding it to the log prior.
-    """
+    """Adapt stack tasks to the generic estimator and record the training prefix."""
 
     def __init__(self, words):
-        self.index = {w.name: i for i, w in enumerate(words)}
-        self.frequency = np.zeros(len(words))
-        self.gram = self.cross = None
+        self.stats = ActionMoments(w.name for w in words)
         self.digest = hashlib.sha256(b"[")
 
+    @property
+    def ready(self):
+        return self.stats.gram is not None
+
     def observe(self, task, actions):
-        x = features(task.inputs, task.outputs)
-        if self.gram is None:
-            self.gram = np.zeros((len(x), len(x)))
-            self.cross = np.zeros((len(x), len(self.index)))
-        else:
+        if self.ready:
             self.digest.update(b", ")
         self.digest.update(json.dumps([task.behaviour, actions]).encode())
-        y = np.zeros_like(self.frequency)
-        for name in actions:
-            if name in self.index:
-                y[self.index[name]] += 1
-        self.gram += np.outer(x * y.sum(), x)
-        self.cross += np.outer(x, y)
-        self.frequency += y
+        self.stats.observe(features(task.inputs, task.outputs), actions)
 
     def estimate(self):
-        if self.gram is None:
-            raise ValueError("cannot estimate from an empty stream")
         digest = self.digest.copy()
         digest.update(b"]")
-        meta = {
-            "word_names": list(self.index),
+        return self.stats.estimate(), {
+            "word_names": list(self.stats.index),
             "extra": [],
             "training_sha256": digest.hexdigest(),
-            "state_bytes": self.gram.nbytes + self.cross.nbytes + self.frequency.nbytes,
+            "state_bytes": self.stats.nbytes,
         }
-        n = self.frequency
-        total = n.sum()
-        prior = np.log((n + 1) / (total + len(n)))
-        if not total:
-            return {"prior": prior}, meta  # all paths were reads
-        center = self.cross.sum(1) / total
-        cov = self.gram / total - np.outer(center, center)
-        scale = np.sqrt(np.diag(cov).clip(0)).clip(0.25)
-        cov /= np.outer(scale, scale)
-        residual = (self.cross - center[:, None] * n) / scale[:, None]
-        # 16 pseudo-observations at the mean, 5% ridge, half strength.
-        weight = 0.5 * np.linalg.solve(
-            cov + 0.05 * np.eye(len(center)), residual / (n + 16)
-        )
-        return {
-            "prior": prior,
-            "center": center,
-            "scale": scale,
-            "weight": weight,
-        }, meta
 
 
 def refit(examples, words, *, library_size=0, conditional=True):

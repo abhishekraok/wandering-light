@@ -17,6 +17,7 @@ from pathlib import Path
 import numpy as np
 
 from experiments.learned_words.run import provenance, sha256, tuning
+from experiments.search_prices import prices
 from wandering_light.stack_machine import Int, Lst, MachineError, parse_stack
 from wandering_light.stack_pbe import BASIS, load
 
@@ -302,7 +303,7 @@ class Policy:
         m = self.model
         if m is None:
             return self.rounded(self.base)
-        logits = m["prior"]
+        row = None
         if self.condition and "weight" in m:
             try:
                 row = features(inputs, outputs)
@@ -310,9 +311,7 @@ class Policy:
                 row = None
             if row is None:
                 return self.rounded(self.base)
-            x = (row - m["center"]) / m["scale"]
-            logits = logits + self.condition * (x @ m["weight"])
-        price = 2 * (np.logaddexp.reduce(logits) - logits)
+        price = prices(m, row, condition=self.condition)
         # Transfer between libraries by word name. A new word starts at
         # its fixed price until the next training harvest teaches it.
         estimate = self.base.astype(float)

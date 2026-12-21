@@ -240,6 +240,45 @@ fragment_run run "$dev" "$out/ridge.json" --slice all --attempts 50000 \
   --model "$out/ridge.npz" --lift --joins .1 --lazy --uniform
 ```
 
+The same update can guide a different search engine. Use the
+[NumPy estimator](../experiments/search_prices.py) with one
+fixed-length feature vector per request. Each example is a path
+that reached an observable goal. Use the costs in vocabulary
+order. Keep a frozen snapshot while a batch is in flight.
+
+```python
+from experiments.search_prices import ActionMoments, prices
+
+learner = ActionMoments(["left", "right", "stop"])
+learner.observe([1, 0], ["left", "stop"])
+learner.observe([0, 1], ["right", "stop"])
+model = learner.estimate()
+cost = prices(model, [1, 0])
+```
+
+`prices` returns twice the negative log probability. The traced
+solver rounds and clips to [3, 24]. Pass no features for
+marginal prices. `learner.nbytes` measures the numerical
+statistics held between requests. Actions outside the vocabulary
+carry no weight, e.g. input reads in the stack solver.
+
+For [typed function chains](../experiments/typed_prices.py),
+build the learner with `ActionMoments(solver.names)` where
+`solver = TypedSearch(basic_fns)` and `basic_fns` is from
+`wandering_light.common_functions`. For each pair of
+`TypedList` values compute
+`row = solver.features(start, goal, relational=True)`.
+Use uniform positive prices on the first batch. Later use
+`np.rint(prices(model, row)).clip(3, 24).astype(int).tolist()`.
+Compile `rules = solver.rules(goal.item_type, costs)` and run
+`path, used = solver.solve(start, goal, rules, limit=256)`.
+Feed each successful path to `learner.observe(row, path)`
+and refresh the snapshot between batches. Pass `bound=False`
+to `rules` to remove the type heuristic. Each actual call
+counts, including failed calls. See the
+[transfer experiment](../hypotheses/search-learning-across-machines.md)
+for the stream order, cost controls and audit.
+
 To fit once more on all the submissions after the stream, run the
 stream with prices alone. This keeps every path in the original
 vocabulary. The final fit can then induce functions from the complete

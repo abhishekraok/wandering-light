@@ -282,7 +282,7 @@ def solve_batches(batches, meta):
         fixed = {t.behaviour: i for i, tasks in batches for t in tasks}
         batches = [(0, [t for _, tasks in batches for t in tasks])]
     for stage, batch in batches:
-        if stage and (history or (moments and moments.gram is not None)):
+        if stage and (history or (moments and moments.ready)):
             start = process_time()
             if moments:
                 words = base
@@ -585,7 +585,10 @@ def main():
         library=SOLVER.words,
         source={
             p.name: sha256(p)
-            for p in Path(__file__).parent.iterdir()
+            for p in (
+                *Path(__file__).parent.iterdir(),
+                Path(__file__).parents[1] / "search_prices.py",
+            )
             if p.suffix in {".cpp", ".py", ".hpp"}
         },
     )
