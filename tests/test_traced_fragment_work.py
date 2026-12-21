@@ -140,6 +140,58 @@ def test_profile_and_fit_cover_training_only_and_ignore_grades_in_submitted_mode
         assert "failure" not in z
 
 
+def test_profile_does_not_confuse_independent_names(tmp_path):
+    x, y = selected("inc", "neg")
+    original = x._replace(name="learn-0")
+    other = y._replace(name="learn-0")
+    profile = tmp_path / "profile.npz"
+    meta = {
+        "word_names": [x.name, original.name],
+        "library": [x, original],
+        "payload_sha256": "a",
+    }
+    np.savez(profile, work=np.ones((2, 2, 2)), metadata=json.dumps(meta))
+    with pytest.warns(UserWarning, match="source groups"):
+        table = work.read(profile, [other, x._replace(cost=1)], train_sha256="b")
+    assert table[1, 0, 1] == 1 and table[0].sum() == 0 and table[:, :, 0].sum() == 0
+    assert work.read(profile, [original, x]).all()
+
+
+def test_profile_collects_only_real_training_inputs(tmp_path, monkeypatch):
+    payload = tmp_path / "payload"
+    payload.touch()
+    args = [
+        "run",
+        str(payload),
+        str(tmp_path / "out.json"),
+        "--slice",
+        "mine",
+        "--attempts",
+        "5",
+        "--lazy",
+        "--record-work",
+        str(tmp_path / "work.npz"),
+    ]
+    tasks = [
+        SimpleNamespace(behaviour=name, split=split)
+        for name, split in (("fit", "train"), ("tune", "train"), ("other", "dev"))
+    ]
+    monkeypatch.setattr(run.sys, "argv", args)
+    monkeypatch.setattr(run, "load", lambda p: tasks)
+    monkeypatch.setattr(run, "tuning", lambda x: x == "tune")
+
+    class RecordedError(Exception):
+        pass
+
+    def inspect(batches, _):
+        assert batches == [(0, [tasks[0]])]
+        raise RecordedError
+
+    monkeypatch.setattr(run, "solve_batches", inspect)
+    with pytest.raises(RecordedError):
+        run.main()
+
+
 def test_profile_chunks_preserve_task_order_and_sum_over_batches(monkeypatch):
     words = selected("neg")
     solver = Solver(words, lazy=True, profile=True)

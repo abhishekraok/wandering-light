@@ -603,6 +603,7 @@ def main():
     files["partial"].replace(files["rows"])
     if args.record_work and not summary["not_run"]:
         info = meta | {
+            "library": SOLVER.words,
             "word_names": [w.name for w in SOLVER.words],
             "rows_sha256": sha256(files["rows"]),
         }

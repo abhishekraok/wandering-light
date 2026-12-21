@@ -66,4 +66,15 @@ def read(path, words, *, train_sha256=None, family=None):
                 "groups match this fit, including any family restriction.",
                 stacklevel=2,
             )
-        return align(z["work"], meta["word_names"], words)
+        # Separate inductions can reuse the name learn-0 for unrelated bodies.
+        # Changing a price alone does not change what an operation computes.
+        names = meta["word_names"]
+        if "library" in meta:
+            known = {w.name: (w.args, list(w.body), w.commutes) for w in words}
+            compatible = {
+                name
+                for name, args, _, body, commutes in meta["library"]
+                if known.get(name) == (args, body, commutes)
+            }
+            names = [name if name in compatible else None for name in names]
+        return align(z["work"], names, words)
