@@ -89,6 +89,26 @@ transfers and each machine trains separate weights.
 
 [Figure](../reports/traced-open-search-20261220/portable.png) · [Comparison](../hypotheses/search-learning-across-machines.md#a-common-estimator-on-both-machines) · [Usage](GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
 
+## Changing the vocabulary while solving
+
+**An online solver can invent functions and learn to reuse them
+after discarding each answer.** It tracks frequent expressions,
+expands new calls in the next answer and updates from that
+path alone. On first encounters with equal initial prices,
+the shape and equality learner improves 70.11% to 71.20%
+(+1.09 points [0.56, 1.63]) when it can also introduce
+functions. It uses 2.97% less total CPU. The given fixed
+prices reach 69.80% with twice the attempt budget and
+more work on both clocks.
+
+The standard features give 71.28% online. Freezing that learner
+on traced dev at 20 ms gives 57.17% vs 50.36% fixed, using
+9.70% less solver CPU and 13.57% more whole evaluation CPU.
+Learning only prices reaches 56.89%. The incremental benefit
+of the changing vocabulary is uncertain on dev.
+
+[Figure](../reports/traced-open-search-20261220/growth.png) · [Record](../hypotheses/streaming-function-discovery.md) · [Run it](GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
+
 ## Traced values — learning without an answer archive
 
 **Starting all operations at equal price, learning from first

@@ -54,6 +54,25 @@ search solve PBE tasks more cheaply than blind search or a frontier LLM?
 
 ## What it found
 
+**Search can teach itself operations that pay for their training.**
+On [traced dev](hypotheses/traced-counterexample-teacher.md#training-and-one-dev-pass),
+a solver that learns reusable functions reaches **69.00%** against
+**66.50%** for the earlier learner with the same search engine.
+Including training and one dev pass, it uses 2.63% less CPU and
+2.34% less elapsed time. A [list operation used inside an integer
+program](reports/traced-open-search-20261220/access.png) illustrates
+what the new actions buy.
+
+A separate [online version](hypotheses/streaming-function-discovery.md)
+learns which operations to try and which combinations to make callable
+from its own first answers. It needs neither grades nor stored solutions.
+On first encounters in a training stream it reaches **71.20%** against
+**69.80%** for the fixed solver with twice the attempt allowance, at
+11.39% less CPU. The [same price update](hypotheses/search-learning-across-machines.md)
+also improves typed function search when trained there from scratch.
+
+### Earlier benchmarks
+
 ![Accuracy against cost on the stack_pbe_v4 40-task sample](reports/stack-pbe-v4-effort-sweep-20260927/accuracy_vs_cost.png)
 
 *Tasks solved of 40 against dollars per task. The best 1M-parameter policy (top
@@ -77,7 +96,7 @@ the LLMs saw the language for the first time
    correct steps trail the top choices by 107–125 nats over a solution (the
    shortfall). A beam of width 64 absorbs about 4.2
    ([clear-world-v3 (#161)](https://github.com/abhishekraok/wandering-light/issues/161)).
-4. **A library shortens programs but not search.** 65 recurring loop patterns
+4. **Shortening programs still leaves a hard choice for the beam.** 65 recurring loop patterns
    cover 59.8% of training ops and shorten held-out programs 1.72x, yet cut the
    shortfall only 1.01–1.02x: 61–67% of it sits in the glue between patterns
    ([mine-v4-library (#148)](https://github.com/abhishekraok/wandering-light/issues/148)).

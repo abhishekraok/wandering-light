@@ -214,3 +214,127 @@ claim needs both solver clocks covered. Require the full
 clocks including training for a cold claim. If the intervals
 overlap zero, describe how much of the gain over given
 prices survives instead of crediting the new functions.
+
+## Changing the action set during learning
+
+**A bounded dictionary helps on first encounters.** The
+[learner](../experiments/traced_fragments/library.py)
+starts with equal non-read prices, takes the first program
+matching the examples and gets no grades. After each
+[doubling](traced-stream-statistics.md#earlier-updates-help-from-an-equal-start),
+it can change both the prices and the executable actions.
+The [estimator](../experiments/search_prices.py) prices new
+functions from their feature sums. Old and new actions
+share the covariance of questions weighted by base action
+counts. New patterns can overlap and do not get extra
+votes in the covariance. The learner discards each path
+after updating. Search, stream grouping and the audit logs
+remain outside the memory bound.
+
+| Stream at 50k, initial prices equal | Solved | 4+ | Wrong given a submission | CPU (s) | Elapsed (s) |
+|---|---:|---:|---:|---:|---:|
+| Standard, prices only | 70.73% | 54.12% | 21.23% | 123.92 | 28.38 |
+| Standard, 4× | 71.33% | 54.68% | 20.65% | 122.93 | 28.25 |
+| Standard, 4× delayed | 71.34% | 54.96% | 20.56% | 123.24 | 28.15 |
+| Standard, 16× | 71.28% | 54.68% | 20.49% | 123.04 | 28.18 |
+| Relations, prices only | 70.11% | 52.72% | 21.52% | 123.55 | 28.34 |
+| Relations, 16× | **71.20%** | **54.07%** | **20.45%** | **119.88** | **27.73** |
+
+The table size is relative to the library limit. Prices-only
+means the same learner has no candidate table. The first
+order passed the screen with +0.88 and +0.63 points for
+standard at 4× and 16× and +0.78 with relations. Mean
+changes below pair the same source across all orders.
+
+* Relations gain +1.09 points [0.56, 1.63] over prices alone,
+  +1.36 [0.33, 2.43] on 4+ and +1.67 [0.87, 2.49] in the
+  second half. Both total CPU and elapsed fell (2.97% and
+  2.14%). At 16× the complete table takes 1.819 MiB of
+  numerical statistics, excluding the pattern keys,
+  Python objects and current policy.
+* Standard gains +0.60 [0.15, 1.06] at 4× and +0.55
+  [0.03, 1.09] at 16×. Timing savings are below 1% on
+  both clocks. The positive 4+ point estimates are
+  uncertain. Activating functions immediately instead of
+  waiting for evidence equal to the table capacity at 4×
+  changes the second half by −0.13 [−0.61, 0.35]. The
+  prediction of extra value from earlier access failed.
+  At 16× the delayed condition coincides with prices alone
+  since no scheduled update reaches that threshold.
+* Against the earlier given table with 100% extra attempts,
+  relations improve 69.80% to 71.20%, +1.40 [0.15, 2.63]
+  at 11.39% less total CPU and 4.65% less elapsed. Standard
+  at 16× improves to 71.28%, +1.48 [0.24, 2.71] while
+  saving 9.05% and 3.10%. With equal prices held fixed at
+  50k the control reaches 62.93%. The complete learner with
+  relations gains +8.26 [6.85, 9.67] with 31.03% less CPU
+  and 18.85% less elapsed. These fixed controls use the
+  earlier timings on this host.
+
+All nonempty candidate tables reached capacity and evicted
+patterns. At 16× the solver used a learned call in 25.29%
+to 28.36% of submissions across representations and orders.
+Every checked expansion ran correctly on the shown inputs.
+Every training digest, learned definition, stage and parameter
+check matched the reconstructed prefix. All grades agreed on
+independent replay. See `launch/{grow-while-solving.sh,grow-more-orders.sh,evolving.py,evolveproof.py,pool-bo-orders.sh}`,
+`bo*-proof.json`, `bo0-summary.json`, `bo-orders.json` and
+`audit-bo*.json`.
+
+## Frozen snapshots from the evolving learner
+
+**The online gain over prices alone is uncertain on dev.**
+Freeze the last policy used in each stream. The 20 ms pilot
+on the initial order gives 57.58% for standard prices and
+57.17% with a library. With relations the corresponding
+scores are 55.42% and 55.33%. At 50k without a clock,
+standard improved 63.50% to 64.50% using 9.93% less solver
+CPU, motivating the additional orders. The across-order
+averages, including the original, follow.
+
+| Frozen solver on dev | 20 ms | 4+ | 50k | 4+ |
+|---|---:|---:|---:|---:|
+| Given, fixed | 50.36% | 21.83% | 59.50% | 34.67% |
+| Standard, prices | 56.89% | 31.33% | 62.39% | 37.11% |
+| Standard, prices and functions | 57.17% | 30.17% | 63.39% | 38.33% |
+| Relations, prices | 54.64% | 27.94% | 61.56% | 37.11% |
+| Relations, prices and functions | 55.31% | 28.44% | 61.72% | 36.56% |
+
+At 20 ms adding the library changes standard by +0.28
+points [−0.99, 1.60] and relations by +0.67 [−0.41, 1.80].
+The solver cost differences are below 1%. At 50k the
+changes are +1.00 [−0.12, 2.25] and +0.17 [−1.00, 1.34]
+with 1.96% and 2.34% less solver CPU. Adding the entire
+training stream to the evaluation cost for these 50k
+comparisons gives 1.12% lower CPU and 0.95% lower elapsed
+for standard, 2.76% and 2.04% lower for relations.
+
+Compared to the given fixed table, standard with functions
+gains +6.81 [4.60, 9.15] at 20 ms using 9.70% less solver
+CPU and 9.64% less solver wall. Relations gain +4.94
+[2.81, 7.22] with 7.71% and 8.03% less. The complete
+evaluation jobs cost 13.57% and 11.64% more CPU respectively,
+even before training. At 50k, clock removed, standard uses
+34.25% more solver CPU than fixed and relations 28.94%
+more. No cold saving over fixed from these dev comparisons.
+Use the [matched long-budget result](traced-counterexample-teacher.md#training-and-one-dev-pass)
+for that question. All grades agreed on replay and late
+responses received no credit. No locked test.
+
+See [figure](../reports/traced-open-search-20261220/growth.png),
+`launch/{bounded-dev.sh,bounded-dev-repeats.sh,plot-growth.py}`,
+`bd-summary.json`, `bd-combined.json` and
+`audit-{bd,bdall}.json`.
+
+## Reproducing the implementation
+
+Use [the guide](../docs/GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
+with `--stream-ridge --stream-doubling --stream-grow 96 1536`.
+The [maintained implementation](../experiments/traced_fragments/stream.py)
+reproduces 100% of the order 0 programs, attempt and
+execution counts, prefix digests, definitions and grades.
+The final parameters match bit for bit. This holds at
+both table sizes for standard and 16× for relations.
+All new answers replayed. See
+`launch/{verify-bounded-port.sh,bounded-verify.py}`,
+`be-proof.json`, `audit-be.json` and `be-*.npz`.
