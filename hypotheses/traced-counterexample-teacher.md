@@ -525,3 +525,37 @@ Use a separate stream registration for models trained on
 unverified paths. Keep evidence under the existing checkpoint
 folder. Only the original vs full student at 20 ms is primary.
 All other contrasts are descriptive.
+
+## Training from scratch with and without duplicated work
+
+**The deployed parameters reproduce exactly with less work.**
+All times include fitting, startup, search and ordinary
+grading from a fresh process per step with the same native
+build available. The original recipe harvests 50k then 100k
+and fits the library. The final stage challenges incorrect
+fits on the remaining problems with 100k. The cheaper recipe
+uses delayed evaluation throughout and skips solved groups
+in the second search too. This preserves the first verified
+path. Both recipes use the same final challenge stage.
+
+| Cumulative through | Original CPU s | Original elapsed s | Cheaper CPU s | Cheaper elapsed s |
+|---|---:|---:|---:|---:|
+| First prices | 131.69 | 21.79 | 66.45 | 12.99 |
+| Original library | 309.85 | 51.58 | 156.93 | 29.82 |
+| Full counterexample student | 488.39 | 81.58 | 309.00 | 55.60 |
+
+The regraded programs, actions, grades and attempt counts
+agree on every common search. The words, induced functions,
+priors, normalization and weights of the original and cheaper
+builds match the models used on dev. One unused statistic
+changes when previously solved problems are skipped. Its
+estimate of failure risk includes unsuccessful later paths.
+Risk pricing was disabled in these evaluations. Use the
+original build for experiments using that statistic. Training
+costs are separate from validation solve costs. The above
+jobs ran at different host loads, so read the magnitude of
+the savings as approximate.
+
+See `launch/{memory-and-cold.sh,original-training-cost.sh,watchfit.py}`,
+`{ct,co}-*.monotonic.json`, `{ct,co}-*.npz` and
+`audit-{ct,co}-mine.json` in the experiment folder.

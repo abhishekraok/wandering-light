@@ -218,6 +218,26 @@ entire training invocation on the same machine and include setup,
 grouping, learning and grading. The reported comparisons use the same
 prebuilt native engine across policies.
 
+To fit once more on all the submissions after the stream, run the
+stream with prices alone. This keeps every path in the original
+vocabulary. The final fit can then induce functions from the complete
+history. Both steps below ignore the grades.
+
+```bash
+fragment_run run "$train" "$out/prices.json" --slice mine --attempts 50000 \
+  --lift --joins .1 --lazy --stream "$sources" --feedback submitted
+fragment_run policy "$train" "$out/self.npz" "$out/prices.rows.jsonl" \
+  --lift --library-size 96 --feedback submitted
+fragment_run run "$dev" "$out/self.json" --slice all --attempts 50000 \
+  --model "$out/self.npz" --lift --joins .1 --lazy --solve-ms 20 --timed-joins
+```
+
+`policy` defaults to verified paths. With `--feedback submitted` it uses
+the first submitted path per training problem and omits the failure
+statistic. Start with searches that used only the shown examples.
+Changing the fitting option cannot undo feedback used by an earlier
+search, for example with `--counterexamples`.
+
 For [counterexample training](../hypotheses/traced-counterexample-teacher.md),
 start from the library above. When an answer fits the shown pairs but fails
 a held-out **training** pair, append that pair and restart on the remaining

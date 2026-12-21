@@ -477,3 +477,32 @@ that case and report each stage separately, comparing to fixed
 controls that also did the earlier work. As a stricter cold
 case charge the entire stream against dev without crediting
 the earlier answers. Make no claim about the locked test.
+
+## Can the final fit be reproduced with all grades removed?
+
+The [new fit option](../experiments/traced_fragments/policy.py)
+keeps the first submitted program per training problem,
+allowing the empty program as a valid submission. It ignores
+all grades including in the optional extension. The standard
+fit still requires verification.
+
+Repeat the price-only stream on a scratch training payload
+with held-out pairs, reference solutions and descriptions
+removed, same task identifiers and shown examples. Strip
+all grades and keep just the returned path, program and ID
+in a separate log. Fit the final library and prices with
+`--feedback submitted`. Require exactly the same programs,
+actions, attempt counts, functions and fitted parameters as
+the full run. The grade fields in this diagnostic have no
+meaning for solving the original problems. Use only original
+payload regrades for scoring. Inspect the full cost of the
+final fit on an unmodified stream too.
+
+Repeat the final fit for the other predeclared shuffles to
+check if the first order is exceptional. No changes to the
+learner based on dev, no training on evaluation tasks. Run
+the same 20 ms and 50k contrasts, fixed and verified controls
+in alternating order, reporting means and variation across
+shuffles. Check 4+ and replay again for the new archives.
+This is a robustness check on the secondary result. The
+halfway comparison remains primary.

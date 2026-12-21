@@ -1,4 +1,4 @@
-"""Estimate the cost of each stack word from verified search traces.
+"""Estimate the cost of each stack word from search traces.
 
 Each occurrence is a classification target. Copy instructions have a
 separate fixed price. The conditional model adds regularized log-odds to
@@ -148,8 +148,8 @@ def subgoals(task, actions, words):
             yield replace(task, outputs=tuple(outputs)), Counter(fragment)
 
 
-def verified_paths(tasks, paths, *, words=None):
-    """One label per mining task. Earlier verified trajectories win ties."""
+def training_paths(tasks, paths, *, words=None, submitted=False):
+    """First eligible path per mining task. Submitted mode ignores all grades."""
     by_name = {
         t.behaviour: t for t in tasks if not tuning(t.behaviour) and t.split == "train"
     }
@@ -159,7 +159,12 @@ def verified_paths(tasks, paths, *, words=None):
             for line in f:
                 row = json.loads(line)
                 name = row["behaviour"]
-                if row.get("solved") is not True or name not in by_name or name in used:
+                if name not in by_name or name in used:
+                    continue
+                if submitted:
+                    if row.get("program") is None:
+                        continue
+                elif row.get("solved") is not True:
                     continue
                 actions = row["actions"]
                 if words is not None and any(
@@ -170,21 +175,28 @@ def verified_paths(tasks, paths, *, words=None):
                 yield by_name[name], actions
 
 
-def training_rows(tasks, paths, *, hindsight=False):
+def verified_paths(tasks, paths, *, words=None):
+    """Keep the verified-only interface used by existing experiment scripts."""
+    return training_paths(tasks, paths, words=words)
+
+
+def training_rows(tasks, paths, *, hindsight=False, submitted=False):
     words = vocabulary(lift=True)
-    for task, actions in verified_paths(tasks, paths):
+    for task, actions in training_paths(tasks, paths, submitted=submitted):
         yield task, Counter(actions)
         if hindsight:
             yield from subgoals(task, actions, words)
 
 
-def extend_rows(rows, tasks, paths, words):
+def extend_rows(rows, tasks, paths, words, *, submitted=False):
     """Keep the original dictionary and supervised word mass."""
     names = {w.name for w in words}
     original = {task.behaviour for task, _ in rows}
     extra = [
         (task, Counter(a for a in actions if a in names))
-        for task, actions in verified_paths(tasks, paths, words=names)
+        for task, actions in training_paths(
+            tasks, paths, words=names, submitted=submitted
+        )
         if task.behaviour not in original
     ]
     mass = sum(count for _, counts in rows for a, count in counts.items() if a in names)
@@ -281,6 +293,8 @@ class Policy:
         self.ids = [index[names[i]] for i in self.active]
         self.extra = length * np.log([len(w.body) for w in words])
         if risk:
+            if model is None or "failure" not in model:
+                raise ValueError("risk pricing requires a model fitted with grades")
             self.extra[self.active] += risk * model["failure"][self.ids]
 
     def __call__(self, inputs, outputs):
@@ -318,13 +332,19 @@ def main():
     parser.add_argument(
         "--family", help="restrict the training harvest to one traced source family"
     )
+    parser.add_argument(
+        "--feedback",
+        choices=("verified", "submitted"),
+        default="verified",
+        help="learn from verified solutions or all submitted paths without grades",
+    )
     parser.add_argument("--hindsight", action="store_true")
     parser.add_argument("--lift", action="store_true")
     parser.add_argument(
         "--extend",
         type=Path,
         nargs="+",
-        help="add verified mining rows in the fitted vocabulary at matched word mass",
+        help="add paths in the fitted vocabulary at matched word mass",
     )
     parser.add_argument(
         "--library-size",
@@ -333,6 +353,7 @@ def main():
         help="mine and reprice typed functions from verified expression trees",
     )
     args = parser.parse_args()
+    submitted = args.feedback == "submitted"
     if args.library_size < 0 or (args.library_size and args.hindsight):
         parser.error(
             "--library-size must be nonnegative and cannot be combined with --hindsight"
@@ -344,21 +365,28 @@ def main():
     words = vocabulary(lift=args.lift)
     if args.library_size:
         rows, extra, compression = induce(
-            verified_paths(tasks, args.rows), args.library_size
+            training_paths(tasks, args.rows, submitted=submitted), args.library_size
         )
         words.extend(learned_words(extra))
         meta.update(extra=extra, compression=compression)
     else:
-        rows = list(training_rows(tasks, args.rows, hindsight=args.hindsight))
+        rows = list(
+            training_rows(
+                tasks, args.rows, hindsight=args.hindsight, submitted=submitted
+            )
+        )
     if args.extend:
-        rows, added, reweight = extend_rows(rows, tasks, args.extend, words)
+        rows, added, reweight = extend_rows(
+            rows, tasks, args.extend, words, submitted=submitted
+        )
         meta.update(
             extend_sha256=[sha256(p) for p in args.extend],
             extended_tasks=added,
             reweight=reweight,
         )
     model = fit(rows, words, args.reg)
-    model["failure"] = failure_odds(tasks, args.rows, words)
+    if not submitted:
+        model["failure"] = failure_odds(tasks, args.rows, words)
     meta.update(
         seed=0,
         config=vars(args),

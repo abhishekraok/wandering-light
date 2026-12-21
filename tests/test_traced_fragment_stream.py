@@ -157,3 +157,85 @@ def test_marginal_fit_skips_conditional_features(monkeypatch):
     assert set(model) == {"prior"}
     policy = Policy(words, model, strength=1, condition=1)
     assert len(policy((), ())) == len(words)
+
+
+@pytest.mark.parametrize("limit", [0, 8])
+def test_final_fit_can_ignore_grades(tmp_path, monkeypatch, limit):
+    from experiments.traced_fragments import policy
+
+    # The first submission wins even if a later, correct path is available.
+    tasks = [task(n) for n in ("wrong", "ungraded", "tune", "empty", "dev")]
+    tasks[-1].split = "dev"
+    f = tmp_path / "rows.jsonl"
+    f.write_text(
+        "".join(
+            json.dumps({"behaviour": n, "program": p, "actions": ["copy-0", op], **g})
+            + "\n"
+            for n, p, op, g in [
+                ("wrong", ["neg"], "neg", {"solved": False}),
+                ("wrong", ["sq"], "sq", {"solved": True}),
+                ("ungraded", ["sq"], "sq", {}),
+                ("empty", None, "neg", {}),
+                ("tune", ["sq"], "sq", {}),
+                ("dev", ["sq"], "sq", {}),
+            ]
+        )
+    )
+    source, out = tmp_path / "tasks", tmp_path / "model.npz"
+    source.touch()
+    monkeypatch.setattr(policy, "load", lambda _: tasks)
+    monkeypatch.setattr(policy, "tuning", lambda n: n == "tune")
+
+    def fit(rows, words, regularization):
+        assert [(t.behaviour, c["neg"], c["sq"]) for t, c in rows] == [
+            ("wrong", 1, 0),
+            ("ungraded", 0, 1),
+        ]
+        return {"prior": np.ones(len(words))}
+
+    monkeypatch.setattr(policy, "fit", fit)
+    monkeypatch.setattr(
+        policy.sys,
+        "argv",
+        [
+            "policy",
+            str(source),
+            str(out),
+            str(f),
+            "--feedback",
+            "submitted",
+            "--library-size",
+            str(limit),
+        ],
+    )
+    policy.main()
+    with np.load(out) as model:
+        assert "failure" not in model.files
+        assert json.loads(str(model["metadata"]))["config"]["feedback"] == "submitted"
+        with pytest.raises(ValueError, match="risk pricing"):
+            Policy(vocabulary(), model, strength=1, condition=1, risk=1)
+
+
+def test_extension_uses_the_same_feedback_as_the_initial_fit(tmp_path, monkeypatch):
+    from collections import Counter
+
+    from experiments.traced_fragments import policy
+
+    old, new = task("old"), task("new")
+    monkeypatch.setattr(policy, "tuning", lambda _: False)
+    extra = tmp_path / "extra.jsonl"
+    extra.write_text(
+        json.dumps(
+            {
+                "behaviour": "new",
+                "program": ["neg"],
+                "actions": ["copy-0", "neg"],
+                "solved": False,
+            }
+        )
+    )
+    args = ([(old, Counter(sq=1))], [old, new], [extra], vocabulary())
+    assert policy.extend_rows(*args)[1] == 0
+    rows, added, scale = policy.extend_rows(*args, submitted=True)
+    assert added == 1 and scale == 0.5
+    assert rows[-1] == (new, {"neg": 0.5})
