@@ -662,3 +662,38 @@ cells at 50k to 100k, single measurements at lower caps,
 Regrading agrees on every returned program. Evidence
 `launch/cost-repeats.sh`, `adr*-*.json`, `adr-summary.json`
 and `audit-adr.json` in the same folder.
+
+## Does learning transfer to other problem sources?
+
+Training solely on KodCode and scoring only CodeIO and
+hand-written traced dev tasks, the counterexample student
+beats fixed prices at 20 ms. The gain over the same library
+without corrections is uncertain. The advantage shrinks at
+a larger attempt cap.
+
+| Traced dev outside KodCode | 20 ms | Solver CPU vs fixed | 50k | Solver CPU vs fixed |
+|---|---:|---:|---:|---:|
+| Fixed | 51.40% | — | 61.52% | — |
+| KodCode library | 58.27% | — | 63.69% | — |
+| KodCode student | **59.35%** | −12.22% | 63.41% | +2.44% |
+| [Halfway, ungraded](traced-stream-learning.md#the-cost-of-not-seeing-grades) | 56.37% | −9.82% | 62.33% | +27.07% |
+| Final fit, ungraded | 57.36% | −11.97% | 63.41% | +8.54% |
+
+Against fixed the student gains +7.95 points [4.71, 11.54]
+at 20 ms and +1.90 [−1.65, 5.36] at 50k. Against the library
+these are +1.08 [−0.18, 2.44] and −0.27 [−1.94, 1.30].
+The clock comparisons restrict costs to the same held-out
+sources as the scores.
+
+World-v3 **dev** is a more distant check. With all traced
+training sources, the student changes fixed 20.16% to 22.61%
+at 20 ms, +2.45 points [−0.26, 5.30], and fixed 27.52% to
+26.36% at 50k with 30.51% more CPU. Halfway without grades
+reaches 23.13% and 28.68%. The 50k cost is 34.11% higher
+than fixed. Intervals include zero for both gains. No
+training on world dev, no use of world evaluation or the
+traced locked test. All regrades agree with no late
+answers credited. See `launch/cross-family-dev.sh`,
+`a{x,w}-summary.json`, `audit-{ax,aw}.json`,
+`studentx-challenge-full.npz`, `nbx-online-blind.npz`
+and `gkx-half.npz` in the same folder.

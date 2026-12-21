@@ -601,3 +601,44 @@ especially `launch/{frozen-stream-dev.sh,remove-grades.sh,proof.py,archive.py,ag
 `audit-sd-{full,half0,half1,half2}.json` and
 `archive-union.log`. The interrupted comparisons were
 finished from the complete archive results.
+
+## The cost of not seeing grades
+
+**The 20 ms result survives different training orders.**
+Fit each complete ungraded price-only stream once with
+functions. The mean 59.37% vs 50.28% fixed is +9.09
+percentage points [6.65, 11.70]. At 4+ steps the result
+is 34.07% vs 21.78%, +12.30 [8.33, 16.96]. Solver CPU
+falls 18.39%, summed wall falls 18.53% and VM executions
+fall 27.73%. With startup and grading, total CPU increases
+13.02% and elapsed increases 13.00%.
+
+| Frozen policy | 20 ms | 50k |
+|---|---:|---:|
+| Fixed | 50.28% | 59.50% |
+| Final, seed 0 | 59.72% | 64.00% |
+| Final, seed 1 | 59.06% | 62.33% |
+| Final, seed 2 | 59.33% | 61.83% |
+| Counterexample student | 60.17% | 65.00% |
+
+The mean gap to the student is −0.80 [−2.48, 0.87] at
+20 ms. At 50k the ungraded models average 62.72%, gaining
++3.22 [0.71, 5.74] over fixed at 5.00% higher solver CPU.
+The gap to the student widens to −2.28 [−3.93, −0.70].
+This compares complete recipes. The student also benefits
+from extra search and its different library.
+
+[Training on KodCode alone](traced-counterexample-teacher.md#does-learning-transfer-to-other-problem-sources)
+and checking only other traced families, the seed 0 final fit
+gains +5.96 points [3.21, 9.06] vs fixed at 20 ms with
+11.97% less solver CPU and 12.81% less summed wall.
+The 50k change is +1.90 [−1.61, 5.23] at higher cost.
+Halfway gains +4.97 [2.06, 8.24] at 20 ms. The separate
+world-v3 dev check with the mixed halfway model is inconclusive.
+
+All independent grades match. The seed 0 final fit at 50k
+replicates every program and attempt count. Uncertainty
+intervals resample source groups, conditioning on the observed
+orders. See `launch/final-shuffles.sh`, `sf-mean.json`,
+`sf-*.json`, `sf{0,1,2}.npz`, `audit-sf.json` and the
+cross-source records linked above.
