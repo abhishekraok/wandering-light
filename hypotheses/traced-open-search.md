@@ -142,3 +142,48 @@ require a positive gain over the strongest fixed limit at the same
 deadline or a further 10% compute saving with no score loss. Test
 a combination with learned functions only if at least one component
 passes its own screen. All comparisons still on train.
+
+## Confirmation plan after the library repeats
+
+At 27e6ffa with the same disabled inverse patch across these cells,
+the 20 ms balanced medians were **61.75% → 63.89% / 63.95%**
+with the smaller / larger refit. The median of the *paired*
+balanced changes was +2.14 / +2.20 points. The larger fit's median
+balanced 4–8 score increased from 42.27% to 47.96%. Both clear the
+registered timing and long-task criteria. Choose the larger refit
+for confirmation because the 20 ms medians are close and that fit
+also does better at 10k. See `control-20-r*.json`,
+`refit-{32,96}-20-r*.json` and `launch/repeat-inverse.sh`.
+
+**Prediction.** At 20 ms the 96-function refit will gain ≥1.5
+percentage points on the pooled out-of-fold training comparisons
+and have a positive 95% paired lower bound by source solution.
+A 10k cap without timing tests the mechanism. Expect at least a
+10% reduction in aggregate solver CPU and wall time there. Report
+both changes regardless of outcome. Run the fixed-budget fit
+and transfer checks even if the timed prediction fails.
+
+- Form three folds from the mining pool with
+  [solution_groups](../experiments/traced_values/carve.py) on
+  training source IDs, merging code copies and question variants.
+  Exclude whole groups touching the original tuning slice. Assign
+  intact groups to folds to balance source family and difficulty,
+  with a fixed seed. Neither policy receives these fields.
+- Refit the first policy on in-fold successes from the policy-free
+  50k search. Rerun the 100k conditional harvest in-fold on remaining
+  problems. In the old pipeline this stage also revisited successes,
+  whose later paths were ignored by the first-success rule. Fit both
+  the current policy and the 96-function one to the same paths. No
+  extra labels or optimization iterations for the library.
+- Evaluate on each excluded fold at 20 ms and 10k. Interleave order
+  across folds. Separately fit both policies from scratch on KodCode
+  only, including the first policy behind the second harvest. Score on
+  the other training families outside tuning, removing any group
+  crossing that boundary. This is a source-transfer diagnostic.
+  The old policy and previous screens have seen the mining pool.
+  These are cross-validation checks on a frozen method, not new data.
+- Independently regrade generated programs. Report ordinary score,
+  balanced bands, timing, and a paired resampling interval. Require
+  a positive point estimate on pooled confirmation at the budget
+  considered before a further dev comparison. Keep the 20 ms timing
+  prediction separate from any efficiency claim at 10k.
