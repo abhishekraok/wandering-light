@@ -296,3 +296,63 @@ See `launch/{portable-replay.py,portable-typed.sh,deepinit2.py,typed-clean.py,ty
 `deep2-{in.jsonl,meta.json}`, `d{u,t}-check.json`,
 `d{u,t}*-*.monotonic.json` and their associated scores and
 paths in the campaign directory.
+
+## What counting alone explains
+
+**On typed lists at 1024 attempts, counting alone is a robust
+improvement.** For each action, add one to its count for
+each use in a submitted path. Add one pseudocount, normalize,
+and order search by the same negative log probabilities. A
+single constant feature in the common estimator produces these
+prices. Use the same updates and include the cost of fitting
+and compiling action priorities.
+
+Compared to uniform search with 25% more attempts, counting
+improves 42.02% → 44.06% on the original goals, +2.04
+points [1.26, 2.84], with 10.86% less CPU and 10.15%
+less elapsed. On changed goals it improves 41.54% → 42.70%,
++1.15 [0.35, 1.97], with 9.88% less CPU and 4.90% less
+elapsed. On 4+ the gains are +3.08 and +2.16 points.
+At 256 attempts the conclusion is sensitive to small time
+differences. Against 320 uniform the changes are +1.35 and
++0.92 points, with elapsed time +0.67% and −0.23%
+respectively. At 384 uniform both intervals span zero.
+
+**Question features help at equal attempts. The gain over
+counting at equal cost is less certain.** Columns below
+show conditional pricing relative to counting. The first
+comparison with lower costs on both clocks uses 6.25% extra
+attempts for counting at 256 on original goals and 1024
+on changed goals. In both of those comparisons the
+conditional learner gains +0.74 points. The opposite
+pairings require 12.50% extra and are inconclusive.
+At neither budget does the conditional advantage over
+counting clearly hold on both streams. Retain counting as
+a strong simpler baseline. At the first covering cost the
+4+ changes favor conditioning on both streams at 256
+(+1.99 and +1.22 points) and 1024 (+1.01 and +1.66 points).
+
+| Targets | Conditional cap | Extra for counting | Counting | Conditional | Change, points [95%] | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Original | 256 | 0.00% | 33.85% | 35.00% | +1.15 [0.59, 1.76] | +1.61% | +0.34% |
+| Original | 256 | 6.25% | 34.26% | 35.00% | +0.74 [0.16, 1.37] | −1.03% | −1.22% |
+| Original | 256 | 12.50% | 34.73% | 35.00% | +0.27 [−0.34, 0.90] | −5.41% | −6.14% |
+| Original | 256 | 25.00% | 35.46% | 35.00% | −0.46 [−1.10, 0.20] | −14.86% | −13.15% |
+| Original | 1024 | 0.00% | 44.06% | 44.95% | +0.89 [0.28, 1.49] | +2.55% | +2.48% |
+| Original | 1024 | 6.25% | 44.45% | 44.95% | +0.50 [−0.11, 1.10] | +1.53% | +2.55% |
+| Original | 1024 | 12.50% | 44.82% | 44.95% | +0.12 [−0.46, 0.69] | −3.70% | −3.67% |
+| Original | 1024 | 25.00% | 45.44% | 44.95% | −0.50 [−1.13, 0.12] | −14.68% | −13.53% |
+| Changed | 256 | 0.00% | 33.37% | 34.02% | +0.66 [0.14, 1.19] | +2.97% | +2.31% |
+| Changed | 256 | 6.25% | 33.72% | 34.02% | +0.30 [−0.21, 0.85] | +0.32% | +1.19% |
+| Changed | 256 | 12.50% | 34.04% | 34.02% | −0.02 [−0.55, 0.53] | −4.28% | −3.44% |
+| Changed | 256 | 25.00% | 34.70% | 34.02% | −0.67 [−1.21, −0.12] | −13.73% | −13.20% |
+| Changed | 1024 | 0.00% | 42.70% | 44.13% | +1.44 [0.80, 2.09] | +1.86% | +1.89% |
+| Changed | 1024 | 6.25% | 43.39% | 44.13% | +0.74 [0.05, 1.44] | −2.75% | −3.41% |
+| Changed | 1024 | 12.50% | 43.81% | 44.13% | +0.32 [−0.35, 0.99] | −8.52% | −8.13% |
+| Changed | 1024 | 25.00% | 44.65% | 44.13% | −0.51 [−1.26, 0.21] | −15.93% | −15.07% |
+
+All paths and prefix checks passed. Times vary both with
+the host and with the different paths selected at larger
+budgets. Intervals condition on these orders and costs.
+See `launch/typed-prior.sh`, `d{u,t}-increment.json`,
+`d{u,t}-check.json` and their clock and answer files.

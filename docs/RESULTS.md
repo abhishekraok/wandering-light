@@ -74,7 +74,10 @@ to 44.95%. It uses 8.59% less total CPU and 7.92% less
 elapsed time than uniform search with 25% more attempts.
 Changing every target and starting again gives 41.54%
 to 44.13% at lower cost. The smaller budget evidence is
-mixed. These are discovery streams. The learning algorithm
+mixed. [Counting actions alone](../hypotheses/search-learning-across-machines.md#what-counting-alone-explains)
+reaches 44.06% and 42.70% at the larger budget. The extra
+gain from conditioning on the question is uncertain after
+matching cost. These are discovery streams. The learning algorithm
 transfers and each machine trains separate weights.
 
 [Figure](../reports/traced-open-search-20261220/portable.png) · [Comparison](../hypotheses/search-learning-across-machines.md#a-common-estimator-on-both-machines) · [Usage](GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
