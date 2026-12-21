@@ -252,3 +252,59 @@ original gate. Check 10k and 20 ms. For promising masks test
 15k vs the original 10k, 50k and 75k vs 50k. Repeat controls
 and finalists, extending the comparison to cover solve costs.
 Use the frozen training folds before any further evaluation.
+
+### Repeated tuning controls and plan for held-out groups
+
+The cost estimate is the important part so far. Expensive
+compositions are worth learning from search using only the immediate execution cost to rank them. Protecting the successful
+ones helps in some comparisons only.
+
+| Selection rule | 20 ms median | 4+ steps at 20 ms | 10k | 10k CPU s | 50k | 50k CPU s |
+|---|---:|---:|---:|---:|---:|---:|
+| Original learned library | 68.04% | 55.75% | 70.79% | 3.24 | 72.51% | 9.54 |
+| Static optimizations | 67.70% | 54.87% | 70.79% | 3.17 | 72.51% | 8.88 |
+| Largest work, protect solutions | 69.42% | 59.29% | 70.79% | 2.32 | 72.51% | 6.85 |
+| Largest work, no protection | 69.07% | 58.41% | 70.79% | 2.65 | 72.16% | 7.61 |
+| Largest mean work, no protection | 70.45% | 61.06% | 70.79% | 2.30 | 71.82% | 6.14 |
+| Protect additional verified programs | 70.10% | 60.18% | 70.45% | 2.32 | 72.51% | 6.96 |
+| Largest mean work, protect, 75% | 69.76% | 58.41% | 69.76% | 1.57 | 70.79% | 3.93 |
+
+Unless marked 75%, target half the work of previously unverified
+edges, even when keeping no edges protected. Mean = work divided
+by attempts plus eight. The extra-protection version removes
+newly verified edges before setting the target. All rules here
+include both static optimizations. Timing medians combine the
+`c3` and alternating `c4` clocks. The deterministic costs shown
+are from `c4` alone under isolated load. Some `c3` cap-only
+calls shared the machine with training on separate cores. At
+75k the protected rule gets 73.20% with 8.89 CPU s and 9.34
+solver wall vs 72.51% with 9.54 and 10.09 at 50k original.
+It matches the earlier 10k and 50k scores in fresh processes.
+The shuffled and frequency controls lose at 20 ms. Capping to
+75% by average work is faster again but gives up accuracy. No
+claim of generalization yet.
+
+Evidence in `launch/{cut-clocks.sh,cut-exposure.sh,cut-repeat.sh,cut3.py}`,
+`cc-*.json`, `c3-*.json`, `c4-*.json`, `cut3.npz`,
+`audit-{cc,c3,c4}.json`. Regrading agrees on 100% of all returns.
+For training only the additional profile with grading takes 45.67 s
+CPU, on top of the original two-pass learner.
+
+**Grouped check.** Freeze the half-work protected rule and the
+half-work unprotected mean. Use the latter as the most promising
+short-deadline rule, the former as the most promising simple
+deterministic rule. Check a variant dropping both static
+optimizations, and a shuffled control on the deadline. Each fold
+uses its own fitted functions, successful trees and profiling
+searches. Use the [previous grouped split](traced-open-search.md#confirmation-plan-after-the-library-repeats)
+and KodCode-only transfer. Compare to the delayed learner with
+functions at 20 ms, 10k and 50k. Also try 15k vs 10k. Inspect full
+rates and 4+ steps. Take forward a rule for a gain at 20 ms with
+a positive change at 4+ steps or 15% savings at fixed work with
+a loss of at most 0.5 points. Demand a positive change after
+reinvesting these savings or under the deadline. Drop the static
+optimizations if their benefit is below half a point and 5% CPU.
+Prefer the simpler rule within half a point. Report the transfer
+check separately. Repeat any conclusion sensitive to timing.
+Use the same decision criteria for combining with other successful
+training-only pilots. Freeze dev comparisons separately.
