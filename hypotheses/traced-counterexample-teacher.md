@@ -865,3 +865,22 @@ See `launch/{cold-dev.sh,cold-repeat.sh,cold-price.sh,fullcost.py,transition.py,
 `cd-costs.json`, `cd{,r2,r3}-*.{json,npz}`, `cd-summary.json`,
 `cd-2500-summary.json`, `cd-ungraded.json`, `cd-changes.json`
 and `audit-cd*.json` under the campaign directory.
+
+### Cold comparison to extra search by the original learner
+
+The earlier price learner at 1.25M nearly matches the cost
+of learning functions with corrections at 1M. It uses 665.22
+vs 668.37 CPU seconds and 97.38 vs 101.95 elapsed. At 1.5M
+it covers both (759.33 and 111.06 seconds). Both controls
+reach 66.50% vs **69.50%**, +3.00 points [0.84, 5.26].
+The corrected learner saves **11.98% CPU and 8.21% elapsed**
+against the covering control, including generating its own
+training data and fitting. On 4+ it gains 41.67% → 46.33%
+and outside the whole-answer archive 56.40% → 60.00%.
+This establishes a gain for the combination over the earlier
+learner. The increase from adding corrections to learned
+functions alone is still uncertain.
+
+All returns replayed. See `cd-prev-1500-summary.json`,
+`cd-extra-costs.log`, `audit-cd-prev-1500.json` and
+`audit-cd-prev-1250-1500r2r3.json` in the campaign directory.
