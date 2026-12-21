@@ -497,3 +497,54 @@ savings on tune. Also try using the savings to raise the 10k cap to
 15k or 17.5k. Repeat the 20 ms check if this works. If indexes are
 too expensive under the clock, retain the simpler short-first method
 as a comparator.
+
+### Complement results and next check
+
+Looking up an uncompleted complement on the first miss restores tune
+accuracy to 67.70% at 10k and 73.20% at 50k. At 10k, solve wall and
+CPU fall to 3.74 s and 3.56 s. At 50k they fall to 10.27 s and 9.81 s.
+At 15k and 17.5k both score 69.42% (67.72% balanced), up 1.72 points
+ordinary vs eager 10k while still using less of both resources.
+At 20 ms the lookup swamps the small join window, dropping to
+61.86%. Trying already completed matches first and charging again
+for a second pass through any spare probes gets 65.64% at 20 ms but
+only 67.35% at 10k and 71.82% at 50k. It can also return a spurious
+answer before checking for a cheaper deferred fit. Evidence
+`launch/lz-inv{1,2}.patch`, `inv{1,2}-*.json`.
+
+Keep one pass. With a reserved join clock use only the complete
+chart. Otherwise index pending complements. Check 10k, 15k, 50k,
+20 ms and 100 ms. Repeat 20 ms alternating against eager, fixed
+prices with delayed execution, and the learned function library.
+Include 15k and 17.5k eager as work-covering controls for 10k and
+15k if needed. Compare each change separately.
+
+### Can demonstrated invariants safely defer work?
+
+A rare operation may have low prior probability and still be useful.
+Try allowing it immediately everywhere except where a simple feature
+rules it out on *all* successful training uses. Check on tune first.
+
+- Learn each operation's possible result types from replaying the
+  mining programs. A word producing lists only need not be checked
+  immediately against an integer goal. Allow unseen words, mixed
+  words and sparse evidence by default. Also try stronger tests on
+  the goal, including nonnegativity, binary outputs, sortedness,
+  nesting and short lists. Apply these only to direct finishes.
+  Complete skipped operations before they can be used in other
+  programs. Contrast with a type-only control inferred by probing
+  words on unrelated inputs, and no guard.
+- Separately learn features of the *original* shown I/O that are
+  constant across the training questions using a word. Such a rule
+  could cut out whole irrelevant parts of the search. Try binary
+  invariants holding for at least 8 or 32 distinct mining problems
+  with a +4 or +8 word price on any violation. Compare to shuffled
+  assignment of the same price penalties. Reuse the existing
+  feature vector to keep this cheap.
+
+Use the original training labels plus any fresh paths from the
+existing lifted harvest, no tuning labels. Require at least 10%
+extra savings on both measures with no accuracy loss or one extra
+balanced point over simpler controls, including the long checks.
+Screen at 20 ms and 10k, recheck winners at 50k. These are empirical
+rules with no proof of soundness.
