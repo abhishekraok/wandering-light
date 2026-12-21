@@ -57,3 +57,39 @@ including 4+ steps to claim a solve improvement. Otherwise retain
 the simpler representation. Keep raw evidence, pilot code and
 provenance in `checkpoints/traced-open-20261220/` in the main
 checkout. No locked test or world-v3 evaluation.
+
+## Cost of looking, 2026-12-21 Pacific
+
+**The cheapest questions are competitive with the learned
+choices.** A small set of operations selected by empirical
+cost is enough to nearly recover the existing features on
+tune. All these models learn from the same verified paths.
+Each set has 24 probes. The standard model pays for the
+existing features and no probes. Combined uses the normalized
+feature block. Costs include executing the questions.
+
+| Representation | 10k | 20 ms | 50k | 4+ at 50k | 50k solver CPU |
+|---|---:|---:|---:|---:|---:|
+| Standard | 71.48% | 67.70% | 73.88% | 64.60% | 12.13 s |
+| Types and simple variation only | 68.38% | 63.57% | 73.54% | 61.95% | 14.42 s |
+| Associations | 70.10% | 68.04% | 74.23% | 63.72% | 11.92 s |
+| Residuals | 70.45% | 68.04% | 74.23% | 64.60% | 11.89 s |
+| Cheap | 70.45% | 65.98% | 75.26% | 65.49% | 10.56 s |
+| Random | 70.10% | 66.32% | 72.85% | 62.83% | 11.70 s |
+| Cheap combined | 72.16% | 69.42% | 74.91% | 63.72% | 10.94 s |
+| Cost-adjusted residuals combined | 70.79% | 65.98% | 73.88% | 62.83% | 9.68 s |
+
+The association, residual, random and cheap sets account for
+4.58%, 12.59%, 5.09% and 0.23% respectively of the measured
+work of probing the entire action set. Replacing the standard
+features with 8 or 64 association probes gives 68.38% or
+71.13% at 10k. System load shifted during the 50k runs and
+2.34% of timed calls returned late, all misses. Independent
+grading agrees on 100% of returns. Recheck the cheap combined
+deadline gain and the lower CPU from cost-adjusted probes
+against fresh controls in both orders before claiming either.
+No evidence to prefer the learned association criterion.
+
+See `launch/{questions.py,signals-src/,replay-and-questions.sh}`,
+`questions.npz`, `qs-*.npz`, `qs-{collect,fit-1}.log`, `sg-*.json`
+and `audit-sg.json`.
