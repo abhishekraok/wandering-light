@@ -1222,3 +1222,53 @@ cap. Jobs used the same prebuilt engine in separate processes.
 The historic controls ran at different times, so small timing
 margins are weak evidence. See `launch/{discount-history.sh,discount.py,dscheck.py,plot-prior-weight.py}`,
 `ds-proof.json` and `audit-ds.json` beside the other experiments.
+
+## Can the old model predict the first answers to new questions?
+
+**Before the diagnostic, 2026-12-21 Pacific.** A learner that
+[discounts all old evidence](#discounting-old-evidence-helps-one-direction-and-hurts-overall)
+fixes one shift but gives up more than it recovers. A gate based
+on unfamiliar inputs failed. Test an alternative based on whether
+the old evidence predicts the **operations a search actually
+uses** in the new regime, approximated by search submissions.
+
+Use the earlier paired streams in
+`checkpoints/traced-open-20261220/`. No new search in this
+diagnostic. Compare a full prefix with a prefix weighted as one
+batch. Both predict the base actions in each new submitted path
+before incorporating that path. Expand temporary function IDs
+with the correct batch dictionary, exclude unpriced reads and
+skip requests with no returned program. Use no correctness,
+task-origin or reference data. The controller knows where each
+block starts, as before.
+
+* For the simplest score use action frequency with add-one
+  smoothing, measuring the log predictive probability by
+  updating the counts after each source. For the second use
+  the same relation-based ridge estimates as the solver,
+  frozen over each incoming batch. Training on a solution is
+  allowed only after scoring it. Compare cumulative prediction
+  loss, as in [online prediction with changing experts](https://papers.nips.cc/paper/2440-online-learning-of-non-stationary-sequences.pdf).
+  Count each priced occurrence once. Do not adapt word
+  identities or features during scoring.
+* Measure how often the discounted model leads after the
+  first batch, and before later batches weighted by each upcoming
+  batch's share of requests. Resolve ties in favor of retention.
+  Compare actual paths submitted with memory, with a reset
+  (less selection bias toward the old prices), and with a
+  discount to test dependence on the solver. Old and fresh
+  predictions within each comparison see the same answers.
+* I expect the new evidence to favor discounting on entry
+  to list goals and full retention on random splits. The
+  crucial control is the arity change that fooled the range
+  rule. Require the preferred decision for more than half
+  the remaining requests in each of those conditions, both
+  on retained and on reset paths, before trying that score
+  as an adaptive discount in live search. Check the reverse
+  direction separately. These are in-sample diagnostics
+  of previously observed effects. No claim of a solve gain
+  from prediction scores.
+
+Put new scripts, timings and data digests in
+`checkpoints/learning-value-20261221/`. Keep the locked test
+untouched.
