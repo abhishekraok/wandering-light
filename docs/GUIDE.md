@@ -170,6 +170,17 @@ fragment_run policy "$train" "$out/p2.npz" \
   "$out/mine1.rows.jsonl" "$out/mine2.rows.jsonl"
 ```
 
+For the [library experiment](../hypotheses/traced-open-search.md#learned-functions-on-traced-dev),
+fit on the same verified paths with `--library-size 96`. The model stores
+the functions and their prices. The runner restores them automatically.
+
+```bash
+fragment_run policy "$train" "$out/library.npz" \
+  "$out/mine1.rows.jsonl" "$out/mine2.rows.jsonl" --library-size 96
+fragment_run run "$dev" "$out/library.json" --slice all --attempts 50000 \
+  --solve-ms 20 --timed-joins --lift --joins .1 --model "$out/library.npz"
+```
+
 For the paired 50k readout and independent replay, use these commands.
 The optional `--mine` in the audit checks whether any complete training
 program solves each task. It can take longer than search.

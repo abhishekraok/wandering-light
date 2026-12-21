@@ -286,3 +286,29 @@ zero only if the paired interval excludes zero. Regrade every return
 and reuse the previous exhaustive matching-program audit on the
 same data. No selection on dev. Future joint comparisons remain
 conditional on the training screens above.
+
+## Learned functions on traced dev
+
+![Adding functions to the learned price model, paired comparisons](../reports/traced-open-search-20261220/library.png)
+
+**No clear improvement on dev.** The apparent effect from grouped
+cross-validation did not repeat at 20 ms. Keep the original learned
+word prices as the baseline. At 9041827, with the original and
+library policies trained on identical trajectories:
+
+| Deadline or attempts | Before → after | Change, points (95% interval) | 4+ steps | Beyond whole-program replay | Summed wall / CPU seconds, before → after |
+|---|---:|---:|---:|---:|---:|
+| 20 ms, first | 57.83% → 57.67% | −0.17 (−1.98 to +1.68) | 30.33% → 31.00% | 46.85% → 46.20% | 5.95 / 5.67 → 5.88 / 5.59 |
+| 20 ms, repeat | 57.33% → 57.50% | +0.17 (−1.71 to +2.05) | 30.33% → 30.33% | 46.42% → 45.99% | 5.98 / 5.70 → 5.87 / 5.58 |
+| 20 ms, repeat | 58.17% → 57.83% | −0.33 (−2.23 to +1.59) | 31.00% → 31.33% | 47.29% → 46.42% | 5.94 / 5.66 → 5.88 / 5.59 |
+| 10k | 59.83% → 60.33% | +0.50 (−1.21 to +2.21) | 32.67% → 34.00% | 49.46% → 49.67% | 15.05 / 14.35 → 14.73 / 14.07 |
+| 50k | 62.67% → 64.00% | +1.33 (−0.52 to +3.24) | 36.00% → 37.67% | 52.93% → 54.01% | 52.88 / 50.65 → 54.48 / 52.09 |
+
+The 10k baseline covers both solver time measures. At 50k the refit
+uses 2.85% more CPU, so that row is only a fixed-attempt diagnostic.
+Independent replay agrees throughout. All late calls (0.75% under
+the deadline) were scored as misses. See `launch/devlib.sh`,
+`devlib-*.json`, `pair-devlib-*.json`, `audit-devlib.json`,
+`launch/plot-library.py` and the [reproduction commands](../docs/GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs).
+The paired comparisons use the same original mining-program replay
+audit, `checkpoints/traced-replay-20261220/audit-dev.json`.
