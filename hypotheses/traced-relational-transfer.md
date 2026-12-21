@@ -217,3 +217,41 @@ uniform control on both solve rate and cost, repeat orders
 by frequency alone. Keep the 70% retention criterion, compare
 paired intervals by group, and weigh the simpler update first.
 No test or dev selection.
+
+### Before freezing the anonymous encoder for dev
+
+On the first equal-price training order, the anonymous ridge
+learner reaches 69.07% vs 69.02% for standard ridge and
+62.93% for keeping the equal costs. The updater stores
+0.319 MiB of numerical statistics vs 0.613 MiB. With
+discovered functions both representations reach 70.04%.
+These are training-stream scores only. Finish the repeats
+as planned.
+
+Freeze the anonymous ridge predictor at the halfway point
+of each order. Evaluate on the same traced dev inputs as
+the fixed-size learner, including all feature and inference
+work. Also evaluate the anonymous refit with functions.
+Compare both with the starting uniform and the given fixed
+prices, plus count-only and standard ridge fitted on the
+same order. Report the warm solver and whole evaluation
+job separately. The cost of acquiring each model is measured
+on the training stream.
+
+* Require identical predictions when the numerical leaves
+  are renamed consistently. The execution language can
+  still perform arithmetic. Test the maintained encoder
+  against the isolated pilot and reproduce both the
+  parameters and the trained vocabulary from the stored
+  ungraded submissions on order 0.
+* Primary is 20 ms at 50k attempts, with alternating order
+  and reversed repetitions per order. Secondary at 50k without
+  the deadline. Pair by generating program across runs.
+  Require a positive 95% interval vs the given fixed
+  prices and positive gain on 4+. Expect the anonymous
+  ridge learner to retain 70% of the standard learner's
+  gain over these fixed prices, and stay within 10% of
+  the latter learner's solver costs. Compare to counting
+  alone at both limits. Require lower or equal cost for
+  any compute advantage. All models are frozen, all
+  answers regraded independently. No locked test.
