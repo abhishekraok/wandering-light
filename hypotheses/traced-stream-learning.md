@@ -780,3 +780,64 @@ the regular price learner. This isolates the final update.
 All regrades agree. See `launch/{validate-work-and-memory.sh,nwverify.py,statform.py}`,
 `nw-stream.json`, `nw-{ungraded,self,refit,ridge,raw}.npz`,
 `nx-*.json`, `audit-nw-stream.json` and `audit-nx.json`.
+
+## Filtering transfers across training groups
+
+**The ungraded profiles save time in the fixed vocabulary.**
+Regenerating the stream independently in each fold reproduces
+100% of programs, attempts, executions and joins. No training
+groups intersect the scored groups. The masks exclude 28.42%
+to 29.34% of recorded work after protecting all submitted
+answers. No grades used in either fit.
+
+| Prices and attempts | Solve | 4+ | Solver CPU s | Summed wall s |
+|---|---:|---:|---:|---:|
+| Refit 50k | 72.63% | 56.32% | 52.04 | 54.75 |
+| Filter 50k | 72.63% | 56.46% | 43.60 | 45.96 |
+| Filter 60k | 73.02% | 56.60% | 49.72 | 52.25 |
+| Filter 65k | 73.06% | 56.74% | 52.52 | 55.19 |
+| Filter 70k | 73.26% | 57.02% | 54.52 | 57.35 |
+| Ridge 50k | 73.06% | 56.32% | 61.85 | 65.07 |
+| Filter 50k | 72.92% | 56.32% | 49.36 | 52.00 |
+| Filter 60k | 73.16% | 56.60% | 56.55 | 59.45 |
+| Filter 65k | 73.26% | 56.74% | 58.86 | 61.89 |
+| Filter 70k | 73.31% | 56.74% | 62.10 | 65.32 |
+
+At 50k the refit saves 16.23% CPU and 16.06% wall, with
+a change of +0.00 points [−0.34, 0.33]. Ridge saves 20.19%
+and 20.08%, with −0.15 [−0.55, 0.24]. Reinvestment at
+60k for refit and 65k for ridge gains +0.39 [−0.05, 0.83]
+and +0.19 [−0.25, 0.64]. Execution counts go up by 12.01%
+and 16.59% respectively. A shorter 20 ms deadline gives
+68.68% → 69.26% [+0.05, +1.13 points] and
+67.90% → 68.73% [+0.24, +1.43 points]. Single timing order,
+intervals over generating programs only. Both cost criteria
+pass on point estimates.
+
+Training on KodCode and scoring other sources at 50k gives
+83.66% with and without the filter for the refit and 83.94%
+for both ridge fits. CPU savings are 19.28% and 22.93%.
+Both are 50.00% on the sparse 4+ slice. At 20 ms the
+respective changes are 80.85% → 81.13% and 80.00% → 80.85%.
+These are frozen solver costs. The stream experiment below
+charges all bookkeeping and learning. A brief encoder check
+on separate cores overlapped part of the run. All independent
+grades agree, no late credit. See
+`launch/{skip-ungraded-holdouts.sh,nk.py,pairfold.py}`,
+`nk*-*.json`, `nk-grouped.json` and `audit-nk*.json`.
+
+### Freeze the cost filter for dev
+
+Freeze the price-only refit and the ridge fit on the complete
+ungraded stream in order 0, each with and without the same
+work filter. The table was learned from that same stream.
+Include fixed prices. Primary at 50k, repeat for timing
+variation. Require 15% less solver CPU and summed wall with
+a drop no larger than half a point. Use medians for costs.
+For a secondary solve claim require a positive paired 95%
+interval and positive 4+ change at covered cost. Try 60k
+and 65k with the mask for reinvestment and a 20 ms deadline
+at 50k in rotated orders. Exclude any training answer that
+can solve the dev task for the beyond-replay check. Use
+the same decomposition-free solver and independent checks.
+No new settings or tuning on evaluation tasks.
