@@ -308,3 +308,58 @@ Prefer the simpler rule within half a point. Report the transfer
 check separately. Repeat any conclusion sensitive to timing.
 Use the same decision criteria for combining with other successful
 training-only pilots. Freeze dev comparisons separately.
+
+## Grouped confirmation, 2026-12-20 Pacific
+
+The cost profile survives the held-out check. Keep the variant
+that protects edges used in verified programs. It gives up some
+speed to the unprotected version, but preserves the 50k score.
+At equal work the unprotected rule has a detectable loss in
+transfer to other sources. The tighter promotion bound and
+constant check together save more than 5% extra CPU at 50k
+with either rule, so retain them for now.
+
+| Profile | 20 ms | 4+ steps at 20 ms | 10k | 15k | 50k | CPU at 50k vs baseline |
+|---|---:|---:|---:|---:|---:|---:|
+| Original delayed learner | 68.00% | 47.47% | 70.19% | — | 73.55% | — |
+| Static rules only | 67.75% | 47.89% | — | — | — | — |
+| Protected, total work | 69.31% | 50.42% | 70.14% | 71.31% | 73.55% | −30.99% |
+| Same without static rules | 69.07% | 50.00% | 70.04% | 71.21% | 73.50% | −22.22% |
+| Unprotected, mean work | 69.17% | 50.56% | 70.00% | 71.02% | 73.21% | −36.53% |
+| Same without static rules | 69.12% | 50.14% | 69.95% | 70.92% | 73.02% | −30.04% |
+| Shuffled mean | 66.73% | 47.47% | — | — | — | — |
+
+At 20 ms the protected rule improves by 1.32 points [0.53, 2.11]
+and saves 6.06% CPU and 8.48% summed wall. At 50k the difference
+is 0.00 [−0.49, 0.48], with 28.59% wall saved. Going from 10k to
+15k with this rule gained 1.12 points but cost 5.99% more CPU.
+For unprotected mean, 15k vs 10k gives +0.83 [0.20, 1.46] with
+7.55% less CPU and 11.92% less wall. Intervals are paired 95%
+bootstraps of generating solutions, unadjusted. One pass per fold,
+alternating order, no missed grades or accepted late answers.
+
+Training on KodCode only, the original, protected and unprotected
+rates on other sources are 80.85%, 82.25% and 81.41% at 20 ms,
+and 84.51%, 83.94% and 83.38% at 50k. The last change is −1.13
+points [−2.35, −0.27]. Both save more than 30% CPU at 50k.
+Independent regrading agrees on 100% of returns. See
+`launch/{cutfold.py,cut-folds.sh,pairfold.py}`, `cut3*.npz`,
+`gc*-*.json`, `audit-gc*.json` and `gc-grouped.json`.
+
+### Can we learn the mask during mining?
+
+Remove the separate profiling pass. Instrument the forward
+searches that train the [counterexample student](traced-counterexample-teacher.md).
+Compare the same protected half-work rule, using all training
+solutions or just the initial ones for protection, with the
+separate 10k profile. Check that observing work changes no
+program and no attempt count. Try visits in place of fuel to
+avoid extra instrumentation. Also check the unprotected mean,
+targeting 45% of work directly, if it helps distinguish a
+cost effect. Check 20 ms and 10k, 50k and reinvestment on tune.
+Prefer the simpler one-pass version if within 0.5 points and
+within 10% of the CPU at fixed attempts. Check held-out groups,
+including transfer, before advancing. If training a student
+does not help, keep the original profile as the reference.
+Compare online [discovery credit](traced-operator-credit.md)
+to the protected rule at the same deadlines.

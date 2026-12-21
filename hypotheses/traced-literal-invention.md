@@ -193,3 +193,9 @@ attempts and grades. All logged answers regrade correctly.
 See `launch/literal-and-students.sh`, `lrep-*.json` and
 `audit-litfixed.json`. The evidence so far supports inferring
 values, without a specific advantage for learning their prices.
+
+The shorter implementation matches the prototype on 100% of
+tune programs, grades and attempted work at 10k and 50k, both
+with and without list constants. Independent replay agrees on
+100% of returned programs. See `launch/{params-small.sh,proposals.py,propilot.py}`,
+`par-*.json` and `audit-param.json`.
