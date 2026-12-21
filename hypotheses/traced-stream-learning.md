@@ -69,3 +69,18 @@ the learner even needs a correctness signal.
    policy and check held-out transfer. No learning on tune or
    dev, no locked test. Evidence including pilot sources and
    digests in `checkpoints/traced-open-20261220/`.
+
+## Check the stream order
+
+A trial with no correctness feedback reached 66.54%, with
+47.47% on 4+ steps. Of all fits submitted, 19.46% were
+incorrect. The learner used all fits, including the errors.
+It updated after 12.5%, 25% and 50% of the groups, inducing
+functions only at the last update. No second search. The
+update digests agree with the paths submitted strictly before
+each batch and the complete group order replays from seed 0.
+Every submitted program regrades identically. The smoke run
+used restricted cores during a separate grading job, so make
+no cost comparison from it. Evidence in
+`launch/{stream-sanity.sh,stream.py}`, `strial-blindlib.json`
+and `audit-strial.json`. Run the comparison from scratch.

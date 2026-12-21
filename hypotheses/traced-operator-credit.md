@@ -105,3 +105,50 @@ bonus without the original threshold on the repeated comparison.
 On held-out groups require a positive gain on 4+ steps and
 overall at the same deadline or after reinvesting demonstrated
 savings. Keep only methods that generalize with minimal setup.
+
+## Paying for discovery vs execution cost
+
+**Tracking cost online improves solves under a short deadline.
+A further benefit from rewarding novel results is uncertain.**
+The table uses the original learned-functions policy on tune.
+Start with 1,024 fuel per word, or scale that allowance by
+the learned price as above. A discovery pays 512. All online
+variants divide work anew within each problem. Costs of
+completed answers include policy inference and expansion.
+
+| Accounts and refill | Mean 20 ms | 4+ at 20 ms | 10k | 50k | 75k | CPU s at 75k |
+|---|---:|---:|---:|---:|---:|---:|
+| Disabled | 64.95% | 51.33% | 70.79% | 72.51% | — | — |
+| 64 | 67.58% | 56.34% | 70.10% | 70.79% | 71.82% | 8.78 |
+| 128 | 65.98% | 52.80% | 69.76% | 71.13% | 71.82% | 9.92 |
+| 256 | 66.44% | 53.69% | 69.76% | 71.13% | 72.16% | 11.88 |
+| Scaled, 64 | 68.27% | 56.93% | 70.45% | 71.13% | 72.16% | 9.04 |
+| 64 plus discovery | 67.81% | 57.23% | 70.45% | 71.82% | 72.51% | 9.21 |
+| Scaled, 16 plus operand discovery | 68.27% | 57.52% | 70.79% | 71.48% | 72.16% | 8.58 |
+| Offline half-work mask | 67.93% | 57.82% | 70.79% | 72.51% | 73.20% | 12.83 |
+
+The disabled 50k cost is 13.35 s CPU and 14.33 s summed wall.
+At 75k the flat 64 plus discovery rule matches its solve rate
+with 9.21 s CPU and 10.09 s wall, but the 20 ms gain over the
+flat rule is only 0.23 points. At 50k the difference is 1.03
+points and at 75k only 0.69. Doubling and quadrupling the
+bonus with a refill of 64 give 66.67% and 66.78% at 20 ms.
+The offline rule at 75k costs 13.68 s wall, slightly below
+the unmodified 50k run. 4.04% of timed calls late, all misses.
+All grades agree with independent replay. Evidence in
+`launch/{discovery-and-replay.sh,credit2.py,credit2-src/}`,
+`ore-*.json` and `audit-ore.json`.
+
+**Next check.** Use the same training folds as the
+[counterexample teacher](traced-counterexample-teacher.md).
+The primary question is whether accounting for work online
+saves time on top of the active student. Compare this student
+with the same student using 64 flat, 64 scaled or 64 plus
+discovery. Measure 20 ms, 10k and 50k with 20k and 75k–100k
+for reinvestment as needed. At 20 ms also check the original
+learned-functions policy and an offline mask. Keep any rule
+with a positive result at matched cost overall and on 4+
+steps. Prioritize the short clock, check transfer across
+sources, and give the extra reward credit only with the
+previously declared margin. Use the simplest if close.
+The existing dev evaluation stays frozen until then.
