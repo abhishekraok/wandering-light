@@ -872,3 +872,38 @@ All training groups accounted for, all returned programs independently
 graded with 100% agreement. See `launch/{skill-growth.sh,replay.py,replay-and-questions.sh,discovery-and-replay.sh}`,
 `early*.json`, `advance.json`, `consolidate.json`, `replay-fit.log`,
 `re-*.json` and `audit-{gr,gr2,re}.json` in the same directory.
+
+## Do the new functions have to remain executable?
+
+**Diagnostic registered on 2026-12-21 Pacific.** At 1M on
+traced dev, learning functions improved on the old learner
+with the same engine. Training on compressed paths changes
+two things. It adds new executable actions and changes the
+prices of existing ones. Does the agent still need to call
+the new actions?
+
+Keep the already frozen model, including the full softmax
+normalization. Remove only the new functions from the executor
+and give every surviving word exactly the same price it
+would have had with the new functions present. Verify this
+property on the shown inputs. Check the original library
+learner and the one trained with corrections separately,
+with the existing delayed, indexed 1M search. Use a fresh
+paired control without the intervention. Repeat on excluded
+training groups at 50k with the same vocabulary as the
+existing fold comparisons. No selection of new settings.
+No locked test. Charge CPU and summed solver wall in both.
+
+I expect at least a point of loss on dev and a positive
+effect of keeping the functions beyond whole-program replay.
+Require a positive paired 95% interval and a positive change
+on 4+ steps for a clear solve effect. Equal attempts isolate an intervention.
+Check the measured costs before drawing timing conclusions.
+Also inspect the new wins over the original price-only policy.
+Distinguish learned calls applied to an intermediate result,
+calls on leaves only, solutions without learned calls
+and indexed solutions where the log may omit the body. Count
+each of the former categories only if the path can be parsed
+as an expression tree. A new caller is evidence of composition,
+but call frequency alone cannot establish a causal effect.
+If disabling all new calls keeps the gain, credit repricing.
