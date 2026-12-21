@@ -156,6 +156,22 @@ over the given fixed prices, below the 70% target.
 
 [Stream](../reports/traced-open-search-20261220/neutral.png) · [Transfer](../reports/traced-open-search-20261220/fixed-memory.png) · [Details](../hypotheses/traced-stream-statistics.md#what-the-initial-prices-buy)
 
+## When to keep what search has learned
+
+Keeping memory on a new random block improves 69.30% to 73.49%
+with 7.47% less total CPU. Changing from non-list to list goals
+loses 1.84 points, even though the reverse direction gains 1.51.
+Clearing only the function table leaves most of the loss.
+
+Resetting when most new requests exceed the old feature ranges
+predicts that asymmetry. It fails on a new partition by number
+of inputs. Every incoming batch triggers a reset, yet retaining
+memory would improve 70.37% to 71.94% with 5.55% less CPU.
+These are paired training streams outside tune. No grades enter
+the learner. Costs include both blocks and learning.
+
+[Figure](../reports/traced-open-search-20261220/retention.png) · [Results](../hypotheses/traced-stream-learning.md#transfer-depends-on-direction)
+
 ## Traced values — learning during search
 
 **Learning from the first answer pays for itself.** On shuffled

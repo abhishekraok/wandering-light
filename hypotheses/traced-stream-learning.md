@@ -1125,3 +1125,34 @@ positive paired interval, a positive 4+ effect and
 both costs covered vs both constant choices. This is a
 new partition of the same training tasks. No further
 adjustments to the rule.
+
+## Coverage is a poor guide to transfer
+
+![Effects of retaining memory](../reports/traced-open-search-20261220/retention.png)
+
+**Reject the proposed reset rule.** On the input partition,
+100% of incoming requests in the first batch fall outside
+some prior feature range in both directions and all orders.
+Retaining memory improves accuracy from 70.37% to 71.94%,
++1.57 points [0.67, 2.47]. It saves 5.55% CPU, 3.23% elapsed
+and 15.56% second-block solver CPU. The 4+ gain is +2.11
+[0.37, 3.90] and the first-batch gain is +7.96 [4.41, 11.68].
+
+| Second block | Reset | Keep | Change in points | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|
+| Single input | 70.22% | 72.66% | +2.44 [1.02, 3.91] | −7.64% | −4.43% |
+| Multiple inputs | 70.46% | 71.53% | +1.08 [−0.08, 2.21] | −3.46% | −2.02% |
+
+As in the earlier test, the membership criterion is applied to
+each source as a whole. The learner can transfer useful action
+preferences across a complete shift on a feature. Using
+the range rule gives 70.37%, with 6.04% more CPU and 4.09%
+more elapsed than always retaining memory. The rule stays
+out of the solver. A stronger test would use the return on
+old knowledge during actual search, charging for collecting
+any such signal. A decision based on shown fits would also
+need checking against the risk of shortcuts.
+
+The first blocks again agree exactly and independent grading
+reproduces all returns. See `launch/{input-shift.sh,arity.py,aritycheck.py,aritybox.py,plot-retention.py}`,
+`ar-{proof,box}.json` and `audit-ar.json` in the same directory.
