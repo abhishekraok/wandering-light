@@ -85,3 +85,55 @@ grading agrees on 100% of returns. See
 `launch/{teacher.py,ce-collect.sh}`, `ce-{ordinary,spread,challenge}.json`,
 corresponding rows and times, and `audit-ce.json`. This measures
 training coverage. Transfer requires a separate comparison.
+
+## First refit on tune
+
+Use one example per verified training task. Map the old solutions
+through the compression pass, keep the new teacher's actions in
+that vocabulary and fit the same conditional model including
+the lifted actions. Normalize total word weight to the original
+sum. Refitting with only the old labels and prices (lifted
+actions excluded) reproduces the old weights exactly.
+
+| Teacher | 10k | 20 ms | 4+ at 20 ms | 50k | 50k CPU s |
+|---|---:|---:|---:|---:|---:|
+| No new labels, original policy | 70.79% | 67.01% | 53.10% | 72.51% | 9.34 |
+| Ordinary search | 70.45% | 68.04% | 54.87% | 72.85% | 7.98 |
+| Spread training examples | 70.10% | 69.07% | 56.64% | 72.85% | 8.11 |
+| Active counterexamples | 71.48% | 70.10% | 58.41% | 73.88% | 8.16 |
+
+This first comparison passes the 20 ms screen. The active teacher
+has the largest gain and costs less than the spread teacher. The
+small score difference between them could be noise. The ordinary
+search refit also saves time. Expanding the learned words and
+relearning the functions gives 69.42% at 10k and 72.16% at 50k
+with the active teacher. Mixing the previous and new full
+policies gives 71.48% and 73.20%. Fitting on only expressible
+trajectories from the extended constant teacher gives 70.79%
+and 73.88%. For the comparison with no new labels, trying to fit
+the prices of lifted actions without any examples of them hurts,
+reaching 68.38% at 10k. No incremental advantage from changing the
+vocabulary. Some deterministic 10k runs overlap the constants
+pilot on separate cores. Independent replay agrees on 100% of
+returns. Evidence in `launch/{distill.py,ce-collect.sh,literal-and-students.sh}`,
+`distill.log`, `student-*.npz`, `st-*.json` and
+`audit-{st10,stfull}.json`.
+
+### Plan to check the active teacher
+
+Repeat 20 ms with the original policy and the three full refits in
+alternating order. Compare a random subset of the new challenge
+labels matched to the ordinary teacher's training size, keeping the
+original normalization. Try selection seeds 0 and 1 and check
+whether the sign agrees. No claim that counterexamples are
+better per label without this comparison. The primary comparison
+is the student using the entire challenge set vs the original
+policy, with the same learned functions. The original screen
+qualified it for a held-out check. Use separate mining, challenges
+and refits for every preexisting training fold. Use 10k, 50k
+and 20 ms with the 50k ceiling. Compare to refitting on the
+ordinary teacher too. Check KodCode transfer. A pooled improvement
+on 4+ steps as well as overall is required at matched cost.
+For combinations with other methods use the original solver with
+the same changes except the new teacher as control. Freeze before
+dev.
