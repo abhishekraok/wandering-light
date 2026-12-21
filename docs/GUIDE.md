@@ -181,6 +181,15 @@ fragment_run run "$dev" "$out/library.json" --slice all --attempts 50000 \
   --solve-ms 20 --timed-joins --lift --joins .1 --model "$out/library.npz"
 ```
 
+Add `--lazy` to either first-fit run to screen each proposal on
+the shortest shown pair. The solver stops at the first mismatch
+and completes a fragment when it can feed a later expression. Only
+full columns merge. Screening and completing the same proposal cost
+one attempt, and the counter for VM executions includes both phases.
+With `--timed-joins` only completed fragments participate in the last
+step. At an attempt cap alone, pending fragments can join on demand.
+Use this mode without `--trace`, `--effect` or multiple fits.
+
 For the paired 50k readout and independent replay, use these commands.
 The optional `--mine` in the audit checks whether any complete training
 program solves each task. It can take longer than search.

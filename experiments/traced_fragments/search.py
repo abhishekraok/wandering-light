@@ -57,6 +57,7 @@ def engine():
         UINT,
         ct.POINTER(ct.c_double),
         ct.POINTER(Contrast),
+        UINT,
         ct.c_int64,
     )
     search.restype = ct.c_int
@@ -64,7 +65,8 @@ def engine():
 
 
 class Solver:
-    def __init__(self, words=None):
+    def __init__(self, words=None, *, lazy=False):
+        self.lazy = lazy
         self.search, self.opcodes = engine()
         self.words = vocabulary() if words is None else words
         specs = []
@@ -90,7 +92,7 @@ class Solver:
         trace=False,
         effect=None,
     ):
-        """Search for fits, optionally tracing one winner or penalizing partial effects."""
+        """Find a fit, optionally deferring execution beyond the cheapest example."""
         start_ns = time.monotonic_ns()
         if not 1 <= len(inputs) <= 16 or len(inputs) != len(outputs):
             raise ValueError("expected 1-16 matched examples")
@@ -100,6 +102,16 @@ class Solver:
             raise ValueError(f"fits must be an integer in [1, {MAX_FITS}]")
         if trace and fits != 1:
             raise ValueError("effect traces require fits=1")
+        if self.lazy and (fits != 1 or trace or effect is not None):
+            raise ValueError(
+                "lazy search requires first-fit search without effects or trace"
+            )
+        if self.lazy:
+            order = sorted(
+                range(len(inputs)), key=lambda i: len(inputs[i]) + len(outputs[i])
+            )
+            inputs = tuple(inputs[i] for i in order)
+            outputs = tuple(outputs[i] for i in order)
         if effect is not None:
             effect = tuple(effect)
             if len(effect) != N_EFFECTS + 1 or not all(map(math.isfinite, effect)):
@@ -151,6 +163,7 @@ class Solver:
                 fits if slots is not None else 0,
                 effect,
                 contrasts,
+                self.lazy,
                 -1
                 if forward_fraction is None
                 else int(remaining_ns * forward_fraction),

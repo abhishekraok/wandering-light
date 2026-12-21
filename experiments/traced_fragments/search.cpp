@@ -5,6 +5,8 @@
 #include "table.hpp"
 
 #include <deque>
+#include <memory>
+#include <ranges>
 
 namespace {
 constexpr unsigned max_cost = 160;
@@ -60,6 +62,18 @@ struct Fragment {
     unsigned ordinal, cost, length;
 };
 
+struct Pending {
+    const Fragment* prefix;
+    const Fragment* suffix;
+    unsigned word;
+    Id first;
+    unsigned cost;
+    bool completed = false;
+    Pending* next = nullptr;
+    const Fragment* retained = nullptr;
+};
+using PendingLayers = std::array<std::vector<Pending>, max_cost+1>;
+
 unsigned emit(const Fragment& f, unsigned* out, unsigned capacity) {
     unsigned n = 0;
     if (f.prefix) n = emit(*f.prefix, out, capacity);
@@ -86,10 +100,12 @@ class Search {
 public:
     Search(FragmentVM& vm, Deadline& deadline, unsigned n, std::uint64_t budget,
            std::uint64_t reserved, Stats& stats, std::span<Fit> fits,
-           const double* effect, Contrast* contrasts, Clock::time_point join_after)
+           const double* effect, Contrast* contrasts, Clock::time_point join_after,
+           bool lazy)
         : vm(vm), deadline(deadline), run(vm, deadline), n(n), limit(budget-reserved),
           reserved(reserved), stats(stats), fits(fits), effect(effect), contrasts(contrasts),
-          join_after(join_after) {}
+          join_after(join_after),
+          pending(lazy ? std::make_unique<PendingLayers>() : nullptr) {}
 
     int solve(WireReader<FragmentVM>& reader, unsigned nw, const Spec* specs,
               Action data, const unsigned* costs, unsigned* out) {
@@ -116,6 +132,7 @@ public:
             const auto body = data.subspan(s.start, s.count);
             moves.push_back({run.prepare(body), s.left, s.right, s.commutes,
                              reserved ? inverse_for(body, s) : Inverse::none});
+            if (pending && s.left) promote_after = std::min(promote_after, costs[i]);
         }
         // Copying an input costs three units, independently of its position.
         current = 3;
@@ -202,6 +219,7 @@ private:
     bool forward(const unsigned* costs) {
         for (current = 1; current <= max_cost; ++current) {
             stats.cost = current;
+            if (pending && current > promote_after) promote(current - promote_after);
             for (unsigned w = 0; w < moves.size(); ++w) {
                 if (costs[w] > current) continue;
                 const unsigned rest = current - costs[w];
@@ -232,6 +250,36 @@ private:
     const Fragment* lookup(const Column& values) const {
         auto found = seen.find(Hash{}(values), [&](Id i) { return bank[i].values == values; });
         return found == seen.end() ? nullptr : &bank[found->second];
+    }
+
+    // A missing complement may have been screened but never needed by
+    // forward search. Group these proposals by their first result once,
+    // preserving cost and proposal order inside each bucket.
+    const Fragment* complement(const Column& values) {
+        auto hit = lookup(values);
+        // Keep a reserved join clock for probing the already complete chart.
+        if (hit || !pending || join_after != Clock::time_point::max()) return hit;
+        if (buckets.empty()) {
+            buckets.resize(1);
+            for (auto& layer : std::views::reverse(*pending)) {
+                for (auto& p : std::views::reverse(layer)) {
+                    deadline.tick();
+                    if (p.first >= buckets.size()) buckets.resize(p.first + 1);
+                    p.next = buckets[p.first];
+                    buckets[p.first] = &p;
+                }
+            }
+        }
+        if (values[0] >= buckets.size()) return nullptr;
+        auto& head = buckets[values[0]];
+        while (head) {
+            deadline.tick();
+            auto& p = *head;
+            head = p.next;
+            const auto* candidate = materialize(p, true);
+            if (candidate && candidate->values == values) return candidate;
+        }
+        return nullptr;
     }
 
     static bool invert_number(Inverse inverse, std::int64_t goal, std::int64_t left,
@@ -269,7 +317,7 @@ private:
                 right[i] = vm.values.integer(value);
             }
         }
-        return lookup(right);
+        return complement(right);
     }
 
     bool finish(const unsigned* costs, bool& spent) {
@@ -311,7 +359,9 @@ private:
                         vm.values[vm.values[pair.tail].head].kind != Kind::integer) break;
                     left[i] = pair.head;
                     right[i] = vm.values[pair.tail].head;
-                    if (i + 1 == n) consider(w, lookup(left), lookup(right));
+                    if (i + 1 == n) {
+                        if (auto a = complement(left)) consider(w, a, complement(right));
+                    }
                 }
             } else if (inverse != Inverse::none && inverse != Inverse::pair &&
                        moves[w].left == args) {
@@ -325,12 +375,24 @@ private:
         for (unsigned cost = 2; cost <= 2 * max_cost && cost < best.cost && !exhausted; ++cost) {
             for (unsigned w : inverse_words) {
                 if (cost <= costs[w] || cost - costs[w] > max_cost) continue;
-                for (auto a : layers[cost-costs[w]][args]) {
-                    if (!probe()) {
-                        exhausted = true;
-                        break;
+                const auto layer = cost - costs[w];
+                auto visit = [&](const Fragment* a) {
+                    if (!probe()) exhausted = true;
+                    else consider(w, a, right_operand(moves[w].inverse, *a));
+                };
+                for (auto a : layers[layer][args]) {
+                    visit(a);
+                    if (exhausted) break;
+                }
+                // Pending left operands follow the same order as in eager
+                // search. A previous complement lookup may have filled one.
+                if (!exhausted && pending && join_after == Clock::time_point::max()) {
+                    for (auto& p : (*pending)[layer]) {
+                        deadline.tick();
+                        if (vm.values[p.first].kind != kind) continue;
+                        if (auto a = materialize(p, true)) visit(a);
+                        if (exhausted) break;
                     }
-                    consider(w, a, right_operand(moves[w].inverse, *a));
                 }
                 if (exhausted) break;
             }
@@ -344,12 +406,10 @@ private:
 
     bool record(const Column& values, const Fragment* a, const Fragment* b, unsigned w,
                 bool terminal = false) {
-        const unsigned length = 1 + (a ? a->length : 0) + (b ? b->length : 0);
-        if (bank.size() >= bad) throw ArenaFull{};
-        Fragment fragment{values, a, b, w, static_cast<unsigned>(bank.size()), current, length};
+        auto fragment = make_fragment(values, a, b, w, current);
         if (values == target) {
             if (!terminal && !fits.empty()) {
-                if (length > path_limit) return false;
+                if (fragment.length > path_limit) return false;
                 auto& fit = fits[stats.fits++];
                 fit.length = emit(fragment, fit.path, path_limit);
                 fit.cost = current;
@@ -364,27 +424,113 @@ private:
             // The goal can occur inside another fitting program too.
             // Keep the first such effect in the chart while looking for more.
         }
+        retain(fragment);
+        return false;
+    }
+
+    Fragment make_fragment(const Column& values, const Fragment* a, const Fragment* b,
+                           unsigned w, unsigned cost) const {
+        if (bank.size() >= bad) throw ArenaFull{};
+        const unsigned length = 1 + (a ? a->length : 0) + (b ? b->length : 0);
+        return {values, a, b, w, static_cast<unsigned>(bank.size()), cost, length};
+    }
+
+    const Fragment* retain(Fragment& fragment, bool join_only = false) {
+        const auto& values = fragment.values;
         auto kind = vm.values[values[0]].kind;
-        if (kind != Kind::integer && kind != Kind::list) return false;
+        if (kind != Kind::integer && kind != Kind::list) return nullptr;
         bool varies = false;
         for (unsigned i = 0; i < n; ++i) {
             const Value& v = vm.values[values[i]];
-            if (v.kind != kind || v.depth > 2) return false;
+            if (v.kind != kind || v.depth > 2) return nullptr;
             varies |= values[i] != values[0];
         }
         // Avoid filling the chart with constant functions. Keep input copies
         // and literal pushes even when their observed results are constant.
-        if (a && !varies && n > 1) return false;
-        if (lookup(values)) return false;
-        if (effect && a) {
+        if (fragment.prefix && !varies && n > 1) return nullptr;
+        if (lookup(values)) return nullptr;
+        if (effect && fragment.prefix) {
             fragment.cost += effect_penalty(values);
-            if (fragment.cost > max_cost) return false;
+            if (fragment.cost > max_cost) return nullptr;
         }
         bank.push_back(fragment);
         seen.emplace(Hash{}(values), fragment.ordinal);
         ++stats.retained;
-        layers[fragment.cost][kind == Kind::integer ? 1 : 2].push_back(&bank.back());
+        // finish() may still be iterating a layer.
+        if (!join_only) {
+            layers[fragment.cost][kind == Kind::integer ? 1 : 2].push_back(&bank.back());
+        }
+        return &bank.back();
+    }
+
+    Id evaluate(unsigned w, const Fragment* a, const Fragment* b, unsigned i) {
+        const Id left = a ? a->values[i] : 0;
+        const Id right = b ? b->values[i] : 0;
+        // A word has fixed arity, so zero can fill unused slots.
+        const auto k = (std::uint64_t{w} << (2 * value_bits)) |
+                       (std::uint64_t{left} << value_bits) | right;
+        if (auto found = memo.find(k); found != memo.end()) return found->second;
+        ++stats.executions;
+        vm.stacks.reset();
+        Id args = 0;
+        if (a) args = vm.stacks.push(0, left);
+        if (b) args = vm.stacks.push(args, right);
+        Id stack = run.run(moves[w].body, args);
+        const Id value = stack == bad || vm.stacks[stack].height != 1
+            ? bad : vm.stacks[stack].value;
+        if (memo.size() < transition_capacity) memo.emplace(k, value);
+        return value;
+    }
+
+    // A proposal is charged once at screening. Every VM miss is charged
+    // where it runs, including the work deferred to a later cost layer.
+    bool screen(unsigned w, const Fragment* a, const Fragment* b) {
+        const Id first = evaluate(w, a, b, 0);
+        if (first == bad) return false;
+        if (first == target[0]) {
+            unsigned i = 1;
+            for (; i < n; ++i) {
+                Id result = evaluate(w, a, b, i);
+                if (result == bad) return false;
+                if (result != target[i]) break;
+            }
+            if (i == n) return record(target, a, b, w);
+        }
+        const auto& value = vm.values[first];
+        if (value.depth <= 2 && (value.kind == Kind::integer || value.kind == Kind::list)) {
+            (*pending)[current].push_back({a, b, w, first, current});
+        }
         return false;
+    }
+
+    const Fragment* materialize(Pending& p, bool join_only) {
+        if (p.completed) return p.retained;
+        p.completed = true;
+        Column values{};
+        values[0] = p.first;
+        for (unsigned i = 1; i < n; ++i) {
+            values[i] = evaluate(p.word, p.prefix, p.suffix, i);
+            if (values[i] == bad) return nullptr;
+        }
+        auto fragment = make_fragment(values, p.prefix, p.suffix, p.word, p.cost);
+        p.retained = retain(fragment, join_only);
+        return p.retained;
+    }
+
+    void promote(unsigned cost) {
+        // Visit older layers first, preserving the eager representative and
+        // its order relative to other retained effects, including input copies.
+        auto& proposals = (*pending)[cost];
+        if (proposals.empty()) return;
+        if (stats.attempts == limit) throw BudgetSpent{};
+        for (std::size_t j = 0; j < proposals.size(); ++j) {
+            deadline.tick();
+            if (j % 16 == 0 && join_after != Clock::time_point::max() &&
+                Clock::now() >= join_after) throw BudgetSpent{};
+            materialize(proposals[j], false);
+        }
+        std::vector<Pending>().swap(proposals);
+        if (join_after != Clock::time_point::max() && Clock::now() >= join_after) throw BudgetSpent{};
     }
 
     bool apply(unsigned w, const Fragment* a, const Fragment* b, bool terminal = false) {
@@ -396,28 +542,10 @@ private:
              stats.attempts % 16 == 0 && Clock::now() >= join_after)) throw BudgetSpent{};
         ++stats.attempts;
         stats.join_attempts += terminal;
+        if (pending && !terminal) return screen(w, a, b);
         Column values{};
         for (unsigned i = 0; i < n; ++i) {
-            const Id left = a ? a->values[i] : 0;
-            const Id right = b ? b->values[i] : 0;
-            // A word has fixed arity, so zero can fill unused slots.
-            const auto k = (std::uint64_t{w} << (2 * value_bits)) |
-                           (std::uint64_t{left} << value_bits) | right;
-            auto found = memo.find(k);
-            Id value;
-            if (found != memo.end()) {
-                value = found->second;
-            } else {
-                ++stats.executions;
-                vm.stacks.reset();
-                Id args = 0;
-                if (a) args = vm.stacks.push(0, left);
-                if (b) args = vm.stacks.push(args, right);
-                Id stack = run.run(moves[w].body, args);
-                value = stack == bad || vm.stacks[stack].height != 1
-                    ? bad : vm.stacks[stack].value;
-                if (memo.size() < transition_capacity) memo.emplace(k, value);
-            }
+            const Id value = evaluate(w, a, b, i);
             if (value == bad) return false;
             values[i] = value;
         }
@@ -435,6 +563,9 @@ private:
     const double* effect;
     Contrast* contrasts;
     Clock::time_point join_after;
+    std::unique_ptr<PendingLayers> pending;
+    std::vector<Pending*> buckets;
+    unsigned promote_after = max_cost;
     unsigned current = 0;
     Column target{};
     Fragment winner{};
@@ -453,10 +584,12 @@ extern "C" int fragment_search(const std::int64_t* wire, std::size_t length, uns
         unsigned nw, const Spec* specs, const std::uint8_t* data, std::size_t size,
         const unsigned* costs, std::uint64_t budget, std::uint64_t reserved, std::int64_t timeout_ns,
         unsigned* program, Stats* stats, Fit* fits, unsigned fit_capacity,
-        const double* effect, Contrast* contrasts, std::int64_t join_after_ns) {
+        const double* effect, Contrast* contrasts, unsigned lazy,
+        std::int64_t join_after_ns) {
     if (!wire || !n || n > max_examples || !nw || nw > max_actions ||
         !specs || !data || !program || !stats || !costs || reserved > budget ||
-        fit_capacity > max_fits || (fit_capacity && (!fits || contrasts))) return -2;
+        fit_capacity > max_fits || (fit_capacity && (!fits || contrasts)) ||
+        (lazy && (fit_capacity || effect || contrasts))) return -2;
     try {
         const auto start = Clock::now();
         Deadline deadline(start + std::chrono::nanoseconds(timeout_ns));
@@ -466,7 +599,7 @@ extern "C" int fragment_search(const std::int64_t* wire, std::size_t length, uns
         FragmentVM vm;
         WireReader reader(wire, length, vm, deadline);
         Search search(vm, deadline, n, budget, reserved, *stats, {fits, fit_capacity},
-                      effect, contrasts, join_after);
+                      effect, contrasts, join_after, lazy);
         return search.solve(reader, nw, specs, Action(data, size), costs, program);
     } catch (const DeadlineReached&) { return -3; }
       catch (const UnsupportedExamples&) { return -4; }

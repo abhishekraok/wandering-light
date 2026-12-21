@@ -202,6 +202,11 @@ def main():
         help="give list-valued goals half the attempts for inferred loop bodies",
     )
     parser.add_argument("--lift", action="store_true")
+    parser.add_argument(
+        "--lazy",
+        action="store_true",
+        help="screen on the shortest pair and complete fragments when needed",
+    )
     parser.add_argument("--skip-solved", type=Path, nargs="+")
     parser.add_argument("--fits", type=int, default=1)
     parser.add_argument("--ranker", type=Path)
@@ -217,6 +222,8 @@ def main():
         not 1 <= args.solve_ms < 120000 or args.fits != 1
     ):
         parser.error("--solve-ms requires 1-119999 milliseconds and --fits 1")
+    if args.lazy and (args.fits != 1 or args.trace or args.effect):
+        parser.error("--lazy requires first-fit search without effects or trace")
     if args.indexed and (args.attempts < 2 or args.fits != 1 or args.trace):
         parser.error(
             "--indexed needs a first-fit attempt budget of at least two, without a trace"
@@ -245,7 +252,7 @@ def main():
         meta["model_sha256"] = sha256(args.model)
         meta["training"] = json.loads(str(model["metadata"]))
         words.extend(learned_words(meta["training"].get("extra", [])))
-    solver = Solver(words)
+    solver = Solver(words, lazy=args.lazy)
     policy = Policy(
         solver.words,
         model,

@@ -585,3 +585,34 @@ it restores agreement with ≥20% savings on CPU and wall. Check
 functions meets the original gates, confirm on the existing training
 folds using both matching policies for each fold. Check both compute
 measures at equal budget and at 15k vs 10k before freezing dev.
+
+### Both operands on tune
+
+The [implementation](../experiments/traced_fragments/search.cpp)
+stores a pending expression once. It checks for a direct fit on the
+shortest pair first, stopping on a discrepancy. Before the expression
+can be used again it completes the column in the original cost order.
+Only complete columns can merge. In an untimed join a pending
+left operand can enter in its original position and pending right
+operands with the required first result can finish on demand. With
+a reserved join clock we probe the completed chart only.
+
+Against eager search the returned program, grade, attempt count and
+probe count each agree 100% on tune at 10k, 15k and 50k. Synthetic
+checks agree 100% with and without joins. At 10k eager solve
+wall / CPU cost is 5.55 / 5.30 s, eager with the same sorting
+5.47 / 5.22, deferred 3.76 / 3.58. At 50k the respective costs are
+15.22 / 14.50, 15.11 / 14.44 and 10.44 / 9.97. Comparison with the
+same sort isolates the savings from delaying execution.
+The independent grader agrees on 100% of returned programs. No timing
+overruns scored. The timing comparison is still a distinct search
+because of incomplete columns at the join cutoff.
+Evidence `launch/{sortctl.py,diff-joined.py,lz-both.patch}`,
+`two-*.json`, `audit-lc.json`, `audit-two.json` and
+[regression tests](../tests/test_traced_fragment_lazy.py).
+
+With learned functions solve rate on tune is 70.79% and 71.48% at
+10k and 15k, but 72.51% at 50k against 73.20% without them.
+Keep both variants in the grouped check. Use the same held-out folds
+and family holdout as above. Measure 20 ms, 10k, and 15k delayed
+against 10k eager. Compare to delaying alone at each cap.
