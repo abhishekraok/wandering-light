@@ -48,3 +48,48 @@ grader or the execution contract.
 Evidence, including the experimental engine under
 `launch/`, stays under
 `checkpoints/learning-value-20261221/` in the main checkout.
+
+## Cache hits pay for the lookup
+
+![Inner computation reused on tune](../reports/learning-value-20261221/memo-pilot.png)
+
+All arms give 73.88%. Every program, proposal count, execution
+count and recorded grade agrees with the original and grades
+were independently replayed. A table holding 16,384 entries
+costs 320 KiB per active request, plus 2 KiB of statistics
+in the adaptive version. Using the whole table unconditionally
+costs 31.25% less solver CPU and 32.39% less summed wall time
+than the original. These are single measurements. Repeating
+the original moved CPU by +4.57%. With 4096 slots, caching all
+saves 29.58% CPU, caching successful calls costing at least
+eight fuel saves 25.57%, and predicting whether to cache from
+past cost or reuse saves 26.41%. With 16,384 slots the last
+two save 26.47% and 29.04%. No evidence that learning where
+to look adds value. This is an execution improvement, which
+can be combined with the learned policy.
+
+The key is an immutable quotation (including captured values),
+call depth, arity and input value IDs. Scratch stacks are never
+reused as values. Synthetic checks included collisions, captured
+operands and fuel exhaustion. Each successful hit debits the
+same fuel as a miss, falling back to execution if the allowance
+is smaller. An exact match is required after hashing. See
+`launch/{memo-src/,memo.py,memo-mc.sh,memocheck.py,plot-memo-pilot.py}`,
+`mc-*.json`, `mc-proof.json` and `audit-mc.json`.
+
+### Timing confirmation, before running
+
+Rotate the unmodified solver, both sizes of cache-all and
+adaptive at 16,384 entries on tune. Repeat at 50k, 10k and
+20 ms with 50k ceiling using the same timed joins as the
+[corrected student](traced-counterexample-teacher.md).
+Use the registered criteria and compare solve and 4+ at
+the deadline. Prefer the smaller table within 3% of the
+best solver CPU at 50k if it preserves accuracy. Also
+check first-answer identity on the training folds that
+were excluded when fitting their policies. Validate
+the native call on v4 witnesses before integration.
+Stop the adaptive branch unless it beats unconditional
+as registered. Test whether the saving can be spent on
+additional search at a fixed cost with a frozen dev
+contrast only after this confirmation.
