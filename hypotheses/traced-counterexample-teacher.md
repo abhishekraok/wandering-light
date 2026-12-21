@@ -617,3 +617,48 @@ and `archive-union.log`. The first separate replay was interrupted.
 A fresh union replay completed with 0.00% uncertain classifications.
 The shell stopped during subsequent stream comparisons. Those
 were completed separately with `launch/finish-archive.sh`.
+
+## Repeated dev costs at fixed work
+
+**The 75k student reaches 65.67% with less median solver
+CPU and wall than 64.83% for the original library.** The
+difference of +0.83 points [−0.36, 2.14] is inconclusive.
+Similarly, at 50k the difference is +1.00 [0.00, 2.05].
+The clearer benefit of learning from counterexamples is
+[at short deadlines](#correcting-a-training-fit-helps-at-20-ms-on-dev).
+
+| Attempt cap | Fixed | Library | Student | 4+ student | Library CPU / wall s | Student CPU / wall s |
+|---|---:|---:|---:|---:|---:|---:|
+| 10k | 51.83% | 60.33% | 61.17% | 35.00% | 11.29 / 11.97 | 10.12 / 10.72 |
+| 50k | 59.50% | 64.00% | 65.00% | 39.33% | 35.30 / 37.07 | 31.56 / 33.14 |
+| 75k | 61.67% | 64.83% | 65.67% | 40.33% | 48.38 / 50.44 | 44.32 / 46.55 |
+| 100k | 61.83% | 65.00% | 65.83% | 40.67% | 61.19 / 64.24 | 55.53 / 58.23 |
+
+The library at the same cap covers both student costs
+throughout. At 75k the reductions are 8.39% and 7.72%,
+below the speed threshold. VM executions fall only 1.18%.
+The 75k change at 4+ is +1.33 [−0.68, 3.56], on problems
+beyond replay +1.35 [−0.23, 3.09] and on other sources
++0.54 [−0.79, 1.92]. An extra round of ordinary verification
+gives 60.67%, 64.83% and 65.17% at 10k, 50k and 75k.
+For context, fixed search given enough extra attempts to
+cover both solver clocks scores 54.00% at 15k, 61.67% at
+75k, 61.83% at 100k and 62.33% at 125k.
+
+The [earlier eager learner](traced-open-search.md#repeated-costs-on-dev)
+at 50k reaches 62.67% with 53.32 CPU and 56.03 summed
+wall seconds. At 75k the student gains +3.00 [0.85, 5.29],
++4.33 [0.94, 8.08] at 4+ and +3.60 [0.90, 6.45] beyond
+replay. Solver CPU falls 16.88%, summed wall falls 16.92%
+and VM executions fall 6.38%. With process start and grading
+the reductions are 12.38% and 11.49%. This combines learning
+functions, corrections and delaying execution. The student
+at 100k exceeds both costs of the 50k eager reference.
+
+All repeated cells reproduced programs, actions, attempts,
+executions and grades exactly. Use clock medians for repeated
+cells at 50k to 100k, single measurements at lower caps,
+125k and for the extra ordinary pass. Host load varied.
+Regrading agrees on every returned program. Evidence
+`launch/cost-repeats.sh`, `adr*-*.json`, `adr-summary.json`
+and `audit-adr.json` in the same folder.
