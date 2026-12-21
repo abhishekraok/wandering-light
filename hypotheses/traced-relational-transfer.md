@@ -280,3 +280,32 @@ features on traced. Compare to the fixed standard table
 at 75k and 100k too, using the earlier timing controls.
 This distinguishes an advantage over learning only the
 frequency distribution from recovering the human prior.
+
+## Timing repeats and a shared implementation
+
+The initial short-clock difference was sensitive to the
+order of the runs. On pooled excluded groups at 20 ms the
+rotated means are 59.91% fixed, 69.36% standard and 68.39%
+anonymous. The latter varies from 68.29% to 68.44% and
+improves over fixed by +8.48 points [6.84, 10.17]. Relative
+to the standard encoder the change is −0.97 [−1.90, −0.05].
+This gets inside one point by the mean but leaves a real
+possibility of a larger loss. For KodCode training and other
+sources the corresponding rates are 74.46%, 81.60% and
+81.78%. All answers replayed. See
+`launch/{repeat-relations.sh,repeats-relations.py}`,
+`rj-repeats.json` and `audit-rj*.json`.
+
+The [maintained stream](../experiments/traced_fragments/stream.py)
+now accepts `--stream-relations` and saves the encoder choice
+in the model. Training features agree with the pilot on
+100% of the checked non-tuning training inputs. Rebuilding
+the first order from its submissions reproduces 100% of
+the parameters for anonymous ridge, the ordinary refit
+and the refit with functions. This supplies the order 0
+frozen models with the same encoder marker. The
+[adapter](../experiments/traced_fragments/policy.py)
+passes the rename check including examples with shared
+new symbols. See `launch/relational-replay.py`,
+`relational-port.json`, `adapter-check.log` and
+`rd0-x*-port.npz`.
