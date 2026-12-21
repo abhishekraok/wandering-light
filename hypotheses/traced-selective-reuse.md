@@ -106,3 +106,31 @@ failed to locate a copied header when hashing the inputs to
 the compiler. The corrected cache tracks every header for
 each build. See `launch/{v4-parity.sh,witness-parity.sh,witness_cache.py,check-witness.py}`,
 `v4mc.log` and `witnessmc.json`.
+
+## Repeated costs on tune
+
+Both sizes of unconditional caching pass both screens.
+Use **4096 entries** for the held-out check. Its median
+solver CPU was 2.9992% above the larger table at 50k,
+just inside the registered 3% range. This cutoff selects
+a memory footprint, with no evidence of a sharp threshold in
+performance. The 10k and 50k comparisons have identical
+programs, attempts and grades, at 71.48% and 73.88%.
+At 20 ms no late answers counted. Independent grading agreed
+on 100% of returns.
+
+| Method | Solver CPU at 10k | Solver CPU at 50k | Summed wall at 50k | Solve at 20 ms | 4+ at 20 ms |
+|---|---:|---:|---:|---:|---:|
+| Unmodified | — | — | — | 68.90% | 56.19% |
+| Cache all, 80 KiB | −30.79% | −30.16% | −30.27% | 70.27% | 58.41% |
+| Cache all, 320 KiB | −34.39% | −32.19% | −32.17% | 70.70% | 58.85% |
+| Adaptive, 322 KiB | −31.54% | −30.12% | −30.15% | 70.45% | 58.41% |
+
+For the selected size the gain at the deadline is +1.37 points
+[0.00, 2.80] over the original. Job CPU and elapsed fall 20.71%
+and 17.19% at 50k and 3.37% and 1.33% at 20 ms. The adaptive
+version never beats caching all at its size. Drop it. See
+`launch/{memo-repeats.sh,memo-repeats.py}`, `mr-proof.json`,
+`mr-*.rows.jsonl` and `audit-mr.json`. Time differences use
+medians in rotated orders, solve rates use means and intervals
+cluster by parent across repeats.

@@ -126,3 +126,42 @@ training grades. Use a deterministic prefix whenever possible,
 and charge any abandoned probes. Give the first-fit control
 60k, 75k, 100k or 150k attempts if needed to cover both clocks.
 Retain the original advancement criteria.
+
+## Fitting a preference rule on disagreements
+
+**The tune winner loses on the other training groups.**
+Shallow trees given only behavior on the artificial tests,
+without search cost or program tokens, reach 74.91% on tune,
++1.03 points and +1.77 on 4+. This uses up to eight fits,
+4096 further attempts and eight probes, with no margin before
+switching. The same rule drops from 75.69% to 75.21%
+overall and loses 0.56 points at 4+ when each mining fold's
+selector only sees the other folds. The upstream search
+policies for those other folds can include the current fold,
+so this latter readout is diagnostic only.
+
+Across the registered settings, the best tune change using
+path features alone was +0.69 points, path with task or
+validity +0.34, path plus agreement +0.69, path plus observed
+relations +0.69 and the full feature set +0.69. The best
+change on internal validation with all features was +0.39
+points, losing 0.34 on tune. Each maximum is optimistic.
+Tests use local edits, changing leaves or combining arguments.
+No synthesized input has an oracle label. Program behavior is
+evaluated in a bounded VM on requests generated only from
+the shown stacks. No evaluation task or grade is used in fitting.
+
+The live winner reproduces the offline choices exactly, with
+27.36% more solver CPU and 23.76% more attempts used. With
+the same collection and tree learner, program features give
+73.88%, all features give 74.23%. Original 75k first fit gives
+74.57% with 28.87% more solver CPU. At 100k the control
+reaches 75.26%. The original 50k job included the first
+compilation of its engine in this block. Check all clocks
+again with warm binaries and rotating order, since the
+75k comparison is close. Every grade checked.
+
+See `launch/{probe-src/,behavioral.py,prepare-vh.py,pref-vh.py,export-judge.py,judge.py,judge-tune.sh,check-judge.py}`,
+`vprep.jsonl.gz`, `vfit.json`, `vtree.json`, `vt-proof.json`
+and `audit-vt.json`. The offline sweep overlapped a witness
+replay. It supplies no timing comparison.

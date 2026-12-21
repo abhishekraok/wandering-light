@@ -208,3 +208,60 @@ streams, separate from the traced benchmark. See
 adopting this in the typed solver, require exact paths and
 work on these same comparisons for the integrated method
 and unchanged forward control.
+
+## Can learned reverse operations replace the handwritten table?
+
+On traced training search **3.57% of eligible completed
+pairs** gave the original argument back. Reverse twice,
+increment then decrement, and subtract then add back the
+shared argument are examples. Learned joins check the
+forward result on every shown example before submission.
+The word price model, tagged operators and library are
+identical for all methods. The table below is tune, 50k.
+
+| Terminal procedure | Solve | 4+ | Change in solver CPU vs handwritten |
+|---|---:|---:|---:|
+| No backward search | 70.79% | 61.95% | −15.01% |
+| Handwritten | 73.88% | 64.60% | — |
+| Disabled learning in pilot build | 73.88% | 64.60% | +1.74% |
+| Cheap partner | 71.13% | 61.06% | +11.78% |
+| Shuffled partners, 20% cutoff | 72.16% | 61.95% | +20.00% |
+| Learned only, 20% cutoff | 74.23% | 65.49% | +13.80% |
+| Learned only, 80% cutoff | 74.23% | 65.49% | +9.08% |
+| First half learned, 80% cutoff | 74.57% | 66.37% | +3.26% |
+
+For each allocation of the reserve, the cutoffs 0%, 20%
+and 80% give identical aggregate scores. A quarter of the
+reserve before the handwritten procedure also gives 74.57%.
+The hybrid misses the one-point improvement criterion and
+the learned-only method needs less work or a cost-covered
+control. A single 50k training pass with observations
+costs 65.69 CPU s and 9.62 elapsed s including all solving.
+This pass also returns programs. It does not measure the
+incremental cost of recording pairs.
+
+The disabled variant agrees exactly with the unmodified
+engine and all grades replayed independently. See
+`launch/{cycles-src/,cycle.py,cycle-cyt.sh,cycle-check.py}`,
+`cyt-{profile,proof}.json`, `cyt-*.rows.jsonl` and
+`audit-cyt{,-profile}.json`.
+
+### Stop proposing predecessors earlier
+
+Keep the same forward frontier at 45k. A contribution from
+a quarter of the reserve suggests that we can eliminate
+most of the 5k reverse work. Try 128, 512, 1024 and 2048
+calls including checks, leaving unused work unspent.
+Keep the selected partners fixed at 80% and include the
+handwritten comparison at each allowance. Check the stronger
+control with 10%, 25% more total search if either clock
+makes coverage necessary. Compare both to the original
+handwritten 50k procedure. Prefer the smallest reverse
+budget within half a point overall and at 4+, saving both
+job CPU and time. Verify the full 50k result with extra
+control budget regardless. If a comparison passes, repeat
+on held-out training folds against no joins, the strongest
+handwritten and shuffled controls. The empirical test of
+learning requires positive intervals over sources against
+the unlearned *generic* controls. Compare separately
+against the domain knowledge in the existing solver.
