@@ -145,3 +145,75 @@ held-out protocol above. If an anonymous learner passes
 the transfer screen, check the full loop with uniform
 initial prices. The previous submissions still depend on
 the standard encoder in this held-out test.
+
+## Holding out the generating program
+
+**Anonymous relations retain more than 90% of the gain** at
+both deterministic budgets on excluded groups. Each fold
+gets its own training searches, vocabulary and fit. The
+learner uses the same earlier ungraded submissions for
+all feature comparisons within that fold, and the group
+that produced a request cannot teach its own prices.
+
+| Predictor | 10k | 50k | 4+ at 50k | 50k CPU s | 50k wall s | 20 ms |
+|---|---:|---:|---:|---:|---:|---:|
+| Fixed, original language | 60.20% | 67.17% | 46.77% | 63.71 | 67.03 | 59.47% |
+| Frequency with functions | 65.81% | 71.70% | 54.92% | 64.05 | 67.36 | 64.69% |
+| Standard | 70.48% | 73.70% | 57.87% | 53.66 | 56.40 | 69.46% |
+| Sets, penalty 4 | 68.83% | 72.82% | 56.04% | 59.00 | 62.11 | 68.19% |
+| Across examples | 69.51% | 73.36% | 56.60% | 58.56 | 61.61 | 68.44% |
+| Simple order | 69.26% | 73.16% | 56.74% | 56.56 | 59.59 | 68.44% |
+| Across examples and order | 69.65% | 73.21% | 56.46% | 56.32 | 59.28 | 68.83% |
+
+Relative to fixed search, anonymous relations across examples
+give +9.30 points [7.61, 11.04] at 10k and +6.19 [4.57, 7.85]
+at 50k, retaining 90.52% and 94.78% of the gain of standard
+training. The gains on longer tasks are +15.03 [11.72, 18.43]
+and +9.83 [6.63, 13.10]. With the functions held fixed they
+add +1.66 [0.49, 2.81] over frequency at 50k. Relative to
+standard the additional CPU is 4.26% and 9.12%, the additional
+summed wall is 3.68% and 9.23%. At 20 ms the 1.02 point gap
+to standard just misses the replacement criterion.
+
+| KodCode training, other sources | 10k | 50k | 20 ms |
+|---|---:|---:|---:|
+| Fixed | 73.80% | 79.72% | 74.37% |
+| Frequency | 80.56% | 82.54% | 80.85% |
+| Standard | 81.97% | 85.07% | 81.41% |
+| Sets, penalty 4 | 82.54% | 85.07% | 81.69% |
+| Across examples | 83.38% | 85.35% | 81.97% |
+| Simple order | 82.54% | 85.35% | 80.56% |
+| Across examples and order | 83.66% | 85.63% | 82.82% |
+
+Across examples adds +5.63 [2.74, 8.73] over fixed and
++2.82 [0.57, 5.22] over frequency at 50k in this source
+transfer. The longer slice is sparse with no difference
+among methods. CPU is 11.41% higher and wall 11.33% higher
+than standard at 50k, exceeding the target here. Keep the
+default. All grades replayed, and late returns received
+no credit. See `launch/{relation-holdouts.sh,relb.py,pairfold.py}`,
+`rc*-*.npz`, `rc*-*.json`, `rc-grouped.json` and
+`audit-rc*.json` in the same directory.
+
+### Follow-up on the short deadline and uniform prices
+
+Because the 20 ms gap is close to the threshold, repeat
+the fixed, standard and anonymous comparisons in rotated
+order. Report the mean and range, leaving the initial test
+above. The other-source cost and the first reading stand.
+
+The anonymous policy passes the transfer screen but its
+training paths still depended on the earlier learner. As
+planned, now start with equal prices. Fit from only the
+observed leaf relations and the learner's own first answers.
+Use first encounters only at 50k. Include the ordinary refit,
+the [fixed-size update](traced-stream-statistics.md) and the
+refit with discovered functions. Compare each to the same
+update on standard features. Check against both starting
+tables and plain counting. Compare whole CPU and elapsed
+including the fits. If the anonymous learner beats its
+uniform control on both solve rate and cost, repeat orders
+1 and 2, and evaluate the amount of its improvement explained
+by frequency alone. Keep the 70% retention criterion, compare
+paired intervals by group, and weigh the simpler update first.
+No test or dev selection.
