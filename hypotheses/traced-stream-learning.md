@@ -874,3 +874,41 @@ tolerance. With the 20 ms deadline the refit moves
 All grades matched replay, late runs got no credit. See
 `launch/ungraded-cost-dev.sh`, `nm-*.monotonic.json`,
 `nm-summary.json` and `audit-nm.json`.
+
+### Filtering before the next batch
+
+**A CPU saving can disappear on the elapsed clock.**
+The pilot started with a fresh profile each time and zero
+suppression. It fit at the same 12.5%, 25% and 50% boundaries
+as the unfiltered models. The first mask dropped 32.77%
+of past work after protecting the submitted solutions.
+Before using any new mask, only earlier work and earlier
+submissions were available. The full history mask kept
+more of the savings than using only the most recent batch.
+
+| First order at 50k | No filter | All work | CPU change | Elapsed change | Recent only | CPU change | Elapsed change |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Price refit | 71.07% | 70.77% | −11.28% | +1.55% | 70.92% | −7.73% | +2.57% |
+| Learn functions | 71.85% | 71.46% | −7.36% | +1.76% | 71.70% | −6.52% | +2.85% |
+| Ridge | 71.07% | 70.68% | −13.82% | +1.59% | 70.82% | −8.93% | +2.99% |
+
+Recording alone changes elapsed by +5.51% to +8.08%.
+This includes using batched dispatch to collect counters.
+All comparisons to plain search charge the counters and
+dispatch. With recording alone, every program, join and
+attempt count and grade matches the plain run. Updating
+a filter in the refit and ridge learners with all past
+work comes closest to the target. Repeat both as planned
+and include the 55k reinvestment.
+
+The first masked run stopped when the pilot refit wrapper
+lacked a new feature argument. Partial files remain in
+`interrupted-sx0-ptotal/`. The corrected wrapper accepts
+the current interface and asserts that the optional
+feature is off. The complete rerun and all other cells
+passed independent replay. The history digests match
+the sequence of submitted answers and every shared
+prefix yields the same mask and work digests. See
+`launch/{causal-skip.sh,finish-causal-skip.sh,sxpilot.py,sxpilotB.py,readstream.py}`,
+`sx0-pairs.json`, `audit-sx0.json` and
+`sx0-*-work.npz`.

@@ -368,3 +368,17 @@ and each start identical within a pair.
   Keep these comparisons separate from the paired contribution
   of growing the library. No further adjustment on dev. No
   locked test.
+
+### A replay control for the evolving dictionaries
+
+Add a stricter transfer check before running the long
+comparison. Exclude any question solved in full by any
+submission of any of the compared learning streams,
+including incorrect submissions and the tail after the
+last fit. Use the union across all orders, prices only
+and 16×, standard and relations. Score the same questions
+in each comparison. This archive is diagnostic only and
+unavailable to the learner. Test the long-budget change
+with functions and the primary frozen learner against
+fixed prices. Look for a positive interval outside
+whole-answer replay. No new training or adjustments.

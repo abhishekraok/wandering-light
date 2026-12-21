@@ -49,3 +49,38 @@ generative distribution over complete trees.
    at covered cost. No tuning on dev. Any dev confirmation
    needs a new registration. No locked test. Store evidence
    in the same main checkout directory as the teacher.
+
+## Better training preferences did not improve search
+
+**The policy learned which answer to prefer on the
+correction pairs. Those changes did not pass the tune
+screen.** In the training pass, 43.97% of successful
+problems had an earlier rejection. For the normalized
+loss at penalty 64, 98.86% of the weighted training
+comparisons moved toward the accepted solution. With
+random signs this was 52.09%. The strongest unnormalized
+update moved 100.00% toward the accepted program. These
+are changes in relative log likelihood, not absolute
+ranking accuracy.
+
+| Loss, penalty | Tune 10k | 4+ | Tune 50k | 4+ | 20 ms |
+|---|---:|---:|---:|---:|---:|
+| Original | 71.48% | 59.29% | 73.88% | 64.60% | 68.73% |
+| Normalized, 16 | 69.07% | 56.64% | 73.54% | 63.72% | 67.70% |
+| Normalized, 64 | 71.48% | 59.29% | 73.88% | 64.60% | 68.38% |
+| Last only, 256 | 70.79% | 58.41% | 73.20% | 62.83% | 70.10% |
+| Unnormalized, 16 | 70.45% | 58.41% | 74.23% | 63.72% | 69.42% |
+| Unnormalized, 256 | 71.13% | 59.29% | 73.88% | 63.72% | 70.10% |
+| Random signs, 64 | 70.79% | 59.29% | 73.20% | 63.72% | 69.42% |
+
+No loss beat the original at 10k. The best 50k gain
+was 0.35 points with worse 4+ and worse 10k. No variant
+saved 15% CPU and summed wall time. The single 20 ms
+readings vary even with random signs. Both searches
+and every new grade were checked, with 100% agreement
+and no late credit. No fold or dev extension. The policy
+still learns from the corrected program itself.
+
+See `launch/{preference.py,relative-feedback.sh}`,
+`preffit.log`, `dpreft-*.npz`, `df-*.json` and
+`audit-df.json` in `checkpoints/traced-open-20261220/`.
