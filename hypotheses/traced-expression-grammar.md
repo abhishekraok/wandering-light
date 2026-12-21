@@ -363,3 +363,73 @@ including transfer, before advancing. If training a student
 does not help, keep the original profile as the reference.
 Compare online [discovery credit](traced-operator-credit.md)
 to the protected rule at the same deadlines.
+
+## Collecting costs as the teacher works
+
+**The profile can be collected while training.** The measured
+programs, attempts and grades match the corresponding ordinary
+and counterexample searches in full. Keep the same counterexample
+student at inference. The new profile observes only the last
+training pass on the remaining problems, in the learned
+vocabulary. The original 10k profile uses the whole training
+pool excluding tune. Protecting an edge means keeping any
+combination of parent, argument position and child that occurs
+in a verified program. By default this uses the initial fits.
+Full protection adds successful programs from the last pass.
+
+| Mask source and rule | 20 ms | 10k | 50k | 4+ at 50k | 50k CPU s | 75k |
+|---|---:|---:|---:|---:|---:|---:|
+| No mask | 62.54% | 71.48% | 73.88% | 64.60% | 8.79 | 74.57% |
+| Separate 10k profile | 67.35% | 72.16% | 74.23% | 64.60% | 6.04 | 75.26% |
+| Ordinary pass | 65.64% | 72.16% | 74.23% | 64.60% | 6.22 | 75.26% |
+| Ordinary, full protection | 65.98% | 72.16% | 74.23% | 64.60% | 5.85 | 75.26% |
+| Counterexamples | 67.35% | 71.13% | 73.54% | 63.72% | 6.06 | 75.26% |
+| Counterexamples, full protection | 67.35% | 71.48% | 73.54% | 63.72% | 5.99 | 75.26% |
+| Counterexamples, visits only | 63.57% | 70.79% | 73.54% | 65.49% | 10.89 | 73.88% |
+| Counterexamples, unprotected mean | 66.67% | 70.79% | 73.88% | 65.49% | 6.15 | — |
+
+The masks on total work remove the most costly half of
+unprotected exposure. VM work is estimated from immediate
+screening, excluding later completion. At 50k the ordinary
+pass with visit counts alone gives 73.54% at 10.76 CPU s.
+Frequency alone does not buy the same speed. The elapsed
+numbers here are too noisy for a deadline claim. These trials
+ran on a second set of cores at lower priority during archival
+replay, with 5.92% late calls, all misses. The first 75k
+control was interrupted before completion. Its partial record
+was set aside. The complete 75k trials ran on the normal
+cores. No job was run without the cap. All independent grades
+agree. See `launch/{profile-as-you-solve.sh,pfteach.py,pftrial.py,learning-controls.sh,learning-resume.sh}`,
+`pf-{ordinary,challenge}.npz`, `pmask-*.json`,
+`interrupted-pmask-base-75/`, `audit-pf.json` and
+`audit-pmask.json` in the same checkpoint folder.
+
+### Freeze the confirmation on the active student
+
+Prefer collecting the profile during the counterexample pass
+with full protection. It needs no further search. It gives
+up 0.69 points to the separate profile at 50k on tune, which
+misses the simplicity criterion. Keep the separate profile
+as a control in the excluded-group check. An ordinary
+teacher would also need a separate pass for this student.
+
+Repeat on tune with reversed order and no other experiment
+using the CPU. Then compare on each held-out training fold
+and across families. Compute the profile during that fold's
+counterexample searches. Require identical teacher programs
+and attempt counts. Compare the full-protection rule, the
+separate profile and a variant with only the learned mask,
+omitting the static optimizations to isolate the learning
+effect. Keep the 20 ms deadline, 50k cap and 75k reinvestment
+vs 50k. The [online discovery rule](traced-operator-credit.md#held-out-check-with-the-active-student)
+uses the same deadlines. Also check a 10k cap on tune. If the
+deadline changes are small prefer the deterministic comparisons.
+Keep the previous pooled criterion of 15% lower CPU and wall at
+a loss of at most 0.5 points, with a positive change when savings
+are spent or at the deadline. Require the learned-only variant
+to show savings over no mask before crediting the data.
+If the simpler variant preserves 15% savings, favor it to avoid
+extra assumptions about how programs execute. Do not promote a
+policy that consistently loses on other sources at matched time.
+A gain after spending the savings must cover the resulting
+cost. Use intermediate 60k, 65k and 70k measures as needed.
