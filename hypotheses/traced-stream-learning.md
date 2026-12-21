@@ -1046,3 +1046,82 @@ Shape is visible in the representation, so this tests
 whether a cheap generic statistic can express the
 asymmetry on these particular blocks. It cannot test
 generalization to different distribution shifts.
+
+## Transfer depends on direction
+
+**The stable mix rewards memory. Changing the shape of
+the goal can reverse its effect.** The first-block programs,
+attempts, calls, actions and grades were identical within
+each comparison. All solutions were regraded, and the
+expanded submissions available at each update reconstruct
+the training history. This is first-encounter accuracy on
+training streams outside tune. The costs include both
+blocks. Differences use paired 95% intervals over sources,
+including all orders and both directions together for
+pooled rows.
+
+| Second block | Reset | Retain | Change in points | 4+ change | First batch change | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Random partition | 69.30% | 73.49% | +4.19 [3.30, 5.09] | +5.43 | +11.55 | −7.47% | −4.15% |
+| Goal shift pooled | 70.63% | 70.66% | +0.03 [−0.90, 0.97] | +0.66 | +2.09 | +0.90% | +0.13% |
+| List to other | 72.22% | 73.73% | +1.51 [0.27, 2.78] | +4.35 | +7.55 | +6.19% | +1.80% |
+| Other to list | 68.62% | 66.78% | −1.84 [−3.24, −0.44] | −2.67 | −3.21 | −4.41% | −1.58% |
+
+Second-block solver CPU falls 25.46% on random partitions.
+After a goal shift it increases 16.07% going from list
+goals to others and falls 12.33% in reverse. The aggregate
+change of +0.29% hides both.
+
+**Dropping just the candidate table leaves much of the
+effect.** Keeping base-action statistics and allowing new
+functions to form again gives 73.38% from list to other
+(+1.16 [0.06, 2.30]) and 67.11% in reverse (−1.51
+[−2.71, −0.33]). The pooled score is 70.61%, saving 4.90%
+CPU and 5.33% elapsed vs resetting. Interference can
+persist through the base prices and the searches they
+induce.
+
+**A change in means detects both shifts, but costs a
+useful transfer.** On the equal mixture, always resetting
+gets 69.96%, always keeping 72.07%, and resetting after
+a large change in mean 72.06%. The difference from always
+keeping is −0.02 points [−0.48, 0.45].
+
+**Checking feature ranges picks the useful direction here.**
+Between 76.7% and 87.5% of incoming requests exceed prior
+ranges entering the list block, compared with 0% in reverse
+and at most 1.6% on random splits. On the mixture, this
+decision gets 72.48%, up 2.52 points [1.91, 3.13] with 2.04%
+less CPU and 0.89% less elapsed than always resetting.
+Against always remembering it adds 0.41 [0.10, 0.71] but
+uses 1.30% more CPU and 1.12% more elapsed. Both decisions
+replay whole matched jobs and add time to compute features
+and decide. The intervals condition on those decisions.
+They omit uncertainty across new workloads. These regimes
+motivated both rules.
+
+Raw evidence under `checkpoints/traced-open-20261220/` includes
+`launch/{retaining-prior-experience.sh,confirm-retention.sh,finish-retention.sh,shift.py,shiftcheck.py,shiftgate.py,shiftbox.py}`,
+`sw{0,12,012-prior}-proof.json`, `audit-sw{0,12,012-prior}.json`,
+`shiftgate.json` and `shiftbox.json`. A launcher exited with
+SIGTERM during a repeat. The unfinished logs are in
+`interrupted-sw1-mix-b-keep/`. Only the completed capped
+rerun enters the analysis.
+
+### A different change in requests
+
+Freeze the range decision. Replace the list split with
+**input arity**. The first group now has at least one
+shown request with multiple inputs, the second has no
+such request. Run both orders with the same paired
+seeds, memory, scheduling, attempts, verification and
+costs. No mixing with random partitions. Compare
+always resetting, always keeping and the range rule.
+I expect the rule to keep experience moving from many
+inputs to one, reset in reverse and improve accuracy
+over always keeping. A nonpositive point estimate rejects
+that prediction. To recommend the rule, require a
+positive paired interval, a positive 4+ effect and
+both costs covered vs both constant choices. This is a
+new partition of the same training tasks. No further
+adjustments to the rule.
