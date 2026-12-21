@@ -338,3 +338,33 @@ both table sizes for standard and 16× for relations.
 All new answers replayed. See
 `launch/{verify-bounded-port.sh,bounded-verify.py}`,
 `be-proof.json`, `audit-be.json` and `be-*.npz`.
+
+## Does the small learner transfer with a longer search?
+
+The [cold comparison](traced-counterexample-teacher.md#training-and-one-dev-pass)
+showed that functions were more valuable to a longer search.
+Test if this also holds when the learner discarded each answer
+after updating its statistics and received no grades. Freeze
+the same final snapshots as above, without any extra fit.
+Use the same delayed solver, indexed list decomposition, 10%
+joins and 1M cap for all snapshots. Keep each training order
+and each start identical within a pair.
+
+* Compare prices alone and the 16× table. Standard task
+  features are primary for dev. Also check anonymous relations.
+  Predict a positive 4+ change and at least a point overall
+  for standard. Require a positive paired interval by source
+  across orders and no higher CPU or elapsed to claim progress
+  at fixed cost. Inspect the change outside replay of the
+  fixed verified archive. That archive differs from each
+  ungraded stream.
+* Charge the whole originating stream, even its tail after
+  the last update, to one pass through dev. Compare to the
+  original verified learner at 1M and the fixed control at
+  2M, and only use the registered next controls (1.5M learned,
+  2.5M fixed) where needed to cover cost. Compare medians of
+  complete jobs and also show means if they differ in direction.
+  Treat the earlier block of measurements as historical.
+  Keep these comparisons separate from the paired contribution
+  of growing the library. No further adjustment on dev. No
+  locked test.

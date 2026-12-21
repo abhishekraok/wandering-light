@@ -114,3 +114,91 @@ the identity. After selecting a vector x, add xxᵀ to A.
   saving and the original timing, interval and transfer
   checks to claim progress beyond random order.
   No dev questions are available to these schedules.
+
+## Changing the order of questions
+
+**Keep shuffling.** Choosing groups to reduce total uncertainty
+does beat choosing outliers by variance. Neither reaches
+the registered improvement over shuffling. Taking the
+smallest uncertainty makes the first batch much easier,
+but teaches a narrower set of paths. With given prices it
+raises first-batch accuracy from 68.46% to 79.25%, while
+final accuracy drops from 71.85% to 68.73%. The share of
+4+ tasks in the trajectories used for the final update
+drops from 29.59% to 23.31%. The opposite extreme, seeking
+maximum distance, gives 36.32% from 4+ tasks but 23.30%
+incorrect fits among those training submissions vs 20.51%
+for shuffle. These associations do not isolate the cause.
+
+| Order | Initial prices | First batch | Whole stream | 4+ | Total CPU (s) | Elapsed (s) |
+|---|---|---:|---:|---:|---:|---:|
+| Shuffle | Given | 68.46% | 71.85% | 55.76% | 102.48 | 26.38 |
+| Reduce total uncertainty | Given | 63.37% | 70.24% | 52.67% | 110.03 | 27.96 |
+| Smallest uncertainty | Given | 79.25% | 68.73% | 51.26% | 103.04 | 26.83 |
+| Farthest first | Given | 57.34% | 70.14% | 53.09% | 108.72 | 27.68 |
+| Largest uncertainty | Given | 60.59% | 69.95% | 53.23% | 118.15 | 28.90 |
+| Shuffle | Equal | 62.37% | 70.04% | 53.79% | 125.47 | 29.38 |
+| Reduce total uncertainty | Equal | 57.92% | 69.41% | 52.67% | 121.36 | 29.25 |
+| Smallest uncertainty | Equal | 73.90% | 66.88% | 49.44% | 125.02 | 30.06 |
+| Farthest first | Equal | 52.75% | 70.24% | 53.51% | 125.26 | 29.87 |
+| Largest uncertainty | Equal | 54.19% | 68.49% | 51.69% | 127.98 | 30.20 |
+
+The strongest ordered result over shuffle with equal
+prices is +0.20 points, with worse 4+ and elapsed.
+Selection itself cost 0.93–1.09 CPU seconds. Seed 0,
+function learner at 50k, each group submitted once.
+No order met the screen for additional seeds. The direct
+calculation, history and independent grading checks passed.
+See `launch/{active-order.sh,choose.py,choosecheck.py}`,
+`qo0-checked.json`, `qo0-*.monotonic.json` and
+`audit-qo0.json` in the same directory.
+
+## Short attempts before long ones
+
+**Cheap early answers biased the training data.** With the
+given starting prices and the function learner, only 7.17%
+of the paths available after 256 attempts came from 4+ step
+problems. Among those paths 12.39% were wrong. After 4k,
+20.21% came from 4+ and 17.79% were wrong. At the final
+update in the ordinary stream these figures were 29.59%
+and 20.51%. The cheap paths looked more reliable and taught
+a less successful policy. The schedule also locks in early
+answers and repeats work, so this does not isolate why.
+
+| Start | Learner | Attempts before final pass | Solved | 4+ | CPU s | Elapsed s |
+|---|---|---|---:|---:|---:|---:|
+| Given | Functions | Stream | 71.85% | 55.76% | 105.43 | 27.35 |
+| Given | Functions | 256 | 65.76% | 45.37% | 101.80 | 25.63 |
+| Given | Functions | 1k | 69.61% | 50.42% | 94.00 | 24.87 |
+| Given | Functions | 4k | 70.09% | 50.28% | 93.08 | 24.80 |
+| Given | Functions | 1k then 10k | 70.87% | 52.25% | 89.94 | 25.39 |
+| Given | Ridge | Stream | 71.07% | 54.35% | 106.65 | 25.60 |
+| Given | Ridge | 1k then 10k | 71.26% | 52.81% | 94.82 | 24.94 |
+| Given | Fixed | 1k then 10k | 65.56% | 44.52% | 89.25 | 23.19 |
+| Equal | Functions | Stream | 70.04% | 53.79% | 125.30 | 29.37 |
+| Equal | Functions | 512 then 4k | 68.92% | 50.00% | 104.90 | 26.35 |
+| Equal | Ridge | Stream | 69.02% | 52.11% | 128.37 | 28.71 |
+| Equal | Ridge | 512 then 4k | 69.12% | 51.54% | 105.82 | 25.79 |
+| Equal | Fixed | 1k then 10k | 60.98% | 41.01% | 152.41 | 31.28 |
+
+At 50k with the given prices, fixed one-pass search solved
+67.17%. The best schedule with functions saved 14.69% CPU
+and lost 0.98 points to shuffled learning. None cleared
+the solve gate. One variant with equal initial prices,
+[ridge](traced-stream-statistics.md) at 512 then 4k,
+saved 17.57% CPU and 10.17% elapsed without a drop overall,
+though the 4+ estimate fell. Repeat this cost comparison
+in both remaining orders, reversing the order of execution
+and comparing to fixed with exactly the same restarts.
+Also compare to the stronger ridge stream with doubling.
+Require the original CPU and elapsed thresholds against the
+same estimator with ordinary updates. Only pursue transfer
+if it clears that test. No dev or test use.
+
+Each phase used a fresh worker pool. Each correct and
+incorrect submission counted immediately. Cumulative
+attempts, training prefixes, order, complete source groups
+and independent grades checked. See
+`launch/{self-paced.sh,self-paced-more.sh,self-paced-flat.sh,pace.py,paceproof.py}`,
+`pk{,b,c}-checked.json` and `audit-pk{,b,c}.json` in the
+campaign directory.
