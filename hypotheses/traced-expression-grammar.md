@@ -509,3 +509,32 @@ filter alone and the unmodified student, no static rules.
   overall and on 4+ at matched time for an accuracy claim.
   Keep the earlier hard filter as a benchmark. No dev
   selection. Register any dev test after this check.
+
+## Exemptions on tune
+
+**A lighter filter performed better than predicting which
+of the excluded pairs to let through.** At 50k the student
+alone reaches 73.88%, 64.60% on 4+ steps. Removing the top
+50% of unprotected work gives 73.54% and 63.72%. At 35% or
+25% instead it gives **74.57% and 65.49%**. The 35% version
+uses 8.51 CPU and 9.15 summed wall seconds vs 11.04 and
+11.80 for the control. Simple estimates only, with replay
+running concurrently on disjoint cores.
+
+Letting cheap pairs through gives at best 73.88%. Exempting
+parent prices up to 10 gives 73.88% and 65.49%, 9.26 CPU s.
+Most child exemptions had no benefit. A short unfiltered
+prefix gives 73.54% or worse. Letting through the first
+application on a blocked edge gives 73.88% at 8.89 CPU s,
+and allowing the first 16 gives 74.23% at 10.47 CPU s.
+All grades independently verified. See `launch/{override-cold.sh,guard.py,guard-src/}`,
+`ov-*.json` and `audit-ov.json` in the same folder.
+
+Repeat 35%, 25% and 50% coverage on tune on their own
+with both deadline orders, 50k, then 60k and 65k with
+70k for the primary 35% rule. Check the parent and
+per-edge alternatives and the parent rule without
+history at 20 ms and 50k. If the simple result repeats
+take 35% as primary on excluded groups. No new parameters
+will be selected from the latter. Use the same thresholds
+as in the last registration.

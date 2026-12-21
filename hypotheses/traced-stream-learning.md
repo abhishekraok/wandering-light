@@ -657,3 +657,47 @@ At 50k the changes are +4.56 [1.09, 8.21], +2.04
 the seed 0 archive here uses the original complete check.
 See `launch/{archive-shuffles.sh,sf_archive.py}`,
 `audit-sf-{1,2}.json` and `sf-order{0,1,2}.json`.
+
+## Can the solver learn what to skip from ungraded work?
+
+The first [cost estimates](traced-expression-grammar.md)
+come from extra search with a teacher. Could a process
+learn the same lesson while answering a stream without
+any grades? Protecting even incorrect submissions makes
+the filter conservative. Estimating the cost of unsuccessful
+actions takes no further search. This tests whether it adds
+anything beyond imitating the successful paths.
+
+**Prediction.** Protect the pairs present in first submissions
+and filter the costliest remaining ones as in the training
+profile experiment. Expect at least 15% less solver CPU
+and summed wall while losing at most half a point at 50k.
+Prefer no loss. Check if additional attempts within the
+old solver cost buy an increase. A hard veto may remove
+unseen solutions, especially when the source changes.
+
+1. Implement the same work table in the solver with no
+   additional pruning rules. Verify that enabling profiling
+   by itself preserves every program and attempt count,
+   and that the new implementation agrees with the pilot.
+   Recreate the original verified profile and check it.
+   Identify the final mask with the training profile and
+   all programs actually used for the fit.
+2. Collect work on the same ungraded price-only stream.
+   For the final fit, protect pairs in the compressed
+   answers. Transfer the measured base costs by word name.
+   New functions have no history and stay available.
+   Use the same coverage selected for the verified student.
+   Also try the measurements without protection on tune.
+   For a simpler fixed vocabulary, try both the regular
+   refit and the [ridge update](traced-stream-statistics.md).
+   Count the total extra cost of collecting the profiles.
+3. Check 20 ms and 50k, then 60k, 65k, 70k and 75k
+   reinvestment as appropriate. Carry successes through the
+   same excluded groups and KodCode transfer as the ungraded
+   learner. No model selection using dev. A later dev test
+   needs its own registration. Also consider applying this
+   table at the price updates within the stream, with all
+   the same cost controls and no reuse of later outcomes.
+   Recheck full grades, never train on evaluation tasks and
+   keep raw evidence in the same folder.

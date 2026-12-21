@@ -133,3 +133,42 @@ full refit remains the compute reference. See
 `launch/stat-cheap-repeats.sh`, `ss-*.json` and
 `audit-ss.json`. Check timings again before crediting
 a speed advantage to any arm.
+
+## Holding out training groups
+
+**The ridge update matches solve rate closely but searches
+longer.** Each estimate sees only the ungraded price-only
+stream of its own fold. The temperature adjustment multiplies
+the feature-dependent score, leaving the prior alone.
+
+| Held-out groups | 10k | 50k | 4+ at 50k | CPU vs refit at 50k | 50k across sources |
+|---|---:|---:|---:|---:|---:|
+| Fixed | 60.20% | 67.17% | 46.77% | +22.20% | 79.72% |
+| Refit | 69.80% | 72.63% | 56.32% | — | 83.66% |
+| Ridge, half strength | 69.26% | 73.06% | 56.32% | +15.45% | 83.94% |
+| Discriminant, full strength | 68.63% | 72.28% | 54.78% | +28.09% | 85.63% |
+| Discriminant, half strength | 69.22% | 73.02% | 55.34% | +18.22% | 83.94% |
+
+Against refitting, the half-strength ridge estimate changes
+solve rate by −0.54 points [−1.34, 0.25] and +0.44
+[−0.34, 1.23]. Intervals resample whole source groups.
+The discriminant trained only on KodCode gives +1.97
+[0.28, 3.92] on other sources at full strength and costs
+34.74% more solver CPU. All results are at fixed attempts
+on low-priority cores during a different capped search.
+Timings are indicative. Every regrade agreed. See
+`launch/statistics-folds.sh`, `gy*-*.json`,
+`gy-grouped.json`, `stat*-*.npz` and
+`audit-gy*.json` in the same folder.
+
+**Next.** Test the simplest competitive rule, half-strength
+ridge, in the actual stream. Start with seed 0, both given
+and flat initial prices. Compare with a normal refit in the
+same vocabulary, the existing full stream with functions,
+and a flat start followed by a full stream with functions.
+Include a shuffled starting table as planned and fixed
+50k, 75k and 100k controls. Repeat seeds for the competitive
+regimes or if the interpretation depends on the shuffle.
+Keep every price update strictly after its training prefix,
+checking the log digest against the actual submissions.
+Use the same question ordering and grade only independently.
