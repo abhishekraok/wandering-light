@@ -700,8 +700,9 @@ and `gkx-half.npz` in the same folder.
 
 ## What survives at a long budget?
 
-[The 1M comparison](../reports/traced-open-search-20261220/large.png)
-uses the earlier list decomposition throughout the table.
+This initial 1M comparison uses the earlier list decomposition
+throughout the table. See [the repeated comparison](#repeating-the-deadline-comparison)
+for timing with the same engine in both learned policies.
 The gap to the earlier solver is clear. The additional
 effect of teaching the library with counterexamples is small.
 
@@ -885,3 +886,55 @@ All returns replayed. See `cd-prev-1500-summary.json`,
 `cd-extra-costs.{log,json}`, `launch/plot-cold-coverage.py`,
 `audit-cd-prev-1500.json` and
 `audit-cd-prev-1250-1500r2r3.json` in the campaign directory.
+
+## Repeating the deadline comparison
+
+![Matched engines with and without a deadline](../reports/traced-open-search-20261220/large.png)
+
+**The gains survive a common 1.5 s deadline.** Under the
+same fast engine, the earlier prices give 66.17% and
+learning functions gives 68.11%, +1.94 points [0.28,
+3.70]. The 4+ change is +3.33 [0.61, 6.38]. The corrected
+learner gives 68.28%, +2.11 [0.11, 4.21] over earlier
+and +0.17 [−0.89, 1.22] over learning functions alone.
+The latter difference remains uncertain. Outside the
+archive of verified submissions, 55.96% → 58.35% with
+corrections, +2.40 [−0.08, 5.04]. Unlike the result
+without the deadline, this interval includes zero.
+
+| Policy | Dev | 4+ | Search CPU s | Job CPU s | Job elapsed s |
+|---|---:|---:|---:|---:|---:|
+| Fixed | 65.33% | 41.33% | 165.06 | 173.87 | 23.31 |
+| Earlier, eager | 66.17% | 41.33% | 207.46 | 217.85 | 29.62 |
+| Earlier, delayed | 66.17% | 41.00% | 180.35 | 190.88 | 25.87 |
+| Ungraded final fit | 66.72% | 42.78% | 153.10 | 163.52 | 22.29 |
+| Learn functions | 68.11% | 44.33% | 166.82 | 177.70 | 24.12 |
+| Also correct training fits | 68.28% | 44.56% | 157.42 | 168.74 | 22.89 |
+
+All policies use the same decomposition and 1M attempt cap.
+Only the eager control uses the old execution order. Changing
+the engine alone saves 13.07% solver CPU for the original
+model with no net gain. Adding functions to the fast version
+saves another 7.51%. Using corrections saves 12.72% relative
+to the fast original. The corrected learner beats fixed by
++2.94 points [0.44, 5.51] with 2.95% less job CPU and 1.82%
+less elapsed. The ungraded gain over fixed is uncertain at
++1.39 [−1.08, 3.78].
+
+These costs cover deployment, including process startup and
+grading for the job columns. As a separate projection, charge
+the [measured training jobs](#training-and-one-dev-pass) to the
+corresponding orders before taking medians. The earlier fast
+learner uses 332.18 CPU and 52.00 elapsed seconds. Functions
+alone use 319.33 and 50.70, saving 3.87% and 2.50%. With
+corrections the totals rise to 446.90 and 72.27. At this
+deadline the extra correction pass does not pay back in one
+deployment. The training times came from the earlier block.
+
+Scores average rotated orders and times are medians, with
+paired intervals over generating programs. All grades
+checked, no late credit. No changes to the learned policies.
+See `launch/{long-deadlines.sh,deadline-accounting.sh,project-clock.py,plot-large-repeat.py}`,
+`cl-{summary,extra,self,projected}.json` and
+`audit-cl.json`. The earlier single timing remains above
+for comparison.

@@ -43,8 +43,9 @@ reuses a list operation inside an integer transformation.
 
 **69.50% vs 66.50% on traced dev at the same 1M attempt ceiling**,
 +3.00 percentage points [0.84, 5.26]. At four or more reference steps
-the change is 41.67% → 46.33%. Adding a 1.5 s deadline gives 68.33%
-vs 66.17%. With no list decomposition the new solver still gets
+the change is 41.67% → 46.33%. With a 1.5 s deadline and the same delayed engine,
+[rotated comparisons](../hypotheses/traced-counterexample-teacher.md#repeating-the-deadline-comparison)
+give 66.17% → 68.11% for functions, 68.28% with corrections. With no list decomposition the new solver still gets
 69.17% at 1M. The combination of learned functions and delayed execution
 already reaches 69.00% with decomposition. The extra gain from teaching
 with counterexamples is uncertain at this budget. These are frozen
