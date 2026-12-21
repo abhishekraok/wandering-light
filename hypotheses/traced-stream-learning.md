@@ -1156,3 +1156,30 @@ need checking against the risk of shortcuts.
 The first blocks again agree exactly and independent grading
 reproduces all returns. See `launch/{input-shift.sh,arity.py,aritycheck.py,aritybox.py,plot-retention.py}`,
 `ar-{proof,box}.json` and `audit-ar.json` in the same directory.
+
+## Prior experience with the weight of a batch
+
+Instead of predicting when a shift will hurt, reduce
+how long the old data can dominate. At the known boundary,
+clear the function candidates as in the base-price control.
+Scale all old base-action counts, feature cross products
+and the Gram matrix by the first scheduled batch size in
+source groups divided by the old prefix size (capped at
+one). This is roughly a batch of prior evidence. Actions
+per group can differ. Continue accumulating at full weight
+including the first incoming batch. Keep the scheduler,
+ungraded feedback and all other settings.
+
+Predict this will reduce the loss entering the list
+block relative to carrying base prices undiluted. Require
+a positive paired interval on that direction against the
+base-price control, and a positive gain with a positive
+interval, positive 4+ effect and both costs covered vs
+resetting and full retention on the equal mixture of
+random, goal and arity partitions to prefer the change.
+Report each regime as well. Pair whole sources across
+orders, directions and regimes. Compare with the
+existing matched jobs, checking agreement on the first
+block and regrading all new answers. No sweep. Since
+the earlier outcomes motivated this experiment, treat
+it as exploratory even if it passes.
