@@ -187,3 +187,62 @@ and transfer checks even if the timed prediction fails.
   a positive point estimate on pooled confirmation at the budget
   considered before a further dev comparison. Keep the 20 ms timing
   prediction separate from any efficiency claim at 10k.
+
+## Negative screens and reproduction
+
+**Keep the function refit, stop inverse ordering and fuel limits.**
+
+- At the 10k cap the half-price alternative maps 67.70% to 68.73%.
+  Median CPU falls 25.40%, wall time 24.69%. The latter narrowly
+  misses the registered 25% requirement. Use the refit as planned.
+- At 20 ms the ordinary median rates for current joins, inverse
+  suffixes with fixed priority and with learned priority are 62.89%,
+  63.92% and 64.26%. At 100 ms they are 71.13%, 70.79% and 70.45%.
+  At 10k the learned order gains 0.34 points. At 50k every method
+  solves 73.20%. No further work on the inverse patch. Evidence at
+  27e6ffa with `launch/inv.patch`, now removed from the solver.
+  See `launch/{invs.py,repeat-inverse.sh}`, `inv-*.json` and `eff-*.json`.
+- The library in [367fc08](../experiments/traced_fragments/library.py)
+  reproduces every function, weight, prior and normalization constant
+  from the pilot. Compare `verified96.npz` to `library96.npz`.
+- At 367fc08, the 20 ms balanced score with learned execution limits
+  rises from 61.51% to 62.33% (maximum demonstrated), 62.35% (twice
+  maximum), or 60.82% (95th percentile). The best common limit is
+  512 at 62.55%, and shuffling within arity gives 54.20%. At 10k the
+  demonstrated maximum cuts CPU 37%, but lowers balanced accuracy
+  from 65.79% to 64.12%. At 50k it drops from 71.65% to 68.87%.
+  The other limits also lose accuracy at fixed work. See
+  `launch/{limits.py,limit-screen.sh}`, `limits.json` and `lim-*.json`.
+  The original limit of 2,048 remains in effect.
+
+## Can the solver learn which examples guide the search?
+
+[Pu et al.](https://proceedings.mlr.press/v80/pu18b.html) select a
+representative subset of examples. Here the loss for omitting an
+example is specific to search. Two fragments with different effects
+can look identical on a subset, so keeping just the first one can
+block a good path. The reward for a good selection is cheaper
+execution, especially on failed branches. Use all shown examples for
+policy features. Run the chart on a subset. On a match replay the
+rest inside search, charging extra executions, attempts and time.
+Reject any incomplete match. No task metadata or hidden inputs enter
+the search.
+
+Compare full, first, shortest by combined serialized length, and
+shortest preferring distinct outputs. Try active widths two and three
+in the original learned solver. **Prediction.** The best cheap
+selection is at least 25% faster at 10k with little loss in accuracy,
+and gains ≥2 points in balanced accuracy at 20 ms. Test at 50k as
+well. These controls are a change to search. Credit to learning which
+examples to use requires also beating them.
+
+Train a cheap selector on mining searches with different subsets.
+Score their relative utility within a task, using verified success
+and the cost to find it, or the cost to run out of search. Train on
+shown-example statistics to predict a good subset. Prefer a linear
+rule if it works. Test the same widths. For a selection-specific
+learning claim require ≥1 point over the best cheap selection at
+matched time or ≥10% further savings at equal or better accuracy.
+Require the original gate over full search for either claim, and
+repeat at the chosen cap. If the function refit or this screen clears
+its gate also test their combination. Freeze before dev.
