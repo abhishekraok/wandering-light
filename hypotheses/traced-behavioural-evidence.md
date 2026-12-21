@@ -165,3 +165,18 @@ See `launch/{probe-src/,behavioral.py,prepare-vh.py,pref-vh.py,export-judge.py,j
 `vprep.jsonl.gz`, `vfit.json`, `vtree.json`, `vt-proof.json`
 and `audit-vt.json`. The offline sweep overlapped a witness
 replay. It supplies no timing comparison.
+
+## Live repeats
+
+![Deployment under a common policy](../reports/learning-value-20261221/choice.png)
+
+**Stop the selector here.** The 75k control uses nearly
+the same resources but misses coverage on median elapsed
+(2.36 s vs 2.38 s). At 100k, first fit covers both median
+costs and scores 75.26% vs 74.91%, with 68.14% vs 66.37%
+on 4+ steps. The difference in scores is small, the tune
+winner was selected here and transfer was already negative.
+This fails even before charging for training a preference
+model. Programs, choices and grades all checked on repeat.
+See `launch/{repeat-judge.sh,plot-choice.py}`, `vr-proof.json`
+and `audit-vr.json`.

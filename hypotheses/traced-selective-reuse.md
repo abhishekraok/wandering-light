@@ -134,3 +134,70 @@ version never beats caching all at its size. Drop it. See
 `mr-*.rows.jsonl` and `audit-mr.json`. Time differences use
 medians in rotated orders, solve rates use means and intervals
 cluster by parent across repeats.
+
+## Generalization to excluded training groups
+
+![Paired solve rates at the deadline](../reports/learning-value-20261221/memo-held.png)
+
+The small unconditional table passes the transfer check. Each
+student held out its evaluation groups and ran in both orders.
+At 50k, 66.88% of lookups hit. Answers, proposal counts and
+executions agree exactly with the original on 100% of requests.
+Solver CPU falls 30.30%, summed search time 30.10%, job CPU
+19.67% and job elapsed 18.93%.
+
+At the 20 ms deadline, solve improves **70.75% → 72.16%**,
++1.41 points [0.92, 1.94]. On 4+ steps the improvement is
+52.81% → 55.27%, +2.46 [1.48, 3.50]. No late answer counted.
+Attempts used rise 43.07%. Solver CPU falls 7.97%, but whole-job
+CPU rises 1.00% and elapsed 1.15%. Faster search also changes
+how many programs go to the grader. Keep the deadline and
+job-cost claims separate. These are paired 95% intervals with
+identical source code and both orders grouped together. Audits
+reproduced 100% of grades.
+
+See `launch/{memo-held-small.sh,pool-mh.py,plot-memo-held.py}`,
+`mh{0,1,2}-proof.json`, `mh-pooled.json` and
+`audit-mh{0,1,2}.json`.
+
+### Frozen dev comparisons, before integration
+
+Implement the 80 KiB table as an opt-in switch, check v4
+again and reproduce the deterministic training paths with
+the integrated code. Use the [corrected student](traced-counterexample-teacher.md#training-and-one-dev-pass)
+with delayed execution, lifts and 10% joins. No dev fitting
+or change in search parameters from its original evaluation.
+Leave the locked test alone.
+
+* Compare with and without reuse at 50k, 20 ms with timed joins
+  and a 50k ceiling, and 1M with indexed list search. Repeat
+  in alternating order with a warm binary. At deterministic
+  caps require identical programs, charges and grades. Expect
+  at least 15% less solver CPU. At 20 ms expect at least a
+  one-point improvement and positive change on 4+ tasks.
+  If job cost increases, give the original engine 22, 25 and
+  30 ms as needed for both medians to cover. Check outcomes
+  on the common subset with no solution by direct replay of
+  the corrected training archive. Independently regrade all
+  submissions and exclude late answers.
+* Can the 1M saving buy more verified solutions? Increase only
+  the cached solver to 1.25M and 1.5M attempts, keeping the
+  1M original as control. Take the largest allowance that fits
+  both CPU and elapsed, independent of accuracy. Expect less
+  than a point of improvement in this regime. A positive
+  paired interval overall with no loss at 4+ would be useful.
+* Keep execution speed separate from learning. Rerun mining
+  with reuse, charge the training costs in full to one dev
+  pass, and give the earlier price learner, the function
+  learner and fixed prices the same cache. Compare at 1M and
+  give the cheaper control 1.25M, 1.5M, 2M, 2.5M, 3M or 4M
+  as needed to cover both clocks. Also compare against fixed
+  at 20 ms as a deployment-only readout. Primary learning
+  contrast is the corrected student at 1M vs the earlier
+  price learner at its first covering cap. Expect a positive
+  paired interval and a positive 4+ change. Report at equal
+  attempts as well. Use medians of interleaved jobs if
+  coverage is marginal. Charge mining and fitting, startup,
+  grading and the full search. Exclude only the common
+  one-time build and independent audits. Resample source
+  groups and keep all orders of a task together.

@@ -265,3 +265,32 @@ handwritten and shuffled controls. The empirical test of
 learning requires positive intervals over sources against
 the unlearned *generic* controls. Compare separately
 against the domain knowledge in the existing solver.
+
+### Shorter reverse searches on tune
+
+A short reverse phase passes the screen. With 45k forward
+attempts and **128 reverse attempts**, the generic learned
+rules score 73.54%, 64.60% at 4+ vs 73.88%, 64.60% for
+the original handwritten 50k procedure. Job CPU falls 9.58%
+and elapsed falls 10.85%. Handwritten at the same short cap
+gets 73.54% and 63.72% and costs less still. With 512 or 1024
+learned attempts, the scores are 73.88% and 64.60%. At 2048
+and 5k the scores are 74.23% and 65.49%. Giving the handwritten
+control 62.5k total gives 74.57% and 66.37%. Cost ordering
+changed for the 5k method between blocks, even the 55k control
+ran faster than the 50k comparison in this block. The first
+timing alone cannot establish a win. Independent regrades
+agreed throughout. See `launch/{reverse-cost.sh,cq-check.py}`,
+`cq-proof.json` and `audit-cq.json`.
+
+Take the registered minimum of 128 to the held-out folds.
+Use both 128 and 5k for the type-compatible shuffled and
+handwritten comparisons. Include no joins at 50k total,
+the cheap partner control, the full learned version and
+the larger handwritten budget. Fit each reverse table
+only on the mining groups of the corresponding policy.
+Keep the same 80% cutoff. Group repeated observations by
+source code. Require positive intervals vs generic controls
+at covered costs. Give the control 10% and then 25% more
+total work as necessary. Profiler cost is separate because
+the forward pass also returns programs.
