@@ -12,28 +12,25 @@ The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16
 
 ## Traced values — learning to order stack fragments
 
-**At 20 ms per task** the solver learns to prioritize stack words
-from its own verified programs. With the same 204 words and search
-algorithm, it improves traced dev from 302 to **345 of 600** (+7.2
-points, 95% paired interval +4.6 to +9.9). The first three trials gain
-43, 45 and 43. Of these, 28–30 are net gains on tasks no complete
-training program can solve. A second set of runs on the final code
-gains 42, 52 and 47. A policy trained on KodCode alone adds 19–21
-solves on 369 CodeI/O and handwritten tasks. World-v3 dev shows no
-consistent benefit.
+**At 20 ms per task, traced dev improves from 50.3% to 57.5%**
+(+7.2 percentage points, paired 95% interval +4.6 to +9.9).
+Only the word prices change. The solver learns them from its own
+verified training programs. Across timing repeats the gain ranges
+from 7.0 to 8.7 points. On tasks no complete training program can
+solve, the first comparison gains 6.3 points. Training on KodCode
+alone gains 5.1–5.7 points on CodeI/O and handwritten tasks.
+World-v3 dev shows no consistent benefit.
 
-At 10k attempts the policy solves 359 vs 324 for a 15k fixed control
-that used more CPU and wall time. The 35 extra solves include 17
-at 4+ reference steps. These are inference gains. The two training
-passes take 46.62 s. Charging training to one batch eliminates the
-advantage, even with a cheaper one-pass recipe.
+At 10k attempts the policy solves 59.8%. A 15k fixed control uses more
+CPU and wall time and solves 54.0%. At 4+ reference steps the gap is
+5.7 points. The two training passes take 46.62 s. Charging training to
+a single dev pass eliminates the advantage, even with a cheaper fit.
 
-At the primary 50k cap, 376 vs 357 misses the predicted 24-task gain.
-With list decomposition and 1M attempts the policy reaches **399/600
-(66.5%)**, or 397 with an additional 1.5 s deadline. Fixed costs
-give 392 at 1M and 393 at 1.5M. The large-budget gaps are inconclusive.
-The search algorithm itself accounts for much of the improvement over
-previous solvers. The test split is still locked.
+At 50k the change from 59.5% to 62.7% falls short of the predicted
+4 points. With list decomposition and 1M attempts the policy reaches
+**66.5%**, or 66.2% with an additional 1.5 s deadline. Fixed costs give
+65.3% at 1M and 65.5% at 1.5M. The large-budget gaps are inconclusive.
+The test split remains locked.
 
 [Compute and training](../reports/traced-fragment-search-20261220/costs.png) · [Deadlines](../reports/traced-fragment-search-20261220/deadlines.png) · [Transfer checks](../reports/traced-fragment-search-20261220/figure.png) · [Record](../hypotheses/traced-fragment-search.md) · [Run it](GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
 

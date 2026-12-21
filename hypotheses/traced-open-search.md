@@ -2,7 +2,7 @@
 
 ## First comparison, 2026-12-20 Pacific
 
-Beat the [learned word policy](traced-fragment-search.md#reproducing-the-documented-commands)
+Beat the [learned word policy](traced-fragment-search.md#reproducing-the-documented-budgets)
 on `stack_pbe_traced_v1`. The previous advance made a fixed library
 task-dependent. Reusing adjacent word pairs did little. Neither the
 quantity of solved programs nor a shorter description on the same

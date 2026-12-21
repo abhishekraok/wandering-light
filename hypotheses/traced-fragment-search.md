@@ -1,14 +1,14 @@
 # Can the solver learn which stack fragments to try first from its own searches?
 
-**December 20.** At 20 ms per task, learning from the solver’s own
-successes on 1,412 training tasks raises traced dev coverage from
-**302 to 345 of 600**. Repeats gain 45 and 43. The [final command
-check](#reproducing-the-documented-budgets) gains 42, 52 and 47.
-At 10k attempts it solves 359 vs 324 for a fixed-cost search using
-15k attempts and more CPU and elapsed time. Training from scratch for one batch does
-not win. At the original 50k cap the gain is 19, below the predicted
-24. With list decomposition at 1M the solver reaches 399/600, with
-an inconclusive learning effect there. The locked test set is unread.
+**December 20.** At 20 ms per task, learning from verified searches
+raises traced dev coverage from **50.3% to 57.5%**. The repeats and
+[final command check](#reproducing-the-documented-budgets) gain
+7.0–8.7 percentage points. At 10k attempts the learned solver reaches
+59.8% vs 54.0% for a fixed-cost search using 15k attempts and more
+CPU and elapsed time. Charging training to one dev pass removes the
+advantage. At the original 50k cap the gain is 3.2 points, below
+the predicted 4. With list decomposition at 1M the solver reaches
+66.5%, with an inconclusive learning effect there. Test stays sealed.
 
 [Matched comparisons](#matched-inference-with-the-faster-solver)
 · [Larger controls](#repeating-the-10k-policy-against-larger-fixed-controls)
@@ -1635,28 +1635,28 @@ two-pass weights, 50k attempts and 10% reserved for joins. The first
 triplet in the [original comparison](#matched-inference-with-the-faster-solver)
 remains the basis for the figure.
 
-| Pair | Fixed → learned / 600 | Gained / lost | 4+ reference steps / 300 | Beyond whole-program replay / 461 | Summed call wall / CPU seconds, fixed → learned |
+| Pair | Fixed → learned | Gained / lost | 4+ reference steps | Beyond whole-program replay | Summed call wall / CPU seconds, fixed → learned |
 |---|---:|---:|---:|---:|---:|
-| 1 | 301 → 343 | 53 / 11 | 71 → 89 | 185 → 212 | 7.31 / 6.98 → 5.94 / 5.67 |
-| 2 | 298 → 350 | 59 / 7 | 68 → 94 | 181 → 219 | 7.28 / 6.94 → 5.94 / 5.68 |
-| 3 | 297 → 344 | 58 / 11 | 65 → 92 | 182 → 213 | 7.29 / 6.94 → 5.94 / 5.66 |
+| 1 | 50.17% → 57.17% | 8.83% / 1.83% | 23.67% → 29.67% | 40.13% → 45.99% | 7.31 / 6.98 → 5.94 / 5.67 |
+| 2 | 49.67% → 58.33% | 9.83% / 1.17% | 22.67% → 31.33% | 39.26% → 47.51% | 7.28 / 6.94 → 5.94 / 5.68 |
+| 3 | 49.50% → 57.33% | 9.67% / 1.83% | 21.67% → 30.67% | 39.48% → 46.20% | 7.29 / 6.94 → 5.94 / 5.66 |
 
 The first difference is +7.00 points, 95% interval +4.31 to +9.84
-by parent. Across all six pairs including the earlier set, the
-net gain ranges from 42 to 52, with 18–27 extra long solves and
-27–38 beyond complete program replay. In this recheck 28 of 3,600
-calls finished late, one by over a millisecond, all misses.
+by parent. Across both sets of repeats the net gain ranges from
+7.0 to 8.7 points, with 6.0–9.0 points at 4+ steps and 5.9–8.2
+beyond whole-program replay. In this recheck 0.78% of calls finished
+late, all misses.
 
 At 1M attempts with list decomposition and no deadline, fixed vs
-learned gives 392 vs 399 again. All 1,200 records match the preceding
-pair except timing. Total elapsed times are 75.05 vs 82.54 s and CPU
+learned gives 65.33% vs 66.50% again. Everything except timing matches
+the preceding pair. Total elapsed times are 75.05 vs 82.54 s and CPU
 times 566.86 vs 618.42 s. The indexed runs take 577.85 vs 630.64 s
 inside solve calls and use 324.81M vs 252.09M VM executions.
 This is an equal-work result. The 1.5M fixed control with more time
-still leaves an inconclusive six-task gap.
+still leaves an inconclusive gap of 1.0 point.
 
-All 3,511 returned programs from these eight cells regraded independently
-with no disagreements, missing rows or unknowns. The weights from the
+Independent regrading agreed on 100% of returns, with no missing
+grades. The weights from the
 fresh training rebuild match every numeric array in the saved policy.
 See `launch/finalcheck.sh`, `dev-check20-*.json`, `dev-checkidx-*.json`,
 `pair-check20-*.json` and `audit-docs.json` at c6f2034 and a5ad959.
