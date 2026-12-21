@@ -418,3 +418,42 @@ the three-stage ordinary fit at 51.33%. This is close enough
 to advance both the two-stage and three-stage versions.
 Every recorded answer regraded identically. See
 `launch/cost-folds.sh`, `pmx{a,b}-ms-*.json` and `audit-pmx.json`.
+
+## What transfers from the cheaper teachers?
+
+**Keep the full refit as the main candidate.** Pool the
+excluded training groups. In the last column train only on
+KodCode and evaluate on groups from other families. The
+original is the earlier two-pass library. The full refit
+adds search with counterexamples and learns prices for
+the complete vocabulary.
+
+| Teacher | 20 ms | 10k | 50k | 4+ at 50k | Transfer at 50k |
+|---|---:|---:|---:|---:|---:|
+| Original | 67.85% | 70.19% | 73.55% | 57.30% | 84.51% |
+| Single pass | 69.41% | 70.77% | 74.14% | 58.29% | 85.63% |
+| Single pass with counterexamples | 69.70% | 71.12% | 74.72% | 59.27% | 85.92% |
+| 2k then 8k then 40k | 69.75% | 71.12% | 74.72% | 59.13% | 84.23% |
+| 2k then 48k | 69.31% | 71.16% | 74.91% | 58.99% | 83.94% |
+| Full refit | 70.29% | 71.94% | 75.69% | 60.96% | 86.76% |
+
+At 50k, two-stage training improves on the original by
+1.36 points [0.25, 2.47], using 18.26% less solver CPU and
+17.85% less summed wall. The full refit uses 16.26% less CPU
+and 15.93% less wall than the original. Its advantage over
+two-stage training is uncertain on the pooled groups at
++0.78 points [−0.24, 1.80], stronger on other families at
++2.82 [0.87, 5.01]. It also spends more solver time on the
+transfer set, 5.24% more CPU than the original there. Single-pass
+correction vs single-pass ordinary gives +0.58 [−0.05, 1.24]
+on the pooled groups. Intervals are paired 95% by generating
+solution, without selection adjustment. These results show
+why verified coverage during training is a poor proxy for
+transfer. The [stream experiment](traced-stream-learning.md)
+separates learning while solving from revisiting old tasks.
+
+All independent grades agree, all intended groups are present
+and no late return counts as a solve. A separate profiling
+job on other cores overlapped part of the clock runs. See
+`launch/{cover-resume.sh,pairfold.py}`, `gs*-*.{json,npz}`,
+`audit-gs*.json` and `gs-grouped.json` in the experiment folder.
