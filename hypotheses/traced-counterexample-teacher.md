@@ -769,3 +769,30 @@ start. Otherwise label the gap uncertain. Include the paired
 beyond-replay check. Check that the role of execution order
 is separable from that of learning functions. No work on
 the locked test.
+
+### Charge training to the older learner too
+
+The first cold runs reproduce every training path and all
+fit parameters. The delayed original learner reaches 66.50%
+at 1M, vs 69.00% for the learned functions alone and 69.50%
+with corrections. All three use the same delayed engine and
+the same list decomposition. The warmed comparison to the
+original learner gives +2.50 points [0.78, 4.37] for functions
+alone and +3.00 [0.84, 5.26] with corrections. The comparisons
+including training vs fixed are still running. At 2M, fixed
+search has yet to cover both clocks for the latter.
+
+**Stronger cold control.** A free choice of how to use compute
+includes spending it on a simpler learner. Give credit for
+the same fast rebuild to the original price-only policy.
+Fit it on the same first and second searches, leaving out
+the function discovery step. Check equality to the original
+parameters. Charge the appropriate full training cost in each
+case. Compare at 1M, and for policies costing more, allow the
+original 1.25M, 1.5M and then 2M if needed to cover both clocks.
+Use the first covering control and repeat close comparisons
+with reversed order. Keep the same decision rule and report
+the closest single-run comparison as well if timings vary.
+Predict the learned functions alone will still gain at least
+two points. This is a follow-up to an observed fixed-attempt
+result. Keep all policies and solvers frozen.
