@@ -63,3 +63,54 @@ a separate set of training problems to the evaluation.
    as a pool for learning or for model selection. Evidence
    under `checkpoints/traced-open-20261220/` in the main
    checkout.
+
+## Which problems should a learner see first?
+
+**Before the order comparison.** On shuffle 0, a cheap first
+pass of 1k attempts followed by learning functions gives
+69.61% vs 71.85% on the ordinary stream. At the final fit the
+ordinary stream has 29.59% longer examples in its history.
+The easy-first curriculum has only 12.82%, though it has a
+lower fraction of wrong answers (15.14% vs 20.51%). Both use
+whole groups and 50k attempts per task. The longer first pass
+at 4k improves the representation of long tasks to 20.21%
+without closing the gap in overall solve rate (70.09%).
+See `pk-check.log`, `pkb-l4000.json` and their rows.
+The selected data differ. An intervention on the order can
+probe whether that difference matters.
+
+Try choosing what to solve first by **what could help on
+the rest**. Use a batch in which all questions are known,
+with no answers or grades. Spend every question's budget
+on one search and submit once. Only change the order of the
+usual online stream. For each source group take the mean
+of the original question vectors using shown examples.
+Standardize them over the pool, floor scales at 0.25 and add
+a constant. Let A start at 0.05 times the pool size times
+the identity. After selecting a vector x, add xxᵀ to A.
+
+* Selection by novelty takes the largest xᵀA⁻¹x. Take the
+  smallest for the opposite control. Also test
+  [farthest-first coverage](https://arxiv.org/abs/1708.00489)
+  in the same feature space starting with a random group.
+* [Transductive experimental design](https://www.dbs.ifi.lmu.de/~tresp/papers/icml2006_actv.pdf)
+  motivates taking the largest reduction in uncertainty over
+  the pool. Compute the sum over z of (zᵀA⁻¹x)² divided by
+  (1 + xᵀA⁻¹x), by rank-one updates. Compare to a direct
+  calculation. Leave the final half in shuffled order once
+  the last update is determined. Check order and training
+  digests independently.
+* Start at seed 0 on the ungraded stream. Use standard and
+  uniform initial costs, the library learner and optionally
+  fixed-size ridge. Compare the same chronological updates
+  and 50k search cap to a fresh shuffle control. Keep every
+  problem, including those used early. Charge selection
+  to full CPU and elapsed. Report 4+, the accuracy of the
+  initial batch and how the examples used for updates
+  change. Compare promising orders to fixed search at
+  higher caps and other shuffles. I predict that reducing
+  uncertainty across the pool beats seeking outliers.
+  Require the original one-point gain or the 15% CPU
+  saving and the original timing, interval and transfer
+  checks to claim progress beyond random order.
+  No dev questions are available to these schedules.
