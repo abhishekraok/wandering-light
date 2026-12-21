@@ -559,3 +559,61 @@ the savings as approximate.
 See `launch/{memory-and-cold.sh,original-training-cost.sh,watchfit.py}`,
 `{ct,co}-*.monotonic.json`, `{ct,co}-*.npz` and
 `audit-{ct,co}-mine.json` in the experiment folder.
+
+## Correcting a training fit helps at 20 ms on dev
+
+**57.78% → 59.44% at the same deadline.** Teaching the same
+library with counterexamples clears the registered 1.5 point
+target. The improvement over a matched extra round of ordinary
+search is smaller. New [paired figure](../reports/traced-open-search-20261220/dev.png)
+and [commands](../docs/GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs).
+The student only changes prices. Inputs at evaluation are the
+shown examples. All policies below use delayed execution.
+
+| Training at 20 ms inference | Solve | 4+ steps | Beyond replay | Solver CPU s | Summed wall s |
+|---|---:|---:|---:|---:|---:|
+| Fixed prices | 49.83% | 21.44% | 38.43% | 6.29 | 6.66 |
+| Original prices without functions | 57.28% | 30.33% | 44.57% | 5.46 | 5.78 |
+| Original prices with functions | 57.78% | 30.89% | 44.79% | 5.43 | 5.74 |
+| Extra ordinary verified search | 58.28% | 31.78% | 45.32% | 5.31 | 5.63 |
+| Challenge wrong training fits | **59.44%** | **33.00%** | **46.74%** | 5.28 | 5.59 |
+
+The paired change vs the original library is +1.67 percentage
+points [0.49, 2.88], positive in each alternating comparison.
+The 4+ change is +2.11 [0.23, 4.17]. On other source families
+the change is +1.26 [0.09, 2.63], still with mixed training.
+Mean solver CPU falls 2.65%, summed solver wall falls 2.59%
+and VM executions rise 1.69%. Including launch and grading,
+CPU changes by −0.31% and elapsed by −0.51%. Treat this as a
+gain in solve rate at a fixed deadline. There is no evidence
+here of a large speedup.
+
+Extra ordinary search uses the same attempt allowance as the
+challenge pass. Challenging wins by +1.17 points [0.24, 2.14].
+Corrective search did cost more at training time. After excluding
+all problems solvable by replay of a verified program from either
+archive, the advantage is +1.42 [0.48, 2.50]. Against the original
+library on that subset, it is +1.95 [0.57, 3.44]. Replay uses the
+full grader, including hidden pairs, solely as a diagnostic. The
+original pool covers 23.17% of dev and agrees with the earlier
+audit on 100%. Adding challenge paths reaches 25.83%. The union
+with the ordinary paths has the same coverage. The overall
+difference could reflect both improved coverage and better search.
+The subset rules out direct reuse of a complete archived answer
+as the sole explanation.
+
+Intervals are paired 95% percentiles over connected sources,
+keeping repeated executions of each problem together. Source
+overlap of train with dev is 0.00%. Intervals condition on the
+recorded timings. No adjustment across secondary comparisons.
+Every answer was independently regraded, with 100% agreement.
+No late answers received credit. These are repeated measurements
+on a previously seen dev set. No locked test.
+
+Evidence in `checkpoints/traced-open-20261220/` in the main
+checkout includes `launch/{counterexample-dev.sh,aggregate.py,devgroups.py,archive.py,archive-replay.sh,plot-dev.py}`,
+`ad-*.json`, `audit-ad.json`, `audit-{orig,active,both}-replay.json`
+and `archive-union.log`. The first separate replay was interrupted.
+A fresh union replay completed with 0.00% uncertain classifications.
+The shell stopped during subsequent stream comparisons. Those
+were completed separately with `launch/finish-archive.sh`.

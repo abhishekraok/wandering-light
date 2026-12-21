@@ -506,3 +506,98 @@ in alternating order, reporting means and variation across
 shuffles. Check 4+ and replay again for the new archives.
 This is a robustness check on the secondary result. The
 halfway comparison remains primary.
+
+## Reusing a frozen learner on traced dev
+
+**The learning transfers.** At 20 ms the seed 0 model frozen
+at halfway moves 50.17% to 58.28%, +8.11 points [5.37, 11.04].
+The other orderings reach 56.61% and 56.33%. Every
+model is trained on a shuffled stream of training groups with
+tuning excluded and sees only its own earlier submissions.
+The [dev figure](../reports/traced-open-search-20261220/dev.png)
+also includes a model trained with [corrections](traced-counterexample-teacher.md#correcting-a-training-fit-helps-at-20-ms-on-dev).
+
+| Frozen policy, 20 ms | Solve | 4+ steps | Beyond replay, fixed → learned | Solver CPU vs fixed |
+|---|---:|---:|---:|---:|
+| Fixed | 50.17% | 22.00% | — | — |
+| Halfway, seed 0 | 58.28% | 31.67% | 42.86% → 50.44% | −12.34% |
+| Halfway, seed 1 | 56.61% | 29.11% | 42.23% → 47.16% | −11.85% |
+| Halfway, seed 2 | 56.33% | 30.56% | 42.63% → 47.68% | −12.46% |
+| Final fit, seed 0 | **59.28%** | **34.00%** | **37.43% → 46.17%** | −18.17% |
+
+The halfway models learned prices and added functions during
+the stream. The final fit uses **all** first answers from a
+stream learning prices alone, then induces functions and
+refits prices once. This secondary policy gains +9.11 points
+[6.48, 11.92] at the deadline and +12.00 [7.82, 16.89] at
+4+ reference steps. Summed solver wall falls 18.88% and VM
+executions fall 30.04%. The entire dev job including startup
+and grading uses 14.36% more CPU and 14.07% more elapsed.
+The saving applies to solving with a loaded policy.
+
+The replay test includes even incorrect submissions from
+the model's own archive. The seed 0 full archive covers
+26.83%, the halfway pools cover 17.17% to 18.83%, and no
+classifications are unresolved. A dev task stays in the
+beyond-replay subset only if no complete submission solves
+it. On this subset the full fit gains +8.73 [5.51, 12.22].
+This still permits using familiar pieces in new combinations.
+
+### The 50k attempt test and paying for earlier work
+
+The primary halfway model averages **62.56%** at 50k across
+orders (64.17%, 62.00%, 61.50%). This clears the +3 point
+target vs fixed 50k by a narrow margin. It also costs more.
+The difference vs the next larger control is inconclusive.
+
+| Fixed cap | Solve | Halfway change in points, 95% interval | Solver CPU change | Summed wall change |
+|---|---:|---:|---:|---:|
+| 50k | 59.50% | +3.06 [0.59, 5.57] | +14.34% | +14.37% |
+| 75k | 61.67% | +0.89 [−1.60, 3.33] | −19.27% | −19.01% |
+| 100k | 61.83% | +0.72 [−1.72, 3.13] | −38.85% | −38.93% |
+
+At 4+ steps the change vs fixed 50k is 34.67% → 37.00%.
+The beyond-replay gain ranges from +1.41 to +4.83 points
+at this cap. The seed 0 halfway price-only model reaches
+62.17%, the final fit reaches 64.00%, and the verified
+counterexample student reaches 65.00%. The final fit uses
+4.31% more solver CPU than fixed 50k. Against fixed 75k
+it uses 26.35% less, gaining +2.33 [−0.34, 4.99].
+All intervals resample source groups, keeping all runs
+together. All grades were independently reproduced. No
+late answers count. No use of the locked test.
+
+If the stream also needs answers, charge the full jobs for
+both stages. With learning at 50k, first encounters on the
+stream reach 71.65% and dev reaches 62.56%. The respective
+job costs average 109.28 and 45.78 CPU seconds, 27.56 and
+6.66 elapsed. Together they cost 155.06 CPU and 34.22
+elapsed. Fixed 75k reaches 68.44% then 61.67% at 175.62 CPU
+and 35.23 elapsed. Fixed 100k reaches 69.80% then 61.83%
+at 209.95 CPU and 40.21 elapsed. The small elapsed margin
+against 75k is sensitive to host load. If the stream is
+pure training overhead, even fixed 100k on dev alone costs
+only 66.98 CPU and 9.42 elapsed. No cold-start win. The
+seed 0 final fit costs 6.48 CPU and 6.87 elapsed on top of
+the 117.13 CPU and 29.40 elapsed price-only stream.
+
+### Removing the grades
+
+Re-running the seed 0 price-only stream without descriptions,
+reference solutions or hidden examples produced identical
+programs, actions, stages, proposals and VM executions.
+The learner and the final fit from a log stripped down to
+identifier, program and path reproduce the original word
+order, functions, prior and fitted arrays exactly. Source
+identifiers still group related questions before scheduling.
+Ignore the scores on the stripped payload. The dev results
+above use the real grader throughout.
+
+See [commands](../docs/GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
+and `checkpoints/traced-open-20261220/` in the main checkout,
+especially `launch/{frozen-stream-dev.sh,remove-grades.sh,proof.py,archive.py,aggregate.py,finish-archive.sh}`,
+`proof-compare.log`, `redacted-final.npz`, `sf0.npz`,
+`pl*-*.monotonic.json`, `sd-*.json`, `audit-sd.json`,
+`audit-sd-{full,half0,half1,half2}.json` and
+`archive-union.log`. The interrupted comparisons were
+finished from the complete archive results.

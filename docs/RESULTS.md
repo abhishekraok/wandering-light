@@ -10,6 +10,25 @@ The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16
 
 [Record](../hypotheses/program-embeddings.md) · [Paired timing and coverage](../reports/program-embeddings-20261024/README.md)
 
+## Traced values — transfer to dev at 20 ms
+
+**A solver trained on its own ungraded submissions reaches 59.28%
+vs 50.17% with fixed prices.** The seed 0 final fit gains +9.11
+percentage points [6.48, 11.92] at the same per-problem deadline.
+On problems beyond replay of any complete training answer it still
+gains +8.73 [5.51, 12.22]. Its search takes 18.17% less CPU. The
+whole dev job including launch and grading takes 14.36% more CPU.
+Charging an entire earlier stream solely to this dev pass would
+be more expensive still.
+
+With verification available in training, challenging a wrong
+fit and continuing search teaches better prices for the same
+functions. The student moves 57.78% to 59.44%, +1.67 points
+[0.49, 2.88]. Extra ordinary search reaches 58.28%. These are
+separately interleaved comparisons on dev. No locked test.
+
+[Figure](../reports/traced-open-search-20261220/dev.png) · [Ungraded submissions](../hypotheses/traced-stream-learning.md#reusing-a-frozen-learner-on-traced-dev) · [Corrections](../hypotheses/traced-counterexample-teacher.md#correcting-a-training-fit-helps-at-20-ms-on-dev) · [Commands](GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
+
 ## Traced values — learning during search
 
 **Learning from the first answer pays for itself.** On shuffled

@@ -170,6 +170,12 @@ fragment_run policy "$train" "$out/p2.npz" \
   "$out/mine1.rows.jsonl" "$out/mine2.rows.jsonl"
 ```
 
+For a cheaper rebuild, add `--lazy` to each mining pass and
+`--skip-solved "$out/mine1.rows.jsonl"` to the second. These
+changes reproduced the functions and the active price parameters
+on the traced payload. Skipping work changes the optional failure
+statistic. Use the original commands if you price failure risk.
+
 For the [library experiment](../hypotheses/traced-open-search.md#learned-functions-on-traced-dev),
 fit on the same verified paths with `--library-size 96`. The model stores
 the functions and their prices. The runner restores them automatically.
