@@ -255,3 +255,28 @@ on the training stream.
   alone at both limits. Require lower or equal cost for
   any compute advantage. All models are frozen, all
   answers regraded independently. No locked test.
+
+### Give counting a little more search
+
+The first uniform stream gives 66.34% with frequency alone
+and 69.07% with anonymous ridge, a gain of +2.73 points
+[1.76, 3.71]. Counting is slightly cheaper (ridge uses
+0.45% more total CPU and 0.83% more elapsed). Relative to
+the stronger given initial table kept fixed at 50k, the
+uniform-start ridge solver gains +1.90 points but spends
+31.55% more CPU and 19.05% more elapsed. The gain over the
+equal starting table already covers both clocks, saving
+26.23% and 15.61% respectively. The full comparison
+across orders is still pending. All regrades agree. See
+`rd0-pairs.json`, `rd0-*.monotonic.json` and `audit-rd0.json`.
+
+For the direct comparison of ridge to counting, give
+counting 6.25% more attempts in fresh streams over all
+orders, then 12.5% or 25% if required to cover both total
+costs. Reuse the [typed-list comparison](search-learning-across-machines.md#what-counting-alone-explains)
+rule. Report the first cap that covers both. Require positive
+95% intervals and positive 4+ change to credit the extra
+features on traced. Compare to the fixed standard table
+at 75k and 100k too, using the earlier timing controls.
+This distinguishes an advantage over learning only the
+frequency distribution from recovering the human prior.
