@@ -64,6 +64,21 @@ separately interleaved comparisons on dev. No locked test.
 
 [Figure](../reports/traced-open-search-20261220/dev.png) · [Ungraded submissions](../hypotheses/traced-stream-learning.md#reusing-a-frozen-learner-on-traced-dev) · [Corrections](../hypotheses/traced-counterexample-teacher.md#correcting-a-training-fit-helps-at-20-ms-on-dev) · [Commands](GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
 
+## The same update on two machines
+
+**A [small online learner](../experiments/search_prices.py)
+improves both searches when it trains on its own first answers.**
+On typed lists with a type-based lower bound, it learns
+action costs from an empty history and improves 42.02%
+to 44.95%. It uses 8.59% less total CPU and 7.92% less
+elapsed time than uniform search with 25% more attempts.
+Changing every target and starting again gives 41.54%
+to 44.13% at lower cost. The smaller budget evidence is
+mixed. These are discovery streams. The learning algorithm
+transfers and each machine trains separate weights.
+
+[Figure](../reports/traced-open-search-20261220/portable.png) · [Comparison](../hypotheses/search-learning-across-machines.md#a-common-estimator-on-both-machines) · [Usage](GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
+
 ## Traced values — learning without an answer archive
 
 **Starting all operations at equal price, learning from first

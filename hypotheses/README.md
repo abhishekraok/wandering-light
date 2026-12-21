@@ -48,6 +48,25 @@ For a new question, add a descriptively named Markdown file and link it below. W
 - [Do a strong search's witnesses teach BEST's policy more than its own harvest?](traced-expert-witness-training.md)
 - [Which TypedList policy size minimizes solve cost?](compute-optimal-typed-list-policy.md)
 
+## Learning during program search
+
+- [Can a search improve its own vocabulary at fixed compute?](traced-open-search.md)
+- [Can a teacher that challenges incorrect fits improve a cheap search?](traced-counterexample-teacher.md)
+- [Can a solver pay for learning as it works?](traced-stream-learning.md)
+- [What does a solver need to keep from its history?](traced-stream-statistics.md)
+- [Does the same update help a different search engine?](search-learning-across-machines.md)
+- [Can the search policy learn from relations alone?](traced-relational-transfer.md)
+- [Can an agent learn more by choosing when to return to a problem?](traced-self-paced-search.md)
+- [Can shallow search pay for learning in a single batch?](traced-fast-bootstrap.md)
+- [Can progress during search teach a better priority function?](traced-learning-progress.md)
+- [Can the solver learn from the specific answer it rejected?](traced-relative-feedback.md)
+- [Can remembering which decisions worked replace refitting?](traced-episodic-memory.md)
+- [Does learning a tree grammar beat learning word prices?](traced-expression-grammar.md)
+- [Can search learn which operations to stop spending time on as it runs?](traced-operator-credit.md)
+- [Can search learn when more computation is worth paying for?](traced-compute-allocation.md)
+- [Can a solver reuse operations to learn how to look at problems?](traced-learned-probes.md)
+- [Can search teach the solver to invent values outside its vocabulary?](traced-literal-invention.md)
+
 ## Search, libraries and intermediate states
 
 - [Can a durable distance store make exact action labels affordable?](persistent-certified-distance-store.md)

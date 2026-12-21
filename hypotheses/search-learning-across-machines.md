@@ -224,3 +224,75 @@ on both streams at the same budget for a general cost claim
 about conditioning. This is a sensitivity analysis following
 a preliminary timing. Avoid interpreting point differences
 within timing noise as evidence for more complexity.
+
+## A common estimator on both machines
+
+![First-encounter solve rates and total costs](../reports/traced-open-search-20261220/portable.png)
+
+**The update transfers at the larger budget.** In the
+[stack stream](traced-stream-statistics.md#what-the-initial-prices-buy)
+it improves 69.80% → 71.26% at covered cost starting with
+the standard prices. On the typed machine the learner and
+its control both have the type bound, equal initial prices
+and no demonstrations. We changed the target on every root
+for the second stream, retained input roots and started
+again. Scores come from separate runs of each stream.
+Changes are relative to uniform search given extra attempts
+until both cost measures cover the learner.
+
+| Targets | Attempts learned / fixed | Fixed | Learned | Change in points, 95% | 4+ fixed → learned | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Original | 256 / 384 | 34.04% | 35.00% | +0.96 [0.09, 1.83] | 1.60% → 4.34% | −19.21% | −12.73% |
+| Changed | 256 / 384 | 33.35% | 34.02% | +0.67 [−0.09, 1.44] | 1.50% → 3.35% | −18.26% | −11.42% |
+| Original | 1024 / 1280 | 42.02% | 44.95% | +2.93 [2.09, 3.78] | 9.15% → 14.33% | −8.59% | −7.92% |
+| Changed | 1024 / 1280 | 41.54% | 44.13% | +2.59 [1.68, 3.53] | 9.14% → 13.95% | −8.20% | −3.10% |
+
+At 256 attempts the second stream is inconclusive. On
+both streams the fixed 320 control is cheaper in elapsed
+time. At 1024, equal attempts give 40.37% → 44.95% and
+39.26% → 44.13%. At the same cap counting actions alone
+gives 44.06% and 42.70%. Relative to counting, conditional
+learning gains +0.89 [0.28, 1.49] and +1.44 [0.80, 2.09]
+but costs up to 2.55% more CPU and up to 2.48% more elapsed.
+Giving counting 25% more attempts reaches 45.44% and 44.65%
+at greater cost. This motivates the closer cost ladder above.
+
+### What is shared
+
+The [estimator](../experiments/search_prices.py) observes a
+vector and a sequence of action identifiers, then predicts
+an additive price for each action. It keeps a marginal count
+vector, a feature Gram matrix and the sum of features for
+each action. At a snapshot it regresses the relative usage
+of each action on the request features. See the
+[usage example](../docs/GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs).
+Each machine supplies its own vectors, action set, executor
+and search order. We reuse neither the weights nor the
+answers between machines. Both solvers round twice the
+negative log probability and clip the result to [3, 24].
+
+* Rebuilding from the original [stack](../experiments/traced_fragments/stream.py)
+  submissions reproduced 100% of the archived numerical
+  parameters and rounded held-out prices for the equal
+  and standard starts on seed 0.
+* Replacing the typed prototype with
+  [the shared update and a type-aware queue](../experiments/typed_prices.py)
+  reproduced 100% of paths and work in the original 256-attempt
+  comparison for all methods. This includes the version
+  using [only relations between leaves](../experiments/relational_features.py)
+  in addition to the two types. Caching rule tables by type
+  pair where possible does not help the type-only model win.
+  A separate executor verified all returned answers and
+  checked the fit prefixes and digests.
+* These are online training measurements. The second stream
+  tests new goals on the same root distribution. The paired
+  intervals resample roots conditional on the measured policies
+  and orders. Each policy starts fresh at every budget. A
+  larger budget can change the feedback, hence the later
+  search order too.
+
+See `launch/{portable-replay.py,portable-typed.sh,deepinit2.py,typed-clean.py,typed-clean.sh,typed-clean-check.py,typed-clean-check2.py,typed-equivalence.py,plot-portable.py}`,
+`generic-replay.json`, `du-equivalence.json`,
+`deep2-{in.jsonl,meta.json}`, `d{u,t}-check.json`,
+`d{u,t}*-*.monotonic.json` and their associated scores and
+paths in the campaign directory.
