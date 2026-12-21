@@ -98,3 +98,35 @@ confirmation criterion only if the gain is at least 2 points
 on pooled ordinary solve rate and positive at 4+ steps once
 both costs are covered. Use a common budget per fold. No
 training or mining on the evaluation fold.
+
+## Cheap labels and interpolation on tune
+
+Using additional pairs as a filter helps at 10k. Searching
+for 512 attempts on a quarter of mining groups gets 64.26%
+at 10.83 CPU s. Learning functions as well scores 63.92%
+at 10.69 s. The fixed 25k solver reaches 64.95% in 11.80 s.
+Blending 60% learned prices with 40% fixed gives 64.95%
+in 10.31 CPU s and 4.06 s elapsed, tying fixed at 25k
+(11.47 CPU s, 4.11 s elapsed, both at 46.02% on 4+ steps).
+A 128-attempt teacher on the shown pairs of all mining groups
+reaches 64.60% for 10.16 CPU s and 4.12 s elapsed. At 20 ms
+that teacher reaches 63.92% in 9.02 CPU s and 3.96 s elapsed.
+Fixed at 50 ms gets 64.60% in 9.92 CPU s and 3.87 s elapsed.
+At 5k, 25k and 10 ms none of the interpolated policies wins
+on both costs either. All scores use a separate grader. The
+interpolation sweep replays with 100% agreement. Monotonic
+time confirms occasional GNU elapsed jumps even in short runs.
+Evidence in `launch/{boot2.py,boot-extra.sh,boot-mix.sh,watch.py}`,
+`b2-*`, `b3-*`, `audit-b3.json` under the campaign directory.
+
+**Predeclared held-out group check.** Carry the 25%, 512-attempt
+extra-pair and 100%, 128-attempt shown-only recipes forward at
+10k. Include the latter at 20 ms. Use 60% interpolation, base
+teacher vocabulary, regularization 16, no function library.
+Train separately from scratch for each fold, including a KodCode
+to other sources transfer run. Compare fixed at 10k, 12.5k, 15k,
+17.5k, 20k and if needed 25k and 30k, and 20 through 50 ms in
+10 ms steps. Compare summed cold CPU and elapsed time across the
+ordinary folds, extending the ladder as needed. The +2 point
+and positive long-program gate above still applies. Only repeat
+if a conclusion depends on timing. Do not open dev on a negative.
