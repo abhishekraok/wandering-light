@@ -382,3 +382,45 @@ unavailable to the learner. Test the long-budget change
 with functions and the primary frozen learner against
 fixed prices. Look for a positive interval outside
 whole-answer replay. No new training or adjustments.
+
+## Using the final batch at deployment
+
+An online snapshot must predict its last batch without
+seeing that batch's answers. The [doubling rule](traced-stream-statistics.md)
+can leave a large gap between that snapshot and the state
+ready for the next request. In the stream logs, the final
+batch contains 43.85% to 46.28% of submissions across
+orders and representations. Its statistics have already
+been accumulated by the time the learner stops. The policy
+saved for the previous comparisons never used them.
+
+**Prediction.** Estimating prices and choosing the dictionary
+once more at export can raise the solve rate of a frozen
+solver. Start from the same initial conditions, learn only
+from completed training requests, keep all ungraded answers
+eligible and preserve the exact online trajectories. No
+extra search for a label and no reparse of an old solution.
+Check all submitted programs, attempts and grades against
+the original streams. Independently reconstruct the
+accumulators for the final update, including expansion
+under the definitions in effect at submission. The final
+model must never solve the stream it learned from.
+
+Use the 16× dictionary and prices only, same capacities,
+shuffles and representations. The standard features remain
+primary. Compare the new and old snapshots at 1M attempts
+on dev with the same engine. Compare prices alone with
+functions, and compare to fixed search and the earlier
+price learner at the same covering budgets as above.
+Use the same union of submissions to exclude whole-program
+replay. Charge the original stream to the old model and
+a fresh complete stream with export to the new model.
+A saving of 10% with no accuracy loss or a gain of at
+least one point over the last active snapshot with a
+positive interval, positive 4+ change and no extra CPU or
+elapsed would favor a general change of export policy.
+Report the comparisons to the other search methods even
+if the export rule is inconclusive. No changes based on
+dev outcomes, no test. This is an additional deployment
+check motivated by the schedule, after seeing some of
+the old snapshots on dev.
