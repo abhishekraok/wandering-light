@@ -56,7 +56,14 @@ helps both approaches. With that table ridge reaches
 using 20.36% less CPU and 11.01% less elapsed. All answers
 count on first encounter and no grade enters the update.
 
-[Figure](../reports/traced-open-search-20261220/neutral.png) · [Details](../hypotheses/traced-stream-statistics.md#what-the-initial-prices-buy)
+Freezing the 0.613 MiB learner halfway and applying it to dev
+at 20 ms gives 56.44% vs 40.94% for the equal starting prices
+and 50.50% for the standard table. It saves 8.62% of solver CPU
+vs the latter but costs 13.71% more CPU including startup and
+grading. Starting the learner itself at the standard prices
+gives 56.22%, an inconclusive difference.
+
+[Stream](../reports/traced-open-search-20261220/neutral.png) · [Transfer](../reports/traced-open-search-20261220/fixed-memory.png) · [Details](../hypotheses/traced-stream-statistics.md#what-the-initial-prices-buy)
 
 ## Traced values — learning during search
 

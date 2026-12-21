@@ -320,3 +320,55 @@ applicable, are identical. Only the original full-data
 regrades supply scores. The unchanged grouping index is
 visible to the scheduler. This checks for hidden-label dependence. See `launch/{validate-work-and-memory.sh,nv.py,proof.py}`,
 `display-only.jsonl.gz`, `nv-*.json` and `nv-reproduced.log`.
+
+## Frozen transfer from fixed-size updates
+
+**Starting costs matter early, but have little detectable
+effect on what the ridge learner transfers.** The ungraded
+learner uses exactly the model acquired by halfway in each
+order. With a 20 ms limit it gets 56.44% coming from equal
+prices and 56.22% from standard prices. The change to standard
+is −0.22 points [−1.33, 0.86]. Without a deadline it is
+−0.33 [−1.39, 0.66]. This is dev on the same language with
+the same features and read costs. See the
+[fixed-memory figure](../reports/traced-open-search-20261220/fixed-memory.png).
+
+| Prior and update | 20 ms mean | Range over orders | 50k mean | Range over orders |
+|---|---:|---:|---:|---:|
+| Equal, fixed | 40.94% | 40.50–41.33% | 54.83% | 54.83–54.83% |
+| Equal, ridge | 56.44% | 56.00–57.00% | 61.78% | 61.00–62.33% |
+| Equal, refit | 57.00% | 56.67–57.33% | 60.94% | 60.33–61.50% |
+| Equal, functions | 56.94% | 56.33–57.67% | 62.39% | 62.17–62.50% |
+| Standard, fixed | 50.50% | 50.33–50.67% | 59.50% | 59.50–59.50% |
+| Standard, ridge | 56.22% | 56.00–56.33% | 61.44% | 60.17–62.17% |
+| Standard, refit | 56.44% | 56.00–57.17% | 61.33% | 60.00–62.17% |
+| Standard, functions | 57.44% | 56.83–58.67% | 62.56% | 61.50–64.17% |
+
+The equal-start ridge learner beats equal fixed by +15.50
+points [12.40, 18.81] at 20 ms. On 4+ steps it moves from
+15.67% to 30.56%. It takes 22.58% less solver CPU, but
+7.16% more whole-job CPU. Against standard fixed the change
+is +5.94 [3.68, 8.35], +8.11 [4.93, 11.88] on 4+.
+It saves 8.62% solver CPU, 8.60% summed solver wall and
+37.95% of executions. The whole evaluation including startup
+and grading costs 13.71% more CPU and 13.00% more elapsed.
+
+At 50k without the deadline, equal-start ridge gains +6.94
+[4.58, 9.48] over equal fixed. It saves 34.08% solver CPU
+and 34.04% summed wall, also 30.03% and 28.10% on the
+whole job. Against standard fixed the gain is +2.28
+[0.11, 4.52] at **37.74% more solver CPU**.
+Against the equal-start refit the changes are −0.56
+[−1.64, 0.50] at the deadline and +0.83 [−0.06, 1.81]
+without it. There is no clear lead over replaying answers.
+The reason to use the moments is their fixed size.
+
+The deadline comparisons also cap attempts at 50k. Timed
+order varies with training shuffle, so the range includes
+both effects. All results regrade identically. No late
+answer counted. Intervals resample sources across orders
+together. Training is charged in the stream comparison
+above. These are warm solver results on previously used
+dev. See `launch/{frozen-constant-memory.sh,aggregate.py,plot-fixed-memory.py}`,
+`ns-*.json`, `ns-summary.json`, `audit-ns.json` and
+`ad-groups.json`. No locked test.
