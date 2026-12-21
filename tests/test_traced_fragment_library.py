@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from experiments.traced_fragments.library import induce, learned_words
+from experiments.traced_fragments.library import OnlineLibrary, induce, learned_words
 from experiments.traced_fragments.words import expand_path, vocabulary
 from wandering_light.stack_machine import parse_stack
 from wandering_light.stack_pbe import BASIS, run_program
@@ -83,3 +83,27 @@ def test_library_ranking_is_deterministic_and_keeps_first_task_label():
         compression,
     )
     assert induce(reversed(training), limit=2) == (rows[::-1], extra, compression)
+
+
+def test_substitution_expands_repeated_arguments_and_nested_calls():
+    words = vocabulary(lift=True)
+    online = OnlineLibrary(words, limit=1, capacity=64)
+    path = ["copy-0", "sum", "copy-0", "len", "div"]
+    for _ in range(20):
+        assert online.observe([0.5], path) == path
+    extra, _ = online.select()
+    assert extra[0]["pattern"] == ("div", ("sum", (0,)), ("len", (0,)))
+    expanded = online.observe([1], ["copy-0", "reverse", "learn-0"])
+    assert expanded == ["copy-0", "reverse", "sum", "copy-0", "reverse", "len", "div"]
+
+    online = OnlineLibrary(words, limit=1, capacity=64)
+    for _ in range(6):
+        online.observe([0], ["copy-0", "inc", "sq"])
+    online.select()
+    assert online.observe([0], ["copy-0", "learn-0", "learn-0"]) == [
+        "copy-0",
+        "inc",
+        "sq",
+        "inc",
+        "sq",
+    ]

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from collections import Counter
 
+from experiments.search_prices import Candidates
+
 from .compare import fragment_tree
 from .words import Word, copy_at, vocabulary
 
@@ -61,6 +63,92 @@ def _invent(pattern, index, words):
     return Word(f"learn-{index}", args, 13, tuple(body), False)
 
 
+def _choose(support, limit, words):
+    def savings(pattern):
+        size = len(_parts(pattern[0]))
+        return (size - 1 - len(pattern[1])) * support[pattern] - size
+
+    ordered = sorted(
+        (pattern for pattern in support if savings(pattern) > 0),
+        key=lambda pattern: (-savings(pattern), -support[pattern], str(pattern)),
+    )
+    return {
+        p: {
+            "word": _invent(p, i, words),
+            "pattern": p[0],
+            "saved": savings(p),
+            "uses": support[p],
+            "parts": [a for a in _parts(p[0]) if isinstance(a, str)],
+        }
+        for i, p in enumerate(ordered[:limit])
+    }
+
+
+def _inline(actions, words, definitions):
+    """Retire local action IDs, substituting each argument at all its uses."""
+    if not any(a in definitions for a in actions):
+        return actions
+
+    def bind(pattern, args):
+        if isinstance(pattern[0], int):
+            yield from emit(args[pattern[0]])
+        else:
+            for child in pattern[1:]:
+                yield from bind(child, args)
+            yield pattern[0]
+
+    def emit(node):
+        name = node[0]
+        if name == "copy":
+            yield f"copy-{node[1]}"
+        elif name in definitions:
+            yield from bind(definitions[name], node[1:])
+        else:
+            for child in node[1:]:
+                yield from emit(child)
+            yield name
+
+    return list(emit(fragment_tree(actions, words)))
+
+
+class OnlineLibrary:
+    """Keep only bounded templates and the current batch's definitions."""
+
+    def __init__(self, words, limit, capacity):
+        self.base = {w.name: w for w in words}
+        self.current = self.base
+        self.definitions = {}
+        self.table = Candidates(capacity)
+        self.limit = limit
+
+    def observe(self, row, actions):
+        path = _inline(actions, self.current, self.definitions)
+        seen = set()
+
+        def visit(tree):
+            if tree[0] == "copy":
+                return
+            for key, _ in _instantiations(tree, self.base):
+                if 1 + len(key[1]) < len(_parts(key[0])) <= 8:
+                    seen.add(key)
+            for child in tree[1:]:
+                visit(child)
+
+        visit(fragment_tree(path, self.base))
+        self.table.observe(row, sorted(seen, key=str))
+        return path
+
+    def select(self):
+        entries = self.table.entries
+        chosen = _choose(
+            {k: v.count for k, v in entries.items()}, self.limit, self.base
+        )
+        extra = list(chosen.values())
+        self.current = self.base | {e["word"].name: e["word"] for e in extra}
+        self.definitions = {e["word"].name: e["pattern"] for e in extra}
+        return extra, [entries[k] for k in chosen]
+
+
 def induce(examples, limit):
     """Return compressed fit rows, named word metadata and the compression fraction."""
     paths, extra, fraction = compress_paths(examples, limit)
@@ -100,18 +188,8 @@ def compress_paths(examples, limit):
         visit(tree, seen)
         support.update(sorted(seen, key=str))
 
-    def savings(pattern):
-        size = len(_parts(pattern[0]))
-        return (size - 1 - len(pattern[1])) * support[pattern] - size
-
-    ordered = sorted(
-        (pattern for pattern in support if savings(pattern) > 0),
-        key=lambda pattern: (-savings(pattern), -support[pattern], str(pattern)),
-    )
-    lexicon = {
-        pattern: _invent(pattern, index, words)
-        for index, pattern in enumerate(ordered[:limit])
-    }
+    chosen = _choose(support, limit, words)
+    lexicon = {pattern: info["word"] for pattern, info in chosen.items()}
     cache = {}
 
     def compress(tree):
@@ -137,16 +215,7 @@ def compress_paths(examples, limit):
         rows.append((task, actions))
         original += len(_parts(tree))
         compressed += len(actions)
-    extra = [
-        {
-            "word": word,
-            "pattern": pattern[0],
-            "saved": savings(pattern),
-            "uses": support[pattern],
-            "parts": [token for token in _parts(pattern[0]) if isinstance(token, str)],
-        }
-        for pattern, word in lexicon.items()
-    ]
+    extra = list(chosen.values())
     return rows, extra, 1 - compressed / original if original else 0.0
 
 

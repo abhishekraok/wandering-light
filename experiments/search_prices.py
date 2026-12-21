@@ -5,6 +5,7 @@ the actions in its submitted path. A snapshot is a dictionary of arrays.
 Storage between requests is independent of the length of the stream.
 """
 
+from dataclasses import dataclass
 from itertools import islice
 
 import numpy as np
@@ -31,6 +32,51 @@ def prices(model, row=None, *, condition=1):
         x = (row - model["center"]) / model["scale"]
         logits = logits + condition * (x @ model["weight"])
     return 2 * (np.logaddexp.reduce(logits) - logits)
+
+
+@dataclass
+class Occurrences:
+    votes: int
+    count: int
+    cross: np.ndarray
+
+
+class Candidates:
+    """Bounded Misra-Gries counters and question sums for recurring actions.
+
+    A full table cancels one vote from every item on an unseen event.
+    A surviving entry keeps its actual observations since admission.
+    Overlapping candidates are allowed, so their matches do not add
+    observations to the underlying distribution of questions.
+    """
+
+    def __init__(self, capacity):
+        if capacity < 1:
+            raise ValueError("expected positive candidate capacity")
+        self.capacity = capacity
+        self.entries = {}
+        self.sweeps = 0
+
+    @property
+    def nbytes(self):
+        """Numerical state only, counting two 64-bit counters per item."""
+        return sum(e.cross.nbytes + 16 for e in self.entries.values())
+
+    def observe(self, row, items):
+        for key in items:
+            rec = self.entries.get(key)
+            if rec is not None:
+                rec.votes += 1
+                rec.count += 1
+                rec.cross += row
+            elif len(self.entries) < self.capacity:
+                self.entries[key] = Occurrences(1, 1, np.array(row, dtype=float))
+            else:
+                self.sweeps += 1
+                for item, rec in list(self.entries.items()):
+                    rec.votes -= 1
+                    if not rec.votes:
+                        del self.entries[item]
 
 
 class ActionMoments:
@@ -71,20 +117,25 @@ class ActionMoments:
         self.cross += np.outer(x, y)
         self.frequency += y
 
-    def estimate(self):
-        """Freeze the current predictor. Later observations leave it unchanged."""
+    def estimate(self, candidates=()):
+        """Append optional new actions to a frozen predictor in the given order."""
         if self.gram is None:
             raise ValueError("cannot estimate from an empty stream")
         n = self.frequency
         total = n.sum()
-        prior = np.log((n + 1) / (total + len(n)))
+        cross = self.cross
+        center = cross.sum(1) / total if total else None
+        extra = list(candidates)
+        if extra:
+            n = np.r_[n, [c.count for c in extra]]
+            cross = np.column_stack((cross, *(c.cross for c in extra)))
+        prior = np.log((n + 1) / (n.sum() + len(n)))
         if not total:
             return {"prior": prior}  # no priced actions so far
-        center = self.cross.sum(1) / total
         cov = self.gram / total - np.outer(center, center)
         scale = np.sqrt(np.diag(cov).clip(0)).clip(0.25)
         cov /= np.outer(scale, scale)
-        residual = (self.cross - center[:, None] * n) / scale[:, None]
+        residual = (cross - center[:, None] * n) / scale[:, None]
         # 16 pseudo-observations at the mean, 5% ridge, half strength.
         weight = 0.5 * np.linalg.solve(
             cov + 0.05 * np.eye(len(center)), residual / (n + 16)

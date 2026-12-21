@@ -338,3 +338,33 @@ def test_anonymous_features_compare_leaves_across_different_examples():
     np.testing.assert_array_equal(
         a, relation_features(("(8 9) -2", "(7 -3) 0"), ("25", "25"))
     )
+
+
+def test_ridge_can_retire_temporary_function_ids_and_freeze_price_rows():
+    words = vocabulary(lift=True)
+    learner = stream.Moments(words, grow=(1, 48), relational=True)
+    a = task("lists", ("(9 3)", "(6 2)"))
+    a.inputs = ("(3 9)", "(2 6)")
+    path = ["copy-0", "sort", "reverse"]
+    for _ in range(6):
+        learner.observe(a, path)
+    model, record = learner.estimate()
+    assert record["extra"][0]["pattern"] == ("reverse", ("sort", (0,)))
+    assert record["word_names"][-1] == "learn-0"
+    assert len(model["prior"]) == len(words) + 1
+    frozen = model["weight"].copy()
+    learner.observe(a, ["copy-0", "learn-0"])
+    assert learner.stats.frequency[learner.stats.index["sort"]] == 7
+    reference = stream.Moments(words, relational=True)
+    for _ in range(7):
+        reference.observe(a, path)
+    assert (
+        learner.estimate()[1]["training_sha256"]
+        == reference.estimate()[1]["training_sha256"]
+    )
+    for _ in range(12):
+        learner.observe(a, ["copy-0", "reverse", "sort"])
+    _, later = learner.estimate()
+    assert later["extra"][0]["pattern"] == ("sort", ("reverse", (0,)))
+    assert record["extra"][0]["pattern"] != later["extra"][0]["pattern"]
+    np.testing.assert_array_equal(model["weight"], frozen)

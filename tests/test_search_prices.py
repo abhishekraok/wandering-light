@@ -1,7 +1,12 @@
 import numpy as np
 import pytest
 
-from experiments.search_prices import ActionMoments, doubling_batches, prices
+from experiments.search_prices import (
+    ActionMoments,
+    Candidates,
+    doubling_batches,
+    prices,
+)
 
 
 def test_doubling_schedule_consumes_only_the_current_batch():
@@ -63,3 +68,35 @@ def test_incompatible_training_data_cannot_silently_broadcast():
         stats.observe([0], ["b"])
     with pytest.raises(ValueError, match="feature vector"):
         stats.observe([[1], [2]], ["b"])
+
+
+def test_candidates_forget_evicted_features_and_track_support_separately():
+    table = Candidates(2)
+    table.observe([2], ["x", "y"])
+    table.observe([4], ["x", "z"])
+    assert list(table.entries) == ["x"]
+    x = table.entries["x"]
+    assert (x.votes, x.count) == (1, 2)
+    np.testing.assert_array_equal(x.cross, [6])
+    table.observe([7], ["y"])
+    assert table.entries["y"].count == 1
+    np.testing.assert_array_equal(table.entries["y"].cross, [7])
+    assert table.nbytes == 48
+
+
+def test_overlapping_labels_keep_question_moments_and_old_relative_scores():
+    learner = ActionMoments(["a", "b"])
+    candidates = Candidates(3)
+    for i in range(40):
+        row = [i % 2]
+        learner.observe(row, ["a"] if i % 2 else ["b"])
+        if i % 2:
+            candidates.observe(row, ["c", "d"])
+    base = learner.estimate()
+    model = learner.estimate(candidates.entries.values())
+    for key in ("center", "scale"):
+        np.testing.assert_array_equal(base[key], model[key])
+    np.testing.assert_allclose(base["weight"], model["weight"][:, :2])
+    assert prices(model, [1])[2] < prices(model, [0])[2]
+    for key in ("prior", "weight"):
+        np.testing.assert_allclose(model[key][..., 2], model[key][..., 3])

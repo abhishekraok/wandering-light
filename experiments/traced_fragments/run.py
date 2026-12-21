@@ -277,7 +277,9 @@ def solve_batches(batches, meta):
     doubling = getattr(config, "stream_doubling", False)
     relational = getattr(config, "stream_relations", False)
     moments = (
-        stream.Moments(base, relational=relational)
+        stream.Moments(
+            base, relational=relational, grow=getattr(config, "stream_grow", None)
+        )
         if getattr(config, "stream_ridge", False)
         else None
     )
@@ -292,8 +294,8 @@ def solve_batches(batches, meta):
         if stage and (history or (moments and moments.ready)):
             start = process_time()
             if moments:
-                words = base
                 model, record = moments.estimate()
+                words = base + learned_words(record["extra"])
             else:
                 words, model, record = stream.refit(
                     history,
@@ -436,6 +438,13 @@ def main():
         help="predict prices from sizes, depth and repeated symbols only",
     )
     parser.add_argument(
+        "--stream-grow",
+        nargs=2,
+        type=int,
+        metavar=("LIMIT", "CAPACITY"),
+        help="refresh up to LIMIT functions at each ridge update, retaining CAPACITY candidates",
+    )
+    parser.add_argument(
         "--stream-doubling",
         action="store_true",
         help="refresh ridge prices at doubling group counts without needing the horizon",
@@ -465,12 +474,20 @@ def main():
             parser.error("a fixed stream cannot learn or save a policy")
         args.feedback = args.feedback or "submitted"
         if args.stream_ridge and (args.stream_library or args.feedback == "fixed"):
-            parser.error("--stream-ridge learns prices in a fixed vocabulary")
+            parser.error(
+                "--stream-ridge learns from paths and cannot use --stream-library or fixed feedback"
+            )
+        if args.stream_grow:
+            if not args.stream_ridge or min(args.stream_grow) < 1:
+                parser.error("--stream-grow requires --stream-ridge and positive sizes")
+            if args.record_work:
+                parser.error("work counters require stable action IDs across updates")
         if args.stream_doubling and not args.stream_ridge:
             parser.error("--stream-doubling requires --stream-ridge")
     elif (
         args.feedback
         or args.stream_doubling
+        or args.stream_grow
         or args.stream_library
         or args.stream_seed
         or args.save_stream

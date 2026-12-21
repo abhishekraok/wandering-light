@@ -91,7 +91,8 @@ def fit(rows, words, *, conditional, regularization=16, steps=40, relational=Fal
 class Moments:
     """Adapt stack tasks to the generic estimator and record the training prefix."""
 
-    def __init__(self, words, *, relational=False):
+    def __init__(self, words, *, relational=False, grow=None):
+        self.library = library.OnlineLibrary(words, *grow) if grow else None
         self.relational = relational
         self.stats = ActionMoments(w.name for w in words)
         self.digest = hashlib.sha256(b"[")
@@ -101,23 +102,28 @@ class Moments:
         return self.stats.gram is not None
 
     def observe(self, task, actions):
+        encode = relation_features if self.relational else features
+        row = encode(task.inputs, task.outputs)
+        if self.library:
+            actions = self.library.observe(row, actions)
         if self.ready:
             self.digest.update(b", ")
         self.digest.update(json.dumps([task.behaviour, actions]).encode())
-        encode = relation_features if self.relational else features
-        self.stats.observe(encode(task.inputs, task.outputs), actions)
+        self.stats.observe(row, actions)
 
     def estimate(self):
         digest = self.digest.copy()
         digest.update(b"]")
-        model = self.stats.estimate()
+        extra, candidates = self.library.select() if self.library else ([], [])
+        model = self.stats.estimate(candidates)
         if self.relational:
             model["relational"] = np.asarray(True)
         return model, {
-            "word_names": list(self.stats.index),
-            "extra": [],
+            "word_names": [*self.stats.index, *(e["word"].name for e in extra)],
+            "extra": extra,
             "training_sha256": digest.hexdigest(),
-            "state_bytes": self.stats.nbytes,
+            "state_bytes": self.stats.nbytes
+            + (self.library.table.nbytes if self.library else 0),
         }
 
 

@@ -230,7 +230,7 @@ except reads. Compare with a fixed stream using `--uniform` too.
 With `--stream-ridge`, the updater keeps feature moments
 and word frequencies. This controls learning memory only.
 The runner still stores the task order and writes answers
-for evaluation. Keep the vocabulary fixed for these updates.
+for evaluation. By default these updates keep the vocabulary fixed.
 
 ```bash
 fragment_run run "$train" "$out/moments.json" --slice mine --attempts 50000 \
@@ -251,6 +251,27 @@ saves the predictor used for the last batch, if one was
 learned. For another search engine, use `doubling_batches`
 from `experiments.search_prices` on a group iterator. It only
 reads the current batch.
+
+To introduce new functions without retaining the answer archive,
+use `--stream-grow LIMIT CAPACITY` together with `--stream-ridge`.
+For example, start from the ridge command above and add
+`--stream-doubling --stream-grow 96 1536`. For the smaller
+table use `--stream-grow 96 384`. The first argument caps
+the number of active functions. The second caps the table
+of candidate patterns. Both are experimental. For an example
+with anonymous features add `--stream-relations`.
+
+After each answer, the learner expands any new calls back
+into their original operations. It retains only recurring
+patterns of up to eight tokens and their feature sums and
+counters. Each update can replace the entire library. For
+a training row use the definitions in `updates` at its
+`stream_stage` to interpret a name like `learn-0`. A name
+can mean something else in the next batch. The saved model
+includes the definitions needed at inference. Use the same
+dev command as for ridge. Avoid `--record-work` with growth
+because it requires stable action IDs. See the
+[experiment](../hypotheses/streaming-function-discovery.md).
 
 To remove numeric features from the prediction step, add
 `--stream-relations` to the training invocation. This works
