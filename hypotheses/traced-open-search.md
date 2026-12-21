@@ -548,3 +548,40 @@ extra savings on both measures with no accuracy loss or one extra
 balanced point over simpler controls, including the long checks.
 Screen at 20 ms and 10k, recheck winners at 50k. These are empirical
 rules with no proof of soundness.
+
+### Invariants and shortest-first control
+
+The strongest screen on observed result properties reaches 68.04% on
+tune at 10k against 67.70% with no screen, using 3.63 vs 3.58 CPU
+seconds. Types inferred from synthetic probes and from mining paths
+both score 67.70%, with higher cost. The original I/O rules reach
+67.35%–67.70%, vs 65.98%–67.35% on the shuffled controls.
+At 20 ms none beats the unrestricted 65.98%. Stop these variants.
+Results in `launch/{invs.py,rules.sh}`, `observations.npz`,
+`rules-fit.time` and `rule-*.json`.
+
+The integrated version combining shortest-first delay and learned
+functions reaches 70.79% at 10k, 71.48% at 15k on tune. Compare
+against 67.70% and 69.42% respectively with the original policy.
+At 15k combined the solver takes 4.37 s wall / 4.11 s CPU vs
+5.61 / 5.35 for 10k original. The 20 ms ranges are 67.01%–68.38%
+combined and 64.60%–65.64% with just the new search. Execution
+alone is an engineering change, so compare pricing and functions
+under the same engine. See `launch/lz-control.sh`, `lc-*.json`
+and `launch/lz-diff.py`.
+
+### Check both sides of the final join
+
+Review found a pending *left* operand can still be missed, e.g.
+incrementing the top argument before subtracting another input.
+Try finishing the corresponding cost layer on demand during inverse
+probes, accounting for every completion and probe. Check exact
+agreement against eager first fits on synthetic data and at the
+10k and 50k caps on tune. Include eager with shortest-first order
+to isolate ordering from deferral. Time-reserved joins continue to
+use only completed columns. Preserve the attempt-capped variant if
+it restores agreement with ≥20% savings on CPU and wall. Check
+20 ms and 15k as above. Independently, if shortest-first delay with
+functions meets the original gates, confirm on the existing training
+folds using both matching policies for each fold. Check both compute
+measures at equal budget and at 15k vs 10k before freezing dev.
