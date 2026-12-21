@@ -199,3 +199,32 @@ tune programs, grades and attempted work at 10k and 50k, both
 with and without list constants. Independent replay agrees on
 100% of returned programs. See `launch/{params-small.sh,proposals.py,propilot.py}`,
 `par-*.json` and `audit-param.json`.
+
+### Held-out groups, 2026-12-21 Pacific
+
+| Delayed function learner | 20 ms | 10k | 50k | 4+ steps at 50k |
+|---|---:|---:|---:|---:|
+| No proposals | 66.73% | 70.19% | 73.55% | 57.30% |
+| Integer proposals | 68.05% | 70.92% | 74.18% | 57.30% |
+| Integers plus fixed list ends | 68.39% | 71.07% | 74.33% | 57.30% |
+
+Inferred values pass the statistical screen. At 20 ms adding
+both kinds yields +1.66 points [0.74, 2.58], with 2.60% more
+CPU and 4.13% less wall. At 50k it gives +0.78 [0.14, 1.48],
+6.38% less CPU and 5.78% less wall. Paired 95% bootstrap of
+generating solutions. Training only on KodCode gives 86.76%
+vs 84.51% on other sources at 50k. The change is 0.00 points
+on 4+ steps at 50k and only +0.28 on that group at 20 ms across
+the held-out folds.
+
+**Set this aside.** Most of the gain is on short tasks. The
+learning component did not outperform fixed prices on tune.
+The extra integer and list rules would make it harder to tell
+what transfers to different search spaces. The follow-up now
+prioritizes [learning from verification](traced-counterexample-teacher.md)
+and [controlling execution cost](traced-operator-credit.md).
+Defer the proposed dev and combined comparisons. No changes to
+the solver from this pilot. Independent regrading agrees on 100%
+of returns. See `launch/challenge-remaining.sh`, `gp*-*.json`,
+`gp-grouped.json` and `audit-gp*.json` under the campaign
+directory.
