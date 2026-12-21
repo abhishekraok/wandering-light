@@ -57,3 +57,31 @@ folds and check transfer from KodCode before considering dev.
 Require a positive change over the original on the pooled folds
 and at 4+ steps. No locked test. All raw data and scripts under
 `checkpoints/traced-open-20261220/` in the main checkout.
+
+## What the teacher verifies
+
+**Challenging mistakes recovers nearly all of the benefit at
+about half the CPU.** Require a new fit to match the first
+available *training* counterexample and all previous ones.
+Restart until no new error appears, the example limit is reached
+or the original 100k attempts are spent. Subtract each previous
+search from the available budget. No corrections at inference.
+
+| Teacher on the unsolved groups | Verified | 4+ steps | Wrong shown fit | Search CPU s | Full CPU s |
+|---|---:|---:|---:|---:|---:|
+| Ordinary | 30.42% | 32.63% | 48.52% | 82.12 | 96.26 |
+| Spread extra pairs | 55.38% | 50.79% | 6.55% | 284.05 | 296.40 |
+| Active counterexamples | 54.29% | 49.21% | 20.75% | 128.15 | 146.10 |
+
+Verified mining coverage overall goes from 68.78% to 78.28%,
+86.07% or 85.73%, respectively. The active teacher converts
+23.87% of the remaining groups from an initial incorrect fit to a
+verified program. The spread and active teachers spend 62.41%
+and 65.33% of allowed attempts. Processing extra examples on
+every candidate is expensive. Search time includes challenging
+the answers, full time also includes the final grader. Some
+overlap with proposal pilots on separate cores. Independent
+grading agrees on 100% of returns. See
+`launch/{teacher.py,ce-collect.sh}`, `ce-{ordinary,spread,challenge}.json`,
+corresponding rows and times, and `audit-ce.json`. This measures
+training coverage. Transfer requires a separate comparison.

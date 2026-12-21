@@ -130,3 +130,47 @@ Cost is 288.93 CPU s, overlapping the deterministic edge screen
 on separate cores. Independent regrade agreement 100%. Evidence
 in `launch/{literal-remine.sh,lit2.py,lit3.py,teachlit.py}`,
 `newlit.json`, `l2-mining.json`, `audit-l2mining.json` and `teachlit.json`.
+
+### Two-step relations on tune
+
+The richer proposals now pass the tune screen, with gains
+concentrated on short tasks. The learned price offers little
+extra. The simpler vocabulary from training alone transfers
+weakly at the larger budget.
+
+| Variant | 10k | 50k | 4+ at 50k |
+|---|---:|---:|---:|
+| Existing learned functions | 70.79% | 72.51% | 63.72% |
+| Integer proposals, cost 6 | 72.51% | 74.23% | 64.60% |
+| Integer and list proposals, cost 6 | 73.20% | 74.91% | 64.60% |
+| Same, learned integer cost | 73.54% | 75.26% | 64.60% |
+| Reprice from the extended teacher | 73.54% | 75.26% | 64.60% |
+| Most frequent new integers only, up to 12 | 70.10% | 74.23% | 65.49% |
+
+The new solves use the number in an integer floor division,
+including inside a longer expression, a remainder or a list end.
+The ordinary vocabulary control misses several of these. On the
+other hand, gains include related problems from the same parent.
+At 50k proposal probes use 0.66% of the total attempted work in
+the learned variant. Cost 6 needs 8.28 CPU s, learned 8.25 s,
+control 11.35 s. Some deterministic cells ran under different
+loads on cores 8–15, overlapping the teacher comparison. The raw
+numbers do not establish speed. See `launch/literal-compose.sh`,
+`l{2,3}-*.json` and `audit-l23.json`. All returns replay correctly.
+
+**Comparison before confirmation.** Repeat the simple price 6
+and the learned candidate order and pricing at 20 ms. Try a
+uniform price of 3 as an additional untrained control. If the
+learner still misses the learning criterion, carry the simplest
+fixed rule within half a point of the best fixed rule. To assess
+generality, test it and a control with only integer proposals in
+the original held-out training folds with the corresponding
+learned policies. Compare to the delayed function solver, no
+other changes. Check the 10k, 20 ms and 50k budgets with the
+original cap on the deadline, solver CPU and wall, and KodCode
+transfer. Seek a positive change on the pooled groups at matched
+cost. Require an improvement of at least a point or a confidence
+interval excluding zero for a separate confirmation on dev.
+If it passes, test the combination with efficient search learned
+from [execution costs](traced-expression-grammar.md) separately.
+Otherwise stop expanding the proposals. No test split.
