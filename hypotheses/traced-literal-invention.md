@@ -109,3 +109,24 @@ the earlier gates, including learning vs the fixed proposals. If
 the learned score is unhelpful on the extended pool, use a fixed
 version for a grouped check only when the proposals themselves
 pass. Evaluate the teacher cost separately.
+
+### Extended training search
+
+The second teacher uses the original policy with learned functions,
+12 extra integer slots at price 6, common constant list ends, and
+100k attempts on the unsolved mining groups. Retain the original
+shown examples for features and parameter proposals. Also require
+each fit to match a deterministic spread of **training** pairs up
+to the executor's limit. The independent grader still checks all
+pairs. All training IDs are covered by the grouped mining split.
+
+This solves **58.03% of the remaining mining tasks**, raising total
+verified coverage from 68.78% to 86.90%, and the 4+ rate from 46.63%
+to 73.74%. Of these new successes, 10.22% use a new integer and
+0.54% a proposed list. Previously learned functions occur in
+51.34%. Most of the increase needs another explanation. See the
+[separate teacher test](traced-counterexample-teacher.md).
+Cost is 288.93 CPU s, overlapping the deterministic edge screen
+on separate cores. Independent regrade agreement 100%. Evidence
+in `launch/{literal-remine.sh,lit2.py,lit3.py,teachlit.py}`,
+`newlit.json`, `l2-mining.json`, `audit-l2mining.json` and `teachlit.json`.
