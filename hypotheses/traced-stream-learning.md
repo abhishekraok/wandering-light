@@ -642,3 +642,18 @@ intervals resample source groups, conditioning on the observed
 orders. See `launch/final-shuffles.sh`, `sf-mean.json`,
 `sf-*.json`, `sf{0,1,2}.npz`, `audit-sf.json` and the
 cross-source records linked above.
+
+### Transfer beyond each order's archive
+
+Independent replay of each complete price-only stream,
+including wrong submissions, gives 26.83%, 26.50% and
+26.67% coverage of traced dev. No uncertain cases. At
+20 ms on the rest, seed 0 gives 37.66% → 46.77%,
+seed 1 gives 37.94% → 45.65% and seed 2 gives
+37.20% → 46.52%. Changes of +9.11 [5.85, 12.66],
++7.71 [4.73, 10.88] and +9.32 [6.28, 12.69] points.
+At 50k the changes are +4.56 [1.09, 8.21], +2.04
+[−1.20, 5.32] and +2.05 [−1.45, 5.52]. Replaying
+the seed 0 archive here uses the original complete check.
+See `launch/{archive-shuffles.sh,sf_archive.py}`,
+`audit-sf-{1,2}.json` and `sf-order{0,1,2}.json`.

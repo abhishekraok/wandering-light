@@ -69,3 +69,40 @@ between evaluation tasks.
    answers. No training on tune, no tuning on dev, no locked
    test. Keep raw logs and pilots under the same
    `checkpoints/traced-open-20261220/` directory.
+
+## When to stop on tune
+
+**The first decision rule does not clearly beat a simpler
+choice.** Each gate compares a prediction from shown examples
+to the corresponding quantile in earlier training searches
+that reached 90% of the short cap. A high score buys the full
+search. On tune, among candidate splits between 10k and 50k
+attempts, predicting success on all tasks using the held-out
+training logs preserves 73.88% and 64.60% at 4+ steps. It
+uses 8.70 vs 10.76 solver CPU seconds and 10.65 vs 13.32
+summed wall. This falls just short of the CPU requirement.
+Predicting late submission per cost gets the same rate at
+9.23 CPU seconds, predicted cost alone at 8.97 and size
+alone at 9.62. A random score gives 73.54%. The actual
+mixed runs reproduce all the paths from the appropriate
+short or long uniform runs. A concurrent replay affected
+the clock. Independent grading found no disagreement.
+
+For the additional screens use the two real search logs at
+the chosen caps. A submission predictor trained without grades
+on the price-only stream looks promising when cutting the
+lowest training decile to 2k attempts and keeping 50k for the
+rest. The simulation retains 73.88% with 26.0% lower cost on
+the less favorable clock. At a 100k ceiling simple size or
+cost matches the 75.26% control even where the submission
+predictor only gets 74.57%. These are selected estimates on
+tune. Confirm 2k vs 50k, the larger caps, and 5 vs 20 ms
+with actual gated solves. Price the decision inside search.
+Include an ordinary grade-free classifier for whether a late
+answer exists, a random choice, predicted cost alone and size.
+A rule that needs supervised results from other folds cannot
+be used inside one of those folds without fresh training.
+
+Evidence `launch/{effort.py,effort-pilot.sh,learning-controls.sh,learning-resume.sh,stat-fit.sh}`,
+`efi-*.json`, `audit-efi.json`, `eff-sim-*.json` and
+`sim*-*.json` in the experiment folder.

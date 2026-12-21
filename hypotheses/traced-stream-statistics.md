@@ -70,3 +70,66 @@ or prior correctness checks enter the update.
   later dev measurement and register that separately.
   Keep scripts, data digests and complete outputs under
   `checkpoints/traced-open-20261220/` in the main checkout.
+
+## Fixed-memory estimates on the ungraded archive
+
+**The full covariance matters.** On the same ungraded
+training submissions, keeping feature sums for each operation,
+frequencies and a single shared second moment uses 0.61 MiB
+of double precision state. A streaming update and a batch
+matrix product give identical rounded prices on all submitted
+training tasks. Pricing is still a single linear prediction.
+No programs need to be stored for this estimator.
+
+Let `x` be features normalized using mean and scatter weighted
+by total word occurrences. `C` is the mean outer product of
+`x` with itself. For word `w` let `m` be its feature sum
+divided by its count plus a shrinkage mass. The ridge score
+adds `xᵀ(C + λI)⁻¹m` to its log empirical prior smoothed with
+one extra occurrence per word. The discriminant score subtracts
+a further `mᵀ(C + λI)⁻¹m / 2`. Within-class covariance removes
+the smoothed between-class contribution from `C`. Both are
+trained in the same fixed vocabulary with lifted operations.
+Refitting uses either the original 40 accelerated steps or
+the offline optimizer on exactly these labels.
+
+| Price estimate on tune | 10k | 50k | 4+ at 50k |
+|---|---:|---:|---:|
+| Fixed table | 60.48% | 66.67% | 49.56% |
+| Global frequency | 62.89% | 67.01% | 52.21% |
+| Refit from history | 68.04% | 71.82% | 61.06% |
+| Offline optimizer | 68.04% | 70.79% | 59.29% |
+| Ridge, mass 64 | 68.04% | 70.79% | 58.41% |
+| Total covariance, mass 16 | 67.01% | 71.13% | 61.06% |
+| Total covariance, mass 64 | 67.35% | 71.13% | 60.18% |
+| Within classes, mass 64 | 67.01% | 70.79% | 59.29% |
+| Diagonal, mass 64 | 55.67% | 61.86% | 47.79% |
+
+All displayed estimates use λ = 0.25 and unit scale.
+The sweep of half and double logit adjustments at 10k
+gives 67.70% at best. Replaying history during a one-off
+fit used 1.54 CPU seconds, including extracting the features.
+Updating moments once per problem took 1.46 s including
+the same features, then under 0.01 s per readout. Extraction
+is the main cost here. The overall compute question depends
+on what searches these estimates trigger and whether a
+refit is needed after every additional batch. The pilot
+overlapped archive replay on disjoint cores. Measured
+solver CPU was higher for the closest one-pass candidates.
+Check again with fresh controls and confirm on excluded groups.
+See `launch/{stat-fit.sh,stat-calibration.sh,statform.py}`,
+`sa-fit.log`, `s{a,b,c}-*.json` and
+`audit-{sa,sb,sc}.json` in the experiment directory.
+All grades agree.
+
+At 50k, halving the adjustment with total covariance and
+mass 16 gives 71.48% at 11.27 solver CPU seconds vs
+71.82% at 9.27 s for the full refit. The half-strength
+ridge with mass 16 and λ = 0.05 gets 71.13% and costs
+11.56 s. Keep these and the unit-scale total covariance
+with mass 16 as the fixed-memory candidates for the
+held-out check vs refit and fixed at 10k and 50k. The
+full refit remains the compute reference. See
+`launch/stat-cheap-repeats.sh`, `ss-*.json` and
+`audit-ss.json`. Check timings again before crediting
+a speed advantage to any arm.
