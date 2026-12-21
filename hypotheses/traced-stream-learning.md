@@ -169,3 +169,103 @@ Evaluation always uses the complete grader.
   the online [work accounts](traced-operator-credit.md) with the
   stream, applying exactly the same rule to fixed and learned
   prices. Keep the earlier cost controls and decision rule.
+
+## How much fixed search pays for the updates?
+
+**Coverage and time tell different stories.** This comparison
+adds end-to-end control budgets to the [earlier first-encounter
+runs](#first-encounter-at-10k), with the same random order.
+For 10k the learner imitating its own submissions and inducing
+functions at halfway gets 66.54% vs 64.98% for fixed 25k.
+That is +1.56 points [0.10, 3.05], 19.31% less CPU, 1.28%
+less elapsed. The single verified update reaches 64.83% vs
+63.57% at 20k fixed. Neither reaches the 2 point target. In
+particular the control at 30k takes *less* CPU and elapsed
+time than 25k in this run. Small cost differences are noisy.
+
+Under a per-call deadline, fixed 20 ms gets 57.62% and
+57.23%, vs 61.13% for imitating submissions, 61.86% for
+using successes, 57.18% for global frequency. The verified
+student inducing functions halfway gets 62.59%, beating fixed
+at 40 ms by 0.58 points [−0.90, 2.08]. The single verified
+update gets 61.96% vs 60.89% for 30 ms fixed. Late returns
+were 1.19% of timed calls. All were counted as misses.
+
+| First encounters | Solve | 4+ | Last half | Full CPU s | Elapsed s |
+|---|---:|---:|---:|---:|---:|
+| Fixed 50k | 67.17% | 46.77% | 64.83% | 108.11 | 14.68 |
+| Fixed 60k | 68.00% | 48.03% | 65.72% | 106.76 | 14.45 |
+| Verified once at 50k | 70.34% | 52.95% | 68.96% | 106.77 | 14.85 |
+| Verified at 50k | 71.55% | 55.34% | 70.73% | 108.71 | 16.72 |
+| No feedback at 50k | 71.07% | 54.63% | 70.24% | 104.10 | 16.01 |
+| Verified with functions at 50k | 71.94% | 56.74% | 71.51% | 113.43 | 17.84 |
+| No feedback with functions at 50k | 71.85% | 55.76% | 71.81% | 106.98 | 16.44 |
+
+At 50k the added value of verification with functions is
++0.10 points [−0.78, 0.97]. Inducing functions without
+feedback adds 0.78 points [0.05, 1.53]. Neither earns the
+1 point attribution on this order. All programs regrade
+identically. Every update digest recomputes from strictly
+earlier submissions. Fixed 60k finishes sooner than every
+50k learner. Extend to 75k and 100k fixed before drawing
+conclusions at equal cost. Repeat on fresh orders under
+the original decision rule. See `launch/{cost-resume.sh,imitate-stream.sh,streampairs.py}`,
+`stb-*.json`, `stfirst-pairs.json` and `audit-stb.json`.
+
+## Paying for every update, seed 0
+
+**Feedback-free learning clears the cost screen at 50k.**
+Spend the time saved by avoiding updates on up to 100k
+attempts per problem instead. The system that learns prices
+and then functions from its own submissions solves more of
+these training problems on their first encounter. All costs
+include the initial fixed-price searches, fit, inference,
+grading, and process and file overhead. Same prebuilt engine.
+
+| Stream in order of execution | Solve | 4+ | Full CPU s | Elapsed s |
+|---|---:|---:|---:|---:|
+| Fixed 60k | 68.00% | 48.03% | 102.76 | 13.92 |
+| No feedback with functions, 50k | 71.85% | 55.76% | 92.87 | 14.26 |
+| Fixed 75k | 68.44% | 48.88% | 112.67 | 15.17 |
+| No feedback, one 50k update at 25% | 70.53% | 53.93% | 97.13 | 13.53 |
+| Fixed 100k | 69.80% | 51.83% | 129.61 | 17.53 |
+| No feedback, prices only, 50k | 71.07% | 54.63% | 90.94 | 14.27 |
+| Verified with functions, 50k | 71.94% | 56.74% | 96.66 | 14.52 |
+| Fixed 75k again | 68.44% | 48.88% | 114.67 | 15.49 |
+
+Against 75k the change from feedback-free learning with functions
+is +3.41 points [1.94, 4.92] and +6.88 on 4+ steps with 17.57%
+less CPU and 6.03% less elapsed. Against 100k it is +2.05
+[0.58, 3.52] and +3.93 on 4+ steps with 28.34% less CPU
+and 18.65% less elapsed. The intervals pair by source, conditional
+on this order and the learned policy. The stage at halfway
+induces functions once. Other policies also pass against 75k,
+even the one-update version. That version gains only 0.73
+points against 100k. For this reason keep the price learner
+with functions as the primary candidate and check price
+learning alone and with verification separately.
+
+Submission agreement with the earlier runs is 100%, including
+work and grade. The prices-only duplicate was interrupted
+during its first attempt and replaced by a full capped run.
+No memory kill reported. All completed arms independently
+regrade with 100% agreement. See `launch/{cover-and-generalize.sh,cover-resume.sh}`,
+`interrupted-stx-self/`, `stx-*.json`, `stx-pairs.json` and
+`audit-stx.json`.
+
+### Confirmation in the solver
+
+Implement the learner and rerun the original order for
+equivalence, then orders 1 and 2. Use fresh controls in
+alternating order. Derive the scheduling groups from the
+original training source file inside the timed process in
+both arms, counting the cost. The policies still receive
+only the examples shown. Use 50k attempts with no feedback
+as primary, vs 75k and 100k fixed, allowing larger fixed
+controls if either cost is uncovered. Include 50k fixed and
+compare updates with and without functions, with and without
+verification. The original requirement for positive changes
+overall and on 4+ steps on each order still applies.
+Also freeze the policy as of halfway and check its transfer
+to unseen groups before any dev evaluation. No learning
+on downstream evaluation tasks.
