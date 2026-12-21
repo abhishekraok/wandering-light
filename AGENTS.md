@@ -1,5 +1,6 @@
 # Project conventions
 
+- Report scores as percentages and differences in percentage points. Omit raw sample counts and totals.
 - Keep saved checkpoints weights-only unless training resumption is explicitly planned. Preserve model/tokenizer/config, trainer metadata, and `wandb_run.url`; optimizer, scheduler, and RNG state are normally disposable.
 - `wandb_run.url` should point to the checkpoint's run in the personal W&B entity so model lineage remains recoverable.
 - A new Hugging Face repo (dataset or model) is private by default; making one
