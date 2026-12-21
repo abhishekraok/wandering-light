@@ -59,3 +59,49 @@ Credit novelty only for a further 1 point or 10% savings over a
 flat refill. Prefer a flat rule if similar and simpler.
 Use grouped confirmation before dev. No locked test. New pilot
 code and artifacts in `checkpoints/traced-open-20261220/`.
+
+## First cost vs discovery comparison, 2026-12-21 Pacific
+
+**Spending less on expensive words helps. Paying specifically
+for a new result is still in doubt.** In the table each word
+starts with 1,024 fuel. Refill is per proposed application,
+including a skipped proposal. The proportional variant scales
+the initial amount by 12 divided by learned word cost, clipped
+to [0.5, 4]. Reward pays 512 fuel when a result with a new
+column of values is retained. Operand reward pays the operation
+at the root of each argument instead.
+
+| Budget rule on tune | 20 ms | 4+ steps at 20 ms | 10k | 20k | 50k | 50k CPU s |
+|---|---:|---:|---:|---:|---:|---:|
+| Disabled | 64.95% | 51.33% | 70.79% | 71.48% | 72.51% | 13.42 |
+| 64 refill | 67.70% | 55.75% | 70.10% | 70.45% | 70.79% | 6.81 |
+| 64 proportional | 68.73% | 57.52% | 70.45% | 70.79% | 71.13% | 6.38 |
+| 64 and reward | 68.38% | 58.41% | 70.45% | 71.13% | 71.82% | 6.69 |
+| 16 and operand reward | 68.04% | 56.64% | 70.45% | 70.79% | 71.48% | 6.24 |
+
+A hard cap without replenishment at 256 or 1,024 gives only
+57.73% or 65.29% at 10k. A first prototype wasted time scanning
+all operand pairs even when a word could no longer run. Jumping
+over the disabled word keeps the programs and attempts unchanged
+in these checks. Paying smaller bonuses or debiting only the
+first pair gave no consistent improvement. There was CPU contention
+during these measurements, with 4.83% late returns in the clocked
+calls, all counted as misses. All returned programs agree with
+independent grading. See `launch/{credit-control.sh,credit-check.sh,ce-folds-b.sh,discovery-and-cheap.sh,credit2.py,credit2-src/}`,
+`op-*.json`, `opfix-*.json`, `opms-*.json` and
+`audit-{op10,opms}.json`.
+
+### Recheck cost against discovery
+
+The best refill and reward were on the high end. Test twice
+and four times the flat refill, double and quadruple the
+discovery bonus, and the strongest proportional rule. Use
+1,024 initial fuel and uniform 64 as anchors. Compare to a flat
+refill at similar compute. Repeat paired clocks in reverse order.
+Check 20k vs 10k and 75–100k vs 50k. On the same host compare
+the original and the protected offline mask in fresh processes.
+Favor the simpler rule when they tie. Do not credit a novelty
+bonus without the original threshold on the repeated comparison.
+On held-out groups require a positive gain on 4+ steps and
+overall at the same deadline or after reinvesting demonstrated
+savings. Keep only methods that generalize with minimal setup.
