@@ -560,3 +560,64 @@ Report the other-source change before any use on dev.
 See `launch/override-clock.sh`, `od-*.json` and
 `audit-od.json`. All answers regrade identically.
 No late answer counted.
+
+## A lighter filter on held-out groups
+
+**Most of the time saving survives.** The frozen rule
+covers 35% of measured work on operation pairs absent
+from every successful training tree. It does not use static
+cost optimizations. At 50k it saves 19.42% CPU and 19.31%
+summed wall in the pooled holdouts. Versus unfiltered
+the change in solve rate is +0.15 points [−0.24, 0.49].
+It costs nothing extra in search to collect the profile.
+There is extra bookkeeping, measured next.
+
+| Policy | 20 ms | 50k | 4+ at 50k | CPU s | Wall s | 50k across sources |
+|---|---:|---:|---:|---:|---:|---:|
+| No filter | 70.73% | 75.69% | 60.96% | 54.46 | 57.28 | 86.76% |
+| 25% | 71.70% | 75.84% | 60.96% | 46.13 | 48.57 | 86.48% |
+| 35% | 71.21% | 75.84% | 61.24% | 43.89 | 46.22 | 86.48% |
+| 50% | 71.36% | 75.40% | 60.67% | 40.62 | 42.71 | 86.48% |
+
+Reinvesting at 60k gives 76.04%, +0.34 [−0.05, 0.75],
+at 50.24 CPU and 52.94 wall seconds. At 65k it gives
+75.99%, +0.29 [−0.14, 0.72] at 52.64 and 55.46 s.
+Both give 61.66% at 4+. The 70k gain is +0.49
+[0.05, 0.96] but costs more than the unfiltered control
+on both clocks. The 20 ms change at the original cap
+is +0.49 [−0.15, 1.14]. No clear accuracy gain within
+the compute limit. On other sources 35% gives −0.28
+[−1.32, 0.59] at 50k, breaks even at 60k to 70k, and
+gives +0.56 [−0.89, 2.21] at 20 ms. It preserves 50.00%
+at 4+ in all these comparisons, unlike 37.50% under
+the 50% rule. These transfer estimates are imprecise.
+
+All grades reproduced independently, no late answer counted.
+See `launch/{filter-transfer.sh,guard.py,pairfold.py}`,
+`gu*-*.json`, `gu-grouped.json` and `audit-gu*.json` in
+the same checkpoint folder.
+
+### Confirm the work savings on dev
+
+Keep 35% for its cost saving and preserved 4+ transfer.
+Implement only the simple work filter, disabled unless the
+student has an explicit work profile. Require agreement
+with the pilot on training paths, profiles, masks, expected
+outputs and attempt counts. Charge profile collection in
+training. Check the ungraded variant
+[separately](traced-stream-learning.md).
+
+Freeze this student against the unfiltered student for dev.
+Use 50k each, 60k and 65k to reinvest against the unfiltered
+50k, and 20 ms with the same 50k ceiling. Also try 75k
+and 100k for scaling. Repeat with the 1M indexed settings
+at equal attempts as a secondary check on extrapolation.
+For close comparisons use alternating orders and median
+times. The primary test is still 15% less solver CPU
+and summed wall at 50k and a loss no greater than half
+a point. Show the paired 95% interval on the rate change
+and the cost of the whole jobs too. Distinguish a useful
+cost saving from an accuracy claim, which requires a
+positive interval and a positive change on 4+ within
+both costs or the shared deadline. Check problems beyond
+whole-program replay. Do not use dev to set the threshold.
