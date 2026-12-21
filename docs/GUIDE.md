@@ -293,7 +293,9 @@ resulting filter. When loaded, it skips costly operation pairs
 absent from the training solutions. By default the filter covers
 35% of the work on those unused pairs. Reads, newly introduced
 operations and final joins stay available. A combination needed
-for a new solution may be skipped. To keep the original search
+for a new solution may be skipped. On dev this [saved time but lost
+solutions](../hypotheses/traced-expression-grammar.md#dev-test-with-a-frozen-filter)
+at 50k and 1M attempts. To keep the original search
 space, fit without the profile. Generate the profile inside the same
 training fold. A family restriction on a later fit cannot remove
 work collected on other families. Profiles can also be recorded

@@ -661,3 +661,42 @@ See [commands](../docs/GUIDE.md), `launch/{validate-work-and-memory.sh,nwverify.
 `nw-{third,baseline-50,active-50,active-65}.json`,
 `nw-{work,active}.npz`, `nw-test.log`, `audit-nw{,-third}.json`,
 `work-retry.log` and `work-sig.log` in the same directory.
+
+### Dev test with a frozen filter
+
+**It saves time. It fails the predeclared 50k target.**
+The primary comparison required at least 15% less solver CPU
+and summed wall with a loss at most 0.50 points. Actual
+savings are 23.91% and 23.77%, with a loss of 0.67 points
+[−1.53, 0.00]. On dev beyond verified whole-program replay
+the change is −0.90 [−2.07, 0.00]. Keep filtering optional.
+See the [cost curve](../reports/traced-open-search-20261220/work.png).
+
+| Limit, baseline → filtered | Solved | Change, 95% source interval | 4+ change | Solver CPU | Whole CPU | Job elapsed |
+|---|---|---|---:|---:|---:|---:|
+| 20 ms each | 60.06% → 60.78% | +0.72 [−0.23, 1.69] | +1.44 | −1.60% | −2.10% | −1.14% |
+| 50k each | 65.00% → 64.33% | −0.67 [−1.53, 0.00] | −0.33 | −23.91% | −19.85% | −18.92% |
+| 50k → 60k | 65.00% → 64.83% | −0.17 [−1.16, 0.83] | +0.33 | −12.15% | −10.53% | −10.44% |
+| 50k → 65k | 65.00% → 65.17% | +0.17 [−0.88, 1.29] | +1.00 | −5.47% | −5.17% | −4.76% |
+| 75k each | 65.67% → 65.17% | −0.50 [−1.27, 0.17] | 0.00 | −23.00% | −19.84% | −18.94% |
+| 100k each | 65.83% → 65.83% | 0.00 [−0.92, 0.95] | +1.00 | −23.65% | −20.24% | −20.33% |
+| 1M each | 69.50% → 68.67% | −0.83 [−1.74, 0.00] | 0.00 | −22.33% | −21.93% | −21.74% |
+
+Changes in solve rate and 4+ are percentage points.
+The secondary 100k result has equal observed scores, with
+uncertainty in both directions. At 50k the filter increases
+executions 3.60% and at 65k vs 50k by 27.96%. It changes
+which operations the solver can afford. Only the CPU and
+wall measurements show the savings. The favorable 20 ms
+change is uncertain. No clear solve gain at the same cost.
+
+The table uses median costs over repeated orders and average rates,
+with a single order for the 1M check. The 20 ms cells also
+cap attempts at 50k. Only 1M uses the indexed decomposition.
+Every fixed-attempt repeat agrees on programs and work.
+The teacher and profile costs are separate from the frozen
+runs. Every independent grade agrees and no late program
+counted. See `launch/{filter-dev.sh,aggregate.py,plot-work.py}`,
+`mf*-*.json`, `mf-summary.json`, `mfhi-summary.json`,
+`audit-{mf,mfhi,active-replay}.json` and `nw-active.npz`
+under the same checkpoint directory.
