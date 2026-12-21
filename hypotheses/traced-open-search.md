@@ -823,3 +823,52 @@ orders. Give cheaper controls 12.5k, 15k or 20k and 60k, 75k or
 training groups and across sources, requiring a positive overall
 and 4+ step change before dev. Do not open the locked test.
 Evidence under `checkpoints/traced-open-20261220/`.
+
+## After replay, 2026-12-21 Pacific
+
+**Learning early expands the frontier of training problems. Further
+compression barely changes transfer.** Compare these two stages of
+[teaching with counterexamples](traced-counterexample-teacher.md).
+At 10k, learn prices and functions from verified tasks. At 40k,
+solve only the remaining problems. This reaches 82.27% training
+coverage and 66.85% on 4+ steps, vs 81.34% and 64.89% if function
+induction waits until after the second search. Solver CPU is
+110.93 vs 120.23 s, before charging the fits. At a further 100k
+on unsolved problems the unchanged teacher solves 12.36% of
+the remainder. Refitting the prices on both earlier stages solves
+21.98%. Overall coverage is 84.46% vs 86.17% and 70.37% vs
+73.88% on 4+ steps. The refit costs an extra 7.82 solver CPU s
+in addition to fitting. On the full active student's remaining
+tasks, a further 100k solves 15.36% for 89.59 solver CPU s.
+
+For the separate consolidation test, spend 46.42 solver CPU s on
+a 10k replay with the full active policy. Comparing only its
+previously verified tasks, a new cheaper path is available 6.02%
+of the time, reducing total predicted cost by 1.29% and expression
+length by 0.82%. Optimizing length replaces 2.56% of paths, saving
+1.13% of nodes. The share using an induced function changes from
+42.73% to 43.64% or 43.92%. The control refit reproduces the old
+weights exactly.
+
+| Student evaluated on tune | 10k | 20 ms | 50k | 4+ at 50k |
+|---|---:|---:|---:|---:|
+| Same old labels | 71.48% | 67.35% | 73.88% | 64.60% |
+| Replaced for price | 70.79% | 66.67% | 74.23% | 65.49% |
+| Replaced for length | 71.13% | 68.04% | 73.88% | 64.60% |
+| Use both trajectories | 70.79% | 67.35% | 73.88% | 64.60% |
+| Use latest trajectory | 70.45% | 67.35% | 73.54% | 64.60% |
+| Price, including new replay successes | 70.79% | 67.35% | 73.88% | 64.60% |
+| Full student, extra 100k | 71.13% | 67.01% | 73.54% | 63.72% |
+| Early functions at 10k then 40k | 70.79% | 67.01% | 72.85% | 61.95% |
+| Same plus 100k with unchanged prices | 70.45% | 67.01% | 73.20% | 62.83% |
+| Same plus 100k with refitted prices | 70.10% | 67.01% | 72.51% | 61.06% |
+
+Retiring unused functions removes only 6.25% of the original
+library or 9.38% after price-based replacement, with the same
+overall rates. No policy passes the transfer criterion. Keep
+the full active student and the cheaper recipes in the earlier
+comparison. The extra replay cost is hard to justify here.
+All training groups accounted for, all returned programs independently
+graded with 100% agreement. See `launch/{skill-growth.sh,replay.py,replay-and-questions.sh,discovery-and-replay.sh}`,
+`early*.json`, `advance.json`, `consolidate.json`, `replay-fit.log`,
+`re-*.json` and `audit-{gr,gr2,re}.json` in the same directory.

@@ -374,3 +374,36 @@ induction and fitting. All subsequent learned searches and fits
 are separate per fold. Compare the least expensive progressive
 fit that also passes, preferring fewer stages and no mass
 calibration. Keep the full student as reference.
+
+### Deadline repeats and smaller learners to confirm
+
+The ordinary single fit with function induction reaches 67.01%
+and 66.32% at 20 ms, mean 66.67% vs 66.84% for the full active
+teacher and 65.81% for the earlier library policy. It matches
+the full student on 4+ steps at 53.54% and uses nearly identical
+solver CPU and summed wall. Training cost is approximately
+120.61 CPU s, compared to more than 420 CPU s even with the
+[faster reproduction](traced-open-search.md#delaying-execution-on-traced-dev)
+and the less expensive challenge job. These are estimates from
+separate runs, including fitting and excluding the audit. Allow
+for load and startup overhead. The corresponding single active
+pass averages 65.81%.
+
+Among the progressive recipes, the relatively cheap 2k, 8k,
+40k ordinary teacher averages 66.67% and only 50.44% on 4+.
+The active version gives 67.01% and 53.98%. Learning functions
+early gives 67.18% and 53.10%. On this evidence ordinary once
+is the simpler competitive option. The repeated clocks had
+2.29% late misses and all independent grades agree. See
+`launch/discovery-and-replay.sh`, `pmt{a,b}-ms-*.json`,
+`audit-pmt.json`, `fit-spp.log`, `sp-o50.time` and `ce-challenge.time`.
+
+Confirm ordinary once and active once. Include 2k, 8k, 40k
+ordinary as the cheapest progressive fit in the repeats.
+For 2k then 48k, which also merits a repeat from the first
+screen, check against the same single fit, progressive and
+full teacher. If similarly competitive, include it as the
+two-stage control. Use the same held-out folds, same fresh
+controls and the same run order reversal as for the full
+teacher. Score the actual models, with no label-mass adjustment
+that would require training from another recipe.
