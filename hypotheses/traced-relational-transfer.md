@@ -100,3 +100,48 @@ target. Confirm on the held-out groups and KodCode transfer,
 retaining the original 70% of improvement and 10% cost
 criterion. Use only shown inputs and outputs. No adjustment
 on dev.
+
+## Sharing symbols across examples
+
+The comparison of inputs and outputs within one pair leaves
+out information. For example, whether every output introduces
+the *same* new symbol survives renaming. Add the size of the
+union and intersection relative to the participating sets and
+flags for identical sets or sizes. Apply this to each of the
+input, target, shared, missing and introduced sets. A separate
+version permits a total order on leaves, using monotonicity
+and comparison or agreement on the extrema. It ignores the absolute
+values of the leaves.
+
+| Encoder, penalty if changed | 10k | CPU s | 50k | CPU s | 20 ms | CPU s |
+|---|---:|---:|---:|---:|---:|---:|
+| Fixed | 60.48% | 3.03 | 66.67% | 10.00 | 60.82% | 2.68 |
+| Standard | 69.07% | 2.72 | 72.16% | 7.75 | 68.04% | 1.82 |
+| Sets | 69.42% | 3.04 | 71.82% | 9.11 | 68.38% | 2.04 |
+| Sets, 4 | 68.73% | 2.86 | 71.82% | 7.95 | 68.21% | 1.97 |
+| Sets, 64 | 68.73% | 3.11 | 71.13% | 8.83 | 66.67% | 2.10 |
+| Position, 4 | 67.70% | 3.00 | 71.82% | 8.14 | 67.53% | 2.03 |
+| Position, 64 | 68.73% | 3.23 | 71.82% | 8.87 | 67.53% | 2.15 |
+| Across examples | 69.76% | 2.92 | 72.16% | 7.84 | 68.38% | 1.95 |
+| Simple order | 69.42% | 2.80 | 72.85% | 7.72 | 69.42% | 1.97 |
+| Both | 68.73% | 2.78 | 72.16% | 7.44 | 68.73% | 1.93 |
+| Position and order | 69.42% | 2.96 | 72.51% | 7.57 | 68.73% | 1.99 |
+
+20 ms values average both run orders and also cap attempts
+at 50k. Every anonymous encoder tested agrees under the
+renaming. Order-based encoders agree under the increasing
+coordinate change. All regrades agree, no late program
+counted. See `launch/{simple-relations.sh,relb.py}`,
+`rb-check.log`, `rb-*.json`, `rb-*.npz` and `audit-rb.json`.
+
+Keep the comparison across examples as the primary anonymous
+candidate. At 50k it has the lowest solver CPU cost among
+fully anonymous variants within a point of standard. Keep sets with penalty 4 as
+the simpler control, which is slightly cheaper at 10k. Use
+both features plus order for the cheapest order-based variant
+and simple order for the best tune score. Compare with
+standard, global frequency and fixed search under the
+held-out protocol above. If an anonymous learner passes
+the transfer screen, check the full loop with uniform
+initial prices. The previous submissions still depend on
+the standard encoder in this held-out test.
