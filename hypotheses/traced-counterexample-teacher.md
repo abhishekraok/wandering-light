@@ -327,3 +327,50 @@ on other cores. The replay audit accounts for earlier successes
 exactly and agrees on 100% of recorded answers. Evidence in
 `launch/teacher-reproduction.sh`, `sp-{c10f,c10p,c2f,c2p,o2f,o2p,c2z,o2z,o10x}.json`,
 `fit-sph.log` and `audit-sph.json`.
+
+### Which training gains transfer?
+
+**Much of the gain on the tuning groups survives a single
+ordinary pass.** Training coverage alone would have suggested
+using the teacher with the most corrections. At 50k attempts the
+most successful teachers in training do a little worse on tune
+than the single ordinary pass. Each final fit below uses the
+same library limit and the same unscaled objective unless marked
+matched. That alternative normalizes to the original supervision
+mass. The intermediate refits use no learned functions.
+
+| Teacher for the next search | 10k | 20 ms | 50k | 4+ at 50k | Solver CPU at 50k |
+|---|---:|---:|---:|---:|---:|
+| Original policy with learned functions | 70.79% | 65.64% | 72.51% | 63.72% | 12.17 s |
+| Full active teacher | 71.48% | 67.35% | 73.88% | 64.60% | 10.96 s |
+| Ordinary 50k | 69.42% | 67.35% | 73.20% | 63.72% | 9.63 s |
+| Active 50k | 70.10% | 66.32% | 72.85% | 62.83% | 9.67 s |
+| Ordinary 10k then 40k | 70.45% | 67.01% | 73.20% | 62.83% | 10.10 s |
+| Same with matched mass | 70.10% | 67.35% | 73.54% | 62.83% | 10.04 s |
+| Active 10k then 40k | 70.45% | 66.67% | 73.20% | 62.83% | 10.05 s |
+| Ordinary 2k, 8k, 40k | 69.07% | 67.70% | 73.20% | 61.95% | 9.97 s |
+| Active 2k, 8k, 40k | 69.42% | 68.04% | 72.85% | 63.72% | 9.40 s |
+| Ordinary 10k then 60k | 70.10% | 67.70% | 73.54% | 62.83% | 10.75 s |
+
+Without learned functions the single ordinary pass reaches
+65.98%, 64.60%, 71.48% in the same order of budgets, or
+66.67%, 65.29%, 72.85% with matched mass. The cheaper 2k then
+8k active student with functions reaches only 70.45% at 50k.
+Scale and small clock differences make the ranking uncertain.
+Clocks here are single runs under variable load. Independent
+grading matched 100%, with late returns counted as misses.
+See `launch/{progressive-transfer.sh,mono.py}`, `pm-*.json`,
+`sp-*.npz` and `audit-pm{10,ms,50}.json`.
+
+**Check simplicity first.** Repeat the deadlines in both
+orders including the [early library update](traced-open-search.md#can-a-solver-consolidate-skills-through-replay-2026-12-21-pacific).
+If the single ordinary pass still meets the tune criterion
+on the mean of the repeats, confirm that recipe on the same
+held-out training groups including KodCode transfer. Include
+its active counterpart. These two teachers have fixed prices
+and no cross-task state. Their initial training searches can
+be shared across folds by restricting which verified rows enter
+induction and fitting. All subsequent learned searches and fits
+are separate per fold. Compare the least expensive progressive
+fit that also passes, preferring fewer stages and no mass
+calibration. Keep the full student as reference.
