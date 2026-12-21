@@ -14,7 +14,7 @@ from experiments.learned_words.run import parent, tuning
 from experiments.search_prices import ActionMoments
 
 from . import library
-from .policy import features
+from .policy import features, relation_features
 
 
 def batches(tasks, sources, *, seed):
@@ -52,13 +52,14 @@ def batches(tasks, sources, *, seed):
     return result
 
 
-def fit(rows, words, *, conditional, regularization=16, steps=40):
+def fit(rows, words, *, conditional, regularization=16, steps=40, relational=False):
     """Small full-batch softmax fit, with no optimizer state between updates."""
     y = np.array([[c[w.name] for w in words] for _, c in rows], float)
     prior = np.log((1 + y.sum(0)) / (y.sum() + len(words)))
     if not conditional:
         return {"prior": prior}
-    x = np.stack([features(t.inputs, t.outputs) for t, _ in rows])
+    encode = relation_features if relational else features
+    x = np.stack([encode(t.inputs, t.outputs) for t, _ in rows])
     center, scale = x.mean(0), x.std(0).clip(0.25)
     x = (x - center) / scale
     mass = y.sum(1, keepdims=True)
@@ -76,13 +77,17 @@ def fit(rows, words, *, conditional, regularization=16, steps=40):
         old = weight
         weight = z - step @ residual - regularization * (pre @ z)
         z = weight + (i / (i + 3)) * (weight - old)
-    return {"prior": prior, "center": center, "scale": scale, "weight": weight}
+    model = {"prior": prior, "center": center, "scale": scale, "weight": weight}
+    if relational:
+        model["relational"] = np.asarray(True)
+    return model
 
 
 class Moments:
     """Adapt stack tasks to the generic estimator and record the training prefix."""
 
-    def __init__(self, words):
+    def __init__(self, words, *, relational=False):
+        self.relational = relational
         self.stats = ActionMoments(w.name for w in words)
         self.digest = hashlib.sha256(b"[")
 
@@ -94,12 +99,16 @@ class Moments:
         if self.ready:
             self.digest.update(b", ")
         self.digest.update(json.dumps([task.behaviour, actions]).encode())
-        self.stats.observe(features(task.inputs, task.outputs), actions)
+        encode = relation_features if self.relational else features
+        self.stats.observe(encode(task.inputs, task.outputs), actions)
 
     def estimate(self):
         digest = self.digest.copy()
         digest.update(b"]")
-        return self.stats.estimate(), {
+        model = self.stats.estimate()
+        if self.relational:
+            model["relational"] = np.asarray(True)
+        return model, {
             "word_names": list(self.stats.index),
             "extra": [],
             "training_sha256": digest.hexdigest(),
@@ -107,7 +116,7 @@ class Moments:
         }
 
 
-def refit(examples, words, *, library_size=0, conditional=True):
+def refit(examples, words, *, library_size=0, conditional=True, relational=False):
     """Fit in the original language until the last update, then induce once."""
     if library_size:
         rows, extra, compression = library.induce(examples, library_size)
@@ -118,7 +127,7 @@ def refit(examples, words, *, library_size=0, conditional=True):
     paths = [(t.behaviour, a) for t, a in examples]
     return (
         words,
-        fit(rows, words, conditional=conditional),
+        fit(rows, words, conditional=conditional, relational=relational),
         {
             "extra": extra,
             "compression": compression,

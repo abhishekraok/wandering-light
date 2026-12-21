@@ -17,6 +17,7 @@ from pathlib import Path
 import numpy as np
 
 from experiments.learned_words.run import provenance, sha256, tuning
+from experiments.relational_features import relations
 from experiments.search_prices import prices
 from wandering_light.stack_machine import Int, Lst, MachineError, parse_stack
 from wandering_light.stack_pbe import BASIS, load
@@ -105,6 +106,30 @@ def features(inputs, outputs):
         rows.append([len(xs), *describe(y), *args.mean(0), *args.max(0)])
     a = np.array(rows)
     return np.concatenate(([len(seen) / len(rows)], a.mean(0), a.std(0)))
+
+
+def _leaves(x):
+    if isinstance(x, Int):
+        return (x.value,), 0
+    if not isinstance(x, Lst):
+        return (), 0
+    children = [_leaves(t) for t in x.items]
+    return (
+        tuple(v for seq, _ in children for v in seq),
+        1 + max((h for _, h in children), default=0),
+    )
+
+
+def relation_features(inputs, outputs):
+    """Encode sizes and equality patterns without using numeric comparisons."""
+    pairs = []
+    for given, wanted in zip(inputs, outputs, strict=True):
+        xs = parse_stack(given, basis=BASIS)
+        ys = parse_stack(wanted, basis=BASIS)
+        if not xs or len(ys) != 1:
+            return None
+        pairs.append(([_leaves(x) for x in xs], _leaves(ys[0])))
+    return relations(pairs)
 
 
 def subgoals(task, actions, words):
@@ -284,6 +309,11 @@ class Policy:
         self.strength = strength
         self.condition = condition
         self.model = model
+        self.encode = (
+            relation_features
+            if model is not None and model.get("relational", False)
+            else features
+        )
         names = [w.name for w in words]
         known = (
             json.loads(str(model["metadata"]))["word_names"]
@@ -306,7 +336,7 @@ class Policy:
         row = None
         if self.condition and "weight" in m:
             try:
-                row = features(inputs, outputs)
+                row = self.encode(inputs, outputs)
             except (MachineError, OverflowError, RecursionError):
                 row = None
             if row is None:

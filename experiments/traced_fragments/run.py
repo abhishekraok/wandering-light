@@ -274,7 +274,12 @@ def solve_batches(batches, meta):
     config = CONFIG
     base = SOLVER.words
     history = []
-    moments = stream.Moments(base) if getattr(config, "stream_ridge", False) else None
+    relational = getattr(config, "stream_relations", False)
+    moments = (
+        stream.Moments(base, relational=relational)
+        if getattr(config, "stream_ridge", False)
+        else None
+    )
     update_cpu = 0.0
     fixed = {}
     if config.feedback == "fixed":
@@ -293,6 +298,7 @@ def solve_batches(batches, meta):
                     base,
                     library_size=config.stream_library if stage == 4 else 0,
                     conditional=bool(config.condition),
+                    relational=relational,
                 )
             previous = getattr(SOLVER, "work", None)
             SOLVER = Solver(words, lazy=config.lazy, profile=previous is not None)
@@ -420,6 +426,11 @@ def main():
         action="store_true",
         help="estimate prices with fixed-size feature moments instead of replaying past answers",
     )
+    parser.add_argument(
+        "--stream-relations",
+        action="store_true",
+        help="predict prices from sizes, depth and repeated symbols only",
+    )
     parser.add_argument("--stream-seed", type=int, default=0)
     parser.add_argument(
         "--save-stream",
@@ -452,6 +463,7 @@ def main():
         or args.stream_seed
         or args.save_stream
         or args.stream_ridge
+        or args.stream_relations
     ):
         parser.error("stream options require --stream")
     if args.solve_ms is not None and (
@@ -588,6 +600,7 @@ def main():
             for p in (
                 *Path(__file__).parent.iterdir(),
                 Path(__file__).parents[1] / "search_prices.py",
+                Path(__file__).parents[1] / "relational_features.py",
             )
             if p.suffix in {".cpp", ".py", ".hpp"}
         },

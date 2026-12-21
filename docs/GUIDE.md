@@ -240,6 +240,16 @@ fragment_run run "$dev" "$out/ridge.json" --slice all --attempts 50000 \
   --model "$out/ridge.npz" --lift --joins .1 --lazy --uniform
 ```
 
+To remove numeric features from the prediction step, add
+`--stream-relations` to the training invocation. This works
+with the ridge estimator or with a full refit. The checkpoint
+records the feature choice and restores it on load. The
+[shared features](../experiments/relational_features.py)
+describe shape, repeats and overlaps within and across
+examples. A consistent renaming of leaves keeps predictions
+unchanged. The executor still uses the original values.
+See the [comparison](../hypotheses/traced-relational-transfer.md).
+
 The same update can guide a different search engine. Use the
 [NumPy estimator](../experiments/search_prices.py) with one
 fixed-length feature vector per request. Each example is a path
@@ -372,6 +382,12 @@ fragment_run run "$dev" "$out/fixed-long.json" --slice all --attempts 2000000 \
 fragment_run run "$dev" "$out/fixed-extra.json" --slice all --attempts 2500000 \
   --lift --joins .1 --indexed --lazy
 ```
+
+For the [comparison with extra search](../hypotheses/traced-counterexample-teacher.md#cold-comparison-to-extra-search-by-the-original-learner),
+rerun `price-long` with `--attempts 1250000` and
+`--attempts 1500000`, using separate output files.
+The latter covers both measured costs of training with
+corrections and running `student-long`.
 
 For each learner sum the training and deployment costs
 within a run order, then take the median over orders.

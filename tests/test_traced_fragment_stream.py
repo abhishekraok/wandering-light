@@ -280,3 +280,47 @@ def test_extension_uses_the_same_feedback_as_the_initial_fit(tmp_path, monkeypat
     rows, added, scale = policy.extend_rows(*args, submitted=True)
     assert added == 1 and scale == 0.5
     assert rows[-1] == (new, {"neg": 0.5})
+
+
+@pytest.mark.parametrize("ridge", [True, False])
+def test_relational_stream_restores_an_invariant_predictor(tmp_path, ridge):
+    from experiments.traced_fragments.policy import relation_features
+
+    words = vocabulary()
+    a = task("a", ("2", "3"))
+    b = task("b", ("-2", "2"))
+    b.inputs = ("2", "-2")
+    renamed = task("also")
+    renamed.inputs = ("-8", "50")
+    renamed.outputs = ("50", "-8")
+    np.testing.assert_array_equal(
+        relation_features(b.inputs, b.outputs),
+        relation_features(renamed.inputs, renamed.outputs),
+    )
+    assert relation_features(("1",), ("1 2",)) is None
+    paths = [(a, ("copy-0", "abs")), (b, ("copy-0", "neg"))] * 10
+    if ridge:
+        state = stream.Moments(words, relational=True)
+        for sample, actions in paths:
+            state.observe(sample, actions)
+        model, _ = state.estimate()
+    else:
+        _, model, _ = stream.refit(paths, words, relational=True)
+    file = tmp_path / "predictor.npz"
+    np.savez(file, **model)
+    with np.load(file) as z:
+        policy = Policy(words, dict(z), strength=1, condition=1)
+    assert policy(b.inputs, b.outputs) == policy(renamed.inputs, renamed.outputs)
+    assert policy(a.inputs, a.outputs) != policy(b.inputs, b.outputs)
+
+
+def test_anonymous_features_compare_leaves_across_different_examples():
+    from experiments.traced_fragments.policy import relation_features
+
+    src = ("(1 2) 3", "(4 5) 6")
+    a = relation_features(src, ("7", "7"))
+    b = relation_features(src, ("7", "8"))
+    assert not np.array_equal(a, b)
+    np.testing.assert_array_equal(
+        a, relation_features(("(8 9) -2", "(7 -3) 0"), ("25", "25"))
+    )
