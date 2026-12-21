@@ -137,3 +137,84 @@ on 4+ steps as well as overall is required at matched cost.
 For combinations with other methods use the original solver with
 the same changes except the new teacher as control. Freeze before
 dev.
+
+## Challenge vs ordinary search, 2026-12-21 Pacific
+
+**Refitting buys accuracy and speed. The evidence for the extra
+step of challenging incorrect fits is smaller.** The active and
+ordinary teachers both use the same lifted words as the solver,
+whereas their prices were fixed in the previous policy.
+
+| Held-out training groups | Original | Ordinary refit | Counterexamples | 4+ steps with counterexamples | CPU change vs original |
+|---|---:|---:|---:|---:|---:|
+| 20 ms | 68.05% | 70.04% | 70.38% | 52.11% | −5.13% |
+| 10k | 70.19% | 71.36% | 71.94% | 54.63% | −14.54% |
+| 50k | 73.55% | 74.96% | 75.69% | 60.96% | −17.15% |
+
+At 20 ms the change from the original is +2.34 points [1.38, 3.31].
+At 50k it is +2.14 [1.32, 3.01] with 17.23% less summed wall and
+a 3.65 point gain on 4+ steps. Ordinary gets +1.41 [0.67, 2.20].
+Intervals resample the original generating solution, paired 95%,
+unadjusted. On other sources with only KodCode training the 50k
+rates are 84.51%, 86.20% and 86.76%, with +2.25 [0.81, 4.11]
+for the active teacher and 8.43% lower CPU vs original. At 20 ms
+the same order gives 80.28%, 80.28% and 81.97%. The schedule was
+paused after the second fold. Each fold had fresh interleaved
+controls. The untimed gains matter more than small clock differences.
+
+On tune the repeated 20 ms scores for original, ordinary, spread
+and active are 69.07%, 68.04%, 68.73%, 70.10% in one pass and
+69.07%, 68.73%, 68.38%, 68.73% in the other. The ordinary-size
+challenge subsets reach 69.76% and 69.07%, then 69.42% and 68.73%.
+At 50k both subsets reach 73.54% vs ordinary at 72.85%, and at
+10k they reach 70.79% and 70.45% vs ordinary at 70.45%. No strong
+conclusion about information per label. Independent grading
+agrees on 100% of the recorded answers. See
+`launch/{ce-folds-a.sh,ce-folds-b.sh,challenge-and-constant-folds.sh,challenge-remaining.sh}`,
+`cr*.json`, `gf*-*.json`, `gf-grouped.json`, `student*.npz`,
+`audit-cr.json` and `audit-gf*.json`.
+
+### Can the learning loop be made much smaller?
+
+The main question is what earns its cost on future problems.
+The best teacher above comes after two earlier rounds of search
+and several fits. In [PowerPlay](https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2013.00313/full)
+the solver can expand by finding an easy remaining lesson or by
+making an old solution cheaper. Separate those mechanisms in a
+finite training pool. This experiment does not invent tasks.
+
+1. **One pass.** Begin with fixed prices and the full vocabulary
+   available to the search, delayed evaluation and 10% joins.
+   Train on verified trajectories with and without counterexamples.
+   Use 2k and 10k attempts per training problem, extend to 50k if
+   the longer pass adds useful skills. Challenge only on training
+   groups. As before, spend the remaining attempts on each restart
+   after adding a failing example. Fit once, with and without
+   inducing functions. Normalize the full-batch loss to the same
+   original supervised word mass with regularization 16 within
+   each comparison. Test scaling the regularizer with the actual
+   mass as a simpler alternative. If the additional searches help,
+   compare also on matched random subsets of active labels and
+   with the same total teacher CPU spent on ordinary search.
+2. **Progressive budget.** Use the cheap learner to revisit only
+   unsolved training groups. Keep the first verified path. Try
+   2k then 8k or 2k then 48k, and an intermediate 8k stage if
+   warranted. Keep the original action set for mining so no
+   translation of learned words is necessary. Fit the same final
+   learner. Compare to spending the same maximum per problem in
+   one pass, and to the earlier full teacher. Also check the reuse
+   of new vocabulary separately. No hidden examples at inference.
+3. **Cost and transfer.** The target is within half a point of
+   the active student at 20 ms or 50k on tune with at least 50%
+   less training CPU and no more than 10% extra solver CPU and wall.
+   Also inspect 10k and 4+ steps. Repeat clocks for finalists. Advance
+   simple winners to the same held-out groups. Require improvement
+   over the original learner at fixed time or equal attempts with
+   lower CPU and wall, also positive on 4+ steps, and check transfer
+   to other sources. Preserve the full teacher if it is materially
+   better. Compare charging training once separately from the
+   repeated-use case. Use a fresh registration before dev.
+
+All pilots under `checkpoints/traced-open-20261220/`. The main
+comparisons exclude inferred constants and special handling of
+list outputs. Keep the generic search and learning rules isolated.
