@@ -907,3 +907,62 @@ each of the former categories only if the path can be parsed
 as an expression tree. A new caller is evidence of composition,
 but call frequency alone cannot establish a causal effect.
 If disabling all new calls keeps the gain, credit repricing.
+
+## The contribution of executing learned functions
+
+**Keeping the calls helps even beyond whole-answer replay.**
+Disabling them leaves the vocabulary the model trained on in
+the price normalization. Every remaining price agreed 100%
+on every input, including the folds. All returned programs
+passed independent replay of their recorded grades. With
+calls available, both dev runs reproduced 100% of the programs
+and attempt counts in the [cold comparison](traced-counterexample-teacher.md#training-and-one-dev-pass).
+
+| Enabling learned functions | Disabled | Enabled | Gain in points, paired 95% by source | 4+ gain | Solver CPU | Solver wall |
+|---|---:|---:|---:|---:|---:|---:|
+| Dev, 1M | 63.50% | **69.00%** | +5.50 [3.36, 7.81] | +6.33 | −13.10% | −12.91% |
+| Dev, trained with corrections | 65.00% | **69.50%** | +4.50 [2.27, 6.90] | +4.00 | −8.97% | −8.99% |
+| Excluded training groups, 50k | 69.75% | 73.55% | +3.80 [2.52, 5.07] | +4.92 | −20.79% | −20.71% |
+| Excluded groups, corrections | 71.02% | 75.69% | +4.68 [3.37, 6.01] | +6.46 | −22.64% | −22.54% |
+| Other training sources after KodCode | 83.94% | 84.51% | +0.56 [−1.37, 2.51] | 0.00 | −17.87% | −17.78% |
+| Other sources, corrections | 85.35% | 86.76% | +1.41 [−0.55, 3.50] | 0.00 | −16.28% | −15.37% |
+
+Across source families the solve effect remains uncertain.
+Timing here covers the solver only. Identical training cancels.
+On dev the earlier learner trained without new functions
+scores 66.50%. Repricing with the new model while disabling
+its calls changes that by −3.00 points [−4.75, −1.35].
+This explains why the intervention exceeds the actual
++2.50 gain over the earlier learner. Some old decompositions
+become harder to find after training on compressed programs.
+Training and vocabulary work together. Disabling calls after
+training cannot say whether another training algorithm using
+only the old actions could achieve the same results.
+
+On dev problems with no solution in the verified training
+archive, enabling the new calls raises 54.38% to 59.10%
+(+4.72 points [2.22, 7.47]) and 55.73% to 60.00% after
+corrections (+4.27 [1.54, 7.24]). Among wins here over
+the disabled model, 48.00% apply a learned function to an
+intermediate result, 48.00% have learned calls on leaves
+only and 4.00% use an indexed solution without a complete
+expression tree. With corrections these fractions are 46.15%,
+46.15% and 7.69%. Among gains over the earlier learner
+outside the archive, 58.82% and 48.00% apply a learned
+function to an intermediate result, respectively. These are
+descriptions of paths, separate from the intervention.
+
+For example, a learned operation that sorts a list and
+reverses it appears between extracting and reassembling
+digits. The [illustration](../reports/traced-open-search-20261220/access.png)
+uses a fresh input. Both the actual submitted program and
+the sequence of actions returned 7531 from 3715. No verified
+whole training program solved that dev problem. Both policies
+lost it with calls disabled. The old learner missed it even
+at 1.5M. This example was chosen after inspecting the gains.
+
+Evidence in the same checkpoint directory under
+`launch/{function-access.sh,off.py,offfold.py,offusage.py,word-example.py}`,
+`of*-prepare.log`, `of-grouped.json`, `audit-of*.json`,
+`ofd-summary.json`, `ofd-use.json`, `word-example.json` and
+`launch/plot-access.py`.

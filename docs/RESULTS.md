@@ -30,6 +30,13 @@ earlier learner gets 66.50%, and the corrected learner
 [saves 11.98% CPU and 8.21% elapsed](../hypotheses/traced-counterexample-teacher.md#cold-comparison-to-extra-search-by-the-original-learner).
 The locked test remains untouched.
 
+Keeping every other price fixed and [disabling the learned
+calls](../hypotheses/traced-open-search.md#the-contribution-of-executing-learned-functions)
+drops 69.00% to 63.50%. Access to those functions gains
++4.72 points even where no verified training program solves
+the entire problem. One [example](../reports/traced-open-search-20261220/access.png)
+reuses a list operation inside an integer transformation.
+
 [Costs](../reports/traced-open-search-20261220/cold.png) · [Record](../hypotheses/traced-counterexample-teacher.md#training-and-one-dev-pass) · [Replication](GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
 
 ## Traced values — transfer at longer budgets
