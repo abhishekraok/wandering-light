@@ -93,3 +93,16 @@ Stop the adaptive branch unless it beats unconditional
 as registered. Test whether the saving can be spent on
 additional search at a fixed cost with a frozen dev
 contrast only after this confirmation.
+
+### V4 check
+
+Replaying the mark-28 training witnesses twice within each
+batch, including hidden training inputs, gave 100% coverage
+and 100% agreement on outputs with the corpus. This includes
+built quotations. The original engine, both sizes of cache-all
+and adaptive agreed on the values, execution counts and total
+logical fuel per batch. No v4 data enters a fit. A first build
+failed to locate a copied header when hashing the inputs to
+the compiler. The corrected cache tracks every header for
+each build. See `launch/{v4-parity.sh,witness-parity.sh,witness_cache.py,check-witness.py}`,
+`v4mc.log` and `witnessmc.json`.

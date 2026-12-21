@@ -1400,3 +1400,31 @@ For positive evidence require a positive paired interval vs
 retention on this new split including longer tasks, with
 CPU and elapsed covered. Regardless of the outcome, the
 known boundary and common action language limit this test.
+
+## Paying for a live choice
+
+![Comparison with longer retained search](../reports/learning-value-20261221/live-extra.png)
+
+Giving retention 5% extra attempts on incoming work raises
+its solve rate to 72.15%. The adaptive rule scores 72.26%,
++0.10 points [−0.06, 0.27]. The 4+ difference is +0.28
+[−0.02, 0.59]. The adaptive run uses 2.69% less CPU and
+2.91% less elapsed, including both blocks. **No clear
+aggregate win over spending more on search.**
+
+Entering list outputs, the adaptive rule does pass the
+registered comparison. The change is 66.81% to 68.32%,
++1.51 points [0.49, 2.54] with 0.97% less CPU and 2.24%
+less elapsed. At 4+ the change is 49.60% to 52.00%, +2.40
+[0.90, 3.96]. On the random split and changes in input count,
+where it always chooses retention, extra search predictably
+helps the control by 0.13 and 0.16 points respectively.
+
+Independent replay agrees on 100% of returns. The launches
+for the reverse input-count change on orders 0 and 1 ended
+with a termination signal before any result. No memory kill
+appears in the unit log. Retained those logs, reran both
+with the same cap and excluded the interrupted runs. The
+5% increase is recorded as `incoming_cap` on the new controls.
+See `launch/live-cover{,-rest,-next}.sh`, `lvx*-extra.json`,
+`audit-lvx.json`, `lvx-proof.json` and `launch/plot-live-extra.py`.
