@@ -413,3 +413,67 @@ the stream and keeps related problems together for measurement.
   machine](search-learning-across-machines.md), using only
   the discovery stream. This is a check on the learning
   procedure, without a dev or locked-test evaluation.
+
+## Earlier updates help from an equal start
+
+**Begin early when the initial policy is weak.** With
+equal initial costs the [doubling schedule](../experiments/search_prices.py)
+moves 69.57% to 70.73%, +1.15 points [0.66, 1.64]
+over the horizon-dependent learner. It saves 3.13% total
+CPU and 0.98% elapsed. All differences use unrounded rates.
+This is the first-encounter training stream across shuffles.
+The learner sees its submissions, including wrong ones, and
+never the grades. The benchmark still groups and orders
+requests in advance. The learner need only see the stream
+up to its current batch.
+
+| Initial prices, rule | First quarter | Whole stream | 4+ | CPU (s) | Elapsed (s) |
+|---|---:|---:|---:|---:|---:|
+| Equal, fixed | 64.05% | 62.93% | 43.68% | 173.81 | 34.17 |
+| Equal, known length | 66.58% | 69.57% | 51.97% | 126.40 | 28.36 |
+| Equal, doubling | **69.05%** | **70.73%** | **54.12%** | 122.45 | 28.08 |
+| Given, known length | 70.02% | 71.26% | 53.89% | 110.47 | 26.37 |
+| Given, doubling | 69.95% | 71.42% | 54.82% | 117.11 | 27.62 |
+| Given, fixed with 50% extra search | 69.18% | 68.44% | 48.88% | 118.04 | 26.76 |
+| Given, fixed with 100% extra search | 70.60% | 69.80% | 51.83% | 135.29 | 29.09 |
+
+The equal-start gain is +2.47 [1.31, 3.69] in the first
+quarter, +0.42 [−0.10, 0.95] in the second half and +2.15
+[1.19, 3.15] for 4+ steps. Against equal fixed search,
+learning adds +7.79 [6.47, 9.12] and saves 29.55% of CPU
+and 17.83% of elapsed time. Against the stronger given
+table at twice the attempt budget the change is uncertain
+(+0.93 [−0.25, 2.09]) with 9.49% less CPU and 3.45% less
+elapsed. The costs include updates on the last batch, ready
+for future questions. Larger fixed controls use earlier
+timings on the same machine.
+
+With the given starting prices, doubling improves only
++0.16 [−0.37, 0.70] over the known-length learner and uses
+6.01% more CPU and 4.73% more elapsed. This passes the
+retention gate only. Relative to given fixed search at
+100k the new learner adds +1.62 [0.50, 2.77] and saves
+13.43% of CPU and 5.04% elapsed. Intervals resample
+generating programs jointly across shuffles. Leave the
+default unchanged. Use `--stream-doubling` with
+`--stream-ridge` for unknown horizons.
+
+On order 0 the first update under the new rule happens
+at 3.46% of the stream instead of 12.50%. Waiting for
+enough *actions* in the submitted programs first updates at
+4.35%. That schedule reaches 72.04% from given and 70.43%
+from equal prices, vs 71.89% and 70.58% for doubling on
+groups. Checking action totals in small batches costs
+32.13 s and 33.30 s elapsed vs 28.92 s and 28.10 s.
+This misses the 10% threshold vs the corresponding
+known-length controls at 27.42 s and 28.45 s. No further
+runs on that schedule. The comparison changes the first
+update time, the number of updates and where later updates
+fall. It does not attribute the gain to a particular one.
+
+All order, stage, training-prefix and independent replay
+checks agreed. See [figure](../reports/traced-open-search-20261220/doubling.png),
+[usage](../docs/GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
+and the same checkpoint directory under
+`launch/{open-ended.sh,open-repeats.sh,horizon.py,checkhorizon.py,pool-hz-cost.sh,plot-doubling.py}`,
+`hz*-stats.json`, `hz-cost.json`, `audit-hz*.json`.

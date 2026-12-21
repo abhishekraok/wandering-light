@@ -103,6 +103,13 @@ helps both approaches. With that table ridge reaches
 using 20.36% less CPU and 11.01% less elapsed. All answers
 count on first encounter and no grade enters the update.
 
+[Updating earlier](../hypotheses/traced-stream-statistics.md#earlier-updates-help-from-an-equal-start)
+and doubling the amount of history before each update raises
+69.57% to [70.73%](../reports/traced-open-search-20261220/doubling.png)
+when starting from equal prices. This saves 3.13% CPU and
+0.98% elapsed. With the given starting table there is
+little change in accuracy at a higher cost.
+
 Freezing the 0.613 MiB learner halfway and applying it to dev
 at 20 ms gives 56.44% vs 40.94% for the equal starting prices
 and 50.50% for the standard table. It saves 8.62% of solver CPU
