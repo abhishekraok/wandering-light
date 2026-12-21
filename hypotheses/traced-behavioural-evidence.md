@@ -77,3 +77,52 @@ untried answer grades to decide when to stop at inference.
 
 Keep logs and pilot code under
 `checkpoints/learning-value-20261221/` in the main checkout.
+
+## Headroom in the same chart
+
+![Alternative solutions](../reports/learning-value-20261221/ceiling.png)
+
+**The screen passes narrowly.** With perfect knowledge of
+the grades, selection could add 4.09 points on mining and 3.37
+points at 4+ steps. On tune the corresponding figures are
+5.15 and 3.54 points. A prefix of up to eight fits retains
+most of this potential. Stopping 512 attempts after the first
+fit leaves 2.83 points overall on mining and 1.97 on longer
+problems. Each grade was checked independently. The first
+solution, first work and misses reproduced exactly, including
+terminal joins. Further search costs 30.89% more attempts
+in aggregate on mining and 27.51% more solver CPU.
+The charts use the same cap per request, and generally stop
+well before it.
+
+See `launch/{alternatives-src/alternatives.patch,collect.py,alternative-answers-vh.sh,upperbound.py,plot-ceiling.py}`,
+`vh{0,1,2,t}-{first,more}.json`, `vh{0,1,2,t}-labels.jsonl`
+and `vh-proof.json` in the campaign directory.
+
+### Choosing among fits
+
+First compare offline on these saved trajectories, then run
+the survivors including the cost of evaluating hypothetical
+behavior. Limit the set to 2, 8 or 32 fits and the extra search
+to 128, 512 or 4096 attempts. For a cheap preference model
+try L2 penalties 2, 8 and 32 per sum of problem-averaged losses.
+Also try shallow trees. Use a tie preference for the first fit
+and test requiring a positive margin before switching.
+No family, task identity, reference length or held-out inputs
+in inference. Exclude tune from every fit. Evaluate choices
+on tune as a screen, with cross-fitted mining readouts as
+diagnostics where practical. The upstream policies for
+the latter overlap across folds.
+
+Vary the operands using edits, recombination between examples
+and changes to individual leaves. Limit to eight probes. Try
+evidence of execution success, agreement on new inputs as
+in [execution-based selection](https://arxiv.org/abs/2204.11454)
+and [CodeT](https://arxiv.org/abs/2207.10397), input use
+and the preservation of relations observed on the original
+examples. Compare to just program and search evidence with
+the same training rule. Learn only from differences in
+training grades. Use a deterministic prefix whenever possible,
+and charge any abandoned probes. Give the first-fit control
+60k, 75k, 100k or 150k attempts if needed to cover both clocks.
+Retain the original advancement criteria.
