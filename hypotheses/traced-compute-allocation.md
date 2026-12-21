@@ -143,3 +143,41 @@ and random at 50k. Fit only from the stream inside each
 fold and remove the unused grade targets entirely. A change
 in solve rate matters even if there is a large cost saving.
 Do not choose a rule from dev.
+
+## Confirmation on excluded groups
+
+**Early stopping loses useful solutions.** The [comparison](../reports/traced-open-search-20261220/stopping.png)
+includes the earlier [operation filter](traced-expression-grammar.md#a-lighter-filter-on-held-out-groups)
+for context. Only the filter uses verified programs to choose which work to skip.
+Its dev tradeoff is less favorable than on these groups.
+ Predicting which
+tasks will yield an answer later did not protect accuracy.
+The task-size control also failed on held-out groups, despite
+preserving the 100k result on tune. Retrain only on each
+fold's earlier price-only stream. The fitting script omits
+all correctness targets. Timings include the decision.
+
+| Rule | 20 ms | 50k | 4+ at 50k | 50k CPU s | 50k wall s | 75k | 100k |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Always continue | 71.02% | 75.69% | 60.96% | 54.85 | 59.29 | 76.23% | 76.38% |
+| Answer per cost | 69.85% | 74.38% | 58.85% | 44.19 | 47.12 | 74.77% | — |
+| Answer | 69.61% | 74.18% | 58.71% | 40.31 | 42.63 | 74.48% | 74.57% |
+| Smaller problem | 68.58% | 73.55% | 56.74% | 41.63 | 43.84 | 73.94% | 74.09% |
+| Lower predicted cost | — | 74.53% | 59.13% | 45.94 | 48.34 | — | — |
+| Random | — | 74.09% | 58.43% | 45.09 | 47.34 | — | — |
+
+At 50k, predicting answers saves 26.50% CPU and 28.09%
+summed wall, but loses 1.51 points [1.01, 2.05]. Random scheduling is only
+0.10 points worse [−0.81, 0.62] with somewhat higher cost.
+Raising the long cap to 75k uses 7.42% less CPU and 10.24%
+less wall than uniform 50k but still loses 1.22
+[0.64, 1.83]. Predicting the answer per cost at 75k loses
+0.93 [0.35, 1.52] despite costing slightly more. On
+KodCode transfer both rules give 85.35% vs 86.76% with
+fixed limits at 50k. No reason to test on dev.
+
+All accounting and regrade checks passed. No answer past its
+selected deadline received credit. See
+`launch/{stopping-transfer.sh,effblind.py,pairfold.py,plot-stopping.py}`,
+`ge*-*.json`, `eff*-online-2.npz`, `ge-grouped.json`
+and `audit-ge*.json` in the same folder.
