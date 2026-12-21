@@ -288,7 +288,7 @@ class Policy:
         if m is None:
             return self.rounded(self.base)
         logits = m["prior"]
-        if self.condition:
+        if self.condition and "weight" in m:
             try:
                 row = features(inputs, outputs)
             except (MachineError, OverflowError, RecursionError):

@@ -33,6 +33,7 @@ from wandering_light.stack_machine import run_body
 from wandering_light.stack_pbe import load
 from wandering_light.stack_pbe_eval import _matches, grade
 
+from . import stream
 from .indexed import list_output, solve_indexed
 from .library import learned_words
 from .policy import Policy
@@ -244,6 +245,56 @@ def solve_one(task):
     return row
 
 
+def solve_batches(batches, meta):
+    """Each pool inherits one immutable policy, trained on earlier batches only."""
+    global SOLVER, POLICY  # noqa: PLW0603 - inherited by the next forked pool
+    config = CONFIG
+    base = SOLVER.words
+    history = []
+    fixed = {}
+    if config.feedback == "fixed":
+        # Keep the stage labels without charging extra forks to the control.
+        fixed = {t.behaviour: i for i, tasks in batches for t in tasks}
+        batches = [(0, [t for _, tasks in batches for t in tasks])]
+    for stage, batch in batches:
+        if stage and history:
+            start = process_time()
+            words, model, record = stream.refit(
+                history,
+                base,
+                library_size=config.stream_library if stage == 4 else 0,
+                conditional=bool(config.condition),
+            )
+            SOLVER = Solver(words, lazy=config.lazy)
+            POLICY = Policy(
+                words, model, strength=config.strength, condition=config.condition
+            )
+            meta["updates"].append(
+                dict(stage=stage, cpu_seconds=process_time() - start, **record)
+            )
+            if stage == 4 and config.save_stream:
+                with config.save_stream.open("xb") as handle:
+                    np.savez(
+                        handle, **model, metadata=json.dumps(meta | record, default=str)
+                    )
+                meta["stream_model_sha256"] = sha256(config.save_stream)
+        if not batch:
+            continue
+        with ProcessPoolExecutor(8, mp_context=mp.get_context("fork")) as pool:
+            for task, row in zip(batch, pool.map(solve_one, batch), strict=True):
+                if config.stream:
+                    row["stream_stage"] = fixed.get(task.behaviour, stage)
+                yield row
+                if config.stream and config.feedback != "fixed" and stage < 4:
+                    accept = (
+                        row.get("program") is not None
+                        if config.feedback == "submitted"
+                        else row["solved"]
+                    )
+                    if accept:
+                        history.append((task, row["actions"]))
+
+
 def main():
     global SOLVER, CONFIG, POLICY, RANKER, EFFECT
     parser = argparse.ArgumentParser(description=__doc__)
@@ -295,7 +346,49 @@ def main():
         "--effect", type=Path, help="delay intermediates with a low learned value"
     )
     parser.add_argument("--delay", type=float, default=2.0)
+    parser.add_argument(
+        "--stream",
+        type=Path,
+        metavar="SOURCES",
+        help="schedule disjoint training groups from sources.jsonl, updating after 12.5%%, 25%% and 50%%",
+    )
+    parser.add_argument(
+        "--feedback",
+        choices=["submitted", "verified", "fixed"],
+        help="imitate submissions (default), keep successes or freeze the stream policy",
+    )
+    parser.add_argument(
+        "--stream-library",
+        type=int,
+        default=0,
+        help="induce up to this many words at the last stream update",
+    )
+    parser.add_argument("--stream-seed", type=int, default=0)
+    parser.add_argument(
+        "--save-stream",
+        type=Path,
+        help="save the policy used on the final half of the stream",
+    )
     args = parser.parse_args()
+    if args.stream:
+        if (
+            args.slice != "mine"
+            or args.model
+            or args.skip_solved
+            or args.counterexamples
+            or args.indexed
+            or args.fits != 1
+            or args.trace
+            or args.effect
+            or args.length
+            or args.stream_library < 0
+        ):
+            parser.error("--stream requires --slice mine with a fresh first-fit solver")
+        if args.feedback == "fixed" and (args.stream_library or args.save_stream):
+            parser.error("a fixed stream cannot learn or save a policy")
+        args.feedback = args.feedback or "submitted"
+    elif args.feedback or args.stream_library or args.stream_seed or args.save_stream:
+        parser.error("stream options require --stream")
     if args.solve_ms is not None and (
         not 1 <= args.solve_ms < 120000 or args.fits != 1
     ):
@@ -374,7 +467,15 @@ def main():
     SOLVER, CONFIG, POLICY, RANKER, EFFECT = solver, args, policy, ranker, effect
     tasks = load(args.payload)
     bands = BANDS
-    if args.slice == "world-dev":
+    if args.stream:
+        group_start, group_cpu = time.monotonic(), process_time()
+        batches = stream.batches(tasks, args.stream, seed=args.stream_seed)
+        meta.update(
+            grouping_seconds=time.monotonic() - group_start,
+            grouping_cpu_seconds=process_time() - group_cpu,
+        )
+        meta.update(stream_sha256=sha256(args.stream), updates=[])
+    elif args.slice == "world-dev":
         ids = dev_split.dev_ids()
         tasks = [t for t in tasks if t.behaviour in ids]
         bands = [(dev_split.band(lo), lo, hi) for lo, hi in dev_split.BANDS]
@@ -393,7 +494,7 @@ def main():
         tasks = [t for t in tasks if t.behaviour not in seen]
         meta["skip_sha256"] = [sha256(p) for p in args.skip_solved]
     meta.update(
-        seed=0,
+        seed=args.stream_seed,
         evaluation_host={
             "node": platform.node(),
             "machine": platform.machine(),
@@ -413,11 +514,10 @@ def main():
     )
     files = companions(fresh(args.out))
     rows = []
-    with (
-        files["partial"].open("x") as handle,
-        ProcessPoolExecutor(8, mp_context=mp.get_context("fork")) as pool,
-    ):
-        for row in pool.map(solve_one, tasks):
+    if not args.stream:
+        batches = [(0, tasks)]
+    with files["partial"].open("x") as handle:
+        for row in solve_batches(batches, meta):
             rows.append(row)
             print(json.dumps(row), file=handle, flush=True)
     summary = summarize(rows, bands=bands)
