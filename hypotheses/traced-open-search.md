@@ -81,3 +81,64 @@ before attributing transfer to learning. On dev use ordinary solve
 rate over all bands and paired resampling by source solution.
 Report offline learning costs separately and also charge them to
 a single dev pass. A negative trial stops on train.
+
+## First screens
+
+At b3b5f36 the 20 ms control's band-balanced score ranged from
+60.33% to 61.86%, so the 2-point floor applies. At 10k it scored
+65.79% balanced, at 50k 71.65%. The first and last columns below
+give equal weight to the five supported bands. CPU is the sum over
+solver calls. No ungraded rows.
+
+| Policy on tune | 20 ms balanced | 10k balanced | 10k CPU s | 50k balanced |
+|---|---:|---:|---:|---:|
+| Original, median when repeated | 60.90% | 65.79% | 5.44 | 71.65% |
+| Top 32 | 60.74% | 61.40% | 2.90 | 63.66% |
+| Top 64 | 59.72% | 62.83% | 4.02 | 66.17% |
+| Top 96 | 61.76% | 65.46% | 4.62 | 69.64% |
+| Delay below 64 | 60.55% | 64.26% | 4.11 | 67.86% |
+| Top 64 by marginal price | 58.37% | 58.61% | 3.09 | 61.11% |
+| Add 32 functions, half price | 62.63% | 67.13% | 4.41 | 70.74% |
+| Add 96, half price | 61.65% | 67.18% | 4.00 | 70.88% |
+| Add 32, refit | 64.07% | 66.83% | 4.91 | 71.13% |
+| Add 96, refit | 63.44% | 68.37% | 4.62 | 70.32% |
+
+Stop pruning on tune. Refitting on the shorter expressions merits
+a repeat. At 10k, adding 96 functions and refitting also improves the
+ordinary score from 67.70% to 70.79% and the balanced 4–8 score from
+50.72% to 55.39%. Half price at 96 saves 26% on both time measures in
+the first 10k pass. Retest that separately. No improvement at 50k.
+
+The functions include doubling a variable, halving it, and filtering
+positive values. The two library sizes reduce training expression
+length by 8.81% and 15.10% respectively, including input copies.
+The failed initial fit used the wrong tree traversal for the copy
+leaf in a reporting statistic (`library-fit.log`). Fixed it before any
+library scoring. Evidence at 27e6ffa plus the local inverse patch
+during the library trials, disabled in both arms. See
+`launch/{baseline,prune,abstract2}.sh`, `launch/{cut,abstract,score}.py`,
+`library-fit2.log`, `library{32,96}.npz` and their named cell files.
+Repeat with a fresh matched control on the same code before drawing
+any timing conclusion.
+
+## Learn how much computation to give a candidate
+
+**Prediction.** A slow call on an implausible operand can use much
+of a short deadline. The [fuel-price pilot](traced-fragment-search.md#can-the-policy-also-learn-how-much-each-word-costs-to-run)
+delayed expensive operations across the board. Instead, replay each
+word in each successful training solution on its actual shown
+operands. Limit an attempted application to the largest observed fuel
+for its word, or twice that, with a small floor. Use a common fallback
+on unobserved words. Also check a robust upper quantile. This is
+a search heuristic. It can miss programs. Keep the grader unchanged.
+
+On tune, with the original learned policy, compare the unmodified
+2,048 per-call search limit, fixed 64, 128, 256 and 512 and limits from
+verified solutions. Include a control with the learned limits shuffled
+within arity. Compare 20 ms, 10k and 50k, screening by the same
+balanced scores and efficiency gate above. For this screen require
+the gain over the original policy. For a *learning* claim also
+require a positive gain over the strongest fixed limit at the same
+deadline or a further 10% compute saving with no score loss. Test
+a combination with learned functions only if at least one component
+passes its own screen. All comparisons still on train.
