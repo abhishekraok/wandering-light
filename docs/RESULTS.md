@@ -32,6 +32,17 @@ At 50k the change from 59.5% to 62.7% falls short of the predicted
 65.3% at 1M and 65.5% at 1.5M. The large-budget gaps are inconclusive.
 The test split remains locked.
 
+**Delayed execution and learned functions reach 64.83% with 6.7%
+less solver CPU** than the earlier 62.67% result. Delaying evaluation
+alone saves 30% with the same programs at 50k attempts. Increasing the
+cap to 75k with the learned functions gains 2.17 points (+0.31 to
++4.13) in this secondary comparison. At 20 ms the new method scores
+58.50% vs 50.67% fixed with the same engine. Its gain over the
+earlier learned solver is smaller and uncertain (+1.33 points,
+−0.63 to +3.32). These figures assume a fitted model.
+
+[Accuracy and solver cost](../reports/traced-open-search-20261220/delayed.png) · [Replication](../hypotheses/traced-open-search.md#delaying-execution-on-traced-dev)
+
 [Compute and training](../reports/traced-fragment-search-20261220/costs.png) · [Deadlines](../reports/traced-fragment-search-20261220/deadlines.png) · [Transfer checks](../reports/traced-fragment-search-20261220/figure.png) · [Record](../hypotheses/traced-fragment-search.md) · [Run it](GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
 
 ## Traced values — search, then train (600 traced dev tasks, three seeds)

@@ -741,3 +741,25 @@ functions. Use 75k, then 100k or 125k if needed to cover 75k combined
 on CPU and solver wall. Recheck 10 ms in alternating order since
 its diagnostic interval just excludes zero. Keep the existing
 primary 20 ms result.
+
+### Repeated costs on dev
+
+![Dev solve rates by CPU cost and budget](../reports/traced-open-search-20261220/delayed.png)
+
+All fixed-cap repetitions match the initial programs, attempts and
+grades exactly. At 50k → 75k, median solve CPU drops from 50.15 to
+46.81 s (−6.66%) and summed solve wall from 52.37 to 48.91 s
+(−6.61%). Individual CPU savings range from 4.80% to 6.98%.
+At 10k → 15k, median solve CPU drops 14.16 → 12.57 s (−11.2%),
+summed solve wall drops 14.86 → 13.20 s. The first delayed fixed
+control matching 75k combined on both resources is 100k, with 50.39 s
+CPU and 52.97 s solver wall. It scores 61.83% vs 64.83%, +3.00
+points for learning (+0.33 to +5.70).
+
+The 10 ms repeat pairs score 54.33% → 56.00% and 55.00% → 56.33%.
+Both intervals cross zero. Keep the earlier numbers as diagnostics
+only. The grader agrees on 100% of returns. Late calls in these
+short repeats (3.33%) receive no credit. Evidence in
+`launch/{lazy-repeat.sh,plot-delayed.py}`, `ld-*r{2,3}-*.json`,
+`ld-{75,100}-fixed.json`, `pair-100-fixed-75-learned.json` and
+`audit-ldrepeat.json`. [Commands](../docs/GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs).

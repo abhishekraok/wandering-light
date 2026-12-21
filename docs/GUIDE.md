@@ -190,6 +190,21 @@ With `--timed-joins` only completed fragments participate in the last
 step. At an attempt cap alone, pending fragments can join on demand.
 Use this mode without `--trace`, `--effect` or multiple fits.
 
+To reproduce the [higher-budget comparison](../hypotheses/traced-open-search.md#delaying-execution-on-traced-dev)
+with the two models above, keep the grade separate from search time.
+
+```bash
+fragment_run run "$dev" "$out/earlier.json" --slice all --attempts 50000 \
+  --lift --joins .1 --model "$policy"
+fragment_run run "$dev" "$out/delayed.json" --slice all --attempts 75000 \
+  --lift --joins .1 --model "$out/library.npz" --lazy
+fragment_run compare "$out/earlier.json" "$out/delayed.json" "$out/pair.json"
+```
+
+For the 20 ms comparison, use `--attempts 50000 --solve-ms 20 --timed-joins`
+on both solvers. To isolate learning, keep `--lazy` on both and omit
+`--model` on the fixed-price control. Each run needs a fresh output name.
+
 For the paired 50k readout and independent replay, use these commands.
 The optional `--mine` in the audit checks whether any complete training
 program solves each task. It can take longer than search.
