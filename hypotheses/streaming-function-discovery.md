@@ -534,3 +534,44 @@ feature sets. I expect the gain to narrow. Require a positive
 paired interval with positive 4+ and both budgets covered
 before claiming an advantage robust to the accounting
 choice. No adjustments to the learner.
+
+## Functions against a more expensive price learner
+
+**The standard learner passes the covered-cost comparison.**
+At 1M attempts, adding functions to its actions beats the
+price learner at 1.25M by 1.44 percentage points [0.12, 2.81].
+The gain with shape and equality features is smaller and
+uncertain at this budget. Both save CPU and elapsed time
+even when paying for all training on a single dev pass.
+Both also try fewer candidates and make fewer VM calls.
+The first extra budget covered all costs. No further
+budget increase was needed.
+
+![Whole job and dev accuracy](../reports/traced-open-search-20261220/export.png)
+
+| Inputs | Prices only | Add functions | 4+ | Outside replay | Attempts | VM calls | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Standard | 66.67% | 68.11% | 43.67% → 44.89% | 55.56% → 56.96% | −15.74% | −11.69% | −10.24% | −7.39% |
+| Shape and equality | 66.61% | 67.72% | 43.89% → 45.33% | 55.24% → 56.57% | −15.44% | −10.77% | −17.89% | −15.07% |
+
+The latter gain of 1.11 points spans [−0.23, 2.48].
+The 4+ and replay exclusions are directionally consistent
+but all of their paired intervals include zero. The replay
+check excludes solutions in the union of whole training
+submissions across compared learners and orders. The
+comparison changes the action set **during learning**
+as well as during evaluation. Different discoveries can
+change the data that subsequent estimates use.
+
+All costs compare medians over orders, including learning
+from the shuffled training stream, startup, search and
+grading, with the engine prebuilt. Mean CPU and elapsed
+also fall (standard 13.76% and 11.63%, relations 17.32%
+and 15.46%). All submitted programs regrade identically.
+This is a follow-up on the same dev split, with unadjusted
+95% paired source intervals. Keep the fixed-price and
+equal-attempt comparisons alongside it.
+
+See `launch/{cover-work-fc.sh,total-work.py,plot-export.py}`,
+`fc-{summary,cost}.json` and `audit-fc.json` alongside the
+export artifacts above.

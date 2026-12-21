@@ -105,8 +105,18 @@ more work on both clocks.
 The standard features give 71.28% online. Freezing that learner
 on traced dev at 20 ms gives 57.17% vs 50.36% fixed, using
 9.70% less solver CPU and 13.57% more whole evaluation CPU.
-Learning only prices reaches 56.89%. The incremental benefit
-of the changing vocabulary is uncertain on dev.
+Learning only prices reaches 56.89%. For that snapshot
+and deadline, the incremental benefit is uncertain.
+
+**Updating once more after the last ungraded submission**
+and using a longer search gives 68.11% on dev vs 66.67%
+for the price learner given 25% more attempts. The difference
+is +1.44 points [0.12, 2.81]. Including the cost of the
+training stream, the solver with new functions saves
+10.24% CPU, 7.39% elapsed and 11.69% VM calls. At equal
+attempt caps the new functions cost more time. The final
+update in isolation has an uncertain effect.
+[Cost comparison](../reports/traced-open-search-20261220/export.png) · [Paired results](../hypotheses/streaming-function-discovery.md#functions-against-a-more-expensive-price-learner)
 
 [Figure](../reports/traced-open-search-20261220/growth.png) · [Record](../hypotheses/streaming-function-discovery.md) · [Run it](GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
 
