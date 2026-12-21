@@ -281,6 +281,35 @@ dev command as for ridge. Avoid `--record-work` with growth
 because it requires stable action IDs. See the
 [experiment](../hypotheses/streaming-function-discovery.md).
 
+To reproduce the [ungraded dev comparison](../hypotheses/streaming-function-discovery.md#functions-against-a-more-expensive-price-learner),
+use the setup at the start of this section. Both solvers learn
+prices from their own submissions. Only the first can add
+functions. The second gets 25% more search at deployment.
+Charge each training run to its own dev pass.
+
+```bash
+sources="$main/checkpoints/traced-values-20261207/sources.jsonl"
+fragment_run run "$train" "$out/growing.json" --slice mine --attempts 50000 \
+  --joins .1 --lift --lazy --uniform --stream "$sources" --stream-seed 0 \
+  --feedback submitted --stream-ridge --stream-doubling --stream-final \
+  --save-stream "$out/growing.npz" --stream-grow 96 1536
+fragment_run run "$dev" "$out/growing-dev.json" --slice all --attempts 1000000 \
+  --joins .1 --lift --lazy --uniform --indexed --model "$out/growing.npz"
+fragment_run run "$train" "$out/static.json" --slice mine --attempts 50000 \
+  --joins .1 --lift --lazy --uniform --stream "$sources" --stream-seed 0 \
+  --feedback submitted --stream-ridge --stream-doubling --stream-final \
+  --save-stream "$out/static.npz"
+fragment_run run "$dev" "$out/static-dev.json" --slice all --attempts 1250000 \
+  --joins .1 --lift --lazy --uniform --indexed --model "$out/static.npz"
+```
+
+For matched attempts set the last budget to `1000000`.
+Repeat with `--stream-seed 1` and `--stream-seed 2` in
+both training commands, using a fresh output directory
+for each seed. The published solve rates average across
+orders. Compare median costs after summing training and
+evaluation for each order.
+
 To remove numeric features from the prediction step, add
 `--stream-relations` to the training invocation. This works
 with the ridge estimator or with a full refit. The checkpoint
