@@ -378,3 +378,37 @@ point or 10% savings at equal accuracy to attribute a gain to the
 learned root preference. If the new search works, compare fixed vs
 learned word prices in that search too. Keep the previous timing,
 long-task and confirmation criteria.
+
+## Selector confirmation and frozen dev budgets
+
+The 10k gain on tune repeats at 67.70% → 68.73%. Median solve times
+fall from 5.52 s wall and 5.19 s CPU to 3.61 s and 3.47 s. With the
+learned functions but always taking the shortest triple, 12.5k costs
+less and solves 66.32%. The 15k control covers both measures at
+3.89 s and 3.70 s and reaches 67.35%. The selector adds 1.38
+points at that comparison. This is tuning evidence.
+
+| Excluded folds | Original → functions and selector | Change in points (95% interval) | 4+ steps | Solve wall / CPU change |
+|---|---:|---:|---:|---:|
+| 10k | 68.78% → 68.29% | −0.49 (−1.65 to +0.68) | 49.44% → 48.88% | −27.65% / −27.84% |
+| 20 ms | 65.85% → 66.34% | +0.49 (−0.72 to +1.71) | 45.93% → 46.07% | −4.08% / −4.06% |
+
+At e46f991 plus the same subset patch, these meet the point estimate
+efficiency criterion. The interval permits more than a point of
+loss. Regrading agreed throughout. See `launch/{select-confirm.sh,selectfolds.py,holdstats.py}`,
+`sr-*.json`, `choice*.npz`, `audit-hold*.json` and `hold-results.json`.
+
+**Freeze for dev.** Test the 96-function fit and the learned triple
+with weight 0.10. Compare to the incumbent using all shown examples
+and no additional functions. Repeat the 20 ms timed comparison in
+alternating order with 50k ceiling. Check the deterministic 10k cap.
+Predict at least 20% lower solve CPU and wall time at 10k with
+≤1 point loss. Try 12.5k and 15k with the selector and compare the
+largest cap within both original 10k time measures. If 10k does not
+fit, report that directly. Compare the learned selector to shortest
+triple under the same 20 ms clock and to the same function fit using
+all examples, and test the selector alone. Expect a positive change
+at 20 ms against shortest and the incumbent. Require a positive
+paired lower bound to claim an accuracy gain. Regrade every return.
+Full policy training and the extra selector search are one-time costs
+to be disclosed even if inference is cheaper.
