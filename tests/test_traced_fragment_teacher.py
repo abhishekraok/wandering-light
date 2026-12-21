@@ -1,0 +1,175 @@
+import json
+from collections import Counter
+from types import SimpleNamespace
+
+import pytest
+
+from experiments.traced_fragments import policy, run
+from experiments.traced_fragments.words import vocabulary
+
+
+def mining_names(n):
+    return [str(i) for i in range(100) if not run.tuning(str(i))][:n]
+
+
+def task():
+    return SimpleNamespace(
+        behaviour=mining_names(1)[0],
+        split="train",
+        tags=("mbpp", "traced", "hand-written", "steps-1"),
+        inputs=("2",),
+        outputs=("4",),
+        held_out_inputs=("3", "4"),
+        held_out_outputs=("9", "16"),
+    )
+
+
+def naive_fit(program):
+    return {
+        "program": program,
+        "termination": "found",
+        "actions": program,
+        "attempts": 4,
+        "executions": 5,
+        "retained": 2,
+        "join_attempts": 0,
+    }
+
+
+@pytest.fixture
+def teacher(monkeypatch):
+    config = SimpleNamespace(
+        counterexamples=True,
+        slice="mine",
+        solve_ms=None,
+        indexed=False,
+        attempts=11,
+        joins=0.1,
+    )
+    monkeypatch.setattr(run, "CONFIG", config)
+    data = task()
+    calls = []
+    prices = [6]
+
+    def price(inputs, outputs):
+        calls.append((inputs, outputs))
+        return prices
+
+    monkeypatch.setattr(run, "POLICY", price)
+    return data, calls, prices
+
+
+def test_teacher_restarts_at_remaining_work_and_grades_original_task(
+    monkeypatch, teacher
+):
+    data, calls, prices = teacher
+    searches = []
+
+    def solve(inputs, outputs, *, attempts, seconds, costs, joins):
+        searches.append((inputs, outputs, attempts))
+        assert costs is prices
+        assert joins == 0.1
+        assert 0 < seconds <= 120
+        return naive_fit(("dup", "mul" if len(inputs) > 1 else "add"))
+
+    monkeypatch.setattr(run, "SOLVER", SimpleNamespace(solve=solve))
+    row = run.solve_one(data)
+    assert calls == [(("2",), ("4",))]
+    assert searches == [(("2",), ("4",), 11), (("2", "3"), ("4", "9"), 7)]
+    assert row["extra_pairs"] == [0]
+    assert row["attempts"] == 8
+    assert row["executions"] == 10
+    assert row["program"] == ("dup", "mul")
+    assert row["solved"] is True
+
+
+def test_teacher_rejects_a_fit_when_challenge_times_out(monkeypatch, teacher):
+    data, _, _ = teacher
+
+    def timeout(*args):
+        raise TimeoutError
+
+    monkeypatch.setattr(
+        run,
+        "SOLVER",
+        SimpleNamespace(solve=lambda *args, **kw: naive_fit(("dup", "add"))),
+    )
+    monkeypatch.setattr(run, "_matches", timeout)
+    row = run.solve_one(data)
+    assert row["termination"] == "counterexample_timeout"
+    assert row["program"] is None
+    assert row["solved"] is None
+    assert row["attempts"] == 4
+
+
+def test_teacher_never_reads_held_out_pairs_on_dev():
+    data = SimpleNamespace(split="dev", behaviour=mining_names(1)[0])
+    with pytest.raises(ValueError, match="mining task"):
+        run.solve_with_counterexamples(
+            None, data, attempts=10, seconds=1, costs=None, joins=0
+        )
+
+
+def test_extension_filters_unavailable_words_and_matches_word_mass(tmp_path):
+    a, b, c = mining_names(3)
+    old, fresh, dev = (
+        SimpleNamespace(behaviour=a, split="train"),
+        SimpleNamespace(behaviour=b, split="train"),
+        SimpleNamespace(behaviour=c, split="dev"),
+    )
+    rows = tmp_path / "extra.jsonl"
+    rows.write_text(
+        "".join(
+            json.dumps({"behaviour": name, "actions": actions, "solved": True}) + "\n"
+            for name, actions in (
+                (a, ["copy-0", "inc"]),
+                (b, ["copy-0", "outside-vocabulary"]),
+                (b, ["copy-0", "sq", "sq"]),
+                (c, ["copy-0", "inc"]),
+            )
+        )
+    )
+    original = [(old, Counter({"inc": 2}))]
+    fitted, added, weight = policy.extend_rows(
+        original, [old, fresh, dev], [rows], vocabulary(lift=True)
+    )
+    assert fitted == [(old, Counter({"inc": 1.0})), (fresh, Counter({"sq": 1.0}))]
+    assert added == 1
+    assert weight == 0.5
+
+
+def test_teacher_stops_at_the_training_cap(monkeypatch, teacher):
+    data, _, _ = teacher
+    calls = []
+
+    def solve(x, y, *, attempts, **kwargs):
+        calls.append(attempts)
+        return naive_fit(("dup", "add")) | {"attempts": attempts}
+
+    monkeypatch.setattr(run, "SOLVER", SimpleNamespace(solve=solve))
+    row = run.solve_one(data)
+    assert calls == [run.CONFIG.attempts]
+    assert row["attempts"] == run.CONFIG.attempts
+    assert row["extra_pairs"] == []
+    assert row["shown"] and not row["solved"]
+
+
+@pytest.mark.parametrize("split", ["tune", "all", "world-dev"])
+def test_counterexamples_only_available_when_mining(monkeypatch, split, capsys):
+    monkeypatch.setattr(
+        run.sys,
+        "argv",
+        [
+            "run",
+            "input",
+            "output",
+            "--slice",
+            split,
+            "--attempts",
+            "20",
+            "--counterexamples",
+        ],
+    )
+    with pytest.raises(SystemExit):
+        run.main()
+    assert "--slice mine" in capsys.readouterr().err

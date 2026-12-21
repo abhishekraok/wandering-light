@@ -275,3 +275,20 @@ Credit improvement to data quality only if the sign holds in
 both, else report as combined effects. The decision about final
 inference still uses the earlier tune and held-out tests. Prefer
 the simplest schedule that passes.
+
+### Reproduction with the integrated teacher
+
+The opt-in training loop in [run.py](../experiments/traced_fragments/run.py)
+and matched refit in [policy.py](../experiments/traced_fragments/policy.py)
+reproduce the full teacher and the 10k then 40k pilot. Programs,
+attempts, join charges and grades each agree 100%. The word lists,
+function definitions, centering, scales, priors and classifier weights
+match exactly for both final models and the intermediate fit. The
+production policy also stores the original optional failure penalty.
+It is disabled in these comparisons. Independent regrading agrees
+on 100% of returns. A replay timeout remains unscored. See
+[commands](../docs/GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
+and `launch/teacher-reproduction.sh`, `tc-{main,c10,c10b}.json`,
+`{full-student,tc-mid,tc-final}.npz` and `audit-{tc,tc2}.json`.
+Only the teacher can request a counterexample, from a training
+problem outside the tuning split.

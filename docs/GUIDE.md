@@ -190,6 +190,30 @@ With `--timed-joins` only completed fragments participate in the last
 step. At an attempt cap alone, pending fragments can join on demand.
 Use this mode without `--trace`, `--effect` or multiple fits.
 
+For [counterexample training](../hypotheses/traced-counterexample-teacher.md),
+start from the library above. When an answer fits the shown pairs but fails
+a held-out **training** pair, append that pair and restart on the remaining
+attempts. Prices always use the original shown pairs. The final program
+must pass the full grader. This option runs only on `--slice mine` with
+a first-fit search and an attempt cap.
+
+```bash
+fragment_run run "$train" "$out/corrected.json" --slice mine --attempts 100000 \
+  --model "$out/library.npz" --lift --joins .1 --lazy --counterexamples \
+  --skip-solved "$out/mine1.rows.jsonl" "$out/mine2.rows.jsonl"
+fragment_run policy "$train" "$out/student.npz" \
+  "$out/mine1.rows.jsonl" "$out/mine2.rows.jsonl" --library-size 96 --lift \
+  --extend "$out/corrected.rows.jsonl"
+```
+
+`--extend` preserves the original dictionary. It adds the first verified
+path in that vocabulary per remaining problem and rescales the combined
+word counts to the original total weight. Use the same initial mining
+files in the same order so learned names have the same meaning. This
+refits the word prices, leaving optional failure penalties unchanged.
+Use `--model "$out/student.npz" --lift --joins .1 --lazy` on new tasks.
+The student never asks for a counterexample.
+
 To reproduce the [higher-budget comparison](../hypotheses/traced-open-search.md#delaying-execution-on-traced-dev)
 with the two models above, keep the grade separate from search time.
 

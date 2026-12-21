@@ -31,7 +31,7 @@ from experiments.world_behaviours import dev_split
 from wandering_light.macro_actions import LIBRARY
 from wandering_light.stack_machine import run_body
 from wandering_light.stack_pbe import load
-from wandering_light.stack_pbe_eval import grade
+from wandering_light.stack_pbe_eval import _matches, grade
 
 from .indexed import list_output, solve_indexed
 from .library import learned_words
@@ -46,6 +46,67 @@ POLICY = None
 CONFIG = None
 RANKER = None
 EFFECT = None
+
+
+def first_counterexample(program, pairs, seconds):
+    run_body.cache_clear()
+    signal.signal(signal.SIGALRM, _alarm)
+    try:
+        signal.setitimer(signal.ITIMER_REAL, min(GRADE_SECONDS, seconds))
+        return next(
+            (i for i, (x, y) in enumerate(pairs) if not _matches(program, x, y)),
+            None,
+        )
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        run_body.cache_clear()
+
+
+def solve_with_counterexamples(solver, task, *, attempts, seconds, costs, joins):
+    """Use hidden training examples to challenge first fits under one work cap."""
+    if task.split != "train" or tuning(task.behaviour):
+        raise ValueError("counterexamples require a mining task outside tune")
+    pairs = list(zip(task.held_out_inputs, task.held_out_outputs, strict=True))
+    inputs, outputs = list(task.inputs), list(task.outputs)
+    deadline = time.monotonic() + seconds
+    work = dict.fromkeys(("attempts", "executions", "retained", "join_attempts"), 0)
+    extra_pairs, failed_fits = [], []
+    while True:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            result = {"program": None, "actions": None, "termination": "timeout"}
+            break
+        result = solver.solve(
+            tuple(inputs),
+            tuple(outputs),
+            attempts=attempts - work["attempts"],
+            seconds=remaining,
+            costs=costs,
+            joins=joins,
+        )
+        for key in work:
+            work[key] += result[key]
+        program = result["program"]
+        if program is None or len(inputs) == 16 or work["attempts"] >= attempts:
+            break
+        remaining = deadline - time.monotonic()
+        try:
+            if remaining <= 0:
+                raise TimeoutError
+            index = first_counterexample(program, pairs, remaining)
+        except TimeoutError:
+            result.update(
+                program=None, actions=None, termination="counterexample_timeout"
+            )
+            break
+        if index is None or index in extra_pairs:
+            break
+        failed_fits.append((index, result["actions"], result["attempts"]))
+        extra_pairs.append(index)
+        x, y = pairs[index]
+        inputs.append(x)
+        outputs.append(y)
+    return result | work | {"extra_pairs": extra_pairs, "failed_fits": failed_fits}
 
 
 def solve_one(task):
@@ -76,20 +137,32 @@ def solve_one(task):
                 "executions": 0,
             }
         direct = CONFIG.attempts // 2 if decompose else CONFIG.attempts
-        row.update(
-            SOLVER.solve(
-                task.inputs,
-                task.outputs,
-                attempts=direct,
-                seconds=remaining / 2 if decompose and allowance else remaining,
-                forward_fraction=1 - CONFIG.joins if CONFIG.timed_joins else None,
-                costs=costs,
-                joins=CONFIG.joins,
-                fits=CONFIG.fits,
-                trace=CONFIG.trace,
-                effect=EFFECT,
+        if getattr(CONFIG, "counterexamples", False):
+            row.update(
+                solve_with_counterexamples(
+                    SOLVER,
+                    task,
+                    attempts=direct,
+                    seconds=remaining,
+                    costs=costs,
+                    joins=CONFIG.joins,
+                )
             )
-        )
+        else:
+            row.update(
+                SOLVER.solve(
+                    task.inputs,
+                    task.outputs,
+                    attempts=direct,
+                    seconds=remaining / 2 if decompose and allowance else remaining,
+                    forward_fraction=1 - CONFIG.joins if CONFIG.timed_joins else None,
+                    costs=costs,
+                    joins=CONFIG.joins,
+                    fits=CONFIG.fits,
+                    trace=CONFIG.trace,
+                    effect=EFFECT,
+                )
+            )
         if decompose and (
             row["termination"] in {"budget", "exhausted"}
             or (allowance and row["termination"] == "timeout")
@@ -208,6 +281,11 @@ def main():
         help="screen on the shortest pair and complete fragments when needed",
     )
     parser.add_argument("--skip-solved", type=Path, nargs="+")
+    parser.add_argument(
+        "--counterexamples",
+        action="store_true",
+        help="challenge incorrect mining fits with held-out training examples",
+    )
     parser.add_argument("--fits", type=int, default=1)
     parser.add_argument("--ranker", type=Path)
     parser.add_argument(
@@ -227,6 +305,18 @@ def main():
     if args.indexed and (args.attempts < 2 or args.fits != 1 or args.trace):
         parser.error(
             "--indexed needs a first-fit attempt budget of at least two, without a trace"
+        )
+    if args.counterexamples and (
+        args.slice != "mine"
+        or args.indexed
+        or args.solve_ms is not None
+        or args.fits != 1
+        or args.trace
+        or args.effect
+    ):
+        parser.error(
+            "--counterexamples requires --slice mine and first-fit search without "
+            "--indexed, --solve-ms, --trace or --effect"
         )
     if args.timed_joins and not (args.solve_ms and args.joins):
         parser.error("--timed-joins needs --solve-ms and --joins")
@@ -291,6 +381,8 @@ def main():
         meta["world_dev_sha256"] = sha256(dev_split.MANIFEST)
     elif args.slice != "all":
         tasks = [t for t in tasks if tuning(t.behaviour) == (args.slice == "tune")]
+    if args.counterexamples:
+        tasks = [t for t in tasks if t.split == "train"]
     if args.skip_solved:
         seen = set()
         for path in args.skip_solved:

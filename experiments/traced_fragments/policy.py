@@ -148,7 +148,7 @@ def subgoals(task, actions, words):
             yield replace(task, outputs=tuple(outputs)), Counter(fragment)
 
 
-def verified_paths(tasks, paths):
+def verified_paths(tasks, paths, *, words=None):
     """One label per mining task. Earlier verified trajectories win ties."""
     by_name = {
         t.behaviour: t for t in tasks if not tuning(t.behaviour) and t.split == "train"
@@ -161,8 +161,13 @@ def verified_paths(tasks, paths):
                 name = row["behaviour"]
                 if row.get("solved") is not True or name not in by_name or name in used:
                     continue
+                actions = row["actions"]
+                if words is not None and any(
+                    a not in words and not a.startswith("copy-") for a in actions
+                ):
+                    continue
                 used.add(name)
-                yield by_name[name], row["actions"]
+                yield by_name[name], actions
 
 
 def training_rows(tasks, paths, *, hindsight=False):
@@ -171,6 +176,26 @@ def training_rows(tasks, paths, *, hindsight=False):
         yield task, Counter(actions)
         if hindsight:
             yield from subgoals(task, actions, words)
+
+
+def extend_rows(rows, tasks, paths, words):
+    """Keep the original dictionary and supervised word mass."""
+    names = {w.name for w in words}
+    original = {task.behaviour for task, _ in rows}
+    extra = [
+        (task, Counter(a for a in actions if a in names))
+        for task, actions in verified_paths(tasks, paths, words=names)
+        if task.behaviour not in original
+    ]
+    mass = sum(count for _, counts in rows for a, count in counts.items() if a in names)
+    total = mass + sum(counts.total() for _, counts in extra)
+    if not mass:
+        return rows + extra, len(extra), 1.0
+    weighted = [
+        (task, Counter({a: count * mass / total for a, count in counts.items()}))
+        for task, counts in rows + extra
+    ]
+    return weighted, len(extra), mass / total
 
 
 def fit(rows, words, regularization):
@@ -296,6 +321,12 @@ def main():
     parser.add_argument("--hindsight", action="store_true")
     parser.add_argument("--lift", action="store_true")
     parser.add_argument(
+        "--extend",
+        type=Path,
+        nargs="+",
+        help="add verified mining rows in the fitted vocabulary at matched word mass",
+    )
+    parser.add_argument(
         "--library-size",
         type=int,
         default=0,
@@ -319,6 +350,13 @@ def main():
         meta.update(extra=extra, compression=compression)
     else:
         rows = list(training_rows(tasks, args.rows, hindsight=args.hindsight))
+    if args.extend:
+        rows, added, reweight = extend_rows(rows, tasks, args.extend, words)
+        meta.update(
+            extend_sha256=[sha256(p) for p in args.extend],
+            extended_tasks=added,
+            reweight=reweight,
+        )
     model = fit(rows, words, args.reg)
     model["failure"] = failure_odds(tasks, args.rows, words)
     meta.update(
