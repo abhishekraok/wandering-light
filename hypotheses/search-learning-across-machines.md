@@ -445,3 +445,55 @@ Source files for the figure are `launch/plot-transfer.py`,
 `cd-extra-costs.json`, `cd-summary.json`,
 `cd-prev-1500-summary.json`, `bo-orders.json` and
 `d{u,t}-check.json` in the campaign directory.
+
+### Invented functions cost more opportunities on typed lists
+
+**The pricing rule transferred. The extra actions did not.**
+The control with no library reproduces 100% of the original
+seed 0 answers and work counts. All searches used 1024
+primitive calls. When a chain is tried, each primitive
+consumes a call, including exceptions and work duplicated
+by the underlying search. Final-only chains can succeed
+but cannot add intermediate states to the queue. Their
+edges participate in the type bound when eligible.
+
+| Active limit | Eligible | Solve | Change on 4+, points | Calls inside chains | Share of answers using chains | CPU s | Elapsed s |
+|---|---|---:|---:|---:|---:|---:|---:|
+| None | — | 45.05% | — | 0.00% | 0.00% | 47.10 | 7.18 |
+| 8 | All | 44.04% | −1.18 | 9.51% | 4.11% | 46.35 | 6.93 |
+| 96 | All | 43.88% | −1.34 | 13.42% | 6.55% | 46.29 | 6.98 |
+| 8 | Final | 44.68% | −0.42 | 7.87% | 1.79% | 46.27 | 6.95 |
+| 96 | Final | 44.31% | −0.84 | 11.09% | 3.00% | 45.33 | 6.77 |
+
+At limit 24 the scores equal those at 96. The unrestricted
+96 variant changes accuracy by −1.17 points [−1.76, −0.59].
+Even restricting to final steps at limit 8 gives −0.37
+[−0.80, 0.00]. None pass the replication screen. The
+intervals cover roots in this order only. A high fraction
+of the call budget goes to chains compared with their
+share of successful answers. This is descriptive and
+does not measure the value of an individual call.
+Expanded paths replayed and their selected definitions,
+primitive budgets and training prefixes all checked.
+See `launch/{typed-chain-pilot.sh,typed-chains-cell.sh,typed-chains.py,chaincheck.py}`,
+`dx-chains.json` and `dx0-1024-*.{json,rows.jsonl}`.
+
+### Is repeated work responsible?
+
+An action can usefully change the order of execution
+without needing to repeat earlier calculations. Cache
+primitive results for this request only, keyed by action
+and the same state identity used for search. Share both
+successes and failures between a chain and single steps.
+Charge every cache miss one call, all hits their actual
+lookup time. Do not change learned costs, eligibility,
+or the visible intermediate states. Include a control
+that still debits hits to check identical answers and
+prefixes. Try the largest library and the small final
+library, and a version that only caches operations
+that occur in active chains. Compare to the original
+uncached price learner on the same seed. I expect a
+smaller loss per call, but a trade against elapsed
+time if cache lookups are expensive. Apply the same
+screen to any solve or efficiency gain. A nominal tie
+in calls without cost coverage is insufficient.
