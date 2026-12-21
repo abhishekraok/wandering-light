@@ -477,3 +477,15 @@ checks agreed. See [figure](../reports/traced-open-search-20261220/doubling.png)
 and the same checkpoint directory under
 `launch/{open-ended.sh,open-repeats.sh,horizon.py,checkhorizon.py,pool-hz-cost.sh,plot-doubling.py}`,
 `hz*-stats.json`, `hz-cost.json`, `audit-hz*.json`.
+
+### Replaying the shared scheduler
+
+The [maintained runner](../experiments/traced_fragments/run.py)
+reproduces 100% of the order 0 paths, grades, attempt and
+execution budgets, update prefixes and final parameters
+for both initializations. Independent grading agrees.
+See `launch/{check-open-ended.sh,verify-ho.py}`,
+`ho-verify.json` and `audit-ho.json`. On [typed function
+chains](search-learning-across-machines.md#doubling-on-the-second-machine)
+the same schedule keeps accuracy but costs more elapsed
+time than the registered target.

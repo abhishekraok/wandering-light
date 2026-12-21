@@ -135,3 +135,82 @@ cost. Include a comparison to the strong given table and its
 larger search budgets. If the second-half gain fails,
 report it. The primary interest is a live learner without
 an answer archive.
+
+## Transfer with actual evictions
+
+Both representations pass the tuning deadline screen.
+Summing the paired repetitions at 20 ms gives 62.20% to
+64.43% for the relations learner at 16× capacity. Standard
+moves from 63.57% to 65.81% at 4× or 66.32% at 16×.
+Refitting from a complete archive reaches 66.32% and
+65.81% respectively. No late return received credit.
+
+The harder check uses [excluded source groups](traced-open-search.md)
+at 50k. Use the same `gk*-collect` histories of ungraded
+submissions for all updates within a fold. The solver that
+produced those histories used ordinary refits on its previous
+answers. Only the new learner gets one pass through them.
+Columns for CPU and wall include only solver calls, relative
+to the corresponding price learner.
+
+| Features and update | Solved | 4+ | Change in points [95%] | CPU | Wall |
+|---|---:|---:|---:|---:|---:|
+| Relations, price only | 72.53% | 55.06% | — | — | — |
+| Relations, 16× | **73.60%** | 57.02% | +1.07 [0.15, 1.99] | −2.25% | −2.53% |
+| Relations, archive | 73.40% | 57.44% | +0.88 [−0.24, 2.00] | −9.86% | −10.22% |
+| Standard, price only | 73.06% | 56.32% | — | — | — |
+| Standard, 4× | 73.79% | 58.29% | +0.73 [−0.10, 1.56] | −2.20% | −2.34% |
+| Standard, 16× | **74.04%** | 58.57% | +0.97 [0.10, 1.83] | −3.59% | −3.91% |
+| Standard, archive | 73.65% | 57.72% | +0.58 [−0.50, 1.65] | −15.22% | −15.52% |
+
+The larger candidate table now fills and evicts on every
+fold. At 16×, both paired intervals by source exclude zero
+and 4+ improves. The full evaluation jobs including setup
+and grading cost less on both clocks too. The change is
+modest, and the archived refit is cheaper at solve time.
+There is no evidence here that bounded estimation is better
+than a full refit. The gain is against learning only the
+prices from the same paths.
+
+On other training families after KodCode, none of these
+changes is clear. The bounded versions are more expensive
+there at equal attempts. Giving the price-only learner
+50% more attempts covers both solver and full costs for
+relations. The change is 84.51% to 85.07% [0.00, 1.75].
+For standard at 16× the first covering budget gives the
+control 25% extra and the change is 83.94% to 84.79%
+[−0.50, 2.49]. Standard at 4× needs the 50% increment and
+moves 84.23% to 84.51% [−1.27, 2.03]. No change on 4+.
+
+Independent replay agrees throughout. A shell interruption
+stopped the original fit for the other-source test. The
+partial snapshot remains in `interrupted-brx/` and was
+excluded. Reran the complete fit and remaining cells under
+the same limits. Evidence in `launch/{bounded-clock.sh,bounded-holdouts.sh,finish-bounded-holdouts.sh,bounded-coverage.sh,budgetx.py}`,
+`b{r,s}*-checks.json`, `b{r,s}-grouped.json`, `bc-read.json`
+and `audit-{bm,br*,bs*}.json` in the same directory.
+
+## Transfer after changing the action set during training
+
+The larger table now has a positive interval at 50k with
+both encoders on the excluded groups. Evaluate the **live**
+learner frozen at the last scheduled update, using its own
+first answers throughout, even if its stream score is worse.
+Both models start with equal prices. Use the larger table
+with early activation for both representations. Compare
+to the same schedule learning prices only and to the fixed
+given prior. Use the predeclared shuffle 0 for a pilot,
+then the other orders as a check if positive. No dev tuning
+and no locked test.
+
+Primary is dev at 20 ms and 50k attempts with the same
+lifted delayed engine. Alternate clock order. Secondary
+is 50k alone. Report the impact of the initial stream
+separately from deployment. Look for positive paired source
+intervals and a positive 4+ change against the corresponding
+learner. Compare solver CPU and wall, then full evaluation
+CPU and elapsed, charging inference to both. A deployment
+claim needs both solver clocks covered. Require the full
+clocks including training for a cold claim. If the intervals
+overlap zero, describe how much of the gain over given
+prices survives instead of crediting the new functions.

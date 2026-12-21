@@ -356,3 +356,27 @@ the host and with the different paths selected at larger
 budgets. Intervals condition on these orders and costs.
 See `launch/typed-prior.sh`, `d{u,t}-increment.json`,
 `d{u,t}-check.json` and their clock and answer files.
+
+### Doubling on the second machine
+
+Use the [shared schedule](../experiments/search_prices.py)
+from the [traced experiment](traced-stream-statistics.md#earlier-updates-help-from-an-equal-start)
+on the same discovery questions. With the type bound and
+both feature sets at 1024 calls the learner scores 45.20%
+vs 44.95% for the known-length schedule. The change is
++0.25 points [−0.14, 0.64], with 3.51% more CPU and 12.07%
+more elapsed. At 256 calls it gives 35.11% vs 35.00%,
++0.11 [−0.25, 0.46], with 16.01% more CPU and 27.18%
+more elapsed. This preserves accuracy but misses the 10%
+cost tolerance on this implementation. These comparisons
+use the earlier timing controls. The Python runner forks
+a new pool after each update and the unknown-length rule
+updates more often. The experiment does not isolate the effect of that overhead.
+
+The original launcher overwrote its worker script due to
+a filename collision and recursively launched itself. The
+process group was stopped before any timed cell ran.
+Archived in `interrupted-typed-horizon/`. With separate
+filenames all cells completed and grades agree 100% on
+fresh replay. See `launch/{typed-doubling.sh,typed-horizon-cell.sh,typed-horizon.py,typed-horizon-check.py}`,
+`th*-*.monotonic.json` and `th-check.json`.
