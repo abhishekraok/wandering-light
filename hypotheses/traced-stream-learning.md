@@ -1272,3 +1272,72 @@ block starts, as before.
 Put new scripts, timings and data digests in
 `checkpoints/learning-value-20261221/`. Keep the locked test
 untouched.
+
+## Predictive value depends on who collected the evidence
+
+**Conditional prediction passes the diagnostic.** The simpler
+frequency comparison would discount in both directions of
+the goal change and, on paths collected from scratch,
+on 76.34% of incoming work after a change in input count.
+It fails the latter control. Keep the existing conditional
+estimator. This measure of compatibility need not imply
+that executing under those prices will be useful.
+
+| Incoming work | Frequency on retained paths | Conditional on retained paths | Conditional on reset paths | Conditional on discounted paths |
+|---|---:|---:|---:|---:|
+| Random | 0.00% | 0.00% | 0.00% | 0.00% |
+| List to other | 100.00% | 0.00% | 37.47% | 3.93% |
+| Other to list | 100.00% | 100.00% | 100.00% | 100.00% |
+| Input count changes | 1.85% | 0.00% | 22.78% | 5.02% |
+
+Entries are the share of requests after the first batch
+for which a model with discounted history has lower
+cumulative log loss so far. Source orders are paired.
+On retained paths the decision after just the first batch
+matches every later conditional decision. On reset paths
+moving from multiple to single inputs would discount
+63.77% of subsequent requests, a weakness even though
+the pooled input-change condition passes. Sampling the
+answers under a model can favor that model. The conditional
+test on reset paths gives an imperfect check.
+All expanded history digests reproduced. See
+`launch/{predict.py,transfer-diagnostic.sh}`,
+`predict.json` and `predict.log` under
+`checkpoints/learning-value-20261221/`.
+
+### Decide once from the first batch
+
+**Before running.** Use the first incoming batch with
+the old memory, including the learned functions. In
+parallel with the usual update maintain a temporary
+alternative as in the previous discount experiment,
+with an empty candidate table and a batch of effective
+old data. Score all first-batch submissions, expressed
+in base actions, with both models fixed at the boundary.
+Use the lower cumulative conditional log loss, breaking
+ties toward retention. Discard the other set of statistics
+after this batch. No rescoring earlier tasks, no access
+to partition identity or past grades in the learner.
+
+Re-run both the unmodified retained control and the
+adaptive learner, alternating order. Check timings and
+identical answers on unchanged paths against the previous
+records. Keep the known boundary, source order, 50k cap
+and all other settings. Measure the second block including
+the first batch, charging both blocks from launch through
+grading. Pair by source across orders and regimes. Check
+decisions independently against the first batch of the
+control, training histories and grades against replay.
+Compare to a fresh start and unconditional discount using
+the existing runs.
+
+I expect a gain on entry to the list block with no change
+on random or arity splits. Require +1 percentage point there,
+a positive paired interval and positive 4+ on the equal
+mixture vs retaining everything for an accuracy result.
+For an efficiency result also require both clocks covered
+or show the comparison against the stronger control given
+5% extra attempts per incoming request. Use the latter
+comparison only if necessary. Report first-block timing
+variation where measurable. A new split would be needed
+to test the decision rule beyond the regimes that motivated it.
