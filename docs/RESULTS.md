@@ -10,6 +10,21 @@ The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16
 
 [Record](../hypotheses/program-embeddings.md) · [Paired timing and coverage](../reports/program-embeddings-20261024/README.md)
 
+## Traced values — learning during search
+
+**Learning from the first answer pays for itself.** On shuffled
+training problems outside tune, the solver starts with fixed prices
+and learns from all submissions without seeing grades. It averages
+71.65% at 50k attempts, compared with 68.44% for fixed search
+at 75k, the nearest larger control that covers both CPU and elapsed
+time. Even at 100k, fixed search reaches 69.80%. Learning gains
+1.85 points (+0.60 to +3.12) against that control, with 23.56%
+less CPU and 10.48% less elapsed. Both clocks include grouping,
+grading and fitting. Each problem counts only on its first encounter.
+Conditional prices account for most of the gain.
+
+[Figure](../reports/traced-open-search-20261220/stream.png) · [Record](../hypotheses/traced-stream-learning.md#learning-on-first-encounters-across-shuffles) · [Run it](GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
+
 ## Traced values — learning to order stack fragments
 
 **At 20 ms per task, traced dev improves from 50.3% to 57.5%**

@@ -190,6 +190,34 @@ With `--timed-joins` only completed fragments participate in the last
 step. At an attempt cap alone, pending fragments can join on demand.
 Use this mode without `--trace`, `--effect` or multiple fits.
 
+The [stream learner](../hypotheses/traced-stream-learning.md) starts from
+fixed prices. It answers each training problem once. It fits prices on
+past submissions after 12.5%, 25% and 50% of the shuffled source groups.
+On the last update it can add learned functions. It needs the original
+source index to keep equivalent questions together and to exclude groups
+touching tune. Only the scheduler uses this file. Use the commands below
+with the same setup as above.
+
+```bash
+sources="$main/checkpoints/traced-values-20261207/sources.jsonl"
+fragment_run run "$train" "$out/stream.json" --slice mine --attempts 50000 \
+  --lift --joins .1 --lazy --stream "$sources" --stream-seed 0 \
+  --feedback submitted --stream-library 96 --save-stream "$out/half.npz"
+fragment_run run "$train" "$out/control.json" --slice mine --attempts 100000 \
+  --lift --joins .1 --lazy --stream "$sources" --stream-seed 0 --feedback fixed
+fragment_run run "$dev" "$out/frozen.json" --slice all --attempts 50000 \
+  --model "$out/half.npz" --lift --joins .1 --lazy
+```
+
+With `--feedback submitted` the grader measures success but the learner
+sees every submitted path, even if wrong. Use `--feedback verified` for
+a learner that gets the outcome. Drop `--stream-library` to learn
+prices alone. The saved model is the one used for the last half of the
+stream. Evaluation keeps it frozen. For end-to-end cost, time each
+entire training invocation on the same machine and include setup,
+grouping, learning and grading. The reported comparisons use the same
+prebuilt native engine across policies.
+
 For [counterexample training](../hypotheses/traced-counterexample-teacher.md),
 start from the library above. When an answer fits the shown pairs but fails
 a held-out **training** pair, append that pair and restart on the remaining

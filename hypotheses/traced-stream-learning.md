@@ -332,3 +332,73 @@ against the verified one-pass model. The primary contrast
 for a learner with no grade signal is against fixed search.
 Keep the full active teacher if it performs materially better.
 Do not transfer across evaluation tasks or use their feedback.
+
+## Learning on first encounters across shuffles
+
+![First encounters and total computation](../reports/traced-open-search-20261220/stream.png)
+
+**Imitating submissions pays for itself on the stream.** Same
+groups in all orders, with no updates between members of a
+group. The solver starts with fixed prices. Updates at 12.5%,
+25% and 50% use only paths submitted on earlier batches.
+Function induction happens only at 50%. These are first answers
+on training problems outside tune. The solver receives no grade
+to learn from unless marked verified. The grader runs on all
+methods and its cost counts. Means over seeds 0, 1 and 2.
+
+| Policy | Solve | 4+ steps | First quarter | Last half | CPU s | Elapsed s |
+|---|---:|---:|---:|---:|---:|---:|
+| Fixed 50k | 67.17% | 46.77% | 68.40% | 66.42% | 102.34 | 25.38 |
+| Fixed 75k | 68.44% | 48.88% | 69.18% | 67.69% | 123.82 | 27.86 |
+| Fixed 100k | 69.80% | 51.83% | 70.60% | 69.03% | 142.97 | 30.79 |
+| Prices 50k | 70.68% | 53.56% | 69.89% | 70.83% | 107.07 | 27.12 |
+| Prices and functions 50k | 71.65% | 54.73% | 69.89% | 72.79% | 109.28 | 27.56 |
+| Verified prices and functions 50k | 71.99% | 55.81% | 69.70% | 73.18% | 113.52 | 27.84 |
+
+The closest fixed control covering CPU and elapsed on every
+order is 75k. The change from learning prices and functions is
++3.21 points [1.97, 4.49] overall and +5.85 [3.44, 8.36]
+at 4+, using 11.74% less CPU and 1.09% less elapsed. The
+elapsed difference is small. Against the more generous 100k
+control the changes are +1.85 [0.60, 3.12] and +2.90
+[0.55, 5.31], with 23.56% less CPU and 10.48% less elapsed.
+The overall gains vs 100k by order are +2.05, +1.66 and
++1.85, with positive 4+ gains every time. The first order
+alone saves 24.64% CPU. The 2 point target holds against
+75k. The mean against 100k misses that target. With the
+same 50k cap for fixed search, learning costs 6.79% extra
+CPU and 8.58% extra elapsed.
+
+Operation prices alone account for most of the gain.
+Functions add 0.97 points [0.50, 1.48], just below the
+predeclared 1 point requirement for attribution. Giving
+correctness feedback adds 0.34 [−0.18, 0.87] overall,
++1.08 [0.09, 2.10] at 4+. Without feedback 20.57% of
+submitted programs fail grading. For the first quarter this
+learner trails fixed 100k, then beats it by 3.76 points
+[2.02, 5.53] in the last half. The paired 95% bootstrap
+keeps all appearances of the same generating solution together
+across shuffles. It conditions on the actual policies. It
+does not simulate learning again on a resampled stream.
+
+All policies ran in fresh processes with the same native
+build available. Computing the source groups took 12.82 s
+on average for the learner, included in the 27.56 s.
+The full source graph changes 0.00% of assignments here
+and no tuning groups overlap. The solver now includes
+connections through omitted sources when assigning groups.
+The first order reproduces the pilot programs, attempts,
+grades, learned functions and parameters exactly. Every
+regrade agrees. Every update digest matches the prefix,
+including incorrect submissions for feedback-free learning.
+Replaying the halfway update from the price-only stream
+reproduces the integrated model exactly. The standard
+verified fit on the complete price-only stream also
+reproduces the pilot weights.
+
+[Implementation](../experiments/traced_fragments/stream.py) ·
+[Commands](../docs/GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs).
+See `launch/{stream-confirmation.sh,watch.py,readstream.py,plot-stream.py,half.py,groupcheck.py,grouplabels.py}`,
+`pl*-*.{json,monotonic.json,rows.jsonl}`, `pl-pairs.json`,
+`audit-pl{0,1,2}.json`, `source-{check,label-check}.json`
+and `gk-full-{half,grade}.npz` in the experiment folder.
