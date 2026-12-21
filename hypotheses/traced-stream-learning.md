@@ -942,3 +942,50 @@ as the default. Every grade, work digest and training
 prefix checked. See `launch/{confirm-causal-skip.sh,sxpilotB.py,streamreport.py,plot-filtering.py}`,
 `sy-orders.json`, `sy*-pairs.json`, `sy*-*-work.npz` and
 `audit-sy*.json` in the same directory.
+
+## Does the learner transfer when the work changes?
+
+**Test remembering against starting fresh, in both directions.**
+A [bounded learner](streaming-function-discovery.md) working
+on a shuffled stream sees a roughly stable mix of problems
+as it learns. If the distribution changes, the same memory
+can either help it get started or keep it searching in the
+wrong places. The earlier [order tests](traced-self-paced-search.md)
+changed the difficulty of the first requests. Here both
+learners receive exactly the same requests in the same
+order. Only one keeps what it has learned.
+
+* Form disjoint blocks using **training** sources outside
+  tune. A group goes to the list block if any shown goal
+  in the group includes a list. This includes groups with
+  different shapes on different examples. The rest form
+  the other block. This grouping uses no hidden answers,
+  grade, operation or length label. Keep the usual shuffle
+  within each block. Also compare to a random partition
+  with matched shares of groups. Test both orders.
+* Use only the anonymous relation learner with equal
+  starting prices, its 16× table and the same 50k per
+  request. Charge both blocks in one job. The scheduler
+  restarts the doubling intervals at the known boundary
+  in both arms. One learner refreshes at the boundary
+  and retains all statistics. The other starts the next
+  block under the original equal prices with an empty
+  memory. The first block must have identical programs,
+  attempts and grades. Update only after submissions,
+  including wrong ones. Verify the entire chronology
+  and independently grade all returns.
+* Primary comparison on the second block, aggregating both
+  directions so each source is tested once per shuffle.
+  Also check the first batch of that block and the direction
+  of the effect separately. Measure CPU and elapsed over
+  both complete jobs, and CPU in the second block's solver
+  calls. Predict at least one point of transfer on random
+  partitions, with less transfer across output shapes.
+  Repeat seeds if the first changes accuracy by at least
+  one point in either direction or 10% in CPU. Require a
+  positive paired 95% interval over sources, a positive
+  4+ effect and both whole-job costs covered to claim
+  efficient transfer. If one direction loses a point,
+  check resetting just the candidate dictionary and
+  keeping base prices to test what causes the loss.
+  No model selection on dev or use of the locked test.

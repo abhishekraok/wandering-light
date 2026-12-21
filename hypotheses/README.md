@@ -54,6 +54,7 @@ For a new question, add a descriptively named Markdown file and link it below. W
 - [Can a teacher that challenges incorrect fits improve a cheap search?](traced-counterexample-teacher.md)
 - [Can a solver pay for learning as it works?](traced-stream-learning.md)
 - [What does a solver need to keep from its history?](traced-stream-statistics.md)
+- [Learning new functions after discarding old answers](streaming-function-discovery.md)
 - [Does the same update help a different search engine?](search-learning-across-machines.md)
 - [Can the search policy learn from relations alone?](traced-relational-transfer.md)
 - [Can an agent learn more by choosing when to return to a problem?](traced-self-paced-search.md)
