@@ -172,3 +172,43 @@ regimes or if the interpretation depends on the shuffle.
 Keep every price update strictly after its training prefix,
 checking the log digest against the actual submissions.
 Use the same question ordering and grade only independently.
+
+## Starting from a uniform price table
+
+**Learning still pays with no differentiated starting prices.**
+On the first order, giving every operation the same cost
+except for reads yields 62.93% fixed, 69.41% with ungraded
+price updates and 70.04% with function discovery as well.
+The last comparison with fixed gives +7.11 points [5.64, 8.62],
++10.11 on 4+ steps, 27.40% less CPU and 13.09% less elapsed
+including learning. Against a uniform fixed table at 75k
+it gains +6.19 [4.77, 7.66] and uses 39.98% less CPU and
+23.55% less elapsed. The ordinary initial table still helps.
+For price updates alone the ordinary start reaches 71.07%,
+the uniform start 69.41% and a randomly permuted table
+68.14%. These comparisons keep the language, read costs
+and problem representation.
+
+The fixed-memory update starts at the ordinary prices and
+gets 71.07%, equal to refitting with 7.01% more total CPU
+and 0.95% more elapsed. From a uniform start it gets 69.02%.
+Against ordinary fixed at 75k the former is up 2.63 points
+[1.37, 3.91] at 9.20% less CPU and 3.44% less elapsed,
+but the improvement is only 1.27 [0.00, 2.53] over 100k.
+These are paired intervals on generating programs for one
+stream order. The regular learner reproduces the original
+order exactly. Every training digest matches precisely the
+earlier submissions. All answers regrade identically.
+See `launch/{neutral-prices.sh,statstream.py,readstream.py}`,
+`sn0-pairs.json`, `sn0-*.json` and `audit-sn0.json`.
+
+Repeat with seeds 1 and 2. Use reversed and rotated orders.
+Compare initial priors before any transfer and on the final
+half, keeping the same grouping and full costs. Include
+ordinary discovery from the same order, fixed and 75k/100k
+controls as needed for the cost bracket. Report paired
+intervals resampling generating programs jointly across
+orders. Do not credit a speed benefit to the fixed-memory
+method unless it beats refitting on both clocks.
+Test the [role of features](traced-relational-transfer.md)
+independently of the starting prices.
