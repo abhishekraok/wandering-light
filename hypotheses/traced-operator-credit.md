@@ -152,3 +152,46 @@ steps. Prioritize the short clock, check transfer across
 sources, and give the extra reward credit only with the
 previously declared margin. Use the simplest if close.
 The existing dev evaluation stays frozen until then.
+
+## Held-out check with the active student
+
+**No robust advantage for the online rule.** Giving expensive
+operations less work saves time, but the longer search still
+loses solves. Use the student's original search. Keep evaluating
+the offline controls separately.
+
+| Excluded training groups | 20 ms | 4+ at 20 ms | Against 10k | Against 50k |
+|---|---:|---:|---:|---:|
+| Original learner before corrections | 66.34% | 45.79% | — | — |
+| [Active student](traced-counterexample-teacher.md) | 68.97% | 50.00% | 71.94% | 75.69% |
+| Scaled 64 | 69.17% | 52.11% | 71.94% | 74.67% |
+| Flat 64 plus discovery | 69.56% | 51.97% | 71.94% | 74.67% |
+| Earlier offline mask | 69.56% | 51.83% | — | — |
+
+Both online rules receive double the attempt limits of the active
+student in the last two columns. At 20 ms the discovery bonus
+with refill gains 0.58 points [−0.45, 1.62] over no accounts
+and 0.54 points over the flat refill without a bonus. Only 5.50% less
+solver CPU and 6.03% less summed wall vs no accounts. The offline
+mask gains 0.58 [−0.30, 1.48], with 9.36% less CPU and 5.60%
+less wall. These deltas cannot be distinguished from noise.
+The active student itself improves by 2.63 points [1.61, 3.65]
+over the original policy. Intervals are paired 95% bootstraps
+of generating programs.
+
+At 20k compared with 10k the scaled rule saves 14.19% CPU and
+13.16% wall at the same solve rate. At 100k vs 50k it saves
+7.82% and 7.26%, with −1.02 points [−1.91, −0.15]. With
+only KodCode training, other sources at 20 ms give 80.56%
+for the active student, 80.56% scaled, 79.15% with discovery,
+and 81.41% with the offline mask. The student at 50k reaches
+86.76% vs 84.79% and 84.23% for the two online rules at 100k.
+
+An interrupted 50k control in the second fold left only partial
+output and no memory kill in the unit log. It was set aside and
+rerun under the same cap. Some untimed runs overlapped fitting
+on disjoint cores. No late answer accepted, full coverage and
+100% independent grading agreement. See
+`launch/{cost-folds.sh,cost-resume.sh,pair2.py}`,
+`interrupted-go1-50/`, `go*-*.json`, `go-grouped.json` and
+`audit-go*.json`.
