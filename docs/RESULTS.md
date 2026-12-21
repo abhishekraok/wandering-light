@@ -42,6 +42,22 @@ separately interleaved comparisons on dev. No locked test.
 
 [Figure](../reports/traced-open-search-20261220/dev.png) · [Ungraded submissions](../hypotheses/traced-stream-learning.md#reusing-a-frozen-learner-on-traced-dev) · [Corrections](../hypotheses/traced-counterexample-teacher.md#correcting-a-training-fit-helps-at-20-ms-on-dev) · [Commands](GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
 
+## Traced values — learning without an answer archive
+
+**Starting all operations at equal price, learning from first
+submissions improves 62.93% to 69.57%** on shuffled training
+groups outside tune. A ridge update uses 0.613 MiB of feature
+statistics, with 27.54% less total CPU and 16.87% less elapsed
+than keeping prices fixed. Read costs and the execution
+language stay the same. Replaying answers and discovering
+functions reaches 69.85%. The standard starting table
+helps both approaches. With that table ridge reaches
+71.26% vs 69.80% for fixed search given twice the attempt cap,
+using 20.36% less CPU and 11.01% less elapsed. All answers
+count on first encounter and no grade enters the update.
+
+[Figure](../reports/traced-open-search-20261220/neutral.png) · [Details](../hypotheses/traced-stream-statistics.md#what-the-initial-prices-buy)
+
 ## Traced values — learning during search
 
 **Learning from the first answer pays for itself.** On shuffled

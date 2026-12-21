@@ -241,3 +241,82 @@ the advantage of knowing the initial costs. Training
 overhead has already been charged for the stream and this
 is a warm deployment comparison. Keep the whole-job
 costs visible. No extrapolation to a new language.
+
+## What the initial prices buy
+
+[Equal starting costs](../reports/traced-open-search-20261220/neutral.png)
+remove a useful prior. The learner recovers much of it from
+its own answers, with no grade feedback. Each source appears
+in only one phase per order and each task is scored on its
+first submission. The library learner improves from 61.90%
+to 71.61% between the first phase and the last half. Those
+are different tasks. The paired control on the final half,
+with the same uniform costs frozen, gets 61.81%.
+
+| Initial costs and update | First phase | All | 4+ | Last half | Total CPU s | Elapsed s |
+|---|---:|---:|---:|---:|---:|---:|
+| Uniform, fixed | 61.90% | 62.93% | 43.68% | 61.81% | 173.38 | 34.05 |
+| Uniform, refit | 61.90% | 69.05% | 52.15% | 70.01% | 123.25 | 28.98 |
+| Uniform, ridge | 61.90% | 69.57% | 51.97% | 70.86% | 125.63 | 28.30 |
+| Uniform, refit with functions | 61.90% | 69.85% | 52.76% | 71.61% | 124.47 | 29.25 |
+| Standard, fixed | 67.09% | 67.17% | 46.77% | 66.42% | 96.60 | 23.96 |
+| Standard, refit | 67.09% | 70.68% | 53.56% | 70.83% | 101.25 | 25.80 |
+| Standard, ridge | 67.09% | 71.26% | 53.89% | 71.61% | 107.75 | 25.88 |
+| Standard, refit with functions | 67.09% | 71.65% | 54.73% | 72.79% | 108.45 | 27.34 |
+
+The language, input read costs and features are shared.
+A regularized linear update needs only the word frequencies,
+the word by feature cross-products and the feature Gram
+matrix. Each word in a submitted program adds one observation.
+Treat its task features as evidence that this operation will
+be useful on related tasks. Standardize from accumulated
+moments and solve for a damped adjustment to log frequency.
+The ridge learner uses 0.613 MiB of persistent numerical
+statistics, independent of stream length. This bound is
+for learning, excluding the scheduler, solver and audit log.
+
+Relative to uniform fixed, learning both prices and functions
+gives +6.92 percentage points [5.60, 8.25], including +9.08
+[6.63, 11.62] on 4+ steps, using 28.21% less CPU and
+14.09% less elapsed. Adding functions to the uniform refit
+accounts for +0.80 [0.33, 1.28] and costs 0.99% extra CPU.
+It still trails learning from standard costs by 1.80 points
+[1.14, 2.47]. Randomly permuting the initial costs yields 56.33%
+at the start and 67.87% over the stream with price updates,
+2.81 points below starting from the standard table.
+
+The uniform ridge update gains +6.64 [5.41, 7.88] on its
+own starting table with 27.54% less CPU and 16.87% less
+elapsed. It changes solve rate by +0.52 [−0.11, 1.16] and
+CPU by +1.93% vs the price-only refit. On standard initial
+costs, ridge is +0.58 [0.00, 1.18] vs replaying answers
+and uses 6.42% more CPU. Keep the fixed-memory option for
+its storage property. At 50k the standard ridge learner
+beats standard fixed at 75k by 2.83 points [1.79, 3.88],
+saving 8.72% CPU and 3.30% elapsed. Against fixed at 100k
+it gains 1.46 [0.40, 2.51], saving 20.36% and 11.01%.
+
+All grades verified and all update digests match only earlier
+submissions. Paired 95% intervals group repeats of a source
+across orders. Timings include source grouping, search,
+training and grading. The standard function learner's first
+order uses the earlier run, so prefer the comparison within
+equal costs for timing. See
+`launch/{neutral-orders.sh,statstream.py,readstream.py,plot-neutral.py}`,
+`sn*-pairs.json`, `sn*-*.json`, `audit-sn*.json`, `pl0-learn.json`,
+`audit-pl0.json`, `pl-pairs.json` and `plot-neutral.log` in
+the same checkpoint folder.
+
+### Reproduction with only shown data
+
+The [integrated learner](../experiments/traced_fragments/stream.py)
+and [runner](../experiments/traced_fragments/run.py) reproduce
+both uniform-start pilots from order 0 on training inputs
+stripped of hidden examples, descriptions and reference
+solutions. Operation paths, expanded programs, stage labels,
+attempts, executions and join attempts agree on 100%. All
+learned parameters, including the induced vocabulary where
+applicable, are identical. Only the original full-data
+regrades supply scores. The unchanged grouping index is
+visible to the scheduler. This checks for hidden-label dependence. See `launch/{validate-work-and-memory.sh,nv.py,proof.py}`,
+`display-only.jsonl.gz`, `nv-*.json` and `nv-reproduced.log`.
