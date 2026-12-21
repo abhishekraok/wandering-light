@@ -84,3 +84,88 @@ used restricted cores during a separate grading job, so make
 no cost comparison from it. Evidence in
 `launch/{stream-sanity.sh,stream.py}`, `strial-blindlib.json`
 and `audit-strial.json`. Run the comparison from scratch.
+
+## First encounter at 10k
+
+**Matching operations to the problem matters more than feedback
+on these first encounters.** Same order for all runs, seed 0.
+Three updates after 12.5%, 25% and 50% of generating groups,
+with optional function induction only at the last update.
+A single update always happens at 25%. A fit without feedback
+uses all submitted programs, including the incorrect ones.
+A verified fit learns only from successes. The policy uses
+40 accelerated full-batch gradient steps on the same L2-regularized
+objective. The preconditioner bounds the covariance of a
+categorical draw by half the identity. No intermediate policy
+was trained before the stream.
+
+| Solver | Solve | 4+ | Last half | Full CPU s | Elapsed s |
+|---|---:|---:|---:|---:|---:|
+| Fixed 10k | 60.20% | 35.96% | 57.56% | 53.92 | 7.99 |
+| Fixed 15k | 62.40% | 38.90% | 60.02% | 67.77 | 9.62 |
+| One verified update | 64.83% | 43.68% | 62.87% | 65.23 | 9.87 |
+| One verified update with functions | 64.25% | 43.26% | 62.08% | 63.78 | 9.58 |
+| Verified marginal frequencies | 60.89% | 38.48% | 59.04% | 63.62 | 9.43 |
+| Verified conditional prices | 66.20% | 46.21% | 65.62% | 68.99 | 11.38 |
+| Verified at 60% strength | 65.81% | 44.80% | 65.52% | 65.16 | 10.66 |
+| No feedback, conditional | 65.95% | 45.37% | 64.83% | 67.72 | 11.42 |
+| Verified with functions | 67.02% | 47.89% | 67.29% | 74.62 | 12.43 |
+| No feedback with functions | 66.54% | 47.47% | 66.01% | 67.76 | 11.75 |
+
+All fits here are at 10k attempts. The last row reproduces the
+smoke run exactly, with the same programs and work. The no-update
+control with the same batch boundaries also reproduces fixed.
+A single update with a library falls just short of the 2 point
+criterion compared with fixed at 15k. The other conditional fits
+need larger controls to cover elapsed time. Of all submissions
+by the feedback-free price learner, 19.69% were incorrect.
+Fitting used only 1.39 CPU s. Process costs include the grader,
+launch, updates and recording outputs. The native binary was
+already built for both arms. Independent replay matches 100%
+of recorded grades and all update digests match the preceding
+submissions. See `launch/{first-contact.sh,stream2.py,watch.py}`,
+`ste-*.{json,rows.jsonl,monotonic.json}` and `audit-ste.json`.
+
+## Can imitation work without knowing which answers generalized?
+
+An [unverified shallow teacher](traced-fast-bootstrap.md#shallow-training-on-tune)
+was weak. The stream trial suggests the answer may change
+once the search can compose more useful programs. Treat every
+submitted program that fits the shown examples as a positive
+demonstration. Compare to requiring full verification on the
+same set of first-answer searches. Hold the downstream solver
+fixed. This is a test of what feedback the learner needs.
+Evaluation always uses the complete grader.
+
+- Learn one set of prices and functions at the end of the
+  stream, for future tasks. Use fixed-price 10k and 50k
+  harvesting and the comparable single streams with intermediate
+  price updates. For the latter use the version that never
+  consults the grading signal during learning. Train from
+  the same eligible source groups in each contrast. Include
+  the single ordinary teacher trained on all mining groups
+  as a reference. For fixed-price search try the full set of
+  mining groups too. Use no examples from tune for training.
+- Compare a fit using all submissions against verified ones
+  at matched word mass and with no rescaling. Treat the
+  unscaled, all-submission version as the candidate deployable
+  without grading. Also compare a random subset of submissions
+  matched to the verified training size if the noisier recipe
+  wins. Holding both label mass and size fixed needs a
+  verification pass, so those are scientific controls only.
+- Check 10k, 20 ms with 50k ceiling, and 50k with the standard
+  delayed solver, lifts, functions and joins. Recheck clock
+  comparisons in both orders if material. Expect accuracy
+  within 1 point of verified at 50k or 20 ms with no more than
+  10% extra solver CPU and summed wall. Require superiority to
+  fixed with cheaper alternatives given more work, positive on
+  4+ steps. Check candidates on excluded groups including the
+  earlier KodCode transfer before advancing. Do not charge
+  offline training as free on the first encounter.
+- If verified and unverified versions transfer similarly,
+  use the simpler, feedback-free one as a reference and keep
+  the full active teacher as a separate method. Profitability
+  on the stream remains a separate test. If useful also combine
+  the online [work accounts](traced-operator-credit.md) with the
+  stream, applying exactly the same rule to fixed and learned
+  prices. Keep the earlier cost controls and decision rule.
