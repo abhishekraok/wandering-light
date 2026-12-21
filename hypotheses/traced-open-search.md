@@ -462,3 +462,38 @@ Evidence at 649e8c2 plus the archived `launch/subset.patch`,
 `launch/{select-dev.sh,selectset.py,plot-selector.py}`, `devsel-*.json`,
 `pair-devsel-*.json`, `audit-devsel.json`, `sel-{mining,fit}.time`
 and `verified96.time`.
+
+## Delaying execution on tune
+
+Screening first on the shortest serialized I/O pair improves the first
+20 ms run from 62.89% to 65.98% (60.43% to 63.67% balanced).
+The input order and preferring rare outputs both reach 64.95%.
+Across repeats the shortest ordering scores 65.64% each time,
+against 62.89%–64.60% eager and 60.82%–61.17% delayed with fixed
+prices. Allowing an immediate finish with just the top 64 learned
+roots scores 64.60%, equal to the marginal control, and the top 32
+score 64.26% vs 62.54%. Drop root filtering. Fresh grading agrees
+on 100% of returns. Calls over the deadline never earn credit.
+
+| Attempt cap | Eager → shortest | Balanced | Solve wall seconds | CPU seconds |
+|---|---:|---:|---:|---:|
+| 10k | 67.70% → 67.35% | 65.79% → 65.53% | 5.40 → 3.19 | 5.15 → 2.98 |
+| 50k | 73.20% → 71.48% | 71.65% → 69.74% | 14.87 → 8.41 | 14.18 → 8.03 |
+
+All lost solves at these caps used the final inverse lookup. Delaying
+work keeps some complements out of the completed chart. See
+`launch/{lazy-v2.patch,lazytest.py,lazy-screen.sh,lazy-reps.sh}`,
+`lz-*.json`, `lzrep-*.json`, `rootfit.npz` and `audit-lazy.json`.
+
+### Recovering deferred complements
+
+Index pending expressions by their output on the screening example.
+On an inverse lookup miss complete the matching bucket, lazily
+refining on a second example if necessary. Continue to validate every
+real solution on all shown pairs and charge all VM work. Check for
+residual misses when the *left* operand was also pending. Compare with
+the table above. Seek complete score recovery with ≥25% CPU and wall
+savings on tune. Also try using the savings to raise the 10k cap to
+15k or 17.5k. Repeat the 20 ms check if this works. If indexes are
+too expensive under the clock, retain the simpler short-first method
+as a comparator.
