@@ -497,3 +497,31 @@ smaller loss per call, but a trade against elapsed
 time if cache lookups are expensive. Apply the same
 screen to any solve or efficiency gain. A nominal tie
 in calls without cost coverage is insufficient.
+
+### Sharing repeated work recovers part of the loss
+
+With the 96 limit and every cache hit still charged, 9.68%
+of requested primitive calls were repeats. All actions,
+grades, budgets and update digests matched the original
+exactly. Allowing hits for free in the **call** budget,
+while charging the actual time, gives the following.
+Each cache is per question. Keys preserve signed zero.
+
+| Method | Solve | 4+ change in points | Cache hits | CPU vs prices | Elapsed vs prices |
+|---|---:|---:|---:|---:|---:|
+| Prices | 45.05% | — | — | — | — |
+| Active everywhere, 96 | 44.47% | −0.67 | 11.02% | +43.63% | +35.28% |
+| Only cache chain operations | 44.47% | −0.67 | 11.02% | +16.61% | +10.07% |
+| Final only, 8 | 45.16% | +0.17 | 7.05% | +35.27% | +27.31% |
+| Only cache chain operations | 45.16% | +0.17 | 7.05% | +8.40% | +3.70% |
+
+The unrestricted loss narrows from 1.17 to 0.59 points,
+with the remaining change at −0.59 [−1.12, −0.05].
+Final-only improves from 44.68% to 45.16%, a difference
+of +0.11 [−0.27, 0.48] from prices alone, at higher
+cost. Neither passes the gate. Keep the simpler price
+learner for this machine. These experiments do not
+exclude benefits from other ways to find new operations.
+All expanded solutions and training prefixes checked.
+See `launch/{typed-reuse-pilot.sh,typed-memo-cell.sh,typed-memo.py,memocheck.py}`,
+`dz-chains.json` and `dz0-1024-*.{json,rows.jsonl}`.

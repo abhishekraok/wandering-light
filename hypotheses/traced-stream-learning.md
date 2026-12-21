@@ -912,3 +912,33 @@ prefix yields the same mask and work digests. See
 `launch/{causal-skip.sh,finish-causal-skip.sh,sxpilot.py,sxpilotB.py,readstream.py}`,
 `sx0-pairs.json`, `audit-sx0.json` and
 `sx0-*-work.npz`.
+
+### Including the cost of learning what to skip
+
+![Solver and job costs with and without a filter](../reports/traced-open-search-20261220/filtering.png)
+
+**Use the frozen refit for the observed latency saving.**
+The online rule uses less CPU even after collecting the
+work profiles. It misses the required elapsed time criterion
+when the learner pays for everything in the same job.
+A change as small as +0.63% in elapsed may be noise. There
+is no evidence of a corresponding latency reduction.
+
+| Stream variant | Solve | 4+ | Change in points [95%] | Solver CPU | Total CPU | Total elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| Refit, 50k | 70.68% | 53.56% | — | — | — | — |
+| Filter, 50k | 70.63% | 53.70% | −0.05 [−0.38, 0.27] | −16.52% | −11.59% | +0.63% |
+| Filter, 55k | 70.66% | 54.12% | −0.02 [−0.38, 0.34] | −9.51% | −6.59% | +4.71% |
+| Ridge, 50k | 71.26% | 53.89% | — | — | — | — |
+| Filter, 50k | 70.84% | 53.60% | −0.42 [−0.76, −0.11] | −17.35% | −12.60% | +2.24% |
+| Filter, 55k | 71.07% | 54.03% | −0.19 [−0.57, 0.16] | −11.28% | −7.96% | +6.62% |
+
+The original shuffle and the additional orders use matched
+streams within each pair. The intervals cluster on source.
+The larger cap returns the ridge estimate closer to the
+baseline, with uncertain accuracy changes and higher
+elapsed time on both learners. Keep the ordinary stream
+as the default. Every grade, work digest and training
+prefix checked. See `launch/{confirm-causal-skip.sh,sxpilotB.py,streamreport.py,plot-filtering.py}`,
+`sy-orders.json`, `sy*-pairs.json`, `sy*-*-work.npz` and
+`audit-sy*.json` in the same directory.

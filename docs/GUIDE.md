@@ -382,7 +382,10 @@ space, fit without the profile. Generate the profile inside the same
 training fold. A family restriction on a later fit cannot remove
 work collected on other families. Profiles can also be recorded
 during a price-only training stream and used with its final
-`--feedback submitted` fit.
+`--feedback submitted` fit. On that frozen refit the filter
+[kept dev accuracy and reduced elapsed time](../hypotheses/traced-stream-learning.md#fixed-vocabulary-on-dev)
+at 50k. This result does not extend to ridge or to end-to-end
+latency while collecting work profiles.
 
 For the [long-budget dev comparison](../hypotheses/traced-counterexample-teacher.md#what-survives-at-a-long-budget),
 use the same attempts and list decomposition for both policies. Add
