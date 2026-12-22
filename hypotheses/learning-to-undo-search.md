@@ -393,3 +393,26 @@ that would have fit the remaining depth. Independent
 regrading agrees on every answer. See
 `launch/{back-src/,back.py,back-tune.sh,back-check.py}`
 and `{audit-bt10,audit-bt50,bt10-proof,bt50-proof}.json`.
+
+### Shuffled inverse partners with more work
+
+The contribution from assigning the right partners is
+uncertain at matched compute on traced. The short rule
+gives 73.65% vs 73.31% after giving the type-compatible
+shuffle 10% more work, +0.34 points [−0.10, 0.79]. With
+the full reverse pass it gives 74.91% vs 74.82%, +0.10
+[−0.25, 0.45]. The shuffled full-length control costs
+more on both clocks. The forward-only control at 62.5k
+gets 71.36% and 53.93% on 4+, still short of covering
+both costs by 12.05% CPU and 16.63% elapsed for the full
+rule. The cheap pairing at 10% extra work scores 71.55%
+and 53.93%, also cheaper on elapsed. See
+`launch/{cycle-cover.sh,cycle-pool-cover.py}`,
+`chn-pooled.json` and `audit-chn{0,1,2}.json`.
+
+**Fill the missing cost comparisons.** Give forward-only
+75k and 100k, the cheap partners 25% then 50% more work.
+Use the first covering comparison. This can establish
+the contribution from bidirectional search. It cannot
+establish the advantage of choosing the particular partners,
+which failed its test above.
