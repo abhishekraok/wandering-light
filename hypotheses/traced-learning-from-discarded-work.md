@@ -103,3 +103,50 @@ not a timing comparison.
 See `launch/{harvest-src/,harvest.py,relabeled.py,learn-discarded.sh,hvprep.py,harvest-training.sh}`,
 `hv-{base,collect}.json`, `audit-hv.json`, `hv-prep.npz`
 and `hv-prep.log`.
+
+## Linear diagnostics
+
+Compare rounded prices converted back to probabilities,
+on correct 50k tune solutions with at least one action
+other than an input copy. The real-only refit on CUDA
+agrees on loss to two decimal places with the original.
+With auxiliary mass a quarter of real mass before common
+rescaling, word loss changes by −0.56%, −0.81% and −0.85%
+in order of increasing reservoir size. At full reservoir
+size, examples solely from unsuccessful searches give
+−0.44%, successes only −0.97% and permuted associations
++4.56%. Prioritizing high loss gives −0.42% overall,
+−0.71% on longer programs. Equal mass from the two sources
+hurts on longer programs by 1.17%. The model appears to
+learn something from the discarded examples. The relevant
+test is still how many new problems it can solve.
+
+See `launch/{hvlib,hvlinear,hvdiag}.py`, `launch/learn-hl.sh`,
+`hl-fit.json`, `hl-*.npz` and `hl-proxy.json`.
+
+### Holding optimization fixed in the nonlinear comparison
+
+Use the exact same real archive, operation prior and feature
+scales in every fit. Train on batches of 128 word occurrences
+sampled with replacement for 400 updates. Use AdamW, peak
+learning rate 0.003, 10% warmup, cosine decay to one tenth,
+weight decay 0.1 and dropout 0.2 after each SiLU activation.
+Compare one hidden layer of width 128 to two of width 256.
+Mix 25% or 50% auxiliary occurrences per batch, or spend
+the first half of the steps on auxiliary examples and
+the rest on real ones. Match the entire training schedule
+including optimizer state through the transition. Compare
+with a real-only schedule and permuted auxiliary associations.
+Use the same precomputed reservoir. Start at seed zero and
+repeat the real and mixed fits for a reproducibility check.
+
+Also try halfway interpolation of the resulting logits with
+the original linear predictions. Use the loss on frozen
+ordinary tune paths to choose which nonlinear models to run
+first. At minimum take the best per-word model, the best
+on longer paths and their matched controls. Run a mixed
+and a sequential fit even if there is no loss gain. Use
+the solve-rate decision above. For the linear family,
+test the smaller auxiliary weight across the reservoir
+sizes and origins, plus uncertainty weighting, shuffled
+controls, one full-weight mixture and the real-only refit.
