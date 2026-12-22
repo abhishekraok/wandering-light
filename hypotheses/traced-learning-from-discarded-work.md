@@ -450,3 +450,40 @@ together. Check training cost separately from deployment.
 See `launch/{hindsight-seeds-hd.sh,hseedtab.py}`,
 `hd-stats.json`, `hn{r,1,2}-fit.json`, `hd?b{10,50}-proof.json`
 and `audit-hd?b{10,50}.json`.
+
+## Rebuilding on excluded sources
+
+![Discarded work and its controls](../reports/learning-value-20261221/discarded.png)
+
+**The apparent advantage at 50k survives scrambling the
+labels.** The 50% mixture beats the same nonlinear model
+trained only on verified solutions by 0.73 points [0.11,
+1.35]. Against shuffling the auxiliary labels the difference
+is −0.02 [−0.51, 0.46]. A possible explanation is simply
+less fitting of the verified data. At 10k the mixture
+beats shuffling by 0.49 [−0.11, 1.10] but has no clear
+advantage over the linear student. It also trails
+verified-only neural training on 4+ by 1.08 points at
+10k [−2.52, 0.33]. With only unanswered requests for
+extra supervision even the linear model slips slightly,
+including −0.84 [−1.68, −0.14] on 4+ at 50k.
+
+The nonlinear blend uses 4.48% less job CPU and 3.63%
+less elapsed than ordinary search at 10k, then 8.09% and
+7.34% less at 50k. No method clears the accuracy or
+efficiency gate even without the extra training work.
+Do not advance to dev. No positive cost claim from this
+order. The graph preparation diagnostic used a separate
+low-priority process on other logical CPUs for part of
+the last fold.
+
+All training stayed within each fold, and the original
+prices and search path replayed. No sampled column was
+truncated or omitted. The independent replay sample
+matched 100% of its outputs and every returned answer
+had a verified grade. Intervals resample sources after
+averaging the seed effects within each request.
+
+See `launch/{hindsight-hv012.sh,hvprep2.py,learn-from-misses-hf.sh,discard-oof-go.sh,pool-hf.py,plot-discarded.py}`,
+`hv?-prep.npz`, `hf*-fit.json`, `go-paid.json`,
+`audit-hv?.json` and `audit-go0f?b{10,50}.json`.
