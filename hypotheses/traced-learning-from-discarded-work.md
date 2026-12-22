@@ -150,3 +150,60 @@ the solve-rate decision above. For the linear family,
 test the smaller auxiliary weight across the reservoir
 sizes and origins, plus uncertainty weighting, shuffled
 controls, one full-weight mixture and the real-only refit.
+
+## The effect of failure on tune
+
+| Auxiliary data | 10k | 4+ | 50k | 4+ |
+|---|---:|---:|---:|---:|
+| None, original or refit | 71.48% | 59.29% | 73.88% | 64.60% |
+| Cap 4 | 71.13% | 57.52% | 74.57% | 65.49% |
+| Cap 16 | 72.51% | 60.18% | 75.26% | 66.37% |
+| Cap 64 | 71.82% | 59.29% | 74.57% | 66.37% |
+| Cap 64, failed requests | 72.51% | 61.06% | 74.91% | 66.37% |
+| Cap 64, no answer | 71.82% | 59.29% | 74.91% | 66.37% |
+| Cap 64, successful requests | 70.79% | 57.52% | 73.88% | 65.49% |
+| Cap 64, priority by loss | 71.82% | 59.29% | 74.91% | 66.37% |
+| Cap 64, permuted | 70.79% | 58.41% | 74.23% | 66.37% |
+| Cap 64, equal mass | 72.85% | 60.18% | 74.91% | 66.37% |
+| Cap 64, equal mass, permuted | 70.10% | 55.75% | 74.57% | 66.37% |
+
+The validation loss preference for examples from successes
+doesn't carry to solving. The last two rows give the
+synthetic goals half the training mass. Elsewhere their
+share is 20%. The auxiliary cap limits examples per
+training request. These are deterministic attempt limits.
+Concurrent archive checks make the clocks unsuitable for
+comparison. Independent grading agrees throughout. See
+`launch/{hindsight-linear.sh,hveval.py}`,
+`audit-ha{10,50}.json` and `ha{10,50}-proof.json`.
+
+For the larger nonlinear policy, blending the 50% mixture
+with the original model reduces word loss by 4.44% and
+program loss by 6.02%. The 25% mixture is better at 4+
+steps, reducing word loss by 2.73% vs 2.36%. Training
+sequentially reduces overall word loss by 3.47%. The
+same network on just real tasks reduces it 1.64% with
+blending and raises it 4.09% alone. Permuting the extra
+labels erases the wins. Same-seed repetitions of the
+smaller real-only and mixed fits agreed exactly. See
+`launch/{hvnet.py,nonlinear-hn.sh}`, `hn-fit.json`,
+`hn-*.npz` and `hn-proxy.json`.
+
+### Picking controls before rotating the timings
+
+Repeat the linear fits that met the point estimate rule
+at equal attempts. For the small reservoir and the failure-only
+and no-answer variants fit new controls permuting labels within exactly
+the same selection. Include the equal-mass result, its
+permutation and the refit. Use rotated orders with the
+same frozen original student, and include the predeclared
+larger budgets for the original student on the same
+machine. Use the first CPU and elapsed coverage by median.
+For the nonlinear family repeat the fits meeting the same
+point estimate rule or the best mixed fit if none passes.
+For an advance compare with the corresponding real-only and
+permuted treatments. If more than one passes, prioritize
+the cheapest fit, then the higher average gain at both
+caps. Fold-specific training reconstructs the label set
+from the mining transcripts that created each student.
+Verify feature statistics, word mass and excluded sources.
