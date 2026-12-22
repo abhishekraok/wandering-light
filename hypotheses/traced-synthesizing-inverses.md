@@ -364,3 +364,53 @@ measure their value on new questions in rotated order.
 
 Evidence in `launch/{discovery-az012.sh,adscore.py}`, `az?-score.json`,
 `az?-{plain,all}.json` and their `.monotonic.json` files.
+
+## Can the solver act on its subgoals earlier?
+
+**Before a further change, 2026-12-21 Pacific.** Today the
+solver first spends the entire forward allowance, then
+looks for a missing operand. It can pay for a long search
+even when a cheap prefix and a cheap suffix suffice. A
+[separate typed machine](learning-to-undo-search.md) benefits
+from keeping generated subgoals for future lookups.
+Test whether these learned procedures can serve the same
+purpose inside an expression search. A risk is accepting a
+long, spurious answer too early, and the most expensive
+problems might never need a backward step.
+
+* Use the cheaper frozen discovery method. After a short
+  forward prefix, choose feasible inverse calls in price
+  order, using already retained operands. Include a small
+  recursive variant, applying another inverse to a proposed
+  goal. Record a table of desired results and suffixes.
+  Check it against retained columns so far and as more
+  become available. Charge each proposal, and execute
+  every accepted suffix forwards on **all** the shown inputs.
+  Debit that verification too. Retain the original forward
+  search, shared VM limits and normal terminal search
+  with the remaining reverse reserve. Include bookkeeping
+  and hash lookup in the job cost. Do not pass generated
+  subgoals to the grader.
+* Screen on tune at 10k and 50k, same policy, lifts, delayed
+  execution and 10% reverse reserve. Test early tables up
+  to 32, 128 or 512 attempts after about 64 or 256 forward
+  attempts. Vary the depth bound between one and two. If
+  premature return costs accuracy also check a bound on
+  the extra cost of a composed answer or a later start.
+  Controls include the same inverses only at the end,
+  forward only, handwritten joins and type-compatible
+  shuffling. Verify disabled paths and charges. Separately
+  report the work used by the early table, the solves it
+  contributes and every verification failure.
+* Expect a reduction in search effort. Require 15% less
+  solver CPU and elapsed with no solve loss, or at least
+  one point gained including positive change at 4+ at
+  either budget with no more than half a point lost at the
+  other. For cost coverage and subsequent confirmation use
+  the decisions above including extra attempts, rotations,
+  grouped training and regrading. Prefer one step for ties.
+  Only credit recursive reasoning if it beats the same
+  table without recursion. No dev selection. No locked test.
+
+Pilot sources and evidence stay under the same checkpoint
+folder.
