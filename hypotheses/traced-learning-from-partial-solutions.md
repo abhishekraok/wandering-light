@@ -161,3 +161,19 @@ See `launch/{local-tune,repeat-local,finish-local}.sh`,
 `launch/{lc-check,lc-rotcheck}.py`, `lc{10,50}-proof.json`,
 `lr-proof.json`, `interrupted-lr-3-50_256restart/` and
 `audit-{lc10,lc50,lr}.json`.
+
+### Completing the cost controls
+
+The first clear covering runs in the longer block give
+15k vs 10k and 75k vs 50k. Repeating with the contrast as
+a common timing reference, ordinary search uses 23.25%
+more CPU and 17.26% more elapsed at 15k than at 10k.
+The contrast uses 7.16% and 14.78% more. The original and
+restart both score 72.16% at 15k and 74.57% at 75k.
+At double the original budgets these become 72.85% and
+75.26%. No promotion. The contrast gains at most 0.35 points
+at covered cost and at 50k it loses 0.88 points on 4+ to
+the 75k control. Replay checks passed for every cell.
+See `launch/cover-local.sh`, `audit-lx.json`, `lx-proof.json`.
+The CPU cost measured at equal attempts also argues for
+ways to use partial results without a restart.
