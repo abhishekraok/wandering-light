@@ -441,3 +441,18 @@ both directions. To isolate what is learned, test
 instead of only searching over existing words. Regrading
 agreed throughout. See `launch/{cycle-extended.sh,cycle-pool-extended.py,plot-cycle.py}`,
 `audit-chx{0,1,2}.json` and `chx-pooled.json`.
+
+### Checking the integrated typed solver
+
+[The implementation](../experiments/typed_prices.py) at
+`24c8ce2` reproduces the original and changed-goal experiments.
+Both methods have identical paths and work to their corresponding
+pilots. In the new alternating-order jobs, observed cycles change
+44.95% to 51.40% for the original goals, with 6.91% less CPU
+and 0.93% less elapsed. For the fresh goals the change is
+44.13% to 50.78%, with 11.87% less CPU and 9.84% less elapsed.
+The work savings are 5.89% and 5.59% respectively. Absolute
+times for both methods increased appreciably since the first
+runs. Compare costs within a block. See
+`launch/{integrated.py,typed-integrated.sh,typed-implementation.sh}`,
+`ui{1,2}-proof.json` and the corresponding `ui*.rows.jsonl`.

@@ -166,3 +166,42 @@ half-point limit. Keep full discovery for confirmation.
 Every grade checked. See `launch/{synthfast.py,inverse-fast.sh}`,
 `sfst-fit.{json,monotonic.json}`, `syt{10,50}-proof.json`
 and `audit-syt{10,50}.json`.
+
+## Learning new procedures on excluded groups
+
+![Synthesis against progressively stronger alternatives](../reports/learning-value-20261221/synthesis.png)
+
+Compositions help. Against keeping only single-operation
+proposals from exactly the same training, solve rate goes
+from 72.04% to 72.63% at 10k, +0.58 points [0.29, 0.93].
+At 50k it goes from 75.11% to 75.55%, +0.44 [0.19, 0.73].
+For longer programs the increases are +1.40 [0.58, 2.31]
+and +0.98 [0.29, 1.75]. This is an intervention on the
+menu used at deployment. It includes any effect on the
+order in which the rest of the menu gets tried.
+
+Handwritten search gives 71.94% and 75.69%, so the
+differences are +0.68 [0.05, 1.32] and −0.15 [−0.63, 0.34].
+Against [observed cycles](learning-to-undo-search.md)
+the differences are +1.02 [0.59, 1.50] and +0.63
+[0.20, 1.08]. Type-compatible shuffling loses 3.75 and
+2.44 points. The intervals resample the same groups used
+to exclude training examples. No solver fitted on its
+own evaluation groups. Independent grading agrees on 100%.
+
+The synthesized proposals recover 97.80% to 98.27% of
+unseen arguments on average, covering 25.97% to 28.11% of
+eligible roles across folds. A fresh fit takes 44.67 CPU
+seconds and 11.33 elapsed on average, including sampling,
+validation and the diagnostic on disjoint argument values.
+These are attempt comparisons. In the first block, adding
+compositions costs 0.65% more CPU and 4.01% more elapsed
+at 10k and saves 0.21% and 0.58% at 50k. The handwritten
+reference ran first in every block and is unusually slow
+at 10k. Repeat comparisons with the same binary, rotate
+the order and give cheaper controls more work before
+making any cost claims.
+
+See `launch/{inverse-folds012.sh,synthesis-pool.py,plot-synthesis.py}`,
+`syn{0,1,2}-fit.json`, `so*b{10,50}-proof.json`,
+`audit-so*b{10,50}.json` and `so-pooled.json`.
