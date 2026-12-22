@@ -489,3 +489,35 @@ the tests accept the matching insertion order, reject a
 reversal and check the full charges on direct and interior
 joins. See `typed-sound.log`, `typed-order.log` and
 `typed-recheck.log`.
+
+## Replaying at the meeting point
+
+![Forward controls and charged inverse search](../reports/learning-value-20261221/undo-checked.png)
+
+The correction in `d08526e` reproduces **100% of returned
+paths and grades** on both goal streams. Charging suffix
+replay increases actual calls by 0.061% on the original and
+0.054% on changed goals relative to the earlier algorithm.
+Forward paths and work match exactly. Independent replay
+agrees throughout. A follow-up review of the dictionary
+counterexample found the new checks cover both join sites.
+
+| Goals | Forward | Reverse enabled | Gain and 95% interval in points | Calls | Job CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| Original | 44.95% | 51.40% | +6.45 [5.43, 7.48] | −5.83% | −9.11% | −8.02% |
+| Changed | 44.13% | 50.78% | +6.65 [5.62, 7.66] | −5.54% | −10.02% | −10.74% |
+
+Both learners update from their own answers. Use 1024
+calls including reverse guesses, forward checks and
+replay. Restricting to distance 4+ gives +10.13 points
+[8.59, 11.70] and +10.22 [8.72, 11.77]. Shuffling
+partner functions within compatible types gives 47.00%
+and 46.35%. Giving forward search 25% more calls gives
+46.40% and 46.15%. Time varies from block to block.
+The table uses the newly interleaved comparisons and
+supersedes the pilot timing for the integrated solver.
+
+See [the implementation](../experiments/typed_prices.py),
+[the tests](../tests/test_typed_prices.py) and the main
+run directory, `launch/{typed-verified-rerun.sh,typed-verified.sh,typed-verified.py,undo-check.py,plot-undo-checked.py}`
+and `us{1,2}-proof.json`.

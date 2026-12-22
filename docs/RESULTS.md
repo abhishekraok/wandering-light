@@ -100,15 +100,16 @@ and update from their own submissions. Reversal learns from
 failed paths too. When an action undoes another often enough,
 try it from the goal, verify forward and join to any path
 that arrives at this predecessor. Both directions share 1024
-calls. Job CPU falls 6.13%, elapsed 7.64%.
+calls, including suffix replay on the actual meeting state.
+Job CPU falls 9.11%, elapsed 8.02%.
 
 Replace every goal, keep the roots and start again. The
-result is 44.13% to 50.78% with 6.65% less CPU and 5.38%
+result is 44.13% to 50.78% with 10.02% less CPU and 10.74%
 less elapsed. Giving forward search 25% more calls reaches
 46.15%. The comparison uses the discovery split of
 `deep-corpus-v2` with the typed `wl-core-v1` basis.
 
-[Figure](../reports/learning-value-20261221/undo.png) · [Experiment and controls](../hypotheses/learning-to-undo-search.md#learning-an-inverse-transfers-to-changed-targets)
+[Figure](../reports/learning-value-20261221/undo-checked.png) · [Experiment and controls](../hypotheses/learning-to-undo-search.md#replaying-at-the-meeting-point)
 
 ## The same update on two machines
 

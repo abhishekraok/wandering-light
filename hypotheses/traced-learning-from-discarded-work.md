@@ -207,3 +207,41 @@ the cheapest fit, then the higher average gain at both
 caps. Fold-specific training reconstructs the label set
 from the mining transcripts that created each student.
 Verify feature statistics, word mass and excluded sources.
+
+## Nonlinear policies on tune
+
+Compare to 71.48% at 10k and 73.88% at 50k. All models
+below have two hidden layers of width 256 except the last
+group. The mixture rows use real and auxiliary word
+occurrences sampled in each batch. Sequential training
+spends the first half of training on auxiliary goals.
+"Alone" uses the logits directly. The rest average logits
+with the original student. All the models saw the same
+number of word occurrences.
+
+| Training | 10k | 4+ | 50k | 4+ |
+|---|---:|---:|---:|---:|
+| Real only | 72.85% | 62.83% | 73.88% | 63.72% |
+| 25% mixture | 72.85% | 61.95% | 75.26% | 67.26% |
+| 25% permuted | 71.82% | 60.18% | 74.57% | 65.49% |
+| 50% mixture | 73.20% | 61.06% | 75.26% | 66.37% |
+| 50% permuted | 70.45% | 57.52% | 73.88% | 64.60% |
+| Sequential | 72.85% | 61.95% | 74.57% | 66.37% |
+| Sequential permuted | 71.48% | 60.18% | 73.88% | 64.60% |
+| Real only, alone | 72.16% | 61.95% | 73.88% | 63.72% |
+| 50%, alone | 72.51% | 60.18% | 74.91% | 65.49% |
+| 50% permuted, alone | 70.10% | 56.64% | 73.88% | 64.60% |
+| Real only, width 128 | 72.16% | 61.06% | 73.88% | 63.72% |
+| 50% mixture, width 128 | 71.82% | 59.29% | 74.91% | 67.26% |
+| 50% permuted, width 128 | 70.10% | 56.64% | 73.88% | 65.49% |
+
+On this order the 50% blend improves most at 10k,
+but real-only has a bigger gain on longer chains.
+The gap over real-only across mixtures looks more
+promising at 50k. Independent regrading agrees with
+every result. See `launch/{mlp.py,hindsight-neural.sh}`,
+`hb{10,50}-proof.json` and `audit-hb{10,50}.json`.
+The matched controls for the upcoming linear comparisons
+are in `launch/{permuted-hc.sh,hvlib2.py,hvlinear2.py}`,
+`hx-fit.json` and `hx-*.npz`. These initial results are
+used for screening only.
