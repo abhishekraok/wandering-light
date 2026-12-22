@@ -255,3 +255,53 @@ can still hide ambiguity on new inputs.
   baselines. Compare the entire costs for a single pass
   and separately for deployment. Never select procedures
   by analysis of which particular calls help tune.
+
+## Screening adaptive discovery on training data
+
+For each eligible argument role, try to find any
+procedure that passes validation. Recovery measures
+which roles from full discovery still have a procedure.
+"Same" asks for that role and exactly the same code.
+Fresh accuracy is the mean over covered roles, on the
+third, disjoint pool of values. It includes failed
+evaluations. All selected roles could be tested.
+
+| Schedule | Recovery | Same | Fresh accuracy | Work vs full |
+|---|---:|---:|---:|---:|
+| Full | 100.00% | 100.00% | 98.82% | 100.00% |
+| Fixed then student, 16 | 88.12% | 67.33% | 99.10% | 31.18% |
+| Fixed then student, 32 | 91.09% | 70.30% | 99.05% | 36.46% |
+| Fixed then student, 64 | 92.08% | 71.29% | 98.20% | 36.18% |
+| Without collision test, 32 | 91.09% | 70.30% | 99.05% | 45.65% |
+| Second teaching set on failure, 32 | 94.06% | 73.27% | 98.83% | 71.58% |
+| Student first, 32 | 91.09% | 75.25% | 99.05% | 35.68% |
+| Fixed 1k then student, 32 | 91.09% | 75.25% | 99.05% | 20.01% |
+| Fixed only, 32 | 90.10% | 69.31% | 99.04% | 18.76% |
+| Student only, 32 | 91.09% | 75.25% | 99.05% | 18.00% |
+
+The schedule parameter caps distinct values per type
+per pool. Use 10k attempts per search unless marked.
+Work is actual attempts summed over all inverse questions.
+The collision test skips 13.85% of the eligible questions
+at the middle size. Applying it to the fixed-then-student
+schedule saves work without a loss in recovery here.
+
+**Take fixed only and the second teaching set**, per
+the cheapest-within-five-points and maximum-recovery
+rules. The former took 4.80 CPU s and 1.91 elapsed.
+The latter took 15.53 and 3.37. See
+`launch/{adaptive-as.sh,adtrain.py,adscore.py}`,
+`as-*.monotonic.json` and `as-score.json`.
+
+The full reference took 41.53 CPU s and 8.74 elapsed,
+including measuring recovery on unseen values. That
+diagnostic ran separately from the reduced schedules.
+For a fair speed comparison, time the full procedure
+again with diagnostic and fit-set replay omitted. Keep
+the same random schedule, teaching examples and
+validation. Use the same cache throughout. Check the
+full validated menu for parity. Repeat both selected
+fits and compare the deployment scores to the original
+reference, handwritten, forward and type-shuffled
+controls. If just the more expensive candidate
+preserves solves, the cost criterion still applies.
