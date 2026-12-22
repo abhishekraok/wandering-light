@@ -192,8 +192,9 @@ the shortest shown pair. The solver stops at the first mismatch
 and completes a fragment when it can feed a later expression. Only
 full columns merge. Screening and completing the same proposal cost
 one attempt, and the counter for VM executions includes both phases.
-With `--timed-joins` only completed fragments participate in the last
-step. At an attempt cap alone, pending fragments can join on demand.
+With `--timed-joins`, both handwritten and learned joins use only
+completed fragments. Without this switch, either method can complete
+pending fragments on demand within the remaining budget.
 Use this mode without `--trace`, `--effect` or multiple fits.
 
 Add `--cache-calls` to reuse the results of repeated inner calls
@@ -455,8 +456,12 @@ one attempt. A procedure can fail on a new request. Checking the
 original operation on every visible example is required for a join
 to succeed. Each rule stores the forward definition with its name,
 so a later library can safely reuse a name for a different function.
-The summary records unavailable rules. Fit the menu inside each
-training fold when testing transfer.
+The summary records unavailable rules. `inverse_rule` is a zero-based
+index in the original menu, even after a library update. On the indexed
+route, `indexed_inverse_rules` gives these indices by subproblem for
+the returned program. Discovery excludes tune, non-training rows and
+the world-v3 dev manifest. Pass only the training side of each fold
+to the discovery command when testing transfer.
 
 The [work filter](../hypotheses/traced-expression-grammar.md#a-lighter-filter-on-held-out-groups)
 is optional. To learn it during the same correction pass, add

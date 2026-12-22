@@ -119,7 +119,7 @@ def solve_indexed(
 
     cleanup = ("swap", "drop") * height
 
-    def verify(program, labels, route):
+    def verify(program, parts, route):
         program = (*program, *cleanup)
         safety = None
         try:
@@ -156,9 +156,16 @@ def solve_indexed(
                 signal.setitimer(
                     signal.ITIMER_REAL, max(1e-6, safety - time.monotonic())
                 )
+        rules = {
+            label: part["inverse_rule"]
+            for label, part in parts.items()
+            if part.get("inverse_rule") is not None
+        }
+        if rules:
+            result["indexed_inverse_rules"] = rules
         return result | {
             "program": program,
-            "actions": labels,
+            "actions": tuple(parts),
             "termination": "found",
             "route": route,
         }
@@ -199,7 +206,9 @@ def solve_indexed(
             )
             program = [*copy_at(height - 1 - j), *capture(quotation), "filter"]
             if (
-                found := verify(program, ("indexed-filter",), "indexed-filter")
+                found := verify(
+                    program, {"indexed-filter": predicate}, "indexed-filter"
+                )
             ) is not None:
                 return found
         if result["termination"] in {"error", "arena", "indexed_safety_timeout"} or (
@@ -213,11 +222,11 @@ def solve_indexed(
     length = search(inputs, lengths, max(1, remaining // 3) if remaining > 0 else 0)
     if length is None:
         return result
+    parts = {"indexed-length": length}
     length = length["program"]
     if tuple(length[-len(cleanup) :]) != cleanup:
         return result | {"termination": "error"}
     program = [*length[: -len(cleanup)], *expand_program(("range",))]
-    labels = ("indexed-length",)
 
     pairs = [(row, i) for row, values in enumerate(items) for i in range(len(values))]
     if pairs:
@@ -252,7 +261,7 @@ def solve_indexed(
                 # irrelevant list that may be shorter on a fresh input.
                 quote.append("0")
         program.extend([*capture((*quote, *body["program"], "swap", "drop")), "map"])
-        labels += ("indexed-item",)
+        parts["indexed-item"] = body
 
     # Check every shown stack, including items omitted from the subsample.
-    return verify(program, labels, "indexed-map") or result
+    return verify(program, parts, "indexed-map") or result

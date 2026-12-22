@@ -18,6 +18,7 @@ from pathlib import Path
 import numpy as np
 
 from experiments.learned_words.run import provenance, sha256, tuning
+from experiments.world_behaviours import dev_split
 from wandering_light.stack_machine import Int, Lst, format_value, parse_stack
 from wandering_light.stack_pbe import BASIS, load
 
@@ -42,12 +43,19 @@ def _kind(x):
 def argument_pools(tasks, seed):
     """Keep repeated values together. Never use grading pairs, tune or dev."""
     counts = defaultdict(Counter)
+    # World-v3 dev is carved out of the payload labelled train.
+    excluded = dev_split.dev_ids()
     for task in tasks:
-        if task.split == "train" and not tuning(task.behaviour):
-            for row in (*task.inputs, *task.outputs):
-                for x in parse_stack(row, basis=BASIS):
-                    if kind := _kind(x):
-                        counts[kind][x] += 1
+        if (
+            task.split != "train"
+            or task.behaviour in excluded
+            or tuning(task.behaviour)
+        ):
+            continue
+        for row in (*task.inputs, *task.outputs):
+            for x in parse_stack(row, basis=BASIS):
+                if kind := _kind(x):
+                    counts[kind][x] += 1
     rng = random.Random(seed)
     pools = [{}, {}, {}]
     for kind, counter in counts.items():
@@ -160,13 +168,13 @@ def teach(question, solver, probe, attempts, seed):
 
 
 def align(rules, words):
-    """A library can change between updates, even reusing a local action name."""
+    """Keep original menu IDs when a library drops or redefines an action."""
     indices = {(w.name, w.args, w.body): j for j, w in enumerate(words)}
-    return [
-        (indices[key], r["operand"], r["args"], r["body"], r["cost"])
-        for r in rules
+    return {
+        i: (indices[key], r["operand"], r["args"], r["body"], r["cost"])
+        for i, r in enumerate(rules)
         if (key := (r["name"], r["signature"], tuple(r["forward"]))) in indices
-    ]
+    }
 
 
 # Workers inherit a compiled VM and the same immutable vocabulary.
@@ -189,7 +197,7 @@ def main():
     parser.add_argument("--workers", type=int, default=8)
     args = parser.parse_args()
     meta = provenance(sys.argv)
-    files = [args.payload]
+    files = [args.payload, dev_split.MANIFEST]
     words = vocabulary(lift=args.lift)
     if args.model:
         files.append(args.model)

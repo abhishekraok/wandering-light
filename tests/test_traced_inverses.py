@@ -11,6 +11,7 @@ from experiments.traced_fragments.inverses import (
 from experiments.traced_fragments.probe import Probe
 from experiments.traced_fragments.search import Solver
 from experiments.traced_fragments.words import vocabulary
+from experiments.world_behaviours import dev_split
 from wandering_light.stack_machine import Int
 
 
@@ -29,10 +30,17 @@ def test_argument_groups_are_disjoint_and_training_only():
             held_out_outputs=("9999",),
         )
 
+    held_out = next(b for b in dev_split.dev_ids() if not tuning(b))
     tasks = [task("train", train, 0)]
     expected = argument_pools(tasks, 12)
     assert expected == argument_pools(
-        [*tasks, task("train", tune, 200), task("dev", train, 500)], 12
+        [
+            *tasks,
+            task("train", tune, 200),
+            task("dev", train, 500),
+            task("train", held_out, 700),
+        ],
+        12,
     )
     a, b = (set(p["i"]) for p in expected)
     assert a and b and not a & b
@@ -62,8 +70,14 @@ def test_a_word_can_teach_the_solver_how_to_undo_it():
     assert rule["actions"] == ["copy-0", "dec"]
     assert align([rule], list(reversed(words)))[0][0] == len(words) - 1 - index
     replacement = words[index]._replace(body=("1", "sub"))
-    assert align([rule], [replacement]) == []
-    assert align([rule], [words[index]._replace(args="l")]) == []
+    assert not align([rule], [replacement])
+    assert not align([rule], [words[index]._replace(args="l")])
+    # A missing leading rule must not renumber the surviving one.
+    menu = [rule | {"forward": replacement.body}, rule]
+    for library in ([words[index]], list(reversed(words))):
+        aligned = Solver(library, inverses=align(menu, library))
+        row = aligned.solve(("6", "8"), ("7", "9"), attempts=2, joins=1)
+        assert row["joined"] and row["inverse_rule"] == 1
     # The solver still finds the same fit on the teaching set.
     # Wrong reconstruction on a separate pool rules it out.
     key, train, validation = q

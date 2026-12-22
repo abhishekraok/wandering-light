@@ -62,6 +62,16 @@ def test_indexed_reuses_captured_offset_and_aligned_items():
     assert stack == parse_stack("(13 5 -2 4 -13 7)", basis=BASIS)
 
 
+def test_indexed_reports_inverse_ids_by_subproblem():
+    solver = solver_with("add")
+    solver = Solver(solver.words, inverses={7: (0, 1, "ii", ("sub",), 1)})
+    result = solve_indexed(
+        solver, None, ("2 3", "3 8"), ("(3 4)", "(8 9 10)"), attempts=60, joins=1
+    )
+    assert result["termination"] == "found"
+    assert result["indexed_inverse_rules"] == {"indexed-item": 7}
+
+
 def test_indexed_replays_items_omitted_by_subsampling():
     solver = solver_with("add")
     out = list(range(13, 37))

@@ -272,14 +272,17 @@ private:
         return found == seen.end() ? nullptr : &bank[found->second];
     }
 
+    // Keep a reserved join clock for probing the already complete chart.
+    bool can_complete_pending() const {
+        return pending && join_after == Clock::time_point::max();
+    }
+
     // A missing complement may have been screened but never needed by
     // forward search. Group these proposals by their first result once,
     // preserving cost and proposal order inside each bucket.
-    const Fragment* complement(const Column& values, bool allow_timed_pending = false) {
+    const Fragment* complement(const Column& values) {
         auto hit = lookup(values);
-        // Keep a reserved join clock for probing the already complete chart.
-        if (hit || !pending || (!allow_timed_pending && join_after != Clock::time_point::max()))
-            return hit;
+        if (hit || !can_complete_pending()) return hit;
         if (buckets.empty()) {
             buckets.resize(1);
             for (auto& layer : std::views::reverse(*pending)) {
@@ -341,7 +344,7 @@ private:
                     possible_first[first] = true;
                 };
                 for (const auto& fragment : bank) mark(fragment.values[0]);
-                if (pending) {
+                if (can_complete_pending()) {
                     for (const auto& layer : *pending)
                         for (const auto& proposal : layer) mark(proposal.first);
                 }
@@ -370,7 +373,7 @@ private:
                     return false;
                 guess[i] = value;
             }
-            const auto* unknown = complement(guess, true);
+            const auto* unknown = complement(guess);
             if (!unknown) return false;
             // A unary inverse of a binary word can recover the shared argument of f(x, x).
             const auto* other = known ? known : (move.right ? unknown : nullptr);
@@ -399,7 +402,7 @@ private:
                         if (probe(rule, known)) return true;
                         if (stopped) break;
                     }
-                    if (!stopped && pending && join_after == Clock::time_point::max()) {
+                    if (!stopped && can_complete_pending()) {
                         const auto wanted = rule.other_type == 1 ? Kind::integer : Kind::list;
                         for (auto& proposal : (*pending)[layer]) {
                             deadline.tick();
@@ -520,7 +523,7 @@ private:
                 }
                 // Pending left operands follow the same order as in eager
                 // search. A previous complement lookup may have filled one.
-                if (!exhausted && pending && join_after == Clock::time_point::max()) {
+                if (!exhausted && can_complete_pending()) {
                     for (auto& p : (*pending)[layer]) {
                         deadline.tick();
                         if (vm.values[p.first].kind != kind) continue;

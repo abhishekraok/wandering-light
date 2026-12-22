@@ -5,6 +5,7 @@ from __future__ import annotations
 import ctypes as ct
 import math
 import time
+from collections.abc import Mapping
 from functools import cache
 from operator import index
 from pathlib import Path
@@ -98,6 +99,7 @@ class Solver:
         Each inverse is (word index, unknown argument index, input types,
         mark-28 body, price). Indices refer to operands from deepest first.
         The inverse takes the goal alone or the goal below one known operand.
+        A mapping from original IDs to rules preserves IDs after filtering.
         """
         self.lazy = lazy
         self.cache_calls = cache_calls
@@ -126,7 +128,13 @@ class Solver:
         self.data = (ct.c_uint8 * len(data))(*data)
         self._inverses = self._inverse_data = None
         if inverses is not None:
-            self._inverses, self._inverse_data = self._pack_inverses(inverses)
+            rules = inverses.values() if isinstance(inverses, Mapping) else inverses
+            self._inverses, self._inverse_data = self._pack_inverses(rules)
+            self._inverse_ids = (
+                tuple(inverses)
+                if isinstance(inverses, Mapping)
+                else range(len(self._inverses))
+            )
 
     def _pack_inverses(self, inverses):
         specs, data = [], []
@@ -284,7 +292,9 @@ class Solver:
             "skipped": stats[8],
         }
         if synthesized:
-            result["inverse_rule"] = stats[9] - 1 if stats[9] else None
+            result["inverse_rule"] = (
+                self._inverse_ids[stats[9] - 1] if stats[9] else None
+            )
         if slots is not None:
             candidates = []
             for fit in slots[: stats[6]]:

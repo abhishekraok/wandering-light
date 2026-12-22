@@ -57,10 +57,15 @@ def test_inverse_uses_correct_argument_order(argument, body, charges):
     assert result["join_attempts"] == charges
 
 
-def test_join_completes_delayed_complement_on_the_join_clock():
+def test_only_attempt_limited_joins_can_complete_a_pending_complement():
     inputs, outputs = ("7 11", "22 43"), ("19", "66")
     solver = Solver([ADD, INC], lazy=True, inverses=[(0, 1, "ii", ("sub",), 1)])
-    result = solver.solve(inputs, outputs, attempts=4, joins=0.5, forward_fraction=0.9)
+    for engine in (solver, Solver([ADD, INC], lazy=True)):
+        timed = engine.solve(
+            inputs, outputs, attempts=4, joins=0.5, forward_fraction=0.9
+        )
+        assert not timed["joined"] and timed["program"] is None
+    result = solver.solve(inputs, outputs, attempts=4, joins=0.5)
     assert_replays(result, inputs, outputs)
     assert result["actions"] == ("copy-0", "copy-1", "inc", "add")
     assert result["attempts"] == 4 and result["join_attempts"] == 2
