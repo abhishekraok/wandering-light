@@ -93,3 +93,21 @@ two rows fall short of the three-point bar.
 See `launch/{shadow.py,shadow-src/,shade.py,shadow-sh.sh,editops.py,edits-src/}`,
 `sh-oracle.json`, `audit-sh{t,0,1,2}.json`,
 `se-oracle.{log,json}` and `se{t,0,1,2}.graded.jsonl`.
+
+## Resolving the screening discrepancy
+
+Increasing the allowable fuel for a whole candidate from
+2048 to 65535 in the private screen brings replay agreement
+on the originals to **100%**. Agreement on proposed fits
+also holds at 100%, with no truncation. The official grader
+is unchanged. The correction raises the same-arity ceiling
+to **1.95 points** on excluded groups and 1.83 at 4+.
+On tune it remains 1.72 points overall, 0.88 at 4+.
+Replacement becomes possible on 37.31% of excluded problems.
+It remains possible to lose a correct answer on 6.97%.
+Other native value and execution bounds still apply.
+Neither screen clears the three-point threshold. Drop
+the selection experiment. A failed directory setup wrote
+no results before the repeat. See
+`launch/{alternate-sw.sh,editwide.py,edits-more-src/}`,
+`sw-oracle.{log,json}` and `sw{t,0,1,2}.graded.jsonl`.

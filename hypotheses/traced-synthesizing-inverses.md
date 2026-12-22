@@ -414,3 +414,71 @@ problems might never need a backward step.
 
 Pilot sources and evidence stay under the same checkpoint
 folder.
+
+## Learning cheaply and spending the savings
+
+![Discovery and deployment timing](../reports/learning-value-20261221/discover.png)
+
+**A single fixed-price search suffices for discovery.**
+Across excluded groups, discovery CPU falls from 84.62 s
+to 15.63 s (−81.53%), elapsed from 18.57 s to 5.57 s
+(−69.99%). At 10k the lighter procedure matches the
+72.63% overall score and 99.81% of individual grades.
+At 50k it gives 75.60% vs 75.55% and 99.85% grade agreement.
+Each deployment cost is the sum across folds of within-fold
+medians. Every budget uses one native binary and every
+procedure gets a fresh process. Full discovery, single calls,
+shuffling, cycle detection, handwritten and forward controls
+reproduce the previous trajectories. Independent grading
+agrees on 100%. The comparison uses the original outer cache,
+without additional caching inside list operations.
+
+* Compared with forward search given twice the attempts, the
+  learned menu gains **4.24 points [3.10, 5.39] at 10k**
+  and **3.26 [2.34, 4.22] at 50k**. Deployment saves 5.35%
+  CPU and 4.21% elapsed at 10k, and 10.98% and 9.53% at 50k.
+  The 4+ benefits are 6.18 and 4.92 points. The comparison
+  omits discovery. The same comparison including discovery
+  costs 28.22% extra CPU and 73.42% extra elapsed at 10k,
+  and 5.56% and 31.32% extra at 50k.
+* Shuffling the validated proposals within compatible
+  signatures and adding 25% more attempts covers **both**
+  deployment and total costs. Correct assignment still gains
+  3.85 [2.87, 4.87] and 2.48 [1.70, 3.29] points.
+  Composing multiple calls gains 0.58 and 0.44 points at
+  equal attempts. A single-operation menu with 25% more
+  attempts covers costs and catches up. The two differences
+  become −0.15 [−0.67, 0.38] and 0.00 [−0.39, 0.39].
+* The learned menu beats handwritten joins by 0.68 points
+  at 10k with lower deployment CPU and elapsed. At 50k
+  its difference is −0.10 [−0.58, 0.38] and timings are close.
+  At the same cap it costs more to discover the rules and
+  evaluate once than to use handwritten joins. Against
+  recovering inverse pairs by chance during forward search,
+  using the solver to find them saves over half the total
+  CPU and elapsed with higher accuracy at both caps.
+
+All methods use the same price policy. These totals exclude
+that shared training. See `launch/{inverse-paid-sr.sh,sr-pool.py,plot-discover.py}`,
+`sr-{lite,all}.json`, `audit-sr?b{10,50}.json` and
+`sr?b{10,50}-*.monotonic.json`. The paired 95% intervals
+resample generating programs.
+
+### Before extending the comparison
+
+Give forward search 3×, 5×, 7.5× and 10× the attempts at
+10k, and 2.5×, 3×, 4× at 50k. Also give handwritten search
+2×, 4× and 6× at 10k, 1.5× and 2× at 50k. Repeat the original
+close timings and compare at the first method-specific cap
+to cover both median total costs including discovery. Extend
+the ladder as needed. Predict a positive difference at 50k
+over forward search, with no claim of improvement over
+handwritten joins in this comparison.
+
+The comparison with shuffling shows a general method the
+solver can use in the absence of any handwritten inverses.
+Bring just the fixed-price version into a small reusable
+module for confirmation. Verify rule, deployment and charge
+parity on training data. Preserve handwritten joins as the
+default. Before any dev run specify the controls and costs
+for the integrated learner.

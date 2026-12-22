@@ -64,3 +64,38 @@ an affordable source of context.
 
 Evidence and experimental sources in
 `checkpoints/learning-value-20261221/` in the main checkout.
+
+## Is the set of actions in a whole path more predictable?
+
+On verified first fits of the frozen 50k search, outside
+the source groups used to train each policy, negative log
+likelihood changes as follows. Lower is better. Word order
+is ignored. A longer reference has 4+ steps. The final
+column uses paths with at least three calls, excluding input
+reads. The diagnostic uses the searcher's paths. It can
+reward learning its own biases.
+
+| Estimator | Overall | Longer reference | Longer path |
+|---|---:|---:|---:|
+| Conditional mixture of eight | −0.95% | −0.73% | −0.43% |
+| Same, half the logit change | −0.88% | −0.81% | −0.59% |
+| Same, collapsed into one table | −0.81% | −0.80% | −0.22% |
+| Conditional mixture of two | −0.65% | −0.17% | −0.69% |
+| Unconditional mixture of four | −0.50% | −0.27% | −0.89% |
+| Pairs, shrinkage 64, half change | −0.09% | +0.05% | −0.88% |
+
+The first fit has a small overall advantage over collapsing
+its components. The benefit on longer references is
+uncertain. Initialize component offsets from a centered
+normal with standard deviation 0.45, optimize full-batch
+likelihood with Adam for 120 steps using L2 penalties
+0.5 or 2 on the offsets, 16 on the mixture predictor.
+Use the sharper models (0.5) above on tune. For pairs,
+condition on each of the four most likely actions,
+using smoothed log ratios of conditional to marginal
+counts. The best setting on path likelihood used 64
+pseudo-observations. Check the half change.
+
+See `launch/{fit-plan-pl.sh,planfit.py,plandiag.py}`,
+`pl{0,1,2,t}.npz` and `pl-loss.json`. These fits overlapped
+an independent check. No timing result from them.
