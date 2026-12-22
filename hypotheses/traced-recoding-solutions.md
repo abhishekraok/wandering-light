@@ -1,0 +1,67 @@
+# Should a learner reconsider its old solutions after adding functions?
+
+## Before comparing encodings, 2026-12-21 Pacific
+
+[Learning functions](traced-open-search.md) changes the
+language used to solve the next problem. It also changes
+how to represent old solutions. Currently we compress the
+first verified trees by number of nodes. Later verified
+solutions from the [counterexample teacher](traced-counterexample-teacher.md)
+use whichever calls the search found. Relearning the whole
+vocabulary on those later solutions hurt on tune.
+
+Keep the functions. Learn from several possible ways of
+expressing each solution. This applies the idea of
+[training over alternative segmentations](https://aclanthology.org/P18-1007/)
+to programs with shared arguments. As in [DreamCoder](https://arxiv.org/abs/2006.08381)
+a solver can also find alternate implementations that the
+new learner considers easier. The question is whether this
+feedback helps subsequent requests under the same budget.
+
+* Use the existing active student and verified training
+  archive. Reproduce the fit with its original labels.
+  As a diagnostic on the archived held-out 50k training
+  groups, 16.46% returned an incorrect fit and 7.84%
+  found no program. Merely finding more fits has limited
+  potential. Report both kinds of error.
+* Expand learned calls to their original trees. At each
+  node allow a primitive and every supported function
+  application that expands to the same subtree, including
+  calls that use an argument repeatedly. Charge that
+  argument once when using the function. Compute expected
+  occurrence counts exactly by dynamic programming.
+  Compare full expansion, shortest encoding, uniform,
+  and probability proportional to exp(−cost / temperature)
+  using current search costs including reads. Try 2 and
+  8, plus minimum cost. Verify that expansion is exact.
+  These are training targets. Returning an actual program
+  still requires normal execution and grading with fuel.
+* Separately use verified solutions on the same questions
+  from a 10k search with the new functions (`hv-base`).
+  Exclude newly solved questions in this comparison. Compare
+  replacing, averaging, preferring the cheaper solution and
+  averaging across both solutions and their representations.
+  Charge the search in full. Add a control that revisits
+  only the first path at the same weight. Match supervised
+  word mass, regularization, batch, optimizer and schedule.
+  Preserve one equally weighted task row before accounting
+  for word length. No change at inference.
+* Expect competition between names for the same computation
+  to be costly. Predict that keeping some supervision on
+  primitives and reusing the new library together beats
+  either extreme. Compare on tune at 10k and 50k with the
+  same lifts, 10% joins, delayed evaluation and cached calls.
+  Advance for a point gained at either cap with positive 4+
+  change and no more than half a point lost at the other cap,
+  or at least 15% lower CPU and elapsed at no solve loss.
+  Prefer a single pass if within half a point. For a lead
+  give the cheaper control 25%, 50% or 100% extra search
+  as needed to cover both clocks, and rotate close timings.
+  Require positive paired intervals across held-out source
+  groups before dev. Each fit and revisit stays strictly
+  within training. No locked test or world evaluation.
+  Count training separately and with the first deployment.
+
+Evidence under `checkpoints/learning-value-20261221/` in the
+main checkout. The initial diagnosis uses `so?b50-hand.rows.jsonl`
+with the [earlier independent audits](traced-synthesizing-inverses.md).
