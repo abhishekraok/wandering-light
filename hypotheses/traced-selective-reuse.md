@@ -239,3 +239,68 @@ least a two-point advantage for learning at the first
 covering cap. This is a deployment comparison, conditional
 on access to a trained student. The indexed test remains
 the primary comparison including the cost of learning.
+
+## Deployment on traced dev
+
+![Deployment against longer controls](../reports/learning-value-20261221/short-dev.png)
+
+At **50k attempts**, cached and original execution agree
+on 100% of answers, grades, attempts, join work and
+execution counts. Both reach 65.00% overall and 39.33%
+on tasks with four or more reference steps. Reuse saves
+29.84% solver CPU, **23.19% job CPU and 22.20% elapsed**.
+This is an execution saving with a frozen corrected
+student. Learning what to store was unnecessary.
+
+At **20 ms** the first block moved from 60.00% to 61.00%
+with 4.55% more job CPU and 4.92% more elapsed. Uncached
+at 22 ms got 59.75%, fixed with reuse at 25 ms got 52.75%.
+Both covered but the margin against fixed on CPU was
+under 1%. Timing changed during the experiment. We
+therefore rotated solver order and included larger
+controls in the same blocks. Compare to the cached
+learner at 20 ms. Each row uses the whole block, with
+50k attempt ceilings. Costs are changes in job medians.
+
+| Block and control | Control | Cached learner | CPU | Elapsed |
+|---|---:|---:|---:|---:|
+| Interleaved, uncached 20 ms | 59.06% | 60.44% | +3.28% | +3.97% |
+| Interleaved, uncached 22 ms | 59.47% | 60.44% | −0.37% | +0.16% |
+| Interleaved, uncached 25 ms | 60.39% | 60.44% | −5.73% | −4.07% |
+| Interleaved, fixed 25 ms | 52.86% | 60.44% | +8.28% | +9.23% |
+| Interleaved, fixed 30 ms | 53.28% | 60.44% | −1.81% | +1.91% |
+| Final, uncached 20 ms | 59.33% | 60.69% | +6.02% | +1.87% |
+| Final, uncached 22 ms | 59.89% | 60.69% | −0.16% | −1.11% |
+| Final, uncached 25 ms | 60.44% | 60.69% | −4.16% | −4.41% |
+| Final, fixed 30 ms | 53.33% | 60.69% | −1.37% | +0.29% |
+| Final, fixed 40 ms | 55.39% | 60.69% | −12.57% | −10.01% |
+
+In the last block the **learning** advantage over fixed
+prices is +5.31 points [2.69, 8.03] at covered cost. The
+comparison changes both prices and the learned library.
+For 4+ it is +6.22 [2.50, 10.36]. Where no training
+program directly solves the problem it is +4.23 [1.28,
+7.34]. The latter is a retrospective subgroup, never a
+filter for solving. All three use the same cache. These
+numbers price deployment only. The isolated **cache**
+advantage is +0.81 [0.30, 1.40] vs 22 ms with marginal
+coverage, +0.25 [−0.15, 0.70] vs 25 ms. The 25 ms result
+in the previous block was +0.06 [−0.30, 0.44]. So the
+equal deadline gain repeats, and at an unambiguously
+covered job cost the score difference is inconclusive.
+
+All answers regraded independently, with zero late hits.
+The final block had 0.69% late misses. The initial joint
+audit and subsequent archive checks were interrupted by
+termination signals, without evidence of memory exhaustion.
+We split answer checking from archive replay, saved each
+completed replay separately and finished under the same cap.
+Direct replay of the earliest verified program per training
+request solves 25.83%, agreeing on 100% of classifications
+with the prior larger archive. Nothing missing was scored.
+
+See `launch/{cache-dev-short,cache-22,fixed-deadline-25,cache-interleaved,cache-coverage,dev-replay-resume-0,dev-replay-resume-1,dev-replay-resume-2}.sh`,
+`launch/{mt-replay,aggregate,plot-short-dev}.py`,
+`interrupted-audit-mt/`, `mt-replay-{0,1,2}.log`,
+`audit-mt-answers.json`, `audit-{mt,mt22,mf25,mtmix,mtpay}.json`
+and `{mt,mt22,mf25,mtmix,mtpay}-summary.json`.

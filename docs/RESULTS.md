@@ -72,6 +72,24 @@ separately interleaved comparisons on dev. No locked test.
 
 [Figure](../reports/traced-open-search-20261220/dev.png) · [Ungraded submissions](../hypotheses/traced-stream-learning.md#reusing-a-frozen-learner-on-traced-dev) · [Corrections](../hypotheses/traced-counterexample-teacher.md#correcting-a-training-fit-helps-at-20-ms-on-dev) · [Commands](GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
 
+## Reusing work within a search
+
+**The same answer for 23.19% less CPU.** Remembering
+the results of inner calls in map, filter and fold saves
+22.20% of elapsed time and leaves solve rate at 65.00%
+on traced dev at 50k attempts. At 20 ms it helps solve
+more problems. A larger uncached deadline of 25 ms brings
+the difference within noise.
+
+Give both systems the cache. Learning prices and functions
+then reaches 60.69% at 20 ms against 55.39% at 40 ms for
+fixed prices, +5.31 points [2.69, 8.03] with 12.57% less
+CPU and 10.01% less elapsed. This prices deployment of a
+trained solver. The advantage remains +4.23 points where
+no verified training program directly solves the problem.
+
+[Figure](../reports/learning-value-20261221/short-dev.png) · [Record](../hypotheses/traced-selective-reuse.md#deployment-on-traced-dev) · [Commands](GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
+
 ## Learning to work backward from wasted search
 
 **Keeping track of which actions undo each other improves
