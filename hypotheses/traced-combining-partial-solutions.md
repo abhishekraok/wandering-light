@@ -60,3 +60,30 @@ other purposes.
 
 Evidence under `checkpoints/learning-value-20261221/` in
 the main checkout. The locked test stays untouched.
+
+## The missing program is absent even with perfect selection
+
+| Traced tune | Original | Cheapest conditional as fallback | Oracle over partitions | Oracle at 4+ |
+|---|---:|---:|---:|---:|
+| 10k | 71.48% | 71.48% | 71.48% | 59.29% |
+| 50k | 73.88% | 73.88% | 73.88% | 64.60% |
+
+The chart supplies a conditional matching all shown answers
+for 3.09% of problems at 10k and 2.75% at 50k. **0.00% of
+these completions generalize**, even with an oracle choosing
+among the retained partitions. The corresponding 4+ rates
+equal the original ones. No ranking experiment or further
+timing controls. The evidence applies to these partitions
+and their cheapest representatives. Restricting predicates
+to already computed binary columns and requiring both
+branches to run everywhere can exclude useful programs.
+
+For each cell, search used one fewer attempt to leave
+room for the conditional. Its program ran through the
+ordinary VM on all visible inputs before submission. The
+oracle was calculated after grading, in a separate process.
+Job CPU and elapsed changed by +10.96% and +5.19% at 10k,
+−2.46% and −6.81% at 50k. Single timings only. The audit
+reproduced every grade and extraction reported no truncation.
+Evidence in `launch/{branch-src/,branches.py,branch.py,branchcheck.py,branch-tune.sh}`,
+`br{10,50}-proof.json` and `audit-br{10,50}.json`.

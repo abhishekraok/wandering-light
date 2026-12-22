@@ -201,3 +201,27 @@ Leave the locked test alone.
   grading and the full search. Exclude only the common
   one-time build and independent audits. Resample source
   groups and keep all orders of a task together.
+
+## Integrated verification
+
+`--cache-calls` landed in `30be846`. The v4 witness check
+agrees on 100% of values and fuel. At 50k on excluded
+traced training groups, the prior engine, integrated
+default and integrated opt-in agree on 100% of answers,
+grades, costs and work, including deferred completions.
+Against the new default the switch saves 28.66% of
+solver CPU, 17.34% of job CPU and 16.59% of elapsed.
+See `launch/{cache-integrated.sh,mi-check.py}`,
+`v4integ.json`, `audit-mi{0,1,2}.json` and `mi-proof.json`.
+
+The cached training replay reproduces the paths, charges,
+correctness, earliest verified archive, learned vocabulary
+and price matrices. An initial consistency script
+incorrectly required each mining pass to visit every
+task, even those explicitly skipped after verification.
+The corrected test checks that the omitted set exactly
+equals the cumulative prior successes, and verifies
+independent regrading of each attempted task. No solver
+or data change. See `launch/{rebuild-md.sh,md-check.py,md-check2.py,check-md-again.sh}`,
+`md-training.log`, `md-training-recheck.log`, `md-training.json`
+and `audit-md-mine.json`.

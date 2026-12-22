@@ -456,3 +456,28 @@ times for both methods increased appreciably since the first
 runs. Compare costs within a block. See
 `launch/{integrated.py,typed-integrated.sh,typed-implementation.sh}`,
 `ui{1,2}-proof.json` and the corresponding `ui*.rows.jsonl`.
+
+### A search key alone cannot certify a suffix
+
+A post-implementation review found a counterexample for
+extended function sets. A dictionary can have the same
+search key as a differently ordered dictionary. Asking for
+its entries observes the difference. A backward path
+verified on one can therefore fail on the other. The
+earlier measurements on the fixed vocabulary check each
+submitted answer by replay, so this issue does not invalidate
+any recorded solve. It limits the implementation's guarantee.
+
+Before rerunning, change the solver to replay every
+proposed suffix on the **actual** state where the two
+searches meet. Charge each replay step, including failures,
+against the shared call budget. Do not start an unaffordable
+replay. Keep the key as a proposal index and leave forward
+pruning untouched. Add a regression on reversed dictionary
+order and check both a direct and an interior join.
+Expect little change at 1024 calls but allow paths and
+work to change. Repeat both goal sets and all orders from
+scratch, including forward controls. Retain the result if
+each improvement still exceeds four points with less work
+and job CPU. Include comparison to shuffling and a larger
+forward allowance again if the work or paths change.
