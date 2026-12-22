@@ -7,7 +7,8 @@ Executing it costs one unit of the budget, including calls that raise.
 from __future__ import annotations
 
 import heapq
-from collections import defaultdict
+from collections import Counter, defaultdict
+from dataclasses import dataclass, field
 from itertools import count
 from math import inf
 
@@ -25,6 +26,29 @@ def _leaves(a):
     return (_canonical_value(a),), 0
 
 
+FAILED = (ArithmeticError, IndexError, KeyError, ValueError, TypeError)
+
+
+@dataclass
+class Cycles:
+    """Two-step paths observed in forward search, including unsuccessful trials."""
+
+    trials: Counter = field(default_factory=Counter)
+    returns: Counter = field(default_factory=Counter)
+
+    def inverses(self, minimum=0.2):
+        """Best reverse proposal per action, with two extra misses for smoothing."""
+        best = {}
+        for (first, second), tried in self.trials.items():
+            hits = self.returns[first, second]
+            score = hits / (tried + 2)
+            if hits >= 2 and score >= minimum:
+                rank = (score, hits, -second)
+                if first not in best or rank > best[first]:
+                    best[first] = rank
+        return {op: -best[op][2] for op in sorted(best)}
+
+
 class TypedSearch:
     def __init__(self, functions):
         self.executor = Executor(functions)
@@ -34,6 +58,7 @@ class TypedSearch:
         ]
         self.types = sorted({typ for a, b, _ in self.edges for typ in (a, b)}, key=str)
         self.names = [f.name for _, _, f in self.edges]
+        self.index = {name: i for i, name in enumerate(self.names)}
 
     def features(self, start, goal, *, relational=False):
         """One-hot types, optionally followed by relations between examples."""
@@ -81,41 +106,141 @@ class TypedSearch:
                 groups[source][cost + h[target]].append((fn, cost))
         return {key: sorted(by_price.items()) for key, by_price in groups.items()}
 
-    def solve(self, start, goal, rules, limit):
-        """Return the first minimum-price answer and the number of calls made."""
+    def _suffixes(self, start_key, goal, costs, recipes, cap, steps):
+        """Try learned predecessors from the goal. Only forward replay can add a link."""
+        incoming = defaultdict(list)
+        for a, b in recipes.items():
+            source, target, _ = self.edges[a]
+            if self.edges[b][:2] != (target, source):
+                raise ValueError("incompatible reverse proposal")
+            incoming[target].append((costs[a], costs[b], a, b))
+        for row in incoming.values():
+            row.sort()
+
+        queue = []
+        serial = count()
+
+        def schedule(y, key, path, paid, it):
+            option = next(it, None)
+            if option is not None:
+                heapq.heappush(
+                    queue,
+                    (
+                        paid + option[0],
+                        len(path) + 1,
+                        next(serial),
+                        y,
+                        key,
+                        path,
+                        paid,
+                        it,
+                        option,
+                    ),
+                )
+
+        target = goal.search_key()
+        schedule(goal, target, (), 0, iter(incoming[goal.item_type]))
+        labels = {target: [(0, 0)]}
+        suffixes = {}
+        calls = 0
+        while queue and calls + 2 <= cap:
+            cost, depth, _, y, key, path, paid, it, (_, _, a, b) = heapq.heappop(queue)
+            schedule(y, key, path, paid, it)
+            try:
+                calls += 1
+                x = self.executor.execute(self.edges[b][2], y)
+                calls += 1
+                if self.executor.execute(self.edges[a][2], x).search_key() != key:
+                    continue
+            except FAILED:
+                continue
+            prev = x.search_key()
+            known = labels.setdefault(prev, [])
+            # A shallower but more expensive route can still have depth to spare.
+            if any(d <= depth and c <= cost for d, c in known):
+                continue
+            known.append((depth, cost))
+            suffix = (self.names[a], *path)
+            suffixes.setdefault(prev, suffix)
+            if prev == start_key:
+                break
+            if depth < steps:
+                schedule(x, prev, suffix, cost, iter(incoming[x.item_type]))
+        return suffixes, calls
+
+    def solve(
+        self,
+        start,
+        goal,
+        rules,
+        limit,
+        *,
+        observe=None,
+        inverses=None,
+        costs=None,
+        reverse_cap=128,
+        steps=8,
+    ):
+        """Return the first answer and primitive call count, including failed calls.
+
+        Ordinary forward search minimizes price. With optional backward links,
+        return the first verified join, charging both directions to limit.
+        Indices in Cycles and inverses refer to this solver's function order.
+        """
         if start == goal:
             return (), 0
+        initial = start.search_key()
+        suffixes = {}
+        used = 0
+        if inverses and steps > 0 and reverse_cap >= 2:
+            if costs is None:
+                raise ValueError("inverse proposals need action costs")
+            suffixes, used = self._suffixes(
+                initial, goal, costs, inverses, min(limit, reverse_cap), steps
+            )
+            if initial in suffixes:
+                return suffixes[initial], used
+        execute = self.executor.execute
         queue = defaultdict(list)
 
-        def schedule(x, path, paid):
+        def schedule(x, path, paid, key, arrival=None):
             for remaining, ops in rules.get(x.item_type, ()):
-                queue[paid + remaining].append((x, path, ops, paid))
+                queue[paid + remaining].append((x, path, ops, paid, key, arrival))
 
-        seen = {start.search_key()}
-        schedule(start, (), 0)
-        used = 0
+        seen = {initial}
+        schedule(start, (), 0, initial)
         while queue:
-            for x, path, ops, paid in queue.pop(min(queue)):
+            for x, path, ops, paid, key, arrival in queue.pop(min(queue)):
                 for op, price in ops:
                     if used >= limit:
                         return None, used
                     used += 1
+                    if arrival is not None:
+                        first, parent = arrival
+                        pair = first, self.index[op.name]
+                        observe.trials[pair] += 1
                     try:
-                        y = self.executor.execute(op, x)
-                    except (
-                        ArithmeticError,
-                        IndexError,
-                        KeyError,
-                        ValueError,
-                        TypeError,
-                    ):
+                        y = execute(op, x)
+                    except FAILED:
                         continue
+                    next_key = None
+                    if arrival is not None:
+                        next_key = y.search_key()
+                        if next_key == parent:
+                            observe.returns[pair] += 1
                     if y == goal:
                         return (*path, op.name), used
+                    if next_key is None:
+                        next_key = y.search_key()
                     # The type bound is consistent, so a later visit to
                     # the same state can never have a lower path cost.
-                    key = y.search_key()
-                    if key not in seen:
-                        seen.add(key)
-                        schedule(y, (*path, op.name), paid + price)
+                    if next_key not in seen:
+                        seen.add(next_key)
+                        prefix = (*path, op.name)
+                        if suffixes and (tail := suffixes.get(next_key)):
+                            return (*prefix, *tail), used
+                        edge = (
+                            (self.index[op.name], key) if observe is not None else None
+                        )
+                        schedule(y, prefix, paid + price, next_key, edge)
         return None, used

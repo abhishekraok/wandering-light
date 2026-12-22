@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from experiments.search_prices import ActionMoments, prices
-from experiments.typed_prices import TypedSearch
+from experiments.typed_prices import Cycles, TypedSearch
 from wandering_light.common_functions import basic_fns
 from wandering_light.typed_list import TypedList
 
@@ -65,3 +65,72 @@ def test_relations_ignore_leaf_names_and_example_order_but_keep_equalities():
     assert not np.array_equal(row, encode([[2, 1], []], [[3], [2]]))
     with pytest.raises(ValueError, match="at least one"):
         solver.features(TypedList([], int), TypedList([], int), relational=True)
+
+
+def test_observing_cycles_preserves_the_forward_queue_and_learns_from_failures():
+    s = search("inc", "dec")
+    counts = Cycles()
+    rules = s.rules(int, [1, 1])
+    for n in [1, 2]:
+        args = (TypedList([n]), TypedList([20]), rules, 6)
+        assert s.solve(*args, observe=counts) == s.solve(*args) == (None, 6)
+    assert counts.inverses() == {0: 1, 1: 0}
+    assert counts.inverses(0.6) == {}
+    assert counts.trials[0, 0] and not counts.returns[0, 0]
+
+
+def test_join_requires_a_verified_inverse_and_shares_a_single_call_cap():
+    s = search("inc", "double", "half")
+    prices = [1, 2, 2]
+    rules = s.rules(int, prices)
+
+    def solve(x, y, n):
+        return s.solve(
+            TypedList([x]),
+            TypedList([y]),
+            rules,
+            n,
+            costs=prices,
+            inverses={1: 2},
+            reverse_cap=2,
+        )
+
+    assert solve(4, 8, 2) == (("double",), 2)
+    assert solve(3, 8, 3) == (("inc", "double"), 3)
+    assert solve(3, 8, 2) == (None, 2)
+    # Halving 9 gives 4, but doubling that predecessor gives 8.
+    assert solve(4, 9, 2) == (None, 2)
+    assert solve(4, 5, 1) == (("inc",), 1)
+    assert solve(4, 4, 1) == ((), 0)
+    assert s.solve(
+        TypedList([2]),
+        TypedList([8]),
+        rules,
+        4,
+        costs=prices,
+        inverses={1: 2},
+        reverse_cap=4,
+    ) == (("double", "double"), 4)
+
+
+def test_backward_failures_consume_work_and_signed_zeros_do_not_merge():
+    s = search("f_abs", "f_exp")
+    values, limit = s._suffixes(
+        TypedList([1.0]).search_key(), TypedList([1000.0]), [1, 1], {0: 1}, 2, 1
+    )
+    assert not values and limit == 1
+    values, limit = s._suffixes(
+        TypedList([1.0]).search_key(), TypedList([-0.0]), [1, 1], {0: 0}, 2, 1
+    )
+    assert not values and limit == 2
+
+    s = search("inc", "int_to_float")
+    with pytest.raises(ValueError, match="incompatible"):
+        s.solve(
+            TypedList([2]),
+            TypedList([3.0]),
+            s.rules(float, [1, 1]),
+            10,
+            costs=[1, 1],
+            inverses={1: 0},
+        )

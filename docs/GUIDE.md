@@ -359,6 +359,28 @@ counts, including failed calls. See the
 [transfer experiment](../hypotheses/search-learning-across-machines.md)
 for the stream order, cost controls and audit.
 
+To turn observed two-step cycles into backward search, create
+`cycles = Cycles()` from the same module and pass `observe=cycles`
+to `solve` during the first 12.5% of the discovery stream.
+For parallel collectors add up their `trials` and `returns`
+counters after the batch. Freeze `undo = cycles.inverses()`.
+For subsequent requests use
+
+```python
+path, used = solver.solve(
+    start, goal, rules, limit=1024, costs=costs, inverses=undo,
+    reverse_cap=128, steps=8,
+)
+```
+
+Keep the same function order and pass the same costs to
+`rules` and `solve`. A backward guess only counts as a link
+if running the proposed forward action reproduces its target
+exactly. The reverse allowance comes out of the total call
+budget. Forward search stops at its first verified join, which
+may cost more than the cheapest program. See the
+[reversal experiment](../hypotheses/learning-to-undo-search.md).
+
 To fit once more on all the submissions after the stream, run the
 stream with prices alone. This keeps every path in the original
 vocabulary. The final fit can then induce functions from the complete
