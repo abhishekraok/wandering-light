@@ -1448,3 +1448,22 @@ before closing this question. See
 `launch/{source.py,source-shift.sh,sourcepred.py,sourcecheck.py}`,
 `sf*-source-*.json`, `sourcepred.log`, `audit-sf.json` and
 `sf-proof.json` in the same main-checkout directory.
+
+### Cost coverage on the source change
+
+With 5% more search on incoming requests, retaining history
+scores 71.02% overall and 51.40% at 4+. The adaptive rule
+still scores 70.86% and 50.98%, with 6.88% less job CPU
+and 17.44% less elapsed. Paired differences are −0.16
+points [−0.34, 0.02] overall, −0.42 [−0.77, −0.09] at
+4+. There is no gain from this choice on these transitions.
+Keep simple retention as the default. The source change
+never actually induces a decision to forget. It therefore
+gives no evidence about how well the discount would work
+after a genuine change in the usefulness of past actions.
+
+Independent replay agrees on 100%. An interruption during
+audit left no result or memory-kill report. Preserved the
+incomplete logs and reran the audit under the same cap.
+See `launch/{source-cover,audit-again}.sh`, `interrupted-audit-sfx/`,
+`sfx*-extra.json`, `audit-sfx.json` and `sfx-proof.json`.

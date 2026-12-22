@@ -122,3 +122,42 @@ model, so drop it there.
 
 See `launch/{local-src/,local.py,partial-signal.sh,lc-prep.py,lc-fit.py}`,
 `lc-prefix.npz`, `lc-prep.log` and `lc-fit.json`.
+
+## More predictive information can leave too little search
+
+Traced tune, with the prefix charged inside the budget.
+The word discount is four price units for 256 and 4096
+attempts and two units for 1024. The fitted corrections use
+half strength. The columns marked 4+ include longer tasks only.
+
+| Rule | 10k | 4+ | 50k | 4+ |
+|---|---:|---:|---:|---:|
+| Original | 71.48% | 59.29% | 73.88% | 64.60% |
+| Restart at 256 | 71.48% | 59.29% | 73.88% | 64.60% |
+| Best at 256 | 72.16% | 60.18% | 74.57% | 65.49% |
+| Contrast at 256 | 72.51% | 61.06% | 74.57% | 65.49% |
+| Contrast at 1024 | 71.48% | 59.29% | 74.23% | 64.60% |
+| Contrast at 4096 | 71.13% | 59.29% | 73.54% | 63.72% |
+| Fitted at 4096 | 69.76% | 55.75% | 73.54% | 63.72% |
+
+The strongest change in the diagnostic came from longer
+prefixes. Their effect on full search was neutral or negative.
+The strongest solve result comes from very early feedback.
+
+Reordering and repeating the comparison, the contrast at
+256 has median overheads of 12.75% CPU and 21.87% elapsed
+at 10k, 4.28% CPU and 10.55% elapsed at 50k. The original
+policy at 25% more attempts gives 71.82% and 74.57%.
+This already cuts the advantage below a point. Extend to
+the remaining cost controls before interpreting speed.
+The final 50k restart timing in the reverse order was
+interrupted, with no memory kill in the unit log.
+Preserved the partial output, reran it under the same
+cap and counted only the completed run. The replicated
+paths, grades and charges agree with the original cells.
+Independent replay agrees throughout.
+
+See `launch/{local-tune,repeat-local,finish-local}.sh`,
+`launch/{lc-check,lc-rotcheck}.py`, `lc{10,50}-proof.json`,
+`lr-proof.json`, `interrupted-lr-3-50_256restart/` and
+`audit-{lc10,lc50,lr}.json`.

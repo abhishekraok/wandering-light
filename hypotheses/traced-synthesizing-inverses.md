@@ -67,3 +67,87 @@ for [bidirectional synthesis](https://arxiv.org/abs/2110.11536).
 Artifacts under `checkpoints/learning-value-20261221/`.
 Everything trained or generated here uses the mining groups
 only. No tuning on dev or use of the locked test.
+
+## Synthesized procedures pass the tune screen
+
+The solver can learn how to recover either operand of
+concatenation by composing operations. For example, given
+the combined list and its first part, take the length of the
+known part and drop that many items from the front. Another
+discovery doubles the result of a triangular number calculation
+and takes the integer square root. The latter is fallible.
+These procedures are proposals. The original forward
+function still has to reproduce every shown answer.
+
+The experiment uses the same corrected student throughout.
+Use disjoint pools of individual argument values for fitting,
+validation and checking the frozen proposals, stratified by
+type. Sample within each pool with higher priority for common
+arguments. The missing argument and result must each vary
+on both discovery and validation. Try both price policies
+on two small sets of demonstrations per role. Prefer fewer
+operations, breaking ties by body length, validation, price
+and actions. Single operations can still rearrange or discard
+arguments. The final check does not influence selection.
+Only 81.90% of forward probes produced a supported result.
+Report coverage over eligible roles, and reconstruction
+accuracy averaged equally over the retained roles on the
+third pool. All retained roles had a test.
+
+| Discovery | Coverage | Reconstruction | Composed |
+|---|---:|---:|---:|
+| Single operation, 10k | 15.99% | 98.54% | 0.00% |
+| Unrestricted, 1k | 27.62% | 98.86% | 43.16% |
+| Unrestricted, 10k | 29.36% | 98.82% | 45.54% |
+| Require perfect validation, 10k | 23.84% | 100.00% | 45.12% |
+
+Full discovery cost 43.10 CPU s and 6.84 elapsed s as
+reported by GNU time, excluding compilation. The 1k screen
+filters proposals by the cap that first discovered them.
+It is a coverage measurement only.
+
+| Deployed rule | 10k | 4+ | 50k | 4+ |
+|---|---:|---:|---:|---:|
+| Forward only | 64.95% | 51.33% | 70.79% | 61.95% |
+| Handwritten | 71.48% | 59.29% | 73.88% | 64.60% |
+| Observed cycles | 70.45% | 55.75% | 74.23% | 65.49% |
+| Synthesized, single | 70.79% | 56.64% | 74.57% | 65.49% |
+| Synthesized, unrestricted | 71.82% | 59.29% | 74.91% | 66.37% |
+| Perfect validation | 71.82% | 59.29% | 74.57% | 65.49% |
+| Shuffled partners | 68.04% | 54.87% | 72.85% | 63.72% |
+| Half handwritten | 71.82% | 59.29% | 74.91% | 66.37% |
+
+With a 10% reserve for reverse operations and checks,
+synthesis leads observed cycles by 1.37 points at 10k.
+At 50k it leads handwritten search by 1.03 points with
+3.68% higher job CPU and 9.53% higher elapsed. At 10k the
+cost differences are +1.58% and +7.82%. Single order only.
+The composition actually used to close a successful search
+accounts for 1.37% of requests at 10k and 0.34% at 50k.
+Type-compatible shuffling retains 8.91% of assignments.
+Independent replay agrees throughout. See
+`launch/{inverse-teacher,inverse-solve}.sh`,
+`launch/{synthfit,syn,induced,syncheck}.py`, `launch/induced-src/`,
+`synt-fit.{json,time}`, `sy{10,50}-proof.json` and
+`audit-sy{10,50}.json` in the main run directory.
+
+### Before relearning on excluded groups
+
+Repeat the 80% rule with no handwritten fallback, compared
+with observed cycles, single operations, shuffling, pure
+forward and handwritten search. Use the same group folds
+as for observed cycles. Recompute all cross-fitted rules
+from the appropriate student and its training split. Use
+the first covering larger budgets on cheaper controls, as
+registered above. Report deployment and training costs
+separately. Include the latter in any claim of a net win.
+To see how much of the discovery cost is avoidable, also
+run a single teaching set and a single fixed-price search
+at 1k on tune, changing no deployment setting. If it stays
+within half a point of full discovery on both caps and
+saves at least half of discovery CPU, include it outside
+the fitting groups as well. Avoid adapting generation to
+which particular functions helped on tune. A learned
+alternative to handwritten search could be useful even
+without a win over it, if it clearly beats simpler generic
+approaches and shuffling.
