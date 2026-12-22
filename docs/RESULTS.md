@@ -107,6 +107,20 @@ both median costs with a score of 66.00%.
 
 [Figure](../reports/learning-value-20261221/full-cost.png) · [Complete cost comparison](../hypotheses/traced-selective-reuse.md#learning-with-a-common-cache-training-included)
 
+### The solver can learn backward search from forward executions
+
+On traced training groups excluded from fitting, the solver learns to
+recover missing arguments by solving problems it constructs itself.
+Including discovery and a deployment, it reaches **75.60%** at 50k
+attempts against **73.45%** for forward search at 200k, using 27.10%
+less CPU and 7.70% less elapsed time. This comparison uses the earlier
+engine without inner call caching and excludes shared price training.
+Handwritten joins reach 75.69% at 50k. The integrated solver reproduces
+the grades with caching. Restricting it to learning inverses for familiar
+operations closes the gap with 25% more attempts. Dev transfer is open.
+
+[Figure](../reports/learning-value-20261221/inverse-scope.png) · [Comparisons and limits](../hypotheses/traced-synthesizing-inverses.md#does-the-learner-need-the-extra-inverse-operations) · [Future work](STATUS.md#future-work)
+
 ## Learning to work backward from wasted search
 
 **Keeping track of which actions undo each other improves

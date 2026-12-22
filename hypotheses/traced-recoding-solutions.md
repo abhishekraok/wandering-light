@@ -65,3 +65,18 @@ feedback helps subsequent requests under the same budget.
 Evidence under `checkpoints/learning-value-20261221/` in the
 main checkout. The initial diagnosis uses `so?b50-hand.rows.jsonl`
 with the [earlier independent audits](traced-synthesizing-inverses.md).
+
+## Alternative labels are ready for a matched fit
+
+The corrected student re-solved 91.36% of archived training solutions
+when given 10k attempts. Measured over the archive, 6.53% had a
+different expanded tree and 5.62% a cheaper encoding under the student.
+Duplicating the original labels leaves the normalized targets identical.
+All variants preserve total label weight. Expanding into primitive calls
+changes 40.12% of the target mass, while selecting a shortest tree
+changes 1.73%. These are training diagnostics. The price refits and
+solve comparison remain open.
+
+See `launch/recode-rd-prepare.sh`, `launch/recode.py`, `rd.npz` and
+`rd-prepare.log` under the checkpoint folder above. The unrun draft
+`launch/planned-recode-rda.sh` starts with the saved labels.

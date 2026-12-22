@@ -2,7 +2,7 @@
 
 Project state and corrections to claims that other work depends on. Start in [hypotheses/](../hypotheses/) for individual research questions, attempts and outcomes.
 
-Last updated 2026-12-21. Reversal on typed discovery streams and transfer on traced dev.
+Last updated 2026-12-21. Learned backward search, transfer on traced dev and [future work](#future-work).
 
 ## What is true now
 
@@ -79,6 +79,7 @@ These rows summarize measured findings on `main`. See the [headline numbers](RES
 | **Filtering learned from wasted work is optional** | It saves 23.91% of solver CPU at 50k but drops 65.00% to 64.33%, missing the half-point tolerance. At 100k both reach 65.83%. [Costs and limits](../hypotheses/traced-expression-grammar.md#dev-test-with-a-frozen-filter) | |
 | **Learning pays for itself on one pass of traced dev at long budgets** | At 1M, the earlier price learner reaches 66.50%, learning functions 69.00% with 2.63% less total CPU and 2.34% less elapsed time. The corrected model reaches 69.50% vs 66.00% for fixed search given 2.5M to cover both costs, saving 19.58% CPU and 7.84% elapsed. Against the earlier learner given 1.5M it gains 3.00 points while saving 11.98% CPU and 8.21% elapsed. | [Figure](../reports/traced-open-search-20261220/cold.png) · [Record](../hypotheses/traced-counterexample-teacher.md#training-and-one-dev-pass) |
 | **New functions have to remain callable for the measured gain** | Leaving all other prices unchanged, enabling learned functions raises traced dev from 63.50% to 69.00% at 1M, with 13.10% less solver CPU. Excluding whole-answer replay, the gain is +4.72 points [2.22, 7.47]. The earlier model trained without new functions scored 66.50%. | [Example](../reports/traced-open-search-20261220/access.png) · [Intervention](../hypotheses/traced-open-search.md#the-contribution-of-executing-learned-functions) |
+| **The solver can learn how to search backward** | On held-out traced training groups, the learner reaches 75.60% vs 73.45% for longer forward search with 27.10% less CPU and 7.70% less elapsed, including discovery before inner caching. Handwritten joins remain competitive. | [Record](../hypotheses/traced-synthesizing-inverses.md#does-the-learner-need-the-extra-inverse-operations) · [Figure](../reports/learning-value-20261221/inverse-scope.png) |
 | **Learning functions pays even with caching for every solver** | On traced dev, learning operation prices solves 66.50% with 1.25M attempts and learning executable functions too solves 69.00% at 1M, saving 9.00% CPU and 4.04% elapsed with training included. At equal cap the cache makes the price learner cheaper. Challenging training mistakes gives 69.50% with uncertain gain over functions. | [Figure](../reports/learning-value-20261221/full-cost.png) · [Record](../hypotheses/traced-selective-reuse.md#learning-with-a-common-cache-training-included) |
 | **Reuse within search saves 23.19% of job CPU on traced dev** | At 50k attempts caching map, filter and fold calls preserves every answer and solves 65.00%. With both systems cached, the learned solver at 20 ms gets 60.69% vs fixed prices at 40 ms on 55.39%, saving 12.57% of CPU and 10.01% elapsed before training. | [Figure](../reports/learning-value-20261221/short-dev.png) · [Record](../hypotheses/traced-selective-reuse.md#deployment-on-traced-dev) |
 | **A frozen solver reaches 69.50% on traced dev** | The earlier learner scores 66.50% at 1M attempts. Using learned functions, delayed execution and corrections during training adds 3.00 points [0.84, 5.26] and uses 25.80% fewer VM executions. The policy before corrections already reaches 69.00%. Repeating with the 1.5 s deadline and the same fast engine gives 66.17% → 68.11% with learned functions and 68.28% with corrections. Excludes training. | [Figure](../reports/traced-open-search-20261220/large.png) · [Record](../hypotheses/traced-counterexample-teacher.md#repeating-the-deadline-comparison) · [Run](GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs) |
@@ -117,6 +118,53 @@ These rows summarize measured findings on `main`. See the [headline numbers](RES
 The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16 logical CPUs. The bank audit (18:00–18:24 Pacific) overlapped the timed pass (18:02:43–18:10:31), departing from the registered serial timing. Back-to-back attempts per task and balanced arm orders kept the contention roughly comparable.
 
 [Record](../hypotheses/program-embeddings.md) · [Comparison](../reports/program-embeddings-20261024/README.md) · [semantic-program-embeddings (#189)](https://github.com/abhishekraok/wandering-light/issues/189)
+
+## Future work
+
+**Can a solver teach itself how to search before seeing any requests?**
+Start with [the registered exploration experiment](../hypotheses/traced-learning-without-requests.md).
+Generate values from the machine's own operations. Turn the resulting
+executions into problems about recovering a missing input. Test whether
+preferring novel values beats sampling by frequency. Use uniform prices
+and no training tasks in the exploratory learner. Compare with forward
+search, shuffled rules, handwritten joins and a separate learner that
+can see training values. Charge exploration and discovery to the first
+deployment. If it passes the tune thresholds, confirm by source group,
+then test whether these rules help a learner that prices actions from
+its own ungraded submissions. This separates what a system can acquire
+on its own from what it learns by answering requests.
+
+**Keep the dev comparison frozen.** On `stack_pbe_traced_v1` the
+[strongest measured dev score](../hypotheses/traced-selective-reuse.md#learning-with-a-common-cache-training-included)
+is 69.50%. The simpler learner with executable functions reaches 69.00%
+and has the clearest evidence of a gain after charging training.
+[Learning inverse programs](../hypotheses/traced-synthesizing-inverses.md#does-the-learner-need-the-extra-inverse-operations)
+beats longer forward search on excluded training groups. Handwritten joins are competitive at equal attempts. Register a frozen dev
+comparison before testing the integrated learner. Match caching,
+forward prices and access to pending fragments. Count both CPU and
+elapsed time, with discovery, training and grading. Keep the locked
+test untouched.
+
+**Other prepared experiments** are listed in order of likely value.
+
+* [Earlier subgoals](../hypotheses/traced-synthesizing-inverses.md#can-the-solver-act-on-its-subgoals-earlier)
+  could change the work done during search. Test whether an early
+  backward question helps subsequent forward expansion.
+* [Alternative encodings](../hypotheses/traced-recoding-solutions.md)
+  and [joint action prices](../hypotheses/traced-joint-actions.md)
+  ask whether new representations improve future search. Labels and
+  fitted mixtures exist. Both need live solve comparisons.
+* [Reuse a computation with new inputs](../hypotheses/traced-program-rebinding.md)
+  and [retrieve rarely observed functions](../hypotheses/traced-retrieving-rare-functions.md)
+  have preliminary evidence of coverage. Check costs against equally
+  large irrelevant libraries.
+* [Learning from discarded work](../hypotheses/traced-learning-from-discarded-work.md)
+  failed to beat shuffled labels on excluded groups. More informative
+  tests would change both the starting point and the goal or compare
+  example encoders in search. [Joins from partial executions](../hypotheses/traced-joins-from-partial-executions.md)
+  still need a comparison against shuffled pairings at equal cost.
+
+See [saved drafts and evidence](GUIDE.md#resume-the-traced-learning-experiments).
 
 ## In flight
 

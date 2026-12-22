@@ -509,3 +509,97 @@ If a narrower menu does as well at covered costs, describe
 the result as learning the previously supplied method.
 Keep the deployed menu frozen. This diagnosis will not
 change which operations are kept.
+
+## Does the learner need the extra inverse operations?
+
+![Solve rates by available inverse operations](../reports/learning-value-20261221/inverse-scope.png)
+
+**Most of the benefit survives restricting the learned rules to the operations
+we already knew how to invert.** The solver learns the procedures for
+those operations from examples, with no handwritten inverses supplied.
+The restriction is a diagnostic. The full learner needs no such list.
+
+On held-out training groups, the unrestricted menu solves **72.63%**
+at 10k and **75.60%** at 50k. It uses rules outside the handwritten
+set in correct solutions on 2.39% and 1.22% of all requests, respectively.
+These include reversal, increment and map. Counting these hits overstates
+how much they help because another rule can sometimes recover a solution.
+
+| Learned menu compared with the full menu | Control at 10k | Full minus control, points | Control at 50k | Full minus control, points |
+|---|---:|---:|---:|---:|
+| Only operations covered by handwritten joins | 71.60% | +1.02 [0.55, 1.54] | 75.30% | +0.29 [−0.05, 0.67] |
+| Same restriction, 25% more attempts | 72.48% | +0.15 [−0.44, 0.74] | 75.74% | −0.15 [−0.62, 0.30] |
+| Only single calls, 25% more attempts | 72.77% | −0.15 [−0.67, 0.38] | 75.60% | 0.00 [−0.39, 0.39] |
+| Only operations outside the handwritten set | 71.07% | +1.56 [0.92, 2.22] | 74.62% | +0.97 [0.49, 1.48] |
+| Rules shuffled within signature | 67.61% | +5.02 [4.04, 6.03] | 72.67% | +2.92 [2.18, 3.70] |
+
+The integrated engine caches inner calls for every method. Each
+restriction pays for the full discovery run. At equal attempts the
+unrestricted menu costs 1.45% more CPU and 0.88% more elapsed at 10k
+than restricting to the familiar operations. At 50k the differences
+are +0.53% and +0.24%. With the extra 25% attempts the restricted
+control covers both costs at both budgets. The full menu then saves
+3.94% CPU and 2.85% elapsed at 10k and 7.58% and 6.31% at 50k.
+These are discrete budget comparisons, with one integrated timing
+per fold and condition. Intervals resample source programs and
+measure solve uncertainty only. There is evidence for the extra
+rules at equal attempts on the shorter search. The evidence for
+a solve advantage at covered cost is inconclusive.
+
+### Paying for discovery against longer forward search
+
+In the earlier engine without inner caching, the first tested forward
+caps covering both median costs include the cost of discovering the
+menu once per fold on the learned side. The price model is shared
+and its training cost is excluded. The reported savings are for the
+learned solver against that larger forward search.
+
+| Learned cap | Forward cap | Forward | Learned | Difference, points | CPU saved | Elapsed saved |
+|---:|---:|---:|---:|---:|---:|---:|
+| 10k | 100k | 72.33% | 72.63% | +0.29 [−0.77, 1.35] | 38.10% | 9.92% |
+| 50k | 200k | 73.45% | 75.60% | +2.14 [1.28, 3.04] | 27.10% | 7.70% |
+
+At 50k the longer references (4+ steps) improve from 57.58% to
+60.67%, +3.09 [1.23, 5.06]. Handwritten joins remain competitive.
+At 60k they cover both costs of the 10k learner and reach 75.94%.
+At 100k they reach 76.38% and cover CPU for the 50k learner but
+the learner still uses 3.99% more elapsed time. The latter comparison
+has no covering handwritten cap yet. The cached integrated engine
+reproduces the scores at matched attempts. Its own 50k comparison
+to 100k forward still costs 3.86% extra CPU and 24.65% extra elapsed
+including discovery. Keep timing claims specific to each engine.
+
+### Reproduction and review
+
+The [implementation](../experiments/traced_fragments/inverses.py)
+and [commands](../docs/GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
+are opt-in. The default remains handwritten joins. Discovery at
+`c51008e` reproduces the pilot's programs, roles, costs, validation
+and attempts exactly. On complete held-out folds the shared pilot
+conditions reproduce the returned programs, actions, grades,
+attempts and VM executions. Independent regrading agrees on 100%.
+The final block stopped between measurements and resumed at the
+next condition. Only complete audited outputs enter the comparison.
+An initial attribution check treated rule IDs as one-based. The
+action replay caught the error and the figures use zero-based IDs.
+
+Review fixes in `e753249` limit both kinds of timed join to completed
+fragments, preserve original rule IDs when the library changes, record
+indexed subproblem IDs and exclude the world-v3 dev manifest from
+discovery. These runs used attempt caps, all menu entries were
+available, and no indexed fallback or world data entered the test.
+The review findings do not affect the comparisons above. The regression tests cover missing rules across library reorderings.
+All executed checks passed. The empty-list guard was skipped.
+
+Evidence lives in `checkpoints/learning-value-20261221/` in the main checkout.
+
+* `sr-where.json`, `launch/attribute-sr.py`, `sn-paid.json`,
+  `launch/inverse-extended-sn.sh` and `launch/sr-pool.py` cover
+  attribution and the extended uncached comparison.
+* `launch/relearn-iu.sh`, `iu{0,1,2,t}-check.log`, `launch/integrated-it.sh`,
+  `launch/finish-integrated-it.sh`, `audit-it?b{10,50}.json`,
+  `launch/itproof.py`, `it-pool.json` and `launch/plot-inverse-scope.py`
+  cover the cached integration. The original `launch/invcut.py` assumes the
+  older list interface. `launch/planned-invcut.py` reads the ID mapping.
+* See [Future work](../docs/STATUS.md#future-work) for remaining
+  comparisons. There is no traced dev result for learned inverses.

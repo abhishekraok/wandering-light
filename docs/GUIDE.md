@@ -561,6 +561,51 @@ fragment_run compare "$out/control.json" "$out/refit.json" "$out/delta.json" \
   --mine "$out/mine1.rows.jsonl" "$out/mine2.rows.jsonl" --audit "$out/audit.json"
 ```
 
+#### Resume the traced learning experiments
+
+The [future work list](STATUS.md#future-work) links the predictions
+and decision criteria. On UltraDesk, the local evidence directory is
+`checkpoints/learning-value-20261221/` in the main checkout. Start in
+a separate worktree. The saved shell scripts embed the original worktree
+path, so reuse the standard worktree location named `learning-value-dec21`
+or update paths in a private copy first. Source folds are in `folds.json`.
+The cached comparison is in `it-pool.json`, earlier timings in
+`sn-paid.json` and the complete dev cost comparison in `mb-final.json`.
+The frozen inverse menu from all eligible training data is `iut.json`.
+
+The `planned-*` scripts are unrun drafts. Their shell and Python syntax
+was checked. `planned-scripts.json` records their digests. For the first
+experiment, run from the worktree root after reviewing the registered
+comparison. The first script also fits a separate training-data control.
+The second uses tune and independently grades returned programs. Their
+launchers include the memory limit. Keep the timing runs sequential.
+
+```bash
+uv sync --extra dev --extra experiments
+runs="$HOME/repos/wandering-light/checkpoints/learning-value-20261221"
+bash "$runs/launch/planned-explore-ib.sh" > "$runs/explore-ib.log" 2>&1 &&
+  bash "$runs/launch/planned-zero-training-ie.sh" > "$runs/zero-training-ie.log" 2>&1
+```
+
+The other saved drafts under `launch/` are independent of that pair.
+
+| Filename | Comparison or starting artifact |
+|---|---|
+| `planned-early-ea.sh` | Early subgoals against terminal joins |
+| `planned-recode-rda.sh` | Matched refits on `rd.npz` |
+| `planned-trial-plan-pla.sh` | Live mixtures following `pl-loss.json` |
+| `planned-bound-prefix-gd.sh` | Real cost of the coverage in `gc.json` |
+| `planned-tail-tb.sh` | Retrieval controls using `tdt-index.npz` |
+| `planned-pool-test-qe.sh` | Solve comparison following `qn-proxy.json` |
+| `planned-observed-rotation-fc.sh` | Rotate timings for partial execution joins |
+| `planned-inverse-extended-sv.sh` | Extend the earlier handwritten timing ladder beyond 100k |
+
+The alternative starting points experiment has a data builder
+(`launch/cutdata.py`) only. The comparison on actual requests is open.
+For prior runs, `launch/watch.py` recorded monotonic elapsed time in
+`*.monotonic.json`. Read independent grading audits before scoring.
+If changing scripts for an additional run, use fresh output names.
+
 ### Solve a typed-list task
 ```python
 from wandering_light.common_functions import basic_fns   # wl-core-v1, 118 functions
