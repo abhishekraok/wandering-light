@@ -414,3 +414,39 @@ Evidence in `launch/{rotation-hc.sh,hctab.py}`, `hc-paid.json`,
 `hc?b{10,50}-proof.json` and `audit-hc?b{10,50}.json`.
 Training and harvesting costs still need charging for a
 deployment claim.
+
+## Which effects survive training randomness?
+
+Repeating with the same seed reproduces every learned
+array, program, grade and attempt charge. The table
+averages rates over training seeds. No ensembling at
+deployment.
+
+| Data for nonlinear model | Tune 10k | 4+ | Tune 50k | 4+ |
+|---|---:|---:|---:|---:|
+| Verified only | 72.16% | 61.65% | 73.77% | 64.31% |
+| 25% discarded | 72.28% | 61.06% | 74.68% | 66.67% |
+| 25% shuffled | 71.82% | 59.88% | 74.34% | 64.60% |
+| 50% discarded | **72.97%** | **61.65%** | 74.57% | 65.78% |
+| 50% shuffled | 71.13% | 58.70% | 73.54% | 63.72% |
+
+For the 50% blend the first covering original controls
+give 71.82% at 12.5k and 73.88% at 50k. The gain is
++1.15 points at the cheaper cap, positive at 4+. This
+variant beats the same network learning only from
+verified answers by 0.80 points on average at each
+budget. On 4+ at 10k those two tie. At 50k the
+winner varies by seed. The 25% blend misses the gate.
+Keep the 50% blend, matched nonlinear controls and
+the earlier linear result using only no-answer requests.
+Freeze the selection now. Test both on the original
+held-out source groups rebuilding all the auxiliary
+data within each fold. Include the ordinary student
+at 25%, 50% and 100% extra attempts to cover compute
+and replay independently. For the nonlinear result
+pair by generating program, keeping training seeds
+together. Check training cost separately from deployment.
+
+See `launch/{hindsight-seeds-hd.sh,hseedtab.py}`,
+`hd-stats.json`, `hn{r,1,2}-fit.json`, `hd?b{10,50}-proof.json`
+and `audit-hd?b{10,50}.json`.
