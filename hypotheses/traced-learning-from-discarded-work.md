@@ -245,3 +245,54 @@ The matched controls for the upcoming linear comparisons
 are in `launch/{permuted-hc.sh,hvlib2.py,hvlinear2.py}`,
 `hx-fit.json` and `hx-*.npz`. These initial results are
 used for screening only.
+
+## Can an example teach a policy before pooling?
+
+[Deep Sets](https://arxiv.org/abs/1703.06114) and
+[DeepCoder](https://arxiv.org/abs/1611.01989) suggest
+learning a function on individual examples before
+pooling. The current nonlinear learner receives only
+averages and standard deviations of
+[properties](https://arxiv.org/abs/2002.09030). It
+cannot tell whether two strong signals happen together
+on a particular input. Will enough discarded executions
+make the extra structure useful?
+
+* Keep exactly the training label arrays, task choices,
+  sampling scheme, features before aggregation,
+  vocabulary and original prices. Verify reconstruction
+  of the pooled features. Fit a shared SiLU layer per
+  example, pool means and standard deviations of those
+  hidden responses, and use a second hidden layer to
+  predict prices. Compare to pooling raw features before
+  either layer. Use width 128 for the per-example
+  layer and 256 for the pooled one. Include a 256-wide
+  early-pooling comparison. Match word occurrences,
+  updates, optimizer, LR, data order and dropout across
+  arms. The arithmetic cost differs, so measure it.
+  Keep the earlier schedule and 50% auxiliary mixture.
+  Also try dropping half the examples while learning
+  with the full set retained at deployment.
+* Train real only, the mixture and the identical mixture
+  with shuffled auxiliary labels. A further control
+  independently shuffles each property across the shown
+  examples of a problem during training. This preserves
+  all marginal means and dispersions. Compare the raw
+  predictions and a halfway blend with the original
+  logits. Include [anonymous properties](traced-relational-transfer.md)
+  without arithmetic or ordered comparisons on values
+  as a generality check. Don't mix ordinary numeric
+  features into a strictly anonymous comparison.
+* Screen by word loss on verified tune paths and then
+  solve rate at 10k and 50k. Compare the best overall
+  and best on longer programs with their controls.
+  Retain the decisions in this record for actual
+  solving, including first covering budgets, seed
+  repetitions, shuffling and excluded source groups.
+  To credit pooling order require improvement over
+  early pooling at covered cost. To credit the added
+  labels require improvement over real only and
+  shuffling on the selected architecture. Predict that
+  late pooling helps on 4+ and depends more on the
+  auxiliary examples. Do not use held-out groups or
+  dev for selecting any model.

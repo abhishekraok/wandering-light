@@ -304,3 +304,41 @@ See `launch/{cache-dev-short,cache-22,fixed-deadline-25,cache-interleaved,cache-
 `interrupted-audit-mt/`, `mt-replay-{0,1,2}.log`,
 `audit-mt-answers.json`, `audit-{mt,mt22,mf25,mtmix,mtpay}.json`
 and `{mt,mt22,mf25,mtmix,mtpay}-summary.json`.
+
+## Reinvesting savings on traced dev
+
+With indexed list subproblems and 1M attempts the
+corrected student with reuse agrees on every returned
+program, grade, attempted operation and execution count
+with the original. The rate is **69.50%**, 46.33% at
+4+. Job CPU falls 18.10% and elapsed 17.71%. Raising
+the cached allowance to 1.25M still fits both budgets,
+using 5.75% less CPU and 6.56% less elapsed than the
+1M original. At 1.5M it goes over on both. Neither
+increase changes a single grade. The share of tasks
+with submitted programs increases from 91.33% to
+92.00%. For this system additional search alone is
+poor at correcting false fits.
+
+The simpler library learner again scores 69.00% and
+prices alone 66.50%. Their difference is +2.50 points
+[0.78, 4.37]. For the subset where the corrected training
+archive has no direct solution the difference is +2.70
+[0.48, 5.03]. In this new timing block, unlike the earlier
+noncached comparison, the library learner uses 2.78% more
+deployment CPU and 3.69% more elapsed at equal attempts.
+Learning costs and larger controls matter.
+
+The price-only learner at 1.5M covers the corrected
+student's job CPU including all training, but falls short
+on elapsed. At 2.5M the fixed solver shows the same
+pattern. Continue up the registered ladder. Given the
+mixed coverage and changes in machine load, measure
+the close comparisons again with fresh mining, fitting
+and alternating orders. Use the median of complete
+training-plus-deployment jobs in each condition.
+Independently regrade all programs.
+
+See `launch/{dev-indexed-mb.sh,dev-indexed-mbx.sh,mb-pay.py}`,
+`audit-{mb,mbx}.json`, `{mb,mbx}-summary.json`, `mb-pay.json`,
+the per-job monotonic logs and raw rows beside them.
