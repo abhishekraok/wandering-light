@@ -411,8 +411,18 @@ using PackedAction = std::vector<PackedStep>;
 
 template<class Machine>
 class WordVM {
+    struct Call {
+        Id quotation = bad, left = bad, right = bad, value = bad;
+        std::uint16_t fuel = 0;
+        std::uint8_t frame = 0;
+    };
+    static_assert(word_fuel <= std::numeric_limits<std::uint16_t>::max());
+    static_assert(max_call_depth < 128);
+    static constexpr unsigned slots = 4096;
+
 public:
-    WordVM(Machine& vm, Deadline& deadline) : vm_(vm), deadline_(deadline) {}
+    WordVM(Machine& vm, Deadline& deadline, bool cache_calls = false)
+        : vm_(vm), deadline_(deadline), memo_(cache_calls ? slots : 0) {}
 
     Id run(const PackedAction& action, Id stack, unsigned* spent = nullptr) {
         unsigned fuel = word_fuel;
@@ -538,6 +548,41 @@ private:
         return stack;
     }
 
+    Id run_isolated(Id quotation, Id left, Id right, unsigned& fuel, unsigned depth) {
+        Id stack = vm_.stacks.push(0, left);
+        if (right != bad) stack = vm_.stacks.push(stack, right);
+        const Id result = body(quotation, stack, fuel, depth);
+        return result != bad && vm_.stacks[result].height == 1
+            ? vm_.stacks[result].value : bad;
+    }
+
+    Id isolated(Id quotation, Id left, Id right, unsigned& fuel, unsigned depth) {
+        if (memo_.empty()) return run_isolated(quotation, left, right, fuel, depth);
+        // Depth and arity affect legality. A missing right argument is not nil.
+        const auto frame = static_cast<std::uint8_t>(2 * depth + (right != bad));
+        // Value IDs are interned for the request. A quotation includes its
+        // captured values. Never reuse a scratch stack ID across outer calls.
+        auto hash = (std::uint64_t{quotation} * 0x9e3779b97f4a7c15ULL) ^
+                    (std::uint64_t{left} * 0xbf58476d1ce4e5b9ULL) ^
+                    (std::uint64_t{right} * 0x94d049bb133111ebULL) ^ frame;
+        hash ^= hash >> 32;
+        auto& entry = memo_[hash & (memo_.size() - 1)];
+        if (entry.quotation == quotation && entry.left == left &&
+            entry.right == right && entry.frame == frame && entry.fuel <= fuel) {
+            deadline_.tick();
+            fuel -= entry.fuel;
+            return entry.value;
+        }
+        // Replay on insufficient fuel so failure consumes exactly what the
+        // original body would spend before it stops.
+        const unsigned before = fuel;
+        const Id value = run_isolated(quotation, left, right, fuel, depth);
+        if (value != bad) {
+            entry = {quotation, left, right, value, static_cast<std::uint16_t>(before - fuel), frame};
+        }
+        return value;
+    }
+
     Id control(Word op, Id stack, unsigned& fuel, unsigned depth) {
         if (stack == 0 || !is_list(vm_.stacks[stack].value)) return bad;
         const Cell top = vm_.stacks[stack];
@@ -567,10 +612,9 @@ private:
             while (cursor != Values::empty_list) {
                 deadline_.tick();
                 const Value item = vm_.values[cursor];
-                const Id args = vm_.stacks.push(vm_.stacks.push(0, accumulator), item.head);
-                const Id result = body(top.value, args, fuel, depth);
-                if (result == bad || vm_.stacks[result].height != 1) return bad;
-                accumulator = vm_.stacks[result].value;
+                const Id result = isolated(top.value, accumulator, item.head, fuel, depth);
+                if (result == bad) return bad;
+                accumulator = result;
                 cursor = item.tail;
             }
             return vm_.stacks.push(source.rest, accumulator);
@@ -584,9 +628,8 @@ private:
         while (cursor != Values::empty_list) {
             deadline_.tick();
             const Value cell = vm_.values[cursor];
-            const Id result = body(top.value, vm_.stacks.push(0, cell.head), fuel, depth);
-            if (result == bad || vm_.stacks[result].height != 1) return bad;
-            const Id value = vm_.stacks[result].value;
+            const Id value = isolated(top.value, cell.head, bad, fuel, depth);
+            if (value == bad) return bad;
             if (op == filter && vm_.values[value].kind != Kind::boolean) return bad;
             if (op == map || vm_.values[value].number) {
                 const Id retained = op == map ? value : cell.head;
@@ -605,6 +648,7 @@ private:
 
     Machine& vm_;
     Deadline& deadline_;
+    std::vector<Call> memo_;
 };
 
 using AuthorVM = WordVM<VM>;

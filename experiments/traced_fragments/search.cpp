@@ -101,8 +101,8 @@ public:
     Search(FragmentVM& vm, Deadline& deadline, unsigned n, std::uint64_t budget,
            std::uint64_t reserved, Stats& stats, std::span<Fit> fits,
            const double* effect, Contrast* contrasts, Clock::time_point join_after,
-           bool lazy, const std::uint8_t* blocked, std::uint64_t* work)
-        : vm(vm), deadline(deadline), run(vm, deadline), n(n), limit(budget-reserved),
+           bool lazy, bool cache_calls, const std::uint8_t* blocked, std::uint64_t* work)
+        : vm(vm), deadline(deadline), run(vm, deadline, cache_calls), n(n), limit(budget-reserved),
           reserved(reserved), stats(stats), fits(fits), effect(effect), contrasts(contrasts),
           join_after(join_after), blocked(blocked), work(work),
           pending(lazy ? std::make_unique<PendingLayers>() : nullptr) {}
@@ -603,11 +603,11 @@ extern "C" const char* fragment_opcode(unsigned index) {
     return index < words.size() ? words[index] : nullptr;
 }
 
-extern "C" int fragment_search_v2(const std::int64_t* wire, std::size_t length, unsigned n,
+extern "C" int fragment_search_v4(const std::int64_t* wire, std::size_t length, unsigned n,
         unsigned nw, const Spec* specs, const std::uint8_t* data, std::size_t size,
         const unsigned* costs, std::uint64_t budget, std::uint64_t reserved, std::int64_t timeout_ns,
         unsigned* program, Stats* stats, Fit* fits, unsigned fit_capacity,
-        const double* effect, Contrast* contrasts, unsigned lazy,
+        const double* effect, Contrast* contrasts, unsigned lazy, unsigned cache_calls,
         std::int64_t join_after_ns, const std::uint8_t* blocked, std::uint64_t* work) {
     if (!wire || !n || n > max_examples || !nw || nw > max_actions ||
         !specs || !data || !program || !stats || !costs || reserved > budget ||
@@ -622,7 +622,7 @@ extern "C" int fragment_search_v2(const std::int64_t* wire, std::size_t length, 
         FragmentVM vm;
         WireReader reader(wire, length, vm, deadline);
         Search search(vm, deadline, n, budget, reserved, *stats, {fits, fit_capacity},
-                      effect, contrasts, join_after, lazy, blocked, work);
+                      effect, contrasts, join_after, lazy, cache_calls, blocked, work);
         return search.solve(reader, nw, specs, Action(data, size), costs, program);
     } catch (const DeadlineReached&) { return -3; }
       catch (const UnsupportedExamples&) { return -4; }

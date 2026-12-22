@@ -40,7 +40,7 @@ def engine():
     opcode.argtypes = (UINT,)
     opcode.restype = ct.c_char_p
     opcodes = {opcode(i).decode("ascii"): i for i in range(len(MARK_OPS))}
-    search = library.fragment_search_v2
+    search = library.fragment_search_v4
     search.argtypes = (
         ct.POINTER(ct.c_int64),
         ct.c_size_t,
@@ -60,6 +60,7 @@ def engine():
         ct.POINTER(ct.c_double),
         ct.POINTER(Contrast),
         UINT,
+        UINT,
         ct.c_int64,
         ct.POINTER(ct.c_uint8),
         ct.POINTER(ct.c_uint64),
@@ -69,8 +70,11 @@ def engine():
 
 
 class Solver:
-    def __init__(self, words=None, *, lazy=False, blocked=None, profile=False):
+    def __init__(
+        self, words=None, *, lazy=False, blocked=None, profile=False, cache_calls=False
+    ):
         self.lazy = lazy
+        self.cache_calls = cache_calls
         self.search, self.opcodes = engine()
         self.words = vocabulary() if words is None else words
         shape = (len(self.words), 2, len(self.words))
@@ -181,6 +185,7 @@ class Solver:
                 effect,
                 contrasts,
                 self.lazy,
+                self.cache_calls,
                 -1
                 if forward_fraction is None
                 else int(remaining_ns * forward_fraction),

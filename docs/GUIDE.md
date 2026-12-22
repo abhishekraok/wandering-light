@@ -196,6 +196,14 @@ With `--timed-joins` only completed fragments participate in the last
 step. At an attempt cap alone, pending fragments can join on demand.
 Use this mode without `--trace`, `--effect` or multiple fits.
 
+Add `--cache-calls` to reuse the results of repeated inner calls
+in map, filter and fold during each native search. This optional
+[80 KiB table](../hypotheses/traced-selective-reuse.md) expires
+when the search finishes. A hit still spends the original VM fuel.
+The switch works during mining and with `--lazy`, including the
+list subproblems. Use the same flag on both solvers to compare
+learning at the same execution speed.
+
 The [stream learner](../hypotheses/traced-stream-learning.md) starts from
 fixed prices. It answers each training problem once. It fits prices on
 past submissions after 12.5%, 25% and 50% of the shuffled source groups.

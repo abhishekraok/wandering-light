@@ -306,7 +306,12 @@ def solve_batches(batches, meta):
                     relational=relational,
                 )
             previous = getattr(SOLVER, "work", None)
-            SOLVER = Solver(words, lazy=config.lazy, profile=previous is not None)
+            SOLVER = Solver(
+                words,
+                lazy=config.lazy,
+                profile=previous is not None,
+                cache_calls=getattr(config, "cache_calls", False),
+            )
             if previous is not None:
                 SOLVER.work[: len(base), :, : len(base)] = previous
             POLICY = Policy(
@@ -397,6 +402,11 @@ def main():
         "--lazy",
         action="store_true",
         help="screen on the shortest pair and complete fragments when needed",
+    )
+    parser.add_argument(
+        "--cache-calls",
+        action="store_true",
+        help="reuse repeated inner map, filter and fold calls within a search",
     )
     parser.add_argument("--skip-solved", type=Path, nargs="+")
     parser.add_argument(
@@ -567,6 +577,8 @@ def main():
         options["blocked"] = work.align(
             model["blocked"], meta["training"]["word_names"], words
         )
+    if args.cache_calls:
+        options["cache_calls"] = True
     if args.record_work:
         options["profile"] = True
     solver = Solver(words, lazy=args.lazy, **options)

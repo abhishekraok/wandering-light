@@ -107,3 +107,40 @@ def test_lazy_rejects_other_search_modes(extra):
     solver = solver_with("inc")
     with pytest.raises(ValueError, match="lazy search"):
         Solver(solver.words, lazy=True).solve(("2",), ("3",), attempts=10, **extra)
+
+
+@pytest.mark.parametrize("lazy", [False, True])
+@pytest.mark.parametrize(
+    ("word", "inputs", "outputs"),
+    [
+        ("map-add", ("(1 2 2) 3", "(1 2 2) 5"), ("(4 5 5)", "(6 7 7)")),
+        ("filter-even?", ("(1 2 2 3)", "(1 2 4 2)"), ("(2 2)", "(2 4 2)")),
+        ("sum", ("(1 2 2)", "(1 2 4)"), ("5", "7")),
+    ],
+)
+def test_call_cache_respects_captures_and_is_local_to_one_question(
+    lazy, word, inputs, outputs
+):
+    words = solver_with(word).words
+    clean = Solver(words, lazy=lazy)
+    cached = Solver(words, lazy=lazy, cache_calls=True)
+    for x, y in [(inputs, outputs), (inputs[::-1], outputs[::-1])]:
+        expected = clean.solve(x, y, attempts=20)
+        assert expected["program"] and expected["actions"][-1] == word
+        assert cached.solve(x, y, attempts=20) == expected
+
+
+def test_repeated_calls_still_need_full_word_fuel():
+    from experiments.traced_fragments.words import Word
+
+    # An inner 16-op call repeated across the list exceeds the 2048 fuel budget.
+    op = Word("add-eight", "l", 3, ("[", *(("1", "add") * 8), "]", "map"), False)
+
+    def seq(v, n):
+        return "(" + " ".join([str(v)] * n) + ")"
+
+    for n in [80, 140]:
+        q = ((seq(0, n),), (seq(8, n),))
+        original = Solver([op]).solve(*q, attempts=1)
+        assert bool(original["program"]) == (n == 80)
+        assert Solver([op], cache_calls=True).solve(*q, attempts=1) == original
