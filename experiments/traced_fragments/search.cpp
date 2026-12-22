@@ -21,6 +21,9 @@ using FragmentVM = StackVM<true, ValueArena<IdTable, IdTable, 1024>>;
 struct Spec {
     unsigned start, count, left, right, commutes;
 };
+struct InverseSpec {
+    unsigned word, argument, left, right, cost, start, count;
+};
 enum class Inverse { none, sum, difference, product, concatenate, pair };
 
 struct Move {
@@ -88,6 +91,7 @@ using Layer = std::array<std::vector<const Fragment*>, 3>;
 struct Stats {
     std::uint64_t attempts = 0, retained = 0, cost = 0, executions = 0;
     std::uint64_t join_attempts = 0, joined = 0, fits = 0, contrasts = 0, skipped = 0;
+    std::uint64_t inverse_rule = 0;  // One-based index into the supplied inverses.
 };
 
 struct Fit {
@@ -101,10 +105,12 @@ public:
     Search(FragmentVM& vm, Deadline& deadline, unsigned n, std::uint64_t budget,
            std::uint64_t reserved, Stats& stats, std::span<Fit> fits,
            const double* effect, Contrast* contrasts, Clock::time_point join_after,
-           bool lazy, bool cache_calls, const std::uint8_t* blocked, std::uint64_t* work)
+           bool lazy, bool cache_calls, const std::uint8_t* blocked, std::uint64_t* work,
+           bool synthesized, std::span<const InverseSpec> inverses, Action inverse_data)
         : vm(vm), deadline(deadline), run(vm, deadline, cache_calls), n(n), limit(budget-reserved),
           reserved(reserved), stats(stats), fits(fits), effect(effect), contrasts(contrasts),
           join_after(join_after), blocked(blocked), work(work),
+          synthesized(synthesized), inverses(inverses), inverse_data(inverse_data),
           pending(lazy ? std::make_unique<PendingLayers>() : nullptr) {}
 
     int solve(WireReader<FragmentVM>& reader, unsigned nw, const Spec* specs,
@@ -131,9 +137,10 @@ public:
                 !costs[i] || costs[i] > max_cost) return -2;
             const auto body = data.subspan(s.start, s.count);
             moves.push_back({run.prepare(body), s.left, s.right, s.commutes,
-                             reserved ? inverse_for(body, s) : Inverse::none});
+                             reserved && !synthesized ? inverse_for(body, s) : Inverse::none});
             if (pending && s.left) promote_after = std::min(promote_after, costs[i]);
         }
+        for (const auto& spec : inverses) if (!valid_inverse(spec)) return -2;
         // Copying an input costs three units, independently of its position.
         current = 3;
         for (unsigned i = 0; i < height; ++i) {
@@ -148,12 +155,25 @@ public:
         }
         if (reserved && !stats.fits) {
             limit = stats.attempts + reserved;
-            if (finish(costs, spent)) return complete(out);
+            const bool joined = synthesized ? finish_synthesized(costs, spent) : finish(costs, spent);
+            if (joined) return complete(out);
         }
         return spent ? -6 : -1;
     }
 
 private:
+    bool valid_inverse(const InverseSpec& spec) const {
+        if (spec.word >= moves.size() || spec.argument > 1 ||
+            !spec.left || spec.left > 2 || spec.right > 2 ||
+            !spec.cost || spec.cost > max_cost || !spec.count || spec.count > max_action_tokens ||
+            spec.start > inverse_data.size() || spec.count > inverse_data.size() - spec.start)
+            return false;
+        const auto& move = moves[spec.word];
+        if (!move.left) return false;
+        if (!spec.right) return !spec.argument && (!move.right || move.left == move.right);
+        return move.right && spec.right == (spec.argument ? move.left : move.right);
+    }
+
     int complete(unsigned* out) {
         const auto length = emit(winner, out, path_limit);
         if (contrasts) trace_winner();
@@ -255,10 +275,11 @@ private:
     // A missing complement may have been screened but never needed by
     // forward search. Group these proposals by their first result once,
     // preserving cost and proposal order inside each bucket.
-    const Fragment* complement(const Column& values) {
+    const Fragment* complement(const Column& values, bool allow_timed_pending = false) {
         auto hit = lookup(values);
         // Keep a reserved join clock for probing the already complete chart.
-        if (hit || !pending || join_after != Clock::time_point::max()) return hit;
+        if (hit || !pending || (!allow_timed_pending && join_after != Clock::time_point::max()))
+            return hit;
         if (buckets.empty()) {
             buckets.resize(1);
             for (auto& layer : std::views::reverse(*pending)) {
@@ -280,6 +301,119 @@ private:
             if (candidate && candidate->values == values) return candidate;
         }
         return nullptr;
+    }
+
+    bool finish_synthesized(const unsigned* costs, bool& spent) {
+        if (inverses.empty()) return false;
+        const auto kind = vm.values[target[0]].kind;
+        if (kind != Kind::integer && kind != Kind::list) return false;
+        for (unsigned i = 1; i < n; ++i) if (vm.values[target[i]].kind != kind) return false;
+        const unsigned target_type = kind == Kind::integer ? 1 : 2;
+        const Fragment goal{target, nullptr, nullptr, 0, 0, 0, 0};
+        struct Rule {
+            unsigned id, word, argument, other_type, price;
+            PackedAction body;
+        };
+        std::vector<Rule> rules;
+        rules.reserve(inverses.size());
+        unsigned first_cost = 3 * max_cost, last_cost = 0;
+        for (unsigned i = 0; i < inverses.size(); ++i) {
+            deadline.tick();
+            const auto& spec = inverses[i];
+            if (spec.left != target_type) continue;
+            const auto price = costs[spec.word] + spec.cost;
+            first_cost = std::min(first_cost, price + (spec.right != 0));
+            last_cost = std::max(last_cost, price + (spec.right ? max_cost : 0));
+            const auto body = inverse_data.subspan(spec.start, spec.count);
+            for (auto op : body) if (op >= words.size()) throw std::invalid_argument("inverse opcode");
+            rules.push_back({i, spec.word, spec.argument, spec.right, price,
+                             run.prepare(body)});
+        }
+
+        // Include delayed columns because a matching complement may still need materialization.
+        std::vector<bool> possible_first;
+        auto allows_first = [&](Id value) {
+            if (n == 1) return true;
+            if (possible_first.empty()) {
+                auto mark = [&](Id first) {
+                    deadline.tick();
+                    if (first >= possible_first.size()) possible_first.resize(first + 1);
+                    possible_first[first] = true;
+                };
+                for (const auto& fragment : bank) mark(fragment.values[0]);
+                if (pending) {
+                    for (const auto& layer : *pending)
+                        for (const auto& proposal : layer) mark(proposal.first);
+                }
+            }
+            return value < possible_first.size() && possible_first[value];
+        };
+
+        IdTable inverse_memo;
+        bool stopped = false;
+        auto probe = [&](const Rule& rule, const Fragment* known) {
+            deadline.tick();
+            // Keep a verification attempt available before guessing an operand.
+            if (limit - stats.attempts < 2) {
+                spent = stopped = true;
+                return false;
+            }
+            ++stats.attempts;
+            ++stats.join_attempts;
+            const auto& move = moves[rule.word];
+            const auto wanted = (rule.argument ? move.right : move.left) == 1
+                ? Kind::integer : Kind::list;
+            Column guess{};
+            for (unsigned i = 0; i < n; ++i) {
+                const auto value = evaluate_call(inverse_memo, rule.id, rule.body, &goal, known, i);
+                if (value == bad || vm.values[value].kind != wanted || (!i && !allows_first(value)))
+                    return false;
+                guess[i] = value;
+            }
+            const auto* unknown = complement(guess, true);
+            if (!unknown) return false;
+            // A unary inverse of a binary word can recover the shared argument of f(x, x).
+            const auto* other = known ? known : (move.right ? unknown : nullptr);
+            const auto* a = rule.argument ? other : unknown;
+            const auto* b = rule.argument ? unknown : other;
+            if (a->length + (b ? b->length : 0) >= path_limit) return false;
+            current = a->cost + (b ? b->cost : 0) + costs[rule.word];
+            stats.cost = current;
+            if (!apply(rule.word, a, b, true)) return false;
+            stats.joined = 1;
+            stats.inverse_rule = rule.id + 1;
+            return true;
+        };
+
+        // The unknown operand has no price yet. Rank by the inverse, the
+        // forward word and the known operand. Preserve menu order on ties.
+        for (unsigned total = first_cost; total <= last_cost && !stopped; ++total) {
+            deadline.tick();
+            for (const auto& rule : rules) {
+                deadline.tick();
+                if (!rule.other_type) {
+                    if (total == rule.price && probe(rule, nullptr)) return true;
+                } else if (total > rule.price && total - rule.price <= max_cost) {
+                    const auto layer = total - rule.price;
+                    for (const auto* known : layers[layer][rule.other_type]) {
+                        if (probe(rule, known)) return true;
+                        if (stopped) break;
+                    }
+                    if (!stopped && pending && join_after == Clock::time_point::max()) {
+                        const auto wanted = rule.other_type == 1 ? Kind::integer : Kind::list;
+                        for (auto& proposal : (*pending)[layer]) {
+                            deadline.tick();
+                            if (vm.values[proposal.first].kind != wanted) continue;
+                            if (const auto* known = materialize(proposal, true);
+                                known && probe(rule, known)) return true;
+                            if (stopped) break;
+                        }
+                    }
+                }
+                if (stopped) break;
+            }
+        }
+        return false;
     }
 
     static bool invert_number(Inverse inverse, std::int64_t goal, std::int64_t left,
@@ -463,24 +597,29 @@ private:
         return &bank.back();
     }
 
-    Id evaluate(unsigned w, const Fragment* a, const Fragment* b, unsigned i,
-                unsigned* fuel = nullptr) {
+    Id evaluate_call(IdTable& calls, unsigned w, const PackedAction& body,
+                     const Fragment* a, const Fragment* b, unsigned i, unsigned* fuel = nullptr) {
         const Id left = a ? a->values[i] : 0;
         const Id right = b ? b->values[i] : 0;
         // A word has fixed arity, so zero can fill unused slots.
         const auto k = (std::uint64_t{w} << (2 * value_bits)) |
                        (std::uint64_t{left} << value_bits) | right;
-        if (auto found = memo.find(k); found != memo.end()) return found->second;
+        if (auto found = calls.find(k); found != calls.end()) return found->second;
         ++stats.executions;
         vm.stacks.reset();
         Id args = 0;
         if (a) args = vm.stacks.push(0, left);
         if (b) args = vm.stacks.push(args, right);
-        Id stack = run.run(moves[w].body, args, fuel);
+        Id stack = run.run(body, args, fuel);
         const Id value = stack == bad || vm.stacks[stack].height != 1
             ? bad : vm.stacks[stack].value;
-        if (memo.size() < transition_capacity) memo.emplace(k, value);
+        if (calls.size() < transition_capacity) calls.emplace(k, value);
         return value;
+    }
+
+    Id evaluate(unsigned w, const Fragment* a, const Fragment* b, unsigned i,
+                unsigned* fuel = nullptr) {
+        return evaluate_call(memo, w, moves[w].body, a, b, i, fuel);
     }
 
     // A proposal is charged once at screening. Every VM miss is charged
@@ -586,6 +725,9 @@ private:
     Clock::time_point join_after;
     const std::uint8_t* blocked;
     std::uint64_t* work;
+    bool synthesized;
+    std::span<const InverseSpec> inverses;
+    Action inverse_data;
     std::unique_ptr<PendingLayers> pending;
     std::vector<Pending*> buckets;
     unsigned promote_after = max_cost;
@@ -603,14 +745,19 @@ extern "C" const char* fragment_opcode(unsigned index) {
     return index < words.size() ? words[index] : nullptr;
 }
 
-extern "C" int fragment_search_v4(const std::int64_t* wire, std::size_t length, unsigned n,
+extern "C" int fragment_search_v5(const std::int64_t* wire, std::size_t length, unsigned n,
         unsigned nw, const Spec* specs, const std::uint8_t* data, std::size_t size,
         const unsigned* costs, std::uint64_t budget, std::uint64_t reserved, std::int64_t timeout_ns,
         unsigned* program, Stats* stats, Fit* fits, unsigned fit_capacity,
         const double* effect, Contrast* contrasts, unsigned lazy, unsigned cache_calls,
+        unsigned synthesized, const InverseSpec* inverses, std::size_t inverse_count,
+        const std::uint8_t* inverse_data, std::size_t inverse_size,
         std::int64_t join_after_ns, const std::uint8_t* blocked, std::uint64_t* work) {
     if (!wire || !n || n > max_examples || !nw || nw > max_actions ||
         !specs || !data || !program || !stats || !costs || reserved > budget ||
+        inverse_count > max_actions || inverse_size > max_actions * max_action_tokens ||
+        (inverse_count && (!synthesized || !inverses || !inverse_data)) ||
+        (inverse_size && !inverse_data) ||
         fit_capacity > max_fits || (fit_capacity && (!fits || contrasts)) ||
         (lazy && (fit_capacity || effect || contrasts))) return -2;
     try {
@@ -622,7 +769,8 @@ extern "C" int fragment_search_v4(const std::int64_t* wire, std::size_t length, 
         FragmentVM vm;
         WireReader reader(wire, length, vm, deadline);
         Search search(vm, deadline, n, budget, reserved, *stats, {fits, fit_capacity},
-                      effect, contrasts, join_after, lazy, cache_calls, blocked, work);
+                      effect, contrasts, join_after, lazy, cache_calls, blocked, work,
+                      synthesized, {inverses, inverse_count}, {inverse_data, inverse_size});
         return search.solve(reader, nw, specs, Action(data, size), costs, program);
     } catch (const DeadlineReached&) { return -3; }
       catch (const UnsupportedExamples&) { return -4; }

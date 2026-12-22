@@ -6,6 +6,7 @@ import ctypes as ct
 import math
 import time
 from functools import cache
+from operator import index
 from pathlib import Path
 
 import numpy as np
@@ -33,6 +34,13 @@ class Fit(ct.Structure):
     )
 
 
+class InverseSpec(ct.Structure):
+    _fields_ = tuple(
+        (name, UINT)
+        for name in ("word", "argument", "left", "right", "cost", "start", "count")
+    )
+
+
 @cache
 def engine():
     library = compile_native(Path(__file__).with_suffix(".cpp"))
@@ -40,7 +48,7 @@ def engine():
     opcode.argtypes = (UINT,)
     opcode.restype = ct.c_char_p
     opcodes = {opcode(i).decode("ascii"): i for i in range(len(MARK_OPS))}
-    search = library.fragment_search_v4
+    search = library.fragment_search_v5
     search.argtypes = (
         ct.POINTER(ct.c_int64),
         ct.c_size_t,
@@ -61,6 +69,11 @@ def engine():
         ct.POINTER(Contrast),
         UINT,
         UINT,
+        UINT,
+        ct.POINTER(InverseSpec),
+        ct.c_size_t,
+        ct.POINTER(ct.c_uint8),
+        ct.c_size_t,
         ct.c_int64,
         ct.POINTER(ct.c_uint8),
         ct.POINTER(ct.c_uint64),
@@ -71,8 +84,21 @@ def engine():
 
 class Solver:
     def __init__(
-        self, words=None, *, lazy=False, blocked=None, profile=False, cache_calls=False
+        self,
+        words=None,
+        *,
+        lazy=False,
+        blocked=None,
+        profile=False,
+        cache_calls=False,
+        inverses=None,
     ):
+        """Use handwritten joins for None and the supplied inverse menu otherwise.
+
+        Each inverse is (word index, unknown argument index, input types,
+        mark-28 body, price). Indices refer to operands from deepest first.
+        The inverse takes the goal alone or the goal below one known operand.
+        """
         self.lazy = lazy
         self.cache_calls = cache_calls
         self.search, self.opcodes = engine()
@@ -98,6 +124,39 @@ class Solver:
             data.extend(self.opcodes[k] for k in word.body)
         self.specs = (UINT * len(specs))(*specs)
         self.data = (ct.c_uint8 * len(data))(*data)
+        self._inverses = self._inverse_data = None
+        if inverses is not None:
+            self._inverses, self._inverse_data = self._pack_inverses(inverses)
+
+    def _pack_inverses(self, inverses):
+        specs, data = [], []
+        for word_id, argument_index, args, body, inverse_price in inverses:
+            if len(specs) == 1024:
+                raise ValueError("at most 1024 inverse programs")
+            f, x, price = map(index, (word_id, argument_index, inverse_price))
+            if not 0 <= f < len(self.words) or not 1 <= price <= 160:
+                raise ValueError("bad original word index or inverse price")
+            forward = self.words[f].args
+            if args not in {"i", "l", "ii", "il", "li", "ll"} or not 0 <= x < len(
+                forward
+            ):
+                raise ValueError("bad inverse argument signature")
+            if len(args) == 1:
+                valid = x == 0 and (len(forward) == 1 or forward[0] == forward[1])
+            else:
+                valid = len(forward) == 2 and forward[1 - x] == args[1]
+            if not valid:
+                raise ValueError("inverse operand type does not match forward word")
+            try:
+                tokens = tuple(self.opcodes[op] for op in body)
+            except KeyError as exc:
+                raise ValueError(f"unknown inverse opcode {exc.args[0]!r}") from exc
+            if not 1 <= len(tokens) <= 1024:
+                raise ValueError("inverse body must have 1-1024 mark-28 tokens")
+            left, right = (" il".index(kind) for kind in args.ljust(2))
+            specs.append(InverseSpec(f, x, left, right, price, len(data), len(tokens)))
+            data.extend(tokens)
+        return (InverseSpec * len(specs))(*specs), (ct.c_uint8 * len(data))(*data)
 
     def solve(
         self,
@@ -147,13 +206,16 @@ class Solver:
         reserved = min(attempts, int(attempts * joins))
         if reserved < 2:
             reserved = 0  # An inverse probe and its VM check need two attempts.
+        synthesized = bool(reserved and self._inverses is not None)
+        inverse_specs = self._inverses if synthesized else None
+        inverse_data = self._inverse_data if synthesized else None
         if costs is None:
             costs = [w.cost for w in self.words]
         if len(costs) != len(self.words) or any(not 1 <= c <= 160 for c in costs):
             raise ValueError("one cost in [1,160] per word")
         wire = encode_examples(inputs, outputs, self.opcodes)
         path = (UINT * PATH_LIMIT)()
-        stats = (ct.c_uint64 * 9)()
+        stats = (ct.c_uint64 * 10)()
         slots = (Fit * fits)() if fits > 1 else None
         contrasts = (Contrast * MAX_CONTRASTS)() if trace else None
         prices = (UINT * len(costs))(*costs)
@@ -186,6 +248,11 @@ class Solver:
                 contrasts,
                 self.lazy,
                 self.cache_calls,
+                synthesized,
+                inverse_specs,
+                len(inverse_specs) if synthesized else 0,
+                inverse_data,
+                len(inverse_data) if synthesized else 0,
                 -1
                 if forward_fraction is None
                 else int(remaining_ns * forward_fraction),
@@ -216,6 +283,8 @@ class Solver:
             "joined": bool(stats[5]),
             "skipped": stats[8],
         }
+        if synthesized:
+            result["inverse_rule"] = stats[9] - 1 if stats[9] else None
         if slots is not None:
             candidates = []
             for fit in slots[: stats[6]]:

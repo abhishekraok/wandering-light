@@ -34,7 +34,7 @@ from wandering_light.stack_machine import run_body
 from wandering_light.stack_pbe import load
 from wandering_light.stack_pbe_eval import _matches, grade
 
-from . import stream, work
+from . import inverses, stream, work
 from .indexed import list_output, solve_indexed
 from .library import learned_words
 from .policy import Policy
@@ -306,11 +306,15 @@ def solve_batches(batches, meta):
                     relational=relational,
                 )
             previous = getattr(SOLVER, "work", None)
+            options = {}
+            if "inverse_rules" in meta:
+                options["inverses"] = inverses.align(meta["inverse_rules"], words)
             SOLVER = Solver(
                 words,
                 lazy=config.lazy,
                 profile=previous is not None,
                 cache_calls=getattr(config, "cache_calls", False),
+                **options,
             )
             if previous is not None:
                 SOLVER.work[: len(base), :, : len(base)] = previous
@@ -387,6 +391,11 @@ def main():
     parser.add_argument("--risk", type=float, default=0.0)
     parser.add_argument("--length", type=float, default=0.0)
     parser.add_argument("--joins", type=float, default=0.0)
+    parser.add_argument(
+        "--inverses",
+        type=Path,
+        help="spend the join reserve on learned inverse programs",
+    )
     parser.add_argument(
         "--timed-joins",
         action="store_true",
@@ -545,6 +554,8 @@ def main():
         )
     if args.record_work and (args.slice != "mine" or not args.lazy):
         parser.error("--record-work needs --slice mine and --lazy")
+    if args.inverses and not args.joins:
+        parser.error("--inverses needs a positive --joins reserve")
     if args.timed_joins and not (args.solve_ms and args.joins):
         parser.error("--timed-joins needs --solve-ms and --joins")
     if args.trace and (args.slice != "mine" or args.fits != 1):
@@ -577,6 +588,12 @@ def main():
         options["blocked"] = work.align(
             model["blocked"], meta["training"]["word_names"], words
         )
+    if args.inverses:
+        rules = json.loads(args.inverses.read_text())["rules"]
+        meta["inverse_rules"] = rules
+        options["inverses"] = inverses.align(rules, words)
+        meta["inverses_sha256"] = sha256(args.inverses)
+        meta["unavailable_inverses"] = len(rules) - len(options["inverses"])
     if args.cache_calls:
         options["cache_calls"] = True
     if args.record_work:

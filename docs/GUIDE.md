@@ -435,6 +435,29 @@ refits the word prices, leaving optional failure penalties unchanged.
 Use `--model "$out/student.npz" --lift --joins .1 --lazy` on new tasks.
 The student never asks for a counterexample.
 
+To [learn the backward search itself](../hypotheses/traced-synthesizing-inverses.md),
+generate inverse problems on the training split. For example, given the
+result of concatenation and the first list, ask the ordinary solver how
+to recover the second list. It uses only the model's vocabulary, with
+fixed search prices. The normal student sets prices during deployment.
+
+```bash
+fragment_run inverses "$train" "$out/inverses.json" --lift --model "$out/student.npz"
+fragment_run run "$train" "$out/backward.json" --slice tune --attempts 50000 \
+  --lift --model "$out/student.npz" --lazy --cache-calls \
+  --joins .1 --inverses "$out/inverses.json"
+```
+
+`--inverses` uses the entire join allowance for learned procedures.
+Omit it to use the original handwritten joins. Omit both join options
+for forward search only. A guess and its forward check each consume
+one attempt. A procedure can fail on a new request. Checking the
+original operation on every visible example is required for a join
+to succeed. Each rule stores the forward definition with its name,
+so a later library can safely reuse a name for a different function.
+The summary records unavailable rules. Fit the menu inside each
+training fold when testing transfer.
+
 The [work filter](../hypotheses/traced-expression-grammar.md#a-lighter-filter-on-held-out-groups)
 is optional. To learn it during the same correction pass, add
 `--record-work "$out/work.npz"` to the training search and
