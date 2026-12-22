@@ -481,3 +481,11 @@ scratch, including forward controls. Retain the result if
 each improvement still exceeds four points with less work
 and job CPU. Include comparison to shuffling and a larger
 forward allowance again if the work or paths change.
+
+The fix landed in `d08526e`. The initial regression
+fixture passed a whole definition where `FunctionDef`
+expects just the function body. With the fixture corrected,
+the tests accept the matching insertion order, reject a
+reversal and check the full charges on direct and interior
+joins. See `typed-sound.log`, `typed-order.log` and
+`typed-recheck.log`.

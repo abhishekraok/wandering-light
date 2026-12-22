@@ -80,3 +80,26 @@ removing the link to what they computed.
   Keep tune, dev and test out of all training. No locked
   test. Evidence under `checkpoints/learning-value-20261221/`
   in the main checkout.
+
+## How much is left behind?
+
+On the mining groups, the instrumented search at 10k
+attempts reproduces the original programs, actions,
+charges and grades on 100% of requests. It reaches
+78.62% in sample. Distinct, varying, fully executed
+intermediate results are available for 72.38% of
+requests. There were no serialization omissions or
+truncations. Even after sampling at most 64 examples per
+request, the candidate programs contain 36.55 times the
+word mass of the real archive. Of the alternatives,
+38.08% come from unsuccessful searches and 22.12% from
+searches that returned no answer. Independent stack
+replay on a 2% random sample reproduces 100% of the
+sampled outputs. The feature preparation also reproduced
+the real policy's normalization and vocabulary. It ran
+on separate cores while a dev archive audit ran and is
+not a timing comparison.
+
+See `launch/{harvest-src/,harvest.py,relabeled.py,learn-discarded.sh,hvprep.py,harvest-training.sh}`,
+`hv-{base,collect}.json`, `audit-hv.json`, `hv-prep.npz`
+and `hv-prep.log`.

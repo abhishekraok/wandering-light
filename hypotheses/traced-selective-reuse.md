@@ -225,3 +225,17 @@ independent regrading of each attempted task. No solver
 or data change. See `launch/{rebuild-md.sh,md-check.py,md-check2.py,check-md-again.sh}`,
 `md-training.log`, `md-training-recheck.log`, `md-training.json`
 and `audit-md-mine.json`.
+
+### Before increasing fixed-price deployment time
+
+The 20 ms timing block has finished searching. The
+corrected learner with reuse has higher median job CPU
+and elapsed than both controls. Besides the registered
+higher deadlines for the same learner without reuse,
+also give the fixed-price solver with reuse 25, 30 and
+40 ms as needed to cover both cost medians. Retain the
+same 50k ceiling, timing rules and grading. Predict at
+least a two-point advantage for learning at the first
+covering cap. This is a deployment comparison, conditional
+on access to a trained student. The indexed test remains
+the primary comparison including the cost of learning.
