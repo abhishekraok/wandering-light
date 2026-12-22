@@ -376,3 +376,41 @@ and highly regular tasks.
   Compare to the earlier unchanged-input examples to
   identify the contribution of changing inputs. Count
   the full cost of replay and generating examples.
+
+## Matching deployment time in rotated orders
+
+Repetition preserves every decision and grade. Use median
+CPU and elapsed for the entire deployment, with the
+original solver's first cap covering both. Cells include
+prediction, loading, search and grading. Changes in points
+are relative to that covering solver. The first column of
+each pair is the candidate rate, followed by the change.
+All nonlinear results use seed zero and a halfway blend
+with the original logits.
+
+| Policy | 10k | Change | 50k | Change | 4+ change at 50k |
+|---|---:|---:|---:|---:|---:|
+| Linear, all searches, small reservoir | 72.51% | +0.34 | 75.26% | +0.69 | 0.00 |
+| Linear, all failures | 72.51% | +0.69 | 74.91% | +0.34 | 0.00 |
+| Linear, no program returned | 71.82% | 0.00 | 74.91% | +1.03 | +1.77 |
+| Same, shuffled | 70.79% | −1.37 | 74.23% | −0.34 | 0.00 |
+| Nonlinear, real only | 72.85% | +1.03 | 73.88% | 0.00 | −0.88 |
+| Nonlinear, 25% | 72.85% | +1.03 | 75.26% | +1.37 | +2.65 |
+| Nonlinear, 50% | 73.20% | +1.37 | 75.26% | +1.37 | +1.77 |
+| Nonlinear, sequential | 72.85% | +1.03 | 74.57% | +0.69 | +1.77 |
+
+The most interesting linear result uses only searches with
+no submitted answer for auxiliary data. It passes the screen
+at 50k by a narrow margin. It costs 3.93% less CPU and 0.41%
+less elapsed than ordinary search at 50k. At 10k even the
+model trained only on verified programs benefits from the
+change of architecture. Its 4+ rate of 62.83% exceeds the
+61.06% with a 50% mixture. The change from discarded work
+is more promising at 50k. Test the simultaneous mixtures,
+real only and permutations on fresh seeds. Rebuild the
+no-answer comparison within the excluded source groups.
+
+Evidence in `launch/{rotation-hc.sh,hctab.py}`, `hc-paid.json`,
+`hc?b{10,50}-proof.json` and `audit-hc?b{10,50}.json`.
+Training and harvesting costs still need charging for a
+deployment claim.
