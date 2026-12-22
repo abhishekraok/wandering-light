@@ -81,3 +81,44 @@ A broader reason to try this is that a system which can
 extract feedback from its own unsuccessful exploration
 can adapt even on the first encounter with a new task.
 It cannot assume that every partial agreement is progress.
+
+## The best partial fits carry information
+
+On tune, restrict the diagnostic to verified 50k paths
+missed by the prefix. Compare mean per-program word log
+loss, normalizing by operation count. Prices use the same
+integer rounding and clipping as deployment before
+converting them to probabilities. The real and rotated
+versions both count the first cheapest program for each
+subset of shown pairs it matches. Prefer operations that
+occur in a witness for any of the largest matched subsets.
+The contrast omits operations also preferred by the
+rotated control. The fitted rules use a shared logit
+correction with L2 penalty 16, fitted only on mining
+paths still missing after the prefix. The existing price
+learner saw these mining paths, so this residual may not
+transfer to a new distribution of misses.
+
+| Change in log loss | 256 | 1024 | 4096 |
+|---|---:|---:|---:|
+| Visitation and price fit, half strength | +1.62% | +0.75% | +1.00% |
+| Also match histograms, half strength | +0.91% | −0.56% | −1.70% |
+| Also rotated histograms, half strength | +0.83% | −0.79% | −1.66% |
+| Largest subset, two price units | −2.18% | −2.17% | −4.11% |
+| Largest subset, four units | −2.55% | −2.03% | −5.80% |
+| Rotated subset, four units | +1.71% | +1.83% | +3.25% |
+| Contrast, four units | −1.94% | −1.47% | −5.32% |
+
+**The untrained rule is strongest here.** At 4096 the
+diagnostic still includes 18.60% of verified tune paths.
+It does not tell us how often adaptation will change the
+first answer. Try the ordinary and shifted best partial
+fits with the matched discount, the contrast, and the
+half-strength fitted predictor and visitation control.
+At 256 and 4096 take the four-unit discount, at 1024 use
+two units. Keep both ordinary and same-prefix restart
+controls. The supervised fit at 256 loses to the starting
+model, so drop it there.
+
+See `launch/{local-src/,local.py,partial-signal.sh,lc-prep.py,lc-fit.py}`,
+`lc-prefix.npz`, `lc-prep.log` and `lc-fit.json`.

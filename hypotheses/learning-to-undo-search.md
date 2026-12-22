@@ -321,3 +321,75 @@ a positive paired change at covered cost over the held-out
 training groups before claiming a benefit from longer paths.
 Require a separate gain over the handwritten solver before
 claiming improved accuracy over the deployed system.
+
+### Paying for context on typed chains
+
+Combining conditional prices and learned reverse steps gives
+51.40% and 50.78% on the original and changed goals. With
+only frequencies and backward search, allowing 10% more
+work gives 51.31% and 50.51%. That control still costs
+1.86% and 1.58% less elapsed. With 25% more work the
+control scores 52.07% and 51.54%, covering both costs.
+Timing changes considerably between blocks. At this larger
+cap the conditional learner used 26.99% and 27.01% less CPU.
+No evidence that the incremental gain from conditioning
+covers its own cost here. The reversal result comparing
+like policies stands. See `launch/typed-extra-{ue,ue25}.sh`,
+`ue{1,2}-proof.json` and `ue25{1,2}-proof.json`.
+
+## What transfers to held-out traced groups?
+
+**The tune result overstates the replacement value.** All
+methods use the same corresponding student per group. At
+50k, learned joins transfer well over forward search, but
+lose to the existing hand-supplied knowledge and are more
+expensive. Shortening the reverse pass hurts accuracy
+substantially on these groups. The gain over shuffled
+partners is small. Shuffling preserves the matching types
+and the selection of actions for which an inverse is known.
+It also preserves some useful pairings by chance. In
+particular the partner for addition survives in every fold.
+
+| Procedure | Solve | 4+ | Change in job CPU vs learned at same reverse allowance |
+|---|---:|---:|---:|
+| Handwritten, 128 | 74.04% | 57.72% | −3.18% |
+| Shuffled, 128 | 73.06% | 55.76% | +0.28% |
+| Cheap, 128 | 71.31% | 53.51% | −6.91% |
+| Learned, 128 | 73.65% | 56.60% | — |
+| Forward only, 50k | 70.87% | 53.09% | −18.07% |
+| Shuffled, 5k | 74.57% | 58.43% | −0.73% |
+| Handwritten, 5k | 75.69% | 60.96% | −1.72% |
+| Learned, 5k | 74.91% | 58.99% | — |
+
+With 5k reverse attempts, learned vs handwritten gives
+−0.78 points [−1.37, −0.20]. Learned vs forward is +4.04
+[3.13, 4.99] with 22.05% more CPU and 23.08% more elapsed.
+Learned vs shuffled is +0.34 [0.10, 0.64] at 0.73% higher
+CPU and 0.04% higher elapsed. These deployment comparisons
+omit the separate training pass. The table uses the short
+or long learned run as the denominator within each block.
+Intervals group by source code. All models and inverse
+profiles exclude their own scoring groups. Every return
+regraded successfully. See `launch/{cycle-holdout.sh,cycle-pool.py}`,
+`cy{0,1,2}-profile.json`, `ch{0,1,2}-proof.json`,
+`ch-pooled.json` and the corresponding audits. Follow the
+registered ladder with larger generic controls.
+
+### Multiple inverse steps
+
+No promotion. On traced tune, the new scheduler with one
+step reaches 70.10% at 10k and 74.23% at 50k. With up to
+two, four or eight steps these become 70.79% and 74.91%.
+The legacy one-step method scores 70.45% and 74.23%. The
+multi-step method gains at most 0.69 points over this control,
+and its 4+ rates of 54.87% and 65.49% are lower and tied.
+Deep joins account for 0.69% of tasks at each cap. The
+handwritten solver gives 71.48% and 73.88%. The shuffled
+control with depth four gives 69.42% and 72.85%. No method
+satisfies the speed criterion against both one-step
+controls. The new queue retains only the first admitted
+witness per predecessor, so it can drop other suffixes
+that would have fit the remaining depth. Independent
+regrading agrees on every answer. See
+`launch/{back-src/,back.py,back-tune.sh,back-check.py}`
+and `{audit-bt10,audit-bt50,bt10-proof,bt50-proof}.json`.

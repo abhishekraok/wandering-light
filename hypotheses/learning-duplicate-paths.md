@@ -88,3 +88,21 @@ at equal, 10% and 25% larger budgets on the same order
 before deciding whether this passes the screen. See
 `launch/{duplicate.py,duplicate-run.py,duplicate-pilot.sh,dp-check.py}`
 and `dp1-proof.json`.
+
+## Comparing at covered cost
+
+![Pruning against more forward work](../reports/learning-value-20261221/prune.png)
+
+Spending the saved calls deeper in the search did help
+at a fixed number of calls. The conservative filter adds
+1.70 points [1.12, 2.34] at equal cap, but needs 8.13% more
+CPU and 8.76% more elapsed on repeat. Giving forward search
+10% more calls covers both. The gain is then **+0.85 points
+[0.32, 1.38]** overall and +1.18 [0.42, 2.02] at 4+. At
+25% more forward calls the estimated gain is +0.11 points
+[−0.32, 0.53] and savings are 11.03% CPU, 9.16% elapsed.
+This misses both criteria. Stop on this initial order.
+Paths and calls reproduced exactly, independent replay
+checked all answers and timing varied considerably between
+blocks. See `launch/{typed-cover.sh,plot-prune.py}`,
+`dc1-proof.json` and `dc-paid.json`.

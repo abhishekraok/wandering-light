@@ -1428,3 +1428,23 @@ with the same cap and excluded the interrupted runs. The
 5% increase is recorded as `incoming_cap` on the new controls.
 See `launch/live-cover{,-rest,-next}.sh`, `lvx*-extra.json`,
 `audit-lvx.json`, `lvx-proof.json` and `launch/plot-live-extra.py`.
+
+## No change on a transition between sources
+
+Keep the history in every order, in **both** directions.
+For KodCode to other groups the first batch favors keeping
+it by 104.93 to 124.98 nats. For the reverse change it
+favors keeping it by 13.63 to 26.33 nats. Reconstructing
+the predictors independently gives the same decisions.
+Every program, charge in calls and grade is the same
+as retaining all previous work, 84.79% when moving out of
+KodCode and 67.94% when moving into it. Pooled incoming
+solve rate is 70.86% and 4+ solve rate is 50.98%. This
+confirms stability only. Independent regrading agrees
+throughout. Averaging over orders, the decision cost
+0.055 CPU seconds. The full jobs use 1.15% less CPU but
+0.24% more elapsed. Include the planned longer control
+before closing this question. See
+`launch/{source.py,source-shift.sh,sourcepred.py,sourcecheck.py}`,
+`sf*-source-*.json`, `sourcepred.log`, `audit-sf.json` and
+`sf-proof.json` in the same main-checkout directory.
