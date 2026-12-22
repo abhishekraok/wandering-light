@@ -569,6 +569,12 @@ reproduces the scores at matched attempts. Its own 50k comparison
 to 100k forward still costs 3.86% extra CPU and 24.65% extra elapsed
 including discovery. Keep timing claims specific to each engine.
 
+Some earlier timing rows and the `sn-paid.json` aggregation recorded
+a dirty checkout while other work was being prepared. The recorded
+solver source and adapter digests match across the entire earlier
+comparison. There were no committed fragment solver changes between
+those runs. The integrated comparison ran from a clean checkout.
+
 ### Reproduction and review
 
 The [implementation](../experiments/traced_fragments/inverses.py)
