@@ -482,3 +482,30 @@ module for confirmation. Verify rule, deployment and charge
 parity on training data. Preserve handwritten joins as the
 default. Before any dev run specify the controls and costs
 for the integrated learner.
+
+### What was learned beyond the old handwritten knowledge?
+
+**Before attribution, 2026-12-21 Pacific.** Count ordinary
+solutions and new solves by the forward operation being
+inverted. A result that uses a new rule might also be found
+by an older one. Check the same tasks after restricting the
+learned rules to the operations recognized by the original
+search and in a separate trial to all the others. Inversion
+of a learned operation counts as an additional case. Assign
+operations by forward body and signature without consulting
+success. In each case keep the original full forward
+vocabulary and learned prices. Expect a positive gain from
+the additional rules on excluded groups. Require a positive
+95% interval over source programs to call it a gain, at 10k
+or 50k with no clear loss at the other.
+
+Use the integrated engine with the inner call cache. Compare
+the full set with cheap transformations of the same fitted
+menu. Charge the full fit to all restrictions. Also let
+the strongest reduced menu have 25% more attempts at each
+budget, comparing the first cap that covers CPU and elapsed.
+Try forward only and handwritten joins on the same engine.
+If a narrower menu does as well at covered costs, describe
+the result as learning the previously supplied method.
+Keep the deployed menu frozen. This diagnosis will not
+change which operations are kept.
