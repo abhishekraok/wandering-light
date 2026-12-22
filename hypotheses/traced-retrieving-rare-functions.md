@@ -65,3 +65,43 @@ computation on previously unseen requests.
 
 The pilot source and raw evidence stay under
 `checkpoints/learning-value-20261221/` in the main checkout.
+
+## Using a new function is easier than improving a solution
+
+Of the new index entries 75.09% occur in only one earlier
+solution. Index construction from the existing traces and
+student took 1.15 CPU s and 1.24 elapsed s. Use cost 9 for
+the rows below. For static, look up the most common
+patterns. Nearest uses Euclidean distance after the
+original standardization. Parts takes the average predicted
+logit of constituent words, plus a quarter log support.
+Ridge adds the support examples' ridge kernel weights,
+dividing by the square root of support.
+
+| Menu | Tune 10k | 4+ | Tune 50k | 4+ | Correct and uses menu at 50k |
+|---|---:|---:|---:|---:|---:|
+| Original | 71.48% | 59.29% | 73.88% | 64.60% | — |
+| Static, 8 | 70.45% | 56.64% | 73.20% | 62.83% | 1.03% |
+| Parts, 8 | 71.82% | 60.18% | 74.57% | 66.37% | 8.93% |
+| Nearest, 8 | 71.48% | 60.18% | 74.91% | 67.26% | 9.97% |
+| Ridge, 32 | 69.42% | 56.64% | 72.85% | 62.83% | 19.59% |
+
+At 50k the nearest menu newly solves 1.37% and loses
+0.34%. All new solves use a retrieved function **inside**
+a larger computation on shown input sets different from
+those that supported it. On 0.69% it uses a function that
+occurred once. The larger ridge menu also newly solves
+1.37% but loses 2.41%, despite much higher call rates.
+These are associations. To test causality we need the
+single-use, internal-function and scrambled controls.
+
+The best at 10k across all screens scores 71.82%. At 50k
+the nearest menu costs 11.88% more CPU and 16.70% more
+elapsed in this order. Reordering and longer controls
+are necessary. The disabled index reproduces all grades,
+programs and attempt charges. Every regrade agreed.
+
+See `launch/{tail-ta.sh,taildict.py,tailrun.py,tdcounts.py}`,
+`tdt-index.npz`, `tdt-index.monotonic.json`,
+`ta{10,50}-proof.json`, `audit-ta{10,50}.json` and
+`ta-usage.json` in the same checkpoint directory.
