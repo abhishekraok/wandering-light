@@ -305,3 +305,47 @@ fits and compare the deployment scores to the original
 reference, handwritten, forward and type-shuffled
 controls. If just the more expensive candidate
 preserves solves, the cost criterion still applies.
+
+## Simpler discovery preserves every tune grade
+
+| Discovery schedule | Fit CPU | Elapsed | Tune 10k | 4+ | Tune 50k | 4+ |
+|---|---:|---:|---:|---:|---:|---:|
+| Full | 28.10 s | 6.08 s | 71.82% | 59.29% | 74.91% | 66.37% |
+| Fixed only | 4.23 s | 1.74 s | 71.82% | 59.29% | 74.91% | 66.37% |
+| Second set on failure | 15.30 s | 3.17 s | 71.82% | 59.29% | 74.91% | 66.37% |
+| Fixed only, shuffled | Same | Same | 66.67% | 54.87% | 72.51% | 64.60% |
+
+The selected cheaper procedure retains the 10k cap for
+each exploratory question. First sample at most 32
+argument values of each type per pool. Skip ambiguous
+questions by the collision criterion. Solve each
+remaining question on a single teaching set with fixed
+prices. Validate on a separate pool. There is no need
+for the learned student to run discovery in this variant.
+
+All menus reproduce their earlier versions byte for
+byte at the level of operator, argument position, signature,
+program and cost. Diagnostic work now excluded in all
+cases. Fixed-only gives the same grade on 100% of
+requests at both caps and the same program on 99.66%.
+It satisfies both cost thresholds for **learning**.
+At deployment its job CPU is 0.76% higher than handwritten
+at 10k and 1.43% higher at 50k, on one order. The other
+schedule misses both training cost thresholds. Independent
+grading agrees throughout.
+
+Rebuild the fixed-only variant, the full comparison with
+diagnostics removed and the controls within each excluded
+fold. Use the original model and the identical native binary
+for all deployment comparisons. Verify prior full results
+at the same cap, then compare to the new procedure with
+all the same controls including single-operation proposals
+and shuffling from its own fit. Start the cost ladder
+at 25% extra for all the controls and include 50% and
+100% extra for forward. Compare both deployment and
+learning plus one evaluation pass. The initial investment
+in the shared price model is common to every method.
+
+Evidence in `launch/{adaptive-az.sh,asclean.py,asverify.py,adaptive-test-av.sh,same.py}`,
+`az-check.json`, `av{10,50}-proof.json` and
+`audit-av{10,50}.json`.
