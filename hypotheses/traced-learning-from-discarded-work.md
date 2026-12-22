@@ -328,3 +328,51 @@ actual solvers on all tune requests.
 
 See `launch/{compile-qq.sh,setdata.py,deepset-qn.sh,setnet.py,qdiag.py,qrun.py}`,
 `qq-set.npz`, `qn-fit.json` and `qn-proxy.json`.
+
+## Changing the starting point as well as the goal
+
+**Before constructing new examples, 2026-12-21 Pacific.**
+The experiments so far ask the learner about results that
+can be obtained from the original inputs. Given a program
+such as `sum(sort(x)[:k])`, the same execution explains
+how to compute the result given the sorted list and k,
+or the prefix alone. The start state can change too.
+This generalizes [goal-conditioned supervised learning](https://arxiv.org/abs/1912.06088)
+from parts of a trajectory to parts of a tree. A corpus
+of search programs can encode many different problems,
+and expensive failed searches should be rich in training
+data of this kind. There is a risk of oversampling small
+and highly regular tasks.
+
+* Begin with verified programs from the corrected student.
+  Record the values produced at each node on the original
+  shown inputs. Regard any intermediate result as a target
+  and replace a set of its descendants by fresh variables,
+  one per distinct bound expression. Keep up to three
+  arguments, nonconstant targets, at least one priced action
+  and no exact input copies. Emit the corresponding word
+  counts from the program above this cut. Check replay after
+  substitution. Use no held-out outputs to generate examples.
+* Compare intermediate goals from the original inputs,
+  changed inputs for original goals, and allowing both
+  sides to move. Include a control that just removes
+  irrelevant inputs. Then try the same transformation
+  on a sample from the discarded work, including failures.
+  Try a maximum of 16 new questions per search with
+  deterministic sampling. Keep comparable frequency of
+  supervision across generating problems. Test a subset
+  restricted to compositions if the typical path is short.
+* Predict that seeing the state *between* operations
+  will improve solve rates on novel compositions.
+  Keep the same word vocabulary and matched target mass,
+  compare linear prices and the nonlinear teacher mix
+  at 25% or 50% auxiliary labels, identical steps, loss
+  weights and training schedule, with shuffled labels and
+  real-only controls. Screen by word loss on solutions
+  found in the original tune search, then evaluate
+  actual requests at 10k and 50k. Use the same checks
+  and decision thresholds for promotion, repeated
+  costs and independent source transfer as above.
+  Compare to the earlier unchanged-input examples to
+  identify the contribution of changing inputs. Count
+  the full cost of replay and generating examples.
