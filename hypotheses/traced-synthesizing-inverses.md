@@ -151,3 +151,18 @@ which particular functions helped on tune. A learned
 alternative to handwritten search could be useful even
 without a win over it, if it clearly beats simpler generic
 approaches and shuffling.
+
+### A cheaper attempt at discovery
+
+A single fixed-price search at 1k cuts discovery to 13.36
+CPU s, with 9.26 s measured by the monotonic clock. No
+claim about elapsed savings against the original GNU
+timing. Coverage is 23.26%, with 98.99% reconstruction
+on fresh values. On traced tune, 70.79% at 10k and
+74.57% at 50k vs 71.82% and 74.91% for full discovery
+in the same block. At 4+ these are 56.64% and 65.49%
+vs 59.29% and 66.37%. The difference at 10k exceeds the
+half-point limit. Keep full discovery for confirmation.
+Every grade checked. See `launch/{synthfast.py,inverse-fast.sh}`,
+`sfst-fit.{json,monotonic.json}`, `syt{10,50}-proof.json`
+and `audit-syt{10,50}.json`.

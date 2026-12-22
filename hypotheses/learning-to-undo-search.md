@@ -416,3 +416,28 @@ Use the first covering comparison. This can establish
 the contribution from bidirectional search. It cannot
 establish the advantage of choosing the particular partners,
 which failed its test above.
+
+### What the simpler controls buy
+
+![Cost controls for learning from cycles](../reports/learning-value-20261221/cycle.png)
+
+On held-out training groups, the 5k reverse allowance at
+50k total reaches 74.91% against 71.75% for 75k forward,
++3.17 points [2.29, 4.08]. At 4+ the change is +4.35
+[2.54, 6.28]. Job CPU falls 17.16% and elapsed falls
+20.51%. Even doubling forward work to 100k gives 72.33%.
+For the shorter allowance of 128 attempts, the first
+larger cheap-partner control covering both clocks is
+56,410 with 160 reverse attempts. It reaches 71.75%
+against 73.65%, a difference of +1.90 [1.22, 2.61].
+These measurements exclude profiling the cycles.
+
+The type-compatible shuffled control already reached
+74.82% with 10% more attempts. The covered advantage over
+shuffling is uncertain. Handwritten inverses still do
+better. Keep the comparison as evidence for searching in
+both directions. To isolate what is learned, test
+[synthesizing procedures](traced-synthesizing-inverses.md)
+instead of only searching over existing words. Regrading
+agreed throughout. See `launch/{cycle-extended.sh,cycle-pool-extended.py,plot-cycle.py}`,
+`audit-chx{0,1,2}.json` and `chx-pooled.json`.
