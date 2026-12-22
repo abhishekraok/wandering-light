@@ -382,11 +382,13 @@ path, used = solver.solve(
 ```
 
 Keep the same function order and pass the same costs to
-`rules` and `solve`. A backward guess only counts as a link
-if running the proposed forward action reproduces its target
-exactly. The reverse allowance comes out of the total call
-budget. Forward search stops at its first verified join, which
-may cost more than the cheapest program. See the
+`rules` and `solve`. A backward guess must reproduce
+the target search key under the proposed forward action.
+At a join, the solver replays the suffix on the state actually
+reached by the prefix. This checks distinctions the key can
+lose, such as dictionary insertion order. Reverse exploration
+and suffix replay both spend the shared call budget. The
+first verified join may cost more than the cheapest program. See the
 [reversal experiment](../hypotheses/learning-to-undo-search.md).
 
 To fit once more on all the submissions after the stream, run the

@@ -184,7 +184,8 @@ class TypedSearch:
         """Return the first answer and primitive call count, including failed calls.
 
         Ordinary forward search minimizes price. With optional backward links,
-        return the first verified join, charging both directions to limit.
+        return the first verified join. Both directions and the final
+        suffix replay share the same call limit.
         Indices in Cycles and inverses refer to this solver's function order.
         """
         if start == goal:
@@ -192,15 +193,30 @@ class TypedSearch:
         initial = start.search_key()
         suffixes = {}
         used = 0
+        execute = self.executor.execute
+
+        def verified(state, suffix):
+            # A search key can collapse a distinction a function observes,
+            # e.g. dictionary insertion order. Replay on the actual prefix.
+            nonlocal used
+            if used + len(suffix) > limit:
+                return False
+            try:
+                for name in suffix:
+                    used += 1
+                    state = execute(self.edges[self.index[name]][2], state)
+            except FAILED:
+                return False
+            return state == goal
+
         if inverses and steps > 0 and reverse_cap >= 2:
             if costs is None:
                 raise ValueError("inverse proposals need action costs")
             suffixes, used = self._suffixes(
                 initial, goal, costs, inverses, min(limit, reverse_cap), steps
             )
-            if initial in suffixes:
+            if initial in suffixes and verified(start, suffixes[initial]):
                 return suffixes[initial], used
-        execute = self.executor.execute
         queue = defaultdict(list)
 
         def schedule(x, path, paid, key, arrival=None):
@@ -237,7 +253,11 @@ class TypedSearch:
                     if next_key not in seen:
                         seen.add(next_key)
                         prefix = (*path, op.name)
-                        if suffixes and (tail := suffixes.get(next_key)):
+                        if (
+                            suffixes
+                            and (tail := suffixes.get(next_key))
+                            and verified(y, tail)
+                        ):
                             return (*prefix, *tail), used
                         edge = (
                             (self.index[op.name], key) if observe is not None else None

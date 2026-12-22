@@ -95,8 +95,10 @@ def test_join_requires_a_verified_inverse_and_shares_a_single_call_cap():
             reverse_cap=2,
         )
 
-    assert solve(4, 8, 2) == (("double",), 2)
-    assert solve(3, 8, 3) == (("inc", "double"), 3)
+    assert solve(4, 8, 2) == (None, 2)
+    assert solve(4, 8, 3) == (("double",), 3)
+    assert solve(3, 8, 3) == (None, 3)
+    assert solve(3, 8, 4) == (("inc", "double"), 4)
     assert solve(3, 8, 2) == (None, 2)
     # Halving 9 gives 4, but doubling that predecessor gives 8.
     assert solve(4, 9, 2) == (None, 2)
@@ -106,11 +108,11 @@ def test_join_requires_a_verified_inverse_and_shares_a_single_call_cap():
         TypedList([2]),
         TypedList([8]),
         rules,
-        4,
+        6,
         costs=prices,
         inverses={1: 2},
         reverse_cap=4,
-    ) == (("double", "double"), 4)
+    ) == (("double", "double"), 6)
 
 
 def test_backward_failures_consume_work_and_signed_zeros_do_not_merge():
@@ -134,3 +136,37 @@ def test_backward_failures_consume_work_and_signed_zeros_do_not_merge():
             costs=[1, 1],
             inverses={1: 0},
         )
+
+
+@pytest.mark.parametrize("interior", [False, True])
+def test_join_rechecks_order_sensitive_dict_items_at_the_actual_meeting_point(interior):
+    from wandering_light.function_def import FunctionDef
+
+    def make_dict(name, kind):
+        return FunctionDef(
+            name=name,
+            input_type=f"builtins.{kind}",
+            output_type="builtins.dict",
+            code="return dict(x)",
+        )
+
+    items = next(fn for fn in basic_fns.functions if fn.name == "dict_items")
+    s = TypedSearch(
+        [items, make_dict("from_pairs", "list"), make_dict("build", "tuple")]
+    )
+    costs = [1, 1, 1]
+    rules = s.rules(list, costs)
+    pairs = [("a", 1), ("b", 2)]
+    goal = TypedList([pairs])
+    cap = 3 + int(interior)
+
+    def solve(entries):
+        start = TypedList([tuple(entries) if interior else dict(entries)])
+        return s.solve(
+            start, goal, rules, cap, inverses={0: 1}, costs=costs, reverse_cap=2
+        )
+
+    # Identical dictionary keys and values can have different observable orders.
+    assert solve(pairs[::-1]) == (None, cap)
+    path = ("build", "dict_items") if interior else ("dict_items",)
+    assert solve(pairs) == (path, cap)
