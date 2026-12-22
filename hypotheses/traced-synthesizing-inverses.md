@@ -205,3 +205,53 @@ making any cost claims.
 See `launch/{inverse-folds012.sh,synthesis-pool.py,plot-synthesis.py}`,
 `syn{0,1,2}-fit.json`, `so*b{10,50}-proof.json`,
 `audit-so*b{10,50}.json` and `so-pooled.json`.
+
+### Can the solver decide when to give up on an inverse?
+
+The shorter search above reduced coverage. Some reverse
+questions need more work. Others admit a quick answer or
+contain evidence that the question itself is ambiguous.
+Spend computation on the unresolved ones. Use just the
+exploratory calls to estimate how much of the original
+argument is recoverable. For each distinct inverse input
+keep the frequency of its most common answer, sum these
+frequencies and divide by discovery mass. Low values limit
+what any deterministic program could recover on that
+sample. Test cutting problems below 80%. A high estimate
+can still hide ambiguity on new inputs.
+
+* On the mining split, measure time by stage. Try at
+  most 16, 32 and 64 values of each type for discovery
+  and separate validation, with the original unseen values
+  for diagnostics. Keep the split between roles. Use a
+  fixed search on one teaching set followed by the student
+  only if the first program fails verification, and
+  optionally a second set on failure. Compare starting
+  with the student instead and starting with a small
+  fixed budget before paying for a full attempt. Use 1k
+  for the small allowance and 10k for full work. Stop
+  on a program that passes the same 80% validation rule.
+  Include controls without the ambiguity cutoff. Use
+  the deterministic cache, no handwritten joins during
+  discovery. Check blind probes separately. Small menus
+  must retain coverage and accuracy on fresh arguments,
+  and expose the rate of failed or skipped calls.
+* Screen by fraction of full rules recovered on mining
+  with at least 95% mean accuracy on disjoint arguments.
+  Prefer the cheapest scheme within five points of the
+  best recovery rate across these schedules. If tied,
+  prefer one teaching set. Include load, generation and
+  verification in the timing and report the separate
+  diagnostic cost. Repeat the full control. On tune try
+  this scheme and the best recovery alternative with
+  exactly the same pricing, threshold, 10% reserve and
+  10k or 50k deployment as the full algorithm.
+* Predict that the adaptive schedule reduces both CPU
+  and elapsed for the learning job by at least 50% without
+  losing more than half a point overall or a point at 4+
+  at either cap. If so repeat the cheaper scheme on
+  excluded groups and compare against observed cycles,
+  handwritten, single-operation, shuffled and forward
+  baselines. Compare the entire costs for a single pass
+  and separately for deployment. Never select procedures
+  by analysis of which particular calls help tune.
