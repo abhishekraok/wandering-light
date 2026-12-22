@@ -62,3 +62,49 @@ with the structure supplied by previously verified searches.
 
 Evidence in `checkpoints/learning-value-20261221/` in
 the main checkout.
+
+## Coverage of the shared computation graph
+
+The graph clears the opportunity screen. At 10k the
+strongest first answer adds only 0.69 points net on tune.
+Perfect recognition of when to use a learned graph answer
+could add 4.81 points, of which 2.75 are beyond whole
+answer replay. These are upper bounds using grades, all
+**before paying for the graph**.
+
+| Learned prices | First correct | Any correct | 10k opportunity | At 4+ | 50k opportunity |
+|---|---:|---:|---:|---:|---:|
+| Same calls and arguments | 21.65% | 24.05% | 2.06% | 1.77% | 2.06% |
+| Change argument positions | 36.77% | 40.21% | 3.44% | 3.54% | 3.44% |
+| Also keep intermediate results | 39.86% | 42.27% | 3.44% | 3.54% | 3.44% |
+| Change arguments of compressed trees | 37.46% | 40.21% | 3.44% | 3.54% | 3.44% |
+| Allow one computed argument | 47.08% | 50.86% | 4.81% | 4.42% | 4.47% |
+| Allow larger substitutions | 47.08% | 50.52% | 4.47% | 4.42% | 4.47% |
+
+Computing one argument made the first answer right where
+ordinary search failed on 1.37% at 10k. Wrong first answers
+would have cost 0.69%. Only 0.34% had no ordinary fit.
+The hit limit affects 2.75%. Fixed prices give 46.74%
+first correct with 50.86% attainable, 4.47 points of
+opportunity. All graph fits passed replay on shown examples.
+The first compilation wrote its archive and then failed
+while printing a statistic. A fresh run after fixing the
+diagnostic reproduced all graph arrays. See
+`launch/{graphbuild.py,graphcheck.py,graphvm.py,graph-src/}`,
+`{ga,gb}.npz`, `{ga,gb}-build.log` and `gc.{rows.jsonl,json}`.
+
+### Before deciding whether this pays
+
+Test the original first fit and a prefix trying up to 256,
+1024, 4096 or 10k attempts with the graph. Try stopping
+at its first answer or requiring the answer to be sufficiently
+short relative to a cheap chart fit, using a normal search
+prefix if needed. Leave at least half of the budget to the
+ordinary search if the graph does not solve the problem.
+An attempted graph call consumes the same allowance as a
+proposed word, even if it fails type checking. Use the
+original, intermediate and single-substitution graphs.
+Include a prepared graph implementation with the same
+order and costs. Check the prefix against the independently
+graded graph results before drawing conclusions. Keep the
+previous advancement criteria.

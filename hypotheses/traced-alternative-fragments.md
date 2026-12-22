@@ -59,3 +59,37 @@ separately from the decision to expand a search node.
 
 Evidence and exploratory code under
 `checkpoints/learning-value-20261221/` in the main checkout.
+
+## Equal columns hide some better programs
+
+Replaying saved alternatives gives little room for a
+selector, even one that knew when the original was wrong.
+At 50k the program, work and independent grade agree
+with ordinary search on 100% of the original paths.
+Replacement was possible on 53.29% of held-out mining
+problems. On 37.17% a column in the chart ran out of
+space for alternatives, the store filled on 0.05% and the
+answer limit affected 0.58%. Every retained replacement
+fits the visible examples on replay.
+
+| Choice with perfect information | Tune gain | Excluded groups | 4+ on excluded groups | Risk on excluded groups |
+|---|---:|---:|---:|---:|
+| First replacement per column | +0.34 pp | +1.02 pp | +1.69 pp | 9.45% |
+| Up to eight | +0.34 pp | +1.51 pp | +2.67 pp | 19.09% |
+| Change any one operation | +1.72 pp | +1.90 pp | +1.69 pp | 6.97% |
+
+Gains are percentage points. Risk is the share where some
+replacement would lose a correct answer. The first two rows
+use the same value at the replaced node. Changing a single
+operation, including the root, may change any value except
+the final answer. It failed to match 0.90% of returned
+originals on the visible inputs when screening **whole
+programs** under a fuel cap intended for individual calls.
+All surviving proposals passed separate grading, but the
+screen may omit candidates. Repeat that row with a larger
+private screening allowance before ruling it out. The first
+two rows fall short of the three-point bar.
+
+See `launch/{shadow.py,shadow-src/,shade.py,shadow-sh.sh,editops.py,edits-src/}`,
+`sh-oracle.json`, `audit-sh{t,0,1,2}.json`,
+`se-oracle.{log,json}` and `se{t,0,1,2}.graded.jsonl`.
