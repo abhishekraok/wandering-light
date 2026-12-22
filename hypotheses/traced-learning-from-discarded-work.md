@@ -296,3 +296,35 @@ make the extra structure useful?
   late pooling helps on 4+ and depends more on the
   auxiliary examples. Do not use held-out groups or
   dev for selecting any model.
+
+## Pooling after a learned transform does not predict words better
+
+On the verified tune paths from the original 50k search,
+the most accurate word predictions still use **early**
+pooling. Each numeric row uses a halfway logit blend with
+the original linear model. Change is in word loss relative
+to that model, with rounding to the actual search costs.
+
+| Training data | Pooling | All | 4+ |
+|---|---|---:|---:|
+| Verified only | Early | −1.64% | +0.82% |
+| Plus intermediate problems | Early | **−4.44%** | **−2.36%** |
+| Shuffled labels | Early | +3.69% | +3.14% |
+| Verified only | Late | −0.72% | +0.95% |
+| Plus intermediate problems | Late | −2.69% | −2.10% |
+| Shuffled labels | Late | +4.86% | +3.72% |
+| Shuffled property columns | Late | −1.32% | +0.04% |
+| Dropped examples in training | Late | −1.99% | −1.56% |
+
+Within late pooling, scrambling the association between
+attributes of an individual example costs predictive
+accuracy. The simpler model with access only to the
+aggregates still wins this comparison. With anonymous
+leaves and no blend the best overall change is +12.03%
+with early pooling. Late pooling with dropped examples
+gives the best anonymous change at 4+, +10.47%. These
+are diagnostics conditional on success. Compare the
+actual solvers on all tune requests.
+
+See `launch/{compile-qq.sh,setdata.py,deepset-qn.sh,setnet.py,qdiag.py,qrun.py}`,
+`qq-set.npz`, `qn-fit.json` and `qn-proxy.json`.

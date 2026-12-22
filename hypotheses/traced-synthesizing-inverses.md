@@ -349,3 +349,18 @@ in the shared price model is common to every method.
 Evidence in `launch/{adaptive-az.sh,asclean.py,asverify.py,adaptive-test-av.sh,same.py}`,
 `az-check.json`, `av{10,50}-proof.json` and
 `audit-av{10,50}.json`.
+
+## Rebuilding the menu per source fold
+
+The full discovery method with diagnostics removed
+reproduces 100% of its original proposals within every
+training fold. The cheaper schedule rediscovers
+87.36–89.36% of the accepted roles using 16.72–18.53% of
+the search work. Only 60.00–70.21% have the same program as
+the original fit. Reconstruction of the retained roles
+on the independent argument pool is 98.27–99.18%. This
+is a check on individual procedures. The next test will
+measure their value on new questions in rotated order.
+
+Evidence in `launch/{discovery-az012.sh,adscore.py}`, `az?-score.json`,
+`az?-{plain,all}.json` and their `.monotonic.json` files.

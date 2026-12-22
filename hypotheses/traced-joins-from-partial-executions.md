@@ -61,3 +61,36 @@ a totally new pair of operand values without more work.
 Evidence in the main checkout under
 `checkpoints/learning-value-20261221/`, including pilot
 code under `launch/`.
+
+## Many repeated calls, little benefit in combination
+
+| Share reserved | Join method | Tune 10k | 4+ | Tune 50k | 4+ |
+|---|---|---:|---:|---:|---:|
+| None | Forward | 64.95% | 51.33% | 70.79% | 61.95% |
+| 10% | Observed pairs | 66.67% | 52.21% | 72.51% | 61.95% |
+| 10% | Scrambled | 65.64% | 52.21% | 71.82% | 62.83% |
+| 25% | Observed pairs | 67.01% | 52.21% | 72.51% | 62.83% |
+| 25% | Scrambled | 65.64% | 51.33% | 71.13% | 62.83% |
+| 10% | Handwritten | 71.48% | 59.29% | 73.88% | 64.60% |
+| 10% | Half pairs, half handwritten | 71.13% | 58.41% | 74.91% | 66.37% |
+| 10% | Half scrambled, half handwritten | 71.13% | 58.41% | 74.91% | 66.37% |
+
+At 10k the procedure ran on 21.99% of requests and spent
+the full 10% reserve on 85.94% of these. Raising the
+reserve to 25% met the two-point prediction over forward.
+Giving forward 50% more attempts gets 66.32% and 72.51%
+in the initial order. The half and quarter hybrids
+both give identical grades to scrambling at both caps.
+The quarter hybrid scores 71.13% and 74.57%. Sharing
+the larger reserve gives at best 70.79% and 74.57%.
+The [learned backward procedures](traced-synthesizing-inverses.md)
+reach 71.82% and 74.91% in a separate build.
+
+With the mechanism disabled, the new binary matches
+the original's programs, attempt and join charges and
+grades on 100% of questions. All regrades agree. Finish
+the rotated cost comparisons before deciding if there
+is a lead for observed pairs alone.
+
+See `launch/{fact.py,fact-src/,factrun.py,observed-pairs-fa.sh,observed-pairs-fb.sh}`,
+`f{a,b}{10,50}-proof.json` and `audit-f{a,b}{10,50}.json`.
