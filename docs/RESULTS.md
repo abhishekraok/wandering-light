@@ -90,6 +90,23 @@ no verified training program directly solves the problem.
 
 [Figure](../reports/learning-value-20261221/short-dev.png) · [Record](../hypotheses/traced-selective-reuse.md#deployment-on-traced-dev) · [Commands](GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
 
+### Learned functions still pay when every solver can reuse work
+
+With the cache on in every system, the simpler library
+reaches **69.00%** at 1M attempts against **66.50%** at
+1.25M for learning prices alone. The library saves 9.00%
+CPU and 4.04% elapsed over that larger search including
+all training. At equal attempts the library costs more.
+The gain is +4.33 points on 4+ steps and +2.70 where
+whole training programs cannot directly solve the task.
+
+The corrected student reaches 69.50%. Its 0.50-point
+lead over the simpler library is uncertain and costs
+21.73% extra CPU at equal cap. Fixed search at 3M covers
+both median costs with a score of 66.00%.
+
+[Figure](../reports/learning-value-20261221/full-cost.png) · [Complete cost comparison](../hypotheses/traced-selective-reuse.md#learning-with-a-common-cache-training-included)
+
 ## Learning to work backward from wasted search
 
 **Keeping track of which actions undo each other improves

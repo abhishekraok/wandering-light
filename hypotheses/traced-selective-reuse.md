@@ -342,3 +342,68 @@ Independently regrade all programs.
 See `launch/{dev-indexed-mb.sh,dev-indexed-mbx.sh,mb-pay.py}`,
 `audit-{mb,mbx}.json`, `{mb,mbx}-summary.json`, `mb-pay.json`,
 the per-job monotonic logs and raw rows beside them.
+
+## Learning with a common cache, training included
+
+![Cold cost comparison](../reports/learning-value-20261221/full-cost.png)
+
+**Promote the simpler learned library.** Both systems receive
+the same training problems, learned prices, delayed execution,
+inner cache and indexed fallback. They differ in whether
+training also learns executable functions and refits the
+prices to the compressed solutions. The library gets 1M
+attempts. Give the price learner 1.25M. The median cost
+of learning and solving once falls from 622.20 to 566.19 CPU
+seconds (−9.00%), 93.57 to 89.78 elapsed (−4.04%). In every
+block this control covers both costs. Solve rate goes from
+66.50% to **69.00%**, +2.50 points [0.78, 4.37]. On 4+
+it goes from 41.67% to 46.00%, +4.33 [1.38, 7.66]. Excluding
+goals directly solvable by the verified training archive
+gives 56.40% to 59.10%, +2.70 [0.48, 5.03].
+
+At 1M the price learner still solves 66.50% but is cheaper.
+The 1M library costs 7.66% more CPU and 4.57% more elapsed
+than price learning with the same cap in this experiment.
+This differs from [the earlier uncached comparison](traced-counterexample-teacher.md#training-and-one-dev-pass).
+A cap that covers costs on one implementation may be too
+low after a change to execution.
+
+The corrected student scores **69.50%**. Adding corrections
+costs another 21.73% CPU and 26.78% elapsed over learning
+functions at the same cap. Its +0.50 points [−0.67, 1.69]
+remains uncertain. At the first larger caps covering its
+total costs, the benefits over prices and fixed search
+remain clear.
+
+| Alternative | Cap | Dev | 4+ | Gain of corrected student | Change in CPU | Change in elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| Price learner | 2M | 66.50% | 41.67% | +3.00 [0.81, 5.31] | −30.04% | −23.47% |
+| Price and functions | 2M | 69.00% | 46.00% | +0.50 [−0.67, 1.69] | −28.43% | −25.23% |
+| Fixed | 3M | 66.00% | 42.33% | +3.50 [1.19, 5.90] | −21.56% | −3.53% |
+
+The table compares to budgets on a discrete grid.
+At 1.5M the price learner takes 104.08 s elapsed, the
+library 102.63 s, and at 2.5M the fixed solver takes
+102.57 s. All fall below 113.83 s for the corrected
+student. All reach the same scores as at the next larger
+cap. Timing varied across repeats. The 3M fixed control
+covers the medians, missing elapsed in a repeat. Both
+2M controls cover in every block. The gain over the 2M
+price learner outside whole-program replay is +3.60
+points [0.86, 6.55].
+
+Use the median of complete costs for each condition.
+Training covers collection and fits. Evaluation includes
+loading the model, solving and grading. Use identical
+warm builds in fresh processes. Separate audits and
+retrospective analysis are excluded. All fresh mining
+reproduced the trajectories, charges, fits and library.
+All repeated answers, attempts and grades matched their
+earlier versions, with independent regrading. Intervals
+are 95% paired bootstraps over source programs. The
+repeats address timing. No new test data.
+
+See `launch/{dev-indexed-mby.sh,full-repeat-mbt2.sh,full-repeat-mbt3.sh,md-check2.py,watchfit.py,mb-pay.py,plot-full-cost.py}`,
+`md{,2,3}-training.json`, `audit-{mby,mbt2,mbt3}.json`,
+`{mby,mbt2,mbt3}-summary.json`, `mb-simple.json` and
+`mb-final.json` under the same checkpoint directory.
