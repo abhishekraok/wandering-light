@@ -162,3 +162,17 @@ covers both clocks. Require a positive change from
 recomputing prices to credit using the inferred
 question for guidance. Check all eligible misses for
 coverage and independently replay submissions.
+
+Add a control before running. The existing [indexed
+solver](traced-fragment-search.md#reusing-the-search-policy-inside-inferred-list-computations)
+can supply positions and aligned values, and solve
+a separate length problem. It can also infer a filter.
+Run that solver after the identical ordinary miss with
+the same extra allowance. The new variant omits original
+inputs except for a single optional captured value,
+uses equal lengths or zip to determine length directly,
+and requires consistency across the full deduplicated
+inner problem. Do not attribute any benefit to these
+simplifications without a gain against the existing
+path. This changes when the comparison invokes indexed
+search from its usual half split.
