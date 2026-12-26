@@ -1965,3 +1965,31 @@ simpler explanations.
   the shorter 50k practice at the all-fits budget.
   Report the 25k control and external verifier reference
   too. No dev. Evidence prefix `hdp`.
+
+## A check can change what the next batch learns
+
+On order zero, dropping one example during practice
+and testing it before learning qualifies for repeats.
+At 50k on tune, showing everything scores 72.51%.
+Omitting one scores 73.20% with the check, 71.82%
+when learning even from failures. The check changes
+15.81% of later practice submissions. At the last
+affordable 75k, the checked learner reaches 73.54%,
++1.03 points [−0.71, +2.81] against showing everything.
+At the smaller 10k reference it buys 40k and reaches
+72.85% against 68.38%. Omitting half buys more search
+and reaches 72.85% and 72.16% at the respective budgets.
+
+Rebuilt all training updates using the original shown
+features and each projected path. Replayed grading on
+the projection separately. The all-visible learner
+checks its own submissions too. In the pooled comparison
+also check the price against the [loader without grading](traced-practice-horizon.md#shortening-ungraded-practice-helps-on-tune)
+if it reproduces the same searches. Give each internal
+test a control that trains even on failures at exactly
+the same deployment cap when available. The registered
+primary comparison is still with full visibility at
+the 50k reference. See
+`launch/{splitstream.py,hssrun.py,hssproof.py,self-test-stream-hss.sh}`,
+`hss0b{10,50}-read.json`, `hss0-proof.json` and
+`audit-hss*.json`. 2026-12-26 Pacific.

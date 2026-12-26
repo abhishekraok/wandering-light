@@ -1091,3 +1091,21 @@ Intervals above pair by source across all orders. See
 `launch/{proto_live.py,prcrun.py,prcverify.py,plot-effect-prior.py}`,
 `direct-price-controls-prc.log`, `prc*b*-checked.json`,
 `audit-prc*.json` and `prc-paid.json`.
+
+### What does the frozen estimate retain?
+
+A policy can match first answers by catching up late.
+Test its last estimate once on tune. Keep the memory
+and timing criteria above. Use whichever mean variants
+pass across orders on mining, including their separate
+contexts, count-only and no-function controls. Report
+the training state and frozen weights separately. The
+anonymous representation uses the same deployed policy
+loader. Rotate learners across orders and caps at 10k
+and 50k with the discovered backward rules. Charge for
+discovery, practice, deployment and grading. Training
+uses the already checked first submissions. Use the
+source bootstrap including all orders together. Test
+for preservation within half a point at each cap and
+show the intervals. No solve claim or dev run on this
+comparison. Evidence prefix `pgf`.

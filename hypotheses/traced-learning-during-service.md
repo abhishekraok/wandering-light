@@ -185,3 +185,29 @@ the work that already needs doing.
   interval to exclude a loss over one point. No training
   or decisions on tune, dev or locked test. Evidence
   prefix `warm` in the same directory.
+
+### Continuing changes the later answers
+
+For the first order, starting with **20.99% of practice**
+and keeping the learner on beats freezing it by 1.12
+points [0.39, 1.90] at the common affordable 100k,
+71.21% to 72.33%. At 4+ this is 54.63% to 56.32%.
+The continuing learner uses 1.89% less CPU and 0.54%
+more elapsed time. On requests after the first update,
+58.55% of the workload, the gain is 1.91 points
+[0.66, 3.21]. Freezing and spending 200k reaches
+72.33% too, costing more on both clocks. The continuing
+learner still trails full preparation at 50k by 1.36
+points [0.24, 2.53]. This qualifies for the repeat
+across orders.
+
+Rebuilt every estimate from its earlier submissions
+without labels. Matched all weights, training digests
+and decisions before the first update. Initially the
+independent check restarted the doubling schedule at
+zero, splitting the second resumed batch too soon. Its
+digest comparison caught this. Recomputed boundaries
+from the total work seen and reran only the audit.
+See `launch/{warmcell.py,warmrunner.py,warmproof.py,practice-and-continue-warm.sh}`,
+`warm0-{times,proof}.json`, `warm0-verify.log` and
+`warm0-check.log`. 2026-12-26 Pacific.
