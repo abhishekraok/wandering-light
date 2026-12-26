@@ -609,3 +609,28 @@ Evidence lives in `checkpoints/learning-value-20261221/` in the main checkout.
   older list interface. `launch/planned-invcut.py` reads the ID mapping.
 * See [Future work](../docs/STATUS.md#future-work) for remaining
   comparisons. There is no traced dev result for learned inverses.
+
+## Early questions save work but miss the target, 2026-12-25 Pacific
+
+The same terminal inverse learner reached 71.82% and 74.91%
+on tune. No early table improved either result. At 50k, spending
+up to 512 attempts after 64 forward proposals matched accuracy
+with 9.79% less solver CPU, 8.42% less job CPU and 6.98% less
+elapsed. At 10k this setting reached 71.48%. A smaller limit
+of 128 matched 71.82% at 10k with 3.17% less solver CPU.
+
+At 50k the larger early table charged 2.28% of actual work.
+It returned an answer early on 26.46% of requests and got
+23.02% correct this way. Forward verification rejected 98.73%
+of the early checks. The learner gained 0.34% and lost 0.34%
+of all requests versus the terminal version. Starting at 256
+instead and allowing depth two gave 74.23%. Only 0.69% of
+requests returned via more than one step. This setting saved
+15.06% solver CPU but lost accuracy and saved 11.90% elapsed.
+
+No result cleared the cost or solve thresholds. The earlier
+terminal method remains simpler. Rejected guesses never
+bypassed the forward check. Independent grading agreed. See
+`launch/{planned-early-ea.sh,meetpilot.py,meet.py,meet-src/,extra-checks.py}`,
+`ea{10,50}-proof.json`, `audit-ea{10,50}.json` and
+`extra-checks.json` in the same checkpoint directory.

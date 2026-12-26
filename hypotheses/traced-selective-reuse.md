@@ -466,3 +466,32 @@ low fuel, size limits, depth and collisions. See
 `launch/{suffix.py,suffix-src/,suffix-saq.sh,suffix-sar.sh,suffixstat.py}`,
 `v4tail.json`, `saq{10,50}-proof.json` and
 `sar{10,50}-proof.json`.
+
+## Repeating a call on a later request, 2026-12-25 Pacific
+
+Does common work span different questions? The existing
+outer cache lasts only for a single search. Before committing
+to persistent state, measure savings possible from an exact
+table of earlier executions. Keep a fixed vocabulary and
+model. Key by executable body and **values**, never by
+temporary IDs. First look at small integers, including
+failures and successful scalar results separately. Also
+measure inner calls that escape the current per-search cache.
+No cross-worker sharing, grades, goal keys or test queries.
+
+* Compare disabled and instrumented calls on tune from a fresh
+  process. Use 10k and 50k, the corrected student, 10% joins,
+  lifted words, delayed evaluation and normal call caching.
+  Include only observed work still charged by the current
+  engine. Separate whole actions and nested calls. Inclusive
+  profiles overlap, so never sum their savings. Check outputs
+  and work at deterministic caps. Timing inside a probe is a
+  diagnostic. Do not count profiler time as baseline time.
+* Predict that the popular calls are cheap. A table is worth
+  testing if repeats could explain at least 15% of solver CPU
+  at a budget or show comparable fuel savings. If so, try a
+  bounded table, compare against equivalent warmup with the
+  lookup disabled and require 10% lower solver CPU with
+  reduced whole-job CPU and elapsed. Recheck in rotated order
+  and on held-out groups before adoption. Grade every result
+  independently and preserve deterministic work and fuel.

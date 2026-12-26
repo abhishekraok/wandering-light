@@ -143,17 +143,17 @@ test untouched.
 
 **Other prepared experiments** are listed in order of likely value.
 
-* [Earlier subgoals](../hypotheses/traced-synthesizing-inverses.md#can-the-solver-act-on-its-subgoals-earlier)
-  could change the work done during search. Test whether an early
-  backward question helps subsequent forward expansion.
-* [Local reuse](../hypotheses/traced-sharing-within-programs.md)
-  prices copying a computed value inside a new program.
-  [Alternative encodings](../hypotheses/traced-recoding-solutions.md)
+* [Transfer a learned function to a new context](../hypotheses/traced-reusing-operation-contexts.md)
+  by generalizing existing program bodies. Compare with
+  [retrieval of rare functions](../hypotheses/traced-retrieving-rare-functions.md).
+* Check whether [calls made on past questions](../hypotheses/traced-selective-reuse.md#repeating-a-call-on-a-later-request-2026-12-25-pacific)
+  account for enough time to justify reuse across questions.
+* [Early subgoals](../hypotheses/traced-synthesizing-inverses.md#early-questions-save-work-but-miss-the-target-2026-12-25-pacific),
+  [joint prices](../hypotheses/traced-joint-actions.md),
+  [local reuse](../hypotheses/traced-sharing-within-programs.md),
+  [alternative encodings](../hypotheses/traced-recoding-solutions.md)
   and [rebinding saved computations](../hypotheses/traced-program-rebinding.md)
-  missed the thresholds on tune.
-* [Joint action prices](../hypotheses/traced-joint-actions.md)
-  and [retrieving rarely observed functions](../hypotheses/traced-retrieving-rare-functions.md)
-  still need live comparisons against matched controls.
+  missed their thresholds on tune.
 * [Learning from discarded work](../hypotheses/traced-learning-from-discarded-work.md)
   failed to beat shuffled labels on excluded groups. More informative
   tests would change both the starting point and the goal or compare

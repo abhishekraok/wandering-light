@@ -99,3 +99,27 @@ pseudo-observations. Check the half change.
 See `launch/{fit-plan-pl.sh,planfit.py,plandiag.py}`,
 `pl{0,1,2,t}.npz` and `pl-loss.json`. These fits overlapped
 an independent check. No timing result from them.
+
+## Joint prices did not improve live search, 2026-12-25 Pacific
+
+Changing the score of a training path did not reliably
+change which problems were solved. The best equal-budget
+tune score at 10k was the original 71.48%. At 50k,
+offering the original price table and the most probable
+component of the conditional eight-way model reached
+74.23%, vs 73.88% originally. The change was 64.60% to
+65.49% on 4+ steps. At 10k the same model gave 71.13%.
+Giving the original table 25% more attempts reached 71.82%
+and 74.57%. None met the advancement criteria.
+
+In that 50k mixture the original table produced 73.20%
+of proposals and the alternate produced 26.80%. The alternate
+delivered a correct answer on 15.12% of requests. With the
+next most probable component also available the work split
+was 71.29%, 26.76%, 1.95%. Accuracy was the same. Identical
+tables reproduced the original search paths, proposals,
+executions and grades exactly. Independent grading agreed.
+
+See `launch/{planned-trial-plan-pla.sh,planvm.py,extra-checks.py}`,
+`pla{10,50}-proof.json`, `pla{10,50}-*.rows.jsonl`,
+`audit-pla{10,50}.json` and `extra-checks.json`.

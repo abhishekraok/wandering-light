@@ -308,3 +308,38 @@ counterexample, source label or answer archive enters learning.
   the simpler price-only learner and the original fixed prices.
   Use the existing split throughout. No dev selection or
   locked test. Register the dev decision separately.
+
+### Order zero, first submissions and frozen transfer
+
+The [integrated command](../experiments/traced_fragments/explore.py)
+reproduced the simple rules in order for each exploration seed.
+The first learner starts from equal prices. It has no records
+of solutions when it first runs. It learns prices and functions
+from each previous batch of **ungraded** submitted programs.
+
+| Search | Online 50k | Online 4+ | Frozen tune 50k | Frozen tune 4+ |
+|---|---:|---:|---:|---:|
+| Forward only | 64.49% | 44.52% | 68.38% | 56.64% |
+| Shuffled inverses | 67.51% | 49.86% | 71.13% | 61.06% |
+| Handwritten joins | 71.21% | 54.78% | 70.45% | 57.52% |
+| Self-taught joins | **71.41%** | **56.18%** | **72.51%** | **64.60%** |
+| Self-taught joins, prices only | 71.16% | 55.34% | 68.73% | 55.75% |
+| Self-taught joins, no online updates | 63.47% | 43.12% | 62.54% | 48.67% |
+| Fixed prices and manual joins | 67.17% | 46.77% | 66.67% | 49.56% |
+
+The self-taught learner gains 7.94 points [6.36, 9.53] online
+against the same rules with frozen equal prices. It uses 9.35%
+less CPU and 1.03% less elapsed including discovery. Against
+forward-only learning it gains 6.92 points [5.57, 8.31] but
+uses 21.58% more CPU and 12.37% more elapsed. The online
+increment over handwritten joins is uncertain at +0.19 points
+[−0.84, 1.23]. The price-only learner is also close. These
+are **equal attempts**, conditional on stream order. Continue
+with the registered extra budgets and stream orders before dev.
+
+Grade replay matched. The rollout used a dirty checkout at
+`27a6aee` with the pending integration in `39de093`. VM and
+search source digests matched across comparisons. See
+`launch/{from-own-search-zm0.sh,zmpool.py}`,
+`explore-{0,1,2}.json`, `zm0-summary.json`,
+`zm0-*.npz`, `audit-zm0.json` and `audit-zm0t{10,50}.json`.

@@ -39,3 +39,29 @@ combination never appeared in the archive.
   No fitting on tune, dev or locked test.
 
 See `checkpoints/learning-value-20261221/` in the main checkout.
+
+## The learned library already absorbed most repetition, 2026-12-25 Pacific
+
+Only 0.57% of the compressed training paths had an eligible
+discount. Expanding learned functions raises that to 3.30%.
+Among paths with at least four expanded operations, eligibility
+is 2.57% after compression and 16.29% before. Repetition thus
+matters when deciding what to put inside a function. Little
+is left to exploit after function discovery in this archive.
+
+On tune, discounting both identical arguments and child
+references spent 12.12% of proposals on these calls at 10k.
+It changed the answer on 3.44% of requests, gained 0.00%
+and lost 0.69%, reaching 70.79%. At 50k the corresponding
+proposal share was 14.37%. It changed 2.41% of programs,
+gained 0.00% and lost 0.00%, reaching the original 73.88%
+with 2.17% more CPU. Neither half discounts nor separating
+the two kinds of sharing helped. Matched child substitution
+scored 70.79% and 73.54% and lacked an eligible peer for
+12.03% and 8.62% of links. Stop before learning how much to charge for copying.
+
+The disabled build exactly reproduced programs, attempts,
+executions and grades. Independent grading agreed. See
+`launch/{sharehist.py,share.py,share-src/,share-db.sh,extra-checks.py}`,
+`share-archive.json`, `db{10,50}-proof.json`,
+`audit-db{10,50}.json` and `extra-checks.json`.
