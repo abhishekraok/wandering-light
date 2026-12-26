@@ -180,9 +180,9 @@ locked test closed.
   predicts actions before the solver sees a solution.
   [Learning how to compare them](../hypotheses/traced-first-prices.md#the-rule-travels-better-than-the-weights)
   improves later predictions on both machines when each
-  learns locally. Transferring the weights fails. Check
-  whether direct comparison buys more correct first answers
-  and whether the effect lasts after learning begins.
+  learns locally. Transferring the weights fails.
+  [Similarity alone](../hypotheses/traced-first-prices.md#similarity-misleads-the-search)
+  increases wrong answers. Test its effect during learning.
   For [new functions](../hypotheses/traced-first-prices.md#new-functions-benefit-most-from-recoding-the-old-solutions),
   check whether retaining counts alone preserves accuracy.
 * [Waiting for agreement](../hypotheses/traced-synthesizing-inverses.md#a-live-early-check-is-cheaper-than-waiting-for-agreement)

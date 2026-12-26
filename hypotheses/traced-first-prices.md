@@ -486,3 +486,37 @@ it costs no extra calls during search.
   and beating shuffled and count-only controls for a
   claim about learning a map. No dev or locked test.
   Same evidence directory, prefix `nd`.
+
+## Similarity misleads the search
+
+![Search with prices set from demonstration similarity](../reports/learning-value-20261221/similarity-search.png)
+
+**Reject this as a standalone policy.** On tune, with
+the same learned backward steps, at 50k the anonymous
+similarity rule with multiplier 4 gets 60.14% and 56.70%
+on the separate panels. The mean is 58.42% against 62.54%
+with equal prices. The standard summary gets 58.59%.
+All strengths of both encoders lose overall at both limits.
+At the main setting the anonymous rule beats shuffling
+by 1.55 points on average at 50k and trails the signature
+means by 1.37.
+
+The largest difference is **wrong answers**. At 50k the
+anonymous rule misses 15.64% vs 15.81% and submits wrong
+programs on 25.95% vs 21.65%. Search CPU alone rises 27.39%.
+At 10k it misses 25.77% vs 27.15% and gives wrong answers
+on 20.45% vs 16.15%. Improving predictions of the operations
+used in successful paths did not suffice to reach better
+solutions. These results cannot tell us whether the
+predictions will help once the learner observes demand.
+
+The [short ungraded practice](traced-practice-horizon.md)
+reference learns both prices and functions. It reaches
+71.82% at 50k but adds 139.69% CPU and 111.86% elapsed
+relative to equal prices when charged to one tune pass.
+No fixed-cost claim from that comparison. That fit matched
+the earlier one and all returned programs passed the
+shown pairs. Independent grades agreed throughout. See
+`launch/{prototype.py,prproof.py,first-prices-prm.sh}`,
+`prm{0,1}t{10,50}-proof.json`, `audit-prm*t*.json` and
+`first-prices-prm.log`.
