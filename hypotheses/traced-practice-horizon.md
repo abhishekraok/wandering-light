@@ -879,3 +879,71 @@ solve difference is left where that too fails.
   positive lower bound for the residual and report what
   fraction of gains use combinations. No new solver
   choices. No dev. Prefix `ttreuse` in the same directory.
+
+## The functions pay off when solving new problems
+
+![Crossing call availability in practice and deployment](../reports/learning-value-20261221/when-functions-help.png)
+
+**91.46% of the measured benefit remains when new
+calls first become available at deployment.** On
+identical practice trajectories, enabling the functions
+adds 1.22 points [0.58, 1.88]. Using those functions
+during practice as well adds another 0.11 [−0.34, 0.58].
+This is an attribution result on excluded training
+sources. Practice and deployment both use the solver's
+own search. No solution metadata or external grades
+enter learning.
+
+| Calls available | Solve | 4+ | Wrong | Deployment effect in points [95%] |
+|---|---:|---:|---:|---:|
+| Neither | 73.79% | 58.29% | 19.14% | — |
+| After practice | 75.01% | 59.97% | 17.96% | +1.22 [0.58, 1.88] |
+| During only | 73.96% | 58.38% | 18.98% | — |
+| Both | 75.13% | 60.11% | 17.65% | +1.17 [0.46, 1.89] |
+
+* Comparing within each pair holds the practice
+  programs fixed, including errors. The estimator
+  expands calls into original actions for the
+  primitive statistics. At deployment normalize the
+  prices over the available actions. Enabling calls
+  changes that normalization too. New functions add
+  1.69 [0.52, 2.89] on 4+ without earlier use, and
+  1.73 [0.56, 2.93] with earlier use. Errors fall
+  1.19 [0.57, 1.81] and 1.33 [0.62, 2.04] points.
+* During practice, allowing calls changes **21.53%**
+  of submitted programs or decisions to abstain.
+  The final libraries share 51.76% of their union
+  on average across folds and orders. Even so,
+  transferring just the changed primitive estimates
+  adds 0.16 points [−0.20, 0.52]. The interaction
+  between call availability in practice and at
+  deployment is −0.05 [−0.58, 0.49]. The ratio in
+  the headline uses unrounded differences. The
+  contribution of waiting exceeds half the total
+  gain by 0.55 points [0.15, 0.96].
+* At 100k after 25k practice, enabling calls on
+  the same experience reduces total CPU and elapsed
+  1.35% and 0.74% with no calls in practice, 1.64%
+  and 0.96% with calls in practice. Both costs fit
+  in every order. The solve gains by order are
+  +0.93, +1.75 and +0.97 points for the former,
+  +0.88, +1.41 and +1.22 for the latter. Timing
+  differences are small. Each learner pays the
+  measured cost of all of its own work, including
+  input preparation, rule discovery and grading.
+* **Keep the growing learner.** Waiting uses 0.40%
+  more CPU and 0.28% more elapsed on the median.
+  At 110k, using calls throughout covers both costs
+  of waiting and leads by 0.23 [−0.24, 0.70]. The
+  cheaper implementation criterion fails. Choosing
+  when to turn on calls for other reasons remains
+  plausible.
+
+Rebuilt intermediate prices and library identities,
+crossed the final estimates, checked disabled paths
+against the earlier ungraded learners, and verified
+all deployments with the independent grader. Intervals
+pair sources across orders, conditioning on the fits.
+No dev. See `launch/{tooltime.py,tooltime_test.py,whenfunctions.py,timing-functions-tt.sh,plot-when-functions-help.py}`,
+`ttold-replay.log`, `tt-verified.json` and
+`audit-tt*.json`. 2026-12-26 Pacific.

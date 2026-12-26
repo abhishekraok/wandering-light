@@ -304,6 +304,15 @@ handcrafted search at 63.17%, the difference was
 +1.33 [−1.12, 3.76].
 [Figure](../reports/learning-value-20261221/requests-alone-dev.png)
 
+On [excluded training sources](../hypotheses/traced-practice-horizon.md#the-functions-pay-off-when-solving-new-problems),
+waiting until deployment to call learned functions
+retains **91.46%** of the improvement. With identical
+practice answers, enabling calls improves 73.79% to
+75.01%, +1.22 points [0.58, 1.88]. Enabling them
+during practice too adds 0.11 [−0.34, 0.58] at 75.13%.
+Waiting has no cost advantage.
+[Figure](../reports/learning-value-20261221/when-functions-help.png)
+
 ### Learning from submissions during use
 
 On traced training streams excluded from initial practice,

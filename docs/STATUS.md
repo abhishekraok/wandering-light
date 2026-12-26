@@ -133,8 +133,10 @@ The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16
   [Internal tests between batches](../hypotheses/traced-counterexample-teacher.md#cheaper-practice-explains-most-of-the-gain-from-internal-tests)
   changed many practice submissions but showed no clear
   benefit over ignoring the checks at matched search.
-  [Separate the value of calling functions during practice](../hypotheses/traced-practice-horizon.md#do-earlier-inventions-teach-the-learner)
-  from their value on later requests.
+  [Waiting until deployment to call new functions](../hypotheses/traced-practice-horizon.md#the-functions-pay-off-when-solving-new-problems)
+  retains 91.46% of the gain on excluded sources, with
+  no cost advantage. [Separate direct reuse from new
+  combinations](../hypotheses/traced-practice-horizon.md#can-direct-reuse-explain-the-gain).
 
 **Does the next unit of compute buy more as learning or search?**
 At a 50k deployment reference, [one practice pass and
