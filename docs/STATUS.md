@@ -212,8 +212,11 @@ locked test closed.
 * [Waiting for agreement](../hypotheses/traced-synthesizing-inverses.md#a-live-early-check-is-cheaper-than-waiting-for-agreement)
   missed the target in live search. One check at 20%
   saved 17.32% CPU and 11.35% elapsed on the ungraded
-  learner at 1M, retaining 73.88% on tune. Try that
-  rule on excluded groups.
+  learner at 1M, retaining 73.88% on tune. On [excluded
+  sources](../hypotheses/traced-synthesizing-inverses.md#the-cost-and-accuracy-of-checking-before-the-end)
+  it saves 21.58% CPU and 14.57% elapsed at 1M, with
+  76.42% falling to 76.16%. Spending the savings
+  recovers little. Keep checking at the end for solves.
 * Test [predicting the last operation](../hypotheses/traced-learning-goal-tests.md),
   [matching partial information](../hypotheses/traced-learning-join-keys.md)
   and [solving an inferred goal](../hypotheses/traced-solving-inferred-questions.md).

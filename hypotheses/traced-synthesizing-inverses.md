@@ -930,3 +930,71 @@ first covering budgets. Check per-order sensitivity and
 grouped intervals keeping all orders of a source together.
 Apply the same criteria as for the live comparison. No
 use of dev or locked test.
+
+## The cost and accuracy of checking before the end
+
+![Checking once during search and spending the savings](../reports/learning-value-20261221/early-check-budget.png)
+
+**On excluded sources, faster search comes with a
+small accuracy loss.** Across orders, the
+ungraded learner's deployment at 1M costs 21.58% less
+CPU and 14.57% less elapsed with one check at 20%.
+Solves fall from 76.42% to 76.16%, −0.26 points
+[−0.50, −0.03]. On 4+ steps the change is 63.11%
+to 62.69%, −0.42 [−0.95, 0.09]. Every order saves
+at least 18.05% CPU and 14.57% elapsed and stays
+within the registered accuracy margins. The simplicity
+of the check and the savings favor it for repeated
+use under a latency constraint. Keep the end-only
+check for solve rate.
+
+* The solver stops early on 6.80% of requests, with
+  57.52% of those answers correct. This skips 33.53%
+  of the original forward attempts. Relative to waiting
+  it rescues 0.18% of requests and loses 0.44%.
+* At **1.1M**, still affordable in every order, 76.20%
+  trails by 0.23 points [−0.46, −0.02]. Longer cases
+  lose 0.33 points. Even at 1.25M the result is 76.18%
+  and elapsed time rises 2.80% despite CPU falling 6.28%.
+  At 1.5M both clocks exceed the reference and the
+  difference is −0.13 [−0.36, 0.08].
+* Adding the same discovery and training cost leaves
+  13.34% CPU and 7.23% elapsed savings at 1M. At 1.1M
+  those become 7.39% and 3.36%. The 10% cost criterion
+  passes for deployment alone.
+
+**At 50k, stick with the original even for cost.**
+73.63% becomes 73.02%, a loss of 0.62 points
+[−0.96, −0.29] calculated before rounding, and 57.96%
+becomes 56.84% on longer cases. Savings of 10.11% CPU
+and 8.69% elapsed also miss the joint threshold.
+At the last affordable limit of 55k, the early check
+still trails by 0.42 points [−0.78, −0.08]. At 62.5k
+it gets 73.39% at −0.94% CPU and +0.75% elapsed.
+At 75k it reaches 73.65% [−0.38, 0.40 for the change]
+and costs more on both clocks. The two intermediate
+limits of 62.5k and 1.25M, each cheaper only on CPU,
+are omitted from the figure.
+
+This used the frozen submitted-path learners and
+self-generated backward steps, with 10% of the budget
+reserved for reverse search and indexing off. The early
+check uses at most 20% of the reverse allowance. When
+it misses, ordinary expansion continues and the late
+check gets what remains. Used deployment jobs in fresh
+processes, rotating the order, with the original training
+and discovery bills for the sensitivity. Checked the
+frozen policies, timers, early debits, stored prefixes,
+matching earlier 50k outcomes and independent grades.
+The paired source intervals group all orders of a request.
+
+The first run stopped at a config check that omitted the
+new mode. Another stopped on a reader treating an optional
+exit stage as an indicator. The precheck confirmed the
+field holds the stage percentage or null. Fixed the reader
+and reused the completed timings without changing the
+search. See `launch/{ptfold.py,ptocheck.py,patience.py,patience-src/}`,
+`early-return-pto{,-resume,-audited}.log`,
+`pto-{base-precheck,charge-check}.log`,
+`pto{1000,50}-read.json`, `pto*v*b*`,
+`audit-pto*v*b*.json` and `launch/plot-early-check-budget.py`.
