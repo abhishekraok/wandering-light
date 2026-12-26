@@ -72,3 +72,57 @@ from experiments on the machine. They can be wrong.
 
 Evidence and private pilots under
 `checkpoints/learning-value-20261221/` in the main checkout.
+
+## Can newly created functions run backward? 2026-12-25 Pacific
+
+**Often, but every observed case was also approachable
+one step at a time.** The two training models both
+reproduced the exact original inverse menu. Coverage
+here means the share of added functions with any
+validated backward rule, or the share of eligible
+roles (which argument to recover, with which input
+types). The last column tests recovery of at least one
+argument of a learned outermost call on actual training
+solutions. Its denominator is all verified solutions.
+
+| How the rule was found | Learner | Functions | Roles | Final argument |
+|---|---|---:|---:|---:|
+| One original operation | Corrected | 7.29% | 6.50% | 1.59% |
+| One operation including new calls | Corrected | 22.92% | 18.70% | 6.02% |
+| Compose | Corrected | 35.42% | 34.15% | 9.09% |
+| Union | Corrected | 38.54% | 37.40% | 9.66% |
+| One original operation | Ungraded | 4.17% | 2.68% | 0.82% |
+| One operation including new calls | Ungraded | 17.71% | 11.41% | 3.34% |
+| Compose | Ungraded | 22.92% | 18.79% | 2.52% |
+| Union | Ungraded | 27.08% | 24.83% | 4.37% |
+
+The union recovered an argument somewhere in 15.11%
+and 7.30% of verified training answers, respectively.
+Training used submissions in the ungraded case. Grades
+only select its diagnostic subset. All selected programs
+replayed both before and after expansion. In **0.00%**
+of either set did the union recover a final argument
+while the original library failed to recover any
+argument at the expanded root. The two arguments need
+not be the same value. A new rule can still bypass the
+search for several intermediate expressions.
+
+On newly explored operands, 100.00% of the retained
+rules were testable and passed the threshold on both
+seeds. Repeated input values across pools are possible.
+For the union, pooled within each seed, recovery was
+100.00% then 99.93% for corrected and 100.00% then 99.91%
+for ungraded. All failures were undefined predictions.
+Given roles and the base menu, composing took 0.040
+and 0.035 CPU seconds against 0.223 and 0.286 for
+single operations in the full vocabulary. The complete
+diagnostics including validation used 2.27 and 2.44 CPU
+seconds on separate cores during another experiment.
+Both learners pass the coverage test for live search.
+Rotating bodies within the same signature, recovered
+position and inverse arguments changes 86.96% and
+81.08% of the added bodies.
+
+Evidence in `launch/{compile_inverse.py,invuse.py,icperm.py,invert-new-functions.sh}`,
+`ic{v,u}-{summary,uses,direct,full,compose,hybrid,perm,disabled}.json`
+and `zdx.json` in the checkpoint directory above.

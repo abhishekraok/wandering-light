@@ -86,3 +86,33 @@ procedure that accounts for overlapping rewrites.
 
 Private evidence in `checkpoints/learning-value-20261221/`
 in the main checkout.
+
+### Specifying the diagnostic
+
+Use the source folds of the mining archive. Rebuild
+function candidates within each fold complement from
+the original induction paths or from all solved paths.
+Score both on the same held-out archive. For a price
+proxy fit a base-language classifier on that complement
+using the streaming solver's accelerated fit. Use the
+ordinary input-copy price of 3 and the library's default
+price of 13 for every new call. Charge 13 per definition
+node in this objective and one per node in the ordinary
+one. Choose by this proxy, then use minimum node count
+for the labels. The solver will refit the real prices.
+Report how often a learned function occurs last and
+below another operation, counting each separately.
+Check the 96-function library, 48 and positive gains up
+to 96. Compare the first 48 or 96 scored functions even
+where the score is negative and give the independent
+rule its original positive-only stopping variant too.
+
+Carry forward a syntax-based selection if one of its
+full or half libraries reduces held-out node count or
+proxy cost by 0.5% relative to the corresponding
+independent ranking, or if earlier stopping reduces
+library size by at least 20% with at most 0.5% loss on
+each. Use the full archive if induction sets disagree
+and report both. Keep the substitution test on the
+full training archive separate, including fresh panels.
+Behavioral matches do not affect this syntax diagnostic.
