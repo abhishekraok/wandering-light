@@ -487,3 +487,54 @@ The code verifies identical folds, endpoint solve rates,
 artifact hashes and affordability. See
 `launch/{lottery.py,plot-training-reuse.py}`,
 `rc50-proof.json` and `rc50-lottery.json`.
+
+## Cheaper practice buys a large gain at short horizons
+
+![Corrections with a smaller deployment budget](../reports/learning-value-20261221/short-search.png)
+
+**Spend the savings on more search.** On excluded sources,
+correcting during two-way practice adds 0.65 points
+[+0.13, +1.18] at 10k deployment attempts. Yet discarding
+wrong submissions during practice and allowing just twice
+as much search reaches 72.43% vs 71.12% with corrections,
+a gain of 1.32 points [+0.70, +1.95]. That saves 18.85%
+of CPU and 10.30% of elapsed time including training.
+With forward practice the same comparison gives +0.71
+[+0.10, +1.31], saving 16.43% CPU and 7.24% elapsed.
+
+| Reference at 10k | Score | Cheaper training | Last affordable | Score | CPU | Elapsed | First covering | Score |
+|---|---:|---|---:|---:|---:|---:|---:|---:|
+| Two-way repair | 71.12% | Discard | 80k | 75.17% | −4.91% | −2.36% | 160k | 75.99% |
+| Two-way repair | 71.12% | Imitate | 80k | 74.43% | −4.52% | −2.00% | 160k | 75.29% |
+| Forward repair | 70.84% | Forward discard | 40k | 72.82% | −10.35% | −4.23% | 80k | 74.44% |
+| Forward repair | 70.84% | Forward imitate | 40k | 73.23% | −9.82% | −4.64% | 80k | 74.43% |
+| Two-way repair | 71.12% | Forward repair | 40k | 73.36% | −8.50% | −5.53% | 80k | 74.75% |
+| Multipass | 71.94% | Forward repair | 320k | 76.31% | −7.95% | −0.87% | 640k | 76.73% |
+| Multipass | 71.94% | Two-way repair | 160k | 76.13% | −12.16% | −2.51% | 320k | 76.68% |
+
+Time changes use the last affordable deployment cap, relative
+to the reference, on median job costs. The first covering
+cap spends at least as much on both clocks. Imitation uses
+ungraded first submissions. All methods use backward steps
+at deployment. The learner that went through multiple
+passes also used different rules and fitting. Independent
+replay and timing checks passed for every completed cell.
+One wrapper exited during the 15k comparison. The incomplete
+cell is in `interrupted-rc10/`. The retry used a fresh
+process with the same cap and kept completed cells with
+their original bills. No partial output entered a score.
+
+**Projecting reuse.** At 1×, mixing the two-way discard
+caps at 80k and 160k to fit mean costs gives 75.43% vs
+71.12% for correcting, a gap of 4.32 points [3.42, 5.25]
+before rounding. That gap falls to 1.03 [0.45, 1.62]
+at 10× and 0.03 [−0.50, +0.57] at 100×. At 100× forward
+repair gains 0.41 points [−0.11, +0.95]. If training is
+free that gain reaches 0.57 [0.06, 1.10], but we lack a
+feasible comparison under each individual order's clocks.
+The result changes with the cost assumption. Neither
+short-search correction method earns a dev trial.
+
+See `launch/{repair-paid-rc10.sh,cost-and-orders-retry.sh,rcgrid.py,rcread.py,lottery.py,plot-short-search.py}`,
+`rc10.json`, `rc10-proof.json`, `rc10-lottery.json` and
+`repair-paid-rc10-retry.log`.

@@ -130,10 +130,12 @@ and discovery. The highest measured dev score remains 69.50%
 with the corrected student and handwritten joins. Keep the
 locked test closed.
 
-1. [Correcting mistakes](../hypotheses/traced-learning-from-corrections.md#spending-the-correction-budget-on-search-2026-12-25-pacific)
-   loses to spending the savings on double the search
-   at 50k on excluded training sources. Check the short
-   10k regime. The estimate with heavy reuse is uncertain.
+1. [Corrections](../hypotheses/traced-learning-from-corrections.md#cheaper-practice-buys-a-large-gain-at-short-horizons)
+   lose to spending the savings on double the search
+   at 10k and 50k on excluded training sources. Include
+   [reuse](../hypotheses/traced-learning-from-corrections.md#a-longer-useful-life-changes-the-training-decision)
+   explicitly in future comparisons. Its value differs
+   between corrections and more extensive practice.
 2. [Choosing half the practice set](../hypotheses/traced-choosing-questions.md#choosing-half-saves-time-across-orders-2026-12-25-pacific)
    reached 73.65% on tune vs 73.88% for full practice
    at 50k across training orders, with 36.44% less CPU and
