@@ -306,3 +306,70 @@ Training folds only. See `bind-results.json`,
 `classify-bind.log`, `classify-bind-verified.log`
 and `audit-bind*.json` in `checkpoints/learning-value-20261221/`.
 2026-12-26 Pacific.
+
+## Is it enough to learn functions of one argument?
+
+Registered 2026-12-26 Pacific. Shortening a computation
+and reducing its number of inputs are different ways
+to help search. `abs(inc(x))` shortens a chain.
+`add(x,x)` removes a choice, and so does `div(x,2)`.
+In a preliminary look at the full delayed libraries
+the simplest one-operation repeats and single constant
+bindings made up 2.31% and 19.91% of definitions.
+Longer expressions also contain repeats. One argument
+would let the learner generalize whole computations
+while avoiding new pairwise branches. On the
+[typed machine](search-learning-across-machines.md#invented-functions-cost-more-opportunities-on-typed-lists)
+only chains were available, and those hurt.
+
+* Use the same 25k ungraded delayed practice and
+  100k deployment. **Unary** learns functions of a
+  single input-dependent subtree. A copy of an input
+  counts. A closed expression with no reads does
+  not qualify as the argument. Require one typed
+  argument even when it occurs more than once. Use
+  the same compression rule and body limit. A binary
+  operation can now appear only by fixing a value
+  or by using the same argument on both sides,
+  possibly through different transformations.
+* Track the possible arguments at each node from
+  the bottom up. Closed children stay unchanged.
+  When both children depend on the inputs, keep
+  their common possible arguments. Also allow any
+  input-dependent child to stand for itself, as a
+  single parameter. Check that this gives exactly
+  the filtered exhaustive candidates on every
+  training submission.
+* Compare **reduce** (unary functions containing a
+  binary operation), **chain** (unary functions
+  without one), their union **unary**, full and
+  price-only. Match the shared trajectories and
+  controls to the earlier evidence. Recompute all
+  prices from the same statistics for each available
+  library. Check numerical policy arrays and replay
+  grades independently. Use every training fold and
+  presentation order. No dev or test.
+* Expect reduce to beat chain and contribute most
+  of the unary solve gain when averaging over both
+  orders for enabling the groups. That contribution
+  exceeds half exactly when reduce beats chain.
+  Require a positive lower bound
+  against chain at equal and covered cost. The sizes
+  and opportunities for use may differ. This compares
+  two learning procedures, it cannot establish how
+  much a single extra function would help.
+* Prefer unary to full for simplicity if the lower
+  bound against full is above −0.50 points, positive
+  over prices, 4+ improves over prices, peak numerical
+  candidate state falls at least 25% and neither
+  full-job clock rises over 5% at equal attempts.
+  Use paired 95% intervals by generating source.
+  Count all costs from preparing requests through
+  practice, deployment and grading. Use medians of
+  totals across orders and rotate launches. When
+  comparing a restricted learner with full or prices,
+  or reduce with chain, give the baseline 10%, 25%,
+  50%, 100% then doubling more search until it covers
+  both clocks. Also report cumulative candidate events
+  and the share of correct paths using an invention.
+  Evidence prefix `solo` in the same directory.
