@@ -160,9 +160,13 @@ locked test closed.
    10k reference a random half also works well. Neither
    reliably beats multipass or justifies a learned selector.
    [Stopping at a fixed update](../hypotheses/traced-practice-horizon.md#a-fixed-stopping-batch-consumes-more-of-a-shorter-stream)
-   depends on stream length. Match the fraction seen
-   and check [shorter ungraded practice](../hypotheses/traced-practice-horizon.md#shortening-ungraded-practice-helps-on-tune)
-   on excluded sources.
+   depends on stream length. A [matched early half](../hypotheses/traced-practice-horizon.md#matching-the-share-does-not-make-the-early-prefix-reliable)
+   wins only on some timing rules. With [ungraded practice](../hypotheses/traced-practice-horizon.md#shorten-ungraded-practice-before-choosing-what-to-skip),
+   shortening search on all questions raises 70.06% to
+   72.82% at the 10k forward budget. At the 50k two-way
+   budget, 73.63% becomes 74.62%. Both use less CPU
+   and elapsed. Check [learning from requests alone](../hypotheses/traced-practice-horizon.md#can-learning-from-requests-alone-beat-spending-it-all-on-search)
+   against the cost of more search.
 3. [Extra examples](../hypotheses/traced-practising-on-new-inputs.md#disagreement-does-not-transfer-as-a-selection-rule)
    help a neural learner on excluded sources, but random
    examples work about as well. The original policy wins

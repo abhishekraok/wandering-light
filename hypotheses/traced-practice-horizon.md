@@ -514,3 +514,126 @@ itself be a poor use of compute.
   This is another comparison on the same training
   folds. No dev or locked test. Evidence prefix `arr`
   in `checkpoints/learning-value-20261221/`.
+
+## Shorten ungraded practice before choosing what to skip
+
+![Varying the work spent on each training request and the requests themselves](../reports/learning-value-20261221/ungraded-subsets.png)
+
+**The information rule did not transfer.** On tune,
+when practising forward, choosing the half with
+high information and predicted chance of an answer
+gained 2.75 points. On excluded training sources the
+same choice loses 1.23 points [0.50, 2.00] at the
+primary budget. A random half is 0.73 points better
+[0.13, 1.32]. Practising on every question at 25k
+is 1.69 points better [0.98, 2.42].
+
+Each row pays for all practice and one deployment.
+The reference pays for 50k practice and 50k on
+new requests. Even the forward learner uses learned
+backward steps for deployment. No external grades
+or corrections in training. Numbers below use the
+largest tested deployment within both median costs.
+
+| Forward practice | Deployment | Solve | 4+ | Wrong | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| Full | 50k | 73.71% | 58.38% | 17.71% | — | — |
+| First half | 100k | 73.13% | 57.40% | 18.87% | −4.95% | −2.49% |
+| Random half | 75k | 73.21% | 56.93% | 18.51% | −10.93% | −2.53% |
+| Half depth | 100k | **74.17%** | 58.99% | 18.36% | −2.15% | −1.45% |
+| Most information | 62.5k | 72.43% | 56.37% | 18.48% | −7.97% | −1.01% |
+| Weighted information | 75k | 72.48% | 56.84% | 18.80% | −11.28% | −2.52% |
+
+At 50k deployment without reinvestment half depth
+loses 0.70 points. At 100k its gain of +0.45 points
+[−0.03, 0.96] is uncertain. This cap fits in every
+order. Removing the cost of constructing the common
+route leaves 2.63% CPU and 3.52% elapsed savings.
+Even the first cap covering both bills for the
+weighted choice, 200k, scores 74.04% and costs
+21.02% more CPU and 11.17% more elapsed.
+
+With the **10k deployment reference**, half depth
+buys 40k and raises 70.06% to 72.82%, +2.76 points
+[2.06, 3.49]. At 4+ it raises 52.06% to 56.93%.
+Wrong answers rise from 16.03% to 17.60%.
+Savings are 3.16% CPU and 1.81% elapsed. All
+orders fit. The early, random and weighted halves
+also afford 40k and reach 71.57%, 71.85% and
+71.34% respectively.
+
+### Two-way practice
+
+Starting at 50k deployment, half depth drops 0.37
+points [−0.79, 0.03] but saves 19.54% CPU and
+9.09% elapsed. **Reinvesting improves solves.**
+
+| Two-way practice | Deployment | Solve | 4+ | Wrong | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| Full | 50k | 73.63% | 57.96% | 17.89% | — | — |
+| First half | 100k | 73.24% | 57.68% | 18.98% | −6.58% | −3.08% |
+| Random half | 100k | 74.33% | 59.08% | 18.31% | −7.31% | −1.05% |
+| Half depth | 100k | **74.62%** | 59.74% | 18.12% | −5.08% | −2.65% |
+| Most information | 75k | 73.84% | 58.10% | 17.92% | −9.28% | −1.70% |
+| Weighted information | 100k | 74.48% | 59.83% | 18.05% | −7.52% | −0.77% |
+
+Half depth gains 0.99 points [0.50, 1.49]. Each order
+fits and improves (+1.17, +1.12, +0.68). Without
+the common grouping cost it saves 6.09% CPU and
+6.02% elapsed. The weighted half gains 0.84 points
+[0.23, 1.47] over full but only 0.15 [−0.44, 0.73]
+over random and loses 0.15 [−0.78, 0.49] to half
+depth. If every order must fit it affords 75k and
+reaches 74.04%. There is no case here for using a
+model to choose practice questions.
+
+At the 10k reference half depth pays for 40k and
+raises 70.29% to 72.89%, +2.60 points [1.92, 3.30].
+Longer programs improve from 52.29% to 56.74%.
+Wrong answers rise from 16.09% to 17.88%. CPU falls
+9.59% and elapsed falls 4.60%. The simpler half
+selections afford the same 40k. Random gets 72.58%
+and the prefix gets 71.60%.
+
+### The same budget for both practice solvers
+
+With the [registered lottery](#a-common-budget-for-ungraded-learners),
+either half-depth learner can beat full forward
+practice at 50k in expectation over orders. This
+sensitivity uses **all** measured deployment limits
+from both grids, including 80k. The reference remains
+73.71% overall, 58.38% at 4+ with 17.71% wrong.
+
+| Equally costly deployments | Half depth forward | Half depth two-way |
+|---|---:|---:|
+| One | 74.23% | 74.34% |
+| Two | 73.89% | 73.93% |
+| Five | 73.34% | 73.72% |
+| Ten | 73.16% | 73.60% |
+| Negligible practice cost | 73.00% | 73.48% |
+
+At one deployment forward improves by 0.52 points
+[0.03, 1.02] and two-way by 0.62 [0.01, 1.24].
+They reach 59.08% and 59.29% on 4+, with 18.37%
+and 18.18% wrong. Requiring expected bills to fit
+in every order brings both lower bounds below zero.
+At ten deployments forward loses 0.55 points
+[0.14, 0.97] and two-way changes by −0.11 [−0.73, 0.50].
+The weighted learner trails its own half-depth
+control at every reuse horizon under either cost rule.
+
+These comparisons reuse the same requests. Paired
+95% intervals resample sources, keep all orders
+together and condition on measured timing. Checked
+each schedule and updated model, independently
+graded submitted programs and verified full and
+prefix decisions against grouped runs that recorded
+grades. Training groups only. See
+`launch/{rankedpractice.py,vggrid.py,vgfirst.py,vgread.py,vgx.py,plot-ungraded-subsets.py}`,
+`vg-route.json`, `ungraded-folds-{vgf,vgb}.log`,
+`{vgf,vgb}{10,50}-proof.json`, `audit-vg*.json`,
+`vgxf.json` and `vgx.json` in
+`checkpoints/learning-value-20261221/`.
+The [next comparison](#can-learning-from-requests-alone-beat-spending-it-all-on-search)
+removes the need for solution metadata even for
+the practice order.
