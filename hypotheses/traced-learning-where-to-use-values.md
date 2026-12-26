@@ -61,3 +61,73 @@ than distinct values.
   dev and no locked test.
 
 Private artifacts under `checkpoints/learning-value-20261221/`.
+
+## The signal is concentrated at the final operation
+
+![Learning from intermediate values](../reports/learning-value-20261221/local-actions.png)
+
+Replaying on shown inputs matched **100%** of the selected
+verified paths. Adding local comparisons to the request and
+producer features reduces next-operation log loss by 3.71%
+[3.15%, 4.26%]. Among computed operands alone the reduction
+is 7.42% [5.90%, 8.97%]. Yet when the parent **does not**
+finish the solution, the change among those operands is
+−0.24% [−2.27%, 1.56%]. The full comparison passes the
+forecast screen. Take care with the stronger reference.
+The producer indicator by itself hurts the request model.
+
+| Event | First example | All shown pairs | All vs shuffled | All vs request alone |
+|---|---:|---:|---:|---:|
+| All | 1.29% | 3.71% | 4.13% | 1.80% |
+| Computed operand | 3.19% | 7.42% | 7.78% | 0.45% |
+| Read | 0.32% | 2.02% | 2.47% | 3.05% |
+| Literal | 1.64% | 2.75% | 3.13% | −3.94% |
+| Parent finishes solution | 2.88% | 7.43% | 7.84% | 4.68% |
+| Earlier parent | −0.20% | 0.23% | 0.64% | −0.85% |
+| Parent from initial vocabulary | 1.37% | 4.05% | 4.45% | 1.27% |
+
+Entries are relative reductions, higher is better. The first
+two columns use the request with producer as reference.
+The last column removes the producer from the reference.
+Intervals resample the generating source, with each occurrence
+of an operand counted once. The same learned vocabulary is
+shared within this diagnostic. See `launch/nextop.py` and
+`nextop1.{json,npz}`.
+
+### Before simplifying and compiling the prediction, 2026-12-26 Pacific
+
+A plausible mechanism is that knowing the result of a
+computation makes its **last** use easier to predict, but
+the connection to a distant goal is weak. The earlier
+[unary test](traced-learning-goal-tests.md) uses a fixed
+menu of operations for a whole request. Before changing
+the solver, measure what local information buys over the
+request for such a menu.
+
+* Drop producer identity from both predictors. Use the same
+  folds, features and signature-conditioned ridge estimator
+  with all edges, then separately with only parents that
+  finish the problem. Compare the first-example and full
+  versions and a within-role permutation. Report unary
+  operations separately from binary. For unary, measure
+  top-1, top-4 and top-16 recall. Report results for
+  computed operands, since a read may already be cheap
+  without special treatment.
+* Decompose logits into a part computed once per request
+  and an additive term for observed relations. Test an
+  inexpensive approximation by quantizing these relations
+  into 16, 64 or 256 clusters based on squared Euclidean
+  distance to the training vectors. Try a fixed seed and
+  one restart. Keep the linear coefficients unchanged.
+  A first-example bit mask and a full linear term are
+  alternatives. If a quantized version retains at least
+  80% of the full reduction it could make table lookup
+  cheaper. Prefer the smallest such version. Treat any
+  quantization cost as part of deployment.
+* For the live test favor a terminal menu if unary
+  predictions gain two points in top-4 recall or cut
+  log loss 2% vs request alone and shuffled among
+  computed operands at the root. Otherwise prioritize
+  a separable price in ordinary enumeration. Require a
+  change beyond an equivalent intervention that sees the
+  request alone. No trial on dev.
