@@ -253,3 +253,51 @@ on dev open pending those results.
 See `launch/{pay-practice-cs.sh,tuneprice.py,practicecontrast.py,group_qs.py,plot-shorter-practice.py}`,
 `cs-tune.json`, `qs-cs-{compare,group}.json`,
 `cs?k*.monotonic.json` and `audit-cs?k*.json`.
+
+## Before choosing which mistakes to revisit, 2026-12-25 Pacific
+
+The [strongest deployed learner](traced-counterexample-teacher.md#training-from-scratch-with-and-without-duplicated-work)
+already skips solved requests. Almost half its training
+compute goes to trying the remaining ones again after
+learning actions. Can a general sign of progress tell us
+which problems benefit from that new ability? The decision
+is between passes. The previous test stopped *within* an
+initial forward search.
+
+* Use only the mining side. At the end of the second pass,
+  try the full correction stage on requests where either
+  earlier attempt fitted the visible examples. Also check
+  a fit on the most recent pass, a newly obtained fit,
+  a changed fit and no earlier fit. Predict that a newly
+  obtained or changed fit has higher yield per attempt.
+  A stable wrong answer may be particularly amenable to
+  correction. Compare with equal fractions chosen by a
+  seeded shuffle. Use the independent search traces
+  `md-{first,second,third}` to measure opportunity before
+  rerunning any search. Count first, second and third
+  successes only once and report both marginal and total
+  retention including 4+. No assumptions about the effect
+  of training from fewer examples at this stage.
+* If either-fit retains at least 90% of **new** labels at
+  80% or less of third-stage work, prioritize selective
+  training. Otherwise take the more efficient of either-fit
+  and most-recent-fit for diagnosis and prioritize uniform
+  shortening. Fit again from the original first two logs
+  plus the chosen subset of the third, random with the
+  same size, the whole third pass or no third pass. Also
+  run the full third pass with 25k and 50k caps. Keep the
+  library and original inference settings fixed in method,
+  allowing the learned parameters to vary.
+* Compare 10k and 50k tune with a fresh full student, then
+  1M for contenders within a point at 50k. A useful saving
+  retains performance within half a point overall and one
+  point at 4+ at an unchanged deployment cap while reducing
+  total CPU and elapsed by 10%. Confirm by a live timed
+  run of all changed phases, paying for selection, refit
+  and deployment, then compare when reinvesting savings
+  at the last affordable setting and first covering setting
+  as above. Prefer a simpler uniform cap if selection
+  has no measurable advantage. Require fresh excluded
+  groups before proposing dev. No dev or locked test.
+
+Evidence under `checkpoints/learning-value-20261221/`.
