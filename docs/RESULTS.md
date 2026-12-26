@@ -322,6 +322,15 @@ inputs. Direct application of its learned functions to
 the original inputs could not solve the request.
 [Figure](../reports/learning-value-20261221/beyond-direct-reuse.png)
 
+[Learning just adjacent operations and repeated arguments](../hypotheses/traced-inventing-small-functions.md#adjacent-operations-retain-much-of-the-gain)
+reaches **74.85%** on excluded sources, against 73.97%
+for whole answers made callable. It retains 86.67% of
+the full gain over prices and uses 56.29% less numeric
+state for tracking candidate functions. Total times
+barely change. The interval still allows more than half
+a point lost against the full learner.
+[Figure](../reports/learning-value-20261221/parts-of-answers.png)
+
 ### Learning from submissions during use
 
 On traced training streams excluded from initial practice,

@@ -138,8 +138,11 @@ The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16
   no cost advantage. [Beyond old programs and single
   calls](../hypotheses/traced-practice-horizon.md#a-gain-remains-beyond-direct-reuse)
   the gain is +0.63 points [0.07, 1.21] on excluded
-  sources, +1.00 [−0.17, 2.21] on dev. Test [which
-  abstractions matter](../hypotheses/traced-inventing-small-functions.md).
+  sources, +1.00 [−0.17, 2.21] on dev. [Adjacent operations
+  and repeated arguments](../hypotheses/traced-inventing-small-functions.md#adjacent-operations-retain-much-of-the-gain)
+  retain 86.67% of the gain, using 56.29% less numeric
+  state for candidate functions. Full still wins on
+  the cost rule. Check [when to retire unused calls](../hypotheses/traced-retiring-functions.md).
 
 **Does the next unit of compute buy more as learning or search?**
 At a 50k deployment reference, [one practice pass and

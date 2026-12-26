@@ -120,3 +120,67 @@ before summing. This follow-up is exploratory.
   merit or explain a cross-machine difference by
   itself. No tuning or dev. Prefix `bind` in the same
   evidence directory.
+
+## Adjacent operations retain much of the gain
+
+![Learning from whole answers, subtrees and adjacent operations at the same search budget](../reports/learning-value-20261221/parts-of-answers.png)
+
+**Look inside the answer.** Adjacent operations and
+repeated arguments retain **86.67%** of the measured
+advantage of full pattern search over learning prices.
+Turning whole answers into calls retains just 14.67%.
+The local rule uses 56.29% less numeric state for
+candidate tracking, but misses the criterion for
+replacing full pattern search.
+
+| Source of functions | Solve | 4+ | Wrong | Gain kept | Candidate events | Peak state |
+|---|---:|---:|---:|---:|---:|---:|
+| Prices alone | 73.79% | 58.29% | 19.14% | — | — | — |
+| Whole answers | 73.97% | 58.38% | 18.95% | 14.67% | 32.63% | 43.06% |
+| Complete subtrees | 74.61% | 59.41% | 18.35% | 66.67% | 52.79% | 59.18% |
+| Local | 74.85% | 59.55% | 17.99% | 86.67% | 59.40% | 43.71% |
+| Full | 75.01% | 59.97% | 17.96% | 100.00% | 100.00% | 100.00% |
+
+All methods saw the same requests and programs on
+training folds at 25k and had 100k to solve requests
+from excluded sources. The last columns are relative
+to full. Count a candidate once per submission. Peak
+state compares the sum of per-fit peak numeric bytes
+in the candidate tables. It excludes the primitive
+learner, pattern keys and process overhead. The bound
+on capacity was the same.
+
+* Local gains **1.06 points** [0.44, 1.69] over prices.
+  Every order improves (+0.78, +1.51, +0.88) at lower
+  CPU and elapsed (median savings 1.56%, 0.97%).
+  The excess over 75% of the full gain is +0.14
+  [−0.18, 0.45]. Compared to full the difference
+  is −0.16 [−0.51, 0.15]. Local spends 0.23% more CPU
+  and 0.15% less elapsed overall. At first covering
+  cost, giving full 110k yields 75.19%, a gap of
+  −0.34 [−0.70, −0.02]. No material time saving.
+* Local beats whole answers by +0.88 [0.27, 1.51].
+  Giving the learner all complete subtrees instead
+  of just the root already gains +0.63 [0.21, 1.07].
+  At 110k the price baseline covers both complete
+  subtree methods, scoring 73.88%. Whole answers
+  gain +0.10 [−0.40, 0.60], complete subtrees +0.73
+  [0.11, 1.36]. Full at 125k covers both at 75.29%.
+* Menu sizes differ. Whole answers, complete
+  subtrees and local export 42.48%, 84.72% and
+  99.65% as many definitions as full. They recover
+  32.18%, 60.07% and 73.03% of full's definitions.
+  On correct submissions 14.77%, 29.14%, 41.19%
+  and 38.46% use a new call respectively, including
+  full last. Popularity alone does not predict which
+  library solves more problems.
+
+All restricted candidate sets matched the independent
+filtered enumeration. Practice paths, fits and the
+original deployments reproduced exactly. Independent
+grading agreed on every returned program. Paired 95% intervals
+resample generating sources with orders together.
+No dev. See `launch/{twig.py,twig_test.py,twigrun.py,twigverify.py,twigtest.py,plot-parts-of-answers.py}`,
+`twig-preflight.log`, `parts-twig.log`,
+`twig-verified.json` and `audit-twig*.json`.
+2026-12-26 Pacific.
