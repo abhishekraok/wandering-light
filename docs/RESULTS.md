@@ -290,6 +290,19 @@ update in isolation has an uncertain effect.
 
 [Figure](../reports/traced-open-search-20261220/growth.png) · [Record](../hypotheses/streaming-function-discovery.md) · [Run it](GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
 
+### Learning from submissions during use
+
+On traced training streams excluded from initial practice,
+[one update](../hypotheses/traced-learning-during-service.md#continued-learning-beats-a-longer-frozen-search)
+beat giving the frozen solver 10% more attempts. Solve rate
+rose from 71.72% to 72.45%, +0.73 points [0.27, 1.19], and
+wrong answers fell from 19.73% to 19.16%. Both started with
+20.95% of full practice. Updating used 5.82% less CPU and
+2.70% less elapsed time. More extensive preparation still
+did better at 73.71%. [Changing primitive prices and updating
+reusable functions](../hypotheses/traced-learning-during-service.md#an-update-helps-through-both-prices-and-functions)
+both helped. [Figure](../reports/learning-value-20261221/learning-or-more-search.png)
+
 ## Traced values — learning without an answer archive
 
 **Starting all operations at equal price, learning from first

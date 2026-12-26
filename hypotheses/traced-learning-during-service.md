@@ -432,3 +432,56 @@ the same folds and orders, search limits and bootstrap
 by source. This is a conditional attribution along a
 particular path. No speed or dev claim. Evidence prefix
 `wrt`. 2026-12-26 Pacific.
+
+## Continued learning beats a longer frozen search
+
+![After a short start the update improves answers and reduces mistakes at lower cost](../reports/learning-value-20261221/learning-or-more-search.png)
+
+**Keep updating when there was little time to prepare.**
+On the [same streams](#one-update-improves-the-remaining-answers)
+of excluded training sources, the frozen solver with
+10% more attempts is the first to spend at least the
+continuing learner's CPU and elapsed time. Both pay for
+20.95% of the usual initial practice. The continuing
+learner uses 5.82% less CPU and 2.70% less elapsed.
+It improves first-answer solve rate by **0.73 points**
+[0.27, 1.19] and lowers wrong answers by 0.57 points
+[0.16, 0.97]. Per-order gains are +0.97, +0.44,
++0.78. Both clocks fit in every order.
+
+| Requests | Freeze 110k | Update 100k | Change in points, 95% |
+|---|---:|---:|---:|
+| Whole stream | 71.72% | 72.45% | +0.73 [0.27, 1.19] |
+| Before update | 72.23% | 72.04% | −0.19 [−0.38, −0.04] |
+| After update | 71.34% | 72.75% | +1.41 [0.64, 2.20] |
+| 4+ throughout | 55.15% | 56.04% | +0.89 [0.05, 1.76] |
+| 4+ after update | 55.21% | 56.99% | +1.78 [0.38, 3.25] |
+| Wrong throughout | 19.73% | 19.16% | −0.57 [−0.97, −0.16] |
+
+The initial loss is expected because freezing gets
+more search even before the update. Afterward the
+continuing learner uses earlier submissions including
+incorrect programs. It never revises those answers.
+This passes the registered **solve** criterion. The
+savings miss the 10% cost criterion. At equal 100k
+limits freezing still costs 1.16% more CPU but
+uses less elapsed time (updating takes 1.50% more).
+Full forward preparation remains ahead on overall
+accuracy at 73.71% with more preparation time.
+
+The refined comparison replaces the coarse 200k
+covering point for this question. Repeated serving
+and grading, including any online learning, from the
+same prepared states. Used the original plus two
+new timings at 100k, two new timings at 110k,
+summed folds within a run, then took medians within
+each order and across orders. Reproduced submitted
+programs, grades, work and refreshed weights at 100k.
+Source-paired 95% intervals condition on the observed
+trajectories. Different early requests could change
+the update. No dev or locked test.
+
+See `launch/{wcost.py,wcerr.py,plot-learning-or-more-search.py}`,
+`matching-freeze-wcost.log`, `wcost-proof.json`,
+`wcost-detail.json` and `audit-wcost*.json` in
+`checkpoints/learning-value-20261221/`.
