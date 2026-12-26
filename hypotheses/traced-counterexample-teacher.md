@@ -1195,3 +1195,52 @@ the fitted learners and do not adjust for trying several
 schedules. See `launch/{stagefold.py,stages.py,train-fresh-sfv2.sh}`,
 `train-fresh-sfv.log`, `sfvf*-train.json`, `sfv50-read.json`
 and `audit-sfv50*.json`.
+
+### What did a single pass learn?
+
+The one-pass control is ahead at a smaller bill in the
+first 50k comparison. [The earlier 50k study](traced-stream-learning.md#confirm-whether-learning-during-work-improves-the-next-policy)
+compared practice at fixed prices with a stream of updates.
+Here separate *what the learner retains* from when it
+solved the problems. Also ask how much its shorter training
+still buys when amortized over more work. Do this before
+testing a frozen recipe on dev.
+
+* Use only the existing 100k single-pass harvest from
+  each training fold. Keep the original first-fit grades.
+  Fit prices with the same objective and lifted vocabulary,
+  omitting library induction. Compare to the trained
+  library and the initial fixed solver. Use the existing
+  held-out 50k deployment with the library as reference.
+  Reinvest in price-only and fixed controls on the same
+  deployment grid. Pay for training and verification
+  wherever used. Also check fixed and price-only against
+  the larger 400k deployment with the library. Sum folds.
+  Charge the same original mining bill to both learners.
+* Apply the [whole-program replay test](traced-open-search.md#the-contribution-of-executing-learned-functions)
+  to the union of the full corrected teacher and single
+  pass's verified training programs in each fold. An
+  excluded task is outside replay only if no full
+  program from either harvest solves it unmodified.
+  Report single pass at 400k vs full practice at 50k,
+  also with the first covering controls above.
+  Keep this extra diagnostic separate from the
+  solver and its bill.
+* Predict the one-pass learner beats fixed after covering
+  the cost of training at 400k. At 50k covering training
+  matters more. Expect less than a point over the price
+  learner. Require a positive lower paired 95% bound by
+  source and positive 4+ movement at covered cost for
+  an improvement. Compare mistakes versus misses.
+* Estimate the effect of reuse on the existing schedules.
+  Use the reference at 50k, then 1M and 10k, with the
+  training bill paid once every 1, 2, 5, 10, 20 or
+  100 deployments and the limiting case of free practice.
+  Within each reference grid choose the largest alternative
+  cap within both budgets. Also estimate a lottery of
+  adjacent whole-deployment caps that fits in expectation
+  using the same measured clocks. Compare both to the
+  original reference at its stated cap. Predict less
+  than half the initial improvement after ten uses of the
+  learner. Keep estimates separate from measured runs.
+  This assumes the same deployment distribution throughout.

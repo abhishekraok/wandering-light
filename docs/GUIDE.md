@@ -205,6 +205,30 @@ The switch works during mining and with `--lazy`, including the
 list subproblems. Use the same flag on both solvers to compare
 learning at the same execution speed.
 
+For the [single-pass comparison](../hypotheses/traced-counterexample-teacher.md#one-pass-and-a-larger-deployment-on-excluded-sources),
+start with the lifted vocabulary and backward joins. Search
+each mining request once. Keep verified first submissions,
+then learn the functions and prices together. No earlier
+checkpoint or extra examples are needed. With the variables
+from this section, run from the wandering-light root.
+
+```bash
+fragment_run run "$train" "$out/once.json" --slice mine --attempts 100000 \
+  --lift --joins .1 --lazy --cache-calls
+fragment_run policy "$train" "$out/once.npz" "$out/once.rows.jsonl" \
+  --lift --library-size 96
+fragment_run run "$train" "$out/once-tune.json" --slice tune --attempts 400000 \
+  --lift --joins .1 --lazy --cache-calls --model "$out/once.npz"
+fragment_run audit "$train" "$out/once-check.json" \
+  "$out/once.json" "$out/once-tune.json"
+```
+
+This checks the recipe on the tuning groups. The reported
+comparison measures new fits on complementary groups of mining
+data. Its 400k deployment limit was affordable after charging
+for each learner's entire training run. The limit that fits
+a given budget changes with how often the model is reused.
+
 The [stream learner](../hypotheses/traced-stream-learning.md) starts from
 fixed prices. It answers each training problem once. It fits prices on
 past submissions after 12.5%, 25% and 50% of the shuffled source groups.
