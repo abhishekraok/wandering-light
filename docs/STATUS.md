@@ -131,9 +131,10 @@ The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16
   There is no clear gain at 50k. Compare to ordinary
   shorter practice, ignoring the check, and [checking
   between batches](../hypotheses/traced-counterexample-teacher.md#can-internal-checks-teach-the-next-batch).
-* Check [learning when to apply new functions](../hypotheses/traced-pricing-compositions.md#before-checking-excluded-sources)
-  with no extra fitted weights, and [retaining context
-  only after reuse](../hypotheses/traced-first-prices.md#can-the-learner-wait-before-allocating-memory).
+* [Tying the prices of new functions](../hypotheses/traced-pricing-compositions.md#fewer-fitted-parameters-do-not-make-search-cheaper)
+  removes 32% of fitted conditional weights but increases
+  search cost. Check [delaying storage until reuse](../hypotheses/traced-first-prices.md#a-second-use-earns-a-context-estimate)
+  while learning from ungraded answers.
 
 **Does the next unit of compute buy more as learning or search?**
 At a 50k deployment reference, [one practice pass and

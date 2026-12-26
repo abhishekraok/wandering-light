@@ -189,3 +189,75 @@ then reused the timings. See `launch/{snap.py,snapfit.py,snapdict.py,snverify.py
   assignments before crediting the inherited adjustment.
   Use the registered two-clock comparison for each rule,
   paying for training in full. Prefix `snf`.
+
+## Fewer fitted parameters do not make search cheaper
+
+![Tying during training and adding functions afterwards](../reports/learning-value-20261221/fitting-or-attaching.png)
+
+**Keep the independent fit.** On the corrected teacher,
+tying each new function's weights to the arithmetic mean
+of its parts removes 32% of free conditional parameters
+in each fold. The final policy still uses the same size
+arrays. At equal search limits the point estimates clear
+the parameter criterion, but the paired intervals admit
+losses larger than half a point.
+
+| Deployment | Independent | Tied | Change in points [95%] | Independent 4+ | Tied 4+ | Total CPU | Total elapsed |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 10k | 71.94% | 71.80% | −0.15 [−0.89, 0.59] | 54.63% | 54.35% | +0.64% | +0.37% |
+| 50k | 75.69% | 75.45% | −0.24 [−0.96, 0.47] | 60.96% | 60.53% | +0.77% | +0.41% |
+
+Deployment alone takes 7.72% and 5.77% more CPU and
+6.33% and 4.61% more elapsed respectively. The first
+independent fits covering both total clocks reach 72.87%
+at 12.5k and 76.04% at 62.5k. The differences for tying
+are −1.07 [−1.88, −0.29] and −0.58 [−1.33, +0.15].
+
+### Adding calls to frozen prices does less than refitting
+
+First **leave all of the old operation prices alone**.
+Keep the one-pass 100k verified harvest. Add the new
+calls with prices estimated from frequency plus the
+average request adjustment of their constituent operations.
+
+| How to handle the new calls | 10k | 4+ | 50k | 4+ |
+|---|---:|---:|---:|---:|
+| No new calls | 70.24% | 51.97% | 73.16% | 56.60% |
+| Constant | 70.34% | 52.67% | 73.65% | 57.58% |
+| Frequency only | 70.38% | 52.39% | 73.70% | 57.44% |
+| Frequency and a shuffled mean | 70.04% | 51.97% | 73.60% | 57.16% |
+| Frequency and the mean | 70.58% | 52.25% | 73.89% | 57.87% |
+| Refit all weights jointly | 70.87% | 53.65% | 74.72% | 59.83% |
+
+At 50k the mean gives +0.73 points [0.14, 1.35] over
+no calls. It takes 0.73% less total CPU and 0.41%
+more elapsed time. At the first cap covering both clocks
+for no calls, 62.5k, that advantage shrinks to +0.34
+[−0.33, 1.01]. At 10k the corresponding gains are +0.34
+[−0.44, 1.13] and −0.39 [−1.23, 0.44] against 15k.
+
+The 50k comparison to frequency alone gives +0.19
+[−0.30, 0.70], and to the same adjustment shuffled
+within argument types +0.29 [−0.34, 0.91]. There is
+no convincing evidence that the inherited adjustment
+helps. Refitting the model with the new functions costs
+little and leads by 0.83 points overall and 1.97 on
+longer programs at 50k. This matters when the training
+paths are available.
+
+### Checks and scope
+
+Excluded each group of training programs before the
+first search. Matched the independent final estimates
+to the corrected learners, verified that additional
+calls preserve every old price in the frozen comparison,
+checked the control permutations and replayed grades.
+Single timing per fold and limit. Each variant pays
+for all shared searches, grades, fits and its own
+deployment. Independent checking is separate. No dev.
+
+See `launch/{composefold.py,jc.py,jccheck.py,snap.py,snapfit.py,snapdict.py,snverify.py,sneval.py}`,
+`launch/{frozen-prices-snf,tied-fit-jcf}.sh`,
+`jcf*-check.json`, `{jcf,snf}{10,50}-read.json`,
+`audit-{jcf,snf}f*.json`, `frozen-prices-snf.log` and
+`tied-fit-jcf.log`. 2026-12-26 Pacific.
