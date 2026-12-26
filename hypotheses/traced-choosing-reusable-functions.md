@@ -170,3 +170,67 @@ for all variants, including held-out splits.
 See `launch/{invention.py,library_dp.py,taildict.py}`
 and `lf-library.json` under the checkpoint directory
 above.
+
+## Sharing a computation without sharing its syntax
+
+**This crosses the diagnostic threshold for functions seen
+in multiple programs.** Consider a solver that has learned
+to count list elements at even indices, starting at zero.
+It can use that call to replace taking a length, dividing
+by two and rounding up. That substitution in the training
+archive passed both fresh inputs and grading. A rewrite
+can shorten the search description while making the
+underlying execution more expensive.
+
+The expanded training programs replayed on 99.32% of
+requests under the native probe budget. Multiple-use
+candidates had a matching call at a different site or
+with different syntax on 31.14% of requests. 79.46% of
+these matches came from functions with no direct syntactic
+support in the request. Try fresh inputs from up to two
+compatible mining requests from other generating parents.
+Only a new typed argument tuple with a defined local
+target counts. The enclosing solution can fail there.
+If the proposed call fails to run there, it disagrees.
+
+| Candidate pool | Agreed on fresh inputs | Failed | No fresh evidence | Matching CPU |
+|---|---:|---:|---:|---:|
+| Repeated | 57.26% | 42.29% | 0.45% | 4.87 s |
+| Single use | 60.35% | 39.45% | 0.21% | 11.24 s |
+
+Each trial adds only substitutions from its own pool.
+Select by marginal node savings, rewrite, grade **the
+whole changed solution** and revert failed changes.
+Compare against syntax-only marginal selection from the
+same candidate set. The new-encoding column includes a
+different expanded tree, even when tied in length.
+
+| Pool | Size | Verified new encoding | Rejected among changes | Additional nodes saved |
+|---|---|---:|---:|---:|
+| Repeated | Half | 4.03% | 1.39% | 0.87% |
+| Repeated | Full | 4.66% | 4.65% | 0.87% |
+| Single use | Half | 4.26% | 6.25% | 0.05% |
+| Single use | Full | 5.57% | 2.97% | 0.29% |
+
+All of these changes fit the visible pairs. Grading
+rejected some on other examples. With repeated functions,
+3.75% and 4.43% became strictly shorter through a verified
+substitution at half and full size. Both libraries kept
+87.50% of the corresponding syntax-only choices. This
+is a description of training labels. The labels use
+the original training feedback. No evidence of transfer
+yet. The diagnostics ran on separate cores in parallel
+with other timings.
+
+For live search use the repeated pool at both sizes.
+Compare the selected functions with only their syntactic
+labels, the same library with verified new labels, and
+original marginal functions with the new labels wherever
+possible. Also try choosing and assigning labels from
+matches on the original examples alone, still grading
+each changed answer in full. No ungraded substitution
+enters training. Keep the earlier solve screen. The
+single-use pool falls short on savings.
+
+See `launch/{semantics.py,sem_transfer.py,library_dp.py,invention.py}`
+and `lf-{compare,tail}.json` in the same directory.
