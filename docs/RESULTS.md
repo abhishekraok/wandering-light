@@ -147,6 +147,21 @@ Handwritten joins give 68.11% and 69.50% respectively.
 
 [Figure](../reports/learning-value-20261221/backward-dev.png) · [Training, timing and uncertainty](../hypotheses/traced-learning-without-requests.md#frozen-dev-transfer-with-training-charged-2026-12-25-pacific)
 
+### The cost of correcting training mistakes
+
+Giving a one-pass learner a second chance after a wrong
+answer raised the solve rate for 4+ step requests from
+57.91% to 59.46% at the same deployment cap. **Spending
+the savings from discarding mistakes on longer search
+did better.** On excluded training sources, 100k attempts
+without correction give 75.60% overall and 60.67% on 4+,
+vs 74.53% and 59.46% at 50k with correction. Total CPU
+falls 11.45% and elapsed 6.46%. The comparison charges
+training to one deployment workload. With more reuse
+the difference becomes uncertain.
+
+[Reuse and cost](../reports/learning-value-20261221/repair-paid.png) · [Record](../hypotheses/traced-learning-from-corrections.md#spending-the-correction-budget-on-search-2026-12-25-pacific)
+
 ### Learning backward steps, prices and functions without grades
 
 On first encounters in the training stream, learning from ungraded

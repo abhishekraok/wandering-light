@@ -130,16 +130,14 @@ and discovery. The highest measured dev score remains 69.50%
 with the corrected student and handwritten joins. Keep the
 locked test closed.
 
-1. [Price one-pass corrections](../hypotheses/traced-learning-from-corrections.md).
-   On excluded training sources correction reaches 74.53%
-   vs 74.12% for discarding mistakes at 50k. The larger gain
-   on longer programs still has to repay the training cost.
-   Give the cheaper learner more attempts until it covers
-   both CPU and elapsed time.
+1. [Correcting mistakes](../hypotheses/traced-learning-from-corrections.md#spending-the-correction-budget-on-search-2026-12-25-pacific)
+   loses to spending the savings on double the search
+   at 50k on excluded training sources. Check the short
+   10k regime. The estimate with heavy reuse is uncertain.
 2. [Choose which mistakes to pursue](../hypotheses/traced-choosing-what-to-practise.md).
    Continuing on wrong early answers held tune accuracy at
    74.23% in the first order. A smaller uniform budget tied.
-   Rotate training orders before deciding if selection pays.
+   Rotate orders and compare [choosing the questions](../hypotheses/traced-choosing-questions.md) before search.
 3. Check [practice on new inputs](../hypotheses/traced-practising-on-new-inputs.md)
    and [substituting functions by behavior](../hypotheses/traced-choosing-reusable-functions.md)
    on excluded sources. Both reproduce the tune pilots from
@@ -150,6 +148,8 @@ locked test closed.
 
 **Other registered comparisons on training data**
 
+* Check the value of predicting [when an intermediate result can help](../hypotheses/traced-learning-completion-costs.md)
+  and [which inputs to read](../hypotheses/traced-learning-input-dependencies.md).
 * Test [predicting the last operation](../hypotheses/traced-learning-goal-tests.md),
   [matching partial information](../hypotheses/traced-learning-join-keys.md)
   and [solving an inferred goal](../hypotheses/traced-solving-inferred-questions.md).

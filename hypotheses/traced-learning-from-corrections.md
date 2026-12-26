@@ -333,3 +333,70 @@ See `launch/{repair-folds-ro0.sh,repair-folds-ro1.sh,repair-folds-ro2.sh,rostat.
 `rr*-training.json`, `ro-pooled.json`, `ro-plus.json`,
 `ro*.monotonic.json` and `audit-ro*.json` under the
 checkpoint directory above.
+
+## Spending the correction budget on search, 2026-12-25 Pacific
+
+![Correction under different amounts of reuse](../reports/learning-value-20261221/repair-paid.png)
+
+**When training serves one evaluation workload, spend the
+extra compute on the next request.** Rejecting a wrong
+training submission and doubling the deployment cap to
+100k scores **75.60%** vs **74.53%** with correction at
+50k. The advantage is 1.07 points [0.51, 1.64]. It still
+saves 11.45% CPU and 6.46% elapsed time. Forward-only
+training gives the same result qualitatively, **74.82%**
+vs **73.89%**, +0.93 [0.31, 1.55], using 8.51% less CPU
+and 4.15% less elapsed. Both use the self-taught backward
+rules at deployment. On 4+ the scores are 60.67% vs
+59.46% and 59.93% vs 58.99% respectively.
+
+These are the last cheaper comparisons on both clocks.
+The registered first caps **covering** both clocks give
+the following estimates. Each row holds the reference
+at 50k. The difference is reference minus the longer
+comparison in percentage points. Brackets give 95% paired
+intervals over generating programs. Costs are changes for
+the reference. A negative cost means that the longer
+comparison received more compute.
+
+| Reference | Longer comparison | Reference solve | Longer solve | Gain [interval] | 4+ gain | CPU | Elapsed |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Repair | Discard 200k | 74.53% | 76.21% | −1.69 [−2.37, −1.03] | −2.34 | −2.14% | −0.84% |
+| Repair | Imitate 200k | 74.53% | 75.56% | −1.04 [−1.81, −0.29] | −1.97 | −1.31% | −0.91% |
+| Forward repair | Forward discard 200k | 73.89% | 75.73% | −1.83 [−2.57, −1.11] | −2.43 | −7.60% | −4.89% |
+| Forward repair | Forward imitate 200k | 73.89% | 75.61% | −1.72 [−2.57, −0.89] | −2.29 | −7.39% | −4.07% |
+| Repair | Forward repair 200k | 74.53% | 75.87% | −1.35 [−2.06, −0.66] | −2.48 | −6.53% | −3.27% |
+| Multipass | Forward repair 800k | 75.69% | 76.81% | −1.12 [−2.18, −0.07] | −2.48 | −19.26% | −18.24% |
+| Multipass | Repair 400k | 75.69% | 76.72% | −1.02 [−2.06, 0.00] | −2.06 | −4.63% | −8.71% |
+
+Here forward describes training. Unmarked one-pass
+learners use backward rules at both stages. The original
+multipass learner uses handwritten joins at deployment.
+Its cheaper replacements with 200k attempts reach
+75.87% and 76.36%, respectively. Both intervals against
+multipass still include zero at this cheaper point.
+None of this isolates the number of training passes
+from the change in initialization, learner or rules.
+
+**Reusing the trained solver narrows the gap.** Divide
+each order's training cost by the assumed amount of
+reuse, add its deployment job and take medians. At 5×
+and 10× reuse the first covering discard cap falls to
+75k, at 20× and 100× to 62.5k. There the gain from
+repair is −0.29 [−0.81, 0.23] and with forward training
++0.05 [−0.46, 0.58]. The coarse steps can overspend
+the allowance. Reuse is a cost projection on the same
+workload. No extra independent questions enter the
+estimate. Neither version earns a new dev test at 50k.
+
+All extended cells completed. Independent regrading,
+membership, payload and model checks passed. The earlier
+training costs and initial deployments are reused. During
+some runs other diagnostics used separate cores.
+The first point at 200k for repair vs discard is close
+on elapsed. Even the cheaper 100k point beats repair.
+
+See `launch/{repair-paid-rc50.sh,rcgrid.py,rcread.py,rcpartial.py,plot-repair-paid.py}`,
+`rc50.json`, `rc50-first.json`, `rc50-proof.json`,
+`rc??b*.monotonic.json` and `audit-rc??b*.json` in
+the same directory. The 10k check remains separate.

@@ -61,3 +61,24 @@ nor positions should be necessary.
 
 Private evidence under `checkpoints/learning-value-20261221/`
 in the main checkout.
+
+## Variable use is predictable on the saved archive
+
+The shared model reduces binary log loss by 23.75%
+relative to constant probability. On questions where
+the verified program reads only some variables, it ranks
+a read above an unused variable 82.46% of the time,
+compared with 61.43% for type alone, 55.47% for variation
+alone and 50.00% for constant probability. The type and
+variation predictors cut loss by 1.94% and 0.18%.
+The mean share of arguments used on multi-input tasks
+is 69.07%. Only 62.25% of such programs supply a mixed
+comparison. Evaluate solves on the complete tune split.
+
+Each fit excluded its scored source groups. The labels
+came from the original teacher, which had access to
+the full archive. The input reversal check preserved
+the features under the same reversal. Proceed with the
+full predictor. Include type as a simple diagnostic
+control. See `launch/variable_fit.py`, `vi-use.json`
+and `vi-use.log`.
