@@ -140,3 +140,45 @@ at least one improvement with positive lower paired bound
 at covered cost and positive change on 4+ for a dev test.
 Report the comparison against the earlier corrected student
 even if it wins. No locked test.
+
+### The short training screen
+
+At order zero, removing training joins while keeping
+them at deployment reaches **69.76% and 74.23%** at 10k
+and 50k on tune. For comparison the full learner has
+72.51% and 75.60% on that order, but averages 70.33%
+and 74.11% across orders. It is important to compare
+the cheaper settings across the same orders.
+
+| Order zero, 50k mining unless marked | Tune 10k | 4+ | Tune 50k | 4+ | Total CPU at 50k vs full | Total elapsed vs full |
+|---|---:|---:|---:|---:|---:|---:|
+| Repair | 72.51% | 59.29% | 75.60% | 66.37% | — | — |
+| No new functions | 68.73% | 53.98% | 71.13% | 58.41% | −1.1% | −2.0% |
+| Forward training | 69.76% | 56.64% | 74.23% | 66.37% | −21.7% | −15.1% |
+| Handwritten joins throughout | 69.42% | 55.75% | 72.85% | 64.60% | −9.6% | −10.1% |
+| Handwritten only at deployment | 72.51% | 59.29% | 74.91% | 64.60% | −0.6% | −0.4% |
+| Repair, 10k | 69.76% | 55.75% | 72.51% | 62.83% | −42.0% | −26.4% |
+| Upfront, 10k | 69.07% | 53.98% | 72.16% | 61.06% | −42.4% | −27.1% |
+| Discard, 10k | 68.04% | 51.33% | 71.82% | 59.29% | −55.8% | −35.0% |
+| Imitate, 10k | 67.35% | 50.44% | 71.48% | 59.29% | −55.3% | −34.8% |
+| Repair, 2k | 64.95% | 46.90% | 67.70% | 52.21% | −58.5% | −37.2% |
+| Imitate, 2k | 66.67% | 47.79% | 69.76% | 55.75% | −66.5% | −41.8% |
+| Multipass, handwritten | 71.48% | 59.29% | 73.88% | 64.60% | +76.5% | +74.7% |
+| Multipass, same discovered rules | 71.82% | 59.29% | 74.57% | 65.49% | +77.1% | +77.1% |
+
+At 2k upfront yields 65.29% and 68.73%, discarding
+62.54% and 65.98%. Stop that short budget. Repeat
+forward training at 50k, the 10k repair and its
+feedback controls. Include the no-growth and handwritten
+comparisons at 50k as diagnostics. Do not select from
+the first order alone. The multipass student has its
+original measured median training bill. It uses the
+same training sources and a different curriculum.
+Solver comparisons at this stage match deployment
+attempts. The clocks pay for a full training pass and
+the tune batch.
+
+Original and changed programs were independently
+regraded. The shared full student reproduced its
+programs and work. See `launch/{repair-cost-rb.sh,rsstat.py}`,
+`rb-pay.json` and `audit-rb0*.json`.
