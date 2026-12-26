@@ -2148,3 +2148,50 @@ See `launch/{hrs.py,hrslib.py,hrscheck.py,plot-grades-and-depth.py}`,
 `shorter-supervision-hrs.log`, `hrscheck.log`,
 `hrs-verified.json` and `audit-hrs*.json` under
 `checkpoints/learning-value-20261221/`.
+
+## Cheaper practice explains most of the gain from internal tests
+
+![Internal checks compared with two controls](../reports/learning-value-20261221/test-during-practice.png)
+
+**No clear advantage for checking.** On tune across all
+orders, keeping one example back and learning only from
+programs that pass it changes 13.80% to 18.42% of later
+practice submissions. Holding out half changes 28.05%
+to 30.58%. The matched comparisons below show little
+evidence this improves the final policy over admitting
+every submitted program from the reduced examples.
+
+| Full reference | Omit | Affordable cap | Full | Checked | 4+ full → checked | Gain over full in points [95%] | Gain over ignoring the check [95%] |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 50k | One | 100k | 72.16% | 73.20% | 62.83% → 65.19% | +1.03 [−0.31, 2.27] | +0.23 [−1.01, 1.45] |
+| 50k | Half | 200k | 72.16% | 72.62% | 62.83% → 64.01% | +0.46 [−0.91, 1.86] | +0.69 [−0.54, 2.07] |
+| 10k | One | 40k | 68.38% | 71.82% | 54.28% → 61.95% | +3.44 [1.34, 5.59] | +0.46 [−0.79, 1.65] |
+| 10k | Half | 160k | 68.38% | 72.39% | 54.28% → 63.42% | +4.01 [1.64, 6.52] | +0.46 [−0.71, 1.74] |
+
+Full checks its own visible fits. Each checked learner
+gets the largest tested deployment cap fitting both median
+costs. Ignoring the test uses the same deployment cap as
+checking. At equal 50k, full and omitting one tie at
+72.16%. Omitting half gives 70.68%, and using external
+grades in practice reaches 72.51%.
+
+* The [faster ungraded reader](traced-practice-horizon.md#shortening-ungraded-practice-helps-on-tune)
+  reproduces full visibility. With its 50k budget, omitting
+  one now buys 62.5k for 72.62%, a gain of 0.46 points
+  [−0.89, 1.69]. Omitting half stays at 72.62%. A random
+  half of whole practice requests reaches 74.00%.
+* At its 10k budget omitting half still helps, up to
+  71.48% at 80k, +3.09 [0.84, 5.44]. A random half of
+  requests reaches 73.88%, beating this by 2.41 points
+  [0.70, 4.18]. The primary 50k test misses the criterion
+  and the smaller budget favors an existing simpler
+  method. Stop here. Keep the [excluded-source comparison](traced-practice-horizon.md#shorten-ungraded-practice-before-choosing-what-to-skip)
+  as the guide to practice depth.
+
+All training updates and visible checks replayed. Audited
+the frozen answers and matched the full-visibility
+trajectories across readers. Paired intervals resample
+sources, retaining every order. See
+`launch/{self-test-orders-hss.sh,hssrun.py,hssproof.py,hsseffect.py,plot-test-during-practice.py}`,
+`hss012b{10,50}-read.json`, `hss012-proof.json`,
+`hss-effect.json` and `audit-hss*.json`. 2026-12-26 Pacific.

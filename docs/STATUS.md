@@ -130,8 +130,11 @@ The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16
   [Repeated timings](../hypotheses/traced-counterexample-teacher.md#shorter-practice-helps-with-either-source-of-feedback)
   put shorter visible and shorter verified practice
   close at 75.69% and 75.55% at the larger budget.
-  Finish [checking between
-  batches](../hypotheses/traced-counterexample-teacher.md#can-internal-checks-teach-the-next-batch).
+  [Internal tests between batches](../hypotheses/traced-counterexample-teacher.md#cheaper-practice-explains-most-of-the-gain-from-internal-tests)
+  changed many practice submissions but showed no clear
+  benefit over ignoring the checks at matched search.
+  [Separate the value of calling functions during practice](../hypotheses/traced-practice-horizon.md#do-earlier-inventions-teach-the-learner)
+  from their value on later requests.
 
 **Does the next unit of compute buy more as learning or search?**
 At a 50k deployment reference, [one practice pass and
