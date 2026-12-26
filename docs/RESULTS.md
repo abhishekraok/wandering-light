@@ -331,6 +331,15 @@ barely change. The interval still allows more than half
 a point lost against the full learner.
 [Figure](../reports/learning-value-20261221/parts-of-answers.png)
 
+[Repeating arguments or supplying constants](../hypotheses/traced-inventing-small-functions.md#repeated-arguments-and-constants-account-for-most-of-the-gain)
+accounts for **80.67% of the solve gain** on excluded sources.
+For example, making `x + x` a function removes the choice
+of a second argument. Across orders for enabling the groups,
+these functions contribute +0.98 points [0.47, 1.52] out
+of +1.22. On longer problems, ordinary composition contributes
++0.94 [0.07, 1.83] out of +1.69. Keep both capabilities.
+[Figure](../reports/learning-value-20261221/arguments.png)
+
 ### Learning from submissions during use
 
 On traced training streams excluded from initial practice,

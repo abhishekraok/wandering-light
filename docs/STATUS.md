@@ -142,7 +142,12 @@ The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16
   and repeated arguments](../hypotheses/traced-inventing-small-functions.md#adjacent-operations-retain-much-of-the-gain)
   retain 86.67% of the gain, using 56.29% less numeric
   state for candidate functions. Full still wins on
-  the cost rule. Check [when to retire unused calls](../hypotheses/traced-retiring-functions.md).
+  the cost rule. [Repeating arguments or supplying
+  constants](../hypotheses/traced-inventing-small-functions.md#repeated-arguments-and-constants-account-for-most-of-the-gain)
+  accounts for 80.67% of the overall gain. Ordinary
+  composition adds 0.94 points [0.07, 1.83] on 4+.
+  Check [which calls need intermediate inputs](../hypotheses/traced-calling-learned-functions.md)
+  and [when to retire unused calls](../hypotheses/traced-retiring-functions.md).
 
 **Does the next unit of compute buy more as learning or search?**
 At a 50k deployment reference, [one practice pass and
@@ -278,7 +283,10 @@ locked test closed.
 * Check the cost of [refining the examples](../hypotheses/traced-refining-examples.md),
   [retrieving rare functions](../hypotheses/traced-retrieving-rare-functions.md),
   [restricting the library](../hypotheses/traced-conditional-library.md)
-  and [discovering redundant calls](../hypotheses/traced-learning-redundant-compositions.md).
+  and [restricting use of computed inputs](../hypotheses/traced-calling-learned-functions.md).
+  [Filtering expensive pairs](../hypotheses/traced-learning-redundant-compositions.md#filtering-rarely-changes-which-requests-get-solved)
+  saved 5.18% CPU and 4.60% elapsed at 1M, with solves
+  falling from 76.55% to 76.42%.
 * [Discarded work](../hypotheses/traced-learning-from-discarded-work.md#rebuilding-on-excluded-sources)
   failed to beat shuffled labels on excluded groups in the
   first comparison. Test the new example encoder and matched

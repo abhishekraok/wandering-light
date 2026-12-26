@@ -245,3 +245,64 @@ a function of a function** one edge at a time?
   contain more than two primitives and appear on new
   correct paths. No dev or locked test. Evidence prefix
   `layer`.
+
+## Repeated arguments and constants account for most of the gain
+
+![Contributions of three groups of functions on all and longer requests](../reports/learning-value-20261221/arguments.png)
+
+**A shortcut can remove a decision about arguments.**
+For instance, learning `double(x) = x + x` lets the solver
+choose a single value and immediately get its double.
+Functions that repeat an argument or supply a constant
+make up 51.27% of definitions and 53.76% of calls on
+correct answers. **They contribute 80.67% of the solve
+gain** on excluded sources, +0.98 points [0.47, 1.52]
+out of +1.22 [0.58, 1.88]. The excess over half is
++0.37 [0.03, 0.72], positive in every order.
+
+| Inside a function | Library share | Correct calls | Only group, points | Added last | Average over orders, points [95%] | On 4+ |
+|---|---:|---:|---:|---:|---:|---:|
+| Repeated argument | 22.80% | 21.92% | +0.55 | +0.63 | +0.58 [0.21, 0.99] | +0.63 [0.02, 1.38] |
+| Fixed value, no repeats | 28.47% | 31.84% | +0.39 | +0.42 | +0.40 [0.06, 0.76] | +0.12 [−0.44, 0.72] |
+| Composition alone | 48.73% | 46.24% | +0.13 | +0.36 | +0.24 [−0.17, 0.66] | +0.94 [0.07, 1.83] |
+
+**Keep ordinary composition for longer problems.**
+It has the largest point estimate at 4+. In that band
+the first two groups together contribute +0.75
+[−0.10, 1.66] of +1.69 [0.52, 2.89]. Their excess
+over half is −0.09 [−0.74, 0.56]. This leaves the
+relative ranking uncertain. Differences in library
+size and opportunity for use also limit interpretation.
+The result supports learning both argument choices
+and sequences. It does not identify what would help
+a different machine.
+
+| Available groups | Solve | Wrong | Deployment CPU | Elapsed |
+|---|---:|---:|---:|---:|
+| Prices only | 73.79% | 19.14% | — | — |
+| Repeated | 74.35% | 18.70% | −0.26% | +0.22% |
+| Fixed | 74.18% | 18.77% | −4.24% | −4.54% |
+| Composition | 73.92% | 18.98% | +2.01% | +2.11% |
+| Repeated and fixed | 74.65% | 18.25% | −4.86% | −3.55% |
+| Repeated and composition | 74.59% | 18.33% | +2.55% | +2.26% |
+| Fixed and composition | 74.38% | 18.38% | −1.60% | −1.71% |
+| All | 75.01% | 17.96% | −1.97% | −1.07% |
+
+Every comparison uses identical ungraded practice
+answers and 100k deployment. Each menu receives its
+own prices from the same statistics. CPU and elapsed
+are relative to deploying prices alone. Neither
+represents a training saving. The contributions sum
+to the observed difference for each request before
+resampling sources.
+
+The first checker expected the optional `shown` field
+on unanswered requests. Resumed from the completed
+cell and compared the entire row except timings.
+Original price-only and full deployments matched.
+All array comparisons and independent grades passed.
+Training folds only. See `bind-results.json`,
+`launch/{bindtree.py,plot-arguments.py}`, `bind-preflight.log`,
+`classify-bind.log`, `classify-bind-verified.log`
+and `audit-bind*.json` in `checkpoints/learning-value-20261221/`.
+2026-12-26 Pacific.
