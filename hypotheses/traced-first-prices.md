@@ -212,3 +212,60 @@ to swapping both the language and its search algorithm.
   locked test or fitting on tune.
 
 Same evidence directory, prefix `crossprice`.
+
+### Other-machine weights move ranking and calibration in opposite directions
+
+**The primary comparison misses.** On the stack, learning
+which relations to favor from typed-list solutions improves
+the chance of beating a same-signature alternative from
+66.03% to 66.53%, +0.50 points [−0.05, 1.05]. On 4+
+it moves from 64.25% to 65.03%. The other source orders
+give 66.51% and 66.61% overall. Compared with shuffling
+actions during training it gains 6.61 points [5.87, 7.35]
+in the primary order, but that control itself ranges from
+59.92% to 64.64% across orders. The cost is **2.94% higher**
+prediction loss at multiplier two.
+
+In reverse, stack experience reduces typed prediction
+loss by 1.14% on original goals and 1.00% on changed goals.
+Within-type ranking drops from 62.96% to 62.24% and from
+63.48% to 62.11%. All source orders have the same signs.
+Keeping negative weights on the stack can give a point
+of ranking gain in a secondary order, with worse loss.
+Permuting learned coordinates even beats the transferred
+model on changed typed goals. No primary comparison
+qualifies for live search.
+
+The unweighted forecasts reproduced. The interval resamples
+stack source programs, keeping all their steps, panels
+and target orders together. See `launch/crossprice.py`,
+`crossprice.json`, `prx-score.json` and `prx-typed.json`.
+
+### Before changing the alignment
+
+The teaching signal compares actions **within** a signature
+but scaling coordinates also moves the average score of
+entire signatures. Try to preserve the geometry of the
+demonstrations, following [orthogonal alignment](https://aclanthology.org/D16-1250/).
+Keep all data, controls, directions and thresholds above.
+
+* Learn a rotation or reflection of action effects toward
+  the normalized requests they helped solve. Compute the
+  average outer product of the request with the demonstrated
+  action minus the mean of its alternatives, as above. Add
+  the identity scaled by the root mean square singular
+  value to anchor weak directions. For the decomposition
+  U S Vᵀ take U Vᵀ. No intercept. The anchor keeps the
+  map close to the original representation on poorly
+  observed dimensions.
+* For a new machine, **move only deviations from each
+  signature's mean effect**. This preserves the centroid
+  and all pairwise distances within each signature. Compare
+  to moving the entire vector, ten times and a tenth of
+  the anchor, and to the earlier positive weights applied
+  only to those deviations. Check shuffled source and target,
+  and permuted coordinates. Predict a smaller cost in
+  prediction loss and a point of ranking gain on the stack.
+  Keep the original multiplier and the same threshold for
+  continuing. If the primary transfer misses again, stop
+  before live testing.
