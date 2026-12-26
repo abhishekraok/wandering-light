@@ -782,3 +782,56 @@ See `launch/{arrival.py,ardlib.py,arrdev.py,plot-requests-alone-dev.py}`,
 `ardf0-input.json`, `audit-ard*.json` and the shared
 `zdx.json`, `ad-groups.json` and `folds.json` under
 `checkpoints/learning-value-20261221/`.
+
+## Do earlier inventions teach the learner?
+
+Registered 2026-12-26 Pacific. Learning functions
+[improved dev accuracy](#functions-help-a-learner-trained-from-requests-alone-on-dev)
+and [new calls helped immediately](traced-learning-during-service.md#new-functions-account-for-most-of-the-library-gain).
+The [evolving learner](streaming-function-discovery.md#functions-against-a-more-expensive-price-learner)
+changes what it can do both when learning and when
+answering. Can it wait to use what it invents?
+
+* Cross whether the growing learner can call its
+  inventions in practice with whether the final
+  solver can call them. Use exactly the
+  [request-only comparison](#can-learning-from-requests-alone-beat-spending-it-all-on-search)
+  on excluded training sources. ID order, 25k ungraded
+  practice, 100k deployment, the same clocks including
+  discovery, projection, practice, deployment and
+  grading. No grade, known solution or later question
+  enters the learner. Keep only the usual statistics.
+* **After** counts candidates throughout but makes
+  them executable only for deployment. **During** can
+  use the calls throughout practice, then gives up all
+  of them. Use expanded paths for primitive estimates
+  and normalize prices over the active vocabulary in
+  every case. **Both** and **neither** reproduce
+  the original growing and price learners. Reconstruct
+  updates, verify answer identities within each common
+  practice condition and audit every deployment.
+* Primary contrast, both versus after, measures the
+  downstream effect of calling new functions during
+  practice when both solvers get to keep the library
+  they learned. Also compare during with neither for
+  persistent changes to primitive estimates. Compare
+  after with neither for the direct value of functions
+  on identical experience, and both with during as a
+  second check. Report how often practice answers
+  differ and how much the final libraries share.
+* I expect more than half the overall benefit to survive
+  waiting. I expect any improvement in primitive estimates
+  from using calls during practice to be smaller than half
+  a percentage point. Treat the interactions as uncertain
+  unless a paired source interval excludes zero. Report
+  wrong answers, 4+ and order sensitivity. For each pair
+  first measure at the same cap. If needed, give the
+  cheaper control 110k, 125k, 150k, 200k then double to
+  cover both median costs. Also cover both with after if
+  after is cheaper. Use the first covering cap. Credit
+  a solve advantage only for a positive 95% lower bound
+  and higher 4+ at covered cost. Recommend waiting only
+  if it saves at least 5% of both clocks and excludes a
+  loss greater than half a point. These are repeated
+  measurements on the same folds. No dev or locked test.
+  Evidence prefix `tt` in the same directory.
