@@ -998,3 +998,47 @@ and [learning a library from solved problems](https://arxiv.org/abs/2006.08381).
 
 Private scripts and outputs under
 `checkpoints/learning-value-20261221/`, prefix `stg`.
+
+## Can a solver avoid making the same mistake after it learns?
+
+### Before replaying failures, 2026-12-26 Pacific
+
+Refreshing the policy or library changes the order of
+search. Each new search currently starts from the original
+visible examples. On training tasks, a previous proposal
+may already have earned a counterexample when it was graded.
+How useful would that earlier piece of information still be?
+This asks whether a negative test has value after a change
+of representation. It complements [selecting retries](traced-choosing-what-to-practise.md#which-earlier-answers-predict-useful-retries).
+
+* Use the existing three stages in `md` on the mining side,
+  plus the corresponding independently trained `rr` runs
+  as sensitivity checks. From each rejected answer in the
+  first two stages, recover the first **training** pair that
+  rejects it. A solver keeping the pair online could record
+  it when grading. Replay that test on the next proposal on
+  the same task. Compare reuse of the most recent rejection,
+  the first rejection and the union. Use a random training
+  pair per distinct remembered test as control, averaging
+  over choices where cheap. Also ask if the code itself repeats.
+  Never test on a hidden pair in tune or dev here.
+* Measure the share of attempts ending at a rejected answer
+  which a previous counterexample would have exposed.
+  Include earlier restarts inside the third stage. Distinguish
+  this from actual savings. Knowing the answer is wrong does
+  not tell the learner where to find a better one. At best
+  that test can remove a restart, and a longer set of examples
+  can raise the price of search. Measure potential for
+  recovering new labels separately from attempts.
+* Predict the union of earlier mistakes will identify at
+  least twice the failures of a random panel. Require an
+  opportunity of at least 10% of all third-stage attempts,
+  or at least 2% of all training tasks where that last
+  stage ends in a wrong fit the earlier tests reject.
+  Otherwise stop. If promising, compare carrying the actual
+  tests to equal numbers of random tests in live training,
+  keeping the original visible features and validation.
+  Require a benefit to new searches with the training
+  cost included before proposing a change.
+
+Evidence under `checkpoints/learning-value-20261221/`.
