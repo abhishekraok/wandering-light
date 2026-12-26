@@ -998,3 +998,54 @@ search. See `launch/{ptfold.py,ptocheck.py,patience.py,patience-src/}`,
 `pto-{base-precheck,charge-check}.log`,
 `pto{1000,50}-read.json`, `pto*v*b*`,
 `audit-pto*v*b*.json` and `launch/plot-early-check-budget.py`.
+
+## Can a learned rule ask a second backward question at the end?
+
+Before testing, 2026-12-26 Pacific. A [cycle-based
+queue](learning-to-undo-search.md#multiple-inverse-steps)
+recovered few new programs. The [early lookup table](#early-questions-save-work-but-miss-the-target-2026-12-25-pacific)
+used a tiny chart. Try the learned menu from independent
+exploration on a mature forward chart. Use the ordinary
+one-step procedure first. Then allow an inferred value
+missing from that chart to become the goal of a second
+lookup. Both steps may have an independently computed
+sibling. For example, if the learner has found how to
+undo addition and multiplication, it might solve
+`a + b * c` given values for a, b and c even if it
+has not built the intermediate product.
+
+* Keep forward search fixed. Give ordinary one-step
+  search half the 10% reverse allowance first, then
+  try another step on up to eight distinct intermediate
+  goals from low-cost proposals. Allow up to a quarter
+  of the remaining work to propose the goals, then
+  divide the balance among their single-step searches.
+  Also try a smaller share of a quarter for this
+  extension and vary goal capacity from two to 32.
+  Reuse already materialized siblings for generating
+  goals. Deduplicate subgoals. Replay both forward
+  steps on every example for any returned program.
+  Charge every inverse query and forward application.
+* Screen on tune with learned prices and the same
+  independently discovered one-operation rules.
+  Test the corrected student and the ungraded learner
+  after 25k practice on visible requests. Start with
+  10k and 50k, the same caching, delayed execution and
+  lifting. Check original one-step parity, displacing
+  the same share of one-step work but assigning inner
+  inverse bodies at random within compatible types,
+  and a higher one-step cap if needed. Record how
+  often a second step is used and its net benefit.
+* Expect more opportunity at 10k. Require a gain
+  of half a point averaged over limits and models,
+  no loss on either learner on average, a gain on
+  4+ and improvement over the shuffled inner step
+  before trying this on training folds. Use the
+  primary setting first. Treat a gain only with
+  another capacity or share as exploratory, requiring
+  another order on tune. Otherwise close this avenue.
+  Require a positive paired lower bound on excluded
+  sources vs the ordinary control given enough extra
+  search to cover CPU and elapsed including learning.
+  No dev or locked test. Prefix `lc` under
+  `checkpoints/learning-value-20261221/`.
