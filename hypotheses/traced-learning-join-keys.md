@@ -54,3 +54,30 @@ lose a program. A constant key cannot save any work.
 
 Private measurements in `checkpoints/learning-value-20261221/`
 in the main checkout.
+
+## Which steps lose information?
+
+On the previously verified **mining** paths, 47.50% finish
+with a word for which the self-generated menu includes a
+compatible inverse direction. At 4+ this falls to 34.87%.
+After a training counterexample the corresponding figure
+is 37.25%. These are name and arity matches, with a diagonal
+rule requiring identical bound subtrees. They can overstate
+recovery on actual operands. Across all applications
+including internal calls, 31.74% have a direction available.
+
+A binary final application without a direction accounts for
+24.32% of all verified paths, including 14.72% with a
+nontrivial operand (a call with an input). At 4+ these are
+20.04% and 16.76%. The most common missing **unary** heads at
+4+ are sum (12.91%) and length (8.86%). Their outputs can
+discard nearly all information about a required list. The
+key experiment will exclude simply computing that same
+function as its own key. A separate test will consider how
+an agent can use these functions as goal predicates.
+
+See `launch/keypaths.py`, `key-heads.json`,
+`md-{first,second,third}.rows.jsonl` and `zdx.json`.
+Use the earliest verified path. Expand each learned call
+back to the operations known when it was learned. The
+correction subset requires an actual earlier rejected fit.
