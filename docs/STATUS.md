@@ -222,6 +222,8 @@ locked test closed.
   a separate context sum per candidate. It [saves 75.32%
   of numerical training state](../hypotheses/traced-first-prices.md#replacing-the-context-sums-loses-accuracy-at-50k)
   but 74.57% falls to 73.99% at 50k on excluded sources.
+  [Waiting for a second use](../hypotheses/traced-first-prices.md#a-second-use-earns-a-context-estimate)
+  saves 52.40% while reaching 74.48%.
   [During learning](../hypotheses/traced-first-prices.md#inheritance-works-during-ungraded-learning)
   it saves 52.83% to 70.67% of serialized estimator state
   while matching first answers within half a point.

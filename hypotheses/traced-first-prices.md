@@ -1237,3 +1237,57 @@ position. Corrected that comparison and reproduced
 the original sizes. Evidence in `launch/{shrlib.py,shr.py}`,
 `shr-{check,recheck}.log` and `shr-replay.json`.
 2026-12-26 Pacific.
+
+## A second use earns a context estimate
+
+![Deferring context sums on excluded training sources](../reports/learning-value-20261221/wait-for-reuse.png)
+
+**Count every occurrence, store a context from the
+second one.** This saves 52.40% of retained numerical
+state and 49.75% of serialized state across the
+excluded-source fits. The score changes by −0.10
+points both at 10k [−0.40, +0.20] and 50k [−0.38,
++0.15], before rounding. Costs for both clocks move
+by less than 0.40% including practice. Waiting for
+positive compression saves 66.07% and 62.72%
+respectively, at greater risk to accuracy. Both
+policies keep full deployed arrays.
+
+| Start accumulating | 10k | 4+ | 50k | 4+ |
+|---|---:|---:|---:|---:|
+| At admission | 69.85% | 50.28% | 74.57% | 57.87% |
+| Second use | 69.75% | 50.14% | 74.48% | 57.58% |
+| Positive savings | 69.51% | 49.30% | 74.28% | 57.02% |
+| Second use plus mean prior | 70.14% | 51.54% | 74.62% | 58.57% |
+| Positive savings plus mean prior | 69.90% | 50.56% | 74.62% | 57.87% |
+
+All four pass the screen on point estimates and costs.
+Both versions with a prior and the simple second-use
+rule exclude losses above half a point at both caps.
+Positive savings alone has lower bounds of −0.77
+and −0.68 points. These are paired 95% intervals
+with sources kept together. This tests memory at
+equal attempt limits using the same verified 100k
+practice. No solve advantage established.
+
+Checked the reference against the previous trajectories,
+matched definitions, prices for primitive operations and
+deployment model sizes, and replayed grades. Serialized
+estimates include keys and action moments. See
+`launch/{ddfold.py,ndfold.py,defer.py,ddextra.py,delayed-context-ddf.sh}`,
+`ddf{10,50}-read.json`, `ddf-verified.json`,
+`audit-ddf*.json` and `ddf-check.log`. 2026-12-26 Pacific.
+
+### Can the learner defer storage while using the estimates?
+
+Carry only the registered first choice, the second
+occurrence without a prior, into the [live comparison](#inheritance-works-during-ungraded-learning).
+Practice ungraded on the same streams, orders and
+representations at 50k. Compare first answers and
+both clocks with the stored full and inherited runs.
+Keep the original memory and solve criteria relative
+to full state. I expect less than half a point lost
+but smaller savings as more of the table fills with
+recurring functions. Replay with a dense estimate
+that drops the first observation after every admission.
+No dev or solve claim. Evidence prefix `dl`.
