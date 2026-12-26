@@ -211,3 +211,48 @@ from the total work seen and reran only the audit.
 See `launch/{warmcell.py,warmrunner.py,warmproof.py,practice-and-continue-warm.sh}`,
 `warm0-{times,proof}.json`, `warm0-verify.log` and
 `warm0-check.log`. 2026-12-26 Pacific.
+
+## Which part of an update improves later answers?
+
+The first order suggests that updating while serving
+a request stream can pay even without an acceptance
+signal. The solver can learn both **which operations to
+try** and **which new functions to make available**.
+In the first order at 100k, 1.07 points of the 1.12
+point gain come from changes where the winning program
+was never submitted earlier. This is a descriptive
+decomposition. Count the winning expanded program
+among all prior submissions before that update, whether
+correct or wrong. Count gains positively and losses
+negatively, always over the whole stream. This permits
+new uses of old functions and answers to similar
+questions. See `launch/warmdetail.py` and
+`warm0-decomposition.json`.
+
+* If the gain is at least half a point at the common
+  affordable cap over all orders, repeat there on the
+  exact same training streams. Keep the entire
+  interaction up to the first service update unchanged.
+  Each stream then has just one remaining batch.
+  Take each request's rounded integer prices for the
+  primitives as one block and the set of learned
+  functions **with their own prices** as the other.
+  Use old or refreshed versions of each, independently.
+  Do not use a new normalization to reprice a frozen
+  block. Verify that keeping both reproduces freezing,
+  and that refreshing both reproduces continuation.
+  Only submitted programs train the student.
+* Predict the refreshed calls matter more. Average
+  each block's improvement over updating it first or
+  second. Comparing the two contributions then reduces
+  to comparing calls alone with primitive prices alone.
+  Report paired 95% intervals by source across the
+  whole stream, later requests only, 4+ and order
+  sensitivity. Require a positive lower bound on the
+  difference and an advantage at 4+ to identify a
+  stronger component. Check errors too. A gain from
+  refreshing calls includes repricing retained calls.
+* This is a diagnostic at fixed search limits. It
+  computes both policies to isolate their effects.
+  Do not infer a speed benefit from it. No dev or
+  locked test. Evidence prefix `wmx`. 2026-12-26 Pacific.
