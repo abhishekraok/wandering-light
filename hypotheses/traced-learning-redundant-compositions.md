@@ -179,3 +179,33 @@ consume work and how often they enter an answer.
   caps with interval ruling out a half-point solve loss.
   This is a test on training data. No dev or locked
   test. Evidence prefix `aw`.
+
+### The long search just clears the screen
+
+On order zero the learner delayed function calls until
+deployment. Recording work and fitting the filter added
+2.02% CPU and 1.53% elapsed **during practice**.
+In deployment the filter saved 7.41% solver CPU at
+100k and 7.26% at 1M against the same unfiltered
+learner. Programs, learned prices and call definitions
+before filtering matched exactly. The separate mask
+reconstruction agreed, including which actions were
+protected and how arguments were tied.
+
+* At 100k solves stayed at 75.06% with 1.93% less
+  total CPU and 2.10% less elapsed. At 110k the
+  filtered learner reached 75.26% but overspent CPU
+  by 0.08%.
+* At 1M solves moved from 76.57% to 76.47% and
+  4+ from 62.64% to 62.50%. CPU fell 5.59% and
+  elapsed 5.07%. At 1.1M solves reached 76.57%
+  for 0.15% more CPU and 0.60% more elapsed than
+  the reference. Against using calls throughout
+  practice at 1M (76.72%), savings were only
+  3.30% CPU and 2.59% elapsed.
+
+Continue both budgets across orders as registered.
+See `aw0-results.json`, `practice-traffic-aw.log`,
+`launch/{afterwork.py,awlearn.py,awtest.py,awcheck.py}`,
+`aw-preflight.log` and `audit-aw*.json` in
+`checkpoints/learning-value-20261221/`. 2026-12-26 Pacific.
