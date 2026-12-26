@@ -1342,3 +1342,44 @@ discovery, practice, deployment and grading. Paired
 intervals keep sources together across orders. No dev
 run. See `launch/{inherit-frozen-pgf.sh,pgfread.py,plot-function-memory.py}`,
 `pgf-frozen.json` and `audit-pgf*.json`. 2026-12-26 Pacific.
+
+## Limiting functions to original inputs on typed lists
+
+Registered 2026-12-26 Pacific. On the stack,
+[functions of the original inputs](traced-calling-learned-functions.md#operating-on-original-inputs-retains-most-of-the-gain)
+retain most of the gain. On typed lists the cost of
+adding branches dominated. The same limit should bound
+the cost per request even if the solver generates many
+states. It is particularly simple on a chain. An
+invented function can only start the program.
+
+* Repeat the two typed streams of [the earlier
+  trial](#a-new-branch-costs-more-than-it-buys-on-typed-lists)
+  at 1024 primitive calls. Use order zero first. Keep
+  the same updates, inverses, fully expanded solution
+  checks, charges per primitive, and relaxed type bound
+  that includes all learned actions. Removing choices
+  preserves this lower bound. Compare to the ordinary
+  learner, all calls allowed and a control that learns
+  functions and uses the relaxed bound but never calls
+  them. Check first-batch identity, previous trajectories
+  and learning. Try the mean of component weights as
+  primary, with shuffled inheritance and separate weights
+  for comparison.
+* Predict that restricting calls closes at least half the
+  gap in solve rate against the ordinary learner on both
+  streams. Also expect lower use of primitive calls inside
+  functions. Report first encounters, paired 95% intervals
+  with order fixed, use on returned solutions, and CPU and
+  elapsed time for the entire job. One timing cannot
+  establish efficiency.
+* Continue a rule if both streams beat the ordinary
+  learner by at least half a point, or neither loses
+  accuracy with savings of at least 10% on both clocks
+  on both streams. Then use all orders, cover both clocks
+  with extra calls for the cheaper learner as in the
+  previous comparison, and require positive paired lower
+  bounds at covered cost to claim a solve gain. Check
+  against the disabled control before attributing it to
+  calling functions. No stack dev or locked test. Prefix
+  `tip` under `checkpoints/learning-value-20261221/`.
