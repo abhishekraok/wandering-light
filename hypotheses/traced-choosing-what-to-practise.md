@@ -205,3 +205,51 @@ gain but the selective policy fails to beat the best uniform
 training cap at those costs, keep the simple cap. A positive
 selection result still needs confirmation on freshly learned
 folds. No changes to dev.
+
+## Paying for deeper search on new requests, 2026-12-25 Pacific
+
+![Shrinking practice to buy more search](../reports/learning-value-20261221/shorter-practice.png)
+
+**Use the simple cap for this comparison.** At the last
+affordable point, practising on all requests at 25k then
+allowing 200k on new ones reaches 75.37% vs 73.88% for
+50k throughout. The difference on tune is +1.49 points
+[0.23, 2.85] with +3.24 on 4+, 7.94% less CPU and 3.53%
+less elapsed. Reserving the longer training searches for
+requests with early guesses has no clear advantage.
+At a 10k deployment reference the largest gains come
+from moving more compute to deployment, even at random.
+
+| Reference | Training | Affordable | Solve | 4+ | CPU | Elapsed | First covering | Solve there |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| 50k | Uniform 20k | 200k | 74.80% | 67.55% | −11.91% | −6.92% | 800k | 75.03% |
+| 50k | Uniform 25k | 200k | 75.37% | 68.44% | −7.94% | −3.53% | 400k | 75.26% |
+| 50k | Uniform 30k | 200k | 74.91% | 68.14% | −1.79% | −0.24% | 400k | 75.37% |
+| 50k | Early guess | 200k | 75.26% | 67.85% | −5.97% | −3.57% | 400k | 75.72% |
+| 50k | Random | 200k | 74.91% | 67.85% | −7.27% | −4.91% | 400k | 75.14% |
+| 10k | Uniform 20k | 320k | 75.03% | 68.14% | −1.54% | −0.11% | 640k | 75.14% |
+| 10k | Uniform 25k | 160k | 74.91% | 67.26% | −6.25% | −2.91% | 320k | 75.26% |
+| 10k | Uniform 30k | 80k | 74.57% | 67.55% | −5.76% | −2.50% | 160k | 74.68% |
+| 10k | Early guess | 160k | 75.03% | 67.26% | −4.70% | −3.02% | 320k | 75.37% |
+| 10k | Random | 160k | 74.68% | 67.26% | −6.30% | −4.30% | 320k | 75.14% |
+
+Both references train at 50k. The 10k reference gives
+69.53% overall and 54.87% at 4+. Its 25k training
+alternative gains 5.38 points [3.15, 7.80] overall.
+At this budget the simple 20k cap ties the early-guess
+rule but leaves just 0.11% elapsed margin. Keeping the
+25k cap carries over better when we require both budgets
+in each order and treat grouping as shared. All costs
+include training and deployment unless explicitly removed.
+Intervals are paired 95% over generating programs.
+
+[Practising on half the questions](traced-choosing-questions.md#spending-the-short-search-budget-2026-12-25-pacific)
+instead gives the information × yield policy +0.69 points
+[−0.88, 2.27] vs 25k at the 50k reference and +1.03
+[−0.56, 2.75] at the 10k reference. Include 25k as
+a control in the excluded-source test. Keep the decision
+on dev open pending those results.
+
+See `launch/{pay-practice-cs.sh,tuneprice.py,practicecontrast.py,group_qs.py,plot-shorter-practice.py}`,
+`cs-tune.json`, `qs-cs-{compare,group}.json`,
+`cs?k*.monotonic.json` and `audit-cs?k*.json`.

@@ -344,3 +344,104 @@ See `launch/{pay-active-qs.sh,tuneprice.py,qsearly.py,practicecontrast.py,plot-s
 `qs-50-first.json`, `qs-contrast.json`, `qs?k*.monotonic.json`
 and `audit-qs?k*.json`. The interim analysis reread only
 complete 50k comparisons and verified the audits.
+
+## Spending the short-search budget, 2026-12-25 Pacific
+
+**The direction replicates at 10k on the same tune split.**
+All the half-size policies can afford 320k. The reference
+practises on every request at 50k then uses 10k on each
+new problem. Keeping half the practice questions at random
+explains most of the improvement.
+
+| Practice | Solve | 4+ | Change vs full in points | CPU | Elapsed | First covering | Solve there |
+|---|---:|---:|---|---:|---:|---:|---:|
+| Full | 69.53% | 54.87% | base | — | — | 10k | 69.53% |
+| Information × yield | 75.95% | 69.32% | +6.41 [3.74, 9.27] | −16.53% | −5.03% | 640k | 76.29% |
+| Information | 76.86% | 70.21% | +7.33 [4.27, 10.68] | −11.61% | −2.25% | 640k | 77.43% |
+| Random | 75.37% | 67.26% | +5.84 [2.86, 9.02] | −15.42% | −4.62% | 640k | 75.72% |
+| Yield | 74.46% | 65.49% | +4.93 [1.93, 8.27] | −23.60% | −10.38% | 1.28M | 74.80% |
+
+At 320k the weighted method gains 0.57 points [−0.84, 1.95]
+over random, and information alone gains 1.49 [−0.11, 3.07].
+All intervals resample source groups, keeping all orders
+together. Recomputing the 50k comparison in the final analysis
+reproduces the interim scores, costs and rounded intervals.
+
+**How sensitive is affordability?** The earlier bills include
+forming training groups each time. As a sensitivity check,
+subtract just the logged grouping phase from each order
+and require both costs to fit *in every order*. This models
+receiving the same source partition for free. The weighted
+half and the yield half can still afford 320k and 400k.
+Both information and random fall to 80k for the 10k
+reference and 100k for the 50k reference. With grouping kept but the
+same order-by-order test, information falls to 40k and
+100k, random to 80k and 200k.
+
+Unusually expensive submissions can change the
+answer to a timing question. In the new deployment jobs
+we found two clusters after subtracting search CPU. A
+particular program on a particular request occurred in
+every expensive job and none of the others. It computes
+extrema, generates a range between them and then measures
+its length. Median residual CPU was 8.90 seconds with it
+and 3.99 elsewhere. This is a post hoc association on
+11.70% of jobs. We did not remove any of them or change
+the objective. Training order can change deployment cost
+through the program returned as well as the search itself.
+
+See `launch/{tuneprice.py,practicecontrast.py,group_qs.py,group_cost_diag.py}`,
+`qs-tune.json`, `qs-10-contrast.json`, `qs-grouping.json`
+and `qs-residual.json`.
+
+## Before independent fits on excluded sources, 2026-12-25 Pacific
+
+The savings from half practice can buy more search on tune.
+This may depend on both the particular tasks and how much
+practice is charged per new request. Use the source groups
+and disjoint fits from [learning from corrections](traced-learning-from-corrections.md).
+Freeze a learner trained only on the complement of each
+fold, then solve every request in that fold. Keep source
+copies together and repeat across orders 0, 1 and 2.
+Use the same visible feature space, ridge prior, choices
+from past paid searches only, and search settings as on
+tune. Reconstruct the selection from logged histories,
+audit first and final grades, and check the deployment
+models and bills independently.
+
+* Primary question at 50k. Can weighting information by
+  predicted yield, practising on half the questions and
+  spending the savings on deployment improve on the
+  corrected forward learner trained on all questions?
+  Keep the 50k practice cap for both. Predict at least
+  a point overall and an improvement on 4+. For controls
+  use a random half, information alone and practising on
+  every question at 25k. The last is the strongest short
+  uniform training cap at affordable cost on tune for
+  this reference. Test stopping after a prefix separately
+  if [earlier snapshots](traced-practice-horizon.md) qualify.
+* For each method charge rule discovery, practice,
+  grouping, verification, selection and deployment. Sum
+  across folds per order, then take medians. Give cheaper
+  methods 25%, 50%, 100% more deployment attempts and
+  double further until both CPU and elapsed are covered.
+  At 50k extend this to cover the stronger multipass
+  training reference as well. At 10k check only the
+  full forward reference. Report the last affordable
+  and first covering point for each. Include checks with
+  grouping removed from **both** forward learners and
+  the budgets imposed separately per order.
+* Compare by paired 95% intervals resampling source
+  programs. Keep every order of each program together.
+  Require positive lower bound, better 4+ and both bills
+  no larger for the primary gain. To credit selection,
+  require the same gain over a random half and uniform
+  shortening after each reinvests. Compare also to
+  [dropping wrong answers](traced-learning-from-corrections.md)
+  within the same budget. Carry a simpler method if
+  selection has no advantage. A dev proposal must say
+  which of these conclusions it tests and keep the
+  stronger baseline. No locked test.
+
+Private launcher and checks in `launch/{qfsched.py,qfread.py}`,
+prefix `qf` under the same checkpoint directory.

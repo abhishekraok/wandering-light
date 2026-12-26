@@ -136,12 +136,13 @@ locked test closed.
    [reuse](../hypotheses/traced-learning-from-corrections.md#a-longer-useful-life-changes-the-training-decision)
    explicitly in future comparisons. Its value differs
    between corrections and more extensive practice.
-2. [Choosing half the practice set](../hypotheses/traced-choosing-questions.md#choosing-half-saves-time-across-orders-2026-12-25-pacific)
-   reached 73.65% on tune vs 73.88% for full practice
-   at 50k across training orders, with 36.44% less CPU and
-   17.90% less elapsed time. Reinvest the savings and
-   compare with random selection and
-   [shorter searches](../hypotheses/traced-choosing-what-to-practise.md#what-if-we-reinvest-the-savings).
+2. [Reinvesting the savings](../hypotheses/traced-choosing-questions.md#before-independent-fits-on-excluded-sources-2026-12-25-pacific)
+   from half the practice questions raised tune from
+   73.88% to 76.06% at lower median CPU and elapsed.
+   [Halving the training cap](../hypotheses/traced-choosing-what-to-practise.md#paying-for-deeper-search-on-new-requests-2026-12-25-pacific)
+   gives 75.37%. Refit on excluded groups. Include random
+   selection, a [short stream](../hypotheses/traced-practice-horizon.md)
+   if competitive and the stronger multipass reference.
 3. Check [practice on new inputs](../hypotheses/traced-practising-on-new-inputs.md)
    and [substituting functions by behavior](../hypotheses/traced-choosing-reusable-functions.md)
    on excluded sources. Both reproduce the tune pilots from
@@ -152,7 +153,8 @@ locked test closed.
 
 **Other registered comparisons on training data**
 
-* Check [which inputs to read](../hypotheses/traced-learning-input-dependencies.md).
+* [Input priorities](../hypotheses/traced-learning-input-dependencies.md)
+  changed little. Try [sharing experience across operations](../hypotheses/traced-sharing-across-actions.md).
   [Delaying by result type](../hypotheses/traced-learning-completion-costs.md)
   saves attempts but misses the CPU and accuracy targets.
 * Test [predicting the last operation](../hypotheses/traced-learning-goal-tests.md),
