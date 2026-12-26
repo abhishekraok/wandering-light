@@ -202,3 +202,82 @@ the [nonlinear comparison](traced-learning-from-discarded-work.md).
 If selection passes these checks, vary the generated
 panels when rebuilding on held-out groups. Pay for the
 full pipeline in the covered comparison.
+
+## The gap survives changing the initialization, 2026-12-25 Pacific
+
+[**Keep the loss gap for a held-out test.**](../reports/learning-value-20261221/practice-gap.png) It leads random
+transfer at both budgets on each seed. At 50k the gain
+over random is 0.46 percentage points [−0.55, 1.35].
+The reversal control is weaker by 1.26 [0.36, 2.34].
+Choosing by the largest positive gap was useful on
+these requests. Its advantage over random practice
+still has considerable uncertainty.
+
+| How to practise | 10k | 4+ | 50k | 4+ |
+|---|---:|---:|---:|---:|
+| Original linear | 71.48% | 59.29% | 73.88% | 64.60% |
+| Neural, original only | 72.16% | 61.65% | 73.77% | 64.31% |
+| Gap | 72.05% | 60.47% | 75.14% | 67.55% |
+| Reverse gap | 71.02% | 58.70% | 73.88% | 64.31% |
+| Gap, shuffled labels | 71.36% | 59.00% | 73.65% | 63.72% |
+| Random inputs | 71.36% | 60.18% | 74.68% | 66.96% |
+| Bootstrap | 71.36% | 59.29% | 74.46% | 66.37% |
+| Aligned | 71.82% | 60.18% | 74.57% | 66.37% |
+| Least aligned | 71.48% | 60.18% | 73.88% | 65.49% |
+| Easy | 72.28% | 60.47% | 73.88% | 64.31% |
+| Hard | 71.48% | 59.88% | 74.46% | 66.96% |
+| Linear, easy, shuffled | 71.13% | 58.11% | 74.68% | 66.37% |
+
+At 50k, gap minus neural on the original data alone
+is +1.37 [−0.53, 3.57]. At 10k it is −0.11
+[−1.60, 1.30]. Relative to the original linear
+policy at 50k, solver CPU falls by 13.7%, whole-job
+CPU by 5.6% and elapsed by 4.6% before training.
+Giving the original policy double the attempts reaches
+75.26%. The interval for the difference at 50k on
+4+ is [−1.16, 7.27]. The learner with the best
+prediction loss passed the initial solve test here,
+unlike many of our earlier interventions.
+
+All seed-zero fits shared with the first screen
+reproduced parameters, attempts and grades. Intervals
+resample original generating programs after averaging
+the seed-specific predictions per request. The seeds
+vary the final fit and permutation. The generator,
+two half-predictors and choice of training inputs
+remained fixed. Evidence under `launch/{dreamrev.py,dreampool.py,practice-repeats.sh,practice-rotation-dx.sh,repeatread.py}`,
+`dxr*-compare.json`, `dxr*b*-proof.json` and
+`dx-pooled.json`.
+
+### Before regenerating practice inside independent folds
+
+Use the same three held-out source folds and the
+verified multipass learner rebuilt for the
+[correction comparison](traced-learning-from-corrections.md#one-pass-corrections-on-excluded-sources-2026-12-25-pacific).
+For each complement and each seed regenerate the
+possible panels from its own verified answers and
+shown inputs. Also change the origin split with the
+seed. Use the learner's original normalization within
+the complement. Test gap, reversed gap, random,
+gap with labels shuffled, the same neural policy
+on the true pairs only, and the original prices.
+Keep the same 50% substitution, network, blend and
+training schedule. Charge the bank, selection and fit
+to each learner that needs them. Recheck the shared
+screen on the original inputs after simplifying data
+preparation. No discarded-work data required.
+
+Use 50k as primary and repeat 10k. Sum all fold costs,
+take medians across seeds and show deployment cost
+separately. Increase the cheaper side starting with
+25%, 50%, 100%, doubling until both clocks are
+covered. Compare gap against original prices,
+random and the verified-only neural model this way.
+For a general learning claim require positive paired
+evidence vs the unchanged learner at covered cost
+with improvement on 4+, a positive mean improvement
+over random, reversal and real-only at the primary
+cap, and consistency when stratifying by seed.
+Assess credit for choosing the alternative inputs
+against the random control separately. Keep dev
+and the locked test closed.
