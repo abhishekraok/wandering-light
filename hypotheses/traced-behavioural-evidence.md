@@ -265,3 +265,70 @@ further confirmation remain unmeasured.
 See `launch/{recognize.py,recognize-cy0.sh,behavioral.py,probe-src/}`,
 `cy0.json`, `cy0.jsonl.gz` and the earlier proof of
 candidate grades in `vh-proof.json`.
+
+## Can the solver detect an accidental answer by changing its intermediate values?
+
+### Before intervening on a computation, 2026-12-26 Pacific
+
+The [previous selector](#headroom-in-the-same-chart) ran each
+program on new inputs and observed the output. Try an
+intervention *inside* the program. Borrow a value from
+another example for just one occurrence of a computation
+and see what happens to the output. Then replace every
+occurrence together. For example, subtracting a quantity
+from itself makes an answer look sensitive to each use
+of that quantity, but the two effects cancel when both
+copies change. A stable program is not always right.
+Learn from verified and rejected programs how informative
+these changes actually are. This borrows the idea of
+[interchange interventions](https://proceedings.mlr.press/v162/geiger22a.html).
+
+1. Use `vh{0,1,2,t}-labels.jsonl` from the earlier 50k
+   searches. Match the first answer, miss and alternative
+   set to the audited archives. Use at most eight fits
+   and 4096 further attempts with a second screen at
+   512. Use the original shown pairs only for the probes.
+   Expand the expression using the actual vocabulary for
+   each fit. Treat a learned call as one action. Include
+   input reads as potential intervention sites. At every
+   nonconstant proper subtree, swap each ordered pair of
+   distinct observed values. Record whether the output is
+   preserved, changes to the donor's answer, takes some
+   other value or becomes undefined. Condition also on
+   whether the original outputs agree. Summarize over
+   positions by means, minima and maxima.
+2. First estimate the oracle gain if only a correct option
+   with a different intervention summary from the first fit
+   could be chosen. Also measure where swapping all repeats
+   together differs from the single replacement, and the
+   potential for that distinction. This is a bound on a
+   decision with access to those summaries and the grades.
+   Require at least a point overall on the mining groups
+   and a positive change at 4+ to fit a predictor. If
+   linked occurrences offer less than half a point of
+   distinct headroom, focus on the single intervention.
+3. Fit a linear preference to pairs of verified and rejected
+   programs from the same task, weighting tasks equally.
+   Use the earlier regularization of 8, with 2 and 32
+   as checks. Also use the earlier shallow tree classifier.
+   Compare ordinary trace features alone, adding swaps,
+   swaps alone, whole-input probes alone and adding swaps
+   to those. Include randomizing the intervention results
+   of each site within its operation and value type,
+   separately by fold, with the same pool of locations.
+   Use the same order and keep the first proposal on ties.
+   Do not look at tune outcomes to decide how to fit.
+   Use the longer window and single-swap augmentation of
+   ordinary trace features for the primary linear test.
+4. Use the same cross-validation as before on training folds
+   and a separate evaluation on tune after fitting the
+   whole mining side. Preserve the caveat about shared search
+   teachers across folds. Require a point of net gain with
+   positive 4+ change on both checks for live experiments.
+   To credit intervention require a lead over ordinary
+   features and the shuffled comparison. Pay for training,
+   probing and collecting more candidates against enough
+   extra baseline search to cover CPU and elapsed before
+   claiming a fixed-compute gain. Keep the locked test closed.
+
+See `checkpoints/learning-value-20261221/` for pilot artifacts.
