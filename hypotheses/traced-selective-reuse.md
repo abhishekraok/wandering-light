@@ -495,3 +495,42 @@ No cross-worker sharing, grades, goal keys or test queries.
   reduced whole-job CPU and elapsed. Recheck in rotated order
   and on held-out groups before adoption. Grade every result
   independently and preserve deterministic work and fuel.
+
+## How much work actually repeats across requests?
+
+At 10k, **including short lists nearly reaches the screen**.
+The broad table admits scalar values and flat lists of at
+most four items. It attributes 16.59% of timed calls to repeats
+by duration. Those calls are only part of a solve. Relative
+to the uninstrumented solver, the observed time on reusable
+calls is about 14.9% of solver CPU. At 50k it falls to 8.8%.
+Clock and lookup overheads make this an optimistic estimate.
+
+| Attempts | Values admitted | Outer fuel | Nested fuel | Combined fuel | Combined share of call time |
+|---|---|---:|---:|---:|---:|
+| 10k | Scalars | 8.83% | 8.06% | 10.83% | 14.87% |
+| 10k | Also lists | 11.70% | 9.71% | 14.25% | 16.59% |
+| 50k | Scalars | 4.33% | 5.64% | 6.09% | 8.55% |
+| 50k | Also lists | 5.63% | 6.64% | 7.81% | 9.42% |
+
+Each level uses its own denominator. Combined counts only
+the outermost eligible occurrence to avoid double counting.
+Each worker keeps separate tables by level. The observer
+executes each call normally and checks the allowance against
+recorded fuel. The program, attempts, joins and grade match
+the original in every arm. The cost of the observer is
+substantial. With short lists, solver CPU goes from 1.91 to
+3.47 seconds at 10k and from 6.03 to 10.69 seconds at 50k.
+Do not interpret that difference as the cost of an actual
+cache. See `launch/crossmemo-src/README.md`,
+`launch/{crossmemo.py,cross-reuse-xm.sh}`,
+`xm{10,50}-{off,base,scalar,lists}.json` and
+`audit-xm{10,50}.json`.
+
+### Borderline case
+
+Recheck the 10k estimate on tune with the list table. Give it
+four times as much space to distinguish limited reuse from
+collisions. Repeat with a cold worker pool. If either the
+combined fuel or the estimated share of total CPU consistently
+clears 15%, test an actual cache. Otherwise stop here.

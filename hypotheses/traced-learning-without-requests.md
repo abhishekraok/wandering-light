@@ -435,8 +435,8 @@ the learner, which saves 34.36% CPU and 20.55% elapsed. The 4+ scores are 51.54%
 The 50k learner is close to manual joins. With 25% more attempts
 the manual joins have a small numerical lead and still fall
 slightly short on elapsed. Giving them 50% more on order zero
-already produced 72.67% and covered both clocks. Finish the
-75k measurement on the other orders. There is no evidence here
+already produced 72.67% and covered both clocks. The [completed 75k result](#the-rules-help-when-solving-the-new-question-2026-12-25-pacific)
+covers both clocks across orders. There is no evidence here
 that the learned mechanism is better than the manual one.
 The price-only comparison is also sensitive to a small change
 in clocks. At 50k, new functions add 0.86 points but save just
@@ -729,3 +729,58 @@ In the checkpoint directory above see
 `mb-final.json`, `ad-groups.json`, `audit-mt.json`,
 `audit-z[d-i][012].json` and `z[d-i][012]-*.monotonic.json`.
 The source records link the inputs by digest.
+
+## The rules help when solving the new question, 2026-12-25 Pacific
+
+![Separating training and search](../reports/learning-value-20261221/when-to-use.png)
+
+**Using backward steps at deployment adds 4.01 to 6.53 points
+on tune.** The original forward policy benefits immediately.
+Using those steps also during training gives no clear improvement
+in subsequent predictions or solves. This is compatible with
+the large effect on first encounters. When answers matter during
+learning, the backward steps are useful then too.
+
+| How the solver learned | 10k forward | 10k with discovered rules | 50k forward | 50k with discovered rules |
+|---|---:|---:|---:|---:|
+| Forward search | 61.63% | 68.16% | 68.16% | 72.74% |
+| Discovered rules | 62.20% | 68.38% | 68.16% | 72.16% |
+| Handwritten joins | 61.51% | 68.38% | 67.93% | 70.90% |
+| Shuffled rules | 61.40% | 67.93% | 69.53% | 72.28% |
+
+* Given a model trained with forward search, the gains from
+  using discovered rules are +6.53 points [3.86, 9.40] at
+  10k and +4.58 [2.46, 6.90] at 50k. On 4+ steps the gains
+  are +5.60 and +6.78. Equal attempt comparisons. For
+  [cost coverage on dev](#frozen-dev-transfer-with-training-charged-2026-12-25-pacific)
+  the two policies there trained with their respective search.
+* When both deploy the rules, the training effect is
+  +0.23 [−1.28, 1.84] at 10k and −0.57 [−2.21, 1.22]
+  at 50k. The interaction, the change in the deployment effect
+  when also training with the rules, is −0.34 [−2.23, 1.47]
+  and −0.57 [−1.97, 0.74]. Intervals are paired 95% by source,
+  keeping the orders together.
+* Deploying learned rules after forward training reduces
+  the cost relative to using them throughout. With discovery,
+  training, grading and the tune pass included, the saving
+  is 16.39% CPU and 9.05% elapsed at 10k, 15.45% and
+  8.72% at 50k. The elapsed savings fall short of 10%.
+  Retain forward training as a cheaper control for
+  [learning from corrections](traced-learning-from-corrections.md).
+  No new dev comparison for this change alone.
+
+**Completing the online cost comparison.** At 75k, the first
+handwritten control covering both clocks, online accuracy
+is 72.48% vs 71.86% with self-generated rules at 50k. The
+learner changes accuracy by −0.62 points [−1.26, 0.00],
+using 19.27% less CPU and 9.22% less elapsed. At 4+ steps
+the change is −0.98 [−2.16, 0.23]. This completes the
+[online comparison](#online-comparisons-including-discovery-2026-12-25-pacific).
+The extra work for the handwritten control matters.
+
+All returned programs agree with independent grading. Using
+the same method at both stages reproduced the earlier programs
+and attempts. See `launch/{cross-solver-xc.sh,xcstudy.py,plot-when-to-use.py,zmbatch.py}`,
+`launch/from-own-search-zmy{0,1,2}.sh`, `xc-paid.json`,
+`zmb-complete.json`, `audit-xc?t{10,50}.json` and
+`audit-zmy?.json`.
