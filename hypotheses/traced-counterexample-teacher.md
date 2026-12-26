@@ -1042,3 +1042,43 @@ of representation. It complements [selecting retries](traced-choosing-what-to-pr
   cost included before proposing a change.
 
 Evidence under `checkpoints/learning-value-20261221/`.
+
+## Older tests catch frequent mistakes but little expensive work
+
+**Do not change the training loop.** Earlier counterexamples
+could have rejected 71.93% of the wrong answers on the
+second pass. Yet the searches ending in these mistakes
+spent only 1.34% of all second-pass attempts. Reuse matters
+even less for the final fit. Across all training tasks,
+just 0.15% ended the last pass with an incorrect answer
+also rejected by a remembered test.
+
+| Stage | Rule-out method | Rejections detected | Share of stage attempts ending there |
+|---|---|---:|---:|
+| Second | Same expanded program | 57.89% | 0.88% |
+| | Prior test | 71.93% | 1.34% |
+| | Random test | 44.49% | 0.84% |
+| Third | Same expanded program | 28.34% | 1.62% |
+| | Earliest remembered test | 47.17% | 3.76% |
+| | Most recent test | 47.57% | 3.65% |
+| | All remembered tests | 49.19% | 3.92% |
+| | Same number at random | 46.79% | 10.63% |
+
+Only 2.81% of requests reaching the final stage had
+distinct counterexamples from both earlier searches.
+On the independent fits the opportunity is 4.31% to 5.20%
+of final-stage attempts. The share of training tasks
+ending in a wrong answer those tests catch is 0.15% to
+0.29%. Neither clears the screen.
+
+Reconstructed the expanded code of each intermediate
+rejection and checked the counterexample index by replay
+on the training pairs. The random column is the exact
+expected detection rate under uniform sampling without
+replacement. The final pass already adds tests on each
+restart. Later failures can repeat a pattern or pass a
+remembered test that was already included. The difference
+from random therefore mixes the difficulty of the program
+with the redundancy of the tests. No assumption that a
+random pretest would save this much work. See
+`launch/carry.py`, `reuse-errors.json` and `reuse-errors.log`.
