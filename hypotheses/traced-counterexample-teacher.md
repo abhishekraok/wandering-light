@@ -1244,3 +1244,54 @@ testing a frozen recipe on dev.
   than half the initial improvement after ten uses of the
   learner. Keep estimates separate from measured runs.
   This assumes the same deployment distribution throughout.
+
+## Frozen test of buying more search with a single practice pass
+
+Registered 2026-12-26 Pacific. The training comparison
+selects a single 100k first submission with joins, keeping
+only verified programs, then inducing functions and fitting
+prices in one step. Freeze the choice now. Finish the
+timing and learning controls on training groups before
+launch. This is a transfer check on the same traced dev
+set used in earlier work. Leave the locked test alone.
+
+* Primary reference is the full corrected student
+  (50k, 100k, 100k practice) at 50k deployment. Charge
+  all training to one deployment. Predict the new learner
+  can afford at least 200k attempts and gains at least
+  one point overall with a larger gain at 4+ steps.
+  Compare at equal attempts too. The **primary** comparison
+  is the last affordable cap on both clocks. A solve
+  improvement requires a positive lower paired 95% bound
+  by source and a positive change on 4+ steps. Require
+  the same evidence against fixed search at its first
+  covering cap to credit learning. Measure changes in
+  missing and wrong submissions and check requests outside
+  replay of either teacher's verified programs separately.
+* Include a high-budget sensitivity check with the reference
+  at 1M. Use indexed search for all arms in that comparison
+  to match the [earlier 69.50% dev measurement](traced-learning-without-requests.md#holding-the-corrected-student-fixed).
+  Expect less than half the advantage in points as search
+  accounts for more of the bill. Treat gains here as
+  exploratory. No model, cap or rule selection using
+  dev grades.
+* Use the same lifted vocabulary, 10% joins, delayed
+  evaluation and call cache at deployment. Fixed starts
+  with the original prices, without a trained library.
+  At the 50k reference give the new learner caps of 50k,
+  100k, 200k, 300k, 400k, 500k, 600k, 800k, 1M, then double.
+  For fixed try 200k, 400k, 600k, 800k, 1M, 1.25M, 1.5M,
+  2M, then double. At the 1M reference give the new learner
+  1M, 1.1M, 1.25M, 1.5M, 1.75M, 2M then double. Fixed gets
+  1.5M, 2M, 2.5M, 3M, 4M then double. Stop when the new
+  learner covers the reference and fixed covers the chosen
+  learner. If no affordable cap, compare at equal attempts
+  without claiming a budget win.
+* Median total CPU and median total elapsed across three
+  complete timings. Sum training, fitting and deployment in
+  each order before taking the median. Warm native build,
+  separate fresh processes, rotated order, first weights
+  deployed throughout with checks against the other fits.
+  Include regular grading. Audit replays stay separate.
+  Keep scripts and evidence in the same checkpoint directory,
+  prefix `sdv`.
