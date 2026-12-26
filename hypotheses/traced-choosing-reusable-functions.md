@@ -116,3 +116,57 @@ each. Use the full archive if induction sets disagree
 and report both. Keep the substitution test on the
 full training archive separate, including fresh panels.
 Behavioral matches do not affect this syntax diagnostic.
+
+## Charging only the savings still available, 2026-12-25 Pacific
+
+**It improves syntax-based compression outside the
+groups where the functions were discovered.** With the
+complete archive and half the slots, the marginal rule
+uses 1.70% fewer nodes than the independent estimate.
+Across source folds the savings are 2.01%, 1.96% and
+1.14%. At full size they are 0.90%, 1.28% and 1.19%.
+For the earlier induction set alone, pooled savings
+are 0.64% at half size and 0.48% at full size.
+
+The table uses the complete archive. Each row compares
+rewritten trees to the same original programs expanded
+back to primitives. Unused is the share of selected
+functions that do not occur in an optimal encoding
+of these excluded solutions. Root and internal count
+programs and can overlap. All syntax-only rewrites
+expanded back to the original tree.
+
+| Choice | Size | Nodes saved | Unused | Root | Internal |
+|---|---|---:|---:|---:|---:|
+| Independent | Full | 14.35% | 28.12% | 24.94% | 17.95% |
+| Marginal | Full | 15.30% | 20.83% | 26.59% | 20.17% |
+| No definition cost | Full | 14.94% | 30.21% | 25.00% | 18.86% |
+| Independent | Half | 10.58% | 20.14% | 17.56% | 16.14% |
+| Marginal | Half | 12.10% | 11.81% | 19.77% | 18.58% |
+| Charge by price | Half | 6.58% | 32.64% | 10.34% | 12.44% |
+| Random | Half | 3.75% | 54.86% | 6.76% | 3.47% |
+
+The price proxy is a poor guide. At half size, a random
+library cuts it 1.89% relative to independent choice.
+Selection by price saves 1.48% while losing 4.48% on
+nodes. The proxy charges all new calls the same and
+rewards avoiding them when primitive prices are low.
+With the full definition cost it never earns back
+an addition on the excluded-group training complements.
+Unused share is undefined for that empty library.
+The keyword `inactive` in the raw diagnostic uses a
+denominator floor for this case. The marginal rule
+saves only 0.10% on the proxy at half size.
+
+For actual search, take the complete archive.
+Keep original labels as the main reference. Compare
+independent, marginal, uncharged, frequency, price,
+and random at both sizes. Compare early stopping
+when the choices differ. Rebuild the original fit as
+a check. The induction set is fixed across all of
+the new choices. The diagnostic used 19.8 CPU seconds
+for all variants, including held-out splits.
+
+See `launch/{invention.py,library_dp.py,taildict.py}`
+and `lf-library.json` under the checkpoint directory
+above.
