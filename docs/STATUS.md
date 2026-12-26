@@ -170,9 +170,11 @@ locked test closed.
   detects little expensive work.
   [Delaying by result type](../hypotheses/traced-learning-completion-costs.md)
   saves attempts but misses the CPU and accuracy targets.
-* Test [waiting for the same answer twice](../hypotheses/traced-synthesizing-inverses.md#does-the-same-answer-come-back)
-  in live search. Archived searches suggest 18% to 21%
-  fewer attempts. Check the cost of keeping forward work.
+* [Waiting for agreement](../hypotheses/traced-synthesizing-inverses.md#a-live-early-check-is-cheaper-than-waiting-for-agreement)
+  missed the target in live search. One check at 20%
+  saved 17.32% CPU and 11.35% elapsed on the ungraded
+  learner at 1M, retaining 73.88% on tune. Try that
+  rule on excluded groups.
 * Test [predicting the last operation](../hypotheses/traced-learning-goal-tests.md),
   [matching partial information](../hypotheses/traced-learning-join-keys.md)
   and [solving an inferred goal](../hypotheses/traced-solving-inferred-questions.md).

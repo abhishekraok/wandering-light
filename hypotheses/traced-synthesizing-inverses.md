@@ -871,3 +871,62 @@ effort to the final check.
   and accuracy margins above. Compare to a single
   check and accepting any match before crediting
   repeated agreement.
+
+## A live early check is cheaper than waiting for agreement
+
+![Live search on tune with the backward checks charged](../reports/learning-value-20261221/live-early-return.png)
+
+**Repeated agreement missed the target.** The corrected
+learner at 50k skipped 13.64% of forward attempts but
+saved only 6.99% CPU and 5.61% elapsed. It lost 0.69 points
+overall and 1.77 on 4+. At 1M it went from 77.66% to
+77.32%, saving 5.25% and 4.07%. With no grades in
+training, agreement at 50k went from 72.51% to 72.85%
+while saving 5.18% and 0.92%. At 10k the primary rule
+kept 71.82% and 68.38% respectively and cost extra CPU.
+The 5% alternatives also missed the target.
+
+The simpler alternative passes on tune **only for the
+ungraded learner at 1M**. One check at 20% held 73.88%
+and 68.14% on longer programs, saving 17.32% CPU and
+11.35% elapsed for deployment. The same rule at 50k
+lost 0.69 points for both learners. On the corrected
+learner at 1M it lost 1.77 points on longer programs.
+A restart looking for the same answer twice on the
+ungraded learner at 1M saved just 5.80% CPU and 4.84%
+elapsed. These are single timings.
+
+Why the difference from counting attempts? In the passing
+case 5.50% of requests account for 30.70% of forward work
+saved. The early probes themselves cost 9.71% of summed
+search time. A repeated answer is less frequent and does
+not guarantee correctness. Just 50.00% of the ungraded
+learner's early returns on agreement at 1M were correct.
+
+The disabled version and the original short-budget paths
+matched exactly. Restarting reproduced the early answers
+and debits at both checkpoints for the primary rule. The
+live criterion compares emitted action sequences. There
+were no cases of the same expanded program via different
+actions for that rule. All grades replayed. See
+`launch/{patience.py,patience-src/,patrestart.py,ptproof.py}`,
+`{pj,pu}{10,50,1000}-proof.json` and `{pj,pu}-check.json`
+in the evidence directory.
+
+### Before testing one check on excluded groups
+
+Freeze the existing ungraded two-way learners
+`ro{order}{fold}-submitted`. Compare the ordinary terminal
+check with a single check at 20%, rotating timing order.
+Use 1M as primary, 50k for sensitivity. Sum across folds
+then take medians across the same three training orders.
+Predict the single check saves at least 10% on both job
+clocks at 1M with the same accuracy margins as above.
+Report sensitivity including the common practice and
+discovery charge. Reinvest at 10%, 25%, 50%, 100% extra
+attempts then double until both deployment costs of the
+original are covered. Report the last affordable and
+first covering budgets. Check per-order sensitivity and
+grouped intervals keeping all orders of a source together.
+Apply the same criteria as for the live comparison. No
+use of dev or locked test.
