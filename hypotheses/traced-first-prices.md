@@ -78,3 +78,76 @@ No training of the encoder.
 
 Evidence under `checkpoints/learning-value-20261221/` in the
 main checkout.
+
+## Similarity predicts useful operations on both machines
+
+![Forecasts before seeing solved requests](../reports/learning-value-20261221/first-prices.png)
+
+**Both stack encoders pass the prediction screen.** With
+score multiplier 4 the size and equality summary reduced
+log loss by 10.53% and 11.34% on two sets of probes.
+The standard summary gave 9.63% and 9.43%. For longer
+problems the anonymous version reduced loss by 7.12%
+and 8.06%. Its top ten operations cover 32.60% of
+observed steps versus 21.32% from signature averages
+and 4.90% at random. Using twice the strength gives
+the same ranking but raises loss by 0.20% on average
+relative to uniform.
+
+[An earlier direct prior](traced-sharing-across-actions.md#treating-an-action-as-a-request-fails)
+hurt when added to a policy fitted on solutions. It
+multiplied action features by the inverse regularized
+covariance of past requests. Here we normalize direction
+and use the same features on both sides. There is no
+covariance estimate from real requests. Constants and
+empty demonstrations get zero bonus in every control.
+That can shift the within-type rank of a signature
+model slightly away from 50%. Ties get fractional credit
+at both ranking cutoffs. These are forecasts of previously
+verified operations, which depend on how search collected
+the paths. No solve claim.
+
+On the typed chains the anonymous summary ranked the
+observed action above a random alternative with matching
+types 62.96% and 63.48% of the time. With multiplier 2,
+loss fell by 4.92% and 4.51%. The effect on 4+ goes from
++0.05% reduction on the original goals to −0.43% on
+the changed goals. With multiplier 4 the losses **rise**
+by 2.62% and 3.98% overall. The ranking transfers more
+reliably than the size of the score adjustment. The
+first 12.5% of typed starts supplied probe inputs, with
+no access to their goals or solutions for prediction.
+Those requests are excluded from these scores.
+
+See `launch/{prototype.py,protoscore.py,typedproto.py}`,
+`prx-score.json` and `prx-typed.json`.
+
+### Before mixing the first predictor with learned prices
+
+Run both encoders on tune as registered. Use both panel
+seeds and order zero's short ungraded forward practice
+as a reference, rebuilt on displayed pairs alone.
+
+For the ungraded forward stream itself, use order zero
+and operand seed zero with the same doubling schedule,
+50k cap and library as the [sharing study](traced-sharing-across-actions.md#before-buying-more-attempts-for-the-independent-learner).
+Use the same encoder for learning and action demonstrations,
+with the original learner as a control per encoder. Compare
+the primary multiplier 4, the weaker 2, the signature and
+shuffle controls at 4, and using 4 only until the first
+update. Keep the new functions' original estimates.
+Adding the two linear scores produces one matrix, so
+no extra request encoding is needed. Also compare to
+the fixed price rules and the earlier learner with
+sharing. Test on first submissions before updates and
+recheck the saved estimates. Predict the strongest
+effect before the first update, followed by a smaller
+gain on subsequent requests.
+
+Continue a rule across orders if overall accuracy improves
+by at least one point with better 4+, or if both clocks
+save at least 10% with no accuracy loss. Confirm any
+success from specific effects against the matched mean
+and shuffle. Include direct timing costs of acquiring the
+prototypes and updating. Use the registered cost ladder
+and inferential criteria. No updates outside mining.
