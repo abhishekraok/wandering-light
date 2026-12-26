@@ -53,3 +53,32 @@ still needs ordinary verification.
 
 Evidence under `checkpoints/learning-value-20261221/` in the
 main checkout.
+
+## Before comparing learning from actual calls, 2026-12-25 Pacific
+
+Also collect the evidence for a composition while solving
+earlier requests. An operation that only copies an input in
+every trial is a candidate for removal even without a solved
+program. This complements synthetic exploration. It also
+distinguishes branches that never do anything new from
+branches that only rarely reach an accepted solution.
+
+* Profile 10k and, if needed, 50k mining searches of the
+  fixed corrected student. Record immediate failures, trial
+  and fuel counts, projections and successful promotion of
+  distinct effects. Keep never-completed columns separate
+  from proven failures. No hidden examples or grades enter
+  the filter. Require identical attempts and submitted programs.
+  Detector overhead counts toward training time.
+* Keep the cheap pair mask from the earlier comparison.
+  Test minimum support of 8, 32 or 128. Compare exact
+  agreement with 95% and 99% thresholds. Separately keep
+  all edges used by submitted training programs, or by
+  verified training programs to compare to the earlier
+  work filter. Test never retaining a distinct value
+  versus always failing or copying a fixed operand.
+  Use the same promotion criteria, equivalent unfiltered
+  and shuffled controls, and report changes to attempts
+  as well as actual compute. The main question is whether a
+  semantic signal improves on suppressing expensive edges
+  unseen in answers at matched work.

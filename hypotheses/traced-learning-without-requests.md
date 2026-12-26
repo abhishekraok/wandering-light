@@ -343,3 +343,67 @@ search source digests matched across comparisons. See
 `launch/{from-own-search-zm0.sh,zmpool.py}`,
 `explore-{0,1,2}.json`, `zm0-summary.json`,
 `zm0-*.npz`, `audit-zm0.json` and `audit-zm0t{10,50}.json`.
+
+## Before frozen dev transfer, 2026-12-25 Pacific
+
+Averaging the registered stream orders, learning prices, calls
+and backward steps from scratch reaches **71.86%** on first
+encounters vs 64.49% for learning without backward steps.
+The difference is +7.37 points [6.29, 8.49]. Shuffling the
+rules gives 67.95%, a drop of 3.91 [3.07, 4.79]. Removing
+function discovery gives 71.00%, a drop of 0.86 [0.27, 1.46].
+Handwritten joins yield 71.28%, within the interval for a tie.
+On tune at 50k the frozen learner scores 72.16%, vs 69.87%
+without new functions, 70.56% for handwritten joins. At
+10k it scores 68.38%, vs 67.01% and 68.16%. See
+`zmb-confirm.json`. These equal-attempt results clear the
+transfer gate. They do not establish cost coverage.
+
+**Freeze the method.** Use the trained models from each
+50k mining stream in orders 0, 1 and 2. Keep the seed 0
+one-operation inverse file fixed throughout. Compare the integrated
+discovery command with the pilot on rule identity and order. Report
+differences in code and metadata separately. No fitting
+or method choices on dev. Do not open the locked test.
+
+* Evaluate at 1M on traced dev. Keep the lifted language,
+  uniform initial prices, delayed evaluation, call memoization
+  and the existing indexed fallback for list outputs. Within
+  an order use each method's own final stream estimate and
+  vocabulary. The learner obtains only the submitted search
+  path, even if it is wrong. Independently grade all returned
+  programs. Count ordinary grading in the job, audit separately.
+  Use the same warmed native build throughout.
+* **Primary.** Compare with the stream learner using forward
+  search only during learning and deployment. Also compare to
+  learning prices without adding functions, holding the
+  discovered backward rules fixed. Predict an improvement at
+  covered total cost on both, with stronger evidence against
+  forward search. Require a positive 95% paired interval by
+  source with positive change at 4+ for a solve claim. Report
+  effects by order and outside the existing training-program
+  replay set. Keep the same source together across stream
+  orders. Intervals are conditional on these orders.
+* Report handwritten joins throughout the stream, and fixed
+  manual prices with handwritten joins, as distinct controls.
+  Check whether the benefit of learning the rules over shuffling
+  survives long searches. Include the prior verified student
+  with counterexample feedback as an external reference with its
+  own training bill. Separately test the integrated full learner
+  from [prior task values](traced-synthesizing-inverses.md) with
+  this corrected student, at 1M versus handwritten joins and
+  forward search. No mixing of this teacher's labels with the ungraded
+  learner. Predict a gain over forward search and little
+  separation from handwritten joins.
+* Give each control the same 1M budget first, then 1.25M,
+  1.5M, 2M, 3M and double further as required to cover both
+  median total CPU and monotonic elapsed. Keep training unchanged.
+  Charge a full training stream and one discovery to a single
+  deployment, where applicable. The graded reference reuses
+  [the earlier training measurements](traced-selective-reuse.md#learning-with-a-common-cache-training-included).
+  Report search-only costs separately. Rotate the order of
+  runs. Repeat close timing comparisons on a quiet machine
+  before relying on a small lead. Choose additional budgets
+  by cost only. No model changes as a result of these scores.
+
+Private run names start with `zd` under the checkpoint directory above.
