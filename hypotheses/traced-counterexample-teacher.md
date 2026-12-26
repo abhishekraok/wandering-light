@@ -2166,7 +2166,7 @@ every submitted program from the reduced examples.
 | 50k | One | 100k | 72.16% | 73.20% | 62.83% → 65.19% | +1.03 [−0.31, 2.27] | +0.23 [−1.01, 1.45] |
 | 50k | Half | 200k | 72.16% | 72.62% | 62.83% → 64.01% | +0.46 [−0.91, 1.86] | +0.69 [−0.54, 2.07] |
 | 10k | One | 40k | 68.38% | 71.82% | 54.28% → 61.95% | +3.44 [1.34, 5.59] | +0.46 [−0.79, 1.65] |
-| 10k | Half | 160k | 68.38% | 72.39% | 54.28% → 63.42% | +4.01 [1.64, 6.52] | +0.46 [−0.71, 1.74] |
+| 10k | Half | 160k | 68.38% | 72.39% | 54.28% → 63.42% | +4.01 [1.64, 6.51] | +0.46 [−0.71, 1.74] |
 
 Full checks its own visible fits. Each checked learner
 gets the largest tested deployment cap fitting both median

@@ -835,3 +835,47 @@ answering. Can it wait to use what it invents?
   loss greater than half a point. These are repeated
   measurements on the same folds. No dev or locked test.
   Evidence prefix `tt` in the same directory.
+
+### Can direct reuse explain the gain?
+
+Registered 2026-12-26 Pacific. Look past
+[whole-program replay](traced-open-search.md#do-the-new-functions-have-to-remain-executable).
+A stored function applied to inputs in a new order can
+already solve a new problem without composing any
+operations at deployment. Measure how much of the
+solve difference is left where that too fails.
+
+* Freeze the [comparison above](#do-earlier-inventions-teach-the-learner).
+  In each fold pool the submitted practice programs,
+  including mistakes, and all learned libraries used
+  during or exported after practice across orders and
+  methods. Try complete programs unchanged. Then try
+  every learned function as a single call on input
+  slots in every order, allowing repetition. Use the
+  ordinary stack expansion, first-example screen and
+  full grading on a hit. A success at either stage
+  marks the request answerable by direct reuse.
+  Give this diagnostic access to grades and multiple
+  attempts. It is an oracle for this restricted menu,
+  never available to the solver.
+* Partition **the solve difference** on all scored
+  requests into contributions in percentage points
+  from unchanged programs, direct calls only, neither
+  and unresolved replay. Run the oracle only where at
+  least one pair differs in correctness, since every
+  other contribution is exactly zero. Keep the same
+  classification across orders, methods and costs.
+  Use source-paired 95% intervals. Separate wins with
+  a learned call combined with other operations from
+  wins using no learned call. Read this as evidence
+  about solutions, without inferring causality from
+  usage alone. Simpler primitives and approximate
+  matches remain possible.
+* Primary is **after versus neither**, on identical
+  practice experience at the first price-only budget
+  covering both costs. Expect at least half of any
+  overall improvement beyond direct reuse. Check both
+  versus neither, and both versus during too. Require a
+  positive lower bound for the residual and report what
+  fraction of gains use combinations. No new solver
+  choices. No dev. Prefix `ttreuse` in the same directory.
