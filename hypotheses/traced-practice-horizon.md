@@ -192,3 +192,62 @@ See [the implementation](../experiments/traced_fragments/stream.py),
 `launch/{blind-replay-raw.sh,checkguide.py,rawproof.py}`,
 `guide-practice/preparation.json`, `raw-{forward,proj}.npz`,
 `audit-raw-{forward,proj}.json` and `raw-verified.json`.
+
+## A fixed stopping batch consumes more of a shorter stream
+
+**The fifth batch is not a stable fraction of practice.**
+On the [corrected forward stream](traced-choosing-questions.md)
+the frozen rule saw 55.63% of available requests when
+training for tune. On the smaller complements of the
+excluded groups it saw 82.89%, ranging from 81.80%
+to 84.00%. The random half saw 50.11%. Those methods
+change both the choice of requests and the amount
+of practice. The doubling policy refreshes at absolute
+group milestones based on vocabulary size.
+
+| Cost reference | Reference solves | Last affordable search | Prefix solves | 4+ | Change in points, 95% | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Corrected forward 10k | 70.84% | 15k | 71.39% | 54.59% | +0.55 [0.13, 0.98] | −8.89% | −0.24% |
+| Corrected forward 50k | 73.89% | 62.5k | 73.73% | 58.47% | −0.16 [−0.56, 0.23] | −8.05% | −0.35% |
+| Multipass 50k | 75.69% | 200k | 75.61% | 61.28% | −0.08 [−1.08, 0.93] | −28.90% | −12.03% |
+
+The first search covering both clocks reaches 74.28%
+at 80k, 74.75% at 100k and 76.68% at 800k respectively.
+These exceed the bills. Stopping after five batches
+trails practising on every request at 25k by 0.86 points
+[0.34, 1.39] at the primary 50k forward reference.
+Requiring a common limit affordable on every order
+keeps just 50k and 73.39%. Removing grouping costs
+for both learners allows 75k and 74.12%. At 10k there
+is no common tested prefix cap affordable in every
+order. Mixing adjacent deployment limits by their mean
+costs gives changes of +0.77 points at 10k and −0.03
+at 50k. After ten deployments of the same size the
+changes are −0.41 points at both.
+
+Repeated each fit on complementary sources. The chosen
+programs, search work and grades agree with the original
+stream on its prefix. Checked both the initial submission
+and the eventual training answer. See
+`launch/{visiblepractice.py,qfsched.py,qfread.py,qfsens.py,qflottery.py}`,
+`short-folds-qfp.log`, `qfp{10,50}-proof.json`,
+`qfsP{10,50}.json`, `qflP{10,50}.json` and
+`audit-qfp*.json`.
+
+### Before controlling the share of requests
+
+Use the first stretch of each order, stopping at exactly
+the volume of the random half. Get the limit by adding
+the rounded-up half of each original batch size. Preserve
+every learning boundary, truncating the last batch and
+exporting one final estimate. This comparison assumes
+a known stream length. It does not select by difficulty
+or inspect unseen features. Require exact parity against
+the same training prefix of the original. Practice at 50k,
+compare to the half chosen at random throughout the stream
+and to practising everywhere at 25k. Use the same excluded
+sources, orders, clocks, coverage grid, sensitivity tests
+and solve criteria as [registered for the selectors](traced-choosing-questions.md).
+At the 50k forward reference expect better cost than
+the fixed batch, and similar accuracy to the random
+half after buying more search. No dev. Prefix `qfh`.
