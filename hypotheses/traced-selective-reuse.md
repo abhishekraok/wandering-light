@@ -407,3 +407,32 @@ See `launch/{dev-indexed-mby.sh,full-repeat-mbt2.sh,full-repeat-mbt3.sh,md-check
 `md{,2,3}-training.json`, `audit-{mby,mbt2,mbt3}.json`,
 `{mby,mbt2,mbt3}-summary.json`, `mb-simple.json` and
 `mb-final.json` under the same checkpoint directory.
+
+## Can one computation answer a whole suffix? 2026-12-25 Pacific
+
+Inner memoization removes identical applications of a function,
+but the solver still visits the entire list and builds a result.
+Immutable lists can have a shared tail. The result of a map or
+filter over that tail is reusable when the operation, environment
+(including captures) and recursion depth match. Try reusing this
+larger computation within a request. Store success and its fuel cost
+and check bounds. Keep all candidate charges and the control's
+existing memoization, with no cross-request state.
+
+* Start on traced tune with the corrected student, 10k and 50k,
+  delayed evaluation, 10% handwritten joins and inner caching.
+  Compare a small direct-mapped table to disabled in the same
+  engine. Measure eligible visits, work avoided, hits, memory,
+  search CPU, whole-job CPU and monotonic elapsed time. Try less
+  frequent probes or a smaller table if overhead dominates.
+* Require identical programs, grades, attempts, executions and
+  fuel, and no change for v4 closure witnesses. Check fuel boundaries
+  explicitly. Report incomplete runs separately. Expect shared
+  tails to cut solver CPU by at least 5%. Stop for less than 3%
+  savings on both caps after rotation. Require lower elapsed and CPU
+  in repeated excluded-group searches to recommend a change.
+  Never choose a variant on dev. Additional speed is worth measuring
+  against a stronger search with enough extra time to cover both costs.
+
+Raw pilots here and in the related discovery study use
+`checkpoints/learning-value-20261221/` in the main checkout.
