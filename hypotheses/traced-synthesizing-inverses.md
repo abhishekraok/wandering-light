@@ -608,7 +608,8 @@ Evidence lives in `checkpoints/learning-value-20261221/` in the main checkout.
   cover the cached integration. The original `launch/invcut.py` assumes the
   older list interface. `launch/planned-invcut.py` reads the ID mapping.
 * See [Future work](../docs/STATUS.md#future-work) for remaining
-  comparisons. There is no traced dev result for learned inverses.
+  comparisons. The [later dev check](#first-dev-budgets-2026-12-25-pacific)
+uses the integrated solver.
 
 ## Early questions save work but miss the target, 2026-12-25 Pacific
 
@@ -634,3 +635,27 @@ bypassed the forward check. Independent grading agreed. See
 `launch/{planned-early-ea.sh,meetpilot.py,meet.py,meet-src/,extra-checks.py}`,
 `ea{10,50}-proof.json`, `audit-ea{10,50}.json` and
 `extra-checks.json` in the same checkpoint directory.
+
+## First dev budgets, 2026-12-25 Pacific
+
+The corrected student with learned inverses reaches **69.33%**
+at 1M, against 69.50% with handwritten joins and 64.00%
+with forward search. At 4+ steps the corresponding scores
+are 46.00%, 46.33% and 37.33%. The learned vs handwritten
+difference is −0.17 points [−0.53, 0.00]. The handwritten
+solver reproduced all of its earlier programs and attempt
+counts, and the independent grader agreed. The re-created
+student used for the training bill has identical vocabulary,
+definitions, priors and active prediction weights. Metadata
+and the unused failure penalty differ.
+
+The [registered extended comparison](traced-learning-without-requests.md#before-frozen-dev-transfer-2026-12-25-pacific)
+charges the earlier measured training costs to each deployment.
+Learning the inverse menu is additional. At 1M the learned
+version uses 19.10% more total CPU and 15.47% more elapsed
+than forward search. Give the latter more work before
+comparing solve rates at covered cost. The elapsed difference
+from handwritten joins is only 0.05%. There is no evidence here
+for an efficiency advantage over handwritten joins. See
+`launch/dev-self-ze.sh`, `ze-summary.json` and
+`audit-ze{0,1,2}.json` under the same checkpoint directory.

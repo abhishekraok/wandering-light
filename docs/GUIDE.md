@@ -480,6 +480,32 @@ the learned rules when a price model changes by passing the same
 `--inverses` file. To compare against forward search, remove both
 `--joins` and `--inverses`. Include the exploration job in costs once.
 
+To reproduce the [frozen dev run with ungraded submissions](../hypotheses/traced-learning-without-requests.md#before-frozen-dev-transfer-2026-12-25-pacific),
+use the same `explored.json` as above. The stream learns its own
+function library. The source file keeps related training requests
+together. Only the solver's submitted programs enter the update.
+
+```bash
+sources="$main/checkpoints/traced-values-20261207/sources.jsonl"
+fragment_run run "$train" "$out/online.json" --slice mine --attempts 50000 \
+  --lift --lazy --uniform --cache-calls --joins .1 --inverses "$out/explored.json" \
+  --stream "$sources" --stream-seed 0 --feedback submitted --stream-ridge \
+  --stream-doubling --stream-grow 96 1536 --stream-final --save-stream "$out/online.npz"
+fragment_run run "$dev" "$out/frozen.json" --slice all --attempts 1000000 \
+  --lift --lazy --uniform --cache-calls --joins .1 --inverses "$out/explored.json" \
+  --model "$out/online.npz" --indexed
+fragment_run audit "$dev" "$out/frozen-audit.json" "$out/frozen.json"
+```
+
+Use fresh paths for stream seeds 1 and 2. Keep the discovery seed
+at 0. For learned prices alone remove `--stream-grow 96 1536`.
+For handwritten joins remove `--inverses` in both training and
+evaluation. For forward search also set `--joins 0` in both.
+Always use the model trained with the matching search. The indexed
+fallback runs only at deployment. For each order sum discovery,
+training and one deployment before comparing median CPU and elapsed.
+Include ordinary grading. Time the independent audit separately.
+
 The [work filter](../hypotheses/traced-expression-grammar.md#a-lighter-filter-on-held-out-groups)
 is optional. To learn it during the same correction pass, add
 `--record-work "$out/work.npz"` to the training search and
@@ -590,32 +616,24 @@ The cached comparison is in `it-pool.json`, earlier timings in
 `sn-paid.json` and the complete dev cost comparison in `mb-final.json`.
 The frozen inverse menu from all eligible training data is `iut.json`.
 
-The `planned-*` scripts are unrun drafts. Their shell and Python syntax
-was checked. `planned-scripts.json` records their digests. For the first
-experiment, run from the worktree root after reviewing the registered
-comparison. The first script also fits a separate training-data control.
-The second uses tune and independently grades returned programs. Their
-launchers include the memory limit. Keep the timing runs sequential.
+The `planned-*` scripts are historical drafts. Some have already
+run. Inspect existing outputs and the hypothesis record before
+running a copy. The [self-generated examples](../hypotheses/traced-learning-without-requests.md)
+experiment now has a tracked command, `fragment_run explore` above.
+For the frozen comparison see `launch/dev-self-zd.sh` (ungraded),
+`launch/dev-self-ze.sh` (corrected student), `launch/zdcost.py` (time)
+and `launch/zdpay.py` (audit and paired intervals).
 
-```bash
-uv sync --extra dev --extra experiments
-runs="$HOME/repos/wandering-light/checkpoints/learning-value-20261221"
-bash "$runs/launch/planned-explore-ib.sh" > "$runs/explore-ib.log" 2>&1 &&
-  bash "$runs/launch/planned-zero-training-ie.sh" > "$runs/zero-training-ie.log" 2>&1
-```
-
-The other saved drafts under `launch/` are independent of that pair.
-
-| Filename | Comparison or starting artifact |
+| Starting script in `launch/` | Status or associated record |
 |---|---|
-| `planned-early-ea.sh` | Early subgoals against terminal joins |
-| `planned-recode-rda.sh` | Matched refits on `rd.npz` |
-| `planned-trial-plan-pla.sh` | Live mixtures following `pl-loss.json` |
-| `planned-bound-prefix-gd.sh` | Real cost of the coverage in `gc.json` |
-| `planned-tail-tb.sh` | Retrieval controls using `tdt-index.npz` |
-| `planned-pool-test-qe.sh` | Solve comparison following `qn-proxy.json` |
-| `planned-observed-rotation-fc.sh` | Rotate timings for partial execution joins |
-| `planned-inverse-extended-sv.sh` | Extend the earlier handwritten timing ladder beyond 100k |
+| `planned-early-ea.sh` | [Early subgoals](../hypotheses/traced-synthesizing-inverses.md#early-questions-save-work-but-miss-the-target-2026-12-25-pacific) |
+| `planned-recode-rda.sh` | [Recoding solutions](../hypotheses/traced-recoding-solutions.md) |
+| `planned-trial-plan-pla.sh` | [Joint action prices](../hypotheses/traced-joint-actions.md) |
+| `planned-bound-prefix-gd.sh` | [Rebinding programs](../hypotheses/traced-program-rebinding.md) |
+| `planned-tail-tb.sh` | [Rare function retrieval](../hypotheses/traced-retrieving-rare-functions.md) |
+| `planned-pool-test-qe.sh` | [Learning from discarded work](../hypotheses/traced-learning-from-discarded-work.md) |
+| `planned-observed-rotation-fc.sh` | [Partial execution joins](../hypotheses/traced-joins-from-partial-executions.md) |
+| `planned-inverse-extended-sv.sh` | Optional extension of the older timing comparison beyond 100k |
 
 The alternative starting points experiment has a data builder
 (`launch/cutdata.py`) only. The comparison on actual requests is open.
