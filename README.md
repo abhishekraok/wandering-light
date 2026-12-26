@@ -68,7 +68,8 @@ When training must pay for itself on a short workload,
 leaves more time for new problems. At a smaller budget this
 raises solves from **65.00% to 67.50%** while saving 5.40%
 CPU and 21.71% elapsed time. The solver attempts more answers
-and also makes more mistakes.
+and also makes more mistakes. With a longer search, the
+corrected learner remains the best measured at **69.50%**.
 
 A separate [online version](hypotheses/streaming-function-discovery.md)
 learns which operations to try and which combinations to make callable

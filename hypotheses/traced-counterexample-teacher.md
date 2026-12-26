@@ -1643,3 +1643,122 @@ See `launch/{stages.py,stagedev.py,sdvreport.py,plot-shorter-practice-dev.py}`,
 `audit-sdv50k*.json`, `dev-timings-sdv50.log` and
 `dev-timings-continued-sdv50.log`. Separate checks of
 whole-program replay and prices alone follow.
+
+## What changes with a long deployment budget?
+
+**Keep the corrected learner as the long-search reference.**
+With 1M attempts and indexed search it reproduced the
+earlier 69.50%, including every submitted program, grade
+and attempt count. The shorter learner can afford 1.5M.
+It reaches 68.67%, a change of −0.83 points [−2.61, 0.89]
+with 1.56% lower CPU and 10.46% lower elapsed. This
+sensitivity provides no evidence it improves on the
+corrected student. It beats the first covering fixed
+search by +2.67 [0.82, 4.60] overall and +3.33 [0.34, 6.67]
+at 4+, saving 24.20% CPU and 20.07% elapsed.
+
+| Training and deployment limit | Solved | 4+ steps | Wrong | No answer | CPU s | Elapsed s |
+|---|---:|---:|---:|---:|---:|---:|
+| Corrected, 1M | **69.50%** | **46.33%** | 21.83% | 8.67% | 534.22 | 82.17 |
+| One pass, 1M | 68.50% | 45.33% | 23.33% | 8.17% | 391.28 | 56.00 |
+| One pass, 1.5M | 68.67% | 45.67% | 24.00% | 7.33% | 525.87 | 73.58 |
+| Fixed, 3M | 66.00% | 42.33% | 25.67% | 8.33% | 693.79 | 92.06 |
+
+At 1M the one-pass solution saves 26.76% CPU and 31.85%
+elapsed. Its −1.00 point difference [−2.79, 0.74] leaves
+meaningful risk of losing solves. Increasing the limit to
+1.75M costs 596.19 CPU s and 82.68 elapsed s.
+
+**Where the benefit stops.** Hold the one-pass model
+fixed. Going from 50k to 400k produces an answer on an
+additional 8.50% of requests. That includes 3.50% correct
+and 5.00% wrong, as shares of all requests. Changes where
+both submit add another 0.50 points. Going from 1M to
+1.5M answers an additional 0.83% of requests. Every one
+of those new answers is wrong. The 0.17 point gain comes
+entirely from changed answers where both programs
+match the shown examples. Neither increase loses a submission.
+This decomposition is descriptive.
+
+**Sensitivity to timing.** At 2.5M, the preceding fixed
+limit, the score was also 66.00% and the elapsed time was
+only 0.58% below that of the 1.5M single pass. The win in
+solve rate is stable to this choice. The time saving is
+specific to the grid. For the 50k reference, dropping
+the fixed control from 1.25M to 1M gives 63.83%.
+This check used the archived results after the comparisons
+were fixed. The budget comparison on dev also changes
+whether indexed search runs. The
+[excluded-source sweep](#repeats-at-the-two-ends-of-the-budget-range)
+keeps indexing off throughout.
+
+**If mistakes carry a cost.** At the smaller total budget,
+the share correct among submissions drops from 79.11%
+to 75.14%. Giving no credit for abstaining, the extra
+solves break even when each mistake costs 48.39% of a
+correct answer's value. This is the observed solve gain
+divided by the rise in wrong answers, using unrounded
+rates. Against fixed search one pass both solves more and
+makes fewer mistakes at either budget.
+
+### What did the functions buy?
+
+![Traced dev comparisons with both times charged](../reports/learning-value-20261221/practice-budget-dev.png)
+
+**The point estimates favor learning functions. The dev
+control misses the prespecified uncertainty test.**
+Use the very same verified first submissions and charge
+the same discovery cost. Fit just the original operations'
+search prices instead of also adding learned calls.
+At 400k, learning prices alone gets 66.33% and already
+costs slightly more than 67.50% with functions. The
+difference is +1.17 points [−0.17, 2.58]. On 4+ steps
+41.33% becomes 43.67%, +2.33 [0.00, 4.89]. This agrees
+in direction with the [excluded-source comparison](#one-pass-teaches-more-than-operation-prices).
+Here, the interval includes no effect.
+
+At this budget 42.72% of solves use a new call. The
+controlled estimate is much smaller. Relative to prices
+alone, functions solve an additional 2.00% of requests
+and lose 0.83%. Of the net gain, 0.83 points come from
+choosing better when both submit and 0.33 from solving
+requests the other policy leaves unanswered.
+
+At the larger budget, prices alone at 1.5M reach
+68.00%. Functions add +0.67 points [−0.83, 2.24] and
+cost 5.85% more CPU and 5.50% more elapsed. At 1.875M
+the price control covers both clocks and reaches 68.33%.
+The difference shrinks to +0.33 [−1.12, 1.81], +0.67
+on 4+. A +0.50 point change where both submit is partly
+offset by −0.17 points from missing an answer the
+price control gets right. Outside replay the difference
+is +0.23 points [−1.62, 2.07].
+
+### Where memorization falls short
+
+For each dev request, try every distinct verified
+solution from either practice procedure until one
+passes the grader. Keep the same mask across budgets.
+On the **73.83%** where none work, the corrected learner
+and the first covering fixed search each score 53.95%
+at the primary comparison. One pass scores 57.34%, a
+gain of +3.39 points [0.83, 6.09] over the corrected
+learner. Learning prices alone scores 55.98%, leaving
++1.35 [−0.23, 3.07] from adding functions. At the longer
+budget the corrected learner gets 59.82%, one pass
+58.92% and fixed 56.43%. The shorter training schedule
+helps on requests that need a different solution, but
+its effect still depends on the budget. This check
+allows near matches and reuse of partial programs.
+
+The price-only comparison includes rechecking all grades,
+submission identities, training inputs, timing bills
+and model fits. As above, only the first model in each
+arm is deployed. No decisions from these grades. No
+locked test. See the same evidence directory, including
+`launch/{sdp.py,sdpcheck.py,aptouch.py,sdadj.py,sdextra.py,plot-practice-budget-dev.py}`,
+`sdv1000-read.json`, `sdv1000k*`, `sdp*k*`,
+`audit-sdv-archive.json`, `sdv{50,1000}-proof.json`,
+`sdp{50,1000}-{read,proof}.json`,
+`sdv-cost-sensitivity.json`, `sdv-marginal.json`,
+`dev-timings-sdv1000.log` and `dev-price-control-sdp.log`.

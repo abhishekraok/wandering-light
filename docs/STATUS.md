@@ -167,8 +167,14 @@ locked test closed.
    With [repeated timings](../hypotheses/traced-counterexample-teacher.md#repeats-at-the-two-ends-of-the-budget-range)
    the 10k reference gains 5.16 points, a projected 2.58 after
    ten deployments. At 1M the benefit is mainly cost.
-   Check the [longer dev budget](../hypotheses/traced-counterexample-teacher.md#frozen-test-of-buying-more-search-with-a-single-practice-pass)
-   and [prices without learned functions](../hypotheses/traced-counterexample-teacher.md#do-the-functions-add-value-on-dev-too). [Voting across policies](../hypotheses/traced-agreement-across-searches.md#voting-fixes-almost-as-many-mistakes-as-it-introduces)
+   At the [longer dev budget](../hypotheses/traced-counterexample-teacher.md#what-changes-with-a-long-deployment-budget)
+   one pass scores 68.67% against 69.50% with corrections.
+   On dev, [prices alone](../hypotheses/traced-counterexample-teacher.md#what-did-the-functions-buy)
+   reach 66.33% against 67.50% with functions at the
+   shorter budget. The difference remains uncertain on
+   dev. For workloads with costly mistakes, account for
+   both errors and unanswered requests when choosing a
+   deployment budget. [Voting across policies](../hypotheses/traced-agreement-across-searches.md#voting-fixes-almost-as-many-mistakes-as-it-introduces)
    gave little improvement on these same requests.
    [Retrying only misses](../hypotheses/traced-compute-allocation.md#trying-again-only-on-misses-leaves-little-to-allocate)
    leaves too little room to improve.

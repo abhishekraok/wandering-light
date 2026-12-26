@@ -176,6 +176,15 @@ as more requests get a response. Fixed search at 1.25M
 covers the single-pass learner on both clocks and scores
 64.17%. The comparison uses one deployment per fit.
 
+Outside replay of either learner's verified programs the
+gain is 53.95% to **57.34%**. Learning prices alone on the
+same solutions gets 66.33% overall. The extra 1.17 points
+from also learning functions remain uncertain [−0.17, 2.58].
+With indexed search and a larger budget the corrected
+learner is still ahead, 69.50% versus 68.67% with one pass.
+Fixed search reaches 66.00% at higher cost.
+[Both budgets and controls](../reports/learning-value-20261221/practice-budget-dev.png) · [Breakdown](../hypotheses/traced-counterexample-teacher.md#what-changes-with-a-long-deployment-budget)
+
 [Figure](../reports/learning-value-20261221/shorter-practice-dev.png) · [Record](../hypotheses/traced-counterexample-teacher.md#reinvesting-practice-savings-on-traced-dev) · [Commands](GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
 
 A forward learner that practises on a random half of the

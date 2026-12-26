@@ -247,6 +247,14 @@ original machine. For a fresh cost comparison include
 mining and fitting in the learner's bill. Include grading
 in both bills. Time the independent audit separately.
 
+For the price control, repeat the `policy` command with
+`"$out/prices.npz"` as output and omit `--library-size 96`.
+Run and audit with that model at the same 400k limit.
+For the [long-budget comparison](../hypotheses/traced-counterexample-teacher.md#what-changes-with-a-long-deployment-budget)
+add `--indexed` at deployment for every model. Use 1M for
+the corrected learner, 1.5M for one pass and 3M for fixed
+search. Keep the training commands unchanged.
+
 The [stream learner](../hypotheses/traced-stream-learning.md) starts from
 fixed prices. It answers each training problem once. It fits prices on
 past submissions after 12.5%, 25% and 50% of the shuffled source groups.
