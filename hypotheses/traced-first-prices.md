@@ -998,3 +998,66 @@ sum of request features.
   the same attempt caps. Give any cheaper control the
   existing cost ladder before claiming a solve gain.
   Training only, prefix `ddf`.
+
+## Suggestions alone lose fewer solves than extra branches
+
+**Keep the original search on typed lists.** Half price
+for a suggested continuation reduces 51.54% to 48.88%
+and 50.48% to 47.87% on the two streams. The changes
+are −2.66 points [−3.51, −1.81] and −2.61 [−3.51, −1.76]
+on first encounters with the order fixed. CPU rises
+11.81% and 12.45%, elapsed rises 8.34% and 12.07%.
+The half-price rule also trails shuffled suggestions by
+0.69 and 0.53 points. The smaller discount loses 1.54
+points on each stream. Breaking ties alone gives the
+original solve rates. No rule qualifies for repeats.
+
+The disabled path recorded recommendations and preserved
+every primitive path and call count. Checked updates,
+prices, suggestions, debits, first-batch identity and
+all returned solutions. One order, discovery only.
+The [explicit functions](#a-new-branch-costs-more-than-it-buys-on-typed-lists)
+cost more solves, but avoiding the extra branch did not
+make guidance by old sequences useful.
+See `launch/{typedhint.py,typedhint_test.py,threport.py}`,
+`th*r0b1024-*`, `typed-hints-th.log`, `th-orders0.json`.
+
+## Inheriting while the solver learns
+
+On order zero at 50k, the **mean qualifies in both
+encoders**. An external evaluator graded the first
+submissions. Only shown examples and submitted paths
+teach later batches. These are percentages on mining
+requests, including those before the first update.
+
+| New function pricing | Standard | 4+ | Anonymous | 4+ |
+|---|---:|---:|---:|---:|
+| Separate contexts | 71.41% | 56.18% | 71.26% | 53.93% |
+| Mean | 71.55% | 55.90% | 71.21% | 54.35% |
+| Sum | 71.31% | 55.62% | 70.53% | 53.65% |
+| Count only | 70.58% | 54.78% | 71.16% | 53.37% |
+| Separate plus mean | 71.65% | 56.60% | 71.12% | 55.06% |
+| No new functions | 71.16% | 55.34% | 70.63% | 53.09% |
+
+For the mean relative to separate contexts, source-paired
+changes are +0.15 [−0.29, 0.59] and −0.05 [−0.49, 0.40].
+The estimates use 60.52% and 59.19% less numerical state.
+Including candidate identities and current definitions
+in a serialization estimate reduces the savings to
+58.02% and 55.38%. The deployed numerical model has the
+same size. CPU changed −0.22% and +1.14%, elapsed
++0.16% and +0.33%. The simpler count-only rule passes
+on the anonymous representation. Doing without functions
+at all comes close with both. No evidence of a solve gain.
+
+Reconstructed each estimate from submitted paths, matched
+the reference paths and independently graded every answer.
+See `launch/{pg.py,pgcheck.py,price-inheritance-pg.sh}`,
+`pg0b50000-check.json` and `audit-pg0b50000.json`.
+Across orders repeat the mean, separate contexts, counts
+and no new functions for both encoders, holding the
+underlying discovery and initial prices fixed. Use
+medians of costs, ratios of summed bytes after training
+and intervals resampling sources with every order
+together. Check full learner state separately from
+the arrays. Keep the registered thresholds.

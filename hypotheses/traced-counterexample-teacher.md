@@ -1762,3 +1762,58 @@ locked test. See the same evidence directory, including
 `sdp{50,1000}-{read,proof}.json`,
 `sdv-cost-sensitivity.json`, `sdv-marginal.json`,
 `dev-timings-sdv1000.log` and `dev-price-control-sdp.log`.
+
+## A practice request can supply its own test
+
+![Learning from checks inside the shown examples](../reports/learning-value-20261221/self-tests.png)
+
+**Keep back one example.** Compared with learning from
+every shown fit, this improves 70.79% to 73.20% on tune
+at 50k, +2.41 points [0.34, 4.63]. Accuracy on 4+ steps
+rises from 59.29% to 65.49%. Total CPU falls 22.13% and
+elapsed falls 18.80%. On practice requests, a later
+independent check finds 82.86% of admitted programs
+correct, up from 79.17%. Correct solutions enter training
+on 66.88% of requests versus 69.80%, or 95.81% as much
+useful material. The programs themselves may differ. No external grade trains this learner.
+
+* The predicted random half gives higher precision, 86.84%,
+  but yields only 75.99% as much correct material, short of
+  the 80% target. It qualifies on solving, 72.16% overall
+  and 63.72% at 4+, saving 37.68% CPU and 31.33% elapsed.
+  Showing the shortest half qualifies on cost, 70.45%
+  and 61.95% with savings of 54.04% and 44.70%.
+* External verification gives 74.57% and 66.37%. It costs
+  3.37% more CPU and 5.99% less elapsed than keeping
+  all fits. At 10k the scores are 69.07% with all fits,
+  68.04% with a random half, 70.10% with one held out,
+  69.07% with the shortest half and 71.82% with verification.
+  Plain imitation misses the one-point target.
+* Used seed zero, omitting one uniformly or keeping half
+  rounded down. The size rule uses the combined serialized
+  length of input and output. Restored order within each
+  subset. These are single timings including preparing
+  shown-only data, searching, checking, fitting and
+  deployment. The verified teacher uses the original
+  payload. Same first answers and attempt counts when
+  seeing all examples. The labels analysis ran after
+  fitting and deployment. See `launch/{holdtrain.py,hodeploy.py,hocheck.py,plot-self-tests.py}`,
+  `holdt-{train,labels}.json`, `hold-screen.json`,
+  `holdtb*`, `audit-hold*.json` and `self-test-hold.log`.
+
+### Before repeating the internal checks
+
+Check all three rules on the same excluded training
+groups. Use the one-example omission as primary. I expect
+smaller gains over all fits than on tune and the largest
+cost saving from short examples. Rotate within fold, pay
+for each fold's entire learner and sum each clock over
+folds. Start at 50k with 10k as sensitivity. For each
+rule against learning all fits and against the external
+check, give the cheaper side 25%, 50%, 100% extra attempts,
+then double until both clocks are covered. Include the
+last affordable limit. Estimate uncertainty as above,
+resampling sources. Use the [registered solve and error
+margins](#can-each-request-supply-its-own-test). Once
+fitted, check how much correct material passes the filter.
+No dev. Prefix `hof`.

@@ -123,6 +123,15 @@ The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16
 
 ## Future work
 
+* [Check a practice solution on one spare example](../hypotheses/traced-counterexample-teacher.md#a-practice-request-can-supply-its-own-test).
+  On tune this raises 70.79% to 73.20% with 22.13% less CPU
+  and 18.80% less elapsed, using only displayed examples.
+  Compare to external verification and learning every fit
+  on disjoint sources at covered costs.
+* Check [learning when to apply new functions](../hypotheses/traced-pricing-compositions.md#before-checking-excluded-sources)
+  with no extra fitted weights, and [retaining context
+  only after reuse](../hypotheses/traced-first-prices.md#can-the-learner-wait-before-allocating-memory).
+
 **Does the next unit of compute buy more as learning or search?**
 At a 50k deployment reference, [one practice pass and
 more search](../hypotheses/traced-counterexample-teacher.md#reinvesting-practice-savings-on-traced-dev)
@@ -207,8 +216,9 @@ locked test closed.
   of numerical training state](../hypotheses/traced-first-prices.md#replacing-the-context-sums-loses-accuracy-at-50k)
   but 74.57% falls to 73.99% at 50k on excluded sources.
   [Adding functions to typed search](../hypotheses/traced-first-prices.md#a-new-branch-costs-more-than-it-buys-on-typed-lists)
-  loses over four points with the mean. Try using the
-  sequences to suggest the next step.
+  loses over four points with the mean. Simply [suggesting
+  the next step](../hypotheses/traced-first-prices.md#suggestions-alone-lose-fewer-solves-than-extra-branches)
+  also loses solves.
 * [Waiting for agreement](../hypotheses/traced-synthesizing-inverses.md#a-live-early-check-is-cheaper-than-waiting-for-agreement)
   missed the target in live search. One check at 20%
   saved 17.32% CPU and 11.35% elapsed on the ungraded
