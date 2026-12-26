@@ -120,3 +120,29 @@ cost tests with median paired job costs across orders.
 For the ungraded trainer separately verify that its input
 need contain no hidden pairs. Never use initial replay
 cost as the price of practice.
+
+## Replaying practice without access to grades, 2026-12-26 Pacific
+
+**The original decisions and final weights reproduce from
+shown examples alone, given the order.** Reran the first
+five batches of ungraded forward training in order zero
+with the reference programs, extra examples, source code,
+task lengths and original tags absent. The projected payload
+retains request identifiers, split, shown inputs and outputs
+and a fixed set of dummy tags. Keep the disjoint scheduling
+constraint by giving the trainer a route file containing only
+source identifiers and the rank of each previously assigned
+group. Computing those groups originally used solution code.
+The learner requires none of the code to reproduce a given
+schedule.
+
+The resulting submissions, action paths, attempts, executions
+and search terminations have 100% agreement with the original
+training prefix. The learned definitions, word order, estimates,
+training digest and numerical state size match exactly. All
+grade fields are empty until the separate audit. Compared
+to the stored prefix in `px0-f4.npz`. This checks what the
+learner needs to see. Exclude these diagnostic timings from
+budget comparisons. See `launch/pvhidden.py`,
+`pv-projection.json`, `pv-blind.json`,
+`audit-pv-blind.json` and `pv-blind-check.json`.

@@ -445,3 +445,34 @@ models and bills independently.
 
 Private launcher and checks in `launch/{qfsched.py,qfread.py}`,
 prefix `qf` under the same checkpoint directory.
+
+### Before estimating the effect of reuse, 2026-12-26 Pacific
+
+The 50k and 100k jobs have completed. Even doubling
+deployment search after selecting half the questions
+by estimated information times yield is behind practising
+on all of them, 73.49% vs 73.89%. Simply halving practice
+depth on every question gives 74.59%. At 400k deployment,
+that last recipe reaches 76.21% at lower median costs than
+the more expensive multipass reference at 50k (75.69%).
+The covering caps and short-budget comparison are still
+being measured. These are interim points, pooled over
+out-of-fold training groups, not a deployment result.
+See `launch/qflive.py` and `qflive-{50,100,400}.json`.
+
+For a separate sensitivity check use the
+[same expected cost calculation](traced-learning-from-corrections.md#a-finer-cost-comparison-by-varying-the-cap-between-deployments).
+Compare changes in practice width, depth and prefix
+length at one deployment, then at 2×, 5×, 10×, 20× and
+100×, and when ignoring training. Keep the same 10k
+and 50k references and 50k multipass reference. Include
+discarding mistakes or imitating without verification
+where the measured caps bracket those controls.
+Mix adjacent **measured** caps within the budget based
+on CPU and elapsed alone, averaged across orders or
+required for each order in expectation. Results at a
+missing bracket are bounds on the tested options only.
+Predict that shortening practice uniformly suits a
+short deployment but the ordering changes with reuse.
+Use paired source intervals and distinguish projected
+outcomes from actual runs. No new search or dev access.

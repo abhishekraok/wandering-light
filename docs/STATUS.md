@@ -136,20 +136,21 @@ locked test closed.
    [reuse](../hypotheses/traced-learning-from-corrections.md#a-longer-useful-life-changes-the-training-decision)
    explicitly in future comparisons. Its value differs
    between corrections and more extensive practice.
-2. [Reinvesting the savings](../hypotheses/traced-choosing-questions.md#before-independent-fits-on-excluded-sources-2026-12-25-pacific)
-   from half the practice questions raised tune from
-   73.88% to 76.06% at lower median CPU and elapsed.
-   [Halving the training cap](../hypotheses/traced-choosing-what-to-practise.md#paying-for-deeper-search-on-new-requests-2026-12-25-pacific)
-   gives 75.37%. Refit on excluded groups. Include random
+2. [Spending less on practice](../hypotheses/traced-choosing-questions.md#before-estimating-the-effect-of-reuse-2026-12-26-pacific)
+   by halving search depth on every question raised
+   accuracy from 73.89% to 74.59% with twice the search
+   on excluded groups. Selecting half the questions did
+   worse at 73.49%. Finish the comparisons against random
    selection, a [short stream](../hypotheses/traced-practice-horizon.md)
-   and the stronger multipass reference.
+   and the stronger multipass reference, accounting
+   for the duration of deployment.
 3. [Extra examples](../hypotheses/traced-practising-on-new-inputs.md#disagreement-does-not-transfer-as-a-selection-rule)
    help a neural learner on excluded sources, but random
    examples work about as well. The original policy wins
    76.38% to 75.45% when it spends the savings on search.
    Check [substituting functions by behavior](../hypotheses/traced-choosing-reusable-functions.md)
    and [shortening the last pass](../hypotheses/traced-choosing-what-to-practise.md#which-earlier-answers-predict-useful-retries)
-   against the full multipass learner.
+   against the full multipass learner. Try [limiting earlier passes too](../hypotheses/traced-counterexample-teacher.md#does-the-order-of-learning-matter-at-a-fixed-practice-budget).
 
 **Other registered comparisons on training data**
 
@@ -162,6 +163,9 @@ locked test closed.
   detects little expensive work.
   [Delaying by result type](../hypotheses/traced-learning-completion-costs.md)
   saves attempts but misses the CPU and accuracy targets.
+* Test [waiting for the same answer twice](../hypotheses/traced-synthesizing-inverses.md#does-the-same-answer-come-back)
+  in live search. Archived searches suggest 18% to 21%
+  fewer attempts. Check the cost of keeping forward work.
 * Test [predicting the last operation](../hypotheses/traced-learning-goal-tests.md),
   [matching partial information](../hypotheses/traced-learning-join-keys.md)
   and [solving an inferred goal](../hypotheses/traced-solving-inferred-questions.md).
