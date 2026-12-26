@@ -461,3 +461,31 @@ See `launch/{from-own-search-zm0.sh,from-own-search-zmx0.sh,from-own-search-zmy0
 `zmb-paid.json`, `audit-zm{0,1,2}.json`,
 `audit-zmx{0,1,2}.json`, `audit-zmy0.json`,
 `zm?-*.monotonic.json` and `zmx?-*.monotonic.json`.
+
+## Timing decision after the first round, 2026-12-25 Pacific
+
+Before extending the attempt budgets, the first 1M median
+for the self-taught learner exceeds forward search by
+31.09% CPU and 27.06% elapsed. It exceeds fixed manual
+search by 90.28% and 133.26%. The learner with no new
+functions was cheaper by roughly 1% on each clock.
+Give these methods 1.25M next. The median elapsed gap to
+shuffled rules is only 0.03%, and to handwritten rules
+1.41%. The first regrades are complete. At this cap the
+ungraded learner scores 67.17%, vs 62.89% with forward-only
+learning, 64.11% shuffled, 68.11% handwritten, 66.44% with
+no new functions and 65.33% with fixed manual prices.
+See `zd-summary.json`. The corrected student comparison
+is running separately.
+
+**Guard against clock noise.** Keep the first median that
+covers both for each comparison. Whenever the smaller of
+the two cost margins is within 5% of parity at the boundary,
+also report the next rung if that could change the solve
+conclusion. Repeat the timing of a close comparison before
+claiming an efficiency gain that depends on it. Rotate orders,
+record the original comparisons, require agreement of programs
+on repeats, and report disagreements in cost coverage rather
+than silently picking a faster run. A solve difference that
+persists on either side of the cost threshold is preferable
+to drawing a conclusion from a 1% difference in time.
