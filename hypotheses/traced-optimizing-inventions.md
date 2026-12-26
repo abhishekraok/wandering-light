@@ -73,3 +73,57 @@ than finding the fastest equivalent program.
   folds. A shorter library alone is insufficient.
   No dev or locked test. Prefix `wire` in
   `checkpoints/learning-value-20261221/`.
+
+## Can practice teach a cheaper way to run whole solutions?
+
+Registered 2026-12-26 Pacific. Removing redundant work
+inside an invention can only affect programs that call
+it. Try learning from the **shape** of an entire program.
+For example, combining two inputs and then calling
+a unary operation requires the same sequence of data
+movements whatever the two operations do. Store an
+implementation for this pattern once. On a later
+request, instantiate it with the new operations.
+
+* Use the same search answers at 100k on tune. Freeze
+  the operations, including the original implementations
+  of learned functions. No change to prices, search or
+  selection. Run the same symbolic scheduling search on
+  whole submitted programs, allowing surplus inputs and
+  reads at arbitrary depths. Keep the original program
+  if optimization fails or would lengthen it. Check
+  operand identities, call order, the final stack and
+  stack heights at every call. Check all returned answers
+  on the visible **and** separate grading inputs and
+  verify no grading or work-limit failures change.
+* Compare the original emitter, a direct shortcut for
+  simple readings of arguments, a frozen **table** built
+  on ungraded submissions from the corresponding 25k
+  practice run, and **fresh** search with the same cache
+  across requests in this deployment. The table can use
+  direct emission on misses. The key contains input
+  height, which inputs were read when, and call arities.
+  A successful transfer can involve entirely different
+  operations. Record coverage on new sequences and the
+  share of savings attributable to them. Include the
+  time to build the table and look up schedules. The
+  compiler never sees grades or example values.
+* The main measure is total fuel saved on the grading
+  inputs of correct answers, with outer and inner costs
+  included. Time those programs in rotated order with
+  one fresh process per policy, clearing the quotation
+  cache between requests. Measure emission on **all**
+  submissions. Report the cost for one and repeated uses
+  including compilation. Compare execution alone too.
+  This can improve the cost of using an answer, not the
+  solve rate on this comparison.
+* Predict at least 10% less fuel for fresh than stock
+  and that the table captures at least half of the
+  additional saving over direct emission. Require
+  unchanged results and the fuel gain for fresh, or a
+  10% median saving on both execution clocks, to repeat
+  on excluded training sources at 100k with the same
+  source-disjoint practice and all orders. Check whether
+  full jobs still save time on reuse before recommending
+  a method. No dev or locked test. Evidence prefix
+  `outer` under `checkpoints/learning-value-20261221/`.
