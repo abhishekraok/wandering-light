@@ -10,6 +10,7 @@ import platform
 import signal
 import sys
 import time
+from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from time import process_time
@@ -154,13 +155,25 @@ def _grade_first(row, task):
 
 
 def solve_one(task):
-    traced = "traced" in task.tags
-    row = {
-        "behaviour": task.behaviour,
-        "band": band(task) if traced else dev_split.band(task.length),
-        "family": task.tags[2] if traced else dev_split.source(task.behaviour),
-        "solved": None,
-    }
+    ungraded = getattr(CONFIG, "feedback", None) == "ungraded"
+    if ungraded:
+        if getattr(CONFIG, "counterexamples", False):
+            raise ValueError("ungraded search cannot request counterexamples")
+        row = {
+            "behaviour": task.behaviour,
+            "graded": False,
+            "shown": None,
+            "solved": None,
+            "submitted": False,
+        }
+    else:
+        traced = "traced" in task.tags
+        row = {
+            "behaviour": task.behaviour,
+            "band": band(task) if traced else dev_split.band(task.length),
+            "family": task.tags[2] if traced else dev_split.source(task.behaviour),
+            "solved": None,
+        }
     try:
         cpu_start = process_time()
         start = time.monotonic()
@@ -173,7 +186,7 @@ def solve_one(task):
         if remaining <= 0:
             return row | {
                 "termination": "time_budget",
-                "solved": False,
+                "solved": None if ungraded else False,
                 "program": None,
                 "search_seconds": time.monotonic() - start,
                 "search_cpu_seconds": process_time() - cpu_start,
@@ -243,6 +256,9 @@ def solve_one(task):
                 row[name] = choice[name]
         row["search_seconds"] = time.monotonic() - start
         row["search_cpu_seconds"] = process_time() - cpu_start
+        if ungraded:
+            row["submitted"] = row["program"] is not None
+            return row
         if allowance and (
             row["termination"] == "timeout"
             or (
@@ -288,7 +304,7 @@ def solve_one(task):
             row["mining_seconds"] = time.monotonic() - start
             row["mining_cpu_seconds"] = process_time() - cpu_start
     except TimeoutError:
-        row["termination"] = "grade_timeout"
+        row["termination"] = "timeout" if ungraded else "grade_timeout"
     except Exception as exc:
         row["termination"] = f"error: {exc!r}"
     return row
@@ -387,7 +403,7 @@ def solve_batches(batches, meta):
                 ):
                     accept = (
                         row.get("program") is not None
-                        if config.feedback == "submitted"
+                        if config.feedback in {"submitted", "ungraded"}
                         else row["solved"]
                     )
                     if accept:
@@ -408,6 +424,20 @@ def solve_batches(batches, meta):
         with config.save_stream.open("xb") as handle:
             np.savez(handle, **model, metadata=json.dumps(meta | record, default=str))
         meta["stream_model_sha256"] = sha256(config.save_stream)
+
+
+def practice_summary(rows):
+    """A completed attempt can end without a submission. Failures remain incomplete."""
+    complete = {"found", "budget", "exhausted", "unsupported", "arena"}
+    return {
+        "graded": False,
+        "solved": None,
+        "tasks": 0,
+        "rows": len(rows),
+        "submissions": sum(r["submitted"] for r in rows),
+        "not_run": [r["behaviour"] for r in rows if r["termination"] not in complete],
+        "terminations": Counter(r["termination"] for r in rows),
+    }
 
 
 def main():
@@ -480,12 +510,21 @@ def main():
         "--stream",
         type=Path,
         metavar="SOURCES",
-        help="schedule disjoint training groups from sources.jsonl, updating after 12.5%%, 25%% and 50%%",
+        help="schedule disjoint groups from sources.jsonl or, with --feedback ungraded, "
+        "JSONL rows containing only source id and integer rank",
     )
     parser.add_argument(
         "--feedback",
-        choices=["submitted", "verified", "fixed"],
-        help="imitate submissions (default), keep successes or freeze the stream policy",
+        choices=["submitted", "ungraded", "verified", "fixed"],
+        help="imitate graded submissions (default), learn ungraded from shown pairs "
+        "with an id/rank schedule, keep verified fits or freeze prices",
+    )
+    parser.add_argument(
+        "--stream-batches",
+        type=int,
+        metavar="N",
+        default=argparse.SUPPRESS,
+        help="stop after N nonempty batches and export the final estimate",
     )
     parser.add_argument(
         "--stream-library",
@@ -532,6 +571,10 @@ def main():
         help="include the last batch in the saved ridge estimate after all submissions",
     )
     args = parser.parse_args()
+    ungraded = args.feedback == "ungraded"
+    limit = getattr(args, "stream_batches", None)
+    if limit is not None and (limit < 1 or not args.stream_final):
+        parser.error("--stream-batches requires a positive count and --stream-final")
     if args.stream:
         if (
             args.slice != "mine"
@@ -549,6 +592,8 @@ def main():
             parser.error("--stream requires --feedback verified with --counterexamples")
         if args.feedback == "fixed" and (args.stream_library or args.save_stream):
             parser.error("a fixed stream cannot learn or save a policy")
+        if ungraded and args.solve_ms is not None:
+            parser.error("ungraded practice uses an attempt budget only")
         args.feedback = args.feedback or "submitted"
         if args.stream_ridge and (args.stream_library or args.feedback == "fixed"):
             parser.error(
@@ -673,7 +718,7 @@ def main():
                 effect_training=json.loads(str(f["metadata"])),
             )
     SOLVER, CONFIG, POLICY, RANKER, EFFECT = solver, args, policy, ranker, effect
-    tasks = load(args.payload)
+    tasks = stream.load_shown(args.payload) if ungraded else load(args.payload)
     bands = BANDS
     if args.stream:
         group_start, group_cpu = time.monotonic(), process_time()
@@ -681,8 +726,13 @@ def main():
             tasks,
             args.stream,
             seed=args.stream_seed,
+            ranked=ungraded,
             vocabulary_size=len(SOLVER.words) if args.stream_doubling else None,
         )
+        if limit is not None:
+            batches = [(s, batch) for s, batch in batches if batch][:limit]
+            if len(batches) != limit:
+                parser.error("--stream-batches exceeds available nonempty batches")
         meta.update(
             grouping_seconds=time.monotonic() - group_start,
             grouping_cpu_seconds=process_time() - group_cpu,
@@ -749,7 +799,7 @@ def main():
         for row in solve_batches(batches, meta):
             rows.append(row)
             print(json.dumps(row), file=handle, flush=True)
-    summary = summarize(rows, bands=bands)
+    summary = practice_summary(rows) if ungraded else summarize(rows, bands=bands)
     summary["total_wall_clock_seconds"] = sum(r.get("search_seconds", 0) for r in rows)
     if args.stream and args.counterexamples:
         submissions = [
@@ -774,7 +824,12 @@ def main():
     files["tmp"].write_text(json.dumps(meta, default=str, indent=1) + "\n")
     files["tmp"].replace(files["summary"])
     if summary["not_run"] or meta.get("first_summary", {}).get("not_run"):
+        if ungraded:
+            raise SystemExit("incomplete practice, see summary")
         raise SystemExit("incomplete grades, see summary")
+    if ungraded:
+        print(files["summary"], "ungraded practice")
+        return
     rate = (
         f"{summary['solved'] / summary['tasks']:.2%}"
         if summary["tasks"]

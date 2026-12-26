@@ -514,6 +514,49 @@ fallback runs only at deployment. For each order sum discovery,
 training and one deployment before comparing median CPU and elapsed.
 Include ordinary grading. Time the independent audit separately.
 
+For [practice without grading](../hypotheses/traced-practice-horizon.md#replaying-practice-without-access-to-grades-2026-12-26-pacific),
+separate the preparation of the order from the input to the
+learner. It needs only `behaviour`, `split` set to `train`,
+`inputs` and `outputs` on each line. A second file maps each
+source ID (the part before the final `@`) to an integer rank.
+Equal ranks group duplicates. Sorting ranks before the seeded
+shuffle preserves the usual stream order.
+
+On the benchmark the grouping step knows the original solutions.
+Prepare the files once from the repo root. Include the grouping
+cost when comparing methods that have to derive the schedule.
+
+```bash
+uv run python - "$train" "$sources" "$out" <<'PY'
+import gzip, json, sys
+from pathlib import Path
+from experiments.traced_values.carve import solution_groups
+
+payload, sources, out = map(Path, sys.argv[1:])
+with sources.open() as f:
+    groups = solution_groups(map(json.loads, f))
+rank = {g: i for i, g in enumerate(sorted(set(groups.values())))}
+with (out / "order.jsonl").open("x") as f:
+    for name, group in groups.items():
+        print(json.dumps(dict(id=name, rank=rank[group])), file=f)
+with gzip.open(payload, "rt") as src, gzip.open(out / "shown.jsonl.gz", "xt") as dst:
+    for row in map(json.loads, src):
+        if row["split"] == "train":
+            print(json.dumps({k: row[k] for k in ("behaviour", "split", "inputs", "outputs")}), file=dst)
+PY
+fragment_run run "$out/shown.jsonl.gz" "$out/practice.json" --slice mine --attempts 50000 \
+  --lift --uniform --lazy --cache-calls --joins .1 --inverses "$out/explored.json" \
+  --stream "$out/order.jsonl" --feedback ungraded --stream-seed 0 --stream-ridge \
+  --stream-doubling --stream-grow 96 1536 --stream-final --save-stream "$out/practised.npz"
+```
+
+For a shorter stream add `--stream-batches 5` to the training
+command. This includes the last batch in the exported model.
+Use the model in a fresh deployment as above. The practice rows
+carry no scores. To check their programs separately run
+`fragment_run audit "$train" "$out/practice-audit.json" "$out/practice.json"`.
+The missing recorded grades are expected.
+
 The [work filter](../hypotheses/traced-expression-grammar.md#a-lighter-filter-on-held-out-groups)
 is optional. To learn it during the same correction pass, add
 `--record-work "$out/work.npz"` to the training search and

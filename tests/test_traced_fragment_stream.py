@@ -1,3 +1,4 @@
+import gzip
 import json
 from contextlib import nullcontext
 from types import SimpleNamespace
@@ -183,6 +184,7 @@ def test_first_submission_precedes_each_update(
         ["--slice", "tune"],
         ["--slice", "mine", "--counterexamples"],
         ["--slice", "mine", "--counterexamples", "--feedback", "submitted"],
+        ["--slice", "mine", "--counterexamples", "--feedback", "ungraded"],
         ["--slice", "mine", "--counterexamples", "--feedback", "fixed"],
         ["--slice", "tune", "--counterexamples", "--feedback", "verified"],
         ["--slice", "mine", "--model", "old"],
@@ -443,4 +445,120 @@ def test_counterexample_stream_accepts_explicit_verified_feedback(monkeypatch):
 
     monkeypatch.setattr(run, "provenance", stop)
     with pytest.raises(RuntimeError, match="validated options"):
+        run.main()
+
+
+def test_rank_groups_match_the_original_schedule(tmp_path, monkeypatch):
+    from experiments.traced_values.carve import solution_groups
+
+    monkeypatch.setattr(stream, "tuning", lambda name: name == "a@0")
+    sources, route = tmp_path / "sources", tmp_path / "route"
+    tasks = [task(f"{c}@0") for c in "abcdefghi"]
+    records = [
+        {"id": c, "group": "test", "solution": str(i // 2)}
+        for i, c in enumerate("abcdefghi")
+    ]
+    sources.write_text("".join(json.dumps(r) + "\n" for r in records))
+    groups = solution_groups(records)
+    order = sorted(set(groups.values()))
+    ranks = [{"id": k, "rank": order.index(v)} for k, v in reversed(groups.items())]
+    route.write_text("".join(json.dumps(r) + "\n" for r in ranks))
+    for size in (None, 8):
+        opts = {"seed": 2, "vocabulary_size": size}
+        assert stream.batches(tasks, route, ranked=True, **opts) == stream.batches(
+            tasks, sources, **opts
+        )
+    for invalid in (sources.read_text(), "", route.read_text() * 2):
+        route.write_text(invalid)
+        with pytest.raises(ValueError):
+            stream.batches(tasks, route, ranked=True, seed=0)
+
+
+def test_ungraded_prefix(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(stream, "tuning", lambda name: False)
+    payload, route = tmp_path / "shown.gz", tmp_path / "route"
+    out, model = tmp_path / "run.json", tmp_path / "model.npz"
+    with gzip.open(payload, "wt") as f:
+        for key in ("a@0", "b@0", "c@0"):
+            item = {
+                "behaviour": key,
+                "split": "train",
+                "inputs": ["2", "3"],
+                "outputs": ["2", "3"],
+            }
+            print(json.dumps(item), file=f)
+    route.write_text('{"id":"a","rank":4}\n{"id":"b","rank":4}\n{"id":"c","rank":8}\n')
+
+    def solve(*args, **kw):
+        return {"program": [], "actions": ["copy-0"], "termination": "found"}
+
+    for name in ("CONFIG", "SOLVER", "POLICY", "RANKER", "EFFECT"):
+        monkeypatch.setattr(run, name, None)
+    monkeypatch.setattr(run, "load", lambda *_: pytest.fail("loaded full tasks"))
+    monkeypatch.setattr(run, "grade", lambda *a, **kw: pytest.fail("graded"))
+    monkeypatch.setattr(run, "provenance", lambda _: {})
+    monkeypatch.setattr(
+        run, "Solver", lambda words, **kw: SimpleNamespace(words=words, solve=solve)
+    )
+    monkeypatch.setattr(
+        run,
+        "ProcessPoolExecutor",
+        lambda *a, **kw: nullcontext(SimpleNamespace(map=map)),
+    )
+    flags = (
+        "--slice mine --attempts 10 --feedback ungraded --stream-batches 1 "
+        "--stream-ridge --stream-final"
+    )
+    argv = ["run", str(payload), str(out), "--stream", str(route), *flags.split()]
+    monkeypatch.setattr(run.sys, "argv", [*argv, "--save-stream", str(model)])
+    run.main()
+    assert "ungraded" in capsys.readouterr().out
+    rows = list(map(json.loads, run.companions(out)["rows"].read_text().splitlines()))
+    assert [r["behaviour"] for r in rows] == ["a@0", "b@0"]  # empty stage zero skipped
+    assert all(
+        r["submitted"] and not r["graded"] and r["shown"] is r["solved"] is None
+        for r in rows
+    )
+    meta = json.loads(out.read_text())
+    assert not meta["updates"] and not meta["summary"]["not_run"]
+    assert meta["summary"]["solved"] is None
+    assert meta["summary"]["submissions"] == len(rows)
+    with np.load(model) as saved:
+        info = json.loads(str(saved["metadata"]))
+        assert info["training_sha256"] == meta["final_update"]["training_sha256"]
+    missing = {"program": None, "actions": None, "termination": "budget"}
+    monkeypatch.setattr(run.SOLVER, "solve", lambda *a, **kw: missing)
+    row = run.solve_one(stream.load_shown(payload)[0])
+    assert row["solved"] is row["shown"] is None and not row["submitted"]
+    assert not run.practice_summary([row])["not_run"]
+    assert run.practice_summary([row | {"termination": "timeout"}])["not_run"]
+
+
+def test_shown_projection_ignores_labels(tmp_path):
+    payload = tmp_path / "requests.jsonl"
+    payload.write_text(
+        json.dumps(
+            {
+                "behaviour": "abc@0",
+                "split": "train",
+                "inputs": ["0"],
+                "outputs": ["1"],
+                "program": ["unavailable"],
+                "held_out_outputs": ["secret"],
+            }
+        )
+    )
+    (request,) = stream.load_shown(payload)
+    assert request == stream.Shown("abc@0", "train", ("0",), ("1",))
+    assert not hasattr(request, "held_out_outputs") and not hasattr(request, "program")
+
+
+@pytest.mark.parametrize("limit", ["0", "2"])
+def test_prefix_requires_a_positive_limit_and_final_export(monkeypatch, limit):
+    flags = "--slice mine --attempts 20 --stream route --stream-batches"
+    args = ["run", "payload", "out", *flags.split(), limit]
+    if limit == "0":
+        args += ["--stream-final", "--save-stream", "model", "--stream-ridge"]
+    monkeypatch.setattr(run.sys, "argv", args)
+    with pytest.raises(SystemExit):
         run.main()

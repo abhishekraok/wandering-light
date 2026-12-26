@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import gzip
 import hashlib
 import json
 import random
 import warnings
 from collections import Counter, defaultdict
+from dataclasses import dataclass
 
 import numpy as np
 
@@ -17,19 +19,60 @@ from . import library
 from .policy import features, relation_features
 
 
-def batches(tasks, sources, *, seed, vocabulary_size=None):
-    """Keep each generating program and all its copies in a single batch."""
-    from experiments.traced_values.carve import solution_groups
+@dataclass(frozen=True)
+class Shown:
+    behaviour: str
+    split: str
+    inputs: tuple[str, ...]
+    outputs: tuple[str, ...]
 
+
+def load_shown(path):
+    """Project only request IDs, split and visible examples from plain or gzipped JSONL."""
+    from pydantic import TypeAdapter
+
+    schema = TypeAdapter(Shown)
+    with path.open("rb") as raw:
+        opener = gzip.open if raw.read(2) == b"\x1f\x8b" else open
+    with opener(path, "rb") as handle:
+        return [schema.validate_json(line) for line in handle]
+
+
+def _ranks(rows):
+    """Equal ranks share a group. Numeric order precedes the seeded shuffle."""
+    ranks = {}
+    for row in rows:
+        if (
+            set(row) != {"id", "rank"}
+            or not isinstance(row["id"], str)
+            or type(row["rank"]) is not int
+            or row["id"] in ranks
+        ):
+            raise ValueError(
+                "expected a unique source id and integer rank per route row"
+            )
+        ranks[row["id"]] = row["rank"]
+    return ranks
+
+
+def batches(tasks, sources, *, seed, vocabulary_size=None, ranked=False):
+    """Keep each generating program and all its copies in a single batch."""
     if any(t.split != "train" for t in tasks):
         raise ValueError("a stream needs a training payload")
     parents = {t.behaviour: t.behaviour.rsplit("@", 1)[0] for t in tasks}
     # A source outside the payload can link a question to a duplicate
     # program. Compute the whole closure before filtering to training.
     with sources.open() as handle:
-        groups = solution_groups(map(json.loads, handle))
+        if ranked:
+            groups = _ranks(map(json.loads, handle))
+        else:
+            from experiments.traced_values.carve import solution_groups
+
+            groups = solution_groups(map(json.loads, handle))
     ids = set(parents.values())
     if missing := ids - groups.keys():
+        if ranked:
+            raise ValueError("a source ID is missing from the rank schedule")
         warnings.warn(
             f"{len(missing) / len(ids):.2%} of source IDs missing, grouping by question only",
             stacklevel=2,
