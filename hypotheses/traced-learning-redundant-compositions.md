@@ -82,3 +82,100 @@ branches that only rarely reach an accepted solution.
   as well as actual compute. The main question is whether a
   semantic signal improves on suppressing expensive edges
   unseen in answers at matched work.
+
+## Frequent wasted work beats the proposed semantic rules
+
+**Only the existing cost filter passes the timing
+screen.** In tune searches with the corrected
+student, suppressing pairs that directly fail or
+copy an input sometimes gives the solver fewer
+attempts to make, but those attempts are cheap.
+The ordinary filter suppresses expensive pairs
+missing from the training answers.
+
+| Learning rule | 10k | Solver CPU | 50k | Solver CPU | 50k attempts | 50k VM calls |
+|---|---:|---:|---:|---:|---:|---:|
+| Original | 71.48% | — | 73.88% | — | — | — |
+| Synthetic failure, copy or literal | 71.13% | −2.53% | 74.23% | −6.46% | −1.67% | −1.92% |
+| Also any measured constant | 71.13% | +0.88% | 74.23% | −8.24% | −1.68% | −1.99% |
+| Actual failure or projection | 70.79% | +4.63% | 73.88% | +5.62% | −1.08% | −0.52% |
+| Never retained a new value | 71.82% | +3.20% | 74.23% | +1.94% | −4.70% | −4.54% |
+| Work filter, protect submissions | 71.48% | −12.78% | 74.23% | −10.18% | +2.09% | +2.06% |
+| Work filter, protect verified only | 72.16% | −7.81% | 74.23% | −17.06% | +2.36% | +1.46% |
+
+* The synthetic rule suppresses 11.38% of eligible
+  edges. Even the steady-state result misses the 10%
+  CPU criterion. Discovery and packaging alone added
+  58.36 elapsed seconds. No case for repeating on the
+  stream learner. At 50k the shuffled rule gives
+  73.88%, saving 4.5% solver CPU.
+* The 10k mining profile matches the uninstrumented
+  search on 100% of submissions, attempts, executions
+  and grades. Recording adds 5.14% CPU and 9.09%
+  elapsed. The actual failure or projection mask at
+  support 32 covers 6.44% of work. Targeting just as
+  much work by cost saves 5.7% solver CPU at unchanged
+  50k accuracy. No support threshold or protection
+  variant of a semantic rule qualifies.
+* At 50k the cost-only mask protects every submitted
+  example, suppresses 35% of the remaining work in
+  training and saves 5.6% CPU and 7.1% elapsed on
+  the evaluation job. These are single timing orders
+  with a frozen policy. Running a separate mining
+  pass can cost much more than it saves. Keep the
+  [previous dev evidence](traced-expression-grammar.md#dev-test-with-a-frozen-filter)
+  and the [fixed-vocabulary result](traced-stream-learning.md#filtering-transfers-across-training-groups)
+  separate.
+
+See `launch/{eqmaskext.py,selflaws.py,derive-eqm.sh,edgefeed.py,profile_masks.py,profile-ef.sh,prune-eqt.sh,prune-eft.sh}`,
+`eqm.npz`, `eqm-package.log`, `ef-proof.json`,
+`efm-fit.log`, `{eqt,eft}{10,50}-proof.json` and
+`audit-{ef*,eqt*}.json`. 2026-12-26 Pacific.
+
+## Can one search teach shortcuts and exclusions together?
+
+Registered 2026-12-26 Pacific. The [library can wait](traced-practice-horizon.md#the-functions-pay-off-when-solving-new-problems)
+until deployment without losing much of its measured
+benefit. That leaves stable action identities throughout
+practice. Use that opportunity to record which pairs
+consume work and how often they enter an answer.
+
+* Start with the same ID-only 25k practice as the
+  previous comparison, using all submitted programs
+  without grades. Learn the library and primitive
+  statistics, making calls available only at deployment.
+  Accumulate primitive work counters separately in
+  each worker. The [earlier online collector](traced-stream-learning.md#filtering-before-the-next-batch)
+  changed task dispatch. Keep dynamic scheduling.
+  Suppress the costliest 35% of unprotected work
+  using the existing rule, protecting every submitted
+  path. Never mask new function edges. Verify exact
+  trajectories and final weights against unprofiled
+  practice, including the earlier launches. Recheck
+  the mask against a separate reconstruction.
+* On the same excluded sources compare with delaying
+  calls without filtering (primary) and the original
+  growing learner. Price projection, discovery, all
+  training, recording and mask fitting, deployment and
+  grading. Rotate order. Run 100k and 1M, without the
+  indexed fallback. At each cap measure solver CPU,
+  both whole-job clocks, attempts, VM calls, solves,
+  errors and 4+. Try 10%, 25%, 50% and 100% more search,
+  then double, to find the largest cap within the
+  unfiltered bill and the first covering it. If the new
+  policy overspends at the same cap, cover that bill
+  with more unfiltered search too.
+* Expect a gain at the longer cap. Screen on order
+  zero. Proceed across orders if at either budget the
+  mask saves at least 5% on both full clocks with at
+  most half a point lost overall and a point lost at
+  4+, or adds half a point with positive 4+ at affordable
+  cost. If only the longer cap qualifies, include the
+  shorter one for sensitivity. Use medians across orders
+  after summing folds. Show each order. To claim an
+  improvement require positive source-paired 95% lower
+  bounds over both alternatives and better 4+ at
+  covered cost, or 10% savings on both clocks at equal
+  caps with interval ruling out a half-point solve loss.
+  This is a test on training data. No dev or locked
+  test. Evidence prefix `aw`.
