@@ -155,6 +155,14 @@ The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16
   preserves the neighbor learner's accuracy within
   half a point against the original and now saves
   59.46% peak and 26.33% final numerical state.
+  [On dev](../hypotheses/traced-inventing-small-functions.md#capacity-saves-memory-on-dev-but-the-accuracy-test-is-inconclusive)
+  the savings hold but the interval allows a loss
+  larger than half a point. Lowering capacity alone
+  saves as much peak state.
+  [Removing operations](../hypotheses/traced-recovering-operations.md#rebuilding-familiar-operations-leaves-a-large-gap)
+  led to apparent rediscovery of 23.81% of them on
+  training probes. The solve gap was still 6.87 points
+  on tune at covered cost.
   [One-argument functions](../hypotheses/traced-inventing-small-functions.md#one-argument-costs-less-memory-but-misses-the-replacement-test)
   retain 82.67% of the gain but lose 0.39 points
   to full at covered cost. [Using functions only on

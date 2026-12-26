@@ -625,3 +625,52 @@ the neighbor rule specifically. If final storage
 depends on the timing of sweeps, separate that
 finding from the hard bound on peak memory. Prefix
 `smd` in the same directory.
+
+## Capacity saves memory on dev but the accuracy test is inconclusive
+
+![Capacity, memory and traced dev](../reports/learning-value-20261221/smaller-invention-dev.png)
+
+The smaller neighbor learner used **59.38% less peak**
+and **53.45% less final** numerical state than original
+full induction. It got **64.39%** vs **64.50%** on
+traced dev at 100k. The preregistered match requires
+a loss of at most half a point. The paired interval
+still allows a larger loss. Keep the existing learner.
+Where memory matters the existing capacity setting
+`--stream-grow 96 384` is worth trying on its own.
+
+| Construction | Slots per callable function | Peak MiB | Final MiB | Solve | 4+ | Wrong |
+|---|---:|---:|---:|---:|---:|---:|
+| Prices only | — | 0.613 | 0.613 | 62.78% | 38.44% | 21.33% |
+| Full | 16× | 2.960 | 2.330 | 64.50% | 40.44% | 19.06% |
+| Full | 4× | 1.202 | 1.141 | 64.72% | 40.67% | 19.72% |
+| Neighbors | 4× | 1.202 | 1.085 | 64.39% | 40.33% | 19.22% |
+
+* Matched 100k deployment, same ungraded 25k practice,
+  three training orders, average numerical statistics as
+  above. Relative to original full induction, neighbors
+  cost 1.61% more CPU and 0.89% more elapsed at equal
+  attempts. The change was −0.11 points [−0.74, 0.53].
+  At the first covering 110k for the original, the
+  change was −0.28 [−0.92, 0.38] with 4.42% less CPU
+  and 4.50% less elapsed. In one order CPU was still
+  0.02% higher. Scores moved 0.00, 0.00, −0.83 points.
+* Capacity alone buys the same peak reduction.
+  Smaller full induction lost 51.04% of final state
+  and changed solves by +0.06 [−0.73, 0.80] vs 110k
+  original, with coverage in every order. Neighbors
+  changed solves by −0.33 [−1.18, 0.51] vs smaller
+  full at 100k. Median cost was similar.
+* At 100k vs prices alone, neighbors improved by
+  1.61 points [0.40, 2.87] with costs covered in
+  every order. Smaller full improved by 1.94 [0.84,
+  3.13], covered on medians only. This comparison
+  uses fresh timings. The [original study](traced-practice-horizon.md#functions-help-a-learner-trained-from-requests-alone-on-dev)
+  needed 125k for prices alone to cover both costs.
+
+The runner rebuilt each candidate history and saved
+array, checked old controls and regraded the programs.
+No locked test. See `launch/{smallrun.py,smallclock.py,smdgrid.py,smdverify.py,layer.py,twig.py}`,
+`compact-dev.log`, `smd-verified.json`,
+`audit-smd*.json` and `launch/plot-smaller-invention-dev.py`
+in the same directory. 2026-12-26 Pacific.

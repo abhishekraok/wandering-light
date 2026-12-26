@@ -167,3 +167,52 @@ search and 16 ms for direct.
   `compile-inventions.log`, `wire-results.json`,
   `wireb*-out-*.json` and `audit-wire*.json` in the
   same directory. 2026-12-26 Pacific.
+
+## Schedules transfer, but the full cost barely changes
+
+**A reusable table captures 87.54% of the extra fuel
+saving of fresh search beyond the direct shortcut.**
+Most of this transfer does not need an exact sequence.
+Among correct answers, 81.43% have no identical
+action sequence, implementation and input height in
+practice. They contribute 82.32% of the extra fuel
+saved by the table. It supplies a better schedule for
+30.41% of these new programs and 29.52% overall.
+
+| Compiler | Correct programs improved | Tokens | Fuel | Execution CPU | Execution elapsed | Preparation and emission CPU |
+|---|---:|---:|---:|---:|---:|---:|
+| Direct | 60.95% | −4.58% | −1.43% | −2.25% | −2.26% | 1.6 ms |
+| Table and direct | 90.48% | −8.78% | −2.86% | −4.12% | −4.17% | 66.1 ms |
+| Fresh and direct | 94.76% | −9.48% | −3.06% | −4.20% | −4.02% | 12.7 ms |
+
+* The table took 63.7 ms CPU to learn and 2.3 ms
+  to use. Fresh search cost less in this workload.
+  Even the best relative savings on fuel and time to
+  execute complete answers miss 10%. There is no
+  justification here for a larger trial.
+* With one pass over the hidden inputs for each correct
+  program, fresh compilation saves an estimated 0.09%
+  CPU and 0.46% elapsed on the entire job. With ten
+  passes it saves 0.92% and 2.50%. The table costs
+  0.02% and 0.10% extra with one pass and saves
+  0.82% and 2.34% with ten. This adds measured costs
+  for input preparation, rule discovery, practice,
+  search, grading and optimization of all submissions,
+  then projects use of **correct** answers only.
+  Emission starts with in-memory action paths and
+  word definitions. No file handoff. It is charged
+  in addition to the stock solver's original emission.
+* Same 100k tune solutions throughout. Replayed all
+  shown and grading inputs. Decisions and outputs
+  were unchanged. Four rotated timings, with cleared
+  quotation cache between programs. The first audit
+  stopped before compilation because it required
+  disjoint files. Both streams read slices of the
+  training population. The corrected check verifies
+  disjoint requests actually processed and reads
+  heights only for practice IDs.
+
+See `launch/{outerwire.py,outercase.py,outergrid.py,outerproof.py}`,
+`using-answers-retry.log`, `outer-results.json`,
+`outer-paid.json` and `outer??-*.json` in the same
+directory. 2026-12-26 Pacific.

@@ -372,6 +372,14 @@ statistics. The smaller table on its own explains most
 of the peak saving. There is no clear speed difference.
 [Figure](../reports/learning-value-20261221/smaller-invention-table.png)
 
+[On traced dev](../hypotheses/traced-inventing-small-functions.md#capacity-saves-memory-on-dev-but-the-accuracy-test-is-inconclusive)
+the smaller neighbor learner saves **59.38%** of peak
+and **53.45%** of final numerical state. It reaches
+**64.39%** vs 64.67% at covered cost, −0.28 points
+[−0.92, 0.38]. A larger loss than half a point is still
+possible. Lowering capacity alone saves as much peak
+state. [Figure](../reports/learning-value-20261221/smaller-invention-dev.png)
+
 ### Learning from submissions during use
 
 On traced training streams excluded from initial practice,

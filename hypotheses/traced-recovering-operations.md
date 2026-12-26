@@ -87,3 +87,61 @@ relearning the missing operations.
   then twice as much search and keep doubling until
   both clocks cover. No dev or locked test. Evidence
   prefix `lost` in `checkpoints/learning-value-20261221/`.
+
+## Rebuilding familiar operations leaves a large gap
+
+The reduced learner rebuilt **23.81% of the missing
+operations** on machine probes. Matches accounted
+for 10.42% of its learned definitions but **34.04% of
+learned calls** on correct tune solutions and appeared
+in 22.99% of those solutions. This is substantial reuse
+without evidence for a greater benefit from learning.
+Stop here.
+
+| Initial language | Prices only | Also learn functions | 4+ prices | 4+ both | Wrong with both |
+|---|---:|---:|---:|---:|---:|
+| Ordinary | 68.38% | 69.76% | 57.52% | 60.18% | 15.12% |
+| Reduced | 63.57% | 64.26% | 56.64% | 54.87% | 15.46% |
+
+* Same 25k practice and 100k deployment. Addition,
+  multiplication, increment, square, absolute value,
+  both binary extrema, map square and filter odd
+  all had matching definitions used in correct
+  solutions. No matches needed reversed arguments
+  alone. Reports of recovery mean agreement on finite
+  probes. The machine can still execute the same
+  primitive code inside other operations.
+* The missing choices appeared in 44.14% of original
+  practice submissions. Practice answer coverage
+  fell from 73.60% to 69.56%. On the reduced machine
+  63.10% of correct deployment solutions called
+  a learned function vs 43.35% on the original.
+  Yet the gain from learning functions **shrank**
+  from 1.37 to 0.69 points, with 4+ down 1.77
+  points on the reduced machine. Even giving prices
+  alone the first covering cap (110k ordinary, 100k
+  reduced), both changes are the same.
+* The reduced learner also cost more overall.
+  At 400k, the first covering cap for the original,
+  original prices solved 69.42% and original prices
+  plus functions solved 71.13%. The deficit grew from
+  5.84 to 6.87 points. The reduced learner with both
+  used 11.14% less CPU and 10.65% less elapsed than
+  its 400k control. This is one order on tune, with
+  no joins and only anonymous relations.
+* 50.77% of eligible targets had a reconstruction
+  after extra probes. The ordering and dependency
+  rule removed 20.59% of the whole vocabulary. For
+  97.62% of those removals all four additional seeds
+  supplied valid probes. The extra check and selection
+  took 39.52 CPU and 40.37 elapsed seconds beyond
+  the earlier reconstruction study, separate from
+  all solver costs above.
+
+Verified action availability, matched training
+histories within each language, refitted prices,
+reloaded definitions and replayed grading. See
+`launch/{lostops.py,lostrun.py,lostverify.py,lostgrid.py,lostfind.py}`,
+`lost-language.log`, `lost-ops.json`,
+`lost-probe.json` and `lost-results.json` in the same
+directory. 2026-12-26 Pacific.
