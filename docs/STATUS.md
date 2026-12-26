@@ -134,10 +134,12 @@ locked test closed.
    loses to spending the savings on double the search
    at 50k on excluded training sources. Check the short
    10k regime. The estimate with heavy reuse is uncertain.
-2. [Choose which mistakes to pursue](../hypotheses/traced-choosing-what-to-practise.md).
-   Continuing on wrong early answers held tune accuracy at
-   74.23% in the first order. A smaller uniform budget tied.
-   Rotate orders and compare [choosing the questions](../hypotheses/traced-choosing-questions.md) before search.
+2. Repeat [choosing the practice set](../hypotheses/traced-choosing-questions.md#first-live-order-2026-12-25-pacific).
+   In the first order the selected half reached 74.57%
+   on tune at 50k vs 74.23% with full practice, with
+   35.38% less CPU and 17.42% less elapsed. Compare
+   reinvesting savings from this choice and from
+   [shorter searches](../hypotheses/traced-choosing-what-to-practise.md#what-if-we-reinvest-the-savings).
 3. Check [practice on new inputs](../hypotheses/traced-practising-on-new-inputs.md)
    and [substituting functions by behavior](../hypotheses/traced-choosing-reusable-functions.md)
    on excluded sources. Both reproduce the tune pilots from
@@ -148,8 +150,9 @@ locked test closed.
 
 **Other registered comparisons on training data**
 
-* Check the value of predicting [when an intermediate result can help](../hypotheses/traced-learning-completion-costs.md)
-  and [which inputs to read](../hypotheses/traced-learning-input-dependencies.md).
+* Check [which inputs to read](../hypotheses/traced-learning-input-dependencies.md).
+  [Delaying by result type](../hypotheses/traced-learning-completion-costs.md)
+  saves attempts but misses the CPU and accuracy targets.
 * Test [predicting the last operation](../hypotheses/traced-learning-goal-tests.md),
   [matching partial information](../hypotheses/traced-learning-join-keys.md)
   and [solving an inferred goal](../hypotheses/traced-solving-inferred-questions.md).

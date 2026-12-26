@@ -117,3 +117,61 @@ with full practice, and with the live 20k, 25k and
 Use the 50% weighted rule as primary. Keep the same
 criteria. See `launch/{question_design.py,test_question_design.py,designstudy.py,designstream.py}`
 and `qd1.json`.
+
+## First live order, 2026-12-25 Pacific
+
+![Choosing before solving](../reports/learning-value-20261221/choose-practice.png)
+
+**Repeat the weighted selection.** At 50k deployment
+attempts, spending up to 50k on each of a selected
+half of training requests reached 74.57%. Full practice
+reached 74.23%, and spending up to 20k on every training
+request reached 72.51%. The respective costs including
+training were 74.1, 114.7 and 90.2 CPU seconds and 22.4,
+27.1 and 24.2 elapsed. Attempt totals during training
+were 49.79%, 100.00% and 48.04% of full practice.
+Even at similar attempt totals, choosing fewer questions
+can save time on grading and updating the library.
+Selection itself took 0.96 CPU seconds. The policy
+retained 49.90% of all verified solutions and 47.03%
+of the longer ones, relative to full practice.
+
+The paired interval for the improvement over full
+practice at 50k runs from −2.36 to +3.17 points.
+Against a random half the gain is 2.75 [−0.33, 5.71].
+Information alone trails by 2.06 [0.00, 4.36] and success
+per attempt by 3.09 [0.37, 6.14]. That last comparison
+also uses less CPU and elapsed time for success per
+attempt alone. The joint decision earns a repeat without
+settling the attribution.
+
+| Select 75% of each batch | Tune 10k | 4+ | Tune 50k | 4+ | CPU at 50k | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| Random | 69.07% | 54.87% | 72.85% | 62.83% | −20.03% | −9.60% |
+| Yield per attempt | 68.73% | 52.21% | 74.23% | 64.60% | −21.70% | −10.57% |
+| Information × yield | 69.42% | 56.64% | 74.23% | 67.26% | −17.53% | −7.00% |
+
+Replaying every choice from the observed selected
+history reproduced it. On the first batch all selected
+answers reproduced the original full search, before
+selection could change the next policy. Selecting
+everything reproduced the full training and evaluation
+answers. Initial and final grades were checked independently.
+See `launch/{choose-practice-qd.sh,qdstats.py,plot-choose-practice.py}`,
+`qd-early.json`, `qd0*.monotonic.json` and
+`audit-qd0*.json`.
+
+### Before changing the order
+
+Repeat all selections on orders 1 and 2. Use the
+same 50% weighted selection as primary. Report medians
+of complete costs and group paired outcomes over orders
+by their generating program. Reinvest the savings at
+50k and 10k against the same full practice as
+[the shorter-cap study](traced-choosing-what-to-practise.md#what-if-we-reinvest-the-savings).
+Keep the last affordable point and the registered
+first covering point separately. Include random and
+the two separate factors at 50% selection before
+crediting the combination. Also check 75% selection
+if it qualifies on measured costs. No dev comparison
+without the excluded-source trial.
