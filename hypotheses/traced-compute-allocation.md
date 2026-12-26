@@ -181,3 +181,68 @@ selected deadline received credit. See
 `launch/{stopping-transfer.sh,effblind.py,pairfold.py,plot-stopping.py}`,
 `ge*-*.json`, `eff*-online-2.npz`, `ge-grouped.json`
 and `audit-ge*.json` in the same folder.
+
+## Learn which misses deserve another try from earlier rounds
+
+### Before using progress to allocate work, 2026-12-26 Pacific
+
+The earlier rule saw the initial problem. Now let the
+solver see the **work it actually did** on this problem.
+Each pass of the [practice schedules](traced-counterexample-teacher.md#before-confirmation-on-excluded-training-sources)
+records how far it got and whether another pass found
+an answer. This makes a lesson out of a failure even
+when the first search produces no program. Transfer
+that lesson from practice to a batch of new problems.
+The idea comes from [conditioning restart policies on observations during search](https://www.cs.cornell.edu/gomes/pdf/2002_kautz_aaai_iaai_dynamic.pdf).
+Here the restart is deterministic with a larger allowance.
+
+* On the excluded training groups use the student with
+  a 50k last pass. On its own practice data look at
+  misses at the first 50k pass and whether the next
+  100k pass returns any answer. Repeat with the 2k,
+  48k, 50k student, using its very different first
+  two rounds. The library, price learner and allocation
+  rule must all exclude the groups being evaluated.
+  The new predictor needs no grades, input features,
+  action names or further training searches.
+* Use CPU per attempt, values retained per attempt,
+  executions per attempt and last priority reached.
+  Log transform and standardize the features within
+  each batch of misses to transfer across budgets.
+  Use logistic regression and linear regression on
+  log cost per allowed attempt, both with penalty 16.
+  Rank by predicted submission probability divided by
+  predicted cost. Compare to probability alone, predicted
+  cost alone, observed speed, retained fraction and
+  random order. Check supervised success too. Predict
+  a positive gain over speed alone. A trained score
+  has to beat the simpler controls to credit learning.
+* Use the existing 50k first submissions of each student.
+  Never replace an answer. Retry only misses at 400k
+  against uniform 200k for the main comparison and 800k
+  against uniform 400k for the brief curriculum. Also
+  test 10k followed by 100k against uniform 50k where
+  available. Charge **both** searches in full on every
+  retry. Check how often accepting the early answer helps
+  or harms. Compute an upper bound using the true outcome
+  of each retry to omit sterile work.
+* First simulate on archived calls. Within each deployment
+  batch, keep the longest prefix in rank order fitting
+  both summed solver CPU and summed solver wall in the
+  control. Also look at 80% of that budget. This is an
+  opportunity estimate with known budgets. The random
+  baseline can spend the whole balance in expectation.
+  Report changes overall and at 4+, paired intervals by
+  source conditional on the schedules, and the effect
+  of reversing tied positions.
+* Continue to an actual batch comparison for a gain of
+  at least half a point with a gain at 4+, or retaining
+  accuracy within 0.25 points overall and 0.5 at 4+ at
+  the lower budget. Compare to simply trying again,
+  charging scheduling, learning, grading, loading and
+  idle workers to CPU and elapsed as appropriate.
+  Require a positive lower paired 95% bound and better
+  4+ within both measured budgets for a solve claim.
+  Keep dev and locked test out.
+
+See `checkpoints/learning-value-20261221/`, prefix `retry`.
