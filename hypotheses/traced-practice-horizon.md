@@ -399,3 +399,57 @@ subject to timing noise. A particular job can overspend.
   shallower practice at each horizon. No new runs or
   change to the selection criterion. See `vgx` with
   the other evidence. 2026-12-26 Pacific.
+
+## Matching the share does not make the early prefix reliable
+
+![A prefix wins at median costs but falters when every order must fit](../reports/learning-value-20261221/shorten-or-skip.png)
+
+**For a short job, halve search depth on every
+question.** With the corrected forward teacher on
+excluded training groups, this raised 73.89% to
+74.59%, +0.70 points [0.16, 1.25]. It kept the same
+100k deployment limit when both costs had to fit
+for every order. All order effects were positive
+(+0.68, +1.02, +0.39).
+
+Stopping after the first 50.11% of training questions
+looks good on median costs at the same 50k reference.
+It affords 200k deployment, reaches 74.75% and gains
+0.86 points [0.10, 1.65]. That beats the fixed batch
+stop by 1.02 points [0.35, 1.71] and the random half
+by 0.71 [0.13, 1.31], but differs from half depth by
+only +0.16 [−0.55, 0.87]. It uses 3.68% less CPU and
+just 0.33% less elapsed. Elapsed in separate orders
+changes by −0.33%, +1.42% and +0.62%. A common limit
+that always fits is 100k. The resulting 73.60% trails
+half depth by 0.99 points [0.33, 1.66]. Choosing by
+each order's own measured bills reaches 74.05%.
+At 50k without reinvestment the prefix reaches 72.14%.
+
+* With the smaller 10k reference, early stopping
+  affords 80k. It improves 70.84% to 73.10% [gain
+  1.44, 3.09], versus 73.08% at half depth and
+  73.63% with a random half. The ordering is uncertain.
+* With the larger multipass 50k reference of 75.69%,
+  the prefix, random half and half depth afford 400k.
+  They score 75.22%, 75.65% and 76.21%. Against half
+  depth the prefix loses 0.99 points [0.39, 1.60].
+* For the 50k forward budget, allowing randomized
+  deployment limits that fit **in expectation** gives
+  74.68% for the prefix, 74.83% for random and
+  74.93% at half depth. Projecting ten equally costly
+  deployments of the same model gives 72.68%, 73.03%
+  and 73.60%, respectively. The full learner stays
+  at 73.89%. Shortening helps most with little reuse.
+
+These are source-paired 95% intervals, conditional on
+the measured bills. Rechecked the first answers and
+the answers after correction against the uncut stream,
+and the share against random selection. The prefix
+assumes known stream length and can end partway through
+a group. The whole group stays on the training side.
+No use of dev. A chart naming conflict was fixed before
+rendering. See `launch/{fixedshare.py,qfhread.py,qfsched.py,qfsens.py,qflottery.py,plot-shorten-or-skip.py}`,
+`equal-share-qfh.log`, `qfh{10,50}-proof.json`,
+`qfsH{10,50}.json`, `qflH{10,50}.json` and
+`audit-qfh*.json` in `checkpoints/learning-value-20261221/`.
