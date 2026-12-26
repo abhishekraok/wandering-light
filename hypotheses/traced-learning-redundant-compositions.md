@@ -209,3 +209,42 @@ See `aw0-results.json`, `practice-traffic-aw.log`,
 `launch/{afterwork.py,awlearn.py,awtest.py,awcheck.py}`,
 `aw-preflight.log` and `audit-aw*.json` in
 `checkpoints/learning-value-20261221/`. 2026-12-26 Pacific.
+
+## Filtering rarely changes which requests get solved
+
+**Keep the simpler growing learner.** The filter reduces
+deployment CPU for search but fails both registered tests.
+Recording and filtering add 1.41% CPU and 1.88% elapsed
+to practice, compared with delaying calls without the
+filter. The median mask covers 31.49% of measured work.
+It never blocks an edge used by a training submission.
+
+| Limit | Delayed calls | Delayed and filtered | Growing | Filter vs delayed, points, paired 95% | Total CPU | Total elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| 100k | 75.01% | 75.00% | 75.13% | −0.02 [−0.26, 0.15] | −3.06% | −1.77% |
+| 1M | 76.55% | 76.42% | 76.83% | −0.13 [−0.36, 0.02] | −5.18% | −4.60% |
+
+* Against delaying alone the search uses 7.51% and
+  6.47% less CPU. Attempts change by +0.19% and
+  −0.17%, VM calls by +0.53% and +0.92%. At 100k
+  the 4+ solve rate moves from 59.97% to 59.93% and
+  errors from 17.96% to 17.99%. At 1M these move
+  from 62.69% to 62.45% and 19.37% to 19.45%.
+* At 110k the filter reaches 75.11%, ahead of
+  delayed by 0.10 [−0.15, 0.29] and behind growing
+  by 0.02 [−0.54, 0.50]. It fits on medians by
+  less than 1% and exceeds each reference in some
+  orders. At 125k it exceeds both. At 1.1M, 76.47%
+  already costs more than both unfiltered options at 1M.
+* Solve changes against delaying alone by presentation
+  order were 0.00, −0.05 and 0.00 points at 100k,
+  −0.10, −0.24 and −0.05 at 1M. CPU / elapsed savings
+  were 1.93% / 2.10%, 1.98% / 0.98%, 3.26% / 1.77%
+  and, for 1M, 5.59% / 5.07%, 3.44% / 0.58%,
+  5.18% / 4.60%.
+* Included order zero from the screen. Verified identical
+  trajectories and learned estimates, independently rebuilt
+  every mask and checked deployment grades. Training folds
+  only. See `aw012-results.json`, `transfer-traffic-aw.log`,
+  `aw*-work.npz`, `aw*.filtered.npz` and `audit-aw*.json`
+  in the same directory. 2026-12-26 Pacific.
