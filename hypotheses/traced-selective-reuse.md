@@ -534,3 +534,26 @@ four times as much space to distinguish limited reuse from
 collisions. Repeat with a cold worker pool. If either the
 combined fuel or the estimated share of total CPU consistently
 clears 15%, test an actual cache. Otherwise stop here.
+
+### The wider table crosses the screen
+
+At 10k with four times the original space (131072 slots
+per level), the combined reusable fuel is **19.67% and
+18.77%** in fresh workers. The corresponding measured
+time on calls divided by ordinary solver CPU is 20.04%
+and 19.66%. The smaller table gives 15.11% and 14.50%
+by fuel, 14.61% and 15.50% by time. The conclusion about
+reuse depends on table capacity.
+
+Test the actual cache as registered with short lists, a
+scalar-only control and disabled lookup. Try the levels
+separately if available. Count construction and translation.
+Favor safety over matching the observer's hit rate. Treat
+any change to answers, logical search or fuel charges as
+a failure to preserve search. No result from the shadow
+alone can establish a speed improvement.
+
+Programs, work and grades agree across both repetitions.
+See `launch/cross-reuse-{xn,xo}.sh`,
+`{xn,xo}10-{base,off,lists,wide}.json` and
+`audit-{xn,xo}10.json`.

@@ -105,3 +105,33 @@ See `launch/{tail-ta.sh,taildict.py,tailrun.py,tdcounts.py}`,
 `tdt-index.npz`, `tdt-index.monotonic.json`,
 `ta{10,50}-proof.json`, `audit-ta{10,50}.json` and
 `ta-usage.json` in the same checkpoint directory.
+
+## Fewer calls match the wider menu on tune, 2026-12-25 Pacific
+
+The nearest menu at width 4 matches width 8, reaching
+71.48% at 10k and **74.91% at 50k**. At 50k the control
+gets 73.88%, a +1.03 point difference, with +2.65 at 4+.
+That clears the equal-attempt screen. The lead shrinks
+to +0.34 when giving ordinary search 50% more attempts.
+At 10k it trails the double-budget control by 1.37 points.
+
+* At width 8 all gains at 50k use a retrieved function within
+  a larger solution. The rate of new solves is 1.37% against
+  losses of 0.34%. Successful programs using a retrieved
+  function account for 9.97% of all problems. Restricting
+  to patterns seen only once yields 74.57% at 50k, and
+  70.79% at 10k. Restricting to patterns seen only below
+  the root yields 73.88% and 70.79%. Permuting which
+  tasks supplied the functions gives 73.54% and 71.13%.
+* At width 4 the 50k solver calls use 5.2% less CPU, but the
+  whole deployment uses 1.39% more CPU and 7.73% more elapsed,
+  even before charging index construction. These are short jobs.
+  Recheck at width 4 with static, shuffled, single occurrence,
+  repeated occurrence and strict subtree controls. Include
+  both orders and enough ordinary search to cover both clocks.
+  Rebuild the width 4 index on each excluded split to check
+  transfer. Until then treat this as a tune result.
+
+All returns independently verified. See `launch/planned-tail-tb.sh`,
+`launch/{tdcounts.py,hctab.py}`, `tb{10,50}-proof.json`,
+`tb-paid.json`, `tb-usage.json` and `audit-tb{10,50}.json`.
