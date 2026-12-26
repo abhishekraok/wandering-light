@@ -266,3 +266,37 @@ in the live version would point toward a change in which
 answers earlier practice made available. A gain for full
 practice despite its similar solve rate would warn against
 choosing practice by imitation loss alone.
+
+### Better prediction fails to explain the solve rates
+
+**Reject the explanation.** On future full-practice answers,
+the weighted half predicts operations *less* accurately than a
+random half. Conditional loss changes by −0.24%, +2.77% and
++1.63% across the orders. The aggregate sign remains when
+the selected history gets the full learner's answers.
+
+| Training | Earned, conditional | Earned, 4+ | Earned, frequency | Common, conditional | Common, 4+ | Common, frequency |
+|---|---:|---:|---:|---:|---:|---:|
+| Random half | base | base | base | base | base | base |
+| Weighted half | +1.36% | +0.37% | +1.30% | +1.38% | +0.73% | +1.00% |
+| Information half | +0.82% | −1.17% | +1.46% | +0.97% | −0.42% | +1.16% |
+| Yield half | +2.55% | +3.30% | +0.84% | +2.77% | +4.13% | +0.99% |
+| Reverse information | +14.91% | +16.88% | +3.83% | +16.82% | +18.18% | +4.20% |
+| All, 20k | −6.92% | −5.79% | −2.45% | −8.01% | −7.06% | −2.58% |
+| All, 50k | −10.51% | −8.88% | −3.67% | −8.01% | −7.06% | −2.58% |
+
+Each column gives the change in **log loss**, so a decrease
+is better. Compare the mean over orders relative to the
+corresponding random policy. The 4+ columns use conditional
+predictions. The common history includes full answers on
+every selected question, hence its identical results for
+the two rules that select everything. See `launch/qdwhy.py`
+and `qd-why.json`.
+
+Full practice does give a much better prediction of its
+own future answers. Even full practice at 20k predicts them
+better than the weighted half, yet it loses in the tune solve
+comparison. This test favors imitation of full practice, ignores
+the benefits of acquired functions and has no information about
+questions that stumped the teacher. Keep the solve and time
+tests as the decision.
