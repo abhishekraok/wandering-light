@@ -439,3 +439,41 @@ paths are kept** from **how to fit the final weights**.
   most half a point lost at the other cap. Training costs
   in any confirmation must come from running the exact
   update rule, not from replay. No dev or locked test.
+
+## More accurate predictions rarely change which typed requests get solved
+
+[Typed first encounters, 2026-12-26 Pacific](../reports/learning-value-20261221/typed-practice.png)
+
+**Type and effect sharing miss the live threshold.**
+The solver searches for a chain of typed operations from
+the input to the goal, with the same learned backward
+operations as before. Compare all estimates to the independent learner
+with that same search, within each goal stream. These
+are paired first-encounter scores with the first order.
+
+| Information shared | Original | 4+ | Changed | 4+ |
+|---|---:|---:|---:|---:|
+| None | 51.54% | 24.69% | 50.48% | 23.92% |
+| Types | 51.60% | 24.43% | 50.48% | 23.67% |
+| Effects | 51.65% | 24.77% | 50.59% | 23.84% |
+| Both | 51.60% | 24.60% | 51.12% | 24.67% |
+| Both, shuffle effects within type | 51.65% | 24.85% | 50.53% | 23.84% |
+
+On changed goals the strongest result is +0.64 points
+[0.00, 1.28], with 1.96% less CPU and 3.10% less elapsed.
+On original goals the same policy changes the number of
+attempts on 35.64% of requests but recovers only 0.96%
+and loses 0.90%. It saves 0.82% CPU with 0.35% more
+elapsed. Changing the order of search often changes its
+cost, but a better forecast of which actions will be used
+has little effect on whether the search succeeds. Half
+strength and the remaining shuffles also miss both the
+solve and timing targets. No second order required.
+
+Cold replay verified every solution. The original learned
+inverse control matched the earlier paths and work.
+Timers include probes and learning. The work comparison
+also includes the extra operation calls to infer effects.
+See `launch/{typed-policy-ty.sh,typed_live.py,tycheck.py,tyswitch.py}`,
+`ty{1,2}-live.json`, `ty{1,2}-0-*.monotonic.json`
+and `ty-switch.json`.

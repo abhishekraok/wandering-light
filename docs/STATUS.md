@@ -157,7 +157,9 @@ locked test closed.
 
 * [Input priorities](../hypotheses/traced-learning-input-dependencies.md)
   changed little. [Sharing experience across operations](../hypotheses/traced-sharing-across-actions.md#transferring-the-method-to-a-different-machine)
-  helps predict rare operations on two machines and raised
+  helps predict rare operations on two machines, with
+  [little solve gain on typed lists](../hypotheses/traced-sharing-across-actions.md#more-accurate-predictions-rarely-change-which-typed-requests-get-solved).
+  On the stack machine it raised
   first tries from 64.49% to 66.10% in one ungraded order.
   Check [replication and costs](../hypotheses/traced-sharing-across-actions.md#follow-up-on-unseen-orderings).
   [Learning from failed calls](../hypotheses/traced-learning-domains.md#local-rules-see-too-little-work)
