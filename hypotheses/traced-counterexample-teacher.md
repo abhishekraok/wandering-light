@@ -1532,3 +1532,58 @@ solutions, without inventing functions.
   changes when both submit, when only one submits and
   outside the existing replay set. Additional evidence
   prefix `sdp`. No locked test.
+
+## Can each request supply its own test?
+
+Registered 2026-12-26 Pacific. [One practice pass](#one-pass-teaches-more-than-operation-prices)
+beats longer fixed search. It gets one external bit of
+feedback on each fit. Is that bit essential? If a small
+part of a request is enough to find an answer, we can
+check it on the remaining examples at no labeling cost.
+[Akyürek et al.](https://proceedings.mlr.press/v267/akyurek25a.html)
+turn subsets of examples into new prediction problems.
+Here use that split to decide whether an invented program
+is worth learning across *other* requests.
+
+* Start with only shown training data. For each mining
+  request draw a random half of its examples, search on
+  those, and accept the first answer for learning only
+  if it passes on the rest too. Restore original order
+  within each subset. Also try holding out one example
+  and searching on the shortest half by input plus
+  output size. Use no retries. In every case the final
+  fit sees all shown pairs for feature extraction. Use
+  the single 100k practice schedule and the same function
+  induction and price learner as above.
+* Compare with showing every example and keeping all
+  submitted programs, as well as the original externally
+  verified control. Check the full-show first programs
+  and work against the original. Separately test each
+  admitted program on real grading pairs, **after**
+  fitting. Compare the quality and quantity of the
+  experience. The whole split, search, visible checks,
+  fitting and deployment count, including evaluation of
+  deployment answers. Audit is separate. No grades from
+  the independent checks or identities in the model.
+* Screen on tune at 50k, with 10k as a sensitivity,
+  using 10% joins, delay and the call cache. Predict
+  the random half increases precision by at least two
+  points over showing everything and preserves at least
+  80% of the useful experience. Continue a self-test
+  rule if it adds half a point over showing everything
+  at 50k with better 4+ accuracy, or if both solve rates
+  stay within half a point overall and total CPU and
+  elapsed both fall at least 10% at 50k. Require no
+  drop above one point on longer requests. Keep simple
+  imitation as a candidate if it is within one point of
+  the external verifier at both budgets.
+* For a survivor repeat on excluded sources. Include
+  the full-show and externally verified controls. Give
+  cheaper controls 25%, 50%, 100% more deployment search
+  then double until both budgets are covered. Require
+  a positive lower source-paired 95% bound and a gain
+  at 4+ for a solve advantage. For dispensing with the
+  external verifier, report whether the paired interval
+  excludes losses above one point. No dev or locked
+  evaluation here. Evidence prefix `hold` in the same
+  campaign directory.
