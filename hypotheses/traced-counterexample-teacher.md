@@ -1150,7 +1150,7 @@ cost before crediting updates between passes.
 
 ## One pass and a larger deployment on excluded sources
 
-![First deployment budgets, with practice included](../reports/learning-value-20261221/one-pass.png)
+![Deployment budgets after timing repeats, with practice included](../reports/learning-value-20261221/one-pass.png)
 
 **The simplest competitive schedule uses one 100k search
 per training request, verifies the first submission and
@@ -1175,7 +1175,8 @@ schedule at 50k. It has no clear advantage over the single
 100k pass. Spending the same practice allowance without
 correction gives 76.62% at 400k.
 
-These are the **first** times. The brief schedule at 400k,
+These are the **first** times. See the [timing repeats](#repeated-timings-confirm-the-single-pass-at-50k)
+for the final costs. The brief schedule at 400k,
 the half-length final pass at 200k and the single forward
 pass at 800k are within 3% of budget on at least one
 clock. Repeat timing in rotated order as planned, charging
@@ -1389,3 +1390,32 @@ Against 1M there was no gain to amortize.
 These are first timings. Retain them for comparison to
 the rotated repeats. See `sfv10-read.json`, `audit-sfv10f*.json`,
 `launch/stage_reuse.py` and `sfv{10,50,1000}-reuse.json`.
+
+## Repeated timings confirm the single pass at 50k
+
+**The largest affordable search with one 100k practice
+pass is still 400k.** At a reference deployment of 50k
+on excluded sources the full learner takes 492.22 CPU s
+and 96.28 elapsed s. With one practice pass and 400k
+deployment the medians are 404.70 and 65.63 s. That
+saves **17.78% CPU and 31.83% elapsed** while raising
+75.69% to 77.30% (+1.61 points [0.67, 2.59]).
+The new schedule costs less in every repetition. The
+next cap of 800k exceeds CPU by 11.83%. Training alone
+saves 56.19% CPU and 59.56% elapsed.
+
+Every training search, fitted set of weights, chosen
+definition and repeated deployment trajectory agreed
+with the corresponding original. Used fresh runs of
+the whole practice schedule, deploying the first fits
+throughout. Near the cost boundaries take medians of
+complete bills on each clock. The [figure above](#one-pass-and-a-larger-deployment-on-excluded-sources)
+now shows the repeat-based result.
+
+Only one affordable cap changes. The [half-length final
+pass](traced-choosing-what-to-practise.md#the-timing-repeat-changes-the-affordable-cap)
+drops to 100k. The reuse projection still gives +0.05
+points after five deployments and −0.34 after ten for the
+one-pass learner. See `launch/{stageclocks.py,stage-clocks-sfr.sh}`,
+`sfr{1,2}f*-train.json`, `sfr50-{read,reuse}.json` and
+`audit-sfr{1,2}50*.json`.

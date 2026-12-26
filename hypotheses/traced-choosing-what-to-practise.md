@@ -480,7 +480,8 @@ overall and misses the accuracy margin. At 200k deployment
 the shorter schedules reach 76.86% and 76.62%, giving
 +1.17 points [0.58, 1.79] and +0.93 [0.29, 1.57],
 respectively, over the original at 50k. The first result
-hinges on a close clock. See the [common comparison and
+hinges on a close clock and [changes on repeat](#the-timing-repeat-changes-the-affordable-cap).
+See the [common comparison and
 timing plan](traced-counterexample-teacher.md#one-pass-and-a-larger-deployment-on-excluded-sources).
 The single 100k pass merits a closer look.
 
@@ -492,3 +493,17 @@ cost. The 160k half-length arm exceeds the elapsed budget
 by only 0.29%. At a 1M reference neither reduction buys
 a clear solve gain. See the [horizon comparison and timing
 checks](traced-counterexample-teacher.md#how-long-do-the-training-savings-help).
+
+## The timing repeat changes the affordable cap
+
+**The half-length last pass can pay for 100k at the
+50k reference.** At 200k the median uses 0.45% less
+CPU and 0.77% more elapsed than the original. The
+largest affordable step on this grid gives 76.23%
+vs 75.69%, +0.54 points [0.10, 1.00] and +0.84 at
+4+, saving 9.97% CPU and 8.90% elapsed. At equal
+attempts it saves 14.54% CPU and 9.26% elapsed, missing
+the requirement of 10% on both clocks. The quarter-length
+pass still buys 200k. Neither exceeds the results of
+[single-pass practice](traced-counterexample-teacher.md#repeated-timings-confirm-the-single-pass-at-50k).
+See `sfr50-read.json` in the same evidence directory.

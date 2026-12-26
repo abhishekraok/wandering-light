@@ -152,8 +152,9 @@ locked test closed.
    saved 17.46% CPU and 11.79% elapsed on tune at 50k
    with no loss. After reinvestment, 73.88% became 75.95%.
    [One pass with joins](../hypotheses/traced-counterexample-teacher.md#one-pass-and-a-larger-deployment-on-excluded-sources)
-   raises 75.69% to 77.30% at lower total cost on excluded
-   groups. The gain is [outside whole-program replay](../hypotheses/traced-counterexample-teacher.md#the-entire-net-gain-is-outside-whole-program-replay).
+   raises 75.69% to 77.30% on excluded groups, using
+   [17.78% less CPU and 31.83% less elapsed time](../hypotheses/traced-counterexample-teacher.md#repeated-timings-confirm-the-single-pass-at-50k).
+   The gain is [outside whole-program replay](../hypotheses/traced-counterexample-teacher.md#the-entire-net-gain-is-outside-whole-program-replay).
    The [reuse projection](../hypotheses/traced-counterexample-teacher.md#how-long-do-the-training-savings-help)
    gives a gain after ten deployments at a 10k reference,
    little change at 50k and mainly savings at 1M. Finish timing
