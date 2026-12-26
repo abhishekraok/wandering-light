@@ -159,8 +159,10 @@ locked test closed.
    the 50k reference use 25k on every question. At the
    10k reference a random half also works well. Neither
    reliably beats multipass or justifies a learned selector.
-   Compare against a [short stream](../hypotheses/traced-practice-horizon.md)
-   and check how many deployments the savings last.
+   [Stopping at a fixed update](../hypotheses/traced-practice-horizon.md#a-fixed-stopping-batch-consumes-more-of-a-shorter-stream)
+   depends on stream length. Match the fraction seen
+   and check [shorter ungraded practice](../hypotheses/traced-practice-horizon.md#shortening-ungraded-practice-helps-on-tune)
+   on excluded sources.
 3. [Extra examples](../hypotheses/traced-practising-on-new-inputs.md#disagreement-does-not-transfer-as-a-selection-rule)
    help a neural learner on excluded sources, but random
    examples work about as well. The original policy wins

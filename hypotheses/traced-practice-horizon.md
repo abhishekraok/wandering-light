@@ -295,3 +295,71 @@ with a **correct** submission.
   ungraded practice also passes its tune screen repeat the
   comparison with that training recipe. No dev. Evidence
   prefixes `vgf`, `vgb`.
+
+## Shortening ungraded practice helps on tune
+
+![Keeping the initial stream or choosing a half in every batch](../reports/learning-value-20261221/visible-practice.png)
+
+**Shorter practice buys useful search. The best way
+to choose questions changes with the training solver.**
+The initial stream consumes 55.63% of the requests.
+The other selectors each consume 50.07%. The information
+rule prefers questions that should constrain the price
+estimator. Weighting this preference by the estimated
+chance of a submission helps in forward practice only.
+
+| Practice solver and rule | Same 50k | Affordable limit | Solve | 4+ | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| Forward, full | 72.74% | 50k | 72.74% | 63.72% | — | — |
+| Initial stream | 71.71% | 200k | 74.00% | 65.49% | −5.04% | −0.99% |
+| Random | 71.48% | 200k | 73.08% | 65.19% | −11.81% | −1.36% |
+| Information | 72.85% | 100k | 73.77% | 67.85% | −16.48% | −3.50% |
+| Weighted | 73.54% | 200k | 75.49% | 69.32% | −11.20% | −1.10% |
+| Two-way, full | 72.16% | 50k | 72.16% | 62.83% | — | — |
+| Initial stream | 71.25% | 200k | 73.31% | 64.60% | −13.90% | −6.62% |
+| Random | 72.05% | 200k | 74.00% | 66.96% | −19.80% | −3.58% |
+| Information | 72.16% | 200k | 74.34% | 67.55% | −15.72% | −3.57% |
+| Weighted | 70.79% | 200k | 73.65% | 66.37% | −22.96% | −7.56% |
+
+* On forward practice the weighted half gains 2.75 points
+  [0.65, 4.96] over full practice, 2.41 [0.57, 4.36]
+  over random and 1.49 [−0.47, 3.49] over stopping at
+  the prefix. Its first limit covering both clocks
+  is 400k and scores 76.17%. The prefix itself gains
+  1.26 points [0.12, 2.46] at its affordable limit.
+* With learned backward rules also used in practice,
+  the unweighted information rule gains 2.18 points
+  [0.44, 4.11] and a random half gains 1.83 [0.35, 3.34].
+  Both have a first covering cap of 800k, reaching
+  76.06% and 74.68%. The weighted rule changes −0.34
+  [−2.10, 1.39] against random at affordable limits.
+  Confirm both practice recipes on excluded sources.
+* With the smaller 10k full-practice reference, forward
+  goes from 68.16% to 74.11% with weighted selection at
+  80k, +5.96 [3.41, 8.74]. Two-way goes from 68.38%
+  to 73.88% with a random half at 160k, +5.50 [2.86, 8.13].
+* Separately the **externally corrected** forward prefix
+  can afford 400k against 50k, scoring 74.91% against
+  73.88%, +1.03 [−0.69, 2.85]. It affords 320k against
+  10k, 74.91% against 69.53%, +5.38 [2.69, 8.30].
+  This uses the full corrected reference `cp*-m50`
+  already measured.
+
+Timed once per order and cap. All deployments use learned
+backward steps. Included scheduling, discovery and grading
+new answers. Full and prefix training reproduce the recorded
+paths and frozen estimates. Checked all histories and
+independently graded submissions outside the training
+process. The audit checks membership and order for subsets.
+The loader passes through only visible examples but the
+benchmark grouping stage still uses original solution code.
+The [separate implementation](#the-shared-runner-reproduces-training-without-access-to-grades)
+takes group ranks instead.
+
+See `launch/{visiblepractice.py,pvsched.py,visiblecheck.py,pvpaired.py,plot-visible-practice.py}`,
+`pv{f,b,r}{10,50}-read.json`, `pv-check.json`,
+`audit-pv*.json`, `pv-paired.json` and
+`practice-horizon-pv{f,b,r}.log`. The initial comparison
+`pv-match.json` used lexical order on decimal ranks when
+bootstrapping. Preserving numeric order exactly reproduces
+the original intervals. Rates and group membership agree.
