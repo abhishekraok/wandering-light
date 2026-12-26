@@ -96,3 +96,26 @@ See `launch/{contexts.py,ctxdata.py,ctxcoverage.py,ctxrank.py,contextrun.py}`,
 bank is `coa-1`. These are diagnostic coverage tests only.
 The smaller screen ran on separate logical CPUs during other
 checks. No timing claim.
+
+## Transfer inside search, 2026-12-25 Pacific
+
+**None of the retrieved contexts improved overall accuracy
+at both caps.** The nearest-example rule with width 16 and
+price 13 ties the original on tune, at 71.48% and 73.88%.
+It raises the 4+ rates from 59.29% to 60.18% and from
+64.60% to 65.49%. Solver CPU rises 27.9% at 10k and 11.4%
+at 50k. The width 64 analogy rule with price 13 reaches
+70.79% and 73.54%. At width 16 and price 9, ranking by
+support gives 69.76% and 73.20%, permuted near retrieval
+69.76% and 72.51%, random 70.45% and 72.85% and restricting
+to primitive contexts 69.76% and 73.54%. Drop this method.
+A grounded substitution that works somewhere is of little use
+if its position in search displaces a better operation.
+
+The first run stopped during setup. The retrieval code expected
+a preparation method after the index was already built. The
+adapter now acknowledges the call. No results from that attempt
+enter the comparison. Repeated from scratch with independent
+replay. See `cod10-near-16-9-all.log`, `launch/context-live-coe.sh`,
+`launch/contextrun.py`, `coe{10,50}-proof.json` and
+`audit-coe{10,50}.json`.

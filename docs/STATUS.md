@@ -146,8 +146,10 @@ locked test closed.
   and [learning redundant operations](../hypotheses/traced-learning-redundant-compositions.md)
   for a reduction in compute.
 
-**Other comparisons on training groups**
-
+* [Backward steps help at deployment](../hypotheses/traced-learning-without-requests.md#the-rules-help-when-solving-the-new-question-2026-12-25-pacific).
+  A forward-trained policy can use them immediately. Check
+  whether [repairing mistakes as the library grows](../hypotheses/traced-learning-from-corrections.md)
+  can pay for its training on excluded source groups.
 * [Transfer a learned function to a new context](../hypotheses/traced-reusing-operation-contexts.md)
   by generalizing existing program bodies. Compare with
   [retrieval of rare functions](../hypotheses/traced-retrieving-rare-functions.md).
