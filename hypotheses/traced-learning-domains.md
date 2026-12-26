@@ -66,3 +66,28 @@ already trying. Treat its inferences as guesses.
 
 Private pilots and evidence in the main checkout under
 `checkpoints/learning-value-20261221/`.
+
+## Local rules see too little work
+
+**Stop before filtering.** At the more permissive support
+of four, combining failures and copies flags 4.72% of the
+attempts at 50k. These consume only 2.67% of immediate
+execution fuel. A rule can identify a cheap mistake reliably
+and still have little to offer a solver already caching its
+own computations. No observer clears the 5% bar.
+
+| Cap | Support | Attempts flagged | Immediate fuel | Retained flagged | Contradictions among flags | Unresolved among flags |
+|---|---:|---:|---:|---:|---:|---:|
+| 10k | 4 | 3.52% | 1.48% | 0.11% | 1.12% | 17.62% |
+| 10k | 16 | 1.37% | 0.22% | 0.01% | 0.23% | 17.77% |
+| 50k | 4 | 4.72% | 2.67% | 0.06% | 0.47% | 16.06% |
+| 50k | 16 | 2.70% | 0.59% | 0.00% | 0.11% | 18.52% |
+
+At 50k and support four, failures alone flag 4.04% and
+copies alone 0.79%. No direct solution triggered the
+combined rule. Some retained values did. Unresolved flags
+on delayed calls prevent a general accuracy claim.
+All observation modes reproduced original search outcomes
+and work. See `launch/{domain-observe-guo.sh,localdomains.py,gucheck.py}`,
+`guo{10,50}-proof.json`, `audit-guo{10,50}.json` and
+`guo-gate.json`.

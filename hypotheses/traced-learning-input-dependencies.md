@@ -259,3 +259,29 @@ Timing includes feature construction. See
 `launch/{variable.py,variable-src/,price-variables-vi.sh,viswap.py}`,
 `vi-position.json`, `vi{10,50}-proof.json` and
 `audit-vi{10,50}.json`. No refits on excluded groups or dev.
+
+## Comparing cheap prices inside search
+
+**Stop this way of ranking intermediate values.** Only
+the constant penalty gains a point at 50k and it loses
+more than half a point at 10k. Transferring knowledge of
+which inputs matter can separate useful from other
+intermediate values, but the resulting priority changes
+little at either budget. Solver CPU is relative to the
+original at the same cap and excludes fitting.
+
+| Penalty | 10k | CPU | 50k | CPU | 4+ at 50k |
+|---|---:|---:|---:|---:|---:|
+| Original | 71.48% | base | 73.88% | base | 64.60% |
+| Constant 1 | 70.79% | +7.9% | 74.91% | +3.9% | 66.37% |
+| From inputs, 1 | 71.48% | +7.7% | 73.88% | +1.0% | 64.60% |
+| From inputs, 3 | 71.48% | +13.5% | 74.23% | +3.7% | 65.49% |
+| From values, 1 | 71.48% | +6.7% | 74.23% | +0.1% | 65.49% |
+| From values, 3 | 70.79% | +12.2% | 74.23% | +1.1% | 66.37% |
+| From inputs, reversed 3 | 69.07% | +10.8% | 71.82% | +11.8% | 60.18% |
+| From values, reversed 3 | 69.07% | +15.5% | 72.51% | +11.5% | 61.95% |
+
+The disabled build matches every original program, grade,
+attempt count and join count. Regrading agrees on 100%.
+See `launch/{value-tables-vc.sh,relevance.py,relevance-src/}`,
+`vc{10,50}-proof.json` and `audit-vc{10,50}.json`.

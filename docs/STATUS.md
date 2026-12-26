@@ -142,7 +142,7 @@ locked test closed.
    [Halving the training cap](../hypotheses/traced-choosing-what-to-practise.md#paying-for-deeper-search-on-new-requests-2026-12-25-pacific)
    gives 75.37%. Refit on excluded groups. Include random
    selection, a [short stream](../hypotheses/traced-practice-horizon.md)
-   if competitive and the stronger multipass reference.
+   and the stronger multipass reference.
 3. [Extra examples](../hypotheses/traced-practising-on-new-inputs.md#disagreement-does-not-transfer-as-a-selection-rule)
    help a neural learner on excluded sources, but random
    examples work about as well. The original policy wins
@@ -155,7 +155,11 @@ locked test closed.
 
 * [Input priorities](../hypotheses/traced-learning-input-dependencies.md)
   changed little. [Sharing experience across operations](../hypotheses/traced-sharing-across-actions.md#transferring-the-method-to-a-different-machine)
-  helps predict rare operations on two machines. Check live solves.
+  helps predict rare operations on two machines and raised
+  first tries from 64.49% to 66.10% in one ungraded order.
+  Check [replication and costs](../hypotheses/traced-sharing-across-actions.md#follow-up-on-unseen-orderings).
+  [Learning from failed calls](../hypotheses/traced-learning-domains.md#local-rules-see-too-little-work)
+  detects little expensive work.
   [Delaying by result type](../hypotheses/traced-learning-completion-costs.md)
   saves attempts but misses the CPU and accuracy targets.
 * Test [predicting the last operation](../hypotheses/traced-learning-goal-tests.md),

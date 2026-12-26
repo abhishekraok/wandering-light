@@ -325,3 +325,55 @@ See `checkpoints/learning-value-20261221/`,
 `launch/{anonymous_effects,typed_transfer,typed_narrow}.py`,
 `akt{0,1}.json`, `typet.json` and
 `typen-{input,output,both}.json`.
+
+## Sharing while learning ungraded
+
+![First use and transfer](../reports/learning-value-20261221/action-transfer.png)
+
+**The effect appears largest during learning.** On the
+first presentation order, borrowing half as much as the
+original proposal gives +1.61 points [0.88, 2.38] during
+practice. At 4+ it moves from 44.52% to 47.61%. This is
+a frozen learner per batch with no grade for learning.
+Grading still runs for measuring results. Both learners
+start from equal prices, with no backward steps in practice.
+Keep the learned backward rules at deployment. Check the
+final frozen policy separately, since selecting better
+submissions now can change the training of later versions.
+
+| Prior | First try 50k | CPU | Elapsed | Tune 10k | Tune 50k |
+|---|---:|---:|---:|---:|---:|
+| Independent | 64.49% | base | base | 68.04% | 73.54% |
+| Signature | 64.83% | −0.44% | +2.84% | 69.07% | 73.20% |
+| Structural | 65.51% | −0.63% | +2.57% | 69.07% | 73.20% |
+| Request encoder | 65.90% | +0.53% | +3.94% | 68.04% | 72.51% |
+| Both, full | 65.95% | +0.57% | +3.57% | 68.04% | 72.16% |
+| Both, half | 66.10% | −1.09% | +2.67% | 69.07% | 73.20% |
+| Both, shuffled | 64.98% | +0.02% | +3.44% | 67.35% | 71.13% |
+
+Here CPU and elapsed include the whole practice job and
+probes. There is no fixed-compute claim. On tune the
+half-weight change at 10k is +1.03 [−0.69, 2.85] with
++3.54 on 4+. At 50k it is −0.34 [−1.83, 1.07].
+The signature and structural variants have the same
+overall changes and also pass. Replay of stream order,
+learning state, outputs and independent grades agrees.
+See `launch/{action-live-ak.sh,action_live.py,akread.py}`,
+`ak-summary.json` and `audit-ak0*.json`.
+
+### Follow-up on unseen orderings
+
+Repeat half, signature and structural against stock in
+the remaining presentation orders and all orders of
+forward practice with correction. In the ungraded run
+also take full strength and the within-signature shuffle
+through both orders. Check the first and second halves
+of practice separately. Predict more improvement on the
+first half. Treat the three orders of each source as a
+unit. For any primary candidate passing the original
+solve criterion on the pooled deployment comparison,
+test costs on excluded folds. For a positive lower bound
+on ungraded first tries and improved 4+, test whether a
+baseline with more attempts can catch up while paying
+for every probe and update. Do not transfer an online
+conclusion to frozen deployment.
