@@ -141,3 +141,46 @@ panel and the original rules. The selector sees only
 shown pairs. Include fitting, loading, and extra
 verification in the cost comparison. Keep the original
 promotion criteria.
+
+## A learned selector saves search time at 50k but misses on total cost
+
+**Only the larger budget is close.** At 10k every
+learned selector with its actual labels loses solves.
+At 50k the failure rule and the blend with the
+intermediate-value rule tie ordinary search. Each
+starts with four visible examples and adds a failed
+check on restart. The other learned rules lose.
+
+| Selection at 50k | Solves | 4+ | Solver CPU | Job CPU | Job elapsed |
+|---|---:|---:|---:|---:|---:|
+| All examples | 73.88% | 64.60% | — | — | — |
+| Fixed diverse | 72.85% | 62.83% | −20.93% | −13.21% | −7.71% |
+| Failures | 73.88% | 64.60% | −11.56% | −7.64% | −3.65% |
+| Failures shuffled | 72.85% | 61.95% | −17.66% | −9.80% | −2.12% |
+| Blend | 73.88% | 64.60% | −13.14% | −9.78% | −3.33% |
+| Blend shuffled | 73.54% | 63.72% | −17.78% | −12.04% | −6.79% |
+
+The true blend restarts on 11.68% of requests against
+17.18% after shuffling. Starting with two raises that
+to 40.55%. Checks and restarts count against the
+attempt cap. Replayed all submitted programs.
+The table covers deployment, including loading and
+grading. After paying for fitting too, elapsed rises
+36.74% for failures and 37.06% for the blend.
+Neither passes the full-cost screen in this order.
+
+See `launch/{teaching-te.sh,teach_examples.py,relearn.py,refstat.py}`,
+`te-index.npz`, `te-index.monotonic.json`,
+`te{10,50}-proof.json`, `te-flow.json` and
+`audit-te{10,50}.json`. 2026-12-26 Pacific.
+
+### Before checking the effect of paying for the fit
+
+At 50k repeat both ties in rotated order and include
+the original timing in the median. Rerun fitting too.
+Give the original solver 25%, 50% and 100% extra search
+and double until both job clocks cover the fit plus
+deployment. No added grade or training data. Expect the
+ties to disappear. Report the break-even workload at
+equal caps if both deployment clocks improve. Keep the
+original promotion rule. Evidence prefix `ter`.
