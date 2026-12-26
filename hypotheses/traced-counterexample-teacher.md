@@ -1450,3 +1450,85 @@ See `sfr{10,1000}-{read,reuse}.json`,
 as for 50k. The [frozen dev comparison](#frozen-test-of-buying-more-search-with-a-single-practice-pass)
 checks whether the savings transfer and whether the
 trained system beats spending all the time on search.
+
+## One pass teaches more than operation prices
+
+![Cost of learning new functions](../reports/learning-value-20261221/paying-for-functions.png)
+
+**Keep the functions.** At 400k with one 100k practice
+pass, the learner beats giving price learning twice as much
+search and fixed search four times as much. The price
+control uses the very same verified programs. At equal
+attempts the two training approaches cost nearly the same
+and learning functions adds 1.75 points [0.69, 2.84].
+Each control below gets the first attempt limit that covers
+both total CPU and elapsed time. Rates are on excluded
+training sources.
+
+| Search | Solved | 4+ steps | Gain from functions in points [95%] | CPU saved | Elapsed saved |
+|---|---:|---:|---:|---:|---:|
+| Functions and prices, 400k | 77.30% | 64.04% | — | — | — |
+| Prices, 800k | 75.94% | 61.66% | +1.36 [0.30, 2.44] | 25.32% | 23.94% |
+| Fixed, 1.6M | 74.82% | 59.83% | +2.48 [1.17, 3.84] | 27.35% | 12.53% |
+
+The gain over prices exceeded the prediction. Learning
+functions slightly *reduces* submissions from 95.71% to
+95.37%. When both submit, the learner gets a net +1.32
+points across the full workload. The wrong-answer rate
+falls from 19.78% to 18.07%. Against fixed, the two
+submit equally often and the net change when both submit
+is +1.95 points. Of correct answers in the new search,
+42.72% call at least one learned function. The comparison
+also changes prices through the new encoding of solutions,
+so it cannot isolate execution of the calls alone.
+
+Outside the [combined replay set](#the-entire-net-gain-is-outside-whole-program-replay)
+the learner gets 73.02% vs 71.36% fixed, +1.66 points
+[0.12, 3.18]. Against prices alone at 72.03%, the interval
+for +0.98 points [−0.25, 2.26] includes zero.
+
+At 50k the same learner gets 74.72% vs 74.14% fixed at
+800k, +0.58 points [−0.72, 1.90]. There is no clear
+advantage over fixed here. Against prices at 50k the gain
+is +1.56 points [0.55, 2.58], but both clocks differ
+by only 0.18%. The repeated library timings move the
+price-only control to 62.5k, giving 73.55% and a gain
+from functions of +1.17 [0.14, 2.23]. The 400k cost
+is the same to rounding with both sets of timings. The
+800k and 1.6M controls use single timings.
+
+All grades replayed. See `launch/{apc.py,aptouch.py,apadj.py}`,
+`apc-proof.json`, `audit-apc*.json` and `apc-adj.json`.
+The last sensitivity first failed on a misplaced import,
+corrected before the calculation.
+
+## Do the functions add value on dev too?
+
+Register this additional control after the source-group
+experiment, during the frozen training repeat, before
+reading either new dev comparison. Keep the primary
+test of shorter practice unchanged. The follow-up checks
+**what** the single practice pass buys. Use its frozen
+weights and its largest affordable deployment exactly as
+in the [dev plan](#frozen-test-of-buying-more-search-with-a-single-practice-pass).
+Compare to price learning on those very same training
+solutions, without inventing functions.
+
+* For each timing order share that order's mining bill
+  with the single-pass learner. Fit on the same verified
+  first submissions using the original vocabulary. As
+  above, deploy only the first fit and verify agreement.
+  Keep lifted operations, 10% joins, delay and call cache.
+  Use the primary deployment cap, then 1.25, 1.5, 2 times
+  that cap and double until both median CPU and elapsed
+  cover the learner. Use the same rule at the longer
+  indexed budget as a sensitivity. No dev grades for
+  any decision. Charge for training, startup and grading.
+* I expect at least one point from learning functions at
+  the primary budget with a larger effect at 4+ steps.
+  Require a positive source-paired lower 95% bound and
+  a gain at 4+ against the first covering control.
+  Report the equal-attempt comparison too. Measure
+  changes when both submit, when only one submits and
+  outside the existing replay set. Additional evidence
+  prefix `sdp`. No locked test.

@@ -155,6 +155,9 @@ locked test closed.
    raises 75.69% to 77.30% on excluded groups, using
    [17.78% less CPU and 31.83% less elapsed time](../hypotheses/traced-counterexample-teacher.md#repeated-timings-confirm-the-single-pass-at-50k).
    The gain is [outside whole-program replay](../hypotheses/traced-counterexample-teacher.md#the-entire-net-gain-is-outside-whole-program-replay).
+   With that 400k deployment budget it [beats price learning
+   by 1.36 points and fixed search by 2.48](../hypotheses/traced-counterexample-teacher.md#one-pass-teaches-more-than-operation-prices)
+   when each control gets a higher budget covering both clocks.
    With [repeated timings](../hypotheses/traced-counterexample-teacher.md#repeats-at-the-two-ends-of-the-budget-range)
    the 10k reference gains 5.16 points, a projected 2.58 after
    ten deployments. At 1M the benefit is mainly cost.
