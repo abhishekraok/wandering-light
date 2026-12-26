@@ -203,9 +203,12 @@ locked test closed.
   increases wrong answers. Test its effect during learning.
   For new functions, [averaging the weights of the parts](../hypotheses/traced-first-prices.md#the-inheritance-rule-transfers-to-typed-lists)
   predicts future calls on both machines without keeping
-  a separate context sum per candidate. [Initial search results](../hypotheses/traced-first-prices.md#price-inheritance-passes-the-memory-screen-on-tune)
-  support a memory saving. Test on excluded groups and
-  the typed machine.
+  a separate context sum per candidate. It [saves 75.32%
+  of numerical training state](../hypotheses/traced-first-prices.md#replacing-the-context-sums-loses-accuracy-at-50k)
+  but 74.57% falls to 73.99% at 50k on excluded sources.
+  [Adding functions to typed search](../hypotheses/traced-first-prices.md#a-new-branch-costs-more-than-it-buys-on-typed-lists)
+  loses over four points with the mean. Try using the
+  sequences to suggest the next step.
 * [Waiting for agreement](../hypotheses/traced-synthesizing-inverses.md#a-live-early-check-is-cheaper-than-waiting-for-agreement)
   missed the target in live search. One check at 20%
   saved 17.32% CPU and 11.35% elapsed on the ungraded

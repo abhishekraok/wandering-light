@@ -830,3 +830,80 @@ and all grades. Evidence in `launch/{ndfold.py,ndfit.py,parts.py}`,
 `ndff*`, `audit-ndff*.json`, `ndf{10,50}-read.json`,
 `new-actions-folds-ndf.log` and
 `launch/plot-inheritance-cost.py`.
+
+## A new branch costs more than it buys on typed lists
+
+![Cost of trying learned calls in two new streams](../reports/learning-value-20261221/typed-call-cost.png)
+
+**The ranking gain does not transfer to solving.**
+On first encounters, choosing the mean of component
+weights to price new functions reduces 51.54% to 47.13%
+on the first stream and 50.48% to 45.80% on the second.
+These are −4.41 points [−5.43, −3.40] and −4.68
+[−5.74, −3.67], resampling requests with the order
+and learner fixed. The change relative to shuffling
+the mean is +0.05 [−0.21, 0.32] and −0.21 [−0.53, 0.05].
+Estimating each context from scratch still loses 4.15
+and 3.72 points against the original operations. Nothing
+qualifies for repeats.
+
+* The actual mean rule spends 34.21% and 36.88% of
+  primitive calls inside new functions. It completes
+  99.34% and 97.96% of those invocations, but returns
+  a successful path using a new call on just 6.49%
+  and 7.55% of requests. Those paths could also be
+  found by following ordinary operations. Function use
+  does not establish incremental solves.
+* By the last update the mean saves 78.20% and 76.92%
+  of numerical state relative to the separate estimates.
+  The losses persist on the final batch, 55.11% to
+  48.19% and 51.70% to 44.68%. Relative to the primitive
+  learner, CPU changes −1.39% and −9.71%, elapsed
+  −0.74% and −9.57%. Single timings leave the
+  matched-cost result open.
+* Used the same initial prices, learned inverse menu and
+  budget of 1,024 primitive calls. The original search
+  matched the archived paths. Verified the updates and
+  executed every returned solution after expanding the
+  calls. Discovery only. See `launch/{typedgrow.py,typedgrow_test.py,tgreport.py,typed-live-tg.sh}`,
+  `tg*r0b1024-*`, `tg-orders0.json` and
+  `launch/plot-typed-call-cost.py`.
+
+### Can we use a function without expanding the search frontier?
+
+The [macro utility problem](https://ijcai.org/proceedings/2007/295)
+arises when extra options crowd out useful work.
+[Coles and Smith](https://www.cs.nott.ac.uk/~pszrq/PlanSIG/amandasmith.pdf)
+give a simpler way to exploit repeated sequences.
+Change which of the original actions gets tried first.
+A familiar sequence can begin at any point and the solver
+can leave it at any step. Compare this to the
+[earlier local grammar on the stack](traced-expression-grammar.md).
+
+* Keep the same typed streams, initial cycles and
+  primitive costs. Count the same discovered sequences.
+  Every proper nonempty prefix suggests the next step.
+  At each visited state, use the longest suffix of the
+  current path that is such a prefix. Consider each
+  primitive at most once in that expansion, in its
+  usual queue, with the usual type heuristic. Each
+  execution still costs one call.
+* Halve the predicted price of a suggested operation,
+  rounding up, in forward scheduling and the accumulated
+  path. Also try a small discount of two down to a
+  minimum price of one, and breaking ties only. Use
+  the same initial order as above and check stock,
+  recording without a discount, and half off after
+  permuting recommendations among operations with
+  the same input and output types. Check all answers,
+  budgets, suggestions and updates.
+* Predict the half rule improves first answers by one
+  point on average over primitive search. Repeat it
+  or either smaller discount across orders if it gains
+  that point, loses less than half a point on either
+  stream and beats shuffling on both. Require the
+  [same total cost and interval test](#before-actually-executing-inherited-functions)
+  for a solve gain. Include a matched shuffle for a
+  secondary rule before crediting the sequences. Only
+  transfer a successful rule back to stack search.
+  Discovery only. Evidence prefix `th`.
