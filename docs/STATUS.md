@@ -209,7 +209,10 @@ locked test closed.
   [little solve gain on typed lists](../hypotheses/traced-sharing-across-actions.md#more-accurate-predictions-rarely-change-which-typed-requests-get-solved).
   On the stack, first-try accuracy rose from 64.49% to 65.51%
   across orders. [Longer independent search](../hypotheses/traced-sharing-across-actions.md#the-independent-learner-catches-up-with-longer-search)
-  closes most of the gap. [Starting without practice](../hypotheses/traced-learning-during-service.md#starting-empty-costs-too-many-early-answers)
+  closes most of the gap. [Reusing the better practice
+  answers](../hypotheses/traced-sharing-across-actions.md#turning-off-sharing-after-practice-does-not-recover-the-gain)
+  with independent prices does little for new questions.
+  [Starting without practice](../hypotheses/traced-learning-during-service.md#starting-empty-costs-too-many-early-answers)
   loses early answers. After a short start, [one update](../hypotheses/traced-learning-during-service.md#continued-learning-beats-a-longer-frozen-search)
   beats 10% more search, 71.72% to 72.45%, with fewer
   mistakes, 5.82% less CPU and 2.70% less elapsed.

@@ -565,3 +565,80 @@ weights exactly. All independent regrades agreed. Continue
 to distinguish first answers from the final frozen policy.
 See `launch/{sharing-cost-akc.sh,akc.py,akcheck.py,lottery.py}`,
 `akc-prices.json`, `akc-verified.json` and `audit-akc*.json`.
+
+## Sharing helps corrections more than the final solver
+
+**Keep separate scores for first answers, corrections
+and generalization.** Half-strength sharing gives more
+successful practice programs with feedback, especially
+in the first half of the stream. The final solver misses
+the predeclared 10k and 50k criteria on tune.
+
+| Sharing | First answer | After correction | 4+ after correction | Frozen 10k | Frozen 50k |
+|---|---:|---:|---:|---:|---:|
+| None | 65.16% | 72.17% | 51.26% | 69.53% | 73.88% |
+| Effects, half | 65.43% | 72.84% | 52.76% | 69.76% | 73.20% |
+| Structure | 65.32% | 72.58% | 52.67% | 69.53% | 73.08% |
+| Signature | 65.12% | 72.53% | 52.01% | 69.64% | 73.31% |
+
+The half-strength effect on corrected answers is +0.67
+points [0.34, 1.02], with +0.91 [0.40, 1.44] in the
+first half and +0.42 [0.03, 0.83] later. First answers
+gain +0.28 [−0.05, 0.62], +0.45 and +0.10 respectively
+by half. On tune the change is +0.23 [−1.30, 1.76] at
+10k and −0.69 [−1.69, 0.12] at 50k. The 50k job uses
+2.64% more CPU and 3.03% more elapsed. These compare
+the same caps, with 95% intervals paired by source.
+
+The model saw external feedback only after its first
+answer. Verified regrades before and after correction,
+reconstructed every final estimate and checked the
+baseline against earlier deployments. See
+`launch/{borrow-akr0.sh,borrow-akr1.sh,borrow-akr2.sh,akread.py,akrearly.py}`,
+`akrall.json`, `akr-period.json` and `audit-akr*.json`.
+2026-12-26 Pacific.
+
+## Turning off sharing after practice does not recover the gain
+
+![Accurate practice and worse transfer with shared evidence](../reports/learning-value-20261221/sharing-after-practice.png)
+
+**The extra ungraded practice solutions alone do not
+teach a better solver.** Replaying the half-strength
+experience and using an independent final estimate
+scores 0.80 points below keeping sharing at 10k
+[−1.71, 0.00] and 0.69 below at 50k [−1.58, 0.11].
+This is the opposite direction to the prediction.
+Neither comparison establishes an improvement.
+On the independent learner's experience, sharing only
+at the end adds 0.23 [−0.63, 1.28] at 10k and loses
+0.34 [−0.77, 0.00] at 50k.
+
+| Use half-strength sharing | 10k | 4+ | 50k | 4+ |
+|---|---:|---:|---:|---:|
+| Never | 68.16% | 53.10% | 72.74% | 63.72% |
+| When learning only | 68.27% | 54.87% | 71.59% | 62.24% |
+| When exporting only | 68.38% | 53.98% | 72.39% | 63.13% |
+| Throughout | 69.07% | 56.34% | 72.28% | 63.42% |
+
+At 50k in order zero, independent deployment of
+experiences from full strength reached 72.16%, from
+types alone 73.20% and from anonymous effects 71.82%,
+against 73.54% with no sharing. Using both anonymous
+effects and types during practice gave 72.16%.
+No rule warrants a costed follow-up. Only the final
+fit changed on each history. These comparisons use
+ungraded trajectories and the same two-way deployment.
+Each original estimate and search path reproduced.
+
+The initial replay missed an intermediate library
+refresh. Replaying the refreshes fixed the path error.
+The generic checker expected a common vocabulary even
+across training histories. Checked vocabulary within
+each history and against the saved fit instead. On
+restart the compiler cache lacked the probe engine.
+Restored the probe build and verified the partial
+estimate before proceeding. No incomplete grades.
+See `launch/{axprep.py,axreplay.py,axverify.py,axpool.py,plot-sharing-after-practice.py}`,
+`ax0-{prep,stage}.log`, `ax0t10-{proof,confirm}.log`,
+`ax1-{prep,continue}.log`, `ax*-parity.json`,
+`audit-ax*t*.json` and `ax-results.json`. 2026-12-26 Pacific.
