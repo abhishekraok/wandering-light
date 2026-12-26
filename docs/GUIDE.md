@@ -463,6 +463,23 @@ the returned program. Discovery excludes tune, non-training rows and
 the world-v3 dev manifest. Pass only the training side of each fold
 to the discovery command when testing transfer.
 
+To [learn backward steps without prior tasks](../hypotheses/traced-learning-without-requests.md),
+generate small values by running the operations themselves. For each
+missing operand try a single operation on the goal and optionally the
+known operand. Validate on fresh arguments. The discovery command
+needs neither a payload nor a price model.
+
+```bash
+fragment_run explore --output "$out/explored.json" --seed 0
+fragment_run run "$train" "$out/explored-tune.json" --slice tune --attempts 50000 \
+  --lift --uniform --lazy --cache-calls --joins .1 --inverses "$out/explored.json"
+```
+
+The first command uses equal prices and the lifted vocabulary. Keep
+the learned rules when a price model changes by passing the same
+`--inverses` file. To compare against forward search, remove both
+`--joins` and `--inverses`. Include the exploration job in costs once.
+
 The [work filter](../hypotheses/traced-expression-grammar.md#a-lighter-filter-on-held-out-groups)
 is optional. To learn it during the same correction pass, add
 `--record-work "$out/work.npz"` to the training search and

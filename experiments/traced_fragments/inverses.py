@@ -114,10 +114,11 @@ def recoverable(pairs):
     return sum(max(c.values()) for c in votes.values()) / len(pairs)
 
 
-def teach(question, solver, probe, attempts, seed):
-    (f, x, args), train, validate = question
+def demonstrations(question, seed):
+    """Keep one teaching case per result of the forward call."""
+    (f, x, args), train, _ = question
     if recoverable(train) < THRESHOLD:
-        return 0, None
+        return []
     rng = random.Random(seed + 100000 * f + 1000 * x + 131 * len(args))
     sample = {}
     pairs = train.copy()
@@ -126,9 +127,38 @@ def teach(question, solver, probe, attempts, seed):
         sample.setdefault(xs[0], (xs, y))
         if len(sample) == DEMONSTRATIONS:
             break
+    return list(sample.values())
+
+
+def validate_rule(question, forward, probe, body, cost, path):
+    """A candidate must recover inputs on a separate set of forward calls."""
+    (_, x, args), _, validate = question
+    tests, wanted = zip(*validate, strict=True)
+    actual = probe(body, tests)
+    accuracy = sum(a == b for a, b in zip(actual, wanted, strict=True)) / len(wanted)
+    if accuracy < THRESHOLD:
+        return None
+    return {
+        "name": forward.name,
+        "forward": forward.body,
+        "signature": forward.args,
+        "operand": x,
+        "args": args,
+        "body": body,
+        "cost": min(160, cost),
+        "actions": path,
+        "validation": accuracy,
+    }
+
+
+def teach(question, solver, probe, attempts, seed):
+    (f, x, args), _, _ = question
+    sample = demonstrations(question, seed)
+    if not sample:
+        return 0, None
     result = solver.solve(
-        tuple(" ".join(map(format_value, xs)) for xs, _ in sample.values()),
-        tuple(format_value(y) for _, y in sample.values()),
+        tuple(" ".join(map(format_value, xs)) for xs, _ in sample),
+        tuple(format_value(y) for _, y in sample),
         attempts=attempts,
     )
     if result["termination"] not in ("found", "exhausted", "budget"):
@@ -148,23 +178,9 @@ def teach(question, solver, probe, attempts, seed):
     reads = [f"copy-{i}" for i in reversed(range(len(args)))]
     if len(calls) == 1 and calls[0].args == args and path == [*reads, calls[0].name]:
         body = calls[0].body
-    tests, wanted = zip(*validate, strict=True)
-    actual = probe(body, tests)
-    accuracy = sum(a == b for a, b in zip(actual, wanted, strict=True)) / len(wanted)
-    if accuracy < THRESHOLD:
-        return spent, None
-    forward = solver.words[f]
-    return spent, {
-        "name": forward.name,
-        "forward": forward.body,
-        "signature": forward.args,
-        "operand": x,
-        "args": args,
-        "body": body,
-        "cost": min(160, sum(w.cost for w in calls)),
-        "actions": path,
-        "validation": accuracy,
-    }
+    return spent, validate_rule(
+        question, solver.words[f], probe, body, sum(w.cost for w in calls), path
+    )
 
 
 def align(rules, words):
