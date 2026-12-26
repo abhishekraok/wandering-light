@@ -1,0 +1,74 @@
+# Can a learned function bring its own backward rule?
+
+## Before transferring the inverse library, 2026-12-25 Pacific
+
+A [function discovered during training](streaming-function-discovery.md)
+is an executable tree of operations. The [solver that learns
+to search backwards](traced-learning-without-requests.md)
+already knows how to undo some of them. Can a function
+acquire that ability **when it is created**, even with
+few examples of the composite computation? The idea
+of local [witness functions](https://www.microsoft.com/en-us/research/project/prose-framework/tutorial/)
+is to turn a desired result into requirements on
+arguments. Here the local rules themselves are learned
+from experiments on the machine. They can be wrong.
+
+* Start from the frozen corrected student, and separately
+  the ungraded learner. Use the base task-free discovery
+  run, equal prices and seed zero as before. Examine only
+  their learned definitions, using the same independent
+  synthetic operand pools. Reproduce the base rule menu
+  first. A call site has one or two parameters. Attempt
+  to solve for one from the goal and its partner. Include
+  the special case of the same argument in both slots.
+* Compare **direct** discovery by executing one operation
+  from the base vocabulary, allowing the new vocabulary
+  too, and **composition**. For composition, walk down
+  the expression from its root to the missing input. At
+  each step compute the known sibling, when available,
+  then use an existing inverse of the parent to predict
+  the next operand. A repeated child can use a diagonal
+  rule. A projection can ignore an unknown sibling.
+  A branch requiring the operand it is trying to recover
+  must not inspect its value. Record what it cannot solve.
+* Test the empirical 80% rule-validation criterion with
+  the same minimum variation as base discovery. Separate
+  the data used for fitting and validation. Also check
+  newly explored pools with seeds one and two. Report
+  unresolved and undefined cases and the fraction of
+  rules not testable there. Compare a hybrid with the
+  cheaper rules preferred. Keep every base rule and
+  validate any proposed forward program on **all** shown
+  pairs at search time. Do not treat empirical recovery
+  as an identity.
+* Measure how often a trained solver might have used
+  these additional steps as the root or within the
+  expressions of its verified training solutions.
+  Use actual executed values to test operand recovery,
+  and separately measure coverage by the original
+  menu after expanding the function. No target labels
+  at inference. If direct or composed rules recover a
+  final operand on at least 1% of verified requests, or
+  equip at least 10% of new definitions with a rule,
+  check whether they help when searching for fresh
+  goals. If the relevant coverage is small, investigate
+  composing rules directly for **root contexts** learned
+  from training solves, with the new call available only
+  at the backward step. The operation must not branch
+  the ordinary forward search.
+* On tune at 10k and 50k use cached delayed search with
+  10% join attempts. Test base, direct and structural
+  additions and the union, with a disabled parity check
+  and type-preserving shuffling. Include discovery,
+  alignment, verification and search costs. Require a
+  point more solves including positive 4+ at one cap
+  with at most half a point lost at the other, or 10%
+  less solver CPU with no loss and both whole-job
+  clocks improved. Refit on excluded training groups
+  and give the cheaper solver 25%, 50%, 100% additional
+  work then double to cover both total clocks. Require
+  paired improvement by source at covered cost. No
+  selection on dev, no locked test.
+
+Evidence and private pilots under
+`checkpoints/learning-value-20261221/` in the main checkout.
