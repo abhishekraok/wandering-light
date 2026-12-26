@@ -117,3 +117,75 @@ compiler has a use count for each function.
   To check dispensability of refitting, report if the
   interval rules out a loss over one point. No dev or
   locked test. Evidence prefix `snap` in the same directory.
+
+## Sharing reduces the number of fitted parameters after corrections
+
+![Conditional weight sharing and frozen prices on tune](../reports/learning-value-20261221/sharing-function-prices.png)
+
+**No rule passes the solve screen for joint training.**
+With the single practice pass, adding the mean to a
+separate fitted vector raises 71.82% to 72.16% at 10k,
+but loses 1.77 points on longer cases. At 50k it raises
+74.57% to 75.26%, versus 74.91% with shuffled names and
+74.57% with changed shrinkage. Fully tying the conditional
+weights gives only 69.07% and 73.88%.
+
+After correction, adding the mean gives 71.48% and
+74.57%, versus 71.48% and 73.88% for an independent
+fit. **Using the mean alone removes 32% of the free
+conditional coefficients** and gets 71.13% and 74.57%.
+Longer requests move 59.29% to 58.41% at 10k and 64.60%
+to 67.26% at 50k. That qualifies for the parameter
+comparison. The last fit saved 6.65% CPU and 6.59%
+elapsed but 50k deployment cost 3.90% more CPU and 3.20%
+more elapsed. These are single timings. Deployed arrays
+are the same size. The gradients and compiled scores
+passed synthetic checks, independent fits reproduced
+the existing weights, and grades replayed. See
+`launch/{jc.py,jccheck.py,joint-fit-jc.sh}`,
+`jc{s,m}-check.json`, `jc{s,m}{10,50}-proof.json`.
+
+## Adding new functions to a frozen policy on tune
+
+**Support plus mean inheritance qualifies.** Keeping the
+original operations' prices identical, a function priced
+at the maximum of its parts gets 69.07% at 10k and
+72.51% at 50k. At 50k the no-library learner already
+gets 72.51%, and longer requests lose 1.77 points. A
+constant gives 68.04% and 73.20%, a shuffle of the
+maxima 67.01% and 70.79%.
+
+Adding just support counts gives 68.73% and 72.51%.
+Including the mean of the parts' conditional scores
+raises that to **69.07% and 74.57%**. The sum scores
+68.04% and 71.82%. The mean matches full training on
+recoded solutions at 50k, but trails by 2.75 points at
+10k. Against using only the frozen original operations,
+the mean saves 3.20% CPU and 15.76% elapsed at 50k
+including practice and collecting definitions. This
+screen has single measurements.
+
+Verified every original price on tune, common definitions,
+the mass used to estimate priors and independent grades.
+A generic checker initially assumed that the vocabulary
+was also identical without new functions. Checked its
+exact prefix and the identity of all extended dictionaries,
+then reused the timings. See `launch/{snap.py,snapfit.py,snapdict.py,snverify.py,sneval.py}`,
+`frozen-operations-{snap,recheck}.log`, `snapt-prep.json`,
+`snap{10,50}-proof.json` and `snap-check.json`.
+
+### Before checking excluded sources
+
+* Repeat complete tying against the independent last fit
+  after the same corrected teacher on each fold. Expect
+  near parity within half a point overall and one point
+  on 4+ at both limits. Prefix `jcf`.
+* For frozen prices compare support plus the mean against
+  the original policy, constant, support and complete
+  refitting. Use a matched shuffle of the **mean** within
+  argument types for this comparison, keeping support
+  fixed, seed zero. Expect a gain over prices, smaller than
+  on tune. Check separately against support and shuffled
+  assignments before crediting the inherited adjustment.
+  Use the registered two-clock comparison for each rule,
+  paying for training in full. Prefix `snf`.
