@@ -487,3 +487,53 @@ averaging the seed effects within each request.
 See `launch/{hindsight-hv012.sh,hvprep2.py,learn-from-misses-hf.sh,discard-oof-go.sh,pool-hf.py,plot-discarded.py}`,
 `hv?-prep.npz`, `hf*-fit.json`, `go-paid.json`,
 `audit-hv?.json` and `audit-go0f?b{10,50}.json`.
+
+## Solving with late pooling on tune, 2026-12-25 Pacific
+
+**Dropping examples in training looks promising on long
+problems.** The mixture with delayed pooling and random
+omission reaches 75.60% at 50k. It is 1.72 points above
+the ordinary solver but only 0.34 above the same mixture
+with early pooling and no omission. At 10k early pooling
+wins that comparison. Late pooling on verified training
+alone also clears the initial screen.
+
+| Pooling and data | 10k | 4+ | 50k | 4+ |
+|---|---:|---:|---:|---:|
+| Original prices | 71.48% | 59.29% | 73.88% | 64.60% |
+| Early, verified | 72.85% | 62.83% | 73.88% | 63.72% |
+| Late, verified | 72.85% | 61.06% | 75.26% | 66.37% |
+| Early, mixture | 73.20% | 61.06% | 75.26% | 66.37% |
+| Late, mixture | 72.51% | 60.18% | 75.26% | 66.37% |
+| Late, shuffled auxiliary labels | 69.76% | 55.75% | 73.20% | 63.72% |
+| Late, shuffled properties | 71.13% | 58.41% | 74.23% | 65.49% |
+| Late, mixture with omission | 71.82% | 60.18% | 75.60% | 68.14% |
+| Anonymous early, mixture | 70.10% | 56.64% | 72.85% | 60.18% |
+| Anonymous late, mixture | 69.42% | 55.75% | 72.85% | 61.06% |
+
+Numeric predictions here use the halfway logit blend. The
+anonymous policies do not. Early pooling exactly reproduced
+the programs and work of the prior nonlinear learner for
+verified, mixed and scrambled training. At 50k the late
+mixture with omission costs 7.8% less job CPU and 7.2%
+less elapsed than the ordinary solver in this order.
+At 10k its costs are −1.8% and +0.3%. At 12.5k the ordinary
+solver reaches 71.82%. These costs exclude training.
+All grades agree. See `launch/planned-pool-test-qe.sh`,
+`qe{10,50}-proof.json` and `audit-qe{10,50}.json`.
+
+### Before checking training randomness
+
+Repeat the verified and mixture comparisons at seeds
+0, 1 and 2 with rotated solver order. Include the same
+omission with early pooling. With late pooling and omission
+also try verification alone and permuted auxiliary labels.
+Mask half of each training example set, rounding the retained
+number up. Keep the original task-level summaries and the
+whole set at inference. Enable the common nested call cache
+in every arm for this confirmation. Compare early and late
+directly at each matched training choice as well as against
+the linear policy. Verify original programs on the shared
+seed. Use the existing decision rules including larger
+controls and rebuilding on excluded groups. Credit a
+training change only if the gain survives its controls.

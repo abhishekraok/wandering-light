@@ -94,3 +94,36 @@ is a lead for observed pairs alone.
 
 See `launch/{fact.py,fact-src/,factrun.py,observed-pairs-fa.sh,observed-pairs-fb.sh}`,
 `f{a,b}{10,50}-proof.json` and `audit-f{a,b}{10,50}.json`.
+
+## Timing coverage in rotated order, 2026-12-25 Pacific
+
+**Stop on tune.** At 10k the 25% reserve beats forward
+search by 2.06 points at equal attempts. When both clocks
+are covered the gain falls to 0.69 points and the 4+
+change is negative.
+
+| Attempts | Reserve | Solved | Covering forward cap | Forward | Gain in points | 4+ change in points |
+|---|---:|---:|---:|---:|---:|---:|
+| 10k | 10% | 66.67% | 15k | 66.32% | +0.34 | −0.88 |
+| 10k | 25% | 67.01% | 15k | 66.32% | +0.69 | −0.88 |
+| 50k | 10% | 72.51% | 62.5k | 72.16% | +0.34 | −1.77 |
+| 50k | 25% | 72.51% | 75k | 72.51% | 0.00 | −0.88 |
+
+The extra 12.5k measurement with the larger reserve
+reaches 68.38%, +2.06 points over 15k forward.
+That is a control budget outside the original 10k and
+50k decisions. At 62.5k it gives +0.69 points against
+75k forward with −0.88 at 4+. Even the 10k handwritten
+joins reach 71.48%.
+
+The half-and-half method still ties the scrambled version
+at both caps. Against handwritten joins alone it loses
+0.34 points at 10k and gains 0.34 at 50k vs 62.5k. Its
+4+ change for the latter is zero. There is no evidence
+that the content of these extra constraints helps this
+combination. All arms use the same student, without
+nested call caching. Every rotation reproduced the
+programs, work and grades. Regrading agreed throughout.
+See `launch/{planned-observed-rotation-fc.sh,fctab.py}`,
+`fc-paid.json`, `fc?b{10,50}-proof.json` and
+`audit-fc?b{10,50}.json`.
