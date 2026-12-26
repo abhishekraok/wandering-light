@@ -58,3 +58,20 @@ the inputs or how to compare them. The answer could depend on
 
 See `checkpoints/learning-value-20261221/` in the main
 checkout for the private pilot and its inputs.
+
+## Reconstructing practice, 2026-12-25 Pacific
+
+All stored training digests, numerical state sizes, extra
+definitions and word lists reproduce at every boundary for
+each training recipe and order. The final estimates match
+the original arrays exactly. The reconstruction used shown
+features and the paths accepted by each configured rule.
+It checked order and group membership, payload and stream
+digests and the original independent audits. It used
+separate cores during other work. Rebuilding a snapshot
+from a log does not measure the cost of earning its labels.
+
+See `launch/prefixes.py`, `px-prefixes.json`,
+`px-prep.{time,log}` and `px?-{b,f,r}*.npz`. Letters b, f
+and r distinguish ungraded two-way, ungraded forward and
+corrected forward practice, respectively.

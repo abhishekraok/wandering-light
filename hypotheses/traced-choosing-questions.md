@@ -300,3 +300,47 @@ comparison. This test favors imitation of full practice, ignores
 the benefits of acquired functions and has no information about
 questions that stumped the teacher. Keep the solve and time
 tests as the decision.
+
+## Reinvesting the savings at 50k, 2026-12-25 Pacific
+
+![Where the practice savings go](../reports/learning-value-20261221/spend-savings.png)
+
+**The selected half plus deeper search beats full practice
+on tune.** At the last point within both median time budgets,
+the primary rule reaches 76.06% vs 73.88%, a gain of 2.18
+points [0.11, 4.26]. CPU falls 15.42% and elapsed falls
+4.24%. All orders improve. Selection by information alone
+has an even higher point estimate at this cap, with little
+room on elapsed time. Correcting for success and cost was
+helpful at the smaller common cap. It is not clearly the
+right way to allocate time overall.
+
+| Select half by | 400k solve | 4+ | Gain vs full at 50k | Gain vs random at 400k | 800k solve | 4+ |
+|---|---:|---:|---|---|---:|---:|
+| Information × yield | 76.06% | 69.62% | +2.18 [0.11, 4.26] | +0.34 [−1.05, 1.68] | 76.29% | 70.21% |
+| Information | 76.98% | 70.50% | +3.09 [0.79, 5.72] | +1.26 [−0.23, 2.77] | 77.66% | 71.98% |
+| Random | 75.72% | 68.14% | +1.83 [−0.36, 4.22] | base | 75.72% | 68.44% |
+| Yield | 74.46% | 65.49% | +0.57 [−1.76, 3.14] | −1.26 [−2.84, 0.24] | 74.57% | 65.19% |
+
+Gains are percentage points with paired 95% intervals
+resampling source groups. At 800k all four methods first
+cover both clocks. The weighted policy costs 9.62% more
+CPU and 12.67% more elapsed there. At 400k information
+alone saves 8.19% CPU and 1.28% elapsed, random saves
+14.65% and 3.93%, and yield alone saves 21.41% and 9.00%.
+
+**The deployment workload matters.** These savings pay for
+eight times the per-question attempt ceiling only under the
+particular mix of training and deployment in this comparison.
+Total time need not scale linearly with the cap. Some jobs
+have unusually high grading costs. We used the original whole
+jobs including these costs. Whether the result transfers
+still depends on the short-budget check, cheaper ways to
+practise and independent refits. A random half explains
+much of this first gain. There is no reliable evidence yet
+to credit the selection method itself.
+
+See `launch/{pay-active-qs.sh,tuneprice.py,qsearly.py,practicecontrast.py,plot-spend-savings.py}`,
+`qs-50-first.json`, `qs-contrast.json`, `qs?k*.monotonic.json`
+and `audit-qs?k*.json`. The interim analysis reread only
+complete 50k comparisons and verified the audits.
