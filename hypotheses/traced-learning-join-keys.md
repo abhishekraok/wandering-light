@@ -81,3 +81,103 @@ See `launch/keypaths.py`, `key-heads.json`,
 Use the earliest verified path. Expand each learned call
 back to the operations known when it was learned. The
 correction subset requires an actual earlier rejected fit.
+
+## Comparing programs without recovering the missing input
+
+![What remains after each transformation](../reports/learning-value-20261221/join-keys.png)
+
+**The solver discovered useful comparisons from running its own
+operations.** For example, to find a possible input to sort,
+compare its sum with the sum of the goal. To find a possible input
+to elementwise squaring, compare the dot product of the input
+with itself against the sum of the goal. On fresh self-generated
+arguments these relations held on 100.00% of eligible executions
+and kept just 0.48% and 0.24% respectively of the crossed pairs.
+A third finds the sequence at odd positions of a list by reading
+the even positions of the list without its first element.
+These are empirical observations under execution limits. Even
+the obvious relationship between squaring and integer square
+root held on only 96.15% of the fresh executions.
+
+Discovery used the lifted vocabulary and no task data. It found
+a key for 51.32% of eligible operand roles, including identity
+keys. Require variation, at least 80% agreement in both discovery
+and validation, and at most 50% of crossed pairs retained in
+validation. Keep distinct behaviors. Rank first by validation
+recovery then by the share of pairs retained, with cheaper
+programs breaking ties. Use fresh values from seed 1 after
+removing both earlier pools to check transfer. The measured
+discovery step took 12.56 CPU seconds and 12.56 seconds elapsed
+on separate logical cores during another run. Retime before a
+compute claim.
+
+### Coverage on previously solved training paths
+
+All inlined paths replayed their original shown answers. The
+table asks how often the final operation lacks a direction in
+the earlier inverse menu **and** the discovered programs agree
+on every shown pair from that path. The denominator is all
+verified paths in that column. The stricter keys retain at most
+10% of pairs in synthetic validation. The shuffled control
+permutes entire menus among forward operations with the same
+input signature.
+
+| Final operation | Overall | 4+ | After correction |
+|---|---:|---:|---:|
+| Any qualifying key | 10.28% | 10.98% | 12.42% |
+| Shuffled | 4.66% | 3.47% | 2.61% |
+| Stricter key | **6.19%** | **9.06%** | **7.84%** |
+| Stricter, shuffled | 0.11% | 0.19% | 0.65% |
+| Stricter, perfect agreement on both original pools | 3.92% | 5.39% | 4.58% |
+
+Among matches with any qualifying key the median synthetic
+pair mass was 7.30% overall and 0.66% at 4+. Keeping only the
+top-ranked key per operand role did not change strict coverage.
+Across internal and final applications, stricter keys add
+8.07% overall and 11.50% at 4+. These are opportunities in
+previously solved programs. They say nothing yet about the
+cost of computing the key or finding a missing input during
+a new search.
+
+The **binary** case is weaker. When the key is allowed to
+use a known operand of a binary operation the additional
+final coverage is 3.35% overall, 1.35% at 4+ and 0.00% at
+the stricter cutoff in both. Length appears as a key for
+several binary operations on lists. Its buckets are large.
+Focus the first live trial on unary transformations.
+
+See `launch/{keydiscovery.py,keyproof.py,learn-keys-ky.sh,plot-join-keys.py}`,
+`ky.json`, `ky-proof.json`, `ky-discover.log` and
+`ky-validate.log` in the same checkpoint directory.
+
+## Before applying a learned key during a new search
+
+Use the [last-operation test](traced-learning-goal-tests.md)
+on a miss. Restrict the first comparison to unary operations
+with a nonidentity key and at most 10% synthetic pair mass.
+Try the larger menu with 50% mass separately. Use rank one
+per role, with a compatible type for the goal. Prioritize
+from the same trained last-operation predictions in all arms.
+
+* A first-example lookup can use a single requested key
+  h(y) per operation. Compute g(x) for each distinct candidate
+  value x, sharing across repeated values. When the keys match,
+  check f on the shown examples. A matching key alone is
+  never an answer. Charge every computed column and cache
+  miss. Compare with trying f directly on the identical
+  menu, permuting keys within compatible argument and result
+  types, and the original solver. Protect all previously
+  submitted answers. Initial widths 4 and 16 with 10% or
+  25% extra, handwritten joins, 10k and 50k tune.
+* Compare grade, total CPU, elapsed, and cost of predicate
+  evaluation on original misses. A cheap operation can cost
+  less than its key. Predict a saving only when an expensive
+  operation is replaced by a cheap test. Require 10% lower
+  total solver CPU with equal or better accuracy or a point
+  gain with positive 4+ and no more than half a point lost
+  at the other budget. Charge discovery and fitting to the
+  first deployment. Use the same rotated timings, spending
+  ladder and excluded-group checks as for last-operation
+  tests before any dev registration. Treat forward rules
+  that merely lose fewer answers than shuffling as insufficient.
+  Stop if a direct test works as well.
