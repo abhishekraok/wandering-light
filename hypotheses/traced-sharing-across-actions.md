@@ -477,3 +477,57 @@ also includes the extra operation calls to infer effects.
 See `launch/{typed-policy-ty.sh,typed_live.py,tycheck.py,tyswitch.py}`,
 `ty{1,2}-live.json`, `ty{1,2}-0-*.monotonic.json`
 and `ty-switch.json`.
+
+## Sharing helps while learning, 2026-12-26 Pacific
+
+[First encounters over the three presentation orders](../reports/learning-value-20261221/sharing-orders.png)
+
+**The improvement appears later than expected.** Borrowing
+from actions with similar effects at half strength raises
+the online solve rate from 64.49% to 65.51%, +1.02 points
+[0.62, 1.45]. It improves each order by +1.61, +0.24 and
++1.22 points. The first half gains 0.65 [0.10, 1.23], the
+second 1.40 [0.83, 1.98]. All learners search forward at
+50k during practice and imitate submitted answers without
+seeing grades. Intervals are paired by source across orders.
+
+| Share by | Online | 4+ | CPU change | Elapsed change | Frozen 10k | Frozen 50k |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Nothing | 64.49% | 44.43% | — | — | 68.16% | 72.74% |
+| Effects, half | 65.51% | 45.93% | −0.92% | +2.61% | 69.07% | 72.28% |
+| Effects, full | 65.69% | 46.30% | −0.77% | +1.42% | 68.96% | 71.94% |
+| Structure only | 64.98% | 45.51% | −0.99% | +2.02% | 68.84% | 72.39% |
+| Signature only | 64.51% | 45.51% | −0.27% | +3.22% | 68.50% | 72.16% |
+| Within-signature shuffle | 64.93% | 45.22% | +0.19% | +3.51% | 68.27% | 71.94% |
+
+With half strength, 1.62% of requests get an answer where
+the independent learner found none. These extra fits are
+77.00% correct vs 82.94% when both submitted a fit. Losing
+a previously available fit costs a correct answer on 0.32%
+of all requests. The final student gets the same backward
+rules as the independent control on tune. The gain at 10k
+is +0.92 points [−0.32, 2.25] and changes to −0.46
+[−1.53, 0.57] at 50k. No frozen policy clears the gate.
+
+Probe, price and library replay matched each stored estimate
+and audits agreed with every grade. See
+`launch/{borrow-ak1.sh,borrow-ak2.sh,akread.py,axonline.py}`,
+`akall.json`, `ax-early.json` and `audit-ak{0,1,2}*.json`.
+
+### Before buying more attempts for the independent learner
+
+Freshly measure independent prices and sharing at half and
+full strength and with structural effects. Retain shuffled
+effects to test whether the alignment matters. Use each
+training order and rotate timing order. Require the same
+search paths as before. Compare the median of total CPU
+and elapsed per order, including probes and updates. Give
+the independent learner 25%, 50%, 100% extra attempts and
+then double until both bills are covered. Treat the first
+point exceeding both costs as a conservative control. To
+resolve close budgets, estimate a mixture of neighboring
+caps within the same allowance for the independent learner.
+A gain requires a positive lower bound by source and higher
+4+ accuracy. Quote actual and expected costs separately.
+This checks first submissions only. No frozen conclusions
+from this comparison.

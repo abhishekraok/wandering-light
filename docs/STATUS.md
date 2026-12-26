@@ -159,9 +159,10 @@ locked test closed.
   changed little. [Sharing experience across operations](../hypotheses/traced-sharing-across-actions.md#transferring-the-method-to-a-different-machine)
   helps predict rare operations on two machines, with
   [little solve gain on typed lists](../hypotheses/traced-sharing-across-actions.md#more-accurate-predictions-rarely-change-which-typed-requests-get-solved).
-  On the stack machine it raised
-  first tries from 64.49% to 66.10% in one ungraded order.
-  Check [replication and costs](../hypotheses/traced-sharing-across-actions.md#follow-up-on-unseen-orderings).
+  On the stack, first-try accuracy rose from 64.49% to 65.51%
+  across orders. Check [the cost of sharing](../hypotheses/traced-sharing-across-actions.md#before-buying-more-attempts-for-the-independent-learner)
+  and compare [learning while answering requests](../hypotheses/traced-learning-during-service.md)
+  with separate practice.
   [Learning from failed calls](../hypotheses/traced-learning-domains.md#local-rules-see-too-little-work)
   detects little expensive work.
   [Delaying by result type](../hypotheses/traced-learning-completion-costs.md)
