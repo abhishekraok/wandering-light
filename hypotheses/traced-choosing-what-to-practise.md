@@ -158,3 +158,50 @@ around the measured attempt cost.
 See `launch/{practise-cp.sh,cpbudget.py,cpstat.py}`,
 `cp-early.json`, `cp0*.monotonic.json`
 and `audit-cp0*.json`.
+
+## Changing the order removes the apparent tie with full practice
+
+At 50k, pursuing wrong early answers reaches **73.42%**,
+the same mean as uniform 25k training with similar work.
+The paired difference is 0.00 points [−1.00, 1.01].
+Against full practice the change is −0.46 [−1.54, 0.57]
+and against random it is +0.57 [−0.24, 1.44].
+At 10k the advantage over a uniform 25k is +0.69
+[−0.33, 1.75]. These are 95% intervals over source
+groups with all orders kept together.
+
+| Training rule | Attempts vs full | Tune 10k | 4+ | Tune 50k | 4+ | CPU at 50k | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 20k | 47.64% | 68.04% | 51.92% | 72.74% | 62.54% | −23.18% | −13.50% |
+| 25k | 57.34% | 68.38% | 51.92% | 73.42% | 64.01% | −17.73% | −8.91% |
+| Early guess | 57.18% | 69.07% | 53.69% | 73.42% | 63.72% | −17.14% | −9.06% |
+| Random | 57.87% | 68.27% | 52.21% | 72.85% | 63.13% | −18.62% | −11.24% |
+| 30k | 66.13% | 68.61% | 53.69% | 73.77% | 65.49% | −12.08% | −5.89% |
+| No early guess | 91.06% | 69.42% | 54.57% | 73.88% | 65.19% | −0.86% | +0.75% |
+| Full 50k | 100.00% | 69.53% | 54.87% | 73.88% | 65.19% | base | base |
+
+All comparable prefix checks agreed before the learners
+diverged. All first and final submissions were regraded.
+See `launch/{practise-cp-repeat.sh,cpstat.py}`,
+`cp-all.json` and `audit-cp*.json`.
+
+### What if we reinvest the savings?
+
+No cheaper learner meets the savings criterion with
+unchanged solves. Reinvest savings for the shorter uniform
+rules, the selective rule and random selection. Freeze each
+order's final policy. Give each 25%, 50%, 100% more deployment
+attempts, doubling further to first cover full practice on
+both measured clocks at 50k, then 10k. Keep medians of
+paired job sums, including all training and rule discovery.
+Report both the first covering point and the last point at
+which *both* costs remain no larger, when available.
+
+A gain only after spending more on either clock does not
+demonstrate improvement at fixed compute. Require the
+paired positive lower bound and better 4+ at an affordable
+point to nominate a new test. If cheaper training buys a
+gain but the selective policy fails to beat the best uniform
+training cap at those costs, keep the simple cap. A positive
+selection result still needs confirmation on freshly learned
+folds. No changes to dev.

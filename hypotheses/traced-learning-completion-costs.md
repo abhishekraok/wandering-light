@@ -85,3 +85,32 @@ include an ambiguous target, a deliberately incorrect
 prediction and a correct answer with a delayed child.
 See `launch/{getkinds.py,outside.py,outside-src/smoke.py}`
 and `ot-fit.{json,log,time}`.
+
+## The delayed work is more expensive per attempt
+
+**Stop the type-only schedule.** At 10k the full delay
+gains 0.34 points, but costs 3.13% more solver CPU.
+It ties at 50k. On questions solved by both searches the
+full delay saves 7.06% and 7.50% of attempts at 10k
+and 50k. Over all questions it saves just 3.32% and
+3.60%. VM executions **rise** 4.82% and 3.54%.
+Postponing calls until they are closer to being needed
+can concentrate expensive calls in the same allowance.
+
+| Agenda | Tune 10k | 4+ | Solver CPU | Tune 50k | 4+ | Solver CPU |
+|---|---:|---:|---:|---:|---:|---:|
+| Original | 71.48% | 59.29% | base | 73.88% | 64.60% | base |
+| Off in pilot | 71.48% | 59.29% | +0.86% | 73.88% | 64.60% | −3.8% |
+| Half delay | 71.82% | 60.18% | +3.04% | 73.88% | 64.60% | −3.03% |
+| Full delay | 71.82% | 60.18% | +3.13% | 73.88% | 64.60% | −0.25% |
+| Within-signature shuffle | 70.79% | 56.64% | +11.63% | 73.54% | 62.83% | +5.2% |
+| Delay matches | 70.10% | 57.52% | +20.43% | 73.54% | 63.72% | +16.4% |
+| Increase operation costs | 69.76% | 55.75% | +1.48% | 74.23% | 64.60% | +0.1% |
+
+Small timings vary even in the off control. Every
+original and off submission, attempt count and grade
+agreed. Independent regrading passed. No arm reached
+the screen even before charging discovery. See
+`launch/{outside-priority-ot.sh,outside.py,outside-src/}`,
+`ot{10,50}-proof.json`, `ot*-*.rows.jsonl` and
+`audit-ot{10,50}.json`.
