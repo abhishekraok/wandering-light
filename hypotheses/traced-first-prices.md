@@ -520,3 +520,41 @@ shown pairs. Independent grades agreed throughout. See
 `launch/{prototype.py,prproof.py,first-prices-prm.sh}`,
 `prm{0,1}t{10,50}-proof.json`, `audit-prm*t*.json` and
 `first-prices-prm.log`.
+
+### Can a function inherit when to run from the operations it calls?
+
+Try a simpler alternative to demonstrating new operations.
+Keep only a count per candidate. For each definition that
+enters the vocabulary, average the conditional prediction
+weights of its constituent actions. Keep its own smoothed
+log frequency as the intercept. A single pass over the
+short definition at build time suffices. This borrows the
+idea of [representing new words through their pieces](https://aclanthology.org/Q17-1010/).
+An [earlier retrieval test](traced-retrieving-rare-functions.md)
+used constituent scores to admit rare functions to a
+per-request menu. Here membership stays fixed and the
+question is how much learning state we can discard.
+
+* Fit the same bounded learner on the single 100k verified
+  harvest per training fold. Recode the independent first
+  solutions from its excluded sources using those definitions.
+  Use the existing anonymous feature map. Compare counts,
+  inheritance, a shuffle of inherited vectors among comparable
+  calls, learning a context for each candidate, and adding
+  the inherited estimate to that context at weight 16
+  divided by support plus 16. Include summing instead of
+  averaging. Identify comparable calls by the same argument
+  types and observed result kind as above. Use panel zero
+  for evaluation and shuffling only.
+* Predict at least two points higher within-signature rank
+  with the mean over counts, at least a 1% loss reduction,
+  and a positive paired lower 95% bound over the shuffle.
+  Use a source bootstrap and check 4+ separately. No fitting
+  on the excluded requests. Save the memory figures and
+  check the fitted scores against explicit sums.
+* If the mean passes, include its controls and the mixture
+  in the bounded search comparison above with the same
+  solve, cost and memory criteria. Use one run for
+  deterministic rules without demonstrations. This tests
+  a new predictor on known training partitions. No dev
+  or locked test. Evidence prefix `parts`.
