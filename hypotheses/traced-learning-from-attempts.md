@@ -215,3 +215,81 @@ and solutions independently. See
 `launch/{xtr.py,xtcheck.py,recheck-typed-xtr.sh,plot-attempts-and-usage.py}`,
 `xt{1,2}-recheck.json` and `xt-pooled.json`.
 2026-12-26 Pacific.
+
+## The direction of the correction adds no clear value
+
+**Keep the attempt counter out of the learner.** When
+the control sharpens the frequency prior by an adjustment
+of the same magnitude as the effort correction, it
+matches the score. That control still runs the counter
+to determine the magnitude. Positive time changes below
+mean the effort correction costs more than the control.
+
+| Forward stream | Solve | 4+ | Effort gain in points [95%] | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|
+| Effort, 50k | 64.99% | 45.41% | — | — | — |
+| Ordinary, 50k | 64.49% | 44.43% | +0.50 [0.13, 0.88] | −0.20% | +0.14% |
+| Ordinary, 52.5k | 64.70% | 44.76% | +0.29 [−0.08, 0.67] | +0.32% | −0.38% |
+| Ordinary, 55k | 64.88% | 45.13% | +0.11 [−0.25, 0.48] | −4.08% | −3.89% |
+| Sharpen, 50k | 65.04% | 45.41% | −0.05 [−0.44, 0.34] | −0.97% | −0.43% |
+| Sharpen, 55k | 65.43% | 45.79% | −0.44 [−0.83, −0.05] | −3.25% | −3.52% |
+
+The first median coverage is 55k for ordinary and
+50k for sharpening. The first covering **every** order
+is 55k for both. At 52.5k sharpening used less of
+both resources than the effort rule at 50k, despite
+the cost ordering at equal limits. Such small timing
+margins are unstable. Repeated trajectories, grades,
+work and fitted arrays matched. Source-paired intervals
+combine the presentation orders. The first timing of
+ordinary and effort reuses the earlier launches.
+
+Replaying the expanded paths, equal-size sharpening
+increased the spread of the log frequencies by
+19.29% to 22.92% across live updates, median 22.01%.
+See `launch/{xradapter.py,xrcommon.py,xrverify.py,xrschedule.py,xrcost.py,sharpalpha.py}`,
+`xrc-results.json`, `xrc-ratios.json` and
+`audit-xrc*.json`. 2026-12-26 Pacific.
+
+### Can a fixed frequency adjustment dispense with recording attempts?
+
+Registered 2026-12-26 Pacific. Add 20% of the centered
+log-frequency prior to the primitive logits. Apply this
+rule to the smoothed counts across primitives at each
+fit. Leave conditional and learned-function terms
+unchanged. This is an approximation chosen from the
+above stack streams, so a win there is exploratory.
+Use a 20% reduction as a direction control. Neither
+needs new statistics or an altered search engine.
+
+* Compare to the ordinary learner at 50k online and
+  after paying for any extra time. Use the same stack
+  orders and price the whole process, rotating methods.
+  Test 52.5k as a sensitivity check, then 55k, 62.5k,
+  75k and doubling if required. Compare with both the
+  first median coverage and covering every order.
+  Verify nominal stock parity, training order, fits
+  and regrading. Expect a half-point gain at equal
+  attempts and little difference after extra search.
+* Transfer unchanged to both typed streams at 1024
+  calls. Try 5%, 10%, 25%, 50% and then doubling
+  extra calls as needed for coverage, rounded up to
+  a whole call. Expect the positive direction to
+  help less here. Replicate a solve benefit only
+  with a positive lower 95% bound at covered cost
+  against ordinary search and an improvement on 4+.
+  Use paired requests across orders as before.
+* Test **frozen** transfer even if the online
+  comparison is negative. Apply the same change at
+  deployment to the existing [ungraded learner](traced-practice-horizon.md#practice-without-any-solution-metadata-beats-longer-search).
+  Use its usual 100k deployment on excluded training
+  sources. Include preparation, fitting, discovery,
+  applying the adjustment and grading. Check the
+  ordinary deployments against the saved runs.
+  Use the stack cost rule, with extra limits scaled
+  to this deployment. Use paired generating sources,
+  orders together. The hypothesis is that a stronger
+  frequency preference works best early in learning,
+  so expect a smaller benefit on frozen models. No
+  retuning, dev or locked test. Evidence prefixes
+  `pw`, `pwt`, `pws`.
