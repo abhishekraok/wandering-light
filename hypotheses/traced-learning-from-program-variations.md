@@ -125,3 +125,38 @@ over repeat and mismatch before going to excluded
 sources. Report paired differences with orders
 together and charge all preparation before any
 efficiency claim. Prefix `playr`.
+
+## Whole variations tie the controls across draws
+
+The first gain did not replicate. Training on whole
+new programs tied extra weight on originals and
+mismatching the new problems to their programs.
+The more selective contrast between substitutions
+again lost accuracy. Keep the simpler refit.
+
+| Supervision | Solve at 10k | At 50k | Mean | 4+ mean | Change vs refit in points |
+|---|---:|---:|---:|---:|---:|
+| Refit | 71.48% | 73.88% | 72.68% | 61.95% | — |
+| Whole | 71.71% | 73.88% | 72.79% | 62.09% | +0.11 [−1.06, 1.36] |
+| Repeat | 71.48% | 74.11% | 72.79% | 61.80% | +0.11 [−0.70, 1.08] |
+| Mismatch | 71.02% | 74.57% | 72.79% | 61.65% | +0.11 [−0.99, 1.17] |
+| Paired | 70.68% | 73.31% | 71.99% | 60.77% | −0.69 [−1.28, −0.18] |
+| Separate | 70.56% | 73.77% | 72.16% | 61.80% | −0.52 [−1.56, 0.46] |
+| Shuffled | 70.56% | 73.77% | 72.16% | 61.50% | −0.52 [−1.69, 0.56] |
+
+Whole changed solves by +0.52, +0.17 and −0.34 points
+over draws in order. Its paired differences vs repeat
+and mismatch were 0.00 [−1.32, 1.27] and 0.00 [−0.84,
+0.83]. Intervals aggregate draws within generating
+source. Whole also increased the wrong answer rate
+from 15.81% to 16.27% at 10k and 16.15% to 16.61%
+at 50k. Median fit cost 6.06 CPU seconds and 6.30
+elapsed vs 4.13 and 4.31, plus 4.81 and 1.69 for
+generation. No benefit before charging those costs.
+
+Rechecked the original arrays and decisions and
+independently verified altered programs and grading.
+See `launch/{playplus.py,playrepeat.py,playpool.py}`,
+`vary-again.log`, `playr?-results.json`,
+`playr-pool.json` and `audit-playr*.json` in the
+same directory. 2026-12-26 Pacific.
