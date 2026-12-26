@@ -126,6 +126,17 @@ are competitive and cheaper. [Comparison](../reports/learning-value-20261221/one
 
 [Figure](../reports/learning-value-20261221/before-tasks.png) · [Study](../hypotheses/traced-learning-without-requests.md#a-solver-can-learn-backward-search-before-seeing-a-request)
 
+### Learning backward steps, prices and functions without grades
+
+On first encounters in the training stream, learning from ungraded
+submissions and self-generated examples solves **71.86%**. A
+forward-only learner with four times the attempts solves **69.28%**.
+The difference is +2.58 points [1.64, 3.53], with 34.36% less CPU
+and 20.55% less elapsed including discovery. Handwritten joins
+remain competitive. These are online training results.
+
+[Figure](../reports/learning-value-20261221/ungraded-steps.png) · [Record](../hypotheses/traced-learning-without-requests.md#online-comparisons-including-discovery-2026-12-25-pacific)
+
 ### The solver can learn backward search from forward executions
 
 On traced training groups excluded from fitting, the solver learns to

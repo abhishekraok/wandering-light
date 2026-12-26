@@ -407,3 +407,57 @@ or method choices on dev. Do not open the locked test.
   by cost only. No model changes as a result of these scores.
 
 Private run names start with `zd` under the checkpoint directory above.
+
+## Online comparisons including discovery, 2026-12-25 Pacific
+
+[![Online accuracy at covered cost](../reports/learning-value-20261221/ungraded-steps.png)](../reports/learning-value-20261221/ungraded-steps.png)
+
+**The solver can learn both directions of search from its own
+experience.** It teaches itself the backward steps by exploring
+its action set. On real requests the same learner uses its
+previous submissions, including errors, to price forward steps
+and build functions. No grade enters the update. The first
+answers count. An always-forward learner given four times as
+many attempts solves **69.28%**, compared with **71.86%** for
+the learner, which saves 34.36% CPU and 20.55% elapsed. The 4+ scores are 51.54% and 55.57%,
++4.03 points [2.10, 6.01].
+
+| Control | Control solved | Gain at 50k in points, 95% | CPU | Elapsed |
+|---|---:|---:|---:|---:|
+| Equal prices with the same rules, 50k | 63.47% | +8.39 [7.05, 9.80] | −9.08% | −0.89% |
+| Forward learner, 100k | 66.98% | +4.89 [3.91, 5.89] | −5.37% | +2.43% |
+| Forward learner, 200k | 69.28% | +2.58 [1.64, 3.53] | −34.36% | −20.55% |
+| Shuffled rules, 62.5k | 68.73% | +3.13 [2.33, 3.98] | −6.17% | −3.67% |
+| Fixed manual solver, 200k | 71.26% | +0.60 [−0.72, 1.90] | −30.25% | −14.41% |
+| Prices only with the same rules, 62.5k | 71.64% | +0.23 [−0.39, 0.86] | −6.44% | −2.25% |
+| Learned prices and functions, manual joins, 62.5k | 72.06% | −0.19 [−0.82, 0.41] | −5.01% | +1.15% |
+
+The 50k learner is close to manual joins. With 25% more attempts
+the manual joins have a small numerical lead and still fall
+slightly short on elapsed. Giving them 50% more on order zero
+already produced 72.67% and covered both clocks. Finish the
+75k measurement on the other orders. There is no evidence here
+that the learned mechanism is better than the manual one.
+The price-only comparison is also sensitive to a small change
+in clocks. At 50k, new functions add 0.86 points but save just
+1.09% CPU and 0.34% elapsed. With more work that lead narrows.
+Do not claim a speed gain from these small cost differences.
+
+Use medians of total CPU and monotonic elapsed, including
+loading, grading, online updates and one discovery when needed.
+For the nonlearning arms use order zero where no other orders
+were run. The 62.5k and 75k forward and manual fixed trials
+were screened on order zero before extending the higher caps.
+Each request and all its presentations across orders stay
+together for resampling by source. These are intervals for
+the recorded streams, conditional on their orders. The learner
+would take different paths on a new stream. Independent replay
+agreed. The first order includes the integration checkout
+described above. Some timing runs overlapped small analyses
+on separate logical cores. Repeat close timing cells if a
+recommendation would depend on them.
+
+See `launch/{from-own-search-zm0.sh,from-own-search-zmx0.sh,from-own-search-zmy0.sh,own-search-orders.sh,zmbatch.py,plot-ungraded-steps.py}`,
+`zmb-paid.json`, `audit-zm{0,1,2}.json`,
+`audit-zmx{0,1,2}.json`, `audit-zmy0.json`,
+`zm?-*.monotonic.json` and `zmx?-*.monotonic.json`.

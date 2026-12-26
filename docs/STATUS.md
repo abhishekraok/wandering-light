@@ -122,13 +122,13 @@ The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16
 
 ## Future work
 
-**Can the solver learn to search from its own actions and submissions?**
-[One-operation discovery](../hypotheses/traced-learning-without-requests.md#a-single-operation-suffices-for-most-of-the-gain-2026-12-25-pacific)
-reaches 63.47% on held-out training groups with equal prices. Hand-set
-prices still matter. [Reconstructing other actions](../hypotheses/traced-learning-prices-without-requests.md)
-learned the wrong prices. The [next test](../hypotheses/traced-learning-without-requests.md#before-learning-prices-from-requests-2026-12-25-pacific)
-combines exploration with price and function learning on ungraded
-submissions. Compare with longer forward search and handwritten joins.
+**Learning from ungraded submissions** reaches 71.86% on first
+encounters, vs 69.28% for forward-only learning with four times as
+many attempts. The solver uses [self-taught backward rules](../hypotheses/traced-learning-without-requests.md#online-comparisons-including-discovery-2026-12-25-pacific).
+The [dev comparison](../hypotheses/traced-learning-without-requests.md#before-frozen-dev-transfer-2026-12-25-pacific)
+is registered. Check whether [selecting a smaller library](../hypotheses/traced-conditional-library.md)
+or [learning redundant compositions](../hypotheses/traced-learning-redundant-compositions.md)
+can lower compute on tune.
 
 **Keep the dev comparison frozen.** On `stack_pbe_traced_v1` the
 [strongest measured dev score](../hypotheses/traced-selective-reuse.md#learning-with-a-common-cache-training-included)
