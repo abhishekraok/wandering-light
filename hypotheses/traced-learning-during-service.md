@@ -72,3 +72,63 @@ receives no grades or corrections.
 
 Evidence goes under `checkpoints/learning-value-20261221/`
 in the main checkout.
+
+## Starting empty costs too many early answers
+
+![Solve rates, keeping every first answer](../reports/learning-value-20261221/cold-starts.png)
+
+**Keep some practice.** The prepared learner answers
+73.63% correctly with a 50k limit. Its practice costs
+59.97% of total CPU and 57.54% of elapsed time, using
+ratios of medians. Even that much extra search cannot
+replace what the learner knows when the first requests
+arrive.
+
+| Training and search | Solved | 4+ | CPU s | Elapsed s |
+| --- | ---: | ---: | ---: | ---: |
+| Practise both ways, serve at 50k | 73.63% | 57.96% | 185.50 | 28.77 |
+| Practise forward, serve at 50k | 73.71% | 58.38% | 164.90 | 25.73 |
+| Learn as requests arrive, 50k | 68.79% | 50.94% | 93.96 | 15.78 |
+| Learn as requests arrive, 100k | 70.29% | 53.09% | 129.36 | 20.98 |
+| Learn as requests arrive, 200k | 71.26% | 55.24% | 186.69 | 29.56 |
+| Fixed equal prices, 200k | 66.83% | 48.17% | 206.13 | 29.46 |
+| Given prices and rules, 200k | 71.26% | 54.07% | 127.01 | 17.18 |
+
+At 100k, the last affordable limit, learning during service
+trails two-way practice by 3.34 points [2.35, 4.37]. It
+loses across orders by 2.83, 3.31 and 3.90 points. Relative
+to forward practice it loses 3.43 [2.37, 4.50]. At 200k
+it exceeds the two-way budget by 0.64% CPU and 2.74%
+elapsed and still loses 2.37 [1.38, 3.39]. Even randomizing
+between caps to spend the budget in expectation leaves
+a 2.47 point deficit [1.49, 3.47].
+
+### A smaller gap later in the stream
+
+At 200k the first half loses 4.55 points [3.21, 5.90]
+but the second half scores 73.09% against 73.29% for
+two-way practice, −0.19 [−1.37, 0.98]. At the affordable
+100k the gaps are 5.62 and 1.07 points respectively.
+Halves refer to each fold and order. These are conditional
+intervals by source. Earlier submissions can change later
+predictions.
+
+Learning online does beat the empty fixed learner at
+100k vs 200k by 3.46 points [2.36, 4.57]. But handwritten
+prices and joins at 200k cost less than online learning
+at 100k and lead it by 0.97 [−0.23, 2.19]. At their
+first covering limit of 400k they lead by 2.48 [1.31, 3.67].
+This does not establish an advantage over all fixed rules.
+The next useful comparison is to give practice a small
+head start and compare with stopping learning there.
+Start by checking the [shortened practice curves](traced-practice-horizon.md).
+
+The practice weights and search decisions matched the
+earlier ungraded runs. Reconstructed every online update
+from preceding submissions and matched the first empty
+batch to the equal-price control. All independent grades
+agreed. The first analysis reused a local name for a label
+and failed to save the report. Renamed it and replayed the
+analysis. See `launch/{service.py,srvread.py,service-srv.sh}`,
+`srv-prices.json`, `srv-verified{,-retry}.log`,
+`srv-verified.json` and `audit-srv*.json`.
