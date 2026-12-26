@@ -146,8 +146,9 @@ The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16
   constants](../hypotheses/traced-inventing-small-functions.md#repeated-arguments-and-constants-account-for-most-of-the-gain)
   accounts for 80.67% of the overall gain. Ordinary
   composition adds 0.94 points [0.07, 1.83] on 4+.
-  Check [which calls need intermediate inputs](../hypotheses/traced-calling-learned-functions.md)
-  and [when to retire unused calls](../hypotheses/traced-retiring-functions.md).
+  [Removing unused functions](../hypotheses/traced-retiring-functions.md#a-smaller-export-with-little-change-in-compute)
+  shrinks the export by 11.67% with no clear time
+  saving and 0.29 points more errors.
 
 **Does the next unit of compute buy more as learning or search?**
 At a 50k deployment reference, [one practice pass and

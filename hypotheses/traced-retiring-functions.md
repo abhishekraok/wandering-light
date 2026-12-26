@@ -61,3 +61,47 @@ useful despite no recent demand.
   solve lower bound and better 4+ over full at covered
   cost. No dev or locked test. Prefix `ret` in
   `checkpoints/learning-value-20261221/`.
+
+## A smaller export with little change in compute
+
+**Keep the full menu for solves.** Removing recently
+unused functions cut definitions by 37.73%, numeric
+policy bytes by 11.99% and file size by 11.67%. It
+met the half-point solve criterion against full,
+−0.16 points [−0.42, 0.10]. It increased wrong
+answers by 0.29 points [0.03, 0.56]. No compute win.
+
+| What survives | Definitions | Body tokens | Later calls covered | Solve | 4+ | Wrong |
+|---|---:|---:|---:|---:|---:|---:|
+| Full | 100.00% | 100.00% | 100.00% | 75.13% | 60.11% | 17.65% |
+| Recently used or new | 62.27% | 65.32% | 82.15% | 74.96% | 60.07% | 17.94% |
+| High compression or new | 62.27% | 64.83% | 77.10% | 74.96% | 59.78% | 17.91% |
+| Random survivors or new | 62.27% | 61.78% | 51.53% | 74.17% | 58.90% | 18.57% |
+
+* Recent use predicted more later calls than compression
+  at this size, but missed the 90% target. It tied
+  compression in solves, 0.00 [−0.28, 0.28], and
+  beat random removal by 0.80 [0.34, 1.27]. Coverage
+  counts learned calls in the full solver's **correct**
+  answers. None of the learners see that measure.
+* Compared with full, the solve change by order was
+  −0.24, +0.10 and −0.34 points. On 4+ it was −0.05
+  [−0.55, 0.42] overall. The paired intervals group
+  by generating source. Estimates reuse the same
+  questions across presentation orders.
+* Full, compression and random all covered recent use
+  at 100k on medians, by 0.49% / 0.15%, 0.33% / 0.15%
+  and 1.74% / 1.08% of their total CPU / elapsed.
+  These differences are small. In the middle order,
+  recent use cost 1.45% more CPU and 0.77% more elapsed
+  than full. All learners used the same training table.
+  Removing a function here saves no space during practice.
+
+Replayed learning, checked identities and weights at
+export, reproduced the earlier full policy and audited
+the deployments. No dev or locked test. In
+`checkpoints/learning-value-20261221/` see
+`launch/{retire.py,retire_test.py,retverify.py,retdriver.py}`,
+`ret-replay.log`, `use-and-keep-ret.log`,
+`ret-verified.json` and `audit-ret*.json`.
+2026-12-26 Pacific.
