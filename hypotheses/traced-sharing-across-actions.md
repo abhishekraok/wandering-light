@@ -195,3 +195,20 @@ and without dividing out the fraction of usable calls.
 Use the same training prediction screen and seeds. Require
 forecasts competitive with the fitted mapping on both
 rare and all operations to justify a direct version.
+
+## Treating an action as a request fails
+
+**Keep the fitted mapping.** Even the best direct prior in
+the registered range raises log loss 13.58% overall, 24.14%
+on rare and 29.35% on unseen actions. The best one centers
+and scales across operations, retains weighting by usable
+calls and takes the smallest tested strength, one eighth.
+A fresh panel gives increases of 12.85%, 21.67% and 27.31%.
+Both results use an ungraded history. The fitted mapping
+with the same encoder reduces loss 1.82% and 1.75% overall.
+Dropping the mapping would assume that problems solved by
+applying a function *somewhere* resemble the primitive task
+of replicating that function on a small synthetic input.
+Scale mismatch alone could hurt this variant. No live
+direct-prior comparison. See `launch/action_direct.py` and
+`akd{0,1}.{json,time,log}`.
