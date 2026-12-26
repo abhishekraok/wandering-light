@@ -636,3 +636,38 @@ between requests.
   on the excluded training sources and include training
   cost before claiming a gain. No dev or test here.
   Prefix `memo` in `checkpoints/learning-value-20261221/`.
+
+## Reusing more calls slows search
+
+**Leave the existing cache alone.** Even though most
+primitive calls inside learned functions hit cached
+values, the solver spends more time searching on tune.
+Programs, grades, search decisions, joins and attempt
+counts agree exactly. The cost of this implementation
+exceeds what it saves in primitive execution.
+
+| Cap | Solve, both | Calls already available | Hits with sharing | Primitive VM starts | VM work | Solver CPU | Job CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 100k | 72.16% | 71.51% | 82.41% | −46.64% | −14.63% | +7.08% | +7.26% | +7.58% |
+| 1M | 73.20% | 69.15% | 77.62% | −40.11% | −10.77% | +3.48% | +3.26% | +0.80% |
+
+Availability counts primitive segments for which an
+ordinary forward probe already stored a safe result
+in the control. Sharing also permits hits from a
+previous segment. The separately instrumented controls
+divide functions into segments to count primitive
+entries consistently. VM work measures dispatches
+and pushes of captured values. Logical fuel avoided
+on hits overlaps savings already made by the quotation
+cache. Counting the outer executions alone suggests
+only 3.33% and 0.83% less work. Include invocations,
+lookup and accounting in a real timing.
+
+Single paired deployments, fresh processes with no
+diagnostic counters. Neither triggers repeats. Checked
+diagnostic parity and synthetic cases and replayed the
+grades independently. See `launch/constituents-src/`,
+`launch/memotest.py`, `shared-calls.log`,
+`memo-results.json`, `memoprofileb*.json` and
+`audit-memo*.json` under `checkpoints/learning-value-20261221/`.
+2026-12-26 Pacific.

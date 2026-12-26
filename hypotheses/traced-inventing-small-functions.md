@@ -489,3 +489,56 @@ saw some loss with the standard estimator.
   100% then doubling more search until both clocks
   cover the new learner. No dev or test. Prefix
   `small` in the same evidence directory.
+
+## One argument costs less memory but misses the replacement test
+
+![Effect of combining chains and calls with a fixed or repeated argument](../reports/learning-value-20261221/one-argument.png)
+
+**Keep the full learner.** At equal limits unary
+keeps 82.67% of the gain with **51.84% less peak
+numerical state** in the candidate table. The paired
+change against full is −0.21 points [−0.61, 0.16].
+At 110k full covers both total clocks in every
+order and scores 75.19% vs 74.80%, a loss for unary
+of 0.39 points [0.03, 0.79]. Against 110k prices
+at 73.88%, unary gains 0.93 points [0.24, 1.62]
+and saves 3.11% CPU and 2.49% elapsed.
+
+| Learner at 100k | Solve | 4+ | Wrong | Events vs full | Peak vs full | Definitions vs full | Used on correct paths |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Prices only | 73.79% | 58.29% | 19.14% | — | — | — | — |
+| Chain | 73.79% | 58.52% | 19.14% | 18.81% | 16.52% | 28.94% | 13.11% |
+| Reduce | 74.31% | 58.66% | 18.53% | 31.35% | 31.64% | 69.56% | 24.84% |
+| Unary | 74.80% | 59.64% | 18.10% | 50.16% | 48.16% | 96.06% | 35.16% |
+| Full | 75.01% | 59.97% | 17.96% | 100.00% | 100.00% | 100.00% | 38.46% |
+
+* Binary operations with a fixed or repeated argument
+  account for 75.81% of the unary gain on the point
+  estimate. Averaging over enabling orders gives +0.76
+  points [0.15, 1.38] from those operations and +0.24
+  [−0.11, 0.62] from chains. Reduce leads chain by
+  0.52 points [−0.20, 1.26] at both equal and
+  covered cost, missing the positive bound.
+* **A possible interaction.** Chains alone add 0.00
+  points [−0.44, 0.44] to prices. Adding them to
+  reduce gives +0.49 [0.13, 0.86]. The difference
+  between the two effects is +0.49 [0.13, 0.85]
+  overall and +0.75 [0.05, 1.46] on 4+. This
+  comparison was chosen after reading the results.
+  The menu, frequency normalization and retained
+  definitions can change together. This does not
+  establish that chaining these two kinds of call
+  on the same path causes the gain.
+* Peak measures numerical candidate state summed over
+  fits. The full job at equal limits cost 1.61% more
+  CPU and 1.19% more elapsed for unary than full.
+  Only 66.14% of unary definitions appear in full.
+  All trajectories, candidate sets against exhaustive
+  filtering, arrays, controls and grades checked.
+
+See `launch/{singlearg.py,singleargverify.py,singleargtest.py,soloadd.py}`,
+`one-argument.log`, `solo-verified.json`,
+`solo-interaction.json`, `audit-solo*.json` and
+`launch/plot-one-argument.py` in
+`checkpoints/learning-value-20261221/`. Training
+sources only, 2026-12-26 Pacific.
