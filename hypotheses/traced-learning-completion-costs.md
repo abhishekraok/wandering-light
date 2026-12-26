@@ -65,3 +65,23 @@ ordinary execution.
 
 Local evidence belongs in `checkpoints/learning-value-20261221/`
 in the main checkout.
+
+## Testing result kinds on fresh inputs
+
+The solver learned a single result kind for 90.00% of
+the operations, including constants. On held-out argument
+tuples, 99.99% of successful typed calls agreed with the
+prediction. There was no disagreement for 99.60% of
+the nonconstant operations tested. On the two panels of
+an independently generated pool, call agreement was
+99.98% and 100.00% after excluding the training tuples.
+Unknowns do not count as correct predictions. This
+accuracy does not measure the cost of reordering work.
+
+The training part took 0.42 CPU seconds and 0.51 elapsed
+in a low-priority process, excluding startup and the
+independent checks. Synthetic checks on the scheduler
+include an ambiguous target, a deliberately incorrect
+prediction and a correct answer with a delayed child.
+See `launch/{getkinds.py,outside.py,outside-src/smoke.py}`
+and `ot-fit.{json,log,time}`.
