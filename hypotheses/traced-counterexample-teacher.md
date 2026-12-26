@@ -1993,3 +1993,61 @@ the 50k reference. See
 `launch/{splitstream.py,hssrun.py,hssproof.py,self-test-stream-hss.sh}`,
 `hss0b{10,50}-read.json`, `hss0-proof.json` and
 `audit-hss*.json`. 2026-12-26 Pacific.
+
+## How much external supervision is necessary for a short job?
+
+Registered 2026-12-26 Pacific. The [depth controls](#before-comparing-breadth-of-evidence-with-depth-of-search)
+suggest a simpler recipe. With the verified one-pass
+learner at 50k as budget reference, a visible-only
+learner practising at 50k could afford 200k at
+deployment and reached 75.84% against 74.72%,
++1.12 points [0.10, 2.14]. It used 9.41% less CPU
+but only 1.86% less elapsed time. This is a secondary
+comparison on known training groups. The deployment
+limit doubles across the interesting part of the
+price grid. A more careful comparison could overturn
+either the cost or the interpretation.
+
+**Repeat the costs and isolate the training decision.**
+Use the same excluded training sources and a fresh
+fit for each learner in each repeat. Keep the lifted
+vocabulary and fixed backward rules throughout,
+10% joins, lazy execution and call caching. Fit 96
+functions and the prices jointly on accepted first
+submissions. No correction. Compare a single practice
+pass at either 50k or 100k. Either accept fits to
+the visible examples alone or require external
+verification. Use physically projected training data
+with no held-out pairs or solution for the former,
+including for fitting. Charge projection, practice,
+grading, fitting, deployment and grading there.
+Check parity of the first program with and without
+access to verification and against earlier runs.
+Replicate outcomes, learned arrays and work with
+independent grading.
+
+* Use three new timing rotations. Sum costs over
+  folds before taking the median. Rotate training
+  and deployment order. Always measure at 50k. To
+  spend savings relative to 100k verified practice
+  followed by 50k deployment, try 75k, 100k, 125k,
+  150k, 175k, 200k, 250k and 300k then double as
+  needed. Stop each series at the first cap covering
+  both full job clocks. Use clocks alone to choose
+  the last affordable limit. Check affordability
+  if it must hold in every timing repetition.
+* The primary contrast is 50k visible practice
+  against that 100k verified reference. I expect
+  at least half a point gained overall and better
+  4+ at the affordable cap. Require that and a
+  positive paired lower 95% bound by source to
+  justify a new, separately registered dev test
+  of the cheaper budget. Also compare with shorter
+  verified practice and longer visible practice at
+  their own affordable limits. Report wrong answers.
+  Attribute an advantage to dispensing with grades
+  only if it also beats the 50k verified learner
+  with a positive lower bound and better 4+.
+  Repeats measure timing noise only. This reuses
+  the same requests. No dev in this stage. Prefix
+  `hrs` in the same evidence directory.
