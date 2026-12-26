@@ -122,3 +122,67 @@ Compare sharpening directly before crediting the
 per-action signal. Expect a smaller stack effect
 and little gain on typed lists. Evidence prefixes
 `xp-pooled` and `xt-pooled`.
+
+## Accounting for attempts helps a little on the stack
+
+**The primary half strength loses at covered cost.**
+Increasing the correction to full strength beats the
+original priority rule on the median billing rule by
++0.50 points [0.13, 0.88], but the elapsed cost margin
+is only 0.16%. Neither strength has yet shown that
+which actions were tried matters beyond simple changes
+to their frequencies. First answers, 50k attempts,
+learning forward without grades. CPU and elapsed
+compare the complete stream with the original.
+
+| Change to primitive prices | Solve | 4+ | CPU | Elapsed |
+|---|---:|---:|---:|---:|
+| Original | 64.49% | 44.43% | — | — |
+| Half correction | 64.91% | 45.32% | −2.81% | +0.40% |
+| Full correction | 64.99% | 45.41% | −1.05% | −0.16% |
+| Sharpen prior | 64.78% | 45.08% | −3.13% | −0.59% |
+| Group by argument types | 64.82% | 44.71% | −1.14% | −0.25% |
+| Shuffle within types | 64.70% | 44.71% | −0.68% | −0.47% |
+
+* At half strength the first covering control gets
+  62.5k and reaches 65.40%, giving a change of −0.49
+  points [−0.83, −0.15]. At equal attempts the change
+  is +0.42 [0.10, 0.76].
+* At full strength, gains by order are +0.73, −0.29,
+  +1.07 and by stream half +0.49 and +0.52. Compared
+  with sharpening the prior the gain is +0.21
+  [−0.13, 0.56]. Against grouping it is +0.18
+  [−0.18, 0.54], and against shuffling +0.29
+  [−0.05, 0.63]. Both controls and sharpening use
+  half strength. Intervals are paired by source
+  across orders including the screening order.
+
+Verified first submissions and final estimates from
+the saved usage and attempt counters. See
+`launch/{xprepeat.py,xpschedule.py,xpverify.py,match-exposure-xpr.sh}`,
+`xp*b*-checked.json`, `audit-xp*b*.json` and
+`xp-pooled.json`. 2026-12-26 Pacific.
+
+### Before resolving the small timing margin
+
+Use the same orders. Repeat full strength and the ordinary
+learner twice, verifying trajectories and arrays. Compare
+with sharpening in the direction of the prior using the
+norm of the **full** correction. Use the corresponding
+counters in that learner, which will collect its own
+experience. Use fresh timings for this control too.
+
+* Compare the medians of repeated whole bills within each
+  order and then across orders. Measure each control also
+  at 52.5k and if needed 55k, 62.5k, 75k then double for
+  coverage. Rotate timing order. Report whether both clocks
+  fit in every order and provide the first covering result
+  for each. Report the same-cap control too.
+* Predict that full correction loses its clear gain over
+  ordinary search at the first larger covering budget and
+  does not beat equal-size sharpening. Require a positive
+  lower bound by source and a positive 4+ change at
+  covered cost against both before crediting the individual
+  adjustments. These are repeated timings and an additional
+  attribution check on the original streams. No new split
+  and no dev. Evidence prefix `xrc`.
