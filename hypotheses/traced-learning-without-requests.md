@@ -559,7 +559,7 @@ operation occurrence equally. Geometric likelihood ratios
 average log differences across orders. Resample source groups
 with all their orders together. The wide intervals warrant a
 [check for extreme predictions](traced-uncertain-predictions.md).
-This is an analysis of the teacher's verified answers, not a
-solve comparison or an estimate of the difficulty of its misses.
+This comparison covers only the teacher's verified answers.
+A separate test measures the effect on solving.
 See `launch/crosspredict.py`, `cross-predict.json`,
 `audit-ea50.json` and `ea50-hand.rows.jsonl`.

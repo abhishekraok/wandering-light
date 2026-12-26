@@ -52,3 +52,35 @@ rule, with no assumption that a regret bound transfers to search.
 
 Evidence under `checkpoints/learning-value-20261221/` in the main
 checkout.
+
+## Confidence and coverage on common solutions
+
+**Order 0, before running the solver.** The replay matched
+training paths and reconstructed the original center, scale
+and base weight columns. Among the prior teacher's verified
+tune solutions, the highest 10% by leverage had *higher*
+top-8 recall, 76.19% vs 68.10%. The mean probability of
+the top predicted action was 69.97% there, vs 34.40%
+elsewhere. This group contributed only 6.35% of total
+negative log likelihood, and had 5.22% geometric probability
+per action vs 3.79% elsewhere. The prediction that the most
+unfamiliar questions would be the main source of loss was
+wrong on these paths.
+
+| Adjustment | Change in geometric likelihood | Top-8 recall |
+|---|---:|---:|
+| Original | reference | 68.67% |
+| One unlabeled observation | +1.65% | 68.50% |
+| Weight 4 | +5.33% | 68.00% |
+| Weight 16 | +7.75% | 67.33% |
+| Same average shrinkage as weight 16 | +6.04% | 66.67% |
+| Diagonal estimate at weight 4 | +7.15% | 68.17% |
+| Limit the largest multiplier to 64 | +14.95% | 67.17% |
+
+All likelihoods use the same normalization over base actions.
+The multiplier limit scales the entire logit shift until its
+largest increase is at most log(64), before normalization.
+The solver uses its usual complete vocabulary. See
+`launch/levfit.py`, `lv.npz`, `lv-fit.log` and `lv.json`.
+The covariance file is written before the evaluation paths
+are opened.
