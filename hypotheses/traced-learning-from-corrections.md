@@ -434,3 +434,56 @@ intervals. Predict the 50k correction benefit requires
 substantial reuse, if it appears at all. Keep this descriptive
 analysis separate from the observed operating points and
 the decision about dev.
+
+## A longer useful life changes the training decision
+
+![Training versus reuse](../reports/learning-value-20261221/training-reuse.png)
+
+**One deployment favors cheap training. Reuse can justify
+a stronger teacher.** With search at 50k and the expected
+cost of one workload, correcting during two-way practice
+reaches 74.53%. Discarding the mistakes and spending the
+savings on search gives 76.04% in expectation. It uses
+the 200k cap 71.3% of the time and 100k otherwise. This
+fits both clocks on average. Its CPU matches the correction
+budget and it uses 0.44% less elapsed time.
+
+| More expensive vs cheaper training | 1× | 2× | 5× | 10× | 20× | 100× |
+|---|---:|---:|---:|---:|---:|---:|
+| Correct vs discard, two-way | −1.51 | −1.12 | −0.46 | −0.22 | +0.12 | +0.40 |
+| Correct vs discard, forward | −1.35 | −0.90 | −0.18 | +0.07 | +0.28 | +0.45 |
+| Multipass vs one two-way pass | −0.80 | −0.34 | +0.39 | +0.81 | — | — |
+| Multipass vs one forward pass | −0.64 | −0.16 | +0.71 | +1.37 | — | — |
+
+Entries are gains from the more expensive training in
+percentage points on excluded groups. Forward and two-way
+refer to practice. Deployment uses both directions.
+Missing entries mean that even the lowest observed
+comparator cap exceeds the reference mean on some clock.
+We did not extrapolate to smaller searches.
+
+* The 95% interval for correcting vs discarding in two-way
+  practice is [−2.14, −0.90] at 1×. Limiting both clocks
+  for **each** order in expectation gives −1.42 points.
+  At 20× reuse the main gain of +0.12 has interval
+  [−0.38, +0.64]. Even 100× gives [−0.12, +0.94].
+* At 10× reuse the multipass learner reaches 75.69%
+  vs 74.33% for corrected forward practice. The gain
+  is +1.37 [+0.39, +2.35] with +1.32 on 4+. Applying
+  the limits to each order gives +1.44 overall. Against
+  two-way practice the corresponding gain is only
+  +0.81 [−0.16, +1.78]. There are several differences
+  between the systems, including type of backward rule
+  and model fitting. This is an economic comparison.
+* Reuse is projected. Each mixture draws a cap for a
+  whole evaluation workload. Its expected scores use
+  the measured paired outcomes at the adjacent caps.
+  Intervals exclude timing uncertainty, future order
+  variation and the variance of drawing a cap once.
+  Keep the earlier measured comparisons for deciding
+  whether to proceed to dev.
+
+The code verifies identical folds, endpoint solve rates,
+artifact hashes and affordability. See
+`launch/{lottery.py,plot-training-reuse.py}`,
+`rc50-proof.json` and `rc50-lottery.json`.
