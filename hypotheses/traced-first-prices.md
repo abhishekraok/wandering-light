@@ -151,3 +151,64 @@ success from specific effects against the matched mean
 and shuffle. Include direct timing costs of acquiring the
 prototypes and updating. Use the registered cost ladder
 and inferential criteria. No updates outside mining.
+
+## Can experience on one machine improve the first policy on another?
+
+### Before transferring learned weights, 2026-12-26 Pacific
+
+[Sharing an estimator](search-learning-across-machines.md)
+gave both machines the same **rule** for learning from
+their own work. Now transfer what one of them **learned**.
+If two lists have the same size, for example, how useful is
+it to prefer an operation that usually preserves size?
+The two languages share no action identifiers in the model.
+They do share a [description of relations between examples](../experiments/relational_features.py)
+and some operations mean similar things. This extends
+[learning for unseen actions](https://proceedings.mlr.press/v119/jain20b.html)
+to swapping both the language and its search algorithm.
+
+* Learn on verified typed-list chains, test on stack
+  operations. Reverse the roles and include both sets of
+  typed goals. Use the demonstration panels, mining paths,
+  typed discovery sets and anonymous encoder of the
+  [forecast comparison](#similarity-predicts-useful-operations-on-both-machines).
+  Use order zero for the source, the original typed goals
+  and stack panel seed zero. Repeat with orders one and
+  two. Test all orders, using both stack panels. No prices
+  or solutions from the target learner enter the transfer
+  weights. Its solutions only score predictions. Keep the
+  typed probe prefix excluded as before.
+* The direct score is a dot product of a normalized
+  request and an operation's demonstrated effects. For
+  each step of a solution on the source machine, subtract
+  the mean effect of alternatives with the same signature.
+  Take its elementwise product with the request. Scale
+  these rows by the square root of the feature dimension.
+  Predict a margin of one with ridge regression, penalty
+  16 and no intercept. Skip absent demonstrations and
+  signatures without an alternative. Use the positive
+  part of the coefficients to weight the dot product on
+  the other machine. Normalize the resulting effect vectors
+  to unit root mean square norm over demonstrated operations.
+  Only the feature weights cross machines.
+* Compare to unweighted similarity, training with effects
+  shuffled among actions of the same signature, permuting
+  the learned coordinates and shuffling target effects.
+  Also try keeping negative coefficients and using the
+  positive mean margin vector without fitting. Use a score
+  multiplier of two and also show four. Check the original
+  dot-product results first.
+* Primary readout is the probability of beating a random
+  other action with the same signature on the stack, with
+  half credit for ties. Predict a gain of at least a point
+  over the unweighted score. Require a point over both that
+  and source shuffle or a 1% reduction in prediction loss
+  over both with better rank to try live deployment. Show
+  4+ separately and paired uncertainty by stack source.
+  Apply this screen to each transfer direction. For any
+  solver claim pay for acquiring the source experience
+  or specify reuse, and compare to learning directly
+  on the target at both CPU and elapsed budgets. No dev,
+  locked test or fitting on tune.
+
+Same evidence directory, prefix `crossprice`.
