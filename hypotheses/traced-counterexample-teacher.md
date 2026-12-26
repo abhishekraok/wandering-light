@@ -1817,3 +1817,48 @@ resampling sources. Use the [registered solve and error
 margins](#can-each-request-supply-its-own-test). Once
 fitted, check how much correct material passes the filter.
 No dev. Prefix `hof`.
+
+## Can internal checks teach the next batch?
+
+Registered 2026-12-26 Pacific. The initial accuracy gain
+from omitting one example failed to repeat at equal
+search limits on excluded sources. A different use
+is to avoid reinforcing a learner's own bad answers
+*while it is still collecting experience*. With
+[learning from scratch](traced-learning-without-requests.md#what-the-solver-can-learn-without-grades),
+early mistakes can influence the next batch and persist
+in the functions the solver invents.
+
+* Start with equal prices. Learn the backward rules by
+  running the machine on generated values. Use the
+  doubling stream with a final export, ridge updates,
+  growing library, the same memory limits, 50k attempts,
+  10% joins, delay and call caching. Use the previous
+  shown-only projections with the same partition seed.
+  Keep a program if it passes on all shown examples,
+  training on the full visible features. No external
+  acceptance labels. Include preparation, rule discovery,
+  verification, fitting and deployment with grading.
+* Compare omitting one example with showing all or half.
+  For each omission repeat the same procedure with the
+  program accepted regardless of the internal check.
+  Also use the ordinary verifier with every example
+  visible and external training grades as a reference.
+  Confirm full visibility without grades matches the
+  original ungraded submissions and learned model. Check
+  the outcome of the internal test independently.
+* On tune with order zero use 50k as primary and 10k
+  as a sensitivity. Predict withholding one improves
+  over accepting every attempted fit on that subset
+  but may lose to full visibility. Repeat all orders
+  for an omission if it beats full visibility by half
+  a point or stays within half a point saving 10% on
+  both clocks, with at most one point lost at 4+. Also
+  repeat for a gain of a point after reinvesting the
+  savings. Use 25%, 50%, 100% more search then double
+  to cover both clocks. Require a positive paired 95%
+  lower bound by source against full visibility at
+  covered cost, and a 4+ gain, before confirmation on
+  excluded sources. Keep the distinction between learning
+  to filter and searching on fewer examples. No dev.
+  Evidence prefix `hss` in the same directory.
