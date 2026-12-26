@@ -314,3 +314,40 @@ solver, which was itself learning from the prefix.
   advantage on unseen actions. Check loss and 4+
   separately. This is a diagnostic of the transfer
   failure. No live solver selection from this score.
+
+### The rule travels better than the weights
+
+![Comparing action choices on later requests](../reports/learning-value-20261221/cross-language.png)
+
+**Use experience from the target machine.** On the last
+batch, learning the alignment locally improves on direct
+comparison by 7.22 points [6.33, 8.16] on the stack, 2.30
+[1.31, 3.29] on typed lists and 1.84 [0.64, 3.05] on changed
+typed goals. Relative to transferring the other machine's
+alignment, the gains are 9.19, 5.33 and 3.17 points.
+Prediction loss falls by 2.65%, 1.23% and 1.29% vs direct.
+No names or typed one-hot features enter the alignment.
+
+| Which operation wins against a random alternative of the same type? | Direct | Other machine | Local | Local shuffled | Local, 4+ |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Stack | 65.42% | 63.45% | 72.64% | 51.68% | 71.69% |
+| Typed lists | 63.30% | 60.27% | 65.60% | 57.32% | 66.24% |
+| Changed goals | 63.40% | 62.06% | 65.24% | 59.19% | 65.92% |
+
+This is evidence about predicting solver choices after
+learning on a new machine. It leaves open whether modeling
+operation effects helps beyond just learning the local
+action frequencies. Only 0.84%, 0.85% and 0.65% of ranked
+labels use an action absent from earlier solutions. There
+the local rotation loses to direct comparison in all three
+cases. A control with positive coefficients instead of a
+rotation reaches 68.67%, 65.74% and 66.31% overall. No
+solve claim.
+
+Averages weight orders equally. Intervals resample programs
+on the stack and requests on typed lists, with all occurrences
+together. These condition on the training histories.
+The first readout stopped at a missing normalization function
+before scoring. Restored it from the original code and reran.
+See `launch/crossearly.py`, `crossearly-run.log`,
+`crossearly-second.log` and `crossearly.json`.

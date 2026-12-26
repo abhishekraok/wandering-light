@@ -173,8 +173,11 @@ locked test closed.
   saves attempts but misses the CPU and accuracy targets.
 * [Comparing requests directly to operation demonstrations](../hypotheses/traced-first-prices.md#similarity-predicts-useful-operations-on-both-machines)
   predicts actions before the solver sees a solution.
-  Check whether that buys more correct first answers and
-  whether the effect lasts after learning begins.
+  [Learning how to compare them](../hypotheses/traced-first-prices.md#the-rule-travels-better-than-the-weights)
+  improves later predictions on both machines when each
+  learns locally. Transferring the weights fails. Check
+  whether direct comparison buys more correct first answers
+  and whether the effect lasts after learning begins.
 * [Waiting for agreement](../hypotheses/traced-synthesizing-inverses.md#a-live-early-check-is-cheaper-than-waiting-for-agreement)
   missed the target in live search. One check at 20%
   saved 17.32% CPU and 11.35% elapsed on the ungraded
