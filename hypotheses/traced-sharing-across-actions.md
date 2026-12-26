@@ -267,3 +267,17 @@ the method on other machines. Learn from scratch on each.
   and coverage checks for a survivor. Keep the earlier
   stack criteria. No data from one machine to another
   and no dev or locked test.
+
+## Which typed predictions matter for a decision?
+
+The type-only descriptor clears the forecast threshold for both
+sets of goals. Before interpreting a large rare action gain,
+renormalize each model over actions with the demonstrated
+input type, then over the exact input and output types of each
+demonstrated step. The former approximates a choice at a forward
+node. The latter tests discrimination within one signature. A
+backward node gets the analogous output-only comparison. None
+of these diagnostics captures how the solver ranks paths through
+different nodes. A gain only over the whole vocabulary would
+suggest most transfer repeats a known constraint. Keep the
+live test either way.
