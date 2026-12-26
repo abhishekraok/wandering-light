@@ -148,3 +148,50 @@ repeat across orders and with the corrected learner.
 If the final policy falls short, also examine first
 encounters during practice, where evidence is scarcest.
 Keep these objectives separate.
+
+## What the effects add, 2026-12-25 Pacific
+
+**The existing question encoder accounts for most of the
+improvement.** Applied to an operation's own examples it
+lowers log loss 6.16% for rare operations, compared with
+6.25% for the whole feature set. Simple observations of
+type, identity, constant behavior and relative size retain
+a smaller effect. That version avoids the special numerical
+and list comparisons on the **action** side. It still uses
+the existing encoder to represent requests.
+
+| Effects | Overall | Rare | Rare shuffled | Rare, new seed | Unseen, new seed |
+|---|---:|---:|---:|---:|---:|
+| Structural with literals | 0.96% | 3.72% | 1.37% | 3.55% | 4.37% |
+| Structural without literals | 1.04% | 3.58% | 1.55% | 3.41% | 4.02% |
+| Question encoder | 1.82% | 6.16% | 1.44% | 5.85% | 7.09% |
+| Further applications | 0.63% | 3.17% | 0.26% | 2.63% | 3.68% |
+| Structural and further | 0.92% | 3.47% | 0.52% | 3.04% | 4.01% |
+
+Cells show relative reductions in prediction loss using
+the ungraded history. Structural features without literals
+drop direct tests for zero, one and empty lists. Further
+applications summarize success, identity, recovery of
+an argument and frequency of equal outputs when applying
+each compatible unary operation to a result. This costs
+extra executions for a smaller effect. Keep the full and
+half rules, the question encoder alone, structural effects
+without literals, the signature, within-type shuffle and
+the original learner for live testing. The forecast
+comparison reuses the original labels on every row.
+See `launch/{action_effects.py,action_pilot.py}`,
+`akp{0,1}.{json,time,log}`.
+
+### A simpler way to share
+
+The encoder alone suggests using the feature vector from
+each operation's own examples as a prior request for it.
+Does this need any fitted mapping? Before trying it live,
+compare that vector, normalized as a request, to the
+fitted prior. Also center and scale across actions to
+reduce the effect of distribution shift. Try the original
+mass with strengths 1, 0.5, 0.25 and 0.125. Compare with
+and without dividing out the fraction of usable calls.
+Use the same training prediction screen and seeds. Require
+forecasts competitive with the fitted mapping on both
+rare and all operations to justify a direct version.
