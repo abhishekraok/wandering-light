@@ -1334,3 +1334,26 @@ outcomes. It ran separately from the solvers on other CPU
 cores, overlapping a later timing block. See
 `launch/{archive-replay.sh,aptouch.py,fieldrates.py}`,
 `audit-arc*.json` and `arc-summary.json`.
+
+## With more search, one pass mainly saves time
+
+At a 1M reference on excluded groups the first bills put
+the corrected student at 77.93% overall and 64.61% at 4+.
+A single 100k practice pass with joins reaches 77.69% and
+65.03% at the same deployment limit. The overall difference
+is −0.24 points [−1.02, 0.53], saving 26.93% CPU and 34.16%
+elapsed. At the last affordable point of 1.5M it reaches
+77.79% and 65.31%, −0.15 points overall [−0.93, 0.63].
+**No solve advantage here.** No other shortened schedule
+beats the full student at an affordable limit in the first
+timing either.
+
+The 1.1M and 1.25M timings reverse order for several
+methods. Part of the former overlapped the replay audit
+on other cores. In addition to the planned close timings,
+repeat the single-pass student at the reference, the last
+affordable cap and the next cap for each budget. Use
+the median on both clocks, including if a different
+pair brackets the median budget. Keep the first readings.
+Dev remains fixed as registered. See `sfv1000-read.json`
+and `audit-sfv1000*.json`.

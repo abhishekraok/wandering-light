@@ -351,3 +351,59 @@ The first readout stopped at a missing normalization function
 before scoring. Restored it from the original code and reran.
 See `launch/crossearly.py`, `crossearly-run.log`,
 `crossearly-second.log` and `crossearly.json`.
+
+## Recognizing a useful new function before it has a price
+
+### Before testing a changing vocabulary, 2026-12-26 Pacific
+
+Natural first appearances are rare by the end of a
+stream. Creating new functions gives the learner an
+entire batch of new actions at once. Can the comparison
+it learned for old actions predict when to use these?
+Compare with going through the archive and rewriting
+old solutions in the new language. This is an opportunity
+to measure how well the learned procedure works on
+**new actions** without having it select its own answers.
+
+* Work on the [single practice pass](traced-counterexample-teacher.md#one-pass-and-a-larger-deployment-on-excluded-sources).
+  The initial solver has no learned definitions or prices.
+  Keep the same complementary training groups and the
+  functions they actually induced. Fit the anchored map
+  above on **base actions alone**, from the verified
+  original programs before rewriting anything. Obtain
+  demonstrations for each new definition, using the
+  same operands and the base vocabulary's normalization.
+  Center deviations within signature among the new actions.
+* On the held-out groups take the original 100k solver's
+  verified programs from the other practice archives.
+  Check that copies agree. These are targets for prediction.
+  Encode each as compactly as the original compression
+  algorithm permits under the learned vocabulary for
+  its fold. Match the published compressor on its actual
+  training inputs. Predict the new calls in the resulting
+  paths. No definition or alignment is learned from the
+  held-out paths. Measure use on 4+ steps and outside
+  [complete program replay](traced-counterexample-teacher.md#the-entire-net-gain-is-outside-whole-program-replay).
+* Compare the prior score to direct anonymous similarity,
+  positive weights within signature, the same rotation
+  trained on shuffled demonstrations, and permuting the
+  new effects. Also check how much it helps to learn
+  marginal rates and conditional prices by fitting on
+  rewritten solutions as the original policy does. Report
+  the probability of beating another new action with
+  the same signature, loss over the new actions and
+  inclusion in the top ten. Use multiplier two, also
+  four, operand seeds zero and one, intervals by source.
+  Check how much of the measured support is identical
+  to a base demonstration. As a separate diagnostic use
+  new calls in the same student's 400k deployments, whose
+  choices already depend on its prices.
+* Predict local alignment beats direct comparison by two
+  points among new calls, with no gain from permuting the
+  new effects. Test deployment only for a two-point gain
+  over direct and shuffled comparisons with lower loss,
+  or a 2% lower loss than the refitted policy with a higher
+  rank. Report the cost of acquiring demonstrations before
+  any deployment claim. No tune fitting or evaluation data.
+
+Evidence in the same directory under `newcalls`.
