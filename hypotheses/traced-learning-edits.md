@@ -179,3 +179,37 @@ merits testing live cost, 10k, and **nested** excluded
 source confirmation including training and proposing.
 The current pooled data alone cannot establish transfer
 of the chooser.
+
+## The learner did not recognize the good edits, 2026-12-25 Pacific
+
+**Stop after the offline check.** A program close to
+a precedent is often a bad edit of an already correct
+answer. At the zero threshold the structure model
+replaced 24.40% of answers without moving a single
+grade. Including the source of the edit made it worse.
+The largest overall gain was 0.34 points from whole
+program recall. No arm meets the accuracy screen even
+with free proposals.
+
+| Proposals and chooser | Replaced | Gained | Lost | Tune 50k | 4+ |
+|---|---:|---:|---:|---:|---:|
+| Keep first fit | 0.00% | 0.00% | 0.00% | 73.88% | 64.60% |
+| Edits, highest subtree overlap | 90.03% | 0.00% | 9.62% | 64.26% | 53.98% |
+| Edits, nearest source | 90.03% | 0.69% | 13.40% | 61.17% | 54.87% |
+| Edits, structure | 24.40% | 0.00% | 0.00% | 73.88% | 64.60% |
+| Edits, add source similarity | 54.30% | 0.00% | 1.37% | 72.51% | 63.72% |
+| Edits, also use agreement | 48.80% | 0.00% | 1.72% | 72.16% | 63.72% |
+| Broken pairs, with agreement | 27.84% | 0.34% | 2.41% | 71.82% | 62.83% |
+| Recall, structure, conservative | 0.34% | 0.34% | 0.00% | 74.23% | 64.60% |
+| Exact recall, structure | 4.47% | 1.03% | 0.69% | 74.23% | 63.72% |
+
+Gains and losses are percentages of all requests.
+Deterministic choosers switch whenever possible. For
+the learned rules, regress on the grade difference
+between a candidate and the initial answer. Give each
+request unit mass, use a ridge penalty of 16 and try
+thresholds −0.10, 0 and +0.15. Columns above use zero
+unless noted. Using only first corrections also failed.
+The original proposals were frozen before looking at
+grades. See `launch/{edit_choice.py,decide-edits.sh}`
+and `ec-trial.json` in the evidence directory.
