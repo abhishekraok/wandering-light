@@ -660,3 +660,63 @@ from handwritten joins is only 0.05%. There is no evidence here
 for an efficiency advantage over handwritten joins. See
 `launch/dev-self-ze.sh`, `ze-summary.json` and
 `audit-ze{0,1,2}.json` under the same checkpoint directory.
+
+## When should the solver ask if it already has an answer?
+
+### Before comparing schedules, 2026-12-26 Pacific
+
+A backward rule learned from examples may complete a program
+long before the solver has enumerated its last forward layer.
+The [early table](#early-questions-save-work-but-miss-the-target-2026-12-25-pacific)
+recorded questions after a very short prefix. Instead try a
+**full backward check as the set of available operands grows**.
+The solver may recover a new argument, or find an operation
+it could not try before. Can a simple geometric schedule use
+what it learned earlier and avoid most of the remaining work?
+There is a risk of returning an early wrong answer that happens
+to match every visible example.
+
+[Search with restarts](https://www.cs.utexas.edu/~diz/pubs/speedup.pdf)
+motivates checking progress at different budgets. This solver
+is deterministic. Only the backward check restarts. Keep all
+the previously completed forward work. No optimality guarantee
+from randomized restarts applies here.
+
+* Estimate opportunity on train using archived searches at
+  different caps from the same learner. First replay the rule
+  of stopping on the first fit, beginning at 10k and ending at
+  50k. Look also at longer runs where available. Compare to
+  doing a full restart. Report losses from premature answers,
+  extra solves and the fraction of forward attempts that could
+  be saved, plus a conservative bill charging complete work
+  again. These estimates use no labels to decide when to stop.
+  Use tune, the earlier excluded training groups and logs from
+  [shorter practice](traced-choosing-questions.md) for
+  diagnosis only. No dev or locked test.
+* If any learner could skip at least 10% of forward attempts
+  on tune while losing at most 0.5 points, measure live.
+  First use the corrected learner and the single-operation
+  learned inverses on tune, at 10k and 50k. Keep the lifted
+  vocabulary, cached calls and lazy completion. Put a check
+  after one fifth of the forward work. Allow it the same
+  fraction of the reverse budget and debit all probes and
+  verification. Debit the rest at the end as usual. Test
+  repeated checks at inverse powers of five down to 400
+  attempts and a single earlier check at 4% as well. Compare
+  no early check and an actual restart at the same total
+  attempt limit. Check the ungraded learner too.
+* Preserve the original forward order and pending work
+  after a miss. Recheck the actual expression before a hit.
+  Include all work of checking for matches and continuing
+  search. Compare on 4+ steps, total solves, job CPU and
+  elapsed with independent regrading. Predict a 10% saving
+  on both clocks at 50k with no loss in accuracy. Consider
+  a deployment gain only with working controls. Include a
+  1M tune check if the screen passes or the longer archive
+  suggests at least 15% savings with no loss. Compare to
+  the terminal check with extra attempts to cover costs
+  if necessary and reinvest savings in the cheaper method.
+  Require a fresh comparison on excluded sources before dev.
+  If a simple restart works just as well keep that.
+
+Artifacts under `checkpoints/learning-value-20261221/`.
