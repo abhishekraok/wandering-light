@@ -148,8 +148,10 @@ locked test closed.
    examples work about as well. The original policy wins
    76.38% to 75.45% when it spends the savings on search.
    Check [substituting functions by behavior](../hypotheses/traced-choosing-reusable-functions.md)
-   and [shortening the last pass](../hypotheses/traced-choosing-what-to-practise.md#which-earlier-answers-predict-useful-retries)
-   against the full multipass learner. Try [limiting earlier passes too](../hypotheses/traced-counterexample-teacher.md#does-the-order-of-learning-matter-at-a-fixed-practice-budget).
+   against the full multipass learner. [Shortening the last pass](../hypotheses/traced-choosing-what-to-practise.md#full-cost-after-shortening-the-last-pass-2026-12-26-pacific)
+   saved 17.46% CPU and 11.79% elapsed on tune at 50k
+   with no loss. After reinvestment, 73.88% became 75.95%.
+   Repeat on excluded groups with [shorter earlier passes](../hypotheses/traced-counterexample-teacher.md#does-the-order-of-learning-matter-at-a-fixed-practice-budget).
 
 **Other registered comparisons on training data**
 

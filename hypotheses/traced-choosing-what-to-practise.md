@@ -380,3 +380,92 @@ on excluded groups before proposing a solve gain on dev.
 A cost-only follow-up may instead test retaining accuracy
 within half a point and gaining at least 10% on both
 clocks.
+
+## Full cost after shortening the last pass, 2026-12-26 Pacific
+
+[Accuracy when the student spends its training savings](../reports/learning-value-20261221/final-practice.png)
+
+**The unchanged 50k deployment is cheaper with either cut.
+Reinvesting the savings raises solve rate on tune.** The
+first two passes are identical. They teach prices, then
+new functions. The final pass tries to solve the remaining
+training problems with those tools and corrects rejected
+fits. Here only its attempt cap changes. The new policies
+pay for their own training searches, verification, fits
+and deployment. The shared earlier work is charged to
+each policy. Repeated all changed stages.
+
+| Last practice | Search | Solve | 4+ | CPU change | Elapsed change |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 100k | 50k | 73.88% | 64.60% | — | — |
+| 50k | 50k | 74.23% | 65.49% | −17.46% | −11.79% |
+| 25k | 50k | 73.54% | 64.60% | −25.69% | −17.59% |
+| 50k | 400k | 75.95% | 69.91% | −8.88% | −5.25% |
+| 25k | 800k | 76.63% | 72.57% | −9.23% | −5.43% |
+| 100k | 1M | 77.32% | 72.57% | — | — |
+| 50k | 1M | 76.98% | 71.68% | −14.72% | −10.36% |
+| 25k | 1M | 76.98% | 72.57% | −22.35% | −16.28% |
+| 50k | 1.5M | 76.98% | 71.68% | −7.30% | −4.36% |
+| 25k | 2M | 77.66% | 74.34% | −8.76% | −3.82% |
+
+With the 50k reference, the last affordable gains are
++2.06 points [0.68, 3.78] from 50k practice and +2.75
+[0.69, 5.14] from 25k. The 50k practice learner scored
+76.98% with 800k deployment but went 0.14% over on elapsed
+time. The first cap exceeding both costs was 1.6M,
+giving 76.98% for each practice cut.
+
+The gains shrink at 1M. Both learners save over 10% on
+each clock with the same attempt cap and fall 0.34 points
+on tune. For 25k practice the change at the last affordable
+cap is +0.34 [−0.73, 1.56]. The first points covering
+both clocks give 76.63% at 2M for 50k practice and 77.66%
+at 4M for 25k practice. The random subset refit scored
+76.63% at 1M, with no measured training cost for selection.
+
+At 10k the original 71.48% becomes 71.48% or 71.13%
+with 50k or 25k practice. Both cuts can fund 640k, giving
+76.63% (+5.15 [2.76, 7.88]) and 76.29% (+4.81 [2.26, 7.59])
+with 71.68% on 4+ in both cases. The first uses just
+0.03% less elapsed time than the reference. The preceding
+320k point still gives 75.60% with 6.81% less CPU and 3.42%
+less elapsed. Both first cover at 1.28M with 76.98%.
+
+Treat all these as screening comparisons. The sharp drop
+in gains as the deployment budget increases matters for
+transfer. A gain from saving training time on tune can
+shrink on a larger set of requests. Noninferiority has
+not been established by these intervals.
+
+The first validation stopped on an older config missing
+the optional inverse file field. It used the same default
+handwritten joins. Made that default explicit in the check
+and reused the completed 50k mining cell. The new searches
+reproduced the earlier paths, attempts, executions and grades
+exactly. Model arrays agreed within numerical tolerance and
+the vocabularies matched. See `launch/{practice-depth-rvtx.sh,revisit_pay.py,revcheck.py,tuneprice.py,plot-final-practice.py}`,
+`practice-depth-{rvt,rvtx}.log`, `rvt{50,1000,10}-read.json`
+and `audit-rvt*.json` in the same campaign folder.
+
+### Before repeating the full schedule on excluded groups
+
+Fit again from scratch inside each training fold. Include
+the original 100k last pass, 50k as primary and 25k as
+the cheaper variant. Predict a 10% total saving on CPU
+and elapsed at 50k deployment with at most half a point
+lost overall and one at 4+. Check 1M, then 10k. Use fresh
+timings and grades. Rotate the order of the alternatives
+by fold. This learner is deterministic, so start with
+one fit per fold, counting each distinct shared prefix
+in every learner's cost. Sum over folds. Repeat timing if
+a claim turns on a difference of less than 3% between
+cost and budget on either clock. Count the median of three
+measurements in that case. Report sensitivity separately.
+Keep the same attempt grid, source intervals and criteria
+for a gain from reinvesting as above.
+
+Share the full and half schedules with the
+[comparison of earlier passes](traced-counterexample-teacher.md#does-the-order-of-learning-matter-at-a-fixed-practice-budget)
+if the schedule tests qualify on tune. Within each learner use the same trained policy,
+library and attempt budget across deployment timing repeats.
+No selection on dev or access to the locked test.
