@@ -67,3 +67,58 @@ and actions in a submitted path.
 
 Evidence under `checkpoints/learning-value-20261221/`
 in the main checkout. Prefixes `xp` and `xt`.
+
+## Sharpening is competitive in the first order
+
+**Full correction qualifies on the stack.** The
+registered half strength does less. Giving the
+ordinary log frequency prior more weight almost matches
+the full rule. That control uses the same norm for the
+added vector as the half rule, without using which
+specific actions are overexposed as the direction.
+
+| Feedback | Stack | Stack 4+ | Typed stream A | Typed stream B |
+|---|---:|---:|---:|---:|
+| Ordinary or recording alone | 64.49% | 44.52% | 45.05% | 44.04% |
+| Half | 64.83% | 45.22% | 45.05% | 44.20% |
+| Full | 65.22% | 45.93% | 45.21% | 44.15% |
+| Quarter | 64.88% | 45.08% | 45.27% | 43.78% |
+| Reversed | 64.44% | 45.37% | 45.27% | 43.94% |
+| Shuffled | 64.88% | 44.80% | 45.53% | 44.10% |
+| Grouped | 64.64% | 44.52% | 45.32% | 44.15% |
+| Sharpen prior | 65.12% | 45.93% | 45.11% | 43.94% |
+
+The share of primitive probability mass that would
+need to move to match use with attempts falls from
+57.45% on the first stack batch to 25.06% over the
+whole stream with recording alone. It ends at 20.66%
+under the full correction. The gain in first answers
+for full correction is +0.73 points [−0.05, 1.49]
+against ordinary learning with 2.61% less CPU and
+3.08% less elapsed time. Sharpening gives +0.63
+[0.10, 1.23] and saves 4.66% CPU and 4.55% elapsed.
+These are single timings.
+
+On typed lists the recorder sees 22.33% and 21.83%
+discrepancy at the last refresh. No rule meets the
+screen. The full correction increases cost on both
+clocks by over 5% on both streams. Recording without
+correction matches ordinary search. Reconstructed the
+logged effort, training updates and results. Evidence
+in `launch/{xpcommon.py,traffic.py,traffic-src/,xpadapter.py,xpschedule.py,xpverify.py,attempt-feedback-xp.sh}`,
+`xp0b50000-checked.json`, `audit-xp0b50000.json`,
+`launch/{xtnative.py,xtlive.py,xtcheck.py,typed-feedback-xt.sh}`
+and `xt{1,2}r0b1024-checked.json`. 2026-12-26 Pacific.
+
+### Check ordering and transfer
+
+Repeat half, full and sharpening on all orders and
+both machines. Keep ordinary and recorder-only controls,
+and the grouped and shuffled controls on the stack.
+Include the screen order and report variability. Use
+median full costs across orders with the original grid,
+also on typed lists in proportion to their budget.
+Compare sharpening directly before crediting the
+per-action signal. Expect a smaller stack effect
+and little gain on typed lists. Evidence prefixes
+`xp-pooled` and `xt-pooled`.
