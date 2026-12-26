@@ -77,3 +77,62 @@ argument. That establishes an opportunity for the registered
 follow-up. The label distribution after a miss could be
 very different from this one. See `launch/goalfit.py`,
 `goal.npz`, `goal.json` and `goal-fit.log`.
+
+## A good guess at the last step rarely rescues a miss
+
+**Stop the fixed unary menu.** On tune, the union of all
+menus recovers only 0.34 percentage points at each cap,
+even picking the best answer per request using grades.
+The original 10k and 50k searches leave 12.71% and 9.97%
+unanswered. At 10k the union returns some new program on
+1.03%, so even a fit is hard to find. At 50k the share is
+0.34%. These are changes as a share of all requests.
+
+| Last operations to try | Extra allowance | 10k | 4+ | 50k | 4+ |
+|---|---:|---:|---:|---:|---:|
+| None | — | 71.48% | 59.29% | 73.88% | 64.60% |
+| Four predicted | 10% | 71.48% | 59.29% | 73.88% | 64.60% |
+| Four by frequency | 10% | 71.48% | 59.29% | 73.88% | 64.60% |
+| Four by price | 10% | 71.48% | 59.29% | 74.23% | 65.49% |
+| Four shuffled | 10% | 71.48% | 59.29% | 74.23% | 65.49% |
+| Four predicted | 25% | 71.82% | 60.18% | 73.88% | 64.60% |
+| Four by price | 25% | 71.82% | 60.18% | 74.23% | 65.49% |
+
+With four guesses and an extra 10%, all unanswered
+requests receive tests. Among those, 89.19% and
+82.76% exhaust the allowance. At 10k the original
+question's prediction adds 0.69% submissions, all
+wrong. At 50k it adds none. Total CPU rises 5.4%
+and 3.2%, elapsed 4.0% and 1.0%, excluding learning
+the extra predictor. Verified the original answers,
+charges, disabled control and independent grading. See
+`launch/{goaltest.py,goal-tests-gt.sh,goaldiag.py}`,
+`gt{10,50}-proof.json`, `audit-gt*.json` and
+`gt-flow.json`. 2026-12-26 Pacific.
+
+### Are the missed questions like the examples used for learning?
+
+Before implementing binary menus, check the earlier
+45.51% estimate on the relevant tail. Use ordinary
+search on tune at 10% and 25% larger limits as the
+controls for both these tests and the [per-operand
+prediction](traced-learning-where-to-use-values.md).
+Also examine 50k and 500k to look for answers unavailable
+at 10k and 50k respectively. Keep the exact teacher,
+vocabulary, inputs and procedure. No changes to training.
+
+For each initially unanswered request examine successful
+longer searches, counting only the first success on
+the budget grid. Parse both raw actions and the
+expansion of learned functions. Classify the final
+operation as unary, binary with a literal, read or
+identical operands, or other. Also count wrong answers
+and distinguish replacing an initial error from filling
+a miss. I expect fewer than one point from recovered
+solutions of the second kind at 50k. If they contribute
+less than one point at both budgets even before predicting
+the ending, retire binary follow-up here. Otherwise check
+if the relevant operands were affordable at the original
+budget. This is a diagnostic of the routes found, not
+an upper bound on other routes. No tuning on dev.
+Prefix `gmore` in the same directory.
