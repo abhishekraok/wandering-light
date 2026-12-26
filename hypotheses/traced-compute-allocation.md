@@ -246,3 +246,31 @@ Here the restart is deterministic with a larger allowance.
   Keep dev and locked test out.
 
 See `checkpoints/learning-value-20261221/`, prefix `retry`.
+
+### Trying again only on misses leaves little to allocate
+
+**Even perfect knowledge of which retries will succeed
+can gain at most 0.34 points in the primary comparison.**
+After a 50k first search, retrying every miss at 400k
+scores 77.20%. Keeping the first answer whenever possible
+means that no selection of these retries can do better.
+The uniform 200k reference already gets 76.86%. Taking
+the early answer gains 0.19% of requests but loses 0.34%.
+Under the brief practice schedule even all retries at
+800k give 76.62% against 76.67% for uniform 400k.
+
+| Rule | Main | Brief practice | Main at 80% | Brief at 80% |
+| --- | ---: | ---: | ---: | ---: |
+| Submit probability per predicted cost | 76.72% | 76.13% | 76.42% | 75.99% |
+| Verified success per predicted cost | 76.72% | 76.13% | 76.42% | 75.84% |
+| Observed speed | 76.77% | 76.18% | 76.47% | 75.89% |
+| Random in expectation | 76.51% | 75.92% | 76.21% | 75.58% |
+
+The main rule retries 71.07% of misses and trails speed by
+0.05 points [−0.25, 0.15]. At 80% it falls 0.44 points
+below uniform overall and 0.98 on 4+. Neither curriculum
+passes. Reversing tie order changed no rates. This is
+a replay using the two summed solver clocks. No claim
+about live savings. See `launch/retry.py`, `retry50.json`
+and the [schedule evidence](traced-counterexample-teacher.md#one-pass-and-a-larger-deployment-on-excluded-sources).
+The 10k sensitivity awaits its short deployments.

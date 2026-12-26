@@ -434,3 +434,36 @@ No change to the search or to the library.
   before assessing deployment value against a longer
   single search. Evidence in the same directory, prefix
   `treevote`.
+
+### Reuse protects some good answers but misses most repairs
+
+![Tree scoring and agreement on identical menus](../reports/learning-value-20261221/familiarity.png)
+
+**Keep the first fit.** Scoring all possible ways to reuse
+verbatim computations yields 75.60% vs 75.69%, −0.10 points
+[−0.44, 0.24] on excluded training sources. Longer programs
+gain 0.28. The rule changed the submitted program on 3.51%
+of requests. It repaired 0.24% of requests and broke 0.34%,
+out of 3.75% that admitted a repair.
+
+On the same choices, voting by matches on fresh inputs
+changed fewer programs (2.00%) but broke 0.63% and fixed
+0.34%. The probes confirmed 99.22% of candidates tested
+on shown pairs. As [before](traced-agreement-across-searches.md#voting-fixes-almost-as-many-mistakes-as-it-introduces),
+refusals get no credit. Neither strategy paid for generating
+more programs in this diagnostic.
+
+Keeping variable positions gave the best sensitivity,
++0.10 points [−0.29, 0.49]. Eliminating the margin cost
+0.44 points relative to the original and full strength
+cost 1.12 points. No setting or collection window qualified.
+Using a computation to construct answers can be useful
+even when seeing it again says little about correctness.
+
+Verified historical model parity, candidate labels by
+digest, training membership, practice audits and the
+original programs and grades. See
+`launch/{treevote.py,mbrmatched.py}`, `treevote.json`
+and `treevote-mbr.json`. The candidate caps were the
+same for both methods. The earlier agreement test
+also reserved work for probes.
