@@ -592,3 +592,47 @@ enabled throughout.
 See `launch/{crossuse.py,crossuse-src/,live-cache-xp.sh,live-cache-xq.sh,xstats.py}`,
 `xp-timing.json`, `x{p,q}{10,50}-proof.json` and
 `audit-x{p,q}{10,50}.json`.
+
+## Can an invented function reuse work from its parts?
+
+Registered 2026-12-26 Pacific. Search already remembers
+the result of applying an operation to a tuple of values
+during one request. A [new function](traced-inventing-small-functions.md#repeated-arguments-and-constants-account-for-most-of-the-gain)
+might call that operation on the very same tuple. For
+example, searching both `inc(x)` and `square(inc(x))` as
+single actions may pay twice for the increment. The
+previous within-request cache handles complete operations
+and quotation bodies. Here try looking inside learned
+operations as well. This is distinct from sharing results
+between requests.
+
+* Use the frozen learner trained on visible requests
+  with order zero, 25k practice. On tune compare the
+  stock solver with computing learned functions through
+  their constituent operations, sharing calls by operation
+  and arguments within a request. Leave the existing
+  caches on. Include any planning or construction cost.
+  Allow falling back on ordinary execution when necessary.
+  Keep the original whole-action fuel and validity
+  rules. Count new VM entries as work and report actual
+  runtime. A hit alone need not be valuable.
+* Use the usual 10% join reserve, fixed discovered
+  rules, 100k and 1M. Compare submitted programs,
+  actions, grades, attempts, retained fragments and
+  joins, and independently replay submissions. A
+  discrepancy in search outcomes rules out adopting
+  this implementation. Check accounting on synthetic
+  examples including repeated arguments and bad calls.
+  Measure cache activity separately if profiling
+  changes the cost.
+* Expect significant reuse but little gain on short
+  searches because interpreting a primitive can be
+  cheaper than looking it up. First compare a pair at
+  each limit. If either saves 5% solver CPU and job CPU
+  without higher elapsed, rotate through two further
+  timings at both limits. Require median deployment
+  CPU and elapsed savings of at least 10% at one limit
+  to justify larger transfer tests. In that case repeat
+  on the excluded training sources and include training
+  cost before claiming a gain. No dev or test here.
+  Prefix `memo` in `checkpoints/learning-value-20261221/`.
