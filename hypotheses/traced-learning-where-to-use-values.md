@@ -195,3 +195,42 @@ inference in the clocks.
   changes. The new labels for this forecast come from
   replaying verified paths. They are not free in a
   positive comparison. No labels from tune.
+
+## Most predicted consumers see complete operands but solve little
+
+**Predicting the next operation better did not turn
+into better search.** Across all the per-operand
+menus, choosing any new correct solution after seeing
+the grades would gain 0.34 points at 10k and 0.34 at
+50k. The same ceiling appeared with a [fixed menu](traced-learning-goal-tests.md#a-good-guess-at-the-last-step-rarely-rescues-a-miss).
+With the registered four guesses and extra 10%,
+the clustered estimate added no correct answer at
+either budget. The extra CPU cost of solving was
+5.2% and 10.1%, before accounting for training.
+
+| Last step after a miss | 10k | 4+ | 50k | 4+ |
+|---|---:|---:|---:|---:|
+| Original | 71.48% | 59.29% | 73.88% | 64.60% |
+| Four by request | 71.48% | 59.29% | 73.88% | 64.60% |
+| Four by cluster | 71.48% | 59.29% | 73.88% | 64.60% |
+| Four by full column | 71.82% | 60.18% | 73.88% | 64.60% |
+| Four shuffled | 71.48% | 59.29% | 73.88% | 64.60% |
+| One by cluster | 71.82% | 60.18% | 74.23% | 65.49% |
+| Four by cluster, extra 25% | 71.48% | 59.29% | 74.23% | 65.49% |
+
+The main forecast used full columns on 94.08% of rank
+visits at 10k and 77.34% at 50k. So limited information
+about delayed operands explains little of this result.
+At those budgets respectively, 10.17% and 6.45% of
+visits matched on the first example. The tests spent
+100% and 98.25% of their extra attempts. Improving
+recall given a useful operand leaves the problem of
+choosing which operands to consider.
+
+An initial disabled run rejected a zero percentage in
+the command line before scoring. Passing `off` reproduced
+the original search. Verified the original hits and
+separate charges and regraded every outcome. See
+`launch/{nextuse.py,resume-operand-nx.sh,goaldiag.py}`,
+`nx10-off.log`, `nx{10,50}-proof.json`, `audit-nx*.json`
+and `nx-flow.json`. 2026-12-26 Pacific.

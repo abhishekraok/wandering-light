@@ -136,3 +136,44 @@ if the relevant operands were affordable at the original
 budget. This is a diagnostic of the routes found, not
 an upper bound on other routes. No tuning on dev.
 Prefix `gmore` in the same directory.
+
+## Cheap binary endings are rare among recovered misses
+
+**Skip the binary menu.** The early estimate of 45.51%
+was among solved training paths. On tune, binary endings
+with an easily available argument account for 25.00% and
+16.67% of recovered misses at the two budgets. On the
+scale that matters for a solve gain that is only **0.34
+points** at each. These are different search populations,
+so treat this as an opportunity check.
+
+| Original cap | More ordinary search | Solve | 4+ | Wrong | Filled a miss | Corrected an error |
+|---|---:|---:|---:|---:|---:|---:|
+| 10k | 10% | 71.48% | 59.29% | 16.15% | 0.00% | 0.00% |
+| 10k | 25% | 71.82% | 60.18% | 15.81% | 0.00% | 0.34% |
+| 10k | 400% | 73.88% | 64.60% | 16.15% | 1.37% | 1.03% |
+| 50k | 10% | 74.23% | 65.49% | 16.49% | 0.34% | 0.00% |
+| 50k | 25% | 74.57% | 66.37% | 16.15% | 0.34% | 0.34% |
+| 50k | 900% | 76.29% | 70.80% | 17.87% | 2.06% | 0.34% |
+
+All percentages in the last five columns refer to the
+whole corresponding split, with 4+ restricted to longer
+requests. No original correct answer was lost. At 50k,
+25% more ordinary search beats any of the [per-operand
+menus](traced-learning-where-to-use-values.md#most-predicted-consumers-see-complete-operands-but-solve-little)
+with the same extra allowance. It costs 9.1% more CPU
+and 7.3% more elapsed than the original. At 10k a
+corrected error, unreachable by a miss-only rule,
+accounts for that control's entire gain.
+
+Taking the first correct recovery at any larger
+limit, unary endings contribute 1.03 points at
+each cap. Their operands have lower nominal price
+than the last layer reached at the old limit. This
+does not guarantee they were available on the chart.
+Binary endings pass that price check only at 50k.
+Expanding the learned function bodies preserves
+the category totals. This is a small diagnostic and
+other correct programs may exist. See
+`launch/{gmore.py,late-hits-gmore.sh}`, `gmore-flow.json`
+and `audit-gmore.json`. 2026-12-26 Pacific.
