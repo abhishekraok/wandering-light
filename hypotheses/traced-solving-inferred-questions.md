@@ -62,3 +62,55 @@ from spending more work on a new search tree.
 
 Private pilots under `checkpoints/learning-value-20261221/` in the
 main checkout.
+
+## Can we teach the same solver to work inside a loop?
+
+Registered 2026-12-26 Pacific. Also try deriving **new
+examples for a function**. If an input list and the
+target always have equal length, aligning their elements
+makes many examples for the body of a map. In this case
+the recursive call changes what the inputs represent as
+well as what the result should be. Use the same policy
+and search again on the resulting problem.
+
+A previous [top-level map test](root-map-search.md)
+had too few applicable problems on a different corpus.
+[Substituting familiar bodies](traced-reusing-operation-contexts.md)
+does not infer a problem for the body. This variant
+takes the map and filter deductions of
+[Feser, Chaudhuri and Dillig](https://www.cs.utexas.edu/~swarat/pubs/pldi15.pdf)
+as a starting point.
+
+* First look for opportunity on excluded **training**
+  sources. Use the [ungraded 25k learner](traced-practice-horizon.md#practice-without-any-solution-metadata-beats-longer-search)
+  and 100k deployment. Count tasks where this route
+  could apply, when the original solver has no answer,
+  and when its answer would need correcting. Report
+  shares of all requests, including 4+ separately.
+  Compute eligibility solely from the shown pairs.
+* Require a list input and a list output throughout.
+  Check whether the aligned elements determine the
+  outputs consistently. Also allow an extra argument
+  shared across a list, the position, or a second list
+  zipped to the shorter length. For filters require
+  that a deterministic keep/discard label on an
+  element can explain all appearances of that element
+  and the resulting list in order. Try filters with
+  and without a shared argument. Exclude empty sets
+  of inferred examples. Check the deductions with
+  synthetic data. Include trivially consistent targets
+  and report the union as an optimistic bound for the
+  specified routes.
+* Predict at least 1% of all requests are eligible
+  misses. If so, test solving the inferred problems
+  on tune with an extra allowance of 10% or 25% on
+  misses only. Recheck whole programs before submission,
+  pay for every additional call and compare to extending
+  the original search. Require a point of improvement
+  at covered cost with no 4+ loss before repeating on
+  excluded sources. If the opportunity lies mainly in
+  wrong answers, first check the same bound after
+  requiring each inferred output to arise in a
+  consistent, varying mapping. No access to the grade
+  during solving, no dev or locked test. Evidence
+  prefix `elem` in `checkpoints/learning-value-20261221/`.
