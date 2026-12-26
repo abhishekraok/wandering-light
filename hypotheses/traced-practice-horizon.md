@@ -146,3 +146,20 @@ learner needs to see. Exclude these diagnostic timings from
 budget comparisons. See `launch/pvhidden.py`,
 `pv-projection.json`, `pv-blind.json`,
 `audit-pv-blind.json` and `pv-blind-check.json`.
+
+### Reproduction in the shared runner, before measuring
+
+Expose the same ungraded learner without private adapters.
+A stream file maps anonymous source identifiers to group
+ranks, with no reference code. Keep the original training
+subset, order, equal initial prices, growing library and
+doubling schedule. Check that the policy at the end of the
+fifth nonempty batch exactly reproduces the stripped replay
+above. Then verify final weights and every submission for
+one full order of learning with backward steps. Independently
+audit using the original training payload only after learning.
+Keep ungraded outcomes empty until then. This tests the
+implementation and the data that the learner consumes.
+It makes no new estimate of deployment accuracy or savings.
+In particular, deriving an order in advance cannot be used
+to claim a saving over methods paying for grouping.
