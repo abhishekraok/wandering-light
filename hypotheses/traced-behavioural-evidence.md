@@ -233,3 +233,35 @@ model, without running another search.
   covered-cost checks and fresh excluded-source confirmation
   as before. This is an exploratory replay with repeated
   access to mining outcomes. Keep dev and locked test closed.
+
+## Recognition adds little even before charging for probes
+
+**Stop at replay.** With the primary rule, the learner
+recognized its own program often enough for +0.25 points
+on previous excluded-source searches, with no change at
+4+. On tune the same rule gains +0.34 points and loses
+0.88 on 4+. Cyclically shifting the predictions between
+programs does better on tune.
+
+| Evidence used for choice | Tune | 4+ | Excluded groups | 4+ |
+|---|---:|---:|---:|---:|
+| First answer | 73.88% | 64.60% | 75.69% | 60.96% |
+| Marginal prices | 74.23% | 63.72% | 75.65% | 60.96% |
+| Original question | 74.23% | 64.60% | 75.50% | 60.81% |
+| Recognition margin | 74.23% | 63.72% | 75.94% | 60.96% |
+| Shifted predictions | 74.57% | 64.60% | 75.84% | 61.10% |
+
+The table allows up to 4096 more attempts after the first
+fit within the 50k cap. Limiting that to 128 gives 75.99%
+on excluded groups, still short of the criterion. No
+combination of panel, scoring rule and work limit meets
+both solve thresholds. We used only the shared defined
+probes for each eligible prefix, retained the earliest
+answer on ties, and kept the original answer when fewer
+than two probes were usable. The controls using marginal
+or original prices do not require probes. Live cost and
+further confirmation remain unmeasured.
+
+See `launch/{recognize.py,recognize-cy0.sh,behavioral.py,probe-src/}`,
+`cy0.json`, `cy0.jsonl.gz` and the earlier proof of
+candidate grades in `vh-proof.json`.
