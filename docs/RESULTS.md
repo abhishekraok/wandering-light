@@ -301,7 +301,10 @@ wrong answers fell from 19.73% to 19.16%. Both started with
 2.70% less elapsed time. More extensive preparation still
 did better at 73.71%. [Changing primitive prices and updating
 reusable functions](../hypotheses/traced-learning-during-service.md#an-update-helps-through-both-prices-and-functions)
-both helped. [Figure](../reports/learning-value-20261221/learning-or-more-search.png)
+both helped. [Enabling new functions](../hypotheses/traced-learning-during-service.md#new-functions-account-for-most-of-the-library-gain)
+contributed 0.41 points [0.15, 0.69] to the 0.46 point
+library effect at equal search limits.
+[Budget comparison](../reports/learning-value-20261221/learning-or-more-search.png) · [Interventions](../reports/learning-value-20261221/new-functions.png)
 
 ## Traced values — learning without an answer archive
 

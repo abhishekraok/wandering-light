@@ -485,3 +485,48 @@ See `launch/{wcost.py,wcerr.py,plot-learning-or-more-search.py}`,
 `matching-freeze-wcost.log`, `wcost-proof.json`,
 `wcost-detail.json` and `audit-wcost*.json` in
 `checkpoints/learning-value-20261221/`.
+
+## New functions account for most of the library gain
+
+![Holding earlier prices fixed while introducing new functions adds 0.41 points](../reports/learning-value-20261221/new-functions.png)
+
+**Making new functions executable accounts for
+89.47% of the improvement from refreshing the
+library** in this intervention. The library accounts
+for about half of the whole update's gain. The other
+half comes from repricing basic operations. The
+fraction is a point estimate conditional on the path
+through the interventions. All search limits are
+100k. This comparison runs multiple estimates and
+says nothing about timing.
+
+| Change to the library | Solve before | Solve after | Points, paired 95% | Change at 4+ |
+|---|---:|---:|---:|---:|
+| Reprice existing functions | 71.79% | 71.84% | +0.05 [−0.06, 0.16] | +0.14 |
+| Refresh their relative order | 71.84% | 71.84% | 0.00 [−0.02, 0.02] | 0.00 |
+| Allow the new functions | 71.84% | 72.25% | +0.41 [0.15, 0.69] | +0.68 |
+
+* Adding the functions beats the earlier steps
+  combined by 0.37 points [0.07, 0.67]. The gain
+  from additions is positive in every order and
+  on 4+ [0.19, 1.19]. It lowers wrong answers
+  by 0.41 points [0.20, 0.64]. Conditional on
+  frozen primitive prices the gain is 0.57 points,
+  versus 0.26 with refreshed primitive prices.
+* After the shared first batch the new functions
+  improve 71.69% to 72.41%, +0.72 [0.27, 1.18],
+  and lower errors from 19.59% to 18.87%. Longer
+  programs gain 1.17 [0.33, 2.07].
+* Each row averages equally over the original
+  and refreshed primitive prices. The first two
+  steps explicitly match original functions by
+  pattern regardless of recycled names. Validated
+  the ordering, integer prices and inverse indices
+  in the active menus. Checked original prefix,
+  final model arrays from the submitted programs
+  and independent grades. Intervals by source across
+  all presentation orders on the same training folds.
+
+See `launch/{warmretain.py,warmretain_test.py,wrttrial.py,plot-new-functions.py}`,
+`adding-functions-wrt.log`, `wrt-diagnostic.json`
+and `audit-wrt*.json` in `checkpoints/learning-value-20261221/`.

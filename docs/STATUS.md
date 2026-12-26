@@ -213,7 +213,8 @@ locked test closed.
   mistakes, 5.82% less CPU and 2.70% less elapsed.
   Full preparation reaches 73.71%. [Both primitive prices
   and functions help](../hypotheses/traced-learning-during-service.md#an-update-helps-through-both-prices-and-functions).
-  Check the effect of adding functions alone.
+  [New functions](../hypotheses/traced-learning-during-service.md#new-functions-account-for-most-of-the-library-gain)
+  contribute 0.41 of the library's 0.46 points.
   [Learning from failed calls](../hypotheses/traced-learning-domains.md#local-rules-see-too-little-work)
   detects little expensive work.
   [Delaying by result type](../hypotheses/traced-learning-completion-costs.md)
