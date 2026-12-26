@@ -180,3 +180,56 @@ This fails even before charging for training a preference
 model. Programs, choices and grades all checked on repeat.
 See `launch/{repeat-judge.sh,plot-choice.py}`, `vr-proof.json`
 and `audit-vr.json`.
+
+## Would the solver recognize the answer again?
+
+**Before trying a teacher without new labels, 2026-12-25
+Pacific.** A program fits every observation, but its behavior
+on fresh inputs might suggest a *different* program to the
+very solver that found it. Test this feedback loop. It is
+inspired by the ambiguity in [pragmatic program synthesis](https://arxiv.org/abs/2007.05060)
+and by [round-trip evaluation](https://arxiv.org/abs/2402.08699).
+No model of a helpful user is assumed. To stay cheap,
+estimate recognition with the existing conditional action
+model, without running another search.
+
+* Use the earlier archived alternatives and their frozen
+  price predictors. Apply each candidate to the same
+  [hypothetical inputs](#choosing-among-fits), generated
+  solely from the shown inputs. Use the common subset
+  where the candidates have defined answers and keep
+  the first program if there is little information.
+  Compare on the new pairs alone and on a combined panel
+  of real and hypothetical pairs. Require at least two
+  shared defined probes. Do not claim to know the true
+  answer on any probe.
+* Ask the learner to predict the operations it would use
+  to reproduce the hypothetical examples for candidate i.
+  Score **every** candidate j under that prediction. Score
+  higher if more likely. Test sum over non-read operations
+  and mean per operation, treating a read as the usual fixed
+  price for sum, and retaining the first fit if a candidate
+  has no priced operations for the mean. Use log probabilities
+  before rounding.
+* Compare the score each program gives itself and how much
+  that score changed from the original question. Also try
+  the margin of self score over mean competing scores, and
+  the improvement in margin from original to hypothetical.
+  Keep ties in original order. Primary rule is largest
+  self margin on the combined panel using sums. Use the
+  prior and original score alone as controls and shuffle
+  the association between program and probe predictions.
+  The existing price predictor was trained without access
+  to the evaluated groups. Fit no new learner.
+* Measure this on the original alternatives on tune and
+  the pooled excluded groups at 50k. Start with up to
+  eight fits, 4096 additional attempts after first fit
+  within the original cap, and test 128 and 512 for cost.
+  Count a change only within that prefix. Predict at
+  least one point gained on tune, half a point on excluded
+  groups, positive on 4+ and above the original and
+  shuffled controls. Require those together before timing
+  live with debited probe calls, followed by the same
+  covered-cost checks and fresh excluded-source confirmation
+  as before. This is an exploratory replay with repeated
+  access to mining outcomes. Keep dev and locked test closed.
