@@ -346,3 +346,89 @@ presentation order. I expect updating to lead by at
 least half a point at the refined covering point. Keep
 the registered solve criterion and scope. No dev.
 Evidence prefix `wcost`.
+
+## An update helps through both prices and functions
+
+![Primitive prices and reusable functions both help the full stream](../reports/learning-value-20261221/two-parts-of-learning.png)
+
+After the common service prefix, using the new
+primitive prices and keeping the old functions helps
+about as much as keeping the old primitive prices
+and updating the functions. A function update includes
+its definition and its own search price. These are
+live interventions on excluded training sources with
+100k search limits. The learner observes its first
+submissions, including mistakes, with no access to
+the grades. First answers count.
+
+| Update | Whole stream | After update | 4+ | Wrong |
+|---|---:|---:|---:|---:|
+| Freeze | 71.55% | 71.20% | 54.87% | 19.71% |
+| Primitive prices | 72.02% | 72.02% | 55.29% | 19.53% |
+| Functions with prices | 72.06% | 72.07% | 55.76% | 19.29% |
+| Both | 72.45% | 72.75% | 56.04% | 19.16% |
+
+* Averaging each block's contribution over the two
+  settings of the other, primitive prices add **0.43**
+  points [0.08, 0.78] and functions **0.46** [0.20,
+  0.74]. Their difference, +0.03 [−0.38, 0.46],
+  does not resolve which matters more. In the later
+  batch alone the contributions are +0.75 [0.14,
+  1.35] and +0.80 [0.35, 1.28].
+* On longer programs the function block adds +0.82
+  [0.32, 1.35] and the primitive block adds +0.35
+  [−0.26, 0.97]. Even there the difference is
+  uncertain, +0.47 [−0.28, 1.21]. Orders differ by
+  +0.70, +1.12 and −0.42 points on this contrast.
+* Reconstructed estimates, integer prices on every
+  request, definitions and alignment of inverse
+  rules. Checked parity with both policies before
+  mixing them and independently graded all answers.
+  The first reconstruction used the default numerical
+  library thread count and failed an array digest.
+  Matching the training job's single-thread setting
+  reproduced the saved arrays exactly. Retained the
+  original search output. Both predictions run on
+  each later request, so these timings have no
+  operational interpretation.
+
+See `launch/{warmmix.py,warmmix_test.py,wmxtrial.py,plot-two-parts-of-learning.py}`,
+`components-of-change-wmx.log`,
+`components-of-change-wmx-check.log`,
+`wmx-diagnostic.json` and `audit-wmx*.json`
+in `checkpoints/learning-value-20261221/`.
+
+### Is the library gain due to inventing new functions?
+
+Every previous definition survives this update,
+matched by the underlying operation pattern. Depending
+on the fold and order, retained definitions occupy
+11.11% to 34.78% of the refreshed library. Their
+positions usually change. A reused name need not
+denote the same program.
+
+Split the previous function intervention into successive
+changes. Starting from the old calls in the old order,
+substitute only their refreshed integer prices. Then
+reorder them to match the subsequence they occupy in
+the new library. Finally insert the newly learned calls.
+Align inverses to the active menu. Always compute prices
+using the same complete estimators before restricting
+either menu. This isolates the value of **being allowed
+to execute** the new programs at the refreshed prices.
+Any effect of new functions on normalization is already
+in the prices of the retained ones.
+
+Use both frozen and refreshed primitive prices, averaging
+the effects as before. Reuse the earlier endpoints,
+verify the same first batch and reconstruct the price
+maps, active definitions and training histories. Predict
+that adding functions contributes over half the 0.46
+point gain. For a claim that it dominates, require a
+positive lower paired 95% bound for that step over the
+sum of the two earlier steps and a positive effect
+at 4+. Report the changes in wrong answers too. Keep
+the same folds and orders, search limits and bootstrap
+by source. This is a conditional attribution along a
+particular path. No speed or dev claim. Evidence prefix
+`wrt`. 2026-12-26 Pacific.
