@@ -332,3 +332,53 @@ these changes actually are. This borrows the idea of
    claiming a fixed-compute gain. Keep the locked test closed.
 
 See `checkpoints/learning-value-20261221/` for pilot artifacts.
+
+### Interventions reveal ambiguity but rarely settle it, 2026-12-26 Pacific
+
+[Which first answers did the predictor overturn?](../reports/learning-value-20261221/swapped-values.png)
+
+With 4,096 further attempts inside 50k, first-fit errors
+with a correct alternative accounted for 3.75% of mining
+requests. On 3.07% of all requests (2.95% at 4+) at least
+one such alternative had a distinct single-swap summary.
+A grader choosing among these alternatives could raise
+75.69% to 78.76%. Changing every copy at once changed
+some features for 31.13% of requests, but added **zero**
+distinguishable fixes. On tune single swaps could recover
+3.78 points out of 4.47 and joint swaps again added zero.
+Rounding to ten decimals gave identical bounds.
+
+| Rule | Mining | 4+ change, points | Tune | 4+ change, points |
+| --- | ---: | ---: | ---: | ---: |
+| Keep first | 75.69% | 0.00 | 73.88% | 0.00 |
+| Trace | 74.67% | −1.69 | 72.51% | −0.88 |
+| Also swap one location | 75.35% | −1.12 | 73.20% | −1.77 |
+| Also swap repeated copies | 75.35% | −0.98 | 72.51% | −2.65 |
+| Shuffle single swaps | 73.11% | −2.81 | 72.85% | −1.77 |
+| Probe whole inputs | 74.91% | −0.70 | 74.23% | +0.88 |
+| Probe inputs and swap | 74.96% | −1.26 | 73.88% | 0.00 |
+
+Adding swaps to observed values beat the shuffled control
+on both partitions. However it fixed 1.27% and broke 1.61%
+of mining requests. Even the best increase on mining across
+all registered preference rules was only 0.24 points here.
+With 512 further attempts a tree using single swaps did
+better (+0.63 on mining and +0.69 on tune), but fell 0.88
+points at 4+ on tune. Keep first fit. The ability to change
+an answer and the ability to identify a better one are
+separate requirements.
+
+These are offline choices before charging for either the
+extra answers or the probes. Folds hold out sources from
+the preference fit and from the corresponding search
+teacher. Different folds still share teachers' training
+data. Training labels and grade checks were kept out of
+the intervention worker. Every replay agreed with the
+shown answers, including decomposed calls. The input
+and path controls reproduced the earlier results.
+
+See `launch/{intervene.py,intervene-test.py,swdata.py,swfit.py,swsens.py,plot-swapped-values.py}`,
+`swap-trace.{json,jsonl.gz}`, `swap-ranks.json`,
+`swap-sensitivity.json`, `swap-input.log` and `vfit.json`.
+The input check verified the paths and archived labels
+before replay. A refused swap counts as undefined.
