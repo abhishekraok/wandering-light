@@ -453,3 +453,64 @@ rendering. See `launch/{fixedshare.py,qfhread.py,qfsched.py,qfsens.py,qflottery.
 `equal-share-qfh.log`, `qfh{10,50}-proof.json`,
 `qfsH{10,50}.json`, `qflH{10,50}.json` and
 `audit-qfh*.json` in `checkpoints/learning-value-20261221/`.
+
+## Can learning from requests alone beat spending it all on search?
+
+Registered 2026-12-26 Pacific. **The training procedure
+should work even if nobody has ever solved the practice
+problems.** In the two-way ungraded comparison on
+excluded training sources, halving practice to 25k and
+doubling deployment to 100k reaches 74.62% against
+73.63%, +0.99 points [0.50, 1.49]. This motivates a
+stronger control. The learner still uses an order
+derived from known solutions, and full practice could
+itself be a poor use of compute.
+
+* Repeat **25k practice, 100k deployment** in the ordinary
+  runner. Give the learner only request IDs, split and the
+  visible pairs on disk. Give each source ID in this file
+  an integer rank in order of first appearance. Do not
+  consult the original solutions even to group duplicates
+  during practice. Shuffle IDs with the same three seeds
+  and keep variants together. The external fold assignment
+  still uses the generating solution to ensure independence
+  between training and measurement. Do not interpret the
+  answers during practice as held out. The only results
+  that count are on disjoint sources after freezing.
+* Use `--feedback ungraded`, initially equal prices,
+  lifted operations, lazy search, cached calls, ridge
+  updates on doubling, a final refresh and up to 96
+  learned functions from a table of capacity 1536. Use
+  the same discovered inverse rules for 10% joins in
+  both practice and deployment. Charge for projecting
+  and ordering, discovery, practice and one deployment
+  including grading. Keep the independent replay outside
+  all budgets. Check grades independently, reconstruct
+  the updates and compare the final weights. Include
+  a full 50k practice / 50k deployment check with the
+  same ID-only setup.
+* Give **more search** to three alternatives. Use
+  handcrafted search with its original costs and joins
+  (primary), equal costs with the discovered joins and
+  no practice, and the same ungraded 25k learner without
+  new functions. Only the last learns from requests.
+  Pay for discovery wherever used. Try 100k, 125k,
+  150k, 200k, 250k, 300k, 400k, 500k, 600k, 800k and
+  double as needed. Compare to each first cap covering
+  both CPU and elapsed. Rotate the solvers and orders,
+  fresh processes for each cell. Sum over folds, then
+  take medians over orders, including repeats for the
+  deterministic controls. Report order sensitivity and
+  wrong answers. No wall-clock stop, list decomposition
+  or corrections.
+* I expect at least a point gained over manual search,
+  higher solve rate for length 4+, and positive effects
+  for every order. Require this, a positive lower 95%
+  bound paired by source, and a gain over equal-cost
+  operations with discovered joins to justify checking
+  learning against more search on dev. Credit the
+  functions separately only with a positive lower
+  bound and higher 4+ against learned prices.
+  This is another comparison on the same training
+  folds. No dev or locked test. Evidence prefix `arr`
+  in `checkpoints/learning-value-20261221/`.
