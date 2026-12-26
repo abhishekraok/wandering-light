@@ -251,3 +251,47 @@ and solve criteria as [registered for the selectors](traced-choosing-questions.m
 At the 50k forward reference expect better cost than
 the fixed batch, and similar accuracy to the random
 half after buying more search. No dev. Prefix `qfh`.
+
+## Before checking a shorter stream without external grades
+
+The 50k live tune screen for ungraded forward learning
+has closed. At the last affordable limits the learner
+trained on the first five batches reaches 74.00% and
+the information rule weighted by predicted submission
+probability reaches 75.49%, against 72.74% for the
+full stream. Both appear to pass. Check the archived
+updates before interpreting. Training questions with a
+useful submission may be easier to predict than those
+with a **correct** submission.
+
+* Use the same complementary training folds, orders
+  and costs as in the [batch stop](#a-fixed-stopping-batch-consumes-more-of-a-shorter-stream).
+  Practice forward on visible pairs without grades.
+  Compare the full 50k stream to 25k throughout, the
+  initial share matched exactly to the random half,
+  and choosing half of each batch at random, by
+  information alone, or by information times predicted
+  probability of submitting. Check every submitted
+  program independently after practice, outside the
+  budget. No test feedback for the next batch.
+* Use the [ungraded runner](../docs/GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs),
+  with an ID and group rank schedule. Measure generating
+  the schedule from the benchmark separately and charge
+  once per fold per learner. The arrival order is shared
+  so this fee applies equally. Also show costs if the
+  stream is supplied. Include discovery of the backward
+  rules, used only on deployment. Keep the same affordable
+  and covering grid as on tune. Sum across folds then use
+  the median over presentation orders. Use the source
+  bootstrap with all orders together.
+* At the 50k deployment reference expect weighted
+  selection to beat full practice but lose its margin
+  over the simpler subset controls. At 10k expect
+  shortening to help under most rules. Credit selection
+  only with positive paired lower bounds and 4+ gains
+  over full practice, both simple subsets and shallower
+  practice at the primary budget. Check robustness to
+  demanding both clocks fit in every order. If two-way
+  ungraded practice also passes its tune screen repeat the
+  comparison with that training recipe. No dev. Evidence
+  prefixes `vgf`, `vgb`.
