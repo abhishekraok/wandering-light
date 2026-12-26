@@ -980,3 +980,81 @@ model selection. It tests an explanation of the gain.
   oracle. Only the diagnostic sees new grades. No
   training, no new solver search and no locked test.
   Evidence prefix `ardreuse`.
+
+## A gain remains beyond direct reuse
+
+![A paired breakdown of the gain beyond whole programs or single calls](../reports/learning-value-20261221/beyond-direct-reuse.png)
+
+**Even with identical practice experience, enabling
+learned functions gains 0.63 points [0.07, 1.21] on
+requests where replay and direct application both fail.**
+That is 52.00% of the measured gain on excluded training
+sources. On dev the corresponding contribution is
+1.00 point [−0.17, 2.21], or 69.23%. Dev alone leaves
+the direction open. Neither interval establishes that
+this part accounts for a majority of the gain.
+
+| Contribution to the solve difference in points | Excluded training sources | Traced dev |
+|---|---:|---:|
+| An unchanged practice program works | +0.42 [0.18, 0.70] | +0.17 [−0.22, 0.57] |
+| Only a direct call works among those two options | +0.16 [0.02, 0.34] | +0.28 [0.00, 0.70] |
+| Neither works | +0.63 [0.07, 1.21] | +1.00 [−0.17, 2.21] |
+| All requests | +1.22 [0.58, 1.88] | +1.44 [0.11, 2.80] |
+
+**What did a new function do?** In a training fold
+the learner made a callable `double(x) = x + x`.
+On a new request it computed `double(min(a,b))`.
+In every order the learner without functions chose
+the same incorrect remainder-based expression.
+On dev, one order solved a request by calling
+`double` between decrement and integer square root.
+The others learned the larger `double(x - 1)` as a
+single function. The price learners instead tried
+division by the integer square root of the decremented
+input. These examples illustrate the mechanism. A
+different primitive-only search could find these
+answers too.
+
+* Every contribution uses the **whole** scored
+  workload. Of the wins where neither reuse method
+  worked, 94.29% on excluded sources and 95.12% on
+  dev combined a learned call with other operations.
+  Others used only primitives. Adding functions can
+  also change prices and the order of discovery.
+* On excluded sources at 100k both learners had the
+  same 25k practice trajectories. If the learner with
+  functions can use them in practice too, the gain
+  beyond direct reuse is +0.62 [−0.05, 1.29] over
+  prices alone. Against using calls only in practice
+  it is +0.57 [−0.06, 1.20]. On dev the growing
+  learner faced 125k price-only search. Against
+  100k the residual is +1.11 [−0.11, 2.37].
+  Against handcrafted search at 300k and 400k it
+  is +0.50 [−1.77, 2.73] and +0.17 [−2.15, 2.41].
+* The paired excess over half the total gain is
+  +0.02 [−0.30, 0.35] on excluded sources and
+  +0.28 [−0.37, 0.92] on dev. These are paired
+  source intervals conditional on the fits. The
+  earlier costs and grades are unchanged. The audit
+  used grading to check alternatives after scoring,
+  across orders, including wrong training submissions.
+  It tests sufficiency of the two reuse menus and does
+  not rule out other ways of remembering.
+* The diagnostic needed replay on 10.52% of the
+  training-fold requests and 15.00% of dev. There
+  were no unresolved replays. The rest contribute
+  zero by construction. These figures do not measure
+  how often a random request could be solved from
+  memory.
+
+See `launch/{directreuse.py,ttreuse.py,ardreuse.py,plot-beyond-direct-reuse.py}`,
+`ttreuse-fold?.json`, `ttreuse-effects.json`,
+`ardreuse-audit.json` and `ardreuse-effects.json`
+in `checkpoints/learning-value-20261221/`. In
+`tt00b100000-after.rows.jsonl` the minimum example
+uses `min2` followed by `learn-6`. In
+`ard00b100000-short.rows.jsonl` look for `dec`,
+`learn-1`, `isqrt`. See the matching price-only
+files `tt00b100000-neither.rows.jsonl` and
+`ard00b125000-prices.rows.jsonl`.
+2026-12-26 Pacific.

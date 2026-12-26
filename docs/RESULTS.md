@@ -313,6 +313,15 @@ during practice too adds 0.11 [−0.34, 0.58] at 75.13%.
 Waiting has no cost advantage.
 [Figure](../reports/learning-value-20261221/when-functions-help.png)
 
+[Checking old programs and single function calls](../hypotheses/traced-practice-horizon.md#a-gain-remains-beyond-direct-reuse)
+leaves a gain of **0.63 points** [0.07, 1.21] where neither
+works on excluded sources. The corresponding contribution
+on dev is +1.00 [−0.17, 2.21]. In one example the learner
+used an invented doubling operation on the smaller of two
+inputs. Direct application of its learned functions to
+the original inputs could not solve the request.
+[Figure](../reports/learning-value-20261221/beyond-direct-reuse.png)
+
 ### Learning from submissions during use
 
 On traced training streams excluded from initial practice,

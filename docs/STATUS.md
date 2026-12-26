@@ -135,8 +135,11 @@ The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16
   benefit over ignoring the checks at matched search.
   [Waiting until deployment to call new functions](../hypotheses/traced-practice-horizon.md#the-functions-pay-off-when-solving-new-problems)
   retains 91.46% of the gain on excluded sources, with
-  no cost advantage. [Separate direct reuse from new
-  combinations](../hypotheses/traced-practice-horizon.md#can-direct-reuse-explain-the-gain).
+  no cost advantage. [Beyond old programs and single
+  calls](../hypotheses/traced-practice-horizon.md#a-gain-remains-beyond-direct-reuse)
+  the gain is +0.63 points [0.07, 1.21] on excluded
+  sources, +1.00 [−0.17, 2.21] on dev. Test [which
+  abstractions matter](../hypotheses/traced-inventing-small-functions.md).
 
 **Does the next unit of compute buy more as learning or search?**
 At a 50k deployment reference, [one practice pass and
