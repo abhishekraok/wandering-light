@@ -114,3 +114,51 @@ as a starting point.
   consistent, varying mapping. No access to the grade
   during solving, no dev or locked test. Evidence
   prefix `elem` in `checkpoints/learning-value-20261221/`.
+
+## There is just enough room to test the idea
+
+**On 1.46% of all requests, search returned no
+answer and consistent inner examples exist.** Here and
+in the table the denominator includes solved requests
+as well. Every eligible miss permits varying outputs
+on some route. On 4+ the possible recovery is 3.37
+points.
+
+| Route | Already solved | Missed | Wrong | Eligible |
+|---|---:|---:|---:|---:|
+| Element | 2.19% | 0.62% | 0.55% | 3.36% |
+| With position | 2.58% | 1.09% | 0.67% | 4.34% |
+| With shared argument | 1.72% | 0.58% | 0.47% | 2.78% |
+| Zip | 0.08% | 0.16% | 0.19% | 0.44% |
+| Filter | 1.45% | 0.02% | 0.49% | 1.95% |
+| Filter with shared argument | 1.53% | 0.00% | 0.47% | 2.00% |
+| Any | 6.14% | 1.46% | 1.41% | 9.01% |
+| Any varying | 5.68% | 1.46% | 1.23% | 8.38% |
+
+The rows overlap. A position can always be supplied
+even if the solution ignores it. Consistency on the
+given pairs need not imply that an affordable program
+exists, or that one will generalize. Checked synthetic
+cases including duplicated elements and conflicting
+labels. See `launch/elemtest.py`, `elem-proof.log` and
+`elem-results.json` in the same directory. Training
+sources and orders together, 2026-12-26 Pacific.
+
+### Before solving the smaller problems
+
+Retry only ordinary misses at 100k on tune, using
+order zero of the same ungraded learner. Prefer plain
+map, then map with another argument, zip, map with
+position and filters. Keep distinct inferred pairs in
+order and take up to the native example limit. Share
+the extra attempts among eligible routes. Charge a
+full visible recheck across the original inputs for
+each proposal. Drop any that fail, including omitted
+examples. Run separate controls with the original
+prices and with equal prices inside the loop. All
+three see the same outer solver. Give ordinary search
+10%, 25% and then 50% or more extra work until it
+covers both clocks. Require a positive change from
+recomputing prices to credit using the inferred
+question for guidance. Check all eligible misses for
+coverage and independently replay submissions.

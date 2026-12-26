@@ -322,6 +322,17 @@ inputs. Direct application of its learned functions to
 the original inputs could not solve the request.
 [Figure](../reports/learning-value-20261221/beyond-direct-reuse.png)
 
+[Restricting new functions to the original inputs](../hypotheses/traced-calling-learned-functions.md#operating-on-original-inputs-retains-most-of-the-gain)
+leaves 74.88% vs 75.01% unrestricted, with little
+change in cost. Requiring a learned call to come
+last in forward search drops the score to 72.84%.
+A call can then displace another expression with
+the same value that could have continued. [Letting
+the other expression continue](../hypotheses/traced-calling-learned-functions.md#a-second-route-restores-most-of-the-loss)
+recovers 70.15% of the loss, to 74.36%. A gap of
+0.65 points [0.16, 1.17] remains.
+[Figure](../reports/learning-value-20261221/calling-functions.png)
+
 [Learning just adjacent operations and repeated arguments](../hypotheses/traced-inventing-small-functions.md#adjacent-operations-retain-much-of-the-gain)
 reaches **74.85%** on excluded sources, against 73.97%
 for whole answers made callable. It retains 86.67% of

@@ -147,3 +147,51 @@ from entering the rest of search.
   processes and check deployment costs, but make no
   speed claim. No dev or locked test. Prefix `alias`
   in the same directory.
+
+## A second route restores most of the loss
+
+![How call restrictions interact with value reuse](../reports/learning-value-20261221/calling-functions.png)
+
+**The original loss exaggerated the need to compose
+learned outputs.** Restoring a legal continuation
+recovers 70.15% of the loss from putting learned
+functions last. The gain minus half of the original
+loss is +0.44 points [0.07, 0.82]. A smaller gap of
+0.65 points [0.16, 1.17] remains against unrestricted
+search. The intervention changes which other candidates
+get tried too. This is the cost of the restriction in
+this search, not a count of uniquely necessary calls.
+
+| Uses allowed | One route | Keep another | Change in points [95%] | 4+ change | Wrong after | Collision | Used in a correct program |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Last forward step | 72.84% | 74.36% | +1.53 [0.94, 2.17] | +2.62 | 18.35% | 57.28% | 8.54% |
+| Inputs and last | 72.63% | 73.91% | +1.28 [0.74, 1.85] | +2.01 | 18.96% | 59.17% | 10.30% |
+| No adjacent calls | 75.03% | 75.09% | +0.06 [0.00, 0.15] | +0.14 | 17.88% | 56.10% | 0.69% |
+
+A collision means a request where search encountered
+a value it could use more widely than the representative
+it had already kept. The last column gives the share of
+correct paths using such an extra representative.
+Changes use unrounded scores.
+
+* Without forward uses, keeping both routes changes
+  8.36% of submitted paths or abstentions. The gains
+  by order are +1.61, +1.51 and +1.46 points. At 4+
+  the corrected score of 58.57% still trails full by
+  1.40 points [0.38, 2.53]. With both restrictions
+  the overall gap is 1.10 [0.51, 1.72]. Blocking
+  adjacency alone leaves no clear gap.
+* Equal 100k attempts. Against unrestricted deployment
+  the corrected last-only run uses 7.18% more CPU and
+  6.22% more elapsed, both restrictions use 4.74% and
+  4.32% more. No timing claim. Disabling the additional
+  route reproduced the earlier paths and work counts.
+  Unrestricted search was unchanged. Verified charges
+  and legal uses on synthetic cases, checked returned
+  trees, and independently regraded all runs.
+
+See `launch/usealias-src/`, `launch/aliastest.py`,
+`usable-values.log`, `audit-alias*.json`,
+`alias-verified.json` and `launch/plot-calling-functions.py`
+in `checkpoints/learning-value-20261221/`. Excluded
+training sources, 2026-12-26 Pacific.
