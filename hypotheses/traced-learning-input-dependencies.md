@@ -203,3 +203,22 @@ lower bound vs chance. Keep the earlier controls.
   claim, and check the transferred estimator separately
   from fitting to intermediate values. No dev on the
   basis of this diagnostic.
+
+## Full columns retain most of the signal
+
+The compact model using original input labels ranked the
+useful partial result first 66.61% of the time [64.21%,
+68.98%]. Learning directly from other intermediate results
+reached 70.32% [68.04%, 72.58%]. On equal-priced pairs
+these reached 68.37% and 71.87%. Restricting the model
+to the first example cut the overall rates to 57.71%
+and 58.95%. Neither clears the 60% screen.
+
+Advance the average over the entire column plus the
+collision bit. Normalize the score by the empirical mean
+and standard deviation on the original feature rows, or
+both columns of the observed training comparisons for
+a preference fit. No proposal is penalized before
+materialization. Keep the first-example modes out of
+the live comparison. See `launch/{value_table.py,vtbase.py}`,
+`vc1.json`, `vc1.log` and `vc1-*.npz`.
