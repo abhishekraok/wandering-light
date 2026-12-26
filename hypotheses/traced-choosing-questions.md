@@ -232,3 +232,37 @@ audit in `interrupted-qd1/` and reran the audits from complete
 search records. Only complete cells enter any comparison.
 See `launch/{practice-new-orders-qd.sh,resume-orders-qd.sh,qdstats.py,qdlive.py,plot-practice-orders.py}`,
 `qd-all.json`, `qd-live-vocab.json` and `audit-qd*.json`.
+
+### What labels does a selected history help predict?
+
+**Before comparing transfer within training, 2026-12-25 Pacific.**
+Look ahead one batch using the existing histories. For each
+choice of practice, fit the ordinary price model with fixed
+primitive vocabulary and predict the operations in the *same*
+next batch of correct full-practice solutions. Expand learned
+functions and ignore reads, which have a fixed price. Do
+not use the last batch to train a predictor of an earlier one.
+Drop the first batch, when there is no history. Each new
+source is still unseen, and the teacher that produced its
+target knows earlier full practice. This biases the diagnostic
+toward full practice.
+
+Keep two versions. In one, learn from the answers the
+selected learner actually earned. In another, replace these
+answers with the full learner's answers on the selected
+questions, failures included. The second controls for
+changing search success and labels after early selections.
+It gives up the live cost interpretation. Compare mean
+negative log probability per priced operation, and per
+operation in 4+ programs, relative to a random half. Also
+check the pure frequency estimate. No new grading or solve
+claim from this replay.
+
+If information plus yield helps by representing useful
+conditioning evidence, it should bring down conditional loss
+vs random and yield alone in both versions, with a larger
+gain than on marginal frequency alone. An advantage only
+in the live version would point toward a change in which
+answers earlier practice made available. A gain for full
+practice despite its similar solve rate would warn against
+choosing practice by imitation loss alone.
