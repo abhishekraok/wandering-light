@@ -281,3 +281,47 @@ of these diagnostics captures how the solver ranks paths through
 different nodes. A gain only over the whole vocabulary would
 suggest most transfer repeats a known constraint. Keep the
 live test either way.
+
+## Transferring the method to a different machine
+
+**The useful description differs on the two machines.** For
+the stack, probing what operations do still works with just
+anonymous comparisons. The original features for the request
+plus anonymous effects cut overall loss 1.54% and rare action
+loss 5.50%. With signatures too, the reductions are 1.65% and
+5.69%. Shuffling effects within signature leaves just 0.36%
+and 1.84%. With both sides anonymous, sharing signatures and
+effects cuts loss 2.38% and 5.86% over independent anonymous
+prices. That still leaves 4.36% higher overall loss than
+independent prices on the original features. A fresh probe
+seed gives reductions of 1.46% and 5.38% with the ordinary
+request representation, 2.25% and 5.65% with anonymous requests.
+
+For the typed machine, declared types already predict the
+right request distribution well. On original and changed goals,
+rare operations supply 18.44% and 18.72% of labels. Previously
+unseen ones supply 1.89% and 2.37%. All original model digests
+match on replay. These are relative loss reductions over the
+next batch, averaged over orders before taking ratios.
+
+| Action descriptor | Original | Rare | Changed | Rare |
+|---|---:|---:|---:|---:|
+| Inputs and outputs by type | 7.62% | 21.64% | 6.96% | 23.65% |
+| Anonymous effects | 3.76% | 10.50% | 3.48% | 10.30% |
+| Both | 6.88% | 15.97% | 6.53% | 16.52% |
+| Both, effects shuffled within type | 6.40% | 14.33% | 6.07% | 15.20% |
+
+![Forecast after filtering](../reports/learning-value-20261221/typed-forecasts.png)
+
+Even among operations accepting the same input type, the
+signature model cuts rare label loss 17.88% and 19.42%. Fix
+both types and it still cuts 10.96% and 11.70%. An operation
+with less evidence borrows more from its peers, so even
+identical descriptors can change the ranking within a type.
+The search also orders partial programs at different types.
+Only a live comparison measures whether these forecasts help.
+
+See `checkpoints/learning-value-20261221/`,
+`launch/{anonymous_effects,typed_transfer,typed_narrow}.py`,
+`akt{0,1}.json`, `typet.json` and
+`typen-{input,output,both}.json`.
