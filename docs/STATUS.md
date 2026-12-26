@@ -123,11 +123,14 @@ The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16
 
 ## Future work
 
-* [Check a practice solution on one spare example](../hypotheses/traced-counterexample-teacher.md#a-practice-request-can-supply-its-own-test).
-  On tune this raises 70.79% to 73.20% with 22.13% less CPU
-  and 18.80% less elapsed, using only displayed examples.
-  Compare to external verification and learning every fit
-  on disjoint sources at covered costs.
+* [Self-tests](../hypotheses/traced-counterexample-teacher.md#self-tests-buy-search-at-short-deployment-budgets)
+  improve the quality of training answers but lose at
+  equal deployment limits on excluded sources. At a
+  10k reference, holding back half the examples pays
+  for longer search and raises 70.48% to 73.02%.
+  There is no clear gain at 50k. Compare to ordinary
+  shorter practice, ignoring the check, and [checking
+  between batches](../hypotheses/traced-counterexample-teacher.md#can-internal-checks-teach-the-next-batch).
 * Check [learning when to apply new functions](../hypotheses/traced-pricing-compositions.md#before-checking-excluded-sources)
   with no extra fitted weights, and [retaining context
   only after reuse](../hypotheses/traced-first-prices.md#can-the-learner-wait-before-allocating-memory).

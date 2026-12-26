@@ -1862,3 +1862,106 @@ in the functions the solver invents.
   excluded sources. Keep the distinction between learning
   to filter and searching on fewer examples. No dev.
   Evidence prefix `hss` in the same directory.
+
+## Self-tests buy search at short deployment budgets
+
+![With a 10k reference all the self-test variants can buy enough search to win, with 50k the changes are small](../reports/learning-value-20261221/self-test-cost.png)
+
+**The gain at equal attempts did not transfer.** On
+excluded training sources the primary omission loses
+0.68 points [−1.33, −0.05] to accepting all shown fits
+at 50k. At 4+ it loses 1.40 points. Spending the
+savings buys 62.5k and brings the change to −0.10
+[−0.76, 0.58]. Against external verification it buys
+100k. The change is −0.24 [−1.14, 0.68], missing the
+one-point margin. No self-test clears that margin
+against external verification at this budget.
+
+| Training rule | Same 10k | Same 50k | 4+ at 50k | CPU vs all at 50k | Elapsed |
+|---|---:|---:|---:|---:|---:|
+| Accept all shown fits | 70.48% | 73.89% | 58.01% | — | — |
+| External verification | 70.87% | 74.72% | 59.83% | +17.10% | +6.48% |
+| Leave one out | 69.90% | 73.21% | 56.60% | −5.98% | −1.63% |
+| Search a random half | 70.29% | 73.31% | 56.46% | −20.04% | −15.27% |
+| Search the shortest half | 68.10% | 71.94% | 54.92% | −33.27% | −24.50% |
+
+**The smaller reference budget changes the decision.**
+With the cost of external verification and 10k search,
+omitting one example buys 40k and raises 70.87% to
+72.97%, +2.09 [1.01, 3.19]. The random half buys 80k.
+It reaches 73.99%, +3.12 [1.84, 4.41] and raises 4+
+from 53.65% to 58.01%. It uses 15.51% less CPU and
+7.74% less elapsed. Wrong answers rise from 15.64% to
+18.75%. The shortest half buys 160k and reaches 73.70%.
+With the cheaper all-fits control as reference the random
+half buys 40k and raises 70.48% to 73.02%, +2.53
+[1.43, 3.63]. At the 50k all-fits reference it buys
+100k, a change of +0.39 [−0.53, 1.29].
+
+The entries use the largest tested cap **within** both
+cost limits. A more expensive rung can mislead. Against
+external verification at 50k the random half at 200k
+takes almost the same CPU but 4.62% more elapsed.
+The first cap covering both is 400k, 31.51% more CPU
+and 29.86% more elapsed. Use neither as an affordable
+gain. All intervals pair by generating source and hold
+timings fixed. Single timing per cell. In particular
+an elapsed margin of 0.05% for the primary omission
+against all fits at 10k is not robust.
+
+### The filter works on training examples
+
+The archived labels were checked after the grid closed.
+Across complementary fits, verification precision when
+omitting one ranges from 82.16% to 83.53%, compared
+with 78.51% to 80.25% for accepting everything. It
+keeps 95.72% to 95.88% as much correct material. So
+it consistently raises precision even when it loses
+downstream. Compared with the all-shown submissions,
+99.76% of its accepted programs are identical and it
+excludes 8.56% of answered requests. Only 39.35% of
+those excluded answers were correct. For the random
+half the corresponding figures are 99.04%, 31.05% and
+62.46%. These filters mainly change **which** answers
+are learned. Each request occurs in overlapping training
+sets. The pooled rates also match the original single
+harvest because no submitted program depends on earlier
+training in this setup.
+
+See `launch/{hofold.py,hodiag.py,plot-self-test-cost.py}`,
+`hof*-train.json`, `hof{10,50}-read.json`, `audit-hof*.json`,
+`hof-filter.json`, `hold-filter.json` and
+`self-verify-folds-hof.log`.
+
+### Before comparing breadth of evidence with depth of search
+
+To attribute a gain to internal testing, compare two
+simpler explanations.
+
+* Perhaps there is too much search in practice. Repeat
+  the full-visibility and external controls with 25k or
+  50k practice attempts in place of 100k. Keep the
+  lifted vocabulary and joins throughout. The [earlier
+  50k pass](#one-pass-and-a-larger-deployment-on-excluded-sources)
+  used neither in practice. Keep all sources, visible
+  checks and fits as above, changing only practice depth.
+* Perhaps *searching on fewer examples* is enough.
+  Using the same one-omission and half-omission fits
+  at 100k, learn even from the programs failing the
+  internal check. Use all shown features as before.
+  Pay for the check in both arms, so only the training
+  decision differs. Test at the same deployment caps.
+* Use the same excluded groups and training-inclusive
+  10k and 50k references as above. Give each depth
+  control 50%, 100% more search then double until it
+  covers each reference on both clocks. Compare at the
+  last affordable tested caps. Keep 10k as the target
+  here, where omitting half helped. I predict 50k
+  practice with all examples will be competitive
+  and checking the half will matter at equal limits.
+  Before crediting the check require a positive paired
+  95% lower bound and higher 4+ for the random half
+  over both ignoring its test at the same cap and
+  the shorter 50k practice at the all-fits budget.
+  Report the 25k control and external verifier reference
+  too. No dev. Evidence prefix `hdp`.
