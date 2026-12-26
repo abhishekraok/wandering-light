@@ -688,3 +688,53 @@ elapsed are covered. Require a positive lower paired
 95% bound by request on each stream. Attribute a gain
 to inheritance only if it also beats matching controls.
 Use discovery only. Evidence prefix `tg`.
+
+## Price inheritance passes the memory screen on tune
+
+![Comparing live search with the same library](../reports/learning-value-20261221/smaller-learner.png)
+
+**Keep the prices of the parts.** A new function inherits
+the sum or the mean of their conditional weights. In both
+cases the learner discards 80.06% of its numerical training
+state. Summing gives the same 69.07% and 72.16% as
+retaining request sums for all candidates. Averaging loses
+0.34 points at 10k and ties at 50k. Retaining just
+frequencies loses 2.06 and 0.69 points. The interval for
+the mean at 50k is [−1.74, 1.65]. A tie on tune leaves
+room for a meaningful loss.
+
+Keeping the separate context estimate and adding the mean
+in proportion to its shrinkage also qualifies for further
+testing, with no storage benefit. This gives +0.69 points
+at 10k, +1.03 [0.00, 2.27] at 50k and +0.88 on longer
+programs at 50k. Neither using the demonstrations directly
+nor rotating them beats counts at both limits. No panel
+replication for those rules. The mean and sum need no
+demonstrations.
+
+These are comparisons of bounded learners. With no new
+functions, scores were 65.29% and 70.79%. The archive
+rewriter trained with the standard representation reached
+71.82% and 74.57%. It cost 27.75% more total elapsed at
+50k, with several differences besides memory. The repeated
+context and count controls match on programs and attempts.
+Every grade replayed. See `nd-parity.json`,
+`launch/{ndfit.py,parts.py,ndproof.py}`, `nd{10,50}-proof.json`,
+`parts{10,50}-proof.json` and `audit-{nd,parts}*.json`.
+
+### Before testing the smaller learner on excluded sources
+
+Repeat at 10k and 50k with the same excluded groups,
+fresh fitting per fold and the existing 100k harvest.
+Keep the mean as the primary inheritance comparison.
+Compare it with summing, the combined predictor, the
+original context sums, counts alone, shuffle and no
+functions. Measure the gap to the original at both limits,
+include 4+, and compare the sum of retained numerical
+state separately from deployed weights. Expect the mean
+within half a point at both caps and more than half the
+state saved. A practical memory gain needs that result
+and no slowdown over 5% on either full clock. Require
+the same for summing. Report uncertainty about the
+accuracy margin. Retain the stricter solve and cost
+tests above to claim a gain in solve rate. Prefix `ndf`.
