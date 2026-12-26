@@ -534,3 +534,32 @@ registered comparison. No further dev selection.
   excluded training groups and give the cheaper method 25%,
   50%, 100% more work then double further to cover both costs.
   Charge discovery once if used at any point.
+
+### Predicting the same accepted paths
+
+The most likely actions change substantially with the question.
+They change little in aggregate with the solver that produced
+the training data. Among verified tune paths from the earlier
+corrected policy with handwritten joins, conditional prices
+cover 69.33% of actions with their eight highest predictions
+after self-taught training. Marginal frequencies cover 38.17%.
+For forward training the comparison is 69.67% vs 37.89%.
+
+| Search while collecting submissions | Top-8 recall | Recall on 4+ | Relative action likelihood vs forward |
+|---|---:|---:|---:|
+| Forward | 69.67% | 64.23% | reference |
+| Self-taught joins | 69.33% | 62.95% | +6.02% [−3.31%, +19.30%] |
+| Handwritten joins | 69.28% | 63.23% | +7.98% [−2.96%, +23.74%] |
+| Shuffled joins | 70.11% | 64.66% | +11.50% [+1.20%, +25.78%] |
+
+The self-taught minus forward difference in recall is −0.34
+points [−2.19, +1.64]. Use the same base operations for every
+model. Normalize over them before rounding and weight each
+operation occurrence equally. Geometric likelihood ratios
+average log differences across orders. Resample source groups
+with all their orders together. The wide intervals warrant a
+[check for extreme predictions](traced-uncertain-predictions.md).
+This is an analysis of the teacher's verified answers, not a
+solve comparison or an estimate of the difficulty of its misses.
+See `launch/crosspredict.py`, `cross-predict.json`,
+`audit-ea50.json` and `ea50-hand.rows.jsonl`.

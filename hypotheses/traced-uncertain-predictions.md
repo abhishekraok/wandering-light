@@ -1,0 +1,54 @@
+# When should the learner distrust its own prediction?
+
+## Before testing unfamiliar questions, 2026-12-25 Pacific
+
+The [prediction diagnostic](traced-learning-without-requests.md#does-backward-search-teach-a-better-forward-policy)
+found that training with backward steps raised geometric likelihood
+of actions in a common held-out solution set by 6.02% relative
+to forward training. The source-paired interval spans −3.31% to
++19.30%, even though top-8 recall differs by just −0.34 points.
+Check whether rare extreme predictions dominate likelihood, and
+whether spending less attention on a learned score when it is
+least reliable can improve search.
+
+[Online nonlinear ridge regression](https://proceedings.mlr.press/v98/gaillard19a.html)
+includes the current input in the normal matrix before predicting.
+Try this in the [streaming estimator](traced-stream-statistics.md).
+With standardized question features x, regularized covariance A
+and total action mass N, the ordinary conditional logit shift is
+xW. Adding the contribution of one unlabeled action at x to A
+would change it to xW / (1 + h), where h = x A⁻¹ xᵀ / N.
+Hold centering, scale, priors, action frequencies and effective
+sample size fixed. Apply the adjustment separately to each request.
+No updates between evaluation requests. This adapts a prediction
+rule, with no assumption that a regret bound transfers to search.
+
+* Begin with the ungraded order-0 model with self-generated
+  backward steps. Recover A from its own submitted paths. Check
+  whether the highest-leverage decile has higher loss and more
+  concentrated predictions than the rest on the same independent
+  teacher paths as the previous diagnostic. Evaluate a unit
+  update and weights 4 and 16. Compare to globally scaling by
+  the average shrinkage on the training features, to replacing
+  A by a diagonal matrix, and to a direct limit on the largest
+  increase in log odds, using factors of 16 or 64. Keep prices
+  normalized, the model's own vocabulary, and ordinary rounding.
+  Use shown pairs only for features. No fitting to tune.
+* First use action prediction, then run on tune at 10k and 50k.
+  Use lazy evaluation, caching, lifted vocabulary and 10% learned
+  joins. Expect the largest change on difficult questions and
+  at short budgets. If the loss changes only on outliers and
+  action rankings rarely change, do not infer better search from
+  a smaller loss. Require a point gain with positive 4+ at one
+  budget and no more than half a point lost at the other, or 10%
+  less solver CPU at equal or higher accuracy. Require a gain
+  over a global adjustment to credit the adaptation.
+* For a promising variant confirm on other orders and held-out
+  training groups before consideration for dev. Use source-paired
+  intervals, independent grading and rotate close timings. Charge
+  construction, storage, inference and search. Increase a cheaper
+  cap by 25%, 50%, 100% then double to cover total CPU and monotonic
+  elapsed. Compare the first covered budget. Leave test closed.
+
+Evidence under `checkpoints/learning-value-20261221/` in the main
+checkout.
