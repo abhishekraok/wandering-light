@@ -162,6 +162,17 @@ the difference becomes uncertain.
 
 [Reuse and cost](../reports/learning-value-20261221/repair-paid.png) · [Record](../hypotheses/traced-learning-from-corrections.md#spending-the-correction-budget-on-search-2026-12-25-pacific)
 
+### Dividing work between practice and deployment
+
+A forward learner that practises on a random half of the
+questions can spend eight times as many attempts on new ones.
+It goes from 70.84% at 10k to 73.63% at 80k while saving
+12.01% CPU and 3.60% elapsed on excluded training sources.
+At a 50k reference, halving practice depth on every request
+raised 73.89% to 74.59%. Neither budget favored choosing
+the half by estimated information and chance of solving.
+[Comparisons including training and reuse](../hypotheses/traced-choosing-questions.md#less-practice-per-question-beats-the-chooser-2026-12-26-pacific)
+
 ### Learning backward steps, prices and functions without grades
 
 On first encounters in the training stream, learning from ungraded

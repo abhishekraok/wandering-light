@@ -136,14 +136,13 @@ locked test closed.
    [reuse](../hypotheses/traced-learning-from-corrections.md#a-longer-useful-life-changes-the-training-decision)
    explicitly in future comparisons. Its value differs
    between corrections and more extensive practice.
-2. [Spending less on practice](../hypotheses/traced-choosing-questions.md#before-estimating-the-effect-of-reuse-2026-12-26-pacific)
-   by halving search depth on every question raised
-   accuracy from 73.89% to 74.59% with twice the search
-   on excluded groups. Selecting half the questions did
-   worse at 73.49%. Finish the comparisons against random
-   selection, a [short stream](../hypotheses/traced-practice-horizon.md)
-   and the stronger multipass reference, accounting
-   for the duration of deployment.
+2. [Shortening practice](../hypotheses/traced-choosing-questions.md#less-practice-per-question-beats-the-chooser-2026-12-26-pacific)
+   buys a gain over the corrected forward learner. At
+   the 50k reference use 25k on every question. At the
+   10k reference a random half also works well. Neither
+   reliably beats multipass or justifies a learned selector.
+   Compare against a [short stream](../hypotheses/traced-practice-horizon.md)
+   and check how many deployments the savings last.
 3. [Extra examples](../hypotheses/traced-practising-on-new-inputs.md#disagreement-does-not-transfer-as-a-selection-rule)
    help a neural learner on excluded sources, but random
    examples work about as well. The original policy wins

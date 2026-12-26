@@ -476,3 +476,116 @@ Predict that shortening practice uniformly suits a
 short deployment but the ordering changes with reuse.
 Use paired source intervals and distinguish projected
 outcomes from actual runs. No new search or dev access.
+
+## Less practice per question beats the chooser, 2026-12-26 Pacific
+
+[Which cuts survive when training and deployment must both fit?](../reports/learning-value-20261221/practice-depth.png)
+
+**With a 50k deployment reference, keep the questions and
+reduce the search on each one.**
+A weighted half chosen for information and predicted yield
+scored 73.49%, below both a random half by 0.55 points
+[−1.16, 0.05] and shorter practice on every question by
+1.10 [−1.82, −0.39]. Only the second difference is clear.
+A cheaper alternative to correction is to drop mistakes.
+That has a 0.23 point lead [−0.26, 0.71] over shorter
+practice at this resolution. All numbers use independently
+trained policies on groups excluded by generating program.
+
+| Practice | Deployment | Solve | 4+ | CPU change | Elapsed change |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Correct at 50k | 50k | 73.89% | 58.99% | — | — |
+| Chosen half | 100k | 73.49% | 57.96% | −15.38% | −7.21% |
+| Information alone | 100k | 73.91% | 58.33% | −10.84% | −3.99% |
+| Random half | 100k | 74.04% | 58.01% | −18.07% | −7.68% |
+| Correct at 25k | 100k | 74.59% | 59.93% | −7.52% | −4.18% |
+| Drop mistakes | 100k | 74.82% | 59.93% | −8.51% | −4.15% |
+| Imitate every fit | 100k | 74.69% | 59.78% | −9.75% | −5.07% |
+
+All rows start at equal prices, learn from a forward stream
+and use learned backward steps at deployment. The single-pass
+training cost includes grouping, search, grading and learning.
+Each row also pays for discovering backward steps once per
+learner and for a complete graded deployment. The imitation
+learner ignores grades but its measurements here still include
+them. Median job sums include all folds per order.
+
+At 100k shorter practice improved by +0.70 points [0.16,
+1.25] over the full learner. It still fits every order
+individually. Taking grouping out of both bills leaves
+the same result. At the first cap above **both** costs
+(200k), scores were 74.65% for the chooser, 74.87% for
+information, 75.06% for random and 75.53% for shorter
+practice. None of these last scores fits the budget.
+
+### What changes with a smaller search allowance?
+
+[Measured short deployments](../reports/learning-value-20261221/practice-short-deployment.png)
+
+**At a 10k reference, random half practice works well.**
+The shorter search on every question also helps, but
+doubling its affordable deployment cap to 80k exceeded
+the CPU allowance by 0.98% even though it fit elapsed.
+Do not treat the ordering at this boundary as stable.
+
+| Practice | Last affordable | Solve | 4+ | CPU change | Elapsed change | First covering at 160k |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Full | 10k | 70.84% | 53.89% | — | — | — |
+| Chosen half | 80k | 73.31% | 57.72% | −10.73% | −3.47% | 74.38% |
+| Information alone | 80k | 73.52% | 57.87% | −5.74% | −0.69% | 74.59% |
+| Random half | 80k | 73.63% | 57.63% | −12.01% | −3.60% | 75.00% |
+| Correct at 25k | 40k | 73.08% | 57.96% | −8.22% | −4.04% | 75.29% |
+
+The random half gains 2.79 points [1.91, 3.70] overall
+and 3.75 [1.90, 5.67] on 4+. The chooser gains 2.47 [1.61, 3.33]
+over full practice but trails the random half by
+0.32 [−0.90, 0.25]. With a common cap that fits every
+order individually, only information alone falls back
+to 40k, scoring 72.07%. There is no evidence for paying
+to select requests by these rules.
+
+### Comparing against the stronger learner
+
+Using the [multipass learner](traced-counterexample-teacher.md)
+with its own library and handwritten joins as the 50k
+reference gives a larger allowance. It scores 75.69%
+overall and 60.96% at 4+. With 400k attempts, the chooser
+scores 75.43%, information alone 75.52%, random 75.65%
+and uniform shorter practice 76.21%. The last method
+gets 62.36% at 4+ and saves 16.41% CPU and 6.14% elapsed.
+Its gain of 0.52 points [−0.49, 1.55] fails the solve
+criterion. First covering at 800k gives 76.13%, 76.15%,
+76.20% and 76.62% respectively. Keep the stronger control.
+These comparisons change multiple parts of the learner.
+
+### Does the advantage depend on how often the policy is used?
+
+These are **projections** from mixing adjacent measured
+caps in proportions set by both clocks. One deployment
+uses the measured request distribution once. Keep
+the same distribution for longer service and divide
+training cost by the reuse factor. With the 50k forward
+reference and costs averaged over orders, 25k practice
+scores 74.93% for one deployment (+1.04 [0.47, 1.62]),
+73.60% for ten (−0.29 [−0.72, 0.13]). The chooser drops
+from 74.22% to 72.41%. Against the multipass budget,
+shorter practice changes from +0.63 [−0.39, 1.66] to
+−1.54 [−2.51, −0.57]. Imposing both clocks for each
+order gives +0.60 and −1.59 on that last comparison.
+
+At the 10k reference the projected gain of the random
+half falls from 3.54 to −0.37 points over the same
+horizons. The 25k practice comparison at ten deployments
+changes sign depending on the cost rule, +0.52 averaged
+or −0.51 imposing the budget on each order. That estimate
+is too sensitive to nominate a deployment policy.
+
+The original reporting step lacked the clock comparison
+helper after all jobs and independent replay finished.
+Restored it and recomputed both reports on the same
+outputs. Source intervals keep all presentation orders
+of a source together and do not represent timing noise.
+See `launch/{select-folds-qf.sh,qfsched.py,qfread.py,recheck-qf.sh,qfsens.py,qflottery.py}`,
+`qf{10,50}{,-proof}.json`, `qfs{10,50}.json`, `qfl{10,50}.json`,
+`qf50-{proof,validated}.log`, `qf10-proof.log` and
+`audit-qf*.json` in the campaign directory.
