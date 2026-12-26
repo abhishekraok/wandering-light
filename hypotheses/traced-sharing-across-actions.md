@@ -73,3 +73,78 @@ questions or execution at inference.
 
 Private artifacts under `checkpoints/learning-value-20261221/`
 in the main checkout.
+
+## Forecasting rare operations, 2026-12-25 Pacific
+
+![Log loss by type of evidence shared](../reports/learning-value-20261221/borrow-effects.png)
+
+**The machine can supply useful priors for actions with
+little or no experience.** Sharing by properties of the
+transformations lowers log loss by 6.25% for rare actions.
+The drops are 6.05%, 5.77% and 6.94% in the different
+orders. Using another seed for generating examples gives
+5.94%. The improvement in predicting never-used actions
+also survives. In absolute terms most such actions still
+rank poorly.
+
+| Decrease in log loss | Overall | Rare | Unseen | 4+ | Rare, fresh panel |
+|---|---:|---:|---:|---:|---:|
+| Signature | 0.37% | 2.52% | 4.18% | −0.19% | 2.32% |
+| Equal outcomes | 0.57% | 1.88% | 3.35% | 0.45% | 1.76% |
+| Properties | 1.87% | 6.25% | 7.42% | 1.09% | 5.94% |
+| Properties, half strength | 1.44% | 3.60% | 4.10% | 1.08% | 3.45% |
+| Properties permuted within signature | 0.37% | 1.50% | 1.71% | −0.21% | 1.85% |
+
+The history uses ungraded submissions. The effect on
+overall log loss is positive in every order. Changing
+only the original shrinkage mass to 4, 8, 32 or 64
+**increases** overall loss by 14.94%, 3.42%, 2.55% or
+7.80% respectively. With a corrected history sharing
+properties still helps, by 2.18% overall and 6.25% on
+rare operations. The same changes using fresh panels
+are 2.05% and 6.02%. Rarity means no more than four
+uses in the history. Signatures include result type
+inferred by execution, so that control can also change
+with the seed.
+
+All training digests reproduced. Removing the target
+action's statistics by a rank-one update agrees with
+brute force and zero transfer reproduces the original
+weights. These are forecasts on paths found by the
+original solver. Better forecasts could prioritize
+the wrong computations. Follow through on live testing.
+
+See `launch/{action_study.py,action_features.py,related_actions.py,test_action_features.py,test_related_actions.py,plot-borrow-effects.py}`,
+`aks{0,1}.{json,time,log}`. The diagnostics ran on
+separate cores. Their timing does not establish the
+cost of a live learner.
+
+### What the solver needs to know about actions
+
+The properties mix general observations with the ordinary
+stack question encoder. Separate structural effects alone
+(validity, type, constant, identity and size relations),
+that encoder alone, and their combination. Compare using
+only the most generic observations by dropping tests for
+specific literals. Also use probes drawn from the machine
+itself. After each effect apply other operations where
+possible. Retain success, identity or collisions of their
+outputs, with no handwritten features about numbers or
+lists. This asks whether operations have similar uses if
+they support similar further computations. Use the same
+forecast criterion and fresh seed before considering a
+simpler method in the live comparison. Include a within-type
+shuffle. Keep the full property rule as primary.
+
+For live search start with order 0 and the ungraded
+forward stream. Compare full and half transfer, signature
+alone, shuffling within signature and a freshly timed
+ordinary learner. Train and deploy each version. Include
+the cost of deriving descriptors, use only past
+submissions, and leave the prices of learned functions
+unchanged. Check the budgets and grades from the stream
+as well as tune. For an arm passing the live screen,
+repeat across orders and with the corrected learner.
+If the final policy falls short, also examine first
+encounters during practice, where evidence is scarcest.
+Keep these objectives separate.
