@@ -713,3 +713,72 @@ No learning or adjustment on dev. No locked test.
   does not establish an advantage over verified learners
   or a new long-search ceiling. File prefix `ard`.
   2026-12-26 Pacific.
+
+## Functions help a learner trained from requests alone on dev
+
+![Learning functions beats learning search priorities alone. The gain over handcrafted search remains uncertain.](../reports/learning-value-20261221/requests-alone-dev.png)
+
+**The primary comparison is inconclusive. The function
+comparison passes.** The training procedure receives no
+solutions, grades, extra examples or external grouping.
+It uses programs it finds that match the visible pairs,
+including programs that would fail grading. The frozen
+model solves **64.50%** on traced dev after 25k practice
+and 100k deployment. This is a short, training-inclusive
+budget. It is a different comparison from the
+[longer dev run](traced-learning-without-requests.md#frozen-dev-transfer-with-training-charged-2026-12-25-pacific).
+
+| Method | Deployment | Solve | 4+ | Wrong | Learner CPU | Learner elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| Learn functions and prices | 100k | **64.50%** | **40.44%** | 19.06% | — | — |
+| Handcrafted search, median | 300k | 63.17% | 38.33% | 22.50% | −9.46% | −0.31% |
+| Handcrafted, every order | 400k | 63.50% | 39.00% | 22.83% | −27.89% | −20.54% |
+| Learn prices alone | 125k | 63.06% | 38.44% | 22.06% | −10.10% | −8.73% |
+| Equal prices, discovered joins | 200k | 58.17% | 34.00% | 23.67% | −15.73% | −9.23% |
+| Double practice depth | 50k | 63.94% | 39.11% | 17.78% | −0.94% | −1.73% |
+
+* Against handcrafted search the learner gains 1.33
+  points [−1.12, 3.76] while giving 3.44 points fewer
+  wrong answers [1.15, 5.71]. The difference at 4+
+  is +2.11 [−1.88, 6.04]. At 300k the elapsed margin
+  is narrow, with up to 7.93% more elapsed in a
+  particular order. Giving the control 400k covers
+  all orders. The changes are +1.00 [−1.51, 3.45]
+  for solve and −3.78 [−6.11, −1.44] for errors.
+* Against the ungraded learner that only learns
+  operation prices, functions gain **1.44 points**
+  [0.11, 2.80]. For 4+ they gain 2.00 [0.11, 4.05].
+  Errors drop by 3.00 points [1.51, 4.55]. The
+  confidence interval is conditional on the trained
+  policies. Changes by presentation order are +1.50,
+  −0.17 and +3.00. Costs fit in each order. At equal
+  100k limits the gain is 1.72 [0.40, 3.11] but the
+  learner takes 0.06% longer on median elapsed. This
+  comparison allows the new functions to influence
+  later practice as well as deployment.
+* Against keeping equal prices and using only the
+  discovered backward rules, practice gains 6.33
+  [3.72, 9.04]. Against double practice with half
+  the deployment allowance it gains 0.56 [−0.48, 1.63]
+  and makes 1.28 points more errors [0.06, 2.56].
+  The shorter practice comparison fits on median
+  costs only. This is weak evidence about the best
+  allocation of the ungraded budget on dev.
+
+Used complementary teaching and scoring sets checked
+by request ID and generating solution. The three trained
+policies per method use different presentation orders.
+Intervals are paired 95% bootstraps by generating source
+with orders kept together. Charged for visible-file
+projection and ID schedule, discovery where used,
+practice, search and grading. Independent audit outside
+the budget. Replayed every model from its visible inputs
+and submissions. At common limits the fixed manual
+solver reproduced the previous programs and work.
+No change after seeing dev. The locked test stays closed.
+
+See `launch/{arrival.py,ardlib.py,arrdev.py,plot-requests-alone-dev.py}`,
+`transfer-requests-ard.log`, `ard-verified.json`,
+`ardf0-input.json`, `audit-ard*.json` and the shared
+`zdx.json`, `ad-groups.json` and `folds.json` under
+`checkpoints/learning-value-20261221/`.

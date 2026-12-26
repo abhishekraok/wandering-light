@@ -167,8 +167,11 @@ locked test closed.
    shortening search on all questions raises 70.06% to
    72.82% at the 10k forward budget. At the 50k two-way
    budget, 73.63% becomes 74.62%. Both use less CPU
-   and elapsed. Check [learning from requests alone](../hypotheses/traced-practice-horizon.md#can-learning-from-requests-alone-beat-spending-it-all-on-search)
-   against the cost of more search.
+   and elapsed. On [traced dev without grades or solution metadata](../hypotheses/traced-practice-horizon.md#functions-help-a-learner-trained-from-requests-alone-on-dev),
+   learning functions reaches **64.50%** against 63.06%
+   for price learning with more search. CPU falls 10.10%
+   and elapsed 8.73%. Against handcrafted search at
+   63.17%, the solve difference is uncertain.
 3. [Extra examples](../hypotheses/traced-practising-on-new-inputs.md#disagreement-does-not-transfer-as-a-selection-rule)
    help a neural learner on excluded sources, but random
    examples work about as well. The original policy wins

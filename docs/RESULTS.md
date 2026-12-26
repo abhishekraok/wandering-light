@@ -290,6 +290,20 @@ update in isolation has an uncertain effect.
 
 [Figure](../reports/traced-open-search-20261220/growth.png) · [Record](../hypotheses/streaming-function-discovery.md) · [Run it](GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
 
+### Learning functions without solutions or grades
+
+The learner received visible requests in a shuffled order
+derived from ID alone. It kept its own matching programs
+as examples. On [traced dev](../hypotheses/traced-practice-horizon.md#functions-help-a-learner-trained-from-requests-alone-on-dev)
+the frozen function learner reached **64.50%** against
+**63.06%** for price learning with 25% more search,
+a gain of 1.44 points [0.11, 2.80]. Wrong answers fell
+from 22.06% to 19.06%. Including practice, the function
+learner saved 10.10% CPU and 8.73% elapsed. Against
+handcrafted search at 63.17%, the difference was
++1.33 [−1.12, 3.76].
+[Figure](../reports/learning-value-20261221/requests-alone-dev.png)
+
 ### Learning from submissions during use
 
 On traced training streams excluded from initial practice,
