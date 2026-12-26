@@ -184,3 +184,64 @@ No dev. See `launch/{twig.py,twig_test.py,twigrun.py,twigverify.py,twigtest.py,p
 `twig-preflight.log`, `parts-twig.log`,
 `twig-verified.json` and `audit-twig*.json`.
 2026-12-26 Pacific.
+
+## Can small steps build up to bigger inventions?
+
+Registered 2026-12-26 Pacific. Single-level pairs already
+[recoup much of the gain](#adjacent-operations-retain-much-of-the-gain).
+The deployed solver can use the new functions in
+larger programs. The learner still expands calls before
+looking for new functions. What if it can also **learn
+a function of a function** one edge at a time?
+
+* Keep the visible-only 25k training and 100k deployment
+  protocol. Now make the growing menu available during
+  practice. Test **expanded** (the same local rule applied
+  after expanding calls), **surface** (look for adjacent
+  operations before expansion, including learned ones)
+  and **union** (both sets). For surface and union also
+  count a previous definition once when it is used in
+  the submitted path. Keep the repeated-argument case
+  at both levels. Count each resulting pattern at most
+  once per submission.
+* Substitute old definitions immediately into the new
+  body, binding by hole index. Preserve the order of
+  arguments. A pattern key contains only primitives,
+  typed arguments and their occurrences. Discard a
+  pattern over the same eight-token limit, including
+  argument occurrences. This keeps a function valid
+  when a parent retires or its local ID changes.
+  Update primitive prices on the same expanded
+  submitted actions under every rule.
+* Check construction on synthetic examples and against
+  independently expanding concrete bindings. First look
+  at the original growing learner's training submissions
+  to see whether the new rule offers any eligible
+  compositions at all. Check how many definitions would
+  survive selection by the existing compression score.
+  This is only a diagnostic because those traces used
+  full induction. If none survive, compare just the
+  growing local, full and price learners. Otherwise run
+  all three local versions.
+* Primary comparison is union against expanded at
+  equal and covered cost. I expect some larger learned
+  definitions but only a small solve gain. Compare
+  surface separately, and include full induction and
+  price-only as before. Use fresh processes and verify
+  the two references against the earlier trajectories,
+  learned arrays and deployments. Include all preparation
+  and learning costs. Rotate launches and use the
+  median of order totals. Give cheaper controls 10%,
+  25%, 50%, 100% and then doubling extra search until
+  both clocks cover the target.
+* Use source-paired 95% intervals. Credit the extra
+  step for an improvement only if the lower bound
+  beats expanded at covered cost and 4+ improves.
+  For replacing full, keep the earlier half-point
+  margin, positive lower bound over prices and 5%
+  cost tolerance. For a storage claim require at least
+  25% less peak numeric candidate state than full.
+  Report how often the exported operations really
+  contain more than two primitives and appear on new
+  correct paths. No dev or locked test. Evidence prefix
+  `layer`.
