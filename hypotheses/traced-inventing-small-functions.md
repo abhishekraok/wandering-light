@@ -373,3 +373,119 @@ only chains were available, and those hurt.
   both clocks. Also report cumulative candidate events
   and the share of correct paths using an invention.
   Evidence prefix `solo` in the same directory.
+
+## Pairing earlier inventions matches full induction within half a point
+
+![Solves, larger calls and peak state for learning in steps](../reports/learning-value-20261221/building-on-inventions.png)
+
+**An invention can become part of the next one.** For
+example, the learner made `half(x) = div(x,2)`. It used
+`half(sum(xs))` in practice, then made the combination a
+single operation. On new requests it called that operation
+after taking absolute values, sometimes adding one to the
+result. The second operation still worked after the local
+number for `half` changed. Its body uses primitive operations.
+
+The simplest successful rule, **as written**, reads
+adjacent operations in the submitted program before
+expanding earlier inventions. It reaches **75.26%**
+against 75.13% for full induction, +0.13 points
+[−0.26, 0.52]. It meets the registered replacement
+and peak storage criteria. Evidence for improving
+solves by building on previous inventions is weaker.
+
+| Which operations are adjacent? | Solve | 4+ | Wrong | Larger functions | Used on correct paths | Peak candidate state |
+|---|---:|---:|---:|---:|---:|---:|
+| After expansion | 74.83% | 59.50% | 17.91% | 0.00% | 0.00% | 42.43% |
+| As written | 75.26% | 60.16% | 17.73% | 18.44% | 4.79% | 48.53% |
+| Union | 75.04% | 59.60% | 17.75% | 15.05% | 4.09% | 51.92% |
+| Full induction | 75.13% | 60.11% | 17.65% | 37.50% | 8.06% | 100.00% |
+| Prices only | 73.79% | 58.29% | 19.14% | — | — | — |
+
+Larger means more than two primitive operations.
+The next column is the fraction of correct submissions
+using such a function. With the as-written rule, 40.30%
+of correct paths use some learned function, and 10.58%
+of calls on correct paths use a larger one. A replay
+on the earlier full learner had already shown that
+these candidates can survive selection. The table uses
+fresh practice and deployment for each learner.
+
+* **Primary comparison.** Against expansion the union
+  adds 0.21 points [−0.13, 0.57] at 100k, and 0.11
+  [−0.24, 0.48] against 110k to cover both clocks,
+  tying 4+. The union passes the replacement test
+  against full, −0.08 [−0.43, 0.25]. Expansion alone
+  misses it at −0.29 [−0.78, 0.16].
+* As written gains 0.42 [0.06, 0.80] against expansion
+  at equal limits. The gain falls to 0.32
+  [−0.05, 0.70] at covered cost. It gains 1.46
+  [0.73, 2.19] over prices, with 2.08% lower CPU and
+  1.35% lower elapsed. Against full its changes by
+  order are +0.24, −0.05 and +0.19 points, with
+  0.05% less CPU and 0.27% less elapsed on medians.
+  It costs slightly more in some orders. No speed claim.
+* **Peak differs from final size.** As written
+  processes 55.82% of the candidate events and uses
+  51.47% less peak numeric candidate state than full.
+  Including the common price statistics, peak falls
+  40.82%. At the final update those combined statistics
+  occupy **18.31% more**. The full learner periodically
+  discards entries when the table fills. These are
+  sums of per-run peaks after submissions, excluding
+  object overhead. All have the same capacity.
+
+Training sources only. Practice at 25k followed by
+deployment at 100k unless noted. Replayed all submitted
+programs through an independent candidate constructor,
+checked learned arrays, recovered the previous full and
+price controls and independently graded deployments.
+Intervals resample sources with orders together. In
+`checkpoints/learning-value-20261221/` see
+`launch/{layer.py,layer_test.py,layerdiag.py,layerrun.py,layerverify.py,layertest.py,layerstate.py,plot-building-on-inventions.py}`,
+`layer-potential.json`, `layer-verified.json`,
+`layer-state.json`, `make-larger-layer.log` and `audit-layer*.json`.
+For the example see `layer00-surface.json`, `layer00-surface.rows.jsonl`
+and `layer00b100000-surface.rows.jsonl`. The earlier operation
+is `learn-11` and then `learn-8`, the later one `learn-60`.
+2026-12-26 Pacific.
+
+## What if capacity actually shrinks?
+
+Registered 2026-12-26 Pacific. The as-written learner
+hit a lower peak. Its last estimate was larger. Test
+a **hard limit** rather than counting on light demand.
+The [previous small-table experiment](streaming-function-discovery.md#transfer-with-actual-evictions)
+saw some loss with the standard estimator.
+
+* Give the as-written rule space for four candidates per
+  callable function, down from sixteen. Keep 96 callable
+  functions. Include full induction at both capacities,
+  the original as-written learner, and price-only.
+  Compare at the same ungraded 25k practice and 100k
+  deployment budgets as before. Recompute everything,
+  checking the original versions against the earlier
+  runs. Verify candidate sets, every update, prices,
+  decisions and deployments. Record final and peak
+  total numeric statistics, table sweeps and average
+  size of the exported library. Report changes on
+  longer requests and errors.
+* Primary prediction is that local induction preserves
+  more solves than full induction when space is tight.
+  Test the difference of changes with source-paired
+  95% intervals. Require its lower bound to be positive
+  and an advantage over equally small full induction
+  at covered cost before attributing a benefit to the
+  rule. A hard limit can help both.
+* For replacing the original full learner require at
+  least 25% lower peak **and** final numeric state and
+  no more than 5% extra CPU and elapsed time at equal
+  limits. At covered cost require a solve lower bound
+  above −0.50 points against the original full learner,
+  positive over prices, and better 4+ than prices. Apply
+  the same standards to small full induction. Sum costs
+  through deployment and grading within each order and
+  take medians. Give cheaper controls 10%, 25%, 50%,
+  100% then doubling more search until both clocks
+  cover the new learner. No dev or test. Prefix
+  `small` in the same evidence directory.

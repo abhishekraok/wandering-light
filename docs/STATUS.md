@@ -142,7 +142,12 @@ The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16
   and repeated arguments](../hypotheses/traced-inventing-small-functions.md#adjacent-operations-retain-much-of-the-gain)
   retain 86.67% of the gain, using 56.29% less numeric
   state for candidate functions. Full still wins on
-  the cost rule. [Repeating arguments or supplying
+  the cost rule. [Keeping learned operations intact
+  when pairing neighbors](../hypotheses/traced-inventing-small-functions.md#pairing-earlier-inventions-matches-full-induction-within-half-a-point)
+  reaches 75.26% vs 75.13% for full induction at
+  similar cost. Peak numeric state falls 40.82% but
+  final state grows 18.31%.
+  [Repeating arguments or supplying
   constants](../hypotheses/traced-inventing-small-functions.md#repeated-arguments-and-constants-account-for-most-of-the-gain)
   accounts for 80.67% of the overall gain. Ordinary
   composition adds 0.94 points [0.07, 1.83] on 4+.

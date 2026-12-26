@@ -340,6 +340,18 @@ of +1.22. On longer problems, ordinary composition contributes
 +0.94 [0.07, 1.83] out of +1.69. Keep both capabilities.
 [Figure](../reports/learning-value-20261221/arguments.png)
 
+[Treating earlier inventions as single operations](../hypotheses/traced-inventing-small-functions.md#pairing-earlier-inventions-matches-full-induction-within-half-a-point)
+lets the learner build larger functions from adjacent
+pairs. It learned to halve a sum and later applied
+that function to a list of absolute values.
+This reaches **75.26%** vs 75.13% for full induction
+on excluded sources, +0.13 [−0.26, 0.52], at similar
+cost. Peak numeric statistics shrink by 40.82% but
+final statistics grow by 18.31%. The capacity is
+unchanged. The primary comparison of combining both
+rules against expanding first was inconclusive.
+[Figure](../reports/learning-value-20261221/building-on-inventions.png)
+
 ### Learning from submissions during use
 
 On traced training streams excluded from initial practice,
