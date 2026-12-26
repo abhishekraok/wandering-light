@@ -558,3 +558,34 @@ question is how much learning state we can discard.
   deterministic rules without demonstrations. This tests
   a new predictor on known training partitions. No dev
   or locked test. Evidence prefix `parts`.
+
+## Inheriting context gets close to learning it from examples
+
+![Predicting the next use of a new definition](../reports/learning-value-20261221/inherited-prices.png)
+
+**Average the conditional weights of the operations in the
+definition.** Repeated operations contribute repeatedly.
+Use a separate smoothed log frequency for the definition
+itself. The actual new call beats a same-signature peer
+74.20% of the time, up 7.85 points [5.67, 10.06] from
+counts and 11.63 [8.99, 14.27] from shuffling. At 4+
+the gain over counts is 7.21 points [3.11, 11.24]. Log
+loss falls 15.28% overall. All prediction criteria pass.
+
+The ordinary bounded learner retains a separate sum of
+request features for every candidate definition. It gets
+76.17%, 1.96 points higher [−0.09, 4.03]. Combining both
+estimates gives 76.67% and the best top-ten recall here,
+59.78%. The simpler inherited rule saves 75.19% to 75.52%
+of retained numerical state across folds. This excludes
+the pattern identities shared by both rules, transient
+fitting memory and deployed weights.
+
+Freezing these libraries and rewriting independent verified
+solutions introduces a call on 24.35% of all requests.
+The prediction score conditions on those calls. The
+dictionary differs from the archive rewriter above. Checked
+equivalent scores from explicitly evaluating every part
+on the request. See `launch/{parts.py,ndfit.py,newcalls.py}`,
+`parts-run.log` and `parts-forecast.json`. Live search
+with the same rules remains to be checked.
