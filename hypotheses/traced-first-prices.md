@@ -907,3 +907,52 @@ can leave it at any step. Compare this to the
   secondary rule before crediting the sequences. Only
   transfer a successful rule back to stack search.
   Discovery only. Evidence prefix `th`.
+
+## A weak prior passes the first live screen
+
+On the initial batch the standard encoder goes from
+49.37% to 54.43% with either strength. The stronger
+rule suggested by prediction fails on the whole stream.
+The **weaker** one clears the solve threshold, at a
+higher cost. The earlier [sharing learner](traced-sharing-across-actions.md#the-independent-learner-catches-up-with-longer-search)
+does better in this order.
+
+| Estimator, standard encoder | First answer | 4+ | After the first update | CPU change | Elapsed change |
+|---|---:|---:|---:|---:|---:|
+| No demonstrations | 64.49% | 44.52% | 65.10% | — | — |
+| Effect ×4 | 64.64% | 45.08% | 65.05% | +8.63% | +6.54% |
+| Signature ×4 | 64.83% | 45.79% | 65.35% | +5.71% | +4.42% |
+| Shuffled ×4 | 64.83% | 46.07% | 65.35% | +13.81% | +9.01% |
+| Effect ×4 until first update | 65.42% | 46.35% | 65.86% | +0.87% | +2.28% |
+| Effect ×2 | 65.56% | 46.63% | 66.01% | +11.92% | +10.34% |
+| Hand prices | 59.62% | 36.52% | 59.78% | −31.12% | −15.78% |
+| Equal prices | 51.49% | 32.58% | 51.57% | −3.75% | −3.60% |
+| Earlier sharing, archived timing | 66.10% | 47.61% | 66.77% | −0.08% | +0.50% |
+
+With the anonymous encoder the baseline is 63.81%.
+Effect ×4 gives 64.05%, ×2 gives 64.25%, and using ×4
+only for the first batch gives 63.71%. Stop there.
+Everything here is one order at 50k. For each update
+the prior on a primitive is attenuated by 16 divided
+by 16 plus its frequency. Kept the new calls' estimates
+unchanged. Replayed submitted paths, checked the fused
+predictor against explicit score addition, verified the
+saved weights and independently graded all answers. See
+`launch/{proto_live.py,prlivecheck.py,direct-prior-prl.sh}`,
+`prl0-*`, `prl0-proof.json`, `audit-prl0.json`.
+
+### Before repeating effect ×2
+
+Repeat the standard ×2 predictor including the original
+order. Hold the demonstrations fixed at operand seed zero.
+Rotate timing order and include the no-prior, matched
+signature, within-signature shuffle and first-batch-only
+controls. Give each of the first three controls its first
+limit covering median CPU and elapsed across orders
+at 50k, 62.5k, 75k, 100k, then double. Include the
+earlier sharing results for comparison. Use the same
+source bootstrap with all orders together. I expect a
+smaller positive gain at 50k, lost once the baseline
+gets more search. Use the [original solve criteria](#before-testing-direct-prediction-from-effects-2026-12-26-pacific)
+and report the early and late contributions. Evidence
+prefix `prc`.
