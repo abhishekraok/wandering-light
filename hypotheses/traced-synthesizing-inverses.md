@@ -638,7 +638,8 @@ bypassed the forward check. Independent grading agreed. See
 
 ## First dev budgets, 2026-12-25 Pacific
 
-The corrected student with learned inverses reaches **69.33%**
+The [extended comparison](traced-learning-without-requests.md#holding-the-corrected-student-fixed)
+now covers both clocks. The corrected student with learned inverses reaches **69.33%**
 at 1M, against 69.50% with handwritten joins and 64.00%
 with forward search. At 4+ steps the corresponding scores
 are 46.00%, 46.33% and 37.33%. The learned vs handwritten

@@ -126,6 +126,27 @@ are competitive and cheaper. [Comparison](../reports/learning-value-20261221/one
 
 [Figure](../reports/learning-value-20261221/before-tasks.png) · [Study](../hypotheses/traced-learning-without-requests.md#a-solver-can-learn-backward-search-before-seeing-a-request)
 
+### Learned backward search on traced dev
+
+**The solver can learn how to work backward without handwritten
+inverse rules.** Both learners beat giving forward search twice
+as many deployment attempts. The costs include discovery,
+training, grading and one deployment. Each comparison uses
+the first forward budget covering both CPU and elapsed time.
+
+| Training | Forward | Learned joins | Gain and 95% interval in points | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|
+| First submissions, no grades | 64.17% | **67.17%** | +3.00 [1.06, 5.06] | −19.02% | −14.88% |
+| Earlier corrected student | 65.67% | **69.33%** | +3.67 [2.14, 5.36] | −15.38% | −11.92% |
+
+On 4+ steps the gains are +5.11 and +6.00 points. The ungraded
+learner studies its own executions before seeing tasks, then
+updates from its own submissions. The corrected comparison holds
+the student fixed while switching how it searches at deployment.
+Handwritten joins give 68.11% and 69.50% respectively.
+
+[Figure](../reports/learning-value-20261221/backward-dev.png) · [Training, timing and uncertainty](../hypotheses/traced-learning-without-requests.md#frozen-dev-transfer-with-training-charged-2026-12-25-pacific)
+
 ### Learning backward steps, prices and functions without grades
 
 On first encounters in the training stream, learning from ungraded

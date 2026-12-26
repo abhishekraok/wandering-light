@@ -622,7 +622,8 @@ running a copy. The [self-generated examples](../hypotheses/traced-learning-with
 experiment now has a tracked command, `fragment_run explore` above.
 For the frozen comparison see `launch/dev-self-zd.sh` (ungraded),
 `launch/dev-self-ze.sh` (corrected student), `launch/zdcost.py` (time)
-and `launch/zdpay.py` (audit and paired intervals).
+and `launch/zdpay.py` (audit and paired intervals). The completed
+comparison uses `zi-summary.json` and `zi-moves.json`.
 
 | Starting script in `launch/` | Status or associated record |
 |---|---|

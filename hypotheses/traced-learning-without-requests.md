@@ -563,3 +563,169 @@ This comparison covers only the teacher's verified answers.
 A separate test measures the effect on solving.
 See `launch/crosspredict.py`, `cross-predict.json`,
 `audit-ea50.json` and `ea50-hand.rows.jsonl`.
+
+## Frozen dev transfer with training charged, 2026-12-25 Pacific
+
+![Paired dev changes](../reports/learning-value-20261221/backward-dev.png)
+
+**Backward steps improve on longer forward search in both
+learning regimes.** The learner starting from equal prices
+and using its own submissions reaches **67.17%** vs 64.17%.
+With the earlier corrected student, learned joins give **69.33%**
+vs 65.67%. In both cases forward search gets twice the
+deployment attempts and spends more CPU and elapsed time after
+paying for training. Neither learned menu establishes a gain
+over handwritten joins. The best of these point estimates
+remains 69.50% for the corrected student with handwritten joins.
+The interval against the fixed manual solver also includes zero.
+
+### What the solver can learn without grades
+
+The solver created its backward rules before seeing any tasks.
+During a training stream it learned prices and callable functions
+from the first program it submitted for each request with a fit.
+No grade, repaired answer or hidden pair entered the learner.
+The evaluator still graded submissions. Freeze each final
+model and average the dev solve rates across the registered
+orders. The self-taught model at 1M gets **67.17%** overall,
+**43.89%** on 4+ steps and **57.45%** outside direct replay.
+
+| Control and attempt cap | Solved | 4+ | Outside replay | Learner gain and 95% interval in points | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| Forward only at 2M | 64.17% | 38.78% | 53.18% | +3.00 [1.06, 5.06] | −19.02% | −14.88% |
+| Shuffled rules at 1M | 64.11% | 38.56% | 53.41% | +3.06 [1.41, 4.84] | −0.96% | −0.03% |
+| Prices only at 1.25M | 66.89% | 44.00% | 57.30% | +0.28 [−1.01, 1.57] | −14.17% | −10.80% |
+| Fixed manual solver at 3M | 66.00% | 42.33% | 56.63% | +1.17 [−0.82, 3.20] | −35.75% | −20.58% |
+| Handwritten joins at 1M | 68.11% | 44.89% | 58.50% | −0.94 [−2.05, 0.11] | −3.77% | −1.41% |
+
+* **Search direction.** The gains over forward-only learning
+  are +2.67, +3.33 and +3.00 points by order. The effect is
+  +5.11 [1.53, 9.06] on 4+ and +4.27 [1.70, 7.08] outside
+  direct replay. At the nearly equal-cost 1.5M comparison the
+  gain is +3.72 [1.80, 5.83]. At that cap the learner uses
+  0.73% more CPU and 2.95% more elapsed.
+* **Rule content.** The 1M shuffle matched elapsed to within
+  0.03%. Even giving that control 1.25M yields 64.44% and
+  39.00% at 4+. The learner gains +2.72 [1.09, 4.50] overall
+  with 15.33% less CPU and 12.61% less elapsed. The useful
+  association between an operation and a way of reversing it
+  matters beyond just making extra guesses.
+* **New functions.** Prices alone retain the same learned
+  backward rules. At 1M the gain from adding functions is
+  +0.72 [−0.51, 1.95]. At the covered comparison 4+ moves
+  by −0.11 points. The positive online result on first
+  encounters did not yield clear evidence on dev.
+* **What changed.** After the fact, transitions between no answer
+  and a right answer account for a net +4.44 points vs the
+  covered forward solver. Switching between wrong and right
+  answers costs 1.44 points. Wrong submissions rise from
+  15.33% to 24.56% of all requests. Finding a fit and choosing
+  one that extrapolates are different problems.
+
+### Holding the corrected student fixed
+
+The same [verified student](traced-counterexample-teacher.md)
+and its vocabulary are used throughout this comparison.
+Only backward search at deployment changes. Inverses came
+from training values and the same learned price model.
+At 1M learned joins reach **69.33%**, **46.00%** at 4+
+and **59.78%** outside direct replay.
+
+| Control and attempt cap | Solved | 4+ | Outside replay | Learner gain and 95% interval in points | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| Forward only at 2M | 65.67% | 40.00% | 54.83% | +3.67 [2.14, 5.36] | −15.38% | −11.92% |
+| Handwritten joins at 1M | 69.50% | 46.33% | 60.00% | −0.17 [−0.53, 0.00] | −1.94% | −0.05% |
+
+The gain over forward is +6.00 [3.25, 9.19] at 4+ and
++4.94 [2.92, 7.29] outside replay. The full +3.67 overall
+comes from recovering misses, net of any losses. At 1.5M
+the control reaches 65.33%, a gap of 4.00 [2.41, 5.74].
+Its CPU cost exceeds the learner's and its elapsed time
+falls short by about 0.4%. Neither conclusion depends on
+those small differences. The [first round](traced-synthesizing-inverses.md#first-dev-budgets-2026-12-25-pacific)
+also checked that the earlier student's programs reproduce.
+
+The 69.50% reference is 2.33 points above the 67.17% ungraded
+learner at 1M [0.55, 4.18], with higher costs. This is an
+external reference. Training data, supervision, library and
+search rules all differ. The difference alone cannot measure
+the value of grading.
+
+### Paying for a deployment
+
+For each comparison take the first registered control cap that
+covers both median CPU and median elapsed time. Each measurement
+includes a complete training pass or the full multipass student
+bill, one discovery when applicable, and a separate process
+for evaluation with model loading and a warm native build. This
+includes ordinary grading. Audit replay is separate. The
+fixed manual solver uses the original prices and handwritten
+joins. Its training bill is zero.
+
+| Ungraded comparison | Solved | Deployment CPU s | Elapsed s | Total CPU s | Total elapsed s |
+|---|---:|---:|---:|---:|---:|
+| Self-taught at 1M | 67.17% | 335.98 | 43.51 | 434.33 | 68.25 |
+| Forward only at 1M | 62.89% | 251.64 | 32.28 | 331.32 | 53.71 |
+| Forward only at 1.25M | 63.06% | 301.64 | 38.91 | 381.32 | 60.33 |
+| Forward only at 1.5M | 63.44% | 351.52 | 44.87 | 431.20 | 66.29 |
+| Forward only at 2M | 64.17% | 456.66 | 58.39 | 536.34 | 80.18 |
+| Shuffled rules at 1M | 64.11% | 342.97 | 44.05 | 438.56 | 68.27 |
+| Shuffled rules at 1.25M | 64.44% | 418.96 | 54.00 | 513.00 | 78.10 |
+| Prices only at 1M | 66.44% | 332.50 | 42.58 | 429.78 | 67.44 |
+| Prices only at 1.25M | 66.89% | 410.43 | 52.54 | 506.04 | 76.51 |
+| Handwritten joins at 1M | 68.11% | 350.05 | 44.86 | 451.36 | 69.23 |
+| Fixed manual solver at 1M | 65.33% | 228.26 | 29.26 | 228.26 | 29.26 |
+| Fixed manual solver at 1.25M | 65.50% | 296.68 | 37.89 | 296.68 | 37.89 |
+| Fixed manual solver at 1.5M | 65.50% | 343.76 | 43.96 | 343.76 | 43.96 |
+| Fixed manual solver at 2M | 65.33% | 446.38 | 57.01 | 446.38 | 57.01 |
+| Fixed manual solver at 3M | 66.00% | 675.96 | 85.93 | 675.96 | 85.93 |
+
+| Corrected student | Solved | Deployment CPU s | Elapsed s | Total CPU s | Total elapsed s |
+|---|---:|---:|---:|---:|---:|
+| Learned joins at 1M | 69.33% | 291.43 | 37.88 | 540.01 | 91.83 |
+| Forward only at 1M | 64.00% | 208.45 | 26.83 | 453.42 | 79.52 |
+| Forward only at 1.25M | 64.83% | 251.54 | 32.74 | 496.51 | 85.46 |
+| Forward only at 1.5M | 65.33% | 298.74 | 38.76 | 543.59 | 91.45 |
+| Forward only at 2M | 65.67% | 392.53 | 50.92 | 638.19 | 104.26 |
+| Handwritten joins at 1M | 69.50% | 306.66 | 39.46 | 550.68 | 91.87 |
+
+Take the median **after** summing charges within each order.
+Use the [earlier training measurements](traced-selective-reuse.md#learning-with-a-common-cache-training-included)
+for the corrected student. The discovery jobs cost 0.69 CPU
+and 0.72 elapsed seconds with self-generated examples, 3.62 and
+1.28 with training values. The shuffled control is charged
+the same discovery cost as the real rules. The solver calls
+alone use 324.37 CPU seconds vs 447.84 forward for the
+ungraded comparison and 280.49 vs 384.44 for the corrected
+student, excluding loading and grading.
+
+All solvers used the lifted vocabulary, delayed evaluation,
+call caching and the same indexed fallback for lists. A 10%
+reserve is used when backward steps are enabled. The attempt
+cap covers the whole task. Intervals resample generating
+programs, keeping all orders together. They condition on the
+trained models. Outside replay removes tasks solved by a
+whole program from the earlier archive. A program missing
+there may be in a different archive.
+
+The integrated discovery reproduced the pilot's roles, rules
+and order. Every reported program was independently regraded
+with full agreement. Each deterministic control reproduced its
+return and work across rotations. Some jobs record documentation
+edits as a dirty checkout. The solver and VM digests agree.
+Light analyses ran on separate logical cores during parts of
+the comparison. Interpret the time gaps below 5% as uncertain.
+The longer forward controls and shuffle sensitivity comparison
+avoid relying on close timings. No locked test access.
+
+### Reproduction and evidence
+
+[Commands](../docs/GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
+include the stream, frozen model and independent audit.
+In the checkpoint directory above see
+`launch/dev-self-{zd,ze,zf,zg,zh,zi}.sh`,
+`launch/{zdcost.py,zdpay.py,zdmoves.py,plot-backward-dev.py}`,
+`zi-summary.json`, `zi-moves.json`, `zdx.json`, `iut.json`,
+`mb-final.json`, `ad-groups.json`, `audit-mt.json`,
+`audit-z[d-i][012].json` and `z[d-i][012]-*.monotonic.json`.
+The source records link the inputs by digest.
