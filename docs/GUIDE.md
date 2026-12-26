@@ -229,6 +229,24 @@ data. Its 400k deployment limit was affordable after charging
 for each learner's entire training run. The limit that fits
 a given budget changes with how often the model is reused.
 
+The [frozen dev comparison](../hypotheses/traced-counterexample-teacher.md#reinvesting-practice-savings-on-traced-dev)
+uses this same model. With the variables above, run the
+chosen limit and its first covering fixed control as follows.
+
+```bash
+fragment_run run "$dev" "$out/once-dev.json" --slice all --attempts 400000 \
+  --lift --joins .1 --lazy --cache-calls --model "$out/once.npz"
+fragment_run run "$dev" "$out/fixed-dev.json" --slice all --attempts 1250000 \
+  --lift --joins .1 --lazy --cache-calls
+fragment_run audit "$dev" "$out/dev-check.json" \
+  "$out/once-dev.json" "$out/fixed-dev.json"
+```
+
+The attempts shown here fit the measured cost on the
+original machine. For a fresh cost comparison include
+mining and fitting in the learner's bill. Include grading
+in both bills. Time the independent audit separately.
+
 The [stream learner](../hypotheses/traced-stream-learning.md) starts from
 fixed prices. It answers each training problem once. It fits prices on
 past submissions after 12.5%, 25% and 50% of the shuffled source groups.

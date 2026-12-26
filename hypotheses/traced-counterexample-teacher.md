@@ -1587,3 +1587,59 @@ is worth learning across *other* requests.
   excludes losses above one point. No dev or locked
   evaluation here. Evidence prefix `hold` in the same
   campaign directory.
+
+## Reinvesting practice savings on traced dev
+
+![What the extra search buys](../reports/learning-value-20261221/shorter-practice-dev.png)
+
+**At the 50k reference, one pass raises solves from
+65.00% to 67.50%, saving 5.40% CPU and 21.71% elapsed.**
+The source-paired gain is +2.50 points [0.49, 4.66].
+For 4+ steps the gain is +4.33 [1.37, 7.64]. With the
+savings spent on search, the learner also beats fixed
+search by +3.33 points [1.17, 5.57] overall and +3.67
+[0.00, 7.64] at 4+. That comparison saves 26.91% CPU
+and 14.91% elapsed. The [frozen primary comparison](#frozen-test-of-buying-more-search-with-a-single-practice-pass)
+passes both tests.
+
+| Training and deployment limit | Solved | 4+ steps | Wrong | No answer | CPU s | Elapsed s |
+|---|---:|---:|---:|---:|---:|---:|
+| Corrected, 50k | 65.00% | 39.33% | 17.17% | 17.83% | 246.81 | 44.83 |
+| One pass, 50k | 63.50% | 37.67% | 17.83% | 18.67% | 124.25 | 20.76 |
+| One pass, 400k | **67.50%** | **43.67%** | 22.33% | 10.17% | 233.47 | 35.10 |
+| Fixed, 1.25M | 64.17% | 40.00% | 24.67% | 11.17% | 319.44 | 41.25 |
+
+**The allocation matters.** At equal deployment attempts
+the single pass trails by 1.50 points [−3.34, 0.33].
+It saves 49.66% CPU and 53.69% elapsed there. The
+cheaper training finds answers once at 100k, keeps
+verified submissions and learns both prices and
+functions. The corrected learner refits between
+passes and gets more feedback. The choice also changes
+the operations used during training. This comparison
+cannot isolate the value of feedback.
+
+At 400k the single pass still costs less in every
+timing order. At 500k it exceeds the CPU budget.
+Fixed at 1M costs 248.42 CPU s but only 32.17 elapsed s,
+so 1.25M is its first cap covering both clocks. Timings
+include practice, model fitting, search and grading.
+Use separate medians for each clock. Independent checks
+confirmed every grade, model, repeated program and
+deployment limit. Early in measurement a comparison
+stopped because the older configuration omitted the
+optional inverse model field. The current default records
+it as null. Accounted for this difference and resumed
+with the same completed timings.
+
+The comparison reuses traced dev. It establishes a
+gain at this total budget and one deployment. The
+[longer-budget result](traced-selective-reuse.md#reinvesting-savings-on-traced-dev)
+uses a different budget and enables indexed search.
+The locked test remains untouched.
+
+See `launch/{stages.py,stagedev.py,sdvreport.py,plot-shorter-practice-dev.py}`,
+`sdv{0,1,2}-train.json`, `sdv50-read.json`, `sdv50k*`,
+`audit-sdv50k*.json`, `dev-timings-sdv50.log` and
+`dev-timings-continued-sdv50.log`. Separate checks of
+whole-program replay and prices alone follow.

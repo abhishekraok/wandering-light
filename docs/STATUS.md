@@ -124,6 +124,12 @@ The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16
 ## Future work
 
 **Does the next unit of compute buy more as learning or search?**
+At a 50k deployment reference, [one practice pass and
+more search](../hypotheses/traced-counterexample-teacher.md#reinvesting-practice-savings-on-traced-dev)
+raise traced dev from 65.00% to **67.50%** at 5.40% less CPU
+and 21.71% less elapsed time. Fixed search gets 64.17% at
+a higher cost. More search also raises the wrong-answer rate
+from 17.17% to 22.33%.
 [Learning to search backwards](../hypotheses/traced-learning-without-requests.md#frozen-dev-transfer-with-training-charged-2026-12-25-pacific)
 beat longer forward search on traced dev including training
 and discovery. The highest measured dev score remains 69.50%
@@ -161,7 +167,8 @@ locked test closed.
    With [repeated timings](../hypotheses/traced-counterexample-teacher.md#repeats-at-the-two-ends-of-the-budget-range)
    the 10k reference gains 5.16 points, a projected 2.58 after
    ten deployments. At 1M the benefit is mainly cost.
-   Finish the [frozen dev comparison](../hypotheses/traced-counterexample-teacher.md#frozen-test-of-buying-more-search-with-a-single-practice-pass). [Voting across policies](../hypotheses/traced-agreement-across-searches.md#voting-fixes-almost-as-many-mistakes-as-it-introduces)
+   Check the [longer dev budget](../hypotheses/traced-counterexample-teacher.md#frozen-test-of-buying-more-search-with-a-single-practice-pass)
+   and [prices without learned functions](../hypotheses/traced-counterexample-teacher.md#do-the-functions-add-value-on-dev-too). [Voting across policies](../hypotheses/traced-agreement-across-searches.md#voting-fixes-almost-as-many-mistakes-as-it-introduces)
    gave little improvement on these same requests.
    [Retrying only misses](../hypotheses/traced-compute-allocation.md#trying-again-only-on-misses-leaves-little-to-allocate)
    leaves too little room to improve.

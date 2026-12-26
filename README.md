@@ -63,6 +63,13 @@ Including training and one dev pass, it uses 2.63% less CPU and
 program](reports/traced-open-search-20261220/access.png) illustrates
 what the new actions buy.
 
+When training must pay for itself on a short workload,
+[a single practice pass](hypotheses/traced-counterexample-teacher.md#reinvesting-practice-savings-on-traced-dev)
+leaves more time for new problems. At a smaller budget this
+raises solves from **65.00% to 67.50%** while saving 5.40%
+CPU and 21.71% elapsed time. The solver attempts more answers
+and also makes more mistakes.
+
 A separate [online version](hypotheses/streaming-function-discovery.md)
 learns which operations to try and which combinations to make callable
 from its own first answers. It needs neither grades nor stored solutions.

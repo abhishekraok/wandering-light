@@ -164,6 +164,20 @@ the difference becomes uncertain.
 
 ### Dividing work between practice and deployment
 
+**On traced dev, one practice pass and a longer search
+raise 65.00% to 67.50%**, +2.50 points [0.49, 4.66] by
+source. This saves 5.40% CPU and 21.71% elapsed including
+training, compared to the corrected student at 50k.
+With both learners at 50k the single pass scores 63.50%.
+Spending the savings on 400k deployment raises solves on
+4+ steps from 39.33% to 43.67% relative to the corrected
+student. Wrong answers increase from 17.17% to 22.33%,
+as more requests get a response. Fixed search at 1.25M
+covers the single-pass learner on both clocks and scores
+64.17%. The comparison uses one deployment per fit.
+
+[Figure](../reports/learning-value-20261221/shorter-practice-dev.png) · [Record](../hypotheses/traced-counterexample-teacher.md#reinvesting-practice-savings-on-traced-dev) · [Commands](GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
+
 A forward learner that practises on a random half of the
 questions can spend eight times as many attempts on new ones.
 It goes from 70.84% at 10k to 73.63% at 80k while saving
