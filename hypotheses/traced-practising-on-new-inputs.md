@@ -281,3 +281,13 @@ cap, and consistency when stratifying by seed.
 Assess credit for choosing the alternative inputs
 against the random control separately. Keep dev
 and the locked test closed.
+
+## Reproducing the practice choices, 2026-12-25 Pacific
+
+The separate bank and selection stages reproduced all checked
+arrays for original-only, gap, reversed and random practice.
+The checks include inputs, outputs, targets, source IDs and
+ordering. This verifies the simplified data path before
+timing the stages. It supplies no new transfer estimate.
+See `launch/{training-scripts-parity.sh,dreamfold.py,choosedream.py,lpcheck.py}`
+and `dtp-parity.json`.

@@ -123,47 +123,45 @@ The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16
 
 ## Future work
 
-**Where does a second search pay?** [Learning to search
-backwards](../hypotheses/traced-learning-without-requests.md#frozen-dev-transfer-with-training-charged-2026-12-25-pacific)
-beat longer forward search on traced dev after paying for
-training and discovery. The highest measured dev score
-remains 69.50% with the corrected student and handwritten
-joins. Keep the locked test closed.
+**Does the next unit of compute buy more as learning or search?**
+[Learning to search backwards](../hypotheses/traced-learning-without-requests.md#frozen-dev-transfer-with-training-charged-2026-12-25-pacific)
+beat longer forward search on traced dev including training
+and discovery. The highest measured dev score remains 69.50%
+with the corrected student and handwritten joins. Keep the
+locked test closed.
 
-1. Price [one-pass corrections](../hypotheses/traced-learning-from-corrections.md#before-measuring-the-value-of-correction-on-other-sources)
-   on excluded sources. At 50k on tune, training with forward
-   search and deploying with learned backward steps gave
-   73.88% vs 74.11% using both throughout. It saved 21.5%
-   CPU and 15.1% elapsed including training. Give cheaper
-   comparisons additional deployment work. Resample complete
-   source groups across all orders.
+1. [Price one-pass corrections](../hypotheses/traced-learning-from-corrections.md).
+   On excluded training sources correction reaches 74.53%
+   vs 74.12% for discarding mistakes at 50k. The larger gain
+   on longer programs still has to repay the training cost.
+   Give the cheaper learner more attempts until it covers
+   both CPU and elapsed time.
 2. [Choose which mistakes to pursue](../hypotheses/traced-choosing-what-to-practise.md).
-   The saved histories suggest that spending extra training
-   work on wrong early answers can preserve most verified
-   labels. Check live transfer as the library changes.
-3. Try [practising a solved program on new inputs](../hypotheses/traced-practising-on-new-inputs.md)
-   and [turning parts of searches into new goals](../hypotheses/traced-learning-from-discarded-work.md#the-most-predictive-questions-kept-the-inputs-2026-12-25-pacific).
-   Require more correct programs on new requests. Changes
-   in action loss have been unreliable guides to that outcome.
+   Continuing on wrong early answers held tune accuracy at
+   74.23% in the first order. A smaller uniform budget tied.
+   Rotate training orders before deciding if selection pays.
+3. Check [practice on new inputs](../hypotheses/traced-practising-on-new-inputs.md)
+   and [substituting functions by behavior](../hypotheses/traced-choosing-reusable-functions.md)
+   on excluded sources. Both reproduce the tune pilots from
+   shared training histories. Test choice of examples against
+   random practice and behavior against syntax. Charge all
+   steps, including generating examples, verifying the
+   changes, and training.
 
-**Additional comparisons on training data**
+**Other registered comparisons on training data**
 
 * Test [predicting the last operation](../hypotheses/traced-learning-goal-tests.md),
   [matching partial information](../hypotheses/traced-learning-join-keys.md)
-  and [reusing the learner to solve an inferred goal](../hypotheses/traced-solving-inferred-questions.md).
+  and [solving an inferred goal](../hypotheses/traced-solving-inferred-questions.md).
 * Check the cost of [refining the examples](../hypotheses/traced-refining-examples.md),
   [retrieving rare functions](../hypotheses/traced-retrieving-rare-functions.md),
   [restricting the library](../hypotheses/traced-conditional-library.md)
   and [discovering redundant calls](../hypotheses/traced-learning-redundant-compositions.md).
-* [Caching across questions](../hypotheses/traced-selective-reuse.md#executing-fewer-instructions-costs-more-cpu-2026-12-25-pacific)
-  increases CPU. [Reusable edits](../hypotheses/traced-learning-edits.md),
-  [consistency training](../hypotheses/traced-consistent-views.md)
-  and [uncertainty adjustments](../hypotheses/traced-uncertain-predictions.md)
-  missed their screens. [Discarded work](../hypotheses/traced-learning-from-discarded-work.md#rebuilding-on-excluded-sources)
+* [Discarded work](../hypotheses/traced-learning-from-discarded-work.md#rebuilding-on-excluded-sources)
   failed to beat shuffled labels on excluded groups in the
   first comparison. Test the new example encoder and matched
-  starting points separately. Check [partial execution joins](../hypotheses/traced-joins-from-partial-executions.md)
-  against their matched baselines.
+  starting points separately. [Partial execution joins](../hypotheses/traced-joins-from-partial-executions.md#timing-coverage-in-rotated-order-2026-12-25-pacific)
+  tied scrambled constraints even after rotating timing order.
 
 See [saved drafts and evidence](GUIDE.md#resume-the-traced-learning-experiments).
 

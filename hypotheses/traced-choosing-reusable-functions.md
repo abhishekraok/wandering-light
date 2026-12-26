@@ -315,3 +315,14 @@ against the pilot on the original archive.
   benefit vs marginal syntax alone before crediting
   behavioral matching. Keep a weaker secondary result
   as training evidence only.
+
+## Reproducing each fit separately, 2026-12-25 Pacific
+
+Training one policy at a time from the saved search history
+reproduced the pilot libraries, normalization, labels, priors
+and fitted weights exactly. This includes the unchanged learner,
+independent and marginal selection, and each full-size behavioral
+variant. This permits sharing the search history in the next
+comparison and charging each policy for its own fit.
+See `launch/{training-scripts-parity.sh,library_online.py,lpcheck.py}`
+and `lop-parity.json`.
