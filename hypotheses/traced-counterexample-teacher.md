@@ -1082,3 +1082,68 @@ from random therefore mixes the difficulty of the program
 with the redundancy of the tests. No assumption that a
 random pretest would save this much work. See
 `launch/carry.py`, `reuse-errors.json` and `reuse-errors.log`.
+
+## A brief first search leaves enough experience to learn, 2026-12-26 Pacific
+
+[Training, use of learned functions, transfer and cost](../reports/learning-value-20261221/teaching-stages.png)
+
+**The shorter schedule met its cost target on tune.** Search
+for 2k attempts, learn prices and try another 48k on misses.
+Learn functions, then allow up to 50k with corrections on
+what remains. Solve rate at 50k deployment was 74.91% vs
+73.88% with 50k, 100k, 100k training. Total CPU fell 37.82%
+and elapsed 29.34%. The solve change of +1.03 points has
+a paired 95% interval of [−1.74, 3.75]. Training solves
+fell from 85.73% to 81.73%. All variants verify their
+training submissions and build a library before deployment.
+
+| Practice limits | Final corrections | Training | 10k | 50k | 4+ at 50k | Use learned calls |
+|---|---|---:|---:|---:|---:|---:|
+| 50k, 100k, 100k | Yes | 85.73% | 71.48% | 73.88% | 64.60% | 47.91% |
+| 50k, 100k, 50k | Yes | 84.56% | 71.48% | 74.23% | 65.49% | 47.22% |
+| 2k, 48k, 50k | Yes | 81.73% | 71.13% | 74.91% | 65.49% | 49.08% |
+| 2k, 48k, 50k | No | 75.01% | 70.79% | 74.91% | 67.26% | 49.54% |
+| 50k, 50k | Yes | 82.95% | 70.45% | 72.85% | 62.83% | 49.06% |
+| 100k | Yes | 77.69% | 71.48% | 73.54% | 62.83% | 47.66% |
+| 100k | No | 69.80% | 71.82% | 74.57% | 66.37% | 48.39% |
+| 2k, 48k | No | 62.83% | 68.04% | 73.20% | 64.60% | 48.83% |
+| 50k | No | 58.11% | 69.76% | 73.54% | 64.60% | 50.47% |
+
+The last column is conditional on a correct 50k answer.
+The 100k single-pass controls include the lifted operations
+and backward joins in practice. The single 50k control
+learns from the original forward search. At 50k deployment
+it loses 0.34 points while saving 75.24% CPU and 72.89%
+elapsed. At 1M its loss grows to 1.72 points, 75.60% vs
+77.32%, saving 60.70% CPU and 60.87% elapsed. The primary
+schedule at 1M matches the overall 77.32% but falls from
+72.57% to 70.80% at 4+, saving 32.91% CPU and 25.72%
+elapsed. Halving only the last pass gives 76.98%.
+
+The result leaves a simpler explanation open. One pass
+at 100k without correction saves 56.04% CPU and 58.51%
+elapsed at the primary deployment cap. That method comes
+within 0.34 points of the new schedule, with higher 4+.
+Even a tie with substantially less learning could be
+interesting. Use the cheaper controls in confirmation.
+
+The full and shortened final-pass checkpoints reproduced
+their earlier fits, paths, grades and work. Every final
+training submission and deployment was independently
+regraded. See `launch/{stages.py,stageplay.py,stage-practice-stg.sh}`,
+`stg-train.json`, `stg{50,10,1000}-read.json` and
+`audit-stg*.json` in the campaign folder.
+
+### Before confirmation on excluded training sources
+
+Keep the primary schedule. Compare it to the same stages
+without corrections and the 50k and 100k single searches
+without corrections. Those schedules all meet the registered
+50k screen. Share the base and last-pass controls with the
+[study of shorter final practice](traced-choosing-what-to-practise.md#before-repeating-the-full-schedule-on-excluded-groups).
+Apply the same clocks, cap increments, source intervals and
+timing replication rule. Report 50k first. Include the 1M
+and 10k budgets to check whether the ordering changes.
+No extra comparisons on tune for selection. Check if
+the primary improves on simpler schedules at comparable
+cost before crediting updates between passes.

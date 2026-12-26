@@ -163,3 +163,32 @@ implementation and the data that the learner consumes.
 It makes no new estimate of deployment accuracy or savings.
 In particular, deriving an order in advance cannot be used
 to claim a saving over methods paying for grouping.
+
+### The shared runner reproduces training without access to grades
+
+**The same code now trains from shown pairs alone.**
+See the [guide](../docs/GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
+for `--feedback ungraded` and `--stream-batches`.
+Reconstructed 100% of the original schedules using only
+integer group ranks and request IDs after deriving the
+split. The learner reads neither solution code nor
+additional examples. Grades are null on both submissions
+and misses. Its independent replay runs afterwards.
+
+For order zero, the short forward stream and the full
+stream using learned backward steps reproduce 100% of
+the submitted paths, programs, work, stages and terminations.
+Model arrays match bit for bit. Library definitions, names,
+state size and training digests also match. Timing here is
+a diagnostic only. This permits a [comparison of practice
+with learning on first encounters](traced-learning-during-service.md)
+without making the offline learner pay for training grades
+it never uses.
+
+See [the implementation](../experiments/traced_fragments/stream.py),
+[runner](../experiments/traced_fragments/run.py) and
+[tests](../tests/test_traced_fragment_stream.py) at
+`e7c1507`. Checkpoints and evidence in
+`launch/{blind-replay-raw.sh,checkguide.py,rawproof.py}`,
+`guide-practice/preparation.json`, `raw-{forward,proj}.npz`,
+`audit-raw-{forward,proj}.json` and `raw-verified.json`.
