@@ -150,3 +150,55 @@ attributing it to that choice.
 
 See `launch/{dream_inputs.py,dreamselect.py,regenerate-dn.sh,regenerate-dnt.sh}`,
 `dn-raw.npz`, `dn-selection.json` and `dn-proxy.json`.
+
+## The solve check on the original order, 2026-12-25 Pacific
+
+**The loss-gap learner passes the initial screen on tune.**
+At 50k it leads the same neural model with random input
+substitution by 0.69 percentage points. It is 1.38 points
+above the linear baseline. A shuffled linear control
+also gains 1.38 points. Selecting training examples
+has not established a benefit yet.
+
+| Training variation | 10k | 4+ | 50k | 4+ |
+|---|---:|---:|---:|---:|
+| Original linear | 71.48% | 59.29% | 73.88% | 64.60% |
+| Neural on true questions only | 72.85% | 62.83% | 73.88% | 63.72% |
+| Loss gap | 72.51% | 61.06% | 75.26% | 67.26% |
+| Loss gap, shuffled labels | 71.48% | 58.41% | 73.54% | 61.95% |
+| Aligned | 72.51% | 61.06% | 74.91% | 66.37% |
+| Least aligned | 71.48% | 60.18% | 73.88% | 64.60% |
+| Random | 71.13% | 60.18% | 74.57% | 66.37% |
+| Bootstrap | 72.16% | 61.06% | 74.57% | 66.37% |
+| Easy | 72.51% | 61.06% | 73.54% | 63.72% |
+| Hard | 71.82% | 60.18% | 74.91% | 67.26% |
+| Linear, loss gap | 71.13% | 58.41% | 73.54% | 63.72% |
+| Linear, easy, shuffled | 71.48% | 58.41% | 75.26% | 67.26% |
+
+Neural entries use the halfway blend with the linear
+predictor. The gap model at 50k saves 11.7% solver CPU
+but only 2.5% whole-job CPU and costs 0.8% more elapsed,
+excluding training. No unshuffled linear model reaches
+the accuracy threshold. All independent grades agree.
+See `launch/new-inputs-de.sh`, `de{10,50}-proof.json`
+and `audit-de{10,50}.json`.
+
+### Before the repetitions
+
+Keep the bank of executed panels and split used for
+selection fixed. Test the repeatability of the policy
+fit and the choice of labels at seeds 0, 1 and 2. Rotate
+order. Reproduce the shared seed. Reverse the loss gap
+as well as alignment and hardness. Compare with random,
+bootstrap, neural verified-only, permutation of gap
+labels and the original solver. Repeat the shuffled
+easy linear control with new permutations. Use the
+same solve and time requirements applied to the mean
+solve rate and median timings. Require improvements
+over the matched real-only policy and random substitution
+as well as over the opposite criterion to pursue a
+particular selector. A real-only advantage belongs in
+the [nonlinear comparison](traced-learning-from-discarded-work.md).
+If selection passes these checks, vary the generated
+panels when rebuilding on held-out groups. Pay for the
+full pipeline in the covered comparison.

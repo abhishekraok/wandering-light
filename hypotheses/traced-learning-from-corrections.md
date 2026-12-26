@@ -273,3 +273,63 @@ graded independently of final training outcomes. See
 `launch/{repair-production-rpar.sh,rparcheck.py}`,
 `rpar0-parity.json`, `audit-rpar0*.json` and the
 [commands](../docs/GUIDE.md).
+
+## One-pass corrections on excluded sources, 2026-12-25 Pacific
+
+[**Correcting mistakes during training helps on longer
+requests.**](../reports/learning-value-20261221/repair-transfer.png)
+At 50k the paired gain over discarding wrong answers on
+4+ steps is 1.54 percentage points [0.58, 2.57] with
+learned backward steps throughout and 1.45 [0.48, 2.47]
+when they are used only on the new request. The overall
+gains are 0.41 [−0.11, 0.94] and 0.58 [0.10, 1.10].
+The bracketed ranges are 95% intervals resampling
+generating programs, keeping all training orders together.
+These comparisons still give the correction learner more
+total compute.
+
+| How the model was trained | 10k | 4+ | 50k | 4+ | CPU at 50k | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| Imitate first answer | 70.29% | 52.29% | 73.63% | 57.96% | 285.6 s | 73.4 s |
+| Discard mistakes | 70.47% | 52.15% | 74.12% | 57.91% | 285.6 s | 73.0 s |
+| Repair mistakes | 71.12% | 53.70% | 74.53% | 59.46% | 356.2 s | 82.4 s |
+| Forward, imitate | 70.06% | 52.06% | 73.71% | 58.38% | 250.8 s | 68.2 s |
+| Forward, discard | 69.83% | 51.78% | 73.31% | 57.54% | 250.8 s | 68.8 s |
+| Forward, repair | 70.84% | 53.89% | 73.89% | 58.99% | 304.0 s | 75.1 s |
+| Repair with handwritten rules throughout | 70.81% | 53.70% | 74.40% | 59.41% | 342.0 s | 78.1 s |
+| Multipass, learned at deployment | 72.38% | 54.78% | 75.55% | 60.53% | 502.0 s | 98.7 s |
+| Multipass, handwritten at deployment | 71.94% | 54.63% | 75.69% | 60.96% | 501.7 s | 96.8 s |
+
+Except where specified the deployment uses the learned
+rules. Switching only deployment to handwritten rules
+gives 74.36% after full repair training and 73.94% after
+forward repair training at 50k. For the multipass
+learner changing from handwritten to learned at
+deployment gives +0.44 points [−0.23, 1.11] at 10k
+and −0.15 [−0.63, 0.34] at 50k.
+
+Compared to imitation, full corrections gain 0.83
+[0.27, 1.41] and 0.89 [0.33, 1.48] at 10k and 50k.
+After forward training the gains fall to 0.78
+[0.11, 1.47] and 0.18 [−0.48, 0.85]. Full correction
+at 50k saves 29.00% CPU and 14.81% elapsed compared
+to multipass with handwritten deployment but loses
+1.17 points [0.21, 2.15]. The next comparison
+reinvests these savings and the cost of correction.
+
+Times are medians of summed fold jobs over orders,
+including the cost of training and discovery wherever
+used. Rebuilding the original multipass model from each
+fold's complement gave identical libraries and weights.
+That model has no varying training order. Each deployment
+freshly times it. Replays of initial and final training
+answers and all returned deployment programs agreed with
+the recorded grades. Some cells shared the machine with
+diagnostics and policy fits on separate cores. In
+particular this included new-input practice in the
+second order and library diagnostics in the third.
+
+See `launch/{repair-folds-ro0.sh,repair-folds-ro1.sh,repair-folds-ro2.sh,rostat.py,roplus.py,plot-repair-transfer.py}`,
+`rr*-training.json`, `ro-pooled.json`, `ro-plus.json`,
+`ro*.monotonic.json` and `audit-ro*.json` under the
+checkpoint directory above.
