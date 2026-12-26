@@ -132,3 +132,56 @@ and failed to save the report. Renamed it and replayed the
 analysis. See `launch/{service.py,srvread.py,service-srv.sh}`,
 `srv-prices.json`, `srv-verified{,-retry}.log`,
 `srv-verified.json` and `audit-srv*.json`.
+
+## Can practice end after one request group per operation?
+
+Registered 2026-12-26 Pacific. The [prefix experiment](traced-practice-horizon.md#much-of-the-gain-arrives-early)
+suggests early learning has a high return. Waiting for
+service to start wastes too many early answers. Try a
+small initial investment and then resume learning during
+the work that already needs doing.
+
+* Use the same groups and order as above. Starting from
+  equal prices, practise forward at 50k until the ordinary
+  doubling schedule reaches the size of the lifted
+  vocabulary in source groups. That is the third update,
+  with no need to know the length of the stream. Learn on
+  submitted programs with no external grades. Stop there
+  or continue from exactly the same training state. Include
+  the cost of saving and restoring state, and report the
+  cost of carrying the estimator. Retain no tasks or paths.
+* Give both learners the ordinary discovered backward
+  steps in service. In the continuing learner, apply the
+  same doubling schedule to the cumulative stream. Start
+  from the saved policy and update after the number of
+  served groups equals the number used in practice, then
+  double again. Keep groups intact. Score every first
+  answer before the learner sees its own program. Learn
+  only from its own submissions, including when wrong.
+  Check that both variants give identical answers up to
+  the first update and independently reconstruct each
+  subsequent estimate. At the same cap, the difference
+  is due to additional learning.
+* Use the full forward preparation at 50k from the
+  [cold comparison](#starting-empty-costs-too-many-early-answers)
+  as cost reference. For each arm try 50k, 62.5k, 75k,
+  100k and then double until both total clocks are covered.
+  Include backward discovery, practice, inference, learning
+  and grading. As before add across folds and take medians
+  across the same orders. Compare the last affordable caps,
+  then give freezing enough work to cover the continuing
+  learner on both clocks. Compare against an empty start
+  on the existing doubling grid.
+* Screen on order zero. Proceed to the remaining orders
+  if either learner comes within one point of full
+  preparation overall and two on 4+ at an affordable
+  limit, or if continuation adds at least half a point
+  over freezing at the common affordable limit. Predict
+  a gain of one point on the requests after the first
+  update and a smaller gain overall. Require positive
+  source-paired lower 95% bounds and a gain at 4+ at
+  covered cost to credit a solve improvement. For a cost
+  result require both clocks at least 10% lower and the
+  interval to exclude a loss over one point. No training
+  or decisions on tune, dev or locked test. Evidence
+  prefix `warm` in the same directory.
