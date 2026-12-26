@@ -52,3 +52,47 @@ This draws on [LambdaBeam](https://arxiv.org/abs/2306.02049),
 
 Private pilots and evidence under
 `checkpoints/learning-value-20261221/` in the main checkout.
+
+## Direct coverage and risk
+
+The simple substitution procedure found correct new answers on
+2.75% of tune requests. Only 0.88% on 4+ references. A larger
+set of fillers from the [rare function archive](traced-retrieving-rare-functions.md)
+brought the potential to 4.47% overall and 3.54% on 4+.
+These are opportunities over the same corrected student at
+10k or 50k. We screened on the shortest example, checked the
+remaining ones and independently graded expanded programs.
+A match here says nothing yet about choosing the right program.
+
+| Direct call on an original input | New solves possible | 4+ |
+|---|---:|---:|
+| Existing library | 1.72% | 0.88% |
+| Existing and rare functions | 3.78% | 4.42% |
+| Substitutions with the larger bank | 4.47% | 3.54% |
+| Substitutions beyond the existing and rare functions | 1.72% | 0.88% |
+
+Most of the potential comes from replacing an operation in
+ordinary code. Only 0.34% of tune gains have a successful
+replacement **inside** a quotation. Of all requests, only
+0.34% have potential and no original solution on the shown
+pairs. On 13.06%, a wrong new fit could displace a correct
+answer. A fallback that only handles misses has little room.
+
+For the live test, use the fixed support, predicted logits
+of the parent and filler, their similarity to training cases,
+and an analogy score that subtracts the displaced operation's
+logit. Try menus of 16 and 64 with cost 9 or 13. Price 9
+was the prior rare function setting. Rank by maximum over
+grounded contexts or by the mean. At width 16 nearest retrieval
+could add 0.34% as a direct replacement, against 0.34% at risk.
+Width 64 with the analogy score covers 1.03% with 0.34% at
+risk. A first match from that menu loses 0.34 points in
+isolation. Test these settings **within** search where the
+substitution can also be a step in a longer computation.
+Include fixed, random, permuted and primitive controls.
+
+See `launch/{contexts.py,ctxdata.py,ctxcoverage.py,ctxrank.py,contextrun.py}`,
+`coa-{0,1}.json`, `cob{0,1}.json` and `coc.json`. The larger
+bank is `coa-1`. These are diagnostic coverage tests only.
+The smaller screen ran on separate logical CPUs during other
+checks. No timing claim.
