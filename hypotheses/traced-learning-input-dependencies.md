@@ -82,3 +82,51 @@ the features under the same reversal. Proceed with the
 full predictor. Include type as a simple diagnostic
 control. See `launch/variable_fit.py`, `vi-use.json`
 and `vi-use.log`.
+
+## Can a useful input also be recognized halfway through search?
+
+**Before the transfer check, 2026-12-25 Pacific.** A stored
+intermediate result is a possible input to the rest of
+the program. If the learner has observed that an input with
+a certain relation to the requested output tends to be read,
+can it recognize an intermediate result with that relation?
+This could give a value estimate even before any direct
+credit on intermediate results. The
+[earlier partial value model](traced-fragment-search.md#cheap-search-partial-values-and-a-check-on-candidate-selection)
+was trained on comparisons between intermediate results.
+[Contrastive goal-conditioned learning](https://arxiv.org/abs/2206.07568)
+also relates states to future outcomes. We ask for
+transfer from a different supervision signal.
+
+* Use [the saved reservoir](traced-learning-from-discarded-work.md)
+  of 10k searches on the mining requests. Replay each
+  verified expression. For each computed, varying, proper
+  subexpression, choose up to four stored alternatives
+  matching type and nearest in price. Exclude actual
+  answer columns and input reads. Compare direct operands
+  of the final call separately from deeper computations.
+  Require agreement on replay of the observed answer.
+  Treat membership in the returned expression as useful,
+  without assuming every other expression is useless.
+* Fit the input predictor outside the scored generating
+  groups using only reads of **original** variables.
+  Apply to a virtual question offering the two computed
+  columns as inputs. Their shared centering cancels when
+  comparing logits. Use the same type and input variation
+  controls. For a low-cost diagnostic also compare how
+  often equal operand values coincide with equal target
+  values. A deterministic unary continuation cannot restore
+  a lost distinction. Multiple inputs might do so.
+* Check how much can be learned directly by fitting
+  logistic regression to differences of exactly these
+  features on other sources. Keep the original split.
+  Measure averaged accuracy per request, ties worth
+  half, then aggregate over requests. Require at least
+  60% and a lower source-group 95% bound above chance
+  on the proper subexpressions before considering a
+  cheaper approximation for live search. To credit
+  reuse require the transferred predictor to do better
+  than the simple controls. This diagnostic uses the
+  recorded policy's full-data history in all folds.
+  Actual solver confirmation would require fresh
+  policies and a clocked comparison.
