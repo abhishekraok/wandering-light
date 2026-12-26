@@ -2,7 +2,7 @@
 
 Project state and corrections to claims that other work depends on. Start in [hypotheses/](../hypotheses/) for individual research questions, attempts and outcomes.
 
-Last updated 2026-12-25. Backward search on dev and [future work](#future-work).
+Last updated 2026-12-26. Backward search on dev and [practice budgets](#future-work).
 
 ## What is true now
 
@@ -153,9 +153,12 @@ locked test closed.
    with no loss. After reinvestment, 73.88% became 75.95%.
    [One pass with joins](../hypotheses/traced-counterexample-teacher.md#one-pass-and-a-larger-deployment-on-excluded-sources)
    raises 75.69% to 77.30% at lower total cost on excluded
-   groups. Check close timings and longer budgets before
-   a dev comparison. [Voting across policies](../hypotheses/traced-agreement-across-searches.md#voting-fixes-almost-as-many-mistakes-as-it-introduces)
+   groups. The gain is [outside whole-program replay](../hypotheses/traced-counterexample-teacher.md#the-entire-net-gain-is-outside-whole-program-replay).
+   The 1M comparison shows mainly savings. Finish timing
+   checks and the [frozen dev comparison](../hypotheses/traced-counterexample-teacher.md#frozen-test-of-buying-more-search-with-a-single-practice-pass). [Voting across policies](../hypotheses/traced-agreement-across-searches.md#voting-fixes-almost-as-many-mistakes-as-it-introduces)
    gave little improvement on these same requests.
+   [Retrying only misses](../hypotheses/traced-compute-allocation.md#trying-again-only-on-misses-leaves-little-to-allocate)
+   leaves too little room to improve.
 
 **Other registered comparisons on training data**
 
@@ -178,6 +181,8 @@ locked test closed.
   learns locally. Transferring the weights fails. Check
   whether direct comparison buys more correct first answers
   and whether the effect lasts after learning begins.
+  For [new functions](../hypotheses/traced-first-prices.md#new-functions-benefit-most-from-recoding-the-old-solutions),
+  check whether retaining counts alone preserves accuracy.
 * [Waiting for agreement](../hypotheses/traced-synthesizing-inverses.md#a-live-early-check-is-cheaper-than-waiting-for-agreement)
   missed the target in live search. One check at 20%
   saved 17.32% CPU and 11.35% elapsed on the ungraded

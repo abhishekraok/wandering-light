@@ -273,4 +273,25 @@ passes. Reversing tie order changed no rates. This is
 a replay using the two summed solver clocks. No claim
 about live savings. See `launch/retry.py`, `retry50.json`
 and the [schedule evidence](traced-counterexample-teacher.md#one-pass-and-a-larger-deployment-on-excluded-sources).
-The 10k sensitivity awaits its short deployments.
+The 10k sensitivity follows below.
+
+### Shorter first searches increase the loss
+
+![Allocation after a miss](../reports/learning-value-20261221/retry-misses.png)
+
+**Stop this rule.** With 10k followed by 100k, the
+learned policy reaches 74.53% against 75.55% at uniform
+50k. The change is −1.02 points [−1.67, −0.38], −1.97
+on longer programs. For the brief curriculum it gets
+73.65% vs 74.57%, −0.93 points [−1.57, −0.33], −2.11
+on longer programs. Speed alone ties both estimates.
+Reducing the budget to 80% loses a further 0.73 and 0.58
+points respectively. Reversing ties changes no score.
+
+Keeping a 10k fit can cost more than successful retries
+recover. In the primary comparison, taking early answers
+helps on 0.10% of requests and hurts on 0.83%. Even free
+successful retries can then only tie the control. This
+bounds this particular pair of searches and the rule of
+never revisiting an answer. See `retry10.json` and
+`retry10-test.log`.
