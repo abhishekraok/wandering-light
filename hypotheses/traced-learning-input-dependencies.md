@@ -222,3 +222,40 @@ a preference fit. No proposal is penalized before
 materialization. Keep the first-example modes out of
 the live comparison. See `launch/{value_table.py,vtbase.py}`,
 `vc1.json`, `vc1.log` and `vc1-*.npz`.
+
+## Strong input prediction made little difference to search
+
+**Keep uniform reads.** The primary adjustment yields the
+same solve decisions as shuffling the probabilities at 50k
+and ties its overall score at 10k. The lighter price penalty
+is twice the negative log predicted use, rounded. It changed
+attempts by +0.95% and −0.67% respectively at 10k and 50k.
+On problems both solvers answered correctly at 50k, executions
+fell 3.95%, close to the 3.72% decrease with shuffling.
+
+| Read penalty | 10k | 4+ | 50k | 4+ | Solver CPU at 10k | At 50k |
+|---|---:|---:|---:|---:|---:|---:|
+| Unchanged | 71.48% | 59.29% | 73.88% | 64.60% | base | base |
+| Learned | 71.48% | 59.29% | 74.23% | 65.49% | +14.4% | +1.0% |
+| Learned, doubled | 70.45% | 57.52% | 73.88% | 65.49% | +10.2% | +4.5% |
+| Relative | 71.48% | 59.29% | 74.23% | 65.49% | +14.2% | +4.1% |
+| Centered | 71.48% | 59.29% | 74.23% | 65.49% | +17.1% | +3.8% |
+| Shuffled | 71.48% | 59.29% | 74.23% | 65.49% | +20.1% | +3.3% |
+| Reversed | 71.13% | 58.41% | 73.88% | 64.60% | +18.7% | +4.7% |
+| Constant | 70.79% | 57.52% | 73.88% | 64.60% | +9.1% | +2.3% |
+| Type only | 71.13% | 58.41% | 73.88% | 64.60% | +10.1% | +6.5% |
+
+**The shuffle was weak.** It initialized the same seed
+on every task, so two-argument cases get the identity.
+On tune, 59.11% have multiple arguments and 42.61% overall
+receive unequal rounded prices. Of those with unequal prices,
+shuffling changed 33.87% of price vectors. Reversal changed
+100.00%. Even against unmodified search the best gain was
+only 0.34 points. None passes either screen.
+
+All solutions regraded, and disabling the adjustment
+restored all programs, attempts and joins at both caps.
+Timing includes feature construction. See
+`launch/{variable.py,variable-src/,price-variables-vi.sh,viswap.py}`,
+`vi-position.json`, `vi{10,50}-proof.json` and
+`audit-vi{10,50}.json`. No refits on excluded groups or dev.
