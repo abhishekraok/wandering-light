@@ -53,3 +53,48 @@ or training updates at deployment.
 
 Private scripts and artifacts under
 `checkpoints/learning-value-20261221/` in the main checkout.
+
+## Retrying only after a miss fails on tune, 2026-12-25 Pacific
+
+![Changed outcomes using a different learner](../reports/learning-value-20261221/retry-misses.png)
+
+**Keep a single longer search.** Two independent half
+allowances recover some correct answers. They also commit
+to wrong answers early. The largest change in favor of
+any split is +0.34 points [−0.13, 1.01] at 200k + 200k
+for uniform 25k practice. It misses the screen even
+before charging for the second order of training.
+
+| Practice | Single 100k | First 50k then another 50k | Gain in points | Solver CPU | Oracle headroom |
+|---|---:|---:|---|---:|---:|
+| Random half | 74.11% | 73.31% | −0.80 [−2.02, 0.12] | −14.00% | 2.29 points |
+| Uniform 25k | 74.80% | 73.83% | −0.97 [−2.20, 0.00] | −11.15% | 1.43 points |
+| Information × yield | 75.37% | 74.05% | −1.32 [−2.66, −0.12] | −11.82% | 1.89 points |
+| Information | 74.46% | 73.25% | −1.20 [−2.21, −0.31] | −14.75% | 1.78 points |
+
+Oracle headroom is relative to the retry policy and
+would require knowing which apparent solutions were wrong.
+The paired intervals resample source groups with all
+orders and alternatives together. Solver CPU is summed
+over the recorded parts that would run, excluding both
+training and the cost of switching models. Running the
+same 50k again cannot help this deterministic solver.
+Changing models gained 0.69 points over the identical
+restart for the random half, and 0.40 for each other
+method. None made up the loss relative to 100k.
+
+**What failed.** With 50k + 50k, 9.16% to 9.85% of
+requests actually reach the second learner. Early errors
+that prevent a correct answer from the single 100k
+search account for 0.34% to 1.15% of requests. Every
+one used a terminal backward step. In 88.89% to 100%
+of those cases the 100k solver finds a **lower-priced**
+answer. This is conditional on an error. It does not
+mean that picking a lower price always helps. Some
+100k answers need a larger set of forward values. Try
+[comparing completed joins](traced-pricing-answers.md)
+on the same set of values first.
+
+See `launch/{portfolio.py,poactions.py,pojoins.py,plot-retry-misses.py}`
+and `po{1,2,3}.json`, using only the previously audited
+`cs-tune.json` and `qs-tune.json` deployments.
