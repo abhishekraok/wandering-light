@@ -436,3 +436,33 @@ existing memoization, with no cross-request state.
 
 Raw pilots here and in the related discovery study use
 `checkpoints/learning-value-20261221/` in the main checkout.
+
+## Exact shared tails save little end-to-end time, 2026-12-25 Pacific
+
+The cache with 4096 slots and minimum length two reused a
+completed list computation when operation, quotation, depth
+and list suffix agreed. Reuse charged the saved fuel. At 50k
+the hit rate was 12.24%. Of those hits, 33.89% came from
+a different list root. Reuse skipped 51.22% of list cells
+and 57.17% of prepend operations in the instrumented loops.
+That is a narrow part of execution.
+
+| Tune, reversed order | Solver CPU | Job CPU | Elapsed |
+|---|---:|---:|---:|
+| 10k | −3.75% | −2.21% | −2.10% |
+| 50k | −2.54% | −1.36% | −0.65% |
+
+The first ordering saved 4.66% and 2.49% solver CPU. Short
+elapsed time rose 2.57% there. Smaller tables saved less solver CPU.
+A higher minimum length helped only at 50k. The 10k change survives the
+3% screen for further study, but misses the 5% prediction.
+Keep this as a private option. Confirmation on excluded groups
+and comparison against the uninstrumented solver remain open.
+
+Programs, grades, executions and attempts matched. Recomputing
+hits checked outputs and fuel. v4 witnesses including closures
+had 100% agreement. The artificial boundary checks also cover
+low fuel, size limits, depth and collisions. See
+`launch/{suffix.py,suffix-src/,suffix-saq.sh,suffix-sar.sh,suffixstat.py}`,
+`v4tail.json`, `saq{10,50}-proof.json` and
+`sar{10,50}-proof.json`.

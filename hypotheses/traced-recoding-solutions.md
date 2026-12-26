@@ -80,3 +80,20 @@ solve comparison remain open.
 See `launch/recode-rd-prepare.sh`, `launch/recode.py`, `rd.npz` and
 `rd-prepare.log` under the checkpoint folder above. The unrun draft
 `launch/planned-recode-rda.sh` starts with the saved labels.
+
+## Changing labels does not pay, 2026-12-25 Pacific
+
+The original-label refit and its duplication control reproduced
+71.48% at 10k and 73.88% at 50k on tune. Expanding the learned
+functions into primitives fell to 68.38% and 72.51%. Minimizing
+tree length gave 71.48% and 73.54%. Selecting the cheaper of
+the old and revisited paths produced the strongest 50k result,
+74.23% with 65.49% on 4+, compared to 64.60% on 4+ for the
+original. At 10k this choice fell to 70.79%. Averaging over
+both paths and their available encodings reached 70.79% and
+73.88% at best. No variant passed either gate even before
+paying for the second search. Keep the original labels.
+
+See `launch/planned-recode-rda.sh`, `rd-train.log`,
+`rd-*.npz`, `rda{10,50}-proof.json` and
+`audit-rda{10,50}.json`.

@@ -122,18 +122,13 @@ The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16
 
 ## Future work
 
-**Can a solver teach itself how to search before seeing any requests?**
-Start with [the registered exploration experiment](../hypotheses/traced-learning-without-requests.md).
-Generate values from the machine's own operations. Turn the resulting
-executions into problems about recovering a missing input. Test whether
-preferring novel values beats sampling by frequency. Use uniform prices
-and no training tasks in the exploratory learner. Compare with forward
-search, shuffled rules, handwritten joins and a separate learner that
-can see training values. Charge exploration and discovery to the first
-deployment. If it passes the tune thresholds, confirm by source group,
-then test whether these rules help a learner that prices actions from
-its own ungraded submissions. This separates what a system can acquire
-on its own from what it learns by answering requests.
+**Can the solver learn to search from its own actions and submissions?**
+[One-operation discovery](../hypotheses/traced-learning-without-requests.md#a-single-operation-suffices-for-most-of-the-gain-2026-12-25-pacific)
+reaches 63.47% on held-out training groups with equal prices. Hand-set
+prices still matter. [Reconstructing other actions](../hypotheses/traced-learning-prices-without-requests.md)
+learned the wrong prices. The [next test](../hypotheses/traced-learning-without-requests.md#before-learning-prices-from-requests-2026-12-25-pacific)
+combines exploration with price and function learning on ungraded
+submissions. Compare with longer forward search and handwritten joins.
 
 **Keep the dev comparison frozen.** On `stack_pbe_traced_v1` the
 [strongest measured dev score](../hypotheses/traced-selective-reuse.md#learning-with-a-common-cache-training-included)
@@ -151,14 +146,14 @@ test untouched.
 * [Earlier subgoals](../hypotheses/traced-synthesizing-inverses.md#can-the-solver-act-on-its-subgoals-earlier)
   could change the work done during search. Test whether an early
   backward question helps subsequent forward expansion.
-* [Alternative encodings](../hypotheses/traced-recoding-solutions.md)
-  and [joint action prices](../hypotheses/traced-joint-actions.md)
-  ask whether new representations improve future search. Labels and
-  fitted mixtures exist. Both need live solve comparisons.
-* [Reuse a computation with new inputs](../hypotheses/traced-program-rebinding.md)
-  and [retrieve rarely observed functions](../hypotheses/traced-retrieving-rare-functions.md)
-  have preliminary evidence of coverage. Check costs against equally
-  large irrelevant libraries.
+* [Local reuse](../hypotheses/traced-sharing-within-programs.md)
+  prices copying a computed value inside a new program.
+  [Alternative encodings](../hypotheses/traced-recoding-solutions.md)
+  and [rebinding saved computations](../hypotheses/traced-program-rebinding.md)
+  missed the thresholds on tune.
+* [Joint action prices](../hypotheses/traced-joint-actions.md)
+  and [retrieving rarely observed functions](../hypotheses/traced-retrieving-rare-functions.md)
+  still need live comparisons against matched controls.
 * [Learning from discarded work](../hypotheses/traced-learning-from-discarded-work.md)
   failed to beat shuffled labels on excluded groups. More informative
   tests would change both the starting point and the goal or compare

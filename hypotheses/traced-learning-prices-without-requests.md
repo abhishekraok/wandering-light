@@ -45,3 +45,38 @@ with problems constructed from the actions themselves.
   training on shown dev or tune tasks. No locked test.
 
 Evidence in `checkpoints/learning-value-20261221/` in the main checkout.
+
+## The synthetic objective chose the wrong prices, 2026-12-25 Pacific
+
+**Stop this route to setting prices.** Reconstruction on separate
+operands reached 54.62% during training for 20.8 CPU seconds.
+Crediting operations that occur in every shortest solution led
+on fresh synthetic goals. That ranking reversed on traced tune.
+The synthetic column gives equal weight to the exploration seeds.
+All traced columns use the same small-value inverse learner.
+
+| Price source | Synthetic | Tune 10k | Tune 50k | 4+ at 50k |
+|---|---:|---:|---:|---:|
+| Equal | 43.94% | 56.70% | 62.89% | 49.56% |
+| Hand-set | 33.86% | 61.51% | 67.01% | 49.56% |
+| Fractional presence | 45.73% | 53.61% | 59.11% | 44.25% |
+| Present in every shortest fit | **46.62%** | 53.26% | 57.04% | 43.36% |
+| Valid calls | 43.05% | 56.01% | 61.17% | 46.90% |
+| Contained in definitions | 45.56% | 58.76% | 65.29% | 49.56% |
+| Inverse definition length | 45.75% | 57.73% | 64.26% | 49.56% |
+| Shuffled within signature | 41.80% | 53.95% | 61.17% | 47.79% |
+
+Complete agreement among short solutions improved on equal pricing
+on average, with sensitivity to the exploration seed. This measure
+can overvalue an operation when the search missed an alternative.
+Even the best static definition statistic missed the transfer
+criterion. At 50k it used 21.38% less job CPU and 18.25% less
+elapsed time than equal prices. Hand-set prices saved 44.91%
+and 37.05% respectively. No amortization claim, excluded-group
+run or dev selection. Use real requests to learn demand for calls.
+The separate [inverse experiment](traced-learning-without-requests.md)
+shows that the machine itself can teach a transformation.
+
+See `launch/{selfprice.py,reconstruct-op.sh,reconstruct-op-extend.sh,prior-traced-oq.sh,opproof.py}`,
+`op/train.json`, `op/paths.jsonl`, `op/cross-*.json`, `op/*.npz`
+and `oq{10,50}-proof.json`.

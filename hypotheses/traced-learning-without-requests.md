@@ -205,3 +205,106 @@ and 74.57% vs 71.82% and 74.91% for mining training values.
 Handwritten joins reached 71.48% and 73.88%. This passes
 the threshold for per-fold refitting. See `id-check.log` and
 `ig{10,50}-proof.json`.
+
+## A single operation suffices for most of the gain, 2026-12-25 Pacific
+
+[![Cost and solve rates](../reports/learning-value-20261221/one-operation.png)](../reports/learning-value-20261221/one-operation.png)
+
+**Use the simpler method.** Choose how to read the inputs and
+test one operation to recover a missing argument. For example,
+a goal can be used twice or the supplied partner can be ignored.
+On tune, this gives 56.70% at 10k and 62.54% at 50k. Learning
+takes 0.70 CPU seconds and 0.74 elapsed instead of 2.68 and 0.90.
+
+On held-out training groups, all rows below use equal forward
+prices. Include discovery once and sum whole jobs across groups,
+taking median costs within a repeated cell. At 50k and above,
+4+ denotes the longer reference programs. Intervals are paired
+by source.
+
+| Control | Control solved | One operation | Gain in points, 95% | Total CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|
+| Forward 40k vs 10k | 50.51% | 56.31% | +5.80 [3.95, 7.64] | −26.99% | −16.99% |
+| Forward 200k vs 50k | 57.72% | 63.47% | +5.75 [4.36, 7.16] | −21.09% | −17.08% |
+| Shuffle 62.5k vs 50k | 58.99% | 63.47% | +4.48 [3.40, 5.59] | −11.14% | −9.81% |
+| Full discovery 50k | 63.52% | 63.47% | −0.05 [−0.15, 0.00] | −2.67% | −1.25% |
+| Learn on prior values 50k | 63.18% | 63.47% | +0.29 [0.00, 0.60] | −6.65% | −12.30% |
+| Handwritten joins 50k | 62.93% | 63.47% | +0.54 [−0.34, 1.39] | −5.26% | −0.44% |
+
+The 4+ comparison against forward at 200k improves from 38.34%
+to 43.12%, +4.78 points [2.13, 7.43]. At 40k against 10k both
+reach 31.60%. The simpler learner gives 63.47% to 63.57% at
+50k across exploration seeds. Full discovery gives 63.47% to
+63.61%, while shuffling those full rules gives 55.58% to
+62.40%. A lucky shuffle can preserve useful correspondences.
+Handwritten joins **and** hand-set prices remain better at
+67.17% and cheaper on both clocks.
+
+### Adding rules to a solver that already learned prices and functions
+
+Use the existing corrected student in each excluded fold. Full
+discovery on generated values and discovery on prior requests
+agree on 99.95% of grades at each budget. Each learner pays for
+its own rule discovery. The underlying frozen policy is common.
+
+| Attempt cap | Handwritten joins | From prior requests | Self-generated | Self-generated vs hand in points, 95% |
+|---|---:|---:|---:|---:|
+| 10k | 71.94% | 72.63% | 72.67% | +0.73 [0.10, 1.37] |
+| 50k | 75.69% | 75.60% | 75.65% | −0.05 [−0.50, 0.40] |
+
+Compared with handwritten joins, self-generated rules cost
+26.46% more CPU and 61.90% more elapsed at 10k, 15.78% and
+37.96% more at 50k. Even doubling the handwritten budget fell
+0.25% short on elapsed at the larger cap, with 76.38% solved.
+Shuffled rules at 62.5k are worse at 74.38%, with both costs
+covered. This is evidence for replacing access to past examples
+during discovery. There is no efficiency win over the existing
+handwritten joins here.
+
+Independent grading and repeat checks passed. Some timings
+recorded a dirty tree during unrelated figure and report edits.
+The timed solver and VM digests matched. See
+`launch/{projectdisc.py,project-jg.sh,intrinsic-groups-jk.sh,intrinsic-groups-jl.sh,jpool.py,plot-one-operation.py}`,
+`jp-check.log`, `jg{10,50}-proof.json`, `jp?-project.json`,
+`js?0-small8.json`, `audit-j{k,l}?b{10,50}.json` and
+`{jk-paid,jl-paid,jl-full}.json`.
+
+## Before learning prices from requests, 2026-12-25 Pacific
+
+Machine exploration learns a backward question. The
+[reconstruction result](traced-learning-prices-without-requests.md)
+suggests learning demand from real problems instead. Combine the
+simple rules with [online prices and function discovery](streaming-function-discovery.md).
+Start every non-read operation at equal price. Give the learner
+the **submitted path**, including mistaken fits. No grade,
+counterexample, source label or answer archive enters learning.
+
+* Freeze the seed 0 menu learned with one operation, including
+  permutations and repeated reads. Training uses the mining
+  stream, 50k attempts, ridge with doubling and a final update,
+  capacity 1536 and up to 96 new functions. Keep ordinary
+  features, delayed evaluation, call caching, lifted vocabulary
+  and a 10% join reserve. Measure first answers online, then
+  test the frozen price model on tune at 10k and 50k. Exclude
+  list decomposition first. Use identical stream order, seed 0.
+* Compare forward only, the fixed menu, within-signature
+  shuffling, and handwritten joins. Keep learned inverse
+  bodies fixed when forward prices change. Also evaluate a
+  learner without growth, and a frozen equal-price control.
+  For a close result check crossing training-time and final
+  rules, a full search for inverses, or using the price learner
+  from the handwritten stream. Compare unchanged manual prices
+  and joins. Debit exploration, path updates, search, output
+  verification and loading. Show deployment costs separately.
+* Predict that the simple learner gets within one point of
+  handwritten joins on first encounters and beats forward and
+  shuffled search by a point at 50k online or on tune, improving
+  4+ as well. Before dev require a paired 95% interval above
+  zero by source on training groups for an improvement over
+  a learner without joins or with shuffled rules. Compare
+  controls at equal attempts then 25%, 50%, 100% more and
+  double further to cover CPU and elapsed. Check additional
+  stream orders 1 and 2 on a promising result, also tracking
+  the simpler price-only learner and the original fixed prices.
+  Use the existing split throughout. No dev selection or
+  locked test. Register the dev decision separately.

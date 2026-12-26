@@ -57,3 +57,30 @@ The new pair is a conjecture and may violate a precondition.
 
 Pilot artifacts belong under `checkpoints/learning-value-20261221/`
 in the main checkout.
+
+## The predicted constraints reject good solutions, 2026-12-25 Pacific
+
+**Stop before paying for another search.** We checked the first
+answer of the corrected student at 50k on tune. The rates below
+are percentages of all requests. They assume every challenged
+wrong answer could be fixed. No learner passed the screen.
+
+| Predictor at 90% confidence | Wrong answer challenged | Correct answer challenged |
+|---|---:|---:|
+| Boosted trees, undefined treated as failures | 0.34% | 1.03% |
+| Boosted trees, undefined omitted | 0.34% | 0.69% |
+| Nearest neighbors | 1.37% | 4.12% |
+
+With a stricter 92.5% cutoff and undefined outcomes omitted,
+a predicted invariant could challenge 0.34% wrong at 0.00%
+correct, with no opportunity on longer references. The screen
+also tried frequencies, regularized logistic regression,
+simultaneous transformations and predicted output changes.
+Risk was already too high before testing replacements, so the
+later controls and excluded-group confirmation remain unrun.
+The teacher can answer a hypothetical question outside the
+intended domain. A future learner would need better evidence
+about which transformations preserve the problem.
+
+See `launch/{relationdata.py,veto.py}`, `relt-{train,hold}.npz`,
+`ittb50-hand.rows.jsonl` and `rqt.{json,log}`.

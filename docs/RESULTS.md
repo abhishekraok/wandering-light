@@ -117,6 +117,13 @@ the self-taught learner beats equal-price forward search at 200k by
 elapsed time. Handwritten joins with manual prices still solve 67.17%
 at 50k at lower cost. These are training comparisons.
 
+A [simpler learner](../hypotheses/traced-learning-without-requests.md#a-single-operation-suffices-for-most-of-the-gain-2026-12-25-pacific)
+tries one operation at a time. It reaches **63.47%** with 0.70 CPU
+seconds of discovery, vs 2.68 for the full learner. It uses 21.09%
+less total CPU and 17.08% less elapsed time than forward search at
+200k. Once prices and functions have been learned, handcrafted joins
+are competitive and cheaper. [Comparison](../reports/learning-value-20261221/one-operation.png)
+
 [Figure](../reports/learning-value-20261221/before-tasks.png) · [Study](../hypotheses/traced-learning-without-requests.md#a-solver-can-learn-backward-search-before-seeing-a-request)
 
 ### The solver can learn backward search from forward executions

@@ -108,3 +108,20 @@ Include a prepared graph implementation with the same
 order and costs. Check the prefix against the independently
 graded graph results before drawing conclusions. Keep the
 previous advancement criteria.
+
+## A prefix loses most of the opportunity, 2026-12-25 Pacific
+
+**Stop.** Rebinding with a prefix of 256 calls reached 72.16%
+vs 71.48% at 10k and 74.57% vs 73.88% at 50k on tune. Both
+longer-reference scores were unchanged. The intermediate graph
+used 13.33% more CPU and 17.48% more elapsed at 10k, then 5.24%
+and 5.48% more at 50k. Exact replay alone lost 2.41 points at
+each budget. Substitution, longer prefixes and checking the
+price against the ordinary solver did not pass the criterion.
+The graph can express better answers than first-match search
+can recognize. The cost of even a short prefix also matters.
+
+Individual graph attempts, first hits and selected programs
+matched the earlier saved trace. Independent grading agreed.
+See `launch/{planned-bound-prefix-gd.sh,gaterun.py,gate_check.py,quickgraph.py}`,
+`gd-cert.json`, `gd{10,50}-proof.json` and `audit-gd{10,50}.json`.
