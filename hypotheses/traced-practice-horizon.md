@@ -637,3 +637,79 @@ grades. Training groups only. See
 The [next comparison](#can-learning-from-requests-alone-beat-spending-it-all-on-search)
 removes the need for solution metadata even for
 the practice order.
+
+## Practice without any solution metadata beats longer search
+
+![Learning without external solutions improves solves over all the controls](../reports/learning-value-20261221/requests-alone.png)
+
+**No answers, grades or solution-based order are
+needed to learn from these practice requests.** The
+learner uses its own programs, including mistakes.
+Grouping duplicate solutions still matters outside
+the learner for keeping the scored requests separate.
+The [earlier learning rule](#can-learning-from-requests-alone-beat-spending-it-all-on-search)
+passes the screen on these excluded training groups.
+
+| Method | Deployment | Solve | 4+ | Wrong | Learner CPU | Learner elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| 25k practice and functions | 100k | **75.13%** | **60.11%** | 17.65% | — | — |
+| Handcrafted search | 500k | 73.06% | 56.74% | 20.02% | −21.21% | −7.65% |
+| Equal prices, discovered joins | 200k | 66.83% | 48.17% | 21.92% | −13.25% | −3.27% |
+| 25k, learn prices alone | 100k | 73.79% | 58.29% | 19.14% | −2.29% | −1.77% |
+| 50k practice and functions | 50k | 74.12% | 59.13% | 17.60% | −4.82% | −5.15% |
+
+Negative costs mean the 25k learner spent less, counting
+preparation through grading. Each control except the
+prespecified double-practice check gets its first
+tested limit covering both median costs.
+
+* Against the original search the gain is **2.06 points**
+  [0.83, 3.30], +3.37 [1.26, 5.55] on 4+. The gain by
+  order is +2.14, +2.39 and +1.66. With equal prices
+  and discovered joins alone the gap grows to 8.30
+  [6.76, 9.89]. Both cost comparisons hold in every order.
+* Learning functions as well as prices gains 1.33 points
+  [0.56, 2.10], +1.83 [0.57, 3.11] on 4+. Costs are
+  close. In the least favorable orders the learner
+  spends 0.56% more CPU and 0.96% more elapsed. This is
+  an effect of the complete growing learner, including
+  the paths it takes while teaching itself.
+* Against more practice, the gain is 1.01 [0.51, 1.53]
+  with lower costs in each order. All comparisons reuse
+  the training folds. Paired intervals resample sources
+  across orders. Rechecked every order, accepted path,
+  estimated policy and submitted program. See
+  `launch/{arrival.py,arrive.py,arrsmoke.py,plot-requests-alone.py}`,
+  `arrsmoke.log`, `request-only-arr.log`, `arr-verified.json`
+  and `audit-arr*.json` in `checkpoints/learning-value-20261221/`.
+
+### Before transfer to traced dev
+
+Freeze this exact solver, budgets and comparison. Fit
+on all mining sources, keeping the tuning split out.
+The learner only receives the projected visible training
+file and first-appearance ID ranks. Freeze before dev.
+Verify disjointness by ID and generating solution, and
+recheck grading, training histories and costs as above.
+No learning or adjustment on dev. No locked test.
+
+* Primary is 25k ungraded practice and 100k deployment
+  against more handcrafted search. Use the same controls,
+  orders, median bills, and price grid as above. Include
+  projection and the measured discovery bill where used.
+  The first cap covering both median clocks stays primary.
+  As an extra sensitivity, keep going until covered in
+  every order. At common caps check the deterministic
+  solver against the previous dev runs. Use paired
+  bootstrap intervals by generating source with the
+  different practice orders together.
+* Predict a gain of at least one point with a positive
+  lower 95% bound and higher 4+ over handcrafted search.
+  Also require improvement over the equal-price search
+  with discovered joins to attribute value to learning
+  from practice. Reserve a separate claim about functions
+  for a positive lower bound and higher 4+ over price
+  learning. Report wrong answers and costs. A pass
+  does not establish an advantage over verified learners
+  or a new long-search ceiling. File prefix `ard`.
+  2026-12-26 Pacific.
