@@ -1149,3 +1149,91 @@ promoting candidates.
   changing the implementation. No solve claim. Keep
   training and evaluation unchanged. Evidence prefix
   `shr`.
+
+## Inheritance works during ungraded learning
+
+![First responses and state saved with inherited function prices](../reports/learning-value-20261221/memory-while-learning.png)
+
+**For learning during use, a mean works with both
+representations.** Keep a frequency for each candidate
+function. When it enters the library, predict the
+requests it will help by averaging the conditional
+weights of its operations. This avoids updating a
+separate vector of request features whenever a candidate
+occurs. It still produces a full set of weights for
+the deployed function.
+
+| First answers at 50k | Separate weights | Inherit | Change in points [95%] | CPU | Elapsed | Numerical state saved | Serialized state saved |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Standard features | 71.86% | 71.98% | +0.11 [−0.24, 0.49] | +0.94% | +0.25% | 56.74% | 52.83% |
+| Anonymous comparisons | 71.60% | 71.59% | −0.02 [−0.28, 0.25] | +0.96% | +0.82% | 76.07% | 70.67% |
+
+The paired intervals exclude losses over half a point.
+Differences before rounding across orders are +0.15,
+−0.19 and +0.39 for standard features and −0.05,
++0.05 and −0.05 for anonymous features. Serialized
+state includes the candidate keys and definitions.
+The deployed numerical model is the same size.
+These are memory savings during learning. Neither
+clock improves. Use this result for first answers
+on the stream, separately from the
+[earlier frozen result](#replacing-the-context-sums-loses-accuracy-at-50k).
+
+* With standard features inheritance improves on
+  counts alone by 0.58 points [0.23, 0.96] and by
+  1.14 [0.53, 1.78] in the second half. With anonymous
+  features the overall change is +0.18 [−0.15, 0.51].
+* Giving up new functions entirely costs 0.97 points
+  [0.38, 1.59] and 0.84 [0.21, 1.50] relative to
+  inheritance. These are matched attempt limits.
+  Neither comparison is a claim that one can solve
+  more at every total cost.
+
+Replayed each update from the preceding submissions,
+checked the estimate and independently graded the
+answers. Includes discovery, search, grading for
+measurement and training. Median job costs and ratios
+of summed final bytes over orders. Conditional
+intervals group orders by source. Both encoders
+qualify for the frozen comparison. See
+`launch/{pg.py,pgcheck.py,pgsuite.py,inherit-live-pg1.sh,inherit-live-pg2.sh}`,
+`pg*b50000-check.json`, `audit-pg*b50000.json` and
+`pg-orders.json`. 2026-12-26 Pacific.
+
+## Sharing identical evidence helps most at peak occupancy
+
+**Exact sharing misses the final-state target with
+standard features.** It helps more at the busiest
+point of the stream. All estimates match byte for
+byte. The arithmetic is identical for the first rule.
+Even when sharing additions the result is exact because
+both the previous sum and the new observation must be
+the same.
+
+| Representation and rule | Final numerical | Serialized | Peak numerical | Additions | Array allocations | Update CPU |
+|---|---:|---:|---:|---:|---:|---:|
+| Standard, share at admission | −8.21% | −7.97% | −35.36% | 0.00% | +13.71% | −3.74% |
+| Standard, also share additions | −16.14% | −15.67% | −40.31% | −11.77% | +4.15% | −4.89% |
+| Anonymous, share at admission | −27.83% | −26.42% | −37.36% | 0.00% | +18.22% | −4.60% |
+| Anonymous, also share additions | −33.35% | −31.66% | −41.82% | −11.63% | +8.47% | −6.33% |
+
+All differences relative to a private copy per
+candidate with in-place updates. New sums allocate
+fresh arrays. Only the candidate table update is
+timed, with the request features and candidate keys
+already available, median over rotations. Peak here
+is the largest retained numerical state at observation
+boundaries per stream, summed over orders before
+taking the ratio. No process RAM or end-to-end speed
+claim. The final size is sensitive to where the stream
+ends relative to eviction. No live change.
+
+Replayed the same paths as the online comparison.
+Checked votes, counts, sums, exact model weights and
+training digests at each refresh and resumed from
+serialized tables. An initial check indexed summaries
+by update number instead of the corresponding stream
+position. Corrected that comparison and reproduced
+the original sizes. Evidence in `launch/{shrlib.py,shr.py}`,
+`shr-{check,recheck}.log` and `shr-replay.json`.
+2026-12-26 Pacific.

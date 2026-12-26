@@ -222,6 +222,11 @@ locked test closed.
   a separate context sum per candidate. It [saves 75.32%
   of numerical training state](../hypotheses/traced-first-prices.md#replacing-the-context-sums-loses-accuracy-at-50k)
   but 74.57% falls to 73.99% at 50k on excluded sources.
+  [During learning](../hypotheses/traced-first-prices.md#inheritance-works-during-ungraded-learning)
+  it saves 52.83% to 70.67% of serialized estimator state
+  while matching first answers within half a point.
+  [Sharing exact sums](../hypotheses/traced-first-prices.md#sharing-identical-evidence-helps-most-at-peak-occupancy)
+  helps mainly at peak occupancy.
   [Adding functions to typed search](../hypotheses/traced-first-prices.md#a-new-branch-costs-more-than-it-buys-on-typed-lists)
   loses over four points with the mean. Simply [suggesting
   the next step](../hypotheses/traced-first-prices.md#suggestions-alone-lose-fewer-solves-than-extra-branches)
