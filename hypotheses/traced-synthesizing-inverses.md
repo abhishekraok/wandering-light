@@ -796,3 +796,78 @@ different algorithm.
   accepting all early joins and the terminal-only solver.
   Retain the prior controls on costs and actual verification.
   Include earlier learning charges before a deployment claim.
+
+## Does the same answer come back?
+
+**The repeat at 10% and 20% passes the screen.** At 800k
+attempts, seeing the same exact program twice keeps
+76.65% versus 76.81% for the full search. The estimated
+saving is 21.45% of attempts, including both earlier
+reverse checks. At the originally predicted pair, 5%
+and 20%, the loss is smaller but the savings fall short.
+The first check has to find something. Making it very
+early rules out many opportunities.
+
+| What counts as agreement | First check | 200k | 400k | 800k | Savings at 200k | At 400k | At 800k |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Original full search | — | 75.87% | 76.39% | 76.81% | — | — | — |
+| Exact program | 5% | 75.97% | 76.41% | 76.68% | 12.65% | 12.28% | 13.12% |
+| Exact program | 10% | 75.71% | 76.36% | 76.65% | 18.08% | 17.89% | 21.45% |
+| Any two fits | 5% | 75.66% | 76.33% | 76.64% | 18.87% | 19.96% | 20.11% |
+| Any two fits | 10% | 75.55% | 76.20% | 76.57% | 23.20% | 23.86% | 26.26% |
+
+For exact agreement at 10% and 20% the changes at
+4+ are −0.42, +0.05 and −0.14 points. Independent decisions
+on backward matches at the same acceptance rate
+lose 0.36, 0.20 and 0.20 points overall. The last
+difference from observing agreement is small. Taking
+any two fits also passes at 400k and 800k with both
+settings. Always take the second answer in that case.
+
+Neither classifier passed on two budgets. The classifier
+predicting later agreement at the 10% checkpoint pair
+saves 11.27% to 15.37% of attempts, losing at most
+0.11 points overall. A classifier predicting correctness
+saves 11.62% to 13.42%. The price median saves 11.70%
+to 13.52%. Transferring the predictors between budgets
+can eliminate almost all savings. The results condition
+on the earlier fits. Reuse is important here. At 800k
+restarting in full for the exact 10% check would spend
+3.51% **more** attempts and 14.09% more solver CPU.
+
+The simulation charges all preceding backward probes
+even if an early miss makes the next check unnecessary.
+It assumes full final reverse allowances and counts the
+earlier probes on top. Real runs must share one reserve.
+See `launch/ccpatience.py` and `cc-patience.json`.
+
+### Before live checks of repeated answers
+
+Use a single chart and the same 10% total backward
+allowance. At 10% of forward work spend at most 10% of
+the reverse allowance. At 20% spend at most another
+20% and only if the earlier attempt found a match.
+If an ordinary forward expansion reaches the goal,
+stop as usual. Debit actual probes and verification.
+Keep the forward search intact. Give all unused reverse
+effort to the final check.
+
+* Primary rule at 50k, require the same program twice.
+  Compare any two fits, a single check at 20%, the
+  original, and an actual restart on a shared budget.
+  Include 5% as the earlier checkpoint and 10k as the
+  shorter budget. Use the corrected learner with learned
+  inverses. Include the ungraded learner and a 1M check
+  of the primary and simpler alternatives on tune.
+  Check parity on the ordinary forward prefix, the
+  early fits and disabled implementation.
+* Predict savings of at least 10% on both clocks at
+  50k or 1M with at most half a point lost overall
+  and one point on 4+. If so, measure reinvestment
+  and confirm on separately fitted groups. For a
+  gain at fixed cost require positive overall and
+  4+ changes with a positive lower paired 95% bound
+  overall. For a cost-only result require the savings
+  and accuracy margins above. Compare to a single
+  check and accepting any match before crediting
+  repeated agreement.
