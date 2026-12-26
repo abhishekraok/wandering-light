@@ -73,3 +73,47 @@ of operations, policy errors and changes to the library.
 
 Artifacts under `checkpoints/learning-value-20261221/` in
 the main checkout.
+
+## Replaying the training choices, 2026-12-25 Pacific
+
+**Trading information against cost selects cheaper
+questions without losing as much long-program coverage.**
+It retains 54.81% of the verified longer solutions for
+43.72% of the original attempts. Compared with random
+selection it keeps more such solutions and spends less
+work in every order. Predicted yield alone retains the
+highest share of verified solutions but loses diversity.
+Variance alone keeps the broadest set of operations.
+
+| Practice rule | Fraction kept | Attempts | Verified | Verified at 4+ | Distinct operations | Distinct at 4+ |
+|---|---:|---:|---:|---:|---:|---:|
+| Random | 50% | 50.80% | 49.89% | 49.05% | 87.02% | 79.02% |
+| Variance | 50% | 53.48% | 48.12% | 50.41% | 91.42% | 81.34% |
+| Variance × yield | 50% | 43.72% | 52.85% | 54.81% | 87.23% | 77.62% |
+| Yield per attempt | 50% | 42.87% | 53.19% | 46.65% | 83.38% | 71.04% |
+| Reverse variance | 50% | 45.10% | 52.48% | 39.38% | 68.79% | 61.07% |
+| Random | 75% | 75.95% | 74.80% | 73.70% | 95.37% | 90.75% |
+| Variance | 75% | 77.39% | 73.84% | 81.37% | 96.09% | 92.65% |
+| Variance × yield | 75% | 69.33% | 77.75% | 80.17% | 95.84% | 90.31% |
+| Yield per attempt | 75% | 66.92% | 79.02% | 73.98% | 92.74% | 85.45% |
+| Reverse variance | 75% | 69.74% | 77.75% | 74.82% | 87.54% | 83.05% |
+
+Shares are relative to all practice in each order,
+then averaged. Inlining the library makes distinct action
+counts comparable across updates. Distinct operations
+exclude reads. These results describe selection on old
+searches, with **no** estimate of later solve rate.
+The learner making each prior search had access to
+all earlier solutions. For the selector the prior is
+restricted to earlier *selected* questions. Predicted
+success and attempt cost fractions each have a 5% floor
+and 100% ceiling. The greedy update agrees with explicit
+inversion on synthetic inputs.
+
+Continue with all half-size rules and the 75% versions
+of weighted, yield and random on order zero. Compare
+with full practice, and with the live 20k, 25k and
+30k uniform caps in [the earlier study](traced-choosing-what-to-practise.md).
+Use the 50% weighted rule as primary. Keep the same
+criteria. See `launch/{question_design.py,test_question_design.py,designstudy.py,designstream.py}`
+and `qd1.json`.
