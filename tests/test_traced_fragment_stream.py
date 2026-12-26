@@ -182,6 +182,9 @@ def test_first_submission_precedes_each_update(
         ["--slice", "mine", "--stream-final", "--save-stream", "out.npz"],
         ["--slice", "tune"],
         ["--slice", "mine", "--counterexamples"],
+        ["--slice", "mine", "--counterexamples", "--feedback", "submitted"],
+        ["--slice", "mine", "--counterexamples", "--feedback", "fixed"],
+        ["--slice", "tune", "--counterexamples", "--feedback", "verified"],
         ["--slice", "mine", "--model", "old"],
         ["--slice", "mine", "--stream-ridge", "--stream-library", "3"],
         ["--slice", "mine", "--stream-ridge", "--feedback", "fixed"],
@@ -413,3 +416,31 @@ def test_ridge_can_retire_temporary_function_ids_and_freeze_price_rows():
     assert later["extra"][0]["pattern"] == ("sort", ("reverse", (0,)))
     assert record["extra"][0]["pattern"] != later["extra"][0]["pattern"]
     np.testing.assert_array_equal(model["weight"], frozen)
+
+
+def test_counterexample_stream_accepts_explicit_verified_feedback(monkeypatch):
+    monkeypatch.setattr(
+        run.sys,
+        "argv",
+        [
+            "run",
+            "input",
+            "output",
+            "--attempts",
+            "20",
+            "--slice",
+            "mine",
+            "--stream",
+            "sources",
+            "--counterexamples",
+            "--feedback",
+            "verified",
+        ],
+    )
+
+    def stop(args):
+        raise RuntimeError("validated options")
+
+    monkeypatch.setattr(run, "provenance", stop)
+    with pytest.raises(RuntimeError, match="validated options"):
+        run.main()

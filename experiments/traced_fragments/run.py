@@ -64,7 +64,9 @@ def first_counterexample(program, pairs, seconds):
         run_body.cache_clear()
 
 
-def solve_with_counterexamples(solver, task, *, attempts, seconds, costs, joins):
+def solve_with_counterexamples(
+    solver, task, *, attempts, seconds, costs, joins, record_first=False
+):
     """Use hidden training examples to challenge first fits under one work cap."""
     if task.split != "train" or tuning(task.behaviour):
         raise ValueError("counterexamples require a mining task outside tune")
@@ -75,11 +77,15 @@ def solve_with_counterexamples(solver, task, *, attempts, seconds, costs, joins)
         ("attempts", "executions", "retained", "join_attempts", "skipped"), 0
     )
     extra_pairs, failed_fits = [], []
+    first, calls = None, 0
     while True:
-        remaining = deadline - time.monotonic()
+        started = time.monotonic()
+        remaining = deadline - started
         if remaining <= 0:
             result = {"program": None, "actions": None, "termination": "timeout"}
             break
+        if record_first and not calls:
+            cpu_start = process_time()
         result = solver.solve(
             tuple(inputs),
             tuple(outputs),
@@ -89,6 +95,15 @@ def solve_with_counterexamples(solver, task, *, attempts, seconds, costs, joins)
             joins=joins,
         )
         result.setdefault("skipped", 0)
+        if record_first:
+            calls += 1
+            if calls == 1:
+                # The challenger can clear the fit in place. Save it before feedback.
+                first = result | {
+                    "solve_seconds": time.monotonic() - started,
+                    "solve_cpu_seconds": process_time() - cpu_start,
+                    "solved": None,
+                }
         for key in work:
             work[key] += result[key]
         program = result["program"]
@@ -111,7 +126,31 @@ def solve_with_counterexamples(solver, task, *, attempts, seconds, costs, joins)
         x, y = pairs[index]
         inputs.append(x)
         outputs.append(y)
-    return result | work | {"extra_pairs": extra_pairs, "failed_fits": failed_fits}
+    row = result | work | {"extra_pairs": extra_pairs, "failed_fits": failed_fits}
+    if record_first:
+        row.update(first=first, search_calls=calls, role="training_result")
+    return row
+
+
+def _grade_first(row, task):
+    """Report the shown-only submission independently of what the learner sees."""
+    first = row["first"]
+    if first["program"] == row.get("program"):
+        first.update(shown=row.get("shown"), solved=row["solved"])
+        return
+    # A rejected hidden pair establishes failure but doesn't certify the shown
+    # grade. Replay only superseded submissions, outside the search budget.
+    run_body.cache_clear()
+    signal.signal(signal.SIGALRM, _alarm)
+    signal.alarm(GRADE_SECONDS)
+    try:
+        score = grade(first["program"], task, empty_is_identity=True)
+        first.update(shown=score.shown, solved=score.solved)
+    except TimeoutError:
+        first["termination"] = "grade_timeout"
+    finally:
+        signal.alarm(0)
+        run_body.cache_clear()
 
 
 def solve_one(task):
@@ -151,6 +190,7 @@ def solve_one(task):
                     seconds=remaining,
                     costs=costs,
                     joins=CONFIG.joins,
+                    record_first=bool(getattr(CONFIG, "stream", None)),
                 )
             )
         else:
@@ -243,6 +283,10 @@ def solve_one(task):
                 # Never charge the next solve for disposing of grader state.
                 run_body.cache_clear()
             row.update(shown=score.shown, solved=score.solved)
+        if row.get("first") is not None:
+            _grade_first(row, task)
+            row["mining_seconds"] = time.monotonic() - start
+            row["mining_cpu_seconds"] = process_time() - cpu_start
     except TimeoutError:
         row["termination"] = "grade_timeout"
     except Exception as exc:
@@ -421,7 +465,7 @@ def main():
     parser.add_argument(
         "--counterexamples",
         action="store_true",
-        help="challenge incorrect mining fits with held-out training examples",
+        help="challenge mining fits with held-out training pairs. Streams require --feedback verified",
     )
     parser.add_argument("--fits", type=int, default=1)
     parser.add_argument("--ranker", type=Path)
@@ -493,7 +537,6 @@ def main():
             args.slice != "mine"
             or args.model
             or args.skip_solved
-            or args.counterexamples
             or args.indexed
             or args.fits != 1
             or args.trace
@@ -502,6 +545,8 @@ def main():
             or args.stream_library < 0
         ):
             parser.error("--stream requires --slice mine with a fresh first-fit solver")
+        if args.counterexamples and args.feedback != "verified":
+            parser.error("--stream requires --feedback verified with --counterexamples")
         if args.feedback == "fixed" and (args.stream_library or args.save_stream):
             parser.error("a fixed stream cannot learn or save a policy")
         args.feedback = args.feedback or "submitted"
@@ -643,6 +688,18 @@ def main():
             grouping_cpu_seconds=process_time() - group_cpu,
         )
         meta.update(stream_sha256=sha256(args.stream), updates=[])
+        if args.counterexamples:
+            excluded = dev_split.dev_ids()
+            if any(t.behaviour in excluded for _, batch in batches for t in batch):
+                parser.error("counterexamples exclude world development tasks")
+            meta["correction"] = {
+                "first": "shown-only submission, with its own grade and native work",
+                "row": "last training proposal and grade, aggregate work over all calls",
+                "summary": "final training grades. See first_summary for submissions",
+                "prices": "one prediction from the original shown pairs",
+                "extra_pairs": "zero-based held-out training indices in challenge order",
+                "mining_seconds": "includes policy, search, challenges and both grades",
+            }
     elif args.slice == "world-dev":
         ids = dev_split.dev_ids()
         tasks = [t for t in tasks if t.behaviour in ids]
@@ -694,6 +751,13 @@ def main():
             print(json.dumps(row), file=handle, flush=True)
     summary = summarize(rows, bands=bands)
     summary["total_wall_clock_seconds"] = sum(r.get("search_seconds", 0) for r in rows)
+    if args.stream and args.counterexamples:
+        submissions = [
+            (row.get("first") or {"termination": "no_submission", "solved": None})
+            | {"behaviour": row["behaviour"], "band": row["band"]}
+            for row in rows
+        ]
+        meta["first_summary"] = summarize(submissions, bands=bands)
     meta.update(summary=summary, wall_seconds=time.monotonic() - start)
     files["partial"].replace(files["rows"])
     if args.record_work and not summary["not_run"]:
@@ -709,14 +773,21 @@ def main():
         meta["work_sha256"] = sha256(args.record_work)
     files["tmp"].write_text(json.dumps(meta, default=str, indent=1) + "\n")
     files["tmp"].replace(files["summary"])
-    if summary["not_run"]:
+    if summary["not_run"] or meta.get("first_summary", {}).get("not_run"):
         raise SystemExit("incomplete grades, see summary")
     rate = (
         f"{summary['solved'] / summary['tasks']:.2%}"
         if summary["tasks"]
         else "no tasks"
     )
-    print(files["summary"], rate)
+    if "first_summary" in meta:
+        first = meta["first_summary"]
+        initial = (
+            f"{first['solved'] / first['tasks']:.2%}" if first["tasks"] else "no tasks"
+        )
+        print(files["summary"], "first submissions", initial, "training results", rate)
+    else:
+        print(files["summary"], rate)
 
 
 if __name__ == "__main__":

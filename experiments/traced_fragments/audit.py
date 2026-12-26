@@ -85,7 +85,18 @@ def audit_task(job):
     return task.behaviour, scores, reused
 
 
-def audit(tasks, cells, mining_paths=()):
+def _cell_row(row, *, first):
+    if first and "first" not in row:
+        raise ValueError(
+            "--first requires a counterexample stream with first submissions"
+        )
+    source = (row["first"] or {}) if first else row
+    return {key: source.get(key) for key in ROW_FIELDS} | {
+        "behaviour": row["behaviour"]
+    }
+
+
+def audit(tasks, cells, mining_paths=(), *, first=False):
     task_ids = Counter(task.behaviour for task in tasks)
     unique_tasks = {
         task.behaviour: task for task in tasks if task_ids[task.behaviour] == 1
@@ -95,7 +106,7 @@ def audit(tasks, cells, mining_paths=()):
         rows_path = rows_of(path)
         saved = json.loads(path.read_text())
         rows = (
-            [{key: row.get(key) for key in ROW_FIELDS} for row in read_rows(rows_path)]
+            [_cell_row(row, first=first) for row in read_rows(rows_path)]
             if rows_path.is_file()
             else []
         )
@@ -226,6 +237,11 @@ def main():
     parser.add_argument("out", type=Path)
     parser.add_argument("cells", type=Path, nargs="+")
     parser.add_argument("--mine", type=Path, nargs="+", default=[])
+    parser.add_argument(
+        "--first",
+        action="store_true",
+        help="replay shown-only submissions from correction streams",
+    )
     args = parser.parse_args()
     if not args.payload.is_file():
         parser.error("pass a single payload file")
@@ -237,7 +253,7 @@ def main():
         ),
         "payload_sha256": sha256(args.payload),
     }
-    result.update(audit(load(args.payload), args.cells, args.mine))
+    result.update(audit(load(args.payload), args.cells, args.mine, first=args.first))
     out = fresh(args.out)
     with out.open("x") as handle:
         handle.write(json.dumps(result, indent=2, default=str) + "\n")

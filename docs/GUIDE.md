@@ -419,6 +419,14 @@ attempts. Prices always use the original shown pairs. The final program
 must pass the full grader. This option runs only on `--slice mine` with
 a first-fit search and an attempt cap.
 
+Add `--counterexamples --feedback verified` to a mining stream for
+one-pass correction. Only a verified final program teaches a later batch.
+The top-level rows and `summary` describe training outcomes. Work counters
+cover the original solve and all restarts together. Each row's `first`
+records the original submission on shown pairs and its own work and grade.
+Use `first_summary` for first-answer accuracy. Replay those submissions with
+`fragment_run audit "$train" "$out/first-audit.json" "$out/stream.json" --first`.
+
 ```bash
 fragment_run run "$train" "$out/corrected.json" --slice mine --attempts 100000 \
   --model "$out/library.npz" --lift --joins .1 --lazy --counterexamples \

@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from experiments.traced_fragments import policy, run
+from experiments.traced_fragments import audit, policy, run
 from experiments.traced_fragments.words import vocabulary
 
 
@@ -173,3 +173,115 @@ def test_counterexamples_only_available_when_mining(monkeypatch, split, capsys):
     with pytest.raises(SystemExit):
         run.main()
     assert "--slice mine" in capsys.readouterr().err
+
+
+def test_verified_stream_separates_first_submission_from_teaching_label(
+    monkeypatch, teacher
+):
+    data, calls, prices = teacher
+    run.CONFIG.stream = True
+    run.CONFIG.feedback = "verified"
+    budgets = []
+    original = ("dup", "add")
+    corrected = ("dup", "mul")
+
+    def submit(inputs, outputs, *, attempts, costs, **kwargs):
+        budgets.append(attempts)
+        assert costs is prices
+        return naive_fit(original if len(inputs) == 1 else corrected)
+
+    monkeypatch.setattr(run, "SOLVER", SimpleNamespace(solve=submit))
+    monkeypatch.setattr(run, "_matches", lambda program, x, y: program == corrected)
+    monkeypatch.setattr(
+        run,
+        "grade",
+        lambda program, task, **kw: SimpleNamespace(
+            shown=True, solved=program == corrected
+        ),
+    )
+    row = run.solve_one(data)
+    assert calls == [(data.inputs, data.outputs)] and budgets == [11, 7]
+    assert row["search_calls"] == 2
+    assert row["role"] == "training_result"
+    assert row["attempts"] == 8 and row["executions"] == 10
+    assert row["program"] == corrected and row["actions"] == corrected
+    assert row["solved"] is True and row["first"]["solved"] is False
+    assert row["first"]["attempts"] == 4 and row["first"]["executions"] == 5
+    assert row["first"]["actions"] == original and row["first"]["shown"] is True
+    assert audit._cell_row(row, first=True)["program"] == original
+    assert audit._cell_row(row, first=False)["program"] == corrected
+    assert (
+        row["mining_seconds"] >= row["search_seconds"] >= row["first"]["solve_seconds"]
+    )
+
+
+def test_verified_stream_reuses_grade_on_cap_and_keeps_abstention(monkeypatch, teacher):
+    data, _, _ = teacher
+    run.CONFIG.stream = True
+    run.CONFIG.feedback = "verified"
+    grades = []
+
+    def score(program, task, **kw):
+        grades.append(program)
+        return SimpleNamespace(shown=True, solved=False)
+
+    def submit(*args, attempts, **kwargs):
+        return naive_fit(("dup", "add")) | {"attempts": attempts}
+
+    monkeypatch.setattr(run, "grade", score)
+    monkeypatch.setattr(run, "SOLVER", SimpleNamespace(solve=submit))
+    row = run.solve_one(data)
+    assert grades == [("dup", "add")]
+    assert row["first"]["solved"] is row["solved"] is False
+    assert row["first"]["attempts"] == row["attempts"] == run.CONFIG.attempts
+    assert row["search_calls"] == 1
+    run.SOLVER.solve = lambda *a, **k: naive_fit(None) | {"termination": "budget"}
+    row = run.solve_one(data)
+    assert row["first"]["program"] is None and row["first"]["solved"] is False
+    assert grades == [("dup", "add")]
+
+
+def test_verified_stream_teaches_only_after_full_success(monkeypatch):
+    from contextlib import nullcontext
+
+    from experiments.traced_fragments import stream
+
+    data = task()
+    prefix = ("copy-0", "inc")
+    corrected = ("copy-0", "sq")
+    rows = [
+        {
+            "first": {"actions": prefix, "solved": False},
+            "solved": True,
+            "actions": corrected,
+        },
+        {
+            "first": {"actions": prefix, "solved": False},
+            "solved": False,
+            "actions": prefix,
+        },
+    ]
+    args = SimpleNamespace(
+        stream=True,
+        feedback="verified",
+        stream_ridge=True,
+        stream_doubling=True,
+        stream_final=False,
+        lazy=True,
+        stream_library=0,
+        save_stream=None,
+        strength=1,
+        condition=1,
+    )
+    monkeypatch.setattr(run, "CONFIG", args)
+    monkeypatch.setattr(run, "SOLVER", SimpleNamespace(words=vocabulary()))
+    monkeypatch.setattr(run, "ProcessPoolExecutor", lambda *a, **kw: nullcontext(None))
+    monkeypatch.setattr(run, "_batch_results", lambda pool, tasks: rows)
+    seen = []
+    monkeypatch.setattr(
+        stream.Moments, "observe", lambda self, t, path: seen.append((t, path))
+    )
+    events = run.solve_batches([(0, [data, data])], {})
+    assert next(events)["first"]["solved"] is False and not seen
+    list(events)
+    assert seen == [(data, corrected)]
