@@ -377,3 +377,65 @@ on ungraded first tries and improved 4+, test whether a
 baseline with more attempts can catch up while paying
 for every probe and update. Do not transfer an online
 conclusion to frozen deployment.
+
+## What if the learner sees only anonymous comparisons?
+
+On the first ungraded stream the same split between practice
+and deployment recurs. The effects of operations can be
+observed without a dedicated question encoder. For the final
+two rows the **questions themselves** also use only type,
+equality and structure. Each baseline uses the indicated
+question representation, without sharing. Only the
+original order was tried.
+
+| Questions | Sharing | First try | 4+ | Frozen 10k | Frozen 50k |
+|---|---|---:|---:|---:|---:|
+| Original | None | 64.49% | 44.52% | 68.04% | 73.54% |
+| Original | Anonymous effects | 65.76% | 47.75% | 68.38% | 71.13% |
+| Original | Effects and types | 65.90% | 47.47% | 69.07% | 71.82% |
+| Original | Shuffled | 64.88% | 45.65% | 68.38% | 73.20% |
+| Anonymous | None | 63.81% | 43.68% | 69.07% | 73.20% |
+| Anonymous | Anonymous effects | 64.98% | 44.94% | 68.04% | 71.13% |
+
+With anonymous effects alone the online gain is +1.27
+points [0.43, 2.11] with the original encoder and +1.17
+[0.30, 2.03] with anonymous comparisons. Neither passes
+the frozen solve criterion. See `launch/{at_live.py,atread.py}`,
+`{atu,atr}-summary.json` and `audit-{atu,atr}0*.json`.
+
+## Can the learner stop borrowing after practice?
+
+The first-try and deployment results mix two effects.
+Sharing may improve the experiences collected in a
+stream and still hurt the final predictor on a fixed
+set of experiences. Equally, fitting on the learner's
+own guesses may reinforce bad habits. Separate **which
+paths are kept** from **how to fit the final weights**.
+
+* Use the live ungraded searches above without requesting
+  any new grades. For the original feature space replay
+  the stream using each actual trajectory. Hold the
+  trajectory and its induced library fixed, then apply
+  the previous estimator, or borrow across operations
+  only in this last estimate. Use the original half
+  weight as primary and full weight and type-only for
+  diagnosis. Also check independent deployment of the
+  paths found with anonymous effects in the original
+  representation on order zero. For a given history
+  keep the priors, scales and learned function parameters
+  fixed. Verify reproduction of original arrays and
+  outcomes before comparing changed ones.
+* Predict independent deployment on trajectories learned
+  with sharing retains most of the first-try benefit and
+  gives better frozen 50k scores than keeping sharing on.
+  Check whether the extra fits in practice passed an
+  independent grade more or less often than fits already
+  available to both learners. This is a diagnosis of
+  training, never a weight or filter. Repeat half-weight
+  comparisons over all presentation orders regardless
+  of the first result. Use 10k and 50k on tune, all
+  original budgets and the same criteria for a survivor,
+  requiring a point over no sharing, better 4+ and at
+  most half a point lost at the other cap. Training costs
+  in any confirmation must come from running the exact
+  update rule, not from replay. No dev or locked test.
