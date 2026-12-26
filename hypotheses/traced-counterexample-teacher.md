@@ -1295,3 +1295,42 @@ set used in earlier work. Leave the locked test alone.
   Include regular grading. Audit replays stay separate.
   Keep scripts and evidence in the same checkpoint directory,
   prefix `sdv`.
+
+## The entire net gain is outside whole-program replay
+
+![Whole-program replay on excluded groups](../reports/learning-value-20261221/beyond-replay.png)
+
+**Most of the improvement comes from producing an answer
+where the previous method ran out of search.** Compare the
+single pass at 400k to full practice at 50k on excluded
+training groups. These are the caps from the first timing
+comparison above. Keep the same comparison for this
+diagnostic even if timing repeats move a boundary.
+
+* No verified program found in either training schedule
+  solves 79.25% of requests unchanged. On that subset
+  accuracy rises from 70.99% to 73.02%, +2.03 points
+  [0.87, 3.21]. At 4+ steps the gain is 56.05% to 59.48%,
+  +3.43 [1.44, 5.50]. Where replay can solve the question,
+  both achieve 93.66%, a difference of 0.00 [−1.17, 1.17].
+* Overall the share with no submission falls from 7.84%
+  to 4.63%. The share with a wrong submission **rises**
+  from 16.46% to 18.07%. The change in solves amounts to
+  +1.46 points where only one method returned a program
+  and +0.15 where both did. Better evidence for picking
+  the right answer still matters.
+* Outside replay, 42.26% of correct single-pass solutions
+  call a learned function. This records use. Whether the
+  functions pay for themselves needs the price-only and
+  fixed comparison. This subset can include tasks closely
+  related to practice. The check only excludes exact
+  execution of a complete training answer.
+
+Checked each fold's training membership, digests and
+regraded submissions against the original grader. Replay
+screened on the first displayed example, then tested each
+survivor against the full specification, with no unknown
+outcomes. It ran separately from the solvers on other CPU
+cores, overlapping a later timing block. See
+`launch/{archive-replay.sh,aptouch.py,fieldrates.py}`,
+`audit-arc*.json` and `arc-summary.json`.
