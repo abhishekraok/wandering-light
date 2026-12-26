@@ -363,6 +363,15 @@ unchanged. The primary comparison of combining both
 rules against expanding first was inconclusive.
 [Figure](../reports/learning-value-20261221/building-on-inventions.png)
 
+[Giving the neighbor rule a quarter of the candidate
+capacity](../hypotheses/traced-inventing-small-functions.md#pairing-neighbors-passes-the-smaller-memory-test)
+saves **59.46% of peak and 26.33% of final numerical
+state**, scoring 75.22% against 75.13% for the original
+full learner on excluded sources. This measures learning
+statistics. The smaller table on its own explains most
+of the peak saving. There is no clear speed difference.
+[Figure](../reports/learning-value-20261221/smaller-invention-table.png)
+
 ### Learning from submissions during use
 
 On traced training streams excluded from initial practice,

@@ -176,3 +176,36 @@ inner problem. Do not attribute any benefit to these
 simplifications without a gain against the existing
 path. This changes when the comparison invokes indexed
 search from its usual half split.
+
+## The shorter route ties an ordinary extension
+
+**Keep the existing indexed solver.** On tune, only
+0.69% of all requests were both eligible and unanswered. With either
+extra allowance they add 0.34 points, all from maps
+with position. The same amount of extra direct search
+covers the new solver on both clocks and ties it.
+The broader indexed path adds 0.69 points and raises
+the 4+ rate by 0.88 points. None pass the one-point
+improvement rule.
+
+| Solver | Extra limit | Solve | 4+ | Wrong | Search CPU | Job CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Direct | — | 72.16% | 61.95% | 20.96% | — | — | — |
+| New examples | 10% | 72.51% | 61.95% | 20.96% | +4.43% | +4.44% | +1.91% |
+| Existing indexed | 10% | 72.85% | 62.83% | 20.96% | +3.47% | +3.54% | +1.25% |
+| Direct | 10% | 72.51% | 61.95% | 20.62% | +10.39% | +7.99% | +3.36% |
+| New examples | 25% | 72.51% | 61.95% | 20.96% | +1.53% | +0.98% | −0.48% |
+| Existing indexed | 25% | 72.85% | 62.83% | 20.96% | +9.60% | +8.37% | +4.94% |
+| Direct | 25% | 72.51% | 61.95% | 20.96% | +17.70% | +13.19% | +8.31% |
+
+Keeping the old prices or setting them equal inside
+the loop gives the same new solve rates and error
+rates. No evidence of an advantage from reconditioning
+here. All paths start from the same trained learner.
+Single deployment timings include deriving the new
+questions, checking whole programs and grading.
+Checked route eligibility, attempts, first answers
+and grades. See `launch/{elemloops.py,elemloops_test.py,elemlive.py,elemgrid.py}`,
+`inferred-loops.log`, `elemt-results.json` and
+`audit-elemt.json` in the same directory. No dev or
+test. 2026-12-26 Pacific.

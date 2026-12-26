@@ -151,6 +151,10 @@ The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16
   constants](../hypotheses/traced-inventing-small-functions.md#repeated-arguments-and-constants-account-for-most-of-the-gain)
   accounts for 80.67% of the overall gain. Ordinary
   composition adds 0.94 points [0.07, 1.83] on 4+.
+  [Cutting the capacity to a quarter](../hypotheses/traced-inventing-small-functions.md#pairing-neighbors-passes-the-smaller-memory-test)
+  preserves the neighbor learner's accuracy within
+  half a point against the original and now saves
+  59.46% peak and 26.33% final numerical state.
   [One-argument functions](../hypotheses/traced-inventing-small-functions.md#one-argument-costs-less-memory-but-misses-the-replacement-test)
   retain 82.67% of the gain but lose 0.39 points
   to full at covered cost. [Using functions only on

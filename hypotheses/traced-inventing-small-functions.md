@@ -542,3 +542,86 @@ See `launch/{singlearg.py,singleargverify.py,singleargtest.py,soloadd.py}`,
 `launch/plot-one-argument.py` in
 `checkpoints/learning-value-20261221/`. Training
 sources only, 2026-12-26 Pacific.
+
+## Pairing neighbors passes the smaller memory test
+
+![Effect of constraining the number of candidates](../reports/learning-value-20261221/smaller-invention-table.png)
+
+**At a quarter of the capacity, pairing neighbors
+matches the original within half a point.** On
+excluded training sources it reaches 75.22% against
+75.13% for full induction, +0.10 points [−0.29, 0.49].
+Peak numerical state falls 59.46% and final state
+26.33%. Against prices alone the gain is +1.43 points
+[0.71, 2.16], from 58.29% to 59.97% at 4+. Both total
+clocks are lower in every order against prices.
+
+| Rule | Capacity | Solve | 4+ | Wrong | Peak MiB | Final MiB | Export filled | Sweeps per fit |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Full | 16× | 75.13% | 60.11% | 17.65% | 2.96 | 1.48 | 100.00% | 1.00 |
+| Neighbors | 16× | 75.26% | 60.16% | 17.73% | 1.75 | 1.75 | 97.92% | 0.00 |
+| Full | 4× | 74.95% | 59.78% | 17.89% | 1.20 | 0.98 | 64.24% | 6.11 |
+| Neighbors | 4× | 75.22% | 59.97% | 17.78% | 1.20 | 1.09 | 86.46% | 2.22 |
+
+* **The primary interaction is uncertain.** Shrinking
+  the table costs 0.03 points for neighbors and 0.18
+  for full. The difference is +0.15 [−0.21, 0.49].
+  At 4× the rule difference is +0.28 [−0.08, 0.64],
+  also uncertain. Small full misses the replacement
+  test with −0.18 [−0.52, 0.16] at 100k and −0.29
+  [−0.64, 0.05] against 110k original. The table
+  limit alone explains nearly all of the peak savings.
+* On both clocks 100k covers small neighbors against
+  the original on medians. It uses 0.33% less CPU and
+  0.69% less elapsed. One order costs 0.55% more CPU
+  and 0.25% more elapsed. As a sensitivity check,
+  giving the original 110k changes the gap to −0.02
+  [−0.41, 0.38]. Against the larger neighbor learner
+  at 110k the change is −0.13 [−0.33, 0.07].
+* Capacity measures table slots per callable function.
+  MiB are average numerical statistics per fit, including
+  the base price learner. They exclude keys, programs,
+  container overhead and the search process. A sweep
+  decrements all votes and evicts entries that reach
+  zero. Fewer sweeps let more functions reach the
+  threshold for export. With small neighbors, 38.42%
+  of correct paths use an invention and 4.38% use
+  one with more than two operations.
+
+The first driver only accepted the old capacity and
+stopped before any submission. Preserved it in
+`initial-small/`, allowed both limits and ran again.
+Verified the earlier controls, updates, candidate
+construction, saved arrays, deployments and grades.
+See `launch/{smallclock.py,smallrun.py,tighttest.py,tightverify.py,smallsens.py}`,
+`smaller-table-retry.log`, `small-verified.json`,
+`small-sensitivity.json`, `audit-small*.json` and
+`launch/plot-smaller-invention-table.py` in the same
+directory. 2026-12-26 Pacific.
+
+### Frozen memory comparison on traced dev
+
+Use the passing 4× neighbor rule unmodified, the
+4× full induction control, the original 16× full
+learner and prices alone. Keep all methods from
+[practice on visible requests](traced-practice-horizon.md#functions-help-a-learner-trained-from-requests-alone-on-dev)
+including the same 25k practice, 100k deployment,
+discovered joins, lazy evaluation, training orders, separate
+processes and paired source intervals. No adaptation
+on dev. No locked test. Confirm the previously
+published controls and grade independently.
+
+Predict at least 25% lower peak and final numerical
+statistics than 16× full induction, no increase above
+5% on either clock at equal attempts and at most half
+a point lost on dev. Use the first 100k, 110k, 125k,
+150k, 200k or higher doubling limit that covers both
+median costs for full and price-only controls. Include
+110k full as a sensitivity check and report coverage
+by order. Require the paired lower bound against
+full to exceed −0.50 points at covered cost to claim
+a match. Also compare to 4× full before crediting
+the neighbor rule specifically. If final storage
+depends on the timing of sweeps, separate that
+finding from the hard bound on peak memory. Prefix
+`smd` in the same directory.

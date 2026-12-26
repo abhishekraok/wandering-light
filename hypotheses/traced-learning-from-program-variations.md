@@ -75,3 +75,53 @@ to a second search and no external grade for the variant.
   preparation and extra search for cheaper controls.
   Evidence prefix `play` in `checkpoints/learning-value-20261221/`.
   No dev or locked test.
+
+## Learning whole variations clears the first screen by a small margin
+
+**The primary prediction failed.** Learning which change
+caused a difference improves the training check, from
+90.64% to 93.70%. On tune the paired loss *reduces* solve
+rate by 1.37 points [−2.80, −0.33] at 10k and 1.03
+[−2.28, 0.00] at 50k. Giving each new program the
+ordinary action loss passes the screen by just 0.02
+points on the average gain. It adds 1.03 points
+[−0.35, 2.63] at 10k and 0.00 [−1.66, 1.72] at 50k.
+
+| Auxiliary labels | 10k | 4+ | Wrong | 50k | 4+ | Wrong | Fit CPU s | Fit elapsed s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| None | 71.48% | 59.29% | 15.81% | 73.88% | 64.60% | 16.15% | 4.10 | 4.29 |
+| Paired | 70.10% | 57.52% | 16.49% | 72.85% | 62.83% | 17.18% | 5.57 | 5.80 |
+| Separate | 70.45% | 57.52% | 16.84% | 73.54% | 64.60% | 17.18% | 6.85 | 7.10 |
+| Shuffled | 70.45% | 58.41% | 16.15% | 74.23% | 65.49% | 16.49% | 5.31 | 5.51 |
+| Whole | 72.51% | 61.06% | 15.81% | 73.88% | 64.60% | 16.84% | 6.10 | 6.32 |
+
+* Native replay was available on 99.32% of original
+  training paths. No replayed answer disagreed with
+  the original. 95.91% of paths supplied a variation.
+  Generation cost 4.97 CPU s and 1.77 elapsed s.
+  Verified the altered programs by separate replay.
+* Whole supervision changed solver CPU by +9.85% and
+  −6.43%, deployment CPU by +8.23% and −5.39% and
+  elapsed by −0.02% and −1.35%. One draw, no cost
+  claim. The unmodified fit matched the earlier
+  answers and work. See `launch/{playmoves.py,playprove.py,playlearn.py,playtrial.py}`,
+  `vary-play.log`, `play0-verified.json`,
+  `play0-results.json` and `audit-play0*.json` in the
+  registered directory. 2026-12-26 Pacific.
+
+### Before drawing new variations
+
+Repeat the screen with generation seeds 1 and 2. Include
+seed zero, check its arrays and paths again and rotate
+the timings. Include **repeat**, giving the same extra
+weight to the original program and panel with the same
+normalization, and **mismatch**, pairing new programs
+with the wrong new requests within groups of the same
+signature and event weight. These retain the same
+training budget. On all seeds require the original
+thresholds together, gains over refit with both fresh
+draws on average across limits, and a pooled lead
+over repeat and mismatch before going to excluded
+sources. Report paired differences with orders
+together and charge all preparation before any
+efficiency claim. Prefix `playr`.
