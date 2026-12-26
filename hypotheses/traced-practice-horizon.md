@@ -363,3 +363,39 @@ See `launch/{visiblepractice.py,pvsched.py,visiblecheck.py,pvpaired.py,plot-visi
 `pv-match.json` used lexical order on decimal ranks when
 bootstrapping. Preserving numeric order exactly reproduces
 the original intervals. Rates and group membership agree.
+
+### A common budget for ungraded learners
+
+The [corrected learners](traced-choosing-questions.md#does-the-advantage-depend-on-how-often-the-policy-is-used)
+were sensitive to reuse and the spacing of tested
+limits. Repeat the sensitivity analysis for ungraded
+learning. There is no need to assume a smooth solve
+curve between adjacent search limits. Randomly choose
+the lower or higher limit for the whole deployment,
+with probabilities determined from costs alone.
+This gives an exact expectation over measured runs,
+subject to timing noise. A particular job can overspend.
+
+* Put both training solvers on the **same** full
+  forward 50k practice and 50k deployment budget.
+  Keep the previously registered comparisons by
+  solver as primary. Compare once, twice, five times,
+  ten times and in the limit of indefinite reuse of
+  the frozen model. Reuse means equally costly jobs
+  from the same distribution, with no new learning.
+  Assume fixed deployment difficulty and charge
+  ordering, discovery and practice once. Use mean
+  CPU and elapsed over orders. Check both constraints
+  in every order too.
+* As in the earlier sensitivity, interpolate only to
+  the next measured point after the largest affordable
+  one. Leave a result unpriced if the grid does not
+  bracket the reference. Use paired intervals over
+  sources with orders held together. Show the 4+ rate
+  and wrong answers. Expect simple shorter practice
+  to gain on a single job and lose most of the gain
+  by ten. Compare the information-weighted choice
+  to random selection, the matched early prefix and
+  shallower practice at each horizon. No new runs or
+  change to the selection criterion. See `vgx` with
+  the other evidence. 2026-12-26 Pacific.
