@@ -65,3 +65,62 @@ and [learning inverse models through exploration](https://arxiv.org/abs/1301.486
   No tuning on dev, training on tune or locked test.
 
 Evidence and pilots in `checkpoints/learning-value-20261221/`.
+
+## Training-free exploration on tune, 2026-12-25 Pacific
+
+**The solver can learn to work backward before seeing a task.**
+This test starts from equal operation prices. Input reads have
+their usual fixed cost. The learner can inspect the machine,
+including the existing lifted operations and types. The only
+task-dependent input at deployment is the current request.
+
+| Discovery or control | 10k | 4+ | 50k | 4+ |
+|---|---:|---:|---:|---:|
+| Forward | 38.14% | 24.78% | 50.17% | 38.05% |
+| Forward, twice the attempts | 42.61% | 29.20% | 52.23% | 39.82% |
+| Handwritten joins | 56.36% | 40.71% | 62.89% | 50.44% |
+| Values from training tasks | 56.36% | 38.94% | 61.51% | 46.02% |
+| Uniform over distinct values | 56.36% | 38.94% | 61.51% | 46.02% |
+| Same, single calls only | 56.36% | 38.94% | 61.51% | 46.02% |
+| Same, procedures shuffled within type | 48.80% | 34.51% | 58.42% | 45.13% |
+| Weight by encounter frequency | 56.36% | 38.94% | 61.51% | 46.02% |
+| Weight by past progress | 55.67% | 38.94% | 61.51% | 46.90% |
+| Distinct values of size at most 16 | 56.70% | 39.82% | 62.89% | 49.56% |
+
+This is the first seed with eight draws per operation per round.
+Increasing exploration fourfold gives 56.36% to 56.70% at 10k
+and 61.51% to 62.54% at 50k. There is no clear benefit from
+progress weighting. Discovery with the small values took 2.68 CPU
+seconds and 0.90 elapsed seconds. Even the 2× forward run does
+not cover both expenses after adding discovery. All returned
+programs passed an independent check of their grades. See
+`launch/{intrinsic.py,icheck.py,ieproof.py,planned-explore-ib.sh,planned-zero-training-ie.sh}`,
+`ib-check.log`, `ie{10,50}-proof.json` and `audit-ie{10,50}.json`.
+
+### Confirmation plan
+
+Before the held-out runs, freeze uniform sampling of small values
+with eight draws as the candidate and unrestricted distinct values
+as a control. Keep the first seed as primary. Measure sensitivity
+to independent discovery seeds. Use the source groups in
+`folds.json` that never touched tune. For a fit that reads no
+task data, charge discovery once, then sum deployment costs
+over folds. For the task-informed comparison, fit from scratch
+inside each training fold. Report paired 95% intervals by source.
+Compare to longer forward search and signature shuffling, covering
+CPU and elapsed with the first tested larger cap, including
+discovery. Keep a separate deployment-only comparison. Also show
+how far a learner with no experience is from handwritten joins
+and from trained prices. No claim that the equal-price forward
+solver is the strongest control.
+
+**Simplification test.** Because single calls matched full discovery
+on tune, try learning by directly testing each compatible action
+on the teaching pairs, in price order. Keep the validation and
+forward check on new requests. Charge every candidate execution.
+A second control uses only literal input/output cycles, with no
+search to undo binary actions. Predict the direct learner keeps
+within one point of the full method and lowers discovery CPU by
+at least 50%. Compare on tune first and confirm in excluded groups
+under the same criteria. If it survives, prefer this simpler method
+for a machine that has never seen requests.
