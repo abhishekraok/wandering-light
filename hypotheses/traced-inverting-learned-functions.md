@@ -126,3 +126,37 @@ position and inverse arguments changes 86.96% and
 Evidence in `launch/{compile_inverse.py,invuse.py,icperm.py,invert-new-functions.sh}`,
 `ic{v,u}-{summary,uses,direct,full,compose,hybrid,perm,disabled}.json`
 and `zdx.json` in the checkpoint directory above.
+
+## A reversible function rarely changed the final program
+
+**Stop on tune.** The new rules fit all the expected
+call signatures in both libraries. Every version gave
+the same grade on every request. This includes the
+typed shuffle. The disabled versions also reproduced
+every program, join count and attempt count.
+
+| Training | 10k | 4+ | 50k | 4+ |
+|---|---:|---:|---:|---:|
+| Corrected | 71.82% | 59.29% | 74.57% | 65.49% |
+| Ungraded | 68.38% | 53.98% | 72.51% | 64.60% |
+
+With the union the total attempts changed on 12.37%
+and 7.56% of corrected requests at 10k and 50k.
+The corresponding figures are 11.00% and 8.59% with
+ungraded training. A final step using an added rule
+appeared on 0.69% at both budgets for corrected and
+0.34% and 1.03% for ungraded. No returned program
+ended by joining on one of the composition-only
+menu's new rules. Composing took 5.9% less solver
+CPU at 10k for corrected, about the variation of a
+disabled repeat. It cost 2.6% more at 50k. No
+version saved 10% even before including discovery.
+All grades replayed. The synthetic validation measured
+what could be recovered if requested. Here the useful
+operands were already available or hard to reach in
+the search.
+
+See `launch/{ivb-test,iub-test}.sh`,
+`{ivb,iub}{10,50}-proof.json`,
+`{ivb,iub}{10,50}-*.rows.jsonl`
+and the corresponding audits.

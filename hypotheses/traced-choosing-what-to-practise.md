@@ -122,3 +122,39 @@ fixed, and deploy with discovered backward rules.
 Check initial prefix predictions against the full
 run while the policies are still identical. Keep
 the accuracy and cost rules above.
+
+## Live allocation with a changing library, 2026-12-25 Pacific
+
+**Repeat both the selective and uniform shorter
+schedules.** At order zero, the rule that keeps trying
+after an early guess meets the initial screen. It saves
+17.77% total CPU and 8.79% elapsed at 50k. The simpler
+30k budget also qualifies, and did better at 4+ in this
+order. Even though the rule retains a greater fraction
+of verified long programs than 25k, it does not score
+higher on long requests at 50k. The first uniform
+budget covering the selective rule's actual attempts
+is 30k. The 25k budget comes very close.
+
+| Training | Attempts vs full | Verified | 4+ verified | Tune 10k | 4+ | Tune 50k | 4+ |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 20k | 48.04% | 67.12% | 43.82% | 67.35% | 51.33% | 72.51% | 61.95% |
+| 25k | 57.93% | 68.00% | 45.08% | 68.38% | 53.10% | 73.54% | 65.49% |
+| Early guess | 58.04% | 68.92% | 46.07% | 69.07% | 53.98% | 74.23% | 65.49% |
+| Random | 58.43% | 67.85% | 45.22% | 68.73% | 53.98% | 72.85% | 63.72% |
+| 30k | 66.89% | 69.75% | 48.60% | 69.42% | 55.75% | 74.23% | 66.37% |
+| No early guess | 91.86% | 70.87% | 49.44% | 69.76% | 56.64% | 73.20% | 64.60% |
+| 50k | 100.00% | 72.82% | 51.97% | 69.76% | 56.64% | 74.23% | 66.37% |
+
+The first submission and final label agree with the
+appropriate shorter or longer controls in every
+comparable prefix before the policies diverge. The
+50k control reproduces the earlier forward run.
+Deployment always uses the learned backward rules.
+Rotate all choices across the other orders. Retain
+the same criteria and keep both uniform controls
+around the measured attempt cost.
+
+See `launch/{practise-cp.sh,cpbudget.py,cpstat.py}`,
+`cp-early.json`, `cp0*.monotonic.json`
+and `audit-cp0*.json`.
