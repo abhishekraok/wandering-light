@@ -107,6 +107,18 @@ both median costs with a score of 66.00%.
 
 [Figure](../reports/learning-value-20261221/full-cost.png) · [Complete cost comparison](../hypotheses/traced-selective-reuse.md#learning-with-a-common-cache-training-included)
 
+### Before seeing requests
+
+Generating small values and learning how to undo operations on them
+gives **63.52%** on excluded traced training groups. Learning on values
+from other requests gives **63.18%**. At 50k, including discovery,
+the self-taught learner beats equal-price forward search at 200k by
+**5.80 points [4.42, 7.21]**, using 18.85% less CPU and 16.14% less
+elapsed time. Handwritten joins with manual prices still solve 67.17%
+at 50k at lower cost. These are training comparisons.
+
+[Figure](../reports/learning-value-20261221/before-tasks.png) · [Study](../hypotheses/traced-learning-without-requests.md#a-solver-can-learn-backward-search-before-seeing-a-request)
+
 ### The solver can learn backward search from forward executions
 
 On traced training groups excluded from fitting, the solver learns to

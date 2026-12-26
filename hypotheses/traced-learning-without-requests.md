@@ -124,3 +124,84 @@ within one point of the full method and lowers discovery CPU by
 at least 50%. Compare on tune first and confirm in excluded groups
 under the same criteria. If it survives, prefer this simpler method
 for a machine that has never seen requests.
+
+## A solver can learn backward search before seeing a request
+
+![Pre-task discovery and fixed-cost controls](../reports/learning-value-20261221/before-tasks.png)
+
+**Small, self-generated values suffice.** At 50k the learner
+solves 63.52% of excluded training problems. Learning on the
+actual I/O of other training problems reaches 63.18%. This
+comparison supplies the operations and their types and assigns
+equal cost to all operations except reads. The discovery fit sees
+no dataset, prior policy or action names as features. Selection of
+the small-value exploration policy used tune.
+
+| Attempts | Forward control | Control | Self-taught | Difference, points | CPU saved | Elapsed saved |
+|---|---:|---:|---:|---:|---:|---:|
+| 10k | 40k | 50.51% | 56.31% | +5.80 [3.95, 7.64] | 24.50% | 14.79% |
+| 50k | 200k | 57.72% | 63.52% | +5.80 [4.42, 7.21] | 18.85% | 16.14% |
+
+Both comparisons charge exploration, discovery, loading, search
+and grading. Doubling forward search did not cover both costs.
+The next tested cap, quadrupling, did. Without discovery the
+50k savings become 21.03% CPU and 21.58% elapsed. On 4+ steps
+the 10k comparison is tied at 31.60%. At 50k it is 38.34% to
+43.26%, +4.92 [2.26, 7.58]. Intervals are paired by source,
+conditional on the learned rules. Times sum fresh jobs across
+folds, with one shared task-independent fit. They do not include
+an estimate of timing uncertainty.
+
+* Independent discovery seeds give 56.31% at 10k and 63.47%
+  to 63.61% at 50k. Removing the size limit gives 63.13% at
+  50k, as does sampling by frequency. Weighting arguments by
+  novelty they helped produce gives 62.69%. More elaborate
+  curiosity did not help. With a full fit followed by removal
+  of compound inverses the scores are 56.31% and 63.47%.
+* The shuffle control keeps 29.41% of assignments in place,
+  including useful rules. At equal attempts it loses 1.85
+  points at 10k and 1.12 at 50k. Giving it 25% more attempts
+  yields differences of +0.24 [−0.64, 1.12] and +0.68
+  [0.05, 1.33] in favor of discovery. The matching pairing
+  is useful, but having a menu of candidate inverse programs
+  already explains much of the gain over forward search.
+* Handwritten joins with equal prices give 54.16% and 62.93%.
+  At 50k the difference is uncertain, +0.58 [−0.29, 1.44].
+  With the original hand-set word prices and joins they solve
+  **67.17%** and are cheaper. The self-taught solver spends
+  68.38% more CPU and 67.67% more elapsed time there.
+  A [trained policy with learned functions](traced-synthesizing-inverses.md#does-the-learner-need-the-extra-inverse-operations)
+  is stronger still.
+
+The whole learner is in the private pilot `launch/intrinsic.py`
+and the [ordinary inverse learner](../experiments/traced_fragments/inverses.py).
+See `launch/{generalize-ig.sh,intrinsic-groups-ji.sh,jpool.py,plot-before-tasks.py}`,
+`ic-check.log`, `ji-paid.json`, `audit-ji?b{10,50}.json` and
+`ji?b{10,50}-*.monotonic.json`. Independent grading agrees on
+100%. No late, missing or duplicate rows entered the readout.
+
+### How simple can discovery be?
+
+On tune, direct testing of one compatible operation at a time
+reduced discovery from 2.68 to 0.59 CPU seconds and from 0.90
+to 0.62 elapsed seconds. Its 54.30% and 61.51% miss the
+one-point target. Allowing only unary cycles gives 42.61% and
+50.86%. The direct version treats both inputs as mandatory
+whenever given the goal and one known argument. Search often
+uses just the goal. For example, a projection from a pair
+can ignore the other member. See `launch/{directdisc.py,direct-je.sh}`,
+`jd-check.log` and `je{10,50}-proof.json`.
+
+Before extending the learner, add every arrangement of input
+reads to single-operation discovery. Permit unused and repeated
+arguments but require reading the goal. Keep the same validation
+and complexity test. Predict it recovers the one-point margin
+and retains half the CPU savings or more. Give handwritten
+joins and shuffling extra attempts for covered comparisons.
+Recheck close timings in rotated order.
+
+With an experienced solver on tune, exploration yielded 71.82%
+and 74.57% vs 71.82% and 74.91% for mining training values.
+Handwritten joins reached 71.48% and 73.88%. This passes
+the threshold for per-fold refitting. See `id-check.log` and
+`ig{10,50}-proof.json`.
