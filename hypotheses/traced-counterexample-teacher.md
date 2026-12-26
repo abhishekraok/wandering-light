@@ -1357,3 +1357,35 @@ the median on both clocks, including if a different
 pair brackets the median budget. Keep the first readings.
 Dev remains fixed as registered. See `sfv1000-read.json`
 and `audit-sfv1000*.json`.
+
+## How long do the training savings help?
+
+![Changing the deployment horizon and the base compute](../reports/learning-value-20261221/training-lifetime.png)
+
+**The largest difference comes when the reference spends
+most of its time training.** With 10k deployment the full
+student gets 71.94%, 54.63% at 4+. The single pass with
+joins gets 70.87% and 53.65% at that limit. It can afford
+320k, giving 77.11% and 63.76%. That is +5.16 points
+[3.95, 6.44] and +9.13 [6.68, 11.66], using 19.62% less
+CPU and 33.14% less elapsed. At 640k it exceeds the CPU
+budget by 4.28%. All shortened schedules gain at least
+four points after spending the savings. This compares
+training schedules, with no evidence here about whether
+learning beats fixed search. All 10k comparisons use
+excluded training groups. Independent replay agrees with
+all grades.
+
+For an estimate of repeated use, divide the measured
+training clocks by the number of deployments, leaving
+the workload and measured cost of serving it unchanged.
+Against 10k, even with ten uses the single pass can pay
+for 40k each time, a gain of 2.58 points [1.51, 3.68].
+Against 50k the same projection gives −0.34 [−1.22,
+0.53]. Randomizing between neighboring caps to match
+both clocks in expectation gives +2.59 and −0.01.
+Against 1M there was no gain to amortize.
+
+These are first timings. Retain them for comparison to
+the rotated repeats. See `sfv10-read.json`, `audit-sfv10f*.json`,
+`launch/stage_reuse.py` and `sfv{10,50,1000}-reuse.json`.

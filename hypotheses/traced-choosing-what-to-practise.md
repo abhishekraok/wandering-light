@@ -483,3 +483,12 @@ respectively, over the original at 50k. The first result
 hinges on a close clock. See the [common comparison and
 timing plan](traced-counterexample-teacher.md#one-pass-and-a-larger-deployment-on-excluded-sources).
 The single 100k pass merits a closer look.
+
+At a 10k deployment reference, cutting the last practice
+pass in half or to a quarter gives 71.75% against 71.94%
+before spending the savings. Increasing search to 80k
+or 160k respectively yields 76.04% or 76.28% at lower
+cost. The 160k half-length arm exceeds the elapsed budget
+by only 0.29%. At a 1M reference neither reduction buys
+a clear solve gain. See the [horizon comparison and timing
+checks](traced-counterexample-teacher.md#how-long-do-the-training-savings-help).

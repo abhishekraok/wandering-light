@@ -154,7 +154,9 @@ locked test closed.
    [One pass with joins](../hypotheses/traced-counterexample-teacher.md#one-pass-and-a-larger-deployment-on-excluded-sources)
    raises 75.69% to 77.30% at lower total cost on excluded
    groups. The gain is [outside whole-program replay](../hypotheses/traced-counterexample-teacher.md#the-entire-net-gain-is-outside-whole-program-replay).
-   The 1M comparison shows mainly savings. Finish timing
+   The [reuse projection](../hypotheses/traced-counterexample-teacher.md#how-long-do-the-training-savings-help)
+   gives a gain after ten deployments at a 10k reference,
+   little change at 50k and mainly savings at 1M. Finish timing
    checks and the [frozen dev comparison](../hypotheses/traced-counterexample-teacher.md#frozen-test-of-buying-more-search-with-a-single-practice-pass). [Voting across policies](../hypotheses/traced-agreement-across-searches.md#voting-fixes-almost-as-many-mistakes-as-it-introduces)
    gave little improvement on these same requests.
    [Retrying only misses](../hypotheses/traced-compute-allocation.md#trying-again-only-on-misses-leaves-little-to-allocate)
