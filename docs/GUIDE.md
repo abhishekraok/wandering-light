@@ -644,8 +644,24 @@ comparison uses `zi-summary.json` and `zi-moves.json`.
 | `planned-observed-rotation-fc.sh` | [Partial execution joins](../hypotheses/traced-joins-from-partial-executions.md) |
 | `planned-inverse-extended-sv.sh` | Optional extension of the older timing comparison beyond 100k |
 
-The alternative starting points experiment has a data builder
-(`launch/cutdata.py`) only. The comparison on actual requests is open.
+The [correction learner](../hypotheses/traced-learning-from-corrections.md)
+has a tracked command above. See `launch/repair-production-rpar.sh`
+and `rpar0-parity.json` for the implementation check,
+`rd-pay.json` for the training-cost screen and
+`launch/multipass-rr.sh` for re-pricing the earlier student.
+The task-independent rules are in `zdx.json`. In the grouped
+comparison, `ro00` means stream order 0, excluded fold 0.
+A deployment suffix such as `t50-fwd` means 50k attempts with
+the forward-trained repair model. An audit with `-first`
+in the stem checks the original submissions. The ordinary
+training audit checks the final labels. The early private
+adapter `launch/repair.py` predates integrated correction.
+Use the integrated command for new jobs.
+
+For the [new starting points](../hypotheses/traced-learning-from-discarded-work.md#the-most-predictive-questions-kept-the-inputs-2026-12-25-pacific)
+experiment, see `launch/cut-c.sh`, `launch/train-cuts-cvcu.sh`
+and the action loss screen in `c-proxy.json`. The comparison
+on actual requests is open.
 For prior runs, `launch/watch.py` recorded monotonic elapsed time in
 `*.monotonic.json`. Read independent grading audits before scoring.
 If changing scripts for an additional run, use fresh output names.
