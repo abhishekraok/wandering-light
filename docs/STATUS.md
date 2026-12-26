@@ -209,7 +209,9 @@ locked test closed.
   improves later predictions on both machines when each
   learns locally. Transferring the weights fails.
   [Similarity alone](../hypotheses/traced-first-prices.md#similarity-misleads-the-search)
-  increases wrong answers. Test its effect during learning.
+  increases wrong answers. [A weak prior during learning](../hypotheses/traced-first-prices.md#the-prior-helps-before-accounting-for-its-cost)
+  raises 64.49% to 65.04% at equal limits. Ordinary
+  learning reaches 65.40% at the covering cost.
   For new functions, [averaging the weights of the parts](../hypotheses/traced-first-prices.md#the-inheritance-rule-transfers-to-typed-lists)
   predicts future calls on both machines without keeping
   a separate context sum per candidate. It [saves 75.32%

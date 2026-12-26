@@ -1061,3 +1061,33 @@ medians of costs, ratios of summed bytes after training
 and intervals resampling sources with every order
 together. Check full learner state separately from
 the arrays. Keep the registered thresholds.
+
+## The prior helps before accounting for its cost
+
+![Control rates and changes from pricing by demonstrations](../reports/learning-value-20261221/effect-prior.png)
+
+**Keep independent learning.** Averaging presentation
+orders, a weak prior adds 0.55 points [0.07, 1.04]
+at 50k, with changes by order of +1.07, −0.39 and
++0.97 points. Median CPU rises 3.82% and elapsed 3.99%.
+Ordinary learning at 62.5k covers both clocks and wins
+65.40% to 65.04%. The prior's change is −0.36 points
+[−0.84, 0.13] and −0.61 points at 4+. Signature alone
+at its covering limit also wins, by 0.63 [0.21, 1.06].
+
+The prior raises first-batch accuracy from 50.23% to
+52.53%. After updating, it raises 65.01% to 65.50%.
+Using the demonstrations only at the start yields 64.64%
+overall. Keeping them in the estimator beats shuffling
+their effects, but adds only 0.28 points [−0.15, 0.70]
+over using the signature at 50k. The earlier sharing
+learner reaches 65.51% using less time on both clocks.
+No dev run.
+
+Reran the original order too. Kept the seed fixed,
+rotated within order, checked the streams, costs,
+updates and first answers and independently regraded.
+Intervals above pair by source across all orders. See
+`launch/{proto_live.py,prcrun.py,prcverify.py,plot-effect-prior.py}`,
+`direct-price-controls-prc.log`, `prc*b*-checked.json`,
+`audit-prc*.json` and `prc-paid.json`.
