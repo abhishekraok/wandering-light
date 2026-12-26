@@ -1419,3 +1419,34 @@ points after five deployments and −0.34 after ten for the
 one-pass learner. See `launch/{stageclocks.py,stage-clocks-sfr.sh}`,
 `sfr{1,2}f*-train.json`, `sfr50-{read,reuse}.json` and
 `audit-sfr{1,2}50*.json`.
+
+## Repeats at the two ends of the budget range
+
+**One practice pass still buys +5.16 points at the 10k
+reference. There is no demonstrated solve gain at 1M.**
+The [figure](#how-long-do-the-training-savings-help)
+now uses the repeated timings. On excluded training
+groups the 320k deployment gives 77.11% vs 71.94%,
+saving 18.50% CPU and 33.28% elapsed. The next cap
+of 640k uses 6.49% too much CPU. Even amortized over
+ten deployments the projection at 40k gives +2.58
+points [1.51, 3.68]. With a hundred deployments it
+falls to −1.07 points at 10k.
+
+At 1M, keeping the same search cap saves 26.93% CPU and
+34.32% elapsed at 77.69% vs 77.93%. Spending more still
+buys 1.5M attempts, 77.79% overall and 65.31% at 4+,
+saving 9.29% CPU and 18.22% elapsed. The interval on
+the overall difference [−0.93, 0.63] includes both a
+useful gain and a loss. Going to 2M exceeds CPU by
+8.94%. Repeats confirm the search trajectories. All
+independent replays agree. Times away from the cost
+boundaries still use the first measurements, including
+some nonmonotonic costs. These are grid choices under a
+budget, with no claim of an optimal split.
+
+See `sfr{10,1000}-{read,reuse}.json`,
+`audit-sfr{1,2,x}{10,1000}*.json` and the same scripts
+as for 50k. The [frozen dev comparison](#frozen-test-of-buying-more-search-with-a-single-practice-pass)
+checks whether the savings transfer and whether the
+trained system beats spending all the time on search.

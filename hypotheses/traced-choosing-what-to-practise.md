@@ -507,3 +507,14 @@ the requirement of 10% on both clocks. The quarter-length
 pass still buys 200k. Neither exceeds the results of
 [single-pass practice](traced-counterexample-teacher.md#repeated-timings-confirm-the-single-pass-at-50k).
 See `sfr50-read.json` in the same evidence directory.
+
+## Repeated costs on the other budgets
+
+The 10k reference still buys 80k with half the last
+practice pass and 160k with a quarter. At 160k the
+former now exceeds elapsed by 2.07% and CPU by 1.58%.
+At the 1M reference the half-length pass can afford
+1.1M after repeats, 77.84% vs 77.93%. A further
+measurement at 1.25M exceeds both clocks. The quarter
+can afford 1.25M at 77.69%. See `sfr{10,1000}-read.json`
+and [the comparison to a single practice pass](traced-counterexample-teacher.md#repeats-at-the-two-ends-of-the-budget-range).

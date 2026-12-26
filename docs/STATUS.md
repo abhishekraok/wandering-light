@@ -155,10 +155,10 @@ locked test closed.
    raises 75.69% to 77.30% on excluded groups, using
    [17.78% less CPU and 31.83% less elapsed time](../hypotheses/traced-counterexample-teacher.md#repeated-timings-confirm-the-single-pass-at-50k).
    The gain is [outside whole-program replay](../hypotheses/traced-counterexample-teacher.md#the-entire-net-gain-is-outside-whole-program-replay).
-   The [reuse projection](../hypotheses/traced-counterexample-teacher.md#how-long-do-the-training-savings-help)
-   gives a gain after ten deployments at a 10k reference,
-   little change at 50k and mainly savings at 1M. Finish timing
-   checks and the [frozen dev comparison](../hypotheses/traced-counterexample-teacher.md#frozen-test-of-buying-more-search-with-a-single-practice-pass). [Voting across policies](../hypotheses/traced-agreement-across-searches.md#voting-fixes-almost-as-many-mistakes-as-it-introduces)
+   With [repeated timings](../hypotheses/traced-counterexample-teacher.md#repeats-at-the-two-ends-of-the-budget-range)
+   the 10k reference gains 5.16 points, a projected 2.58 after
+   ten deployments. At 1M the benefit is mainly cost.
+   Finish the [frozen dev comparison](../hypotheses/traced-counterexample-teacher.md#frozen-test-of-buying-more-search-with-a-single-practice-pass). [Voting across policies](../hypotheses/traced-agreement-across-searches.md#voting-fixes-almost-as-many-mistakes-as-it-introduces)
    gave little improvement on these same requests.
    [Retrying only misses](../hypotheses/traced-compute-allocation.md#trying-again-only-on-misses-leaves-little-to-allocate)
    leaves too little room to improve.
