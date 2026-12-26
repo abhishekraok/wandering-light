@@ -127,3 +127,43 @@ request, instantiate it with the new operations.
   full jobs still save time on reuse before recommending
   a method. No dev or locked test. Evidence prefix
   `outer` under `checkpoints/learning-value-20261221/`.
+
+## Shorter implementations save little across entire answers
+
+**The costs that changed were too small.** The symbolic
+search shortened 92.71% of the inventions, cutting
+their combined token length by 10.46%. Half of
+the shape requests reused an earlier schedule. A
+direct shortcut shortened 41.67% of definitions
+and cut length by 4.66%. Export cost 19 ms CPU for
+search and 16 ms for direct.
+
+| Limit | Compiler | Solve | Search CPU | Full CPU | Elapsed | Fuel | Tokens |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 100k | Direct | 72.16% | −0.59% | −0.55% | −0.71% | −0.57% | −1.80% |
+| 100k | Search | 72.16% | +6.88% | +6.92% | +5.97% | −0.89% | −2.92% |
+| 1M | Direct | 73.20% | +2.31% | +2.20% | +0.80% | −0.59% | −1.86% |
+| 1M | Search | 73.20% | −0.87% | −0.52% | −0.42% | −0.90% | −2.99% |
+
+* Changes are relative to the original compiler on
+  tune. Full cost here includes exporting the revised
+  learner, deployment and grading. Practice is common
+  and excluded. Each deployment was timed once. Neither
+  method qualifies for repeats or measuring time to
+  execute the correct answers.
+* Actions, attempts, retained values, joins, search
+  costs and grades agree on 100.00%. At 1M the VM
+  execution count changes on 0.69% of requests with
+  both compilers, +0.00002% in total. This counter
+  includes cache effects. The emitted code itself
+  changes on 39.18% and 39.52% of requests with search.
+* Even among correct programs using inventions,
+  search reduces total fuel by only 1.80% and 1.79%
+  and tokens by 6.48% and 6.55%. We checked the
+  wiring symbolically, ran the complete programs on
+  the separate grading inputs, and independently
+  replayed deployment grades. See
+  `launch/{wiring.py,wirebench.py,wiretrial.py,wireprobe.py}`,
+  `compile-inventions.log`, `wire-results.json`,
+  `wireb*-out-*.json` and `audit-wire*.json` in the
+  same directory. 2026-12-26 Pacific.
