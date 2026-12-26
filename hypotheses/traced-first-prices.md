@@ -407,3 +407,82 @@ to measure how well the learned procedure works on
   any deployment claim. No tune fitting or evaluation data.
 
 Evidence in the same directory under `newcalls`.
+
+### New functions benefit most from recoding the old solutions
+
+![Predicting a call in an independently found solution](../reports/learning-value-20261221/new-calls.png)
+
+**The alignment clears the forecast threshold, far behind
+using the archive.** New calls beat a random new action
+of the same signature 60.27% of the time with alignment,
+57.87% by direct comparison and 55.13% after shuffling
+the base demonstrations. The paired changes are +2.41
+points [0.27, 4.51] and +5.15 [2.14, 8.07]. Prediction
+loss drops 0.65% and 1.77% respectively. The panels give
+different estimates of the first effect (+3.70 and +1.12
+points). Learned prices on rewritten solutions reach
+83.70%. Even their frequency prior alone reaches 66.84%,
+though top-ten recall is lower. The refitted policy also
+uses a richer representation of the request.
+
+Rewriting alone introduces new calls on 24.26% of all
+requests, 19.10% on 4+ and 22.31% outside replay. Across
+both panels, 99.64% of target calls have a demonstration
+and 32.85% have an anonymous demonstration vector identical
+to a base operation's. When asked to predict actual new
+calls in the learner's own 400k deployment, alignment gains
+just 0.84 points [−0.83, 2.44] on direct comparison. There
+the refitted prices already helped decide what program
+would be returned.
+
+Verified agreement between duplicate initial searches,
+the relevant audits and training memberships. The frozen
+rewriter matches actual training recodings and their
+marginal prices. Intervals resample sources on calls with
+within-signature comparisons in both operand panels.
+See `launch/newcalls.py`, `newcalls-run.log` and
+`newcalls.json`.
+
+### Before using a new function without a history of its callers
+
+A bounded learner can store a frequency and the mean
+request features for **every candidate** function, including
+those it will never use. Try retaining just the frequency
+and reconstructing context from behavior on demand. Learn
+the rotation from the same moments the base estimator
+keeps. Check that this reproduces the fit on individual
+action occurrences. Fold the adjustment into the model so
+it costs no extra calls during search.
+
+* Use the 100k training pass and the [bounded dictionary](traced-stream-statistics.md),
+  capacity 1536 with at most 96 active definitions. Use
+  the anonymous encoder. Match the base moments, counts,
+  selected definitions and priors. For new actions compare
+  counts alone, direct effects, the rotation estimated on
+  the original vocabulary, shuffled base demonstrations
+  and the existing estimate using a separate request sum
+  per candidate. Also try combining that estimate with the
+  rotated score, scaling the added term by the ordinary
+  shrinkage mass of 16 divided by support plus 16. Check
+  score multipliers two and four. Include the original
+  recoded fit and a no-library control. Use panel zero
+  first. Report numerical state separately from transient
+  work and the deployed weights.
+* Try 10k and 50k on tune with the same 10% handwritten
+  joins, lifted actions, delay and call cache. Predict the
+  rotation retains more of the ordinary bounded learner's
+  solve rate than counts do. Repeat any simple counts or
+  transfer rule within half a point of the bounded reference
+  at both caps with at least 50% less retained numerical
+  state, or a rule gaining one point overall with higher
+  4+ and no loss over half a point at the other budget.
+  Check a fresh panel and excluded groups where appropriate.
+* Compare measured training and deployment costs, charging
+  for learning as well as demonstrating actions. Before
+  claiming a gain reinvest any difference in the cheaper
+  side at 25%, 50%, 100% or more by doubling, using both
+  CPU and elapsed time. Require a positive lower paired
+  95% bound by source and improved 4+ for a solve claim,
+  and beating shuffled and count-only controls for a
+  claim about learning a map. No dev or locked test.
+  Same evidence directory, prefix `nd`.
