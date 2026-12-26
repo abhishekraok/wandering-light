@@ -1109,3 +1109,43 @@ source bootstrap including all orders together. Test
 for preservation within half a point at each cap and
 show the intervals. No solve claim or dev run on this
 comparison. Evidence prefix `pgf`.
+
+## Can proposed functions share evidence exactly?
+
+Registered 2026-12-26 Pacific. A single successful
+search can supply many candidate functions at once.
+They start with **the same evidence about when to use
+them**. Share one feature sum between all candidates
+admitted on that observation. On further encounters
+produce a new sum instead of modifying the old one.
+A second variant also reuses each addition when the
+old sum is shared and the observation is the same.
+Maintain counts, votes and evictions separately.
+This is a storage control for [deferring allocation](#can-the-learner-wait-before-allocating-memory).
+It needs neither a price prior nor a threshold for
+promoting candidates.
+
+* Replay the ungraded growing learner on its logged
+  training paths from the [inheritance comparison](#inheriting-while-the-solver-learns).
+  Use every order, both encoders, with separate context
+  estimates as the reference. Reconstruct the candidate
+  updates and compare the full tables, selected functions
+  and model weights after each batch. Check serialized
+  states can resume through later updates. Include a
+  control that removes the sharing by copying. Rebuild
+  the earlier reference sizes before comparing.
+* Predict more than 25% less total numerical state and
+  20% less serialized state at the final update in both
+  representations. Report peak retained bytes after
+  observations separately. Include candidate counts,
+  fixed action moments and covariance. Count a shared
+  array once. Keep definitions in the serialization.
+  The policy itself does not shrink. These measurements
+  exclude the archived paths and process overhead.
+* Prefer the first variant if it qualifies and costs at
+  most 5% extra CPU in replay over rotated orders. Report
+  arithmetic and allocation separately. Require exact
+  equality throughout and a timed online check before
+  changing the implementation. No solve claim. Keep
+  training and evaluation unchanged. Evidence prefix
+  `shr`.
