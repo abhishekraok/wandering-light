@@ -947,3 +947,36 @@ pair sources across orders, conditioning on the fits.
 No dev. See `launch/{tooltime.py,tooltime_test.py,whenfunctions.py,timing-functions-tt.sh,plot-when-functions-help.py}`,
 `ttold-replay.log`, `tt-verified.json` and
 `audit-tt*.json`. 2026-12-26 Pacific.
+
+### Do the gains on dev require more than a remembered answer?
+
+Registered 2026-12-26 Pacific before running the
+[replay diagnostic](#can-direct-reuse-explain-the-gain).
+Apply it to the already scored [dev comparison without
+training grades](#functions-help-a-learner-trained-from-requests-alone-on-dev).
+This analysis changes no answer and makes no further
+model selection. It tests an explanation of the gain.
+
+* Compare the frozen 25k learner with functions at
+  100k to the price learner at 125k, covering both
+  clocks. Use the price learner at 100k and the
+  original solver at 300k and 400k as checks.
+  Keep the same deployment orders.
+* Pool the submitted programs, including unverified
+  ones, and all available function definitions from
+  all orders of **both** 25k learners. Check every
+  unchanged program and then every single function
+  call on any original input slots as in the training
+  diagnostic. Use the union of requests where a
+  comparison differs in correctness. Elsewhere the
+  net contribution is identically zero. Do not infer
+  the overall prevalence of replayable problems.
+* Expect a positive residual after excluding both
+  kinds of direct reuse. Test whether it exceeds
+  half the gain, with paired 95% intervals by source
+  combining orders, reporting unresolved cases and
+  the fraction of wins involving a combination with
+  an invented function. The control never gets this
+  oracle. Only the diagnostic sees new grades. No
+  training, no new solver search and no locked test.
+  Evidence prefix `ardreuse`.
