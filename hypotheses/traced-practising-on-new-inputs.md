@@ -82,3 +82,71 @@ There is no separate clean validation oracle here.
 
 See `checkpoints/learning-value-20261221/` in the main
 checkout for scripts and evidence.
+
+## Learners that disagree select useful practice, 2026-12-25 Pacific
+
+**The loss gap selects better examples for action prediction
+than maximizing surprise.** The halfway neural blend trained
+on 50% gap-selected views lowers loss by 4.63% overall and
+3.92% at 4+ relative to the original linear predictor.
+Actual solve rates are still open.
+
+| How the new inputs are chosen | Linear, 25% | Linear 4+ | Neural, 50% | Neural 4+ |
+|---|---:|---:|---:|---:|
+| Original, no substitution | same | same | −1.64% | +0.82% |
+| Sample shown pairs with replacement | +0.24% | +0.16% | −2.17% | −0.35% |
+| Random transfer | +0.72% | +0.02% | −3.36% | −2.85% |
+| Aligned update | +0.22% | +0.10% | −3.71% | −2.72% |
+| Least aligned | +0.93% | +0.69% | −2.80% | −1.70% |
+| Easiest | +0.41% | +1.31% | −2.99% | −1.43% |
+| Hardest | +0.88% | −0.36% | −3.39% | −2.81% |
+| Largest loss gap | −0.09% | −0.98% | −4.63% | −3.92% |
+
+Changes in per-action negative log likelihood on solutions
+already found on tune. The evaluation uses rounded and
+clipped costs. Lower is better. For the neural policy,
+the strongest result for the hardest problems alone uses
+25% substitution, with −3.75% overall and −3.34% at 4+.
+The best result from inputs close to the original is
+−2.23% and −0.77% at 25%. Shuffling the correspondence
+between the selected questions and programs raises loss
+by 2.86% and 3.35% for the 50% neural gap condition.
+
+* Split the original action labels by generating source
+  between the two ridge learners. They share a vocabulary
+  and feature scaling. The loss
+  gap is the average cost of predicting the program's
+  operations for the learner from its own half minus
+  the cost for the learner from the other half. Among
+  possible inputs for the same program, favor those
+  where the other learner has the larger advantage.
+  This choice differs from random for 85.85% of the
+  original labels.
+* For the gradient comparison use the cosine between
+  the proposed update of the first learner and the
+  direction reducing its loss on the other half. Central
+  differences agree to within 0.000001 absolute RMS error.
+  A step of norm 0.01 decreases opposite-half training
+  loss by 0.0632% for aligned views, 0.0142% for
+  anti-aligned and 0.0519% for random. This uses the
+  comparison data to choose views. It is a check on the
+  mechanism, not an independent result.
+* Native replay reproduced the original output for
+  99.32% of the labels. The whole-program probe has
+  a shorter fuel limit than grading. No new transfer
+  is attempted after a failed replay. 98.81% of labels
+  acquired new inputs, 98.18% had a choice, and 14.10%
+  of the accepted inputs came from requests without a
+  verified training label. The prototype used 15.70
+  CPU seconds to generate all choices and 1.31 CPU
+  seconds to score them. Timings are provisional, with
+  training on separate cores for another comparison.
+
+For the solve screen select 25% for linear and 50%
+for neural, with the decisions above, original-pair
+bootstrap and shuffled controls. Test reversing the
+loss gap for a gain from the gap selector before
+attributing it to that choice.
+
+See `launch/{dream_inputs.py,dreamselect.py,regenerate-dn.sh,regenerate-dnt.sh}`,
+`dn-raw.npz`, `dn-selection.json` and `dn-proxy.json`.
