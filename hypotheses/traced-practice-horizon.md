@@ -75,3 +75,48 @@ See `launch/prefixes.py`, `px-prefixes.json`,
 `px-prep.{time,log}` and `px?-{b,f,r}*.npz`. Letters b, f
 and r distinguish ungraded two-way, ungraded forward and
 corrected forward practice, respectively.
+
+## Much of the gain arrives early
+
+![Freezing models early](../reports/learning-value-20261221/practice-prefix.png)
+
+**Dropping the final batch preserves 87.9% to 90.5% of
+the gain at 50k.** The corresponding shares at 10k range
+from 84.8% to 97.0%. These are ratios of differences in
+mean solve rate over orders, relative to a solver with
+equal prices and the same discovered reverse rules. More
+is lost on longer requests.
+
+| Training before deployment | Practice share | 10k | 4+ | 50k | 4+ |
+|---|---:|---:|---:|---:|---:|
+| None | 0.00% | 56.70% | 39.82% | 62.54% | 48.67% |
+| Ungraded forward | 28.20% | 66.55% | 50.44% | 70.22% | 56.93% |
+| | 55.63% | 67.81% | 51.62% | 71.71% | 60.47% |
+| | 100.00% | 68.16% | 53.10% | 72.74% | 63.72% |
+| Ungraded two-way | 28.20% | 66.21% | 48.38% | 70.45% | 57.23% |
+| | 55.63% | 67.58% | 51.33% | 71.25% | 59.59% |
+| | 100.00% | 68.38% | 54.28% | 72.16% | 62.83% |
+| Corrected forward | 28.20% | 66.67% | 49.26% | 71.94% | 59.88% |
+| | 55.63% | 67.58% | 50.15% | 72.51% | 61.65% |
+| | 100.00% | 69.53% | 54.87% | 73.88% | 65.19% |
+
+Only the 55.63% prefix passes both solve screens, for
+each of the three learners. See `launch/{price-prefixes-pxt.sh,prefix_eval.py}`,
+`pxt-read.json` and the corresponding deployment audits.
+
+### Live comparison
+
+Freeze after five nonempty batches. Run ungraded
+training from visible pairs only, both forward and two-way.
+Verify the full and prefix trajectories against the stock
+runs, and compare the frozen weights against replay. Compare
+to selecting 50% per batch at random, by estimated information
+and by information times likely yield. For the last use the
+probability of submitting any program. On the corrected
+forward stream use the previous fully paid comparisons on
+the same orders and the same counterexample procedure. Report
+the difference in practice fractions. Keep the registered
+cost tests with median paired job costs across orders.
+For the ungraded trainer separately verify that its input
+need contain no hidden pairs. Never use initial replay
+cost as the price of practice.
