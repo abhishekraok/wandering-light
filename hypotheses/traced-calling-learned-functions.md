@@ -55,3 +55,95 @@ legal calls in ordinary search.
   cap covering both CPU and elapsed. If the clocks
   disagree cover in both directions. No dev or locked
   test. Prefix `edge` in `checkpoints/learning-value-20261221/`.
+
+## Operating on original inputs retains most of the gain
+
+**The primary prediction failed.** At 100k the
+unrestricted solver scores 75.01%. Restricting its
+new functions to reading the original inputs reaches
+74.88%, retaining **89.33%** of the measured gain.
+Compared with learning only prices this is +1.09
+points [0.52, 1.68] and +1.69 [0.77, 2.65] at 4+.
+The result concerns the choices available at deployment.
+An input transformation can be a complicated learned
+program in its own right.
+
+| Calls allowed | Solve | 4+ | Wrong | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|
+| Unrestricted | 75.01% | 59.97% | 17.96% | — | — |
+| Inputs | 74.88% | 59.97% | 18.22% | −1.13% | −0.46% |
+| Last forward step | 72.84% | 55.95% | 19.27% | +8.50% | +6.81% |
+| Both restrictions | 72.63% | 56.13% | 19.81% | +6.36% | +5.35% |
+| No adjacent learned calls | 75.03% | 60.07% | 17.94% | +0.25% | +0.48% |
+| Prices only | 73.79% | 58.29% | 19.14% | +0.94% | +0.47% |
+
+* At equal limits full beats inputs by 0.13 points
+  [−0.25, 0.51]. At 110k inputs covers the full
+  cost in every order. Full then leads 75.01% to
+  74.98%, +0.03 [−0.36, 0.42], and trails by 0.19
+  points on 4+. Its changes by order are −0.15,
+  +0.29 and −0.05 points. Cutting this capability
+  saves little and does not meet the replacement
+  criterion.
+* **Use on a path need not imply necessity.** Of
+  unrestricted correct answers, 38.46% used at least
+  one learned function, 15.02% passed a computed
+  argument to one, 17.25% fed a learned output into
+  another forward step and 3.77% used one learned
+  operation directly inside another. Forbidding
+  adjacent calls changes solves by +0.02 points
+  [−0.13, 0.15]. Giving full 110k covers its small
+  extra cost and reverses the difference to −0.16
+  [−0.30, −0.05].
+* Restricting subsequent uses costs 2.18 points
+  [1.36, 3.04] at equal limits and 2.70 [1.89, 3.55]
+  against 150k full. Both restrictions cost 2.66
+  [1.87, 3.48] against 125k full. The equal-limit
+  interaction is −0.08 [−0.59, 0.44]. **Do not assign
+  this entire loss to missing compositions.** The
+  solver stores one representative per value. A
+  learned result with restricted uses can displace
+  another derivation that could continue. Test this
+  next.
+
+Costs include the archived practice cost, exporting
+the restrictions, deployment and grading. Verified
+the exact prices, legal paths, original controls
+and independent grades. See `launch/{edgelib.py,edgetest.py,edgecheck.py}`,
+`edge-preflight.log`, `calling-edge.log`,
+`edge-verified.json` and `audit-edge*.json` in
+`checkpoints/learning-value-20261221/`.
+2026-12-26 Pacific.
+
+## Does a restricted value displace a usable one?
+
+Registered 2026-12-26 Pacific. Two expressions that
+agree on all examples can have different legal
+continuations after a restriction. When a learned
+call is useful only at the end, it must not prevent
+a later primitive expression with the same output
+from entering the rest of search.
+
+* Use the previous models, requests and 100k limit.
+  Keep all prices, masks and program checks. As a
+  diagnostic retain one additional representative
+  when a value was first produced by a call with
+  restricted uses and is subsequently reached by
+  an unrestricted operation. Pay that operation's
+  original price. Only the first representative
+  is eligible for the final join on that value.
+* Check the previous paths with the change off,
+  and unrestricted parity when on. Record the
+  prevalence of these collisions. Compare **last**,
+  **both** and **no adjacent calls** with and without
+  the extra representative. Audit restrictions and
+  independently regrade. Use a synthetic example
+  to verify the mechanism.
+* Primary prediction is that this recovers most of
+  the gap between last and unrestricted. Require
+  the 95% source-paired lower bound on the gain
+  less half the original gap to exceed zero. Report
+  the remaining gap and the effect at 4+. Use fresh
+  processes and check deployment costs, but make no
+  speed claim. No dev or locked test. Prefix `alias`
+  in the same directory.
