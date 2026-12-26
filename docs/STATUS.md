@@ -203,8 +203,11 @@ locked test closed.
   On the stack, first-try accuracy rose from 64.49% to 65.51%
   across orders. [Longer independent search](../hypotheses/traced-sharing-across-actions.md#the-independent-learner-catches-up-with-longer-search)
   closes most of the gap. [Starting without practice](../hypotheses/traced-learning-during-service.md#starting-empty-costs-too-many-early-answers)
-  loses early answers. Check the minimum useful practice
-  before testing continued learning during service.
+  loses early answers. After a short start, [one update](../hypotheses/traced-learning-during-service.md#one-update-improves-the-remaining-answers)
+  raises 71.55% to 72.45% at the same search limit
+  with fewer errors. Full preparation reaches 73.71%
+  on the same streams. Check the small timing difference
+  and isolate what the update changes.
   [Learning from failed calls](../hypotheses/traced-learning-domains.md#local-rules-see-too-little-work)
   detects little expensive work.
   [Delaying by result type](../hypotheses/traced-learning-completion-costs.md)

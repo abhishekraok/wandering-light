@@ -256,3 +256,93 @@ questions. See `launch/warmdetail.py` and
   computes both policies to isolate their effects.
   Do not infer a speed benefit from it. No dev or
   locked test. Evidence prefix `wmx`. 2026-12-26 Pacific.
+
+## One update improves the remaining answers
+
+![First responses with a short practice period or full preparation](../reports/learning-value-20261221/learning-during-use.png)
+
+**Keep updating after a short start. Keep full practice
+when it is affordable.** At 100k, after 20.95% of
+the original practice, updating improves first answers
+from 71.55% to 72.45%, +0.89 points [0.44, 1.36].
+Wrong answers fall from 19.71% to 19.16%, −0.55
+[−0.96, −0.15]. Gains in the separate orders are
++1.12, +0.73 and +0.83 points. Every order gets
+one update during use. Grading is for measurement.
+The learner simply uses its previous submissions,
+including the errors.
+
+| Limit | Freeze | Update | Change in points [95%] | Freeze 4+ | Update 4+ | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 50k | 70.06% | 71.23% | +1.17 [0.70, 1.65] | 53.09% | 54.21% | −1.04% | −1.89% |
+| 62.5k | 70.61% | 71.68% | +1.07 [0.62, 1.53] | 53.70% | 55.01% | −2.85% | −0.71% |
+| 75k | 71.05% | 72.07% | +1.02 [0.59, 1.47] | 54.21% | 55.71% | −1.27% | +1.85% |
+| 100k | 71.55% | 72.45% | +0.89 [0.44, 1.36] | 54.87% | 56.04% | −1.09% | +1.40% |
+| 200k | 72.80% | 73.62% | +0.81 [0.39, 1.25] | 57.07% | 57.91% | −1.99% | +0.75% |
+
+**Where does it help?** At 100k the first 42.44% of
+answers are identical by design. After the update
+71.20% becomes 72.75%, +1.55 points [0.76, 2.36].
+Across the whole stream, winning programs absent from
+all earlier submissions account for +0.86 points
+[0.41, 1.32] of the net gain, versus +0.03 [−0.03,
+0.10] from replays. The learner wins on 1.80% and loses
+on 0.91%. On 0.91% it wins using a newly available
+function. That last overlap need not be causal. Both
+weights and functions change. The [block comparison](#which-part-of-an-update-improves-later-answers)
+qualifies.
+
+**What does it cost?** The median checkpoint is 1.00
+MiB and takes about 3.5 ms to write and 7.0 ms to
+load. The two shorter limits pass the solve comparison
+against freezing on these timings. At the common
+affordable 100k the closest covering frozen control
+on the original grid gets 200k. Updating trails it by
+0.36 points [−0.83, 0.13] but saves 28.44% CPU and
+23.22% elapsed. That meets the registered cost criterion.
+Against an empty start at 200k it leads by 1.19 points
+[0.49, 1.92] and 0.80 on 4+, saving 23.65% CPU and
+20.54% elapsed.
+
+**The cost of starting early remains.** With full
+forward preparation, 50k gets 73.71%. Updating at
+100k saves 13.56% CPU and 8.73% elapsed but gives
+up 1.27 points [0.45, 2.09] and 2.34 on 4+. Before
+the first update the shorter learner gets 72.04%
+against 74.90%. Afterwards it is nearly even, 72.75%
+against 72.83%. This comparison includes the extra
+search the shorter learner can buy.
+
+Training sources only. For each order sum the folds
+including discovery, preparation, saving, search,
+learning, prediction and grading. Report medians across
+orders. Costs move with order. At 100k updating takes
+from 1.89% less to 5.99% more CPU, 0.54% to 7.38%
+more elapsed than freezing. Grouped 95% intervals
+condition on the observed trajectories and keep all
+orders of a source together. Reconstructed all updates
+and verified independent grades. Evidence as above
+plus `launch/practice-and-continue-warmfull.sh`,
+`practice-and-continue-warmfull.log`,
+`warm012-{times,proof,decomposition}.json`,
+`audit-warm*.json` and `launch/plot-learning-during-use.py`.
+2026-12-26 Pacific.
+
+### Before matching the small cost difference more closely
+
+At the common affordable 100k, 1.40% more elapsed time
+triggers a doubling of search for the control. Take new
+timings in both directions. Repeat continuing and
+freezing at 100k twice and include the original jobs.
+Keep the identical earlier practice and discovery
+charge. Rotate the order. Check outcome and work
+parity on repeats. Give freezing 110k, 125k, 150k and
+then 200k, in order until covered. Use both new timings
+for each additional cap. Include the existing 200k
+if that is needed. Sum folds, then take medians over
+the same repeats per order and then over orders.
+Also check whether the cost ordering holds for every
+presentation order. I expect updating to lead by at
+least half a point at the refined covering point. Keep
+the registered solve criterion and scope. No dev.
+Evidence prefix `wcost`.
