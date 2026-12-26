@@ -107,3 +107,38 @@ within the same reverse allowance.
 
 See `launch/joinreplay.py` and `jc-bills.json` derived
 from the same archived tune trials.
+
+## The cheapest matching program often changes without helping
+
+**No new correct answers on tune.** Among joins made
+by the original solver, retaining the least expensive
+verified proposal changes 28.12% to 45.45% of programs
+at the full reverse allowance. The share of
+previous misses solved by choosing on price is 0.00%.
+Using the shortest action sequence or omitting the
+inverse price in the probe order sometimes loses a
+previously correct answer.
+
+| Learner | Cap | Initial solve | Ends in a join | More than one verified hit | Cheaper selected | Grade changed |
+|---|---:|---:|---:|---:|---:|---:|
+| Ungraded | 10k | 68.38% | 11.00% | 90.62% | 28.12% | 0.00% |
+| Ungraded | 50k | 72.51% | 7.22% | 90.48% | 38.10% | 0.00% |
+| Corrected | 10k | 71.82% | 10.65% | 77.42% | 29.03% | 0.00% |
+| Corrected | 50k | 74.91% | 7.56% | 100.00% | 45.45% | 0.00% |
+
+The last three columns condition on original joins.
+Repeated checks may involve equivalent programs.
+Choosing the cheapest after spending the remainder
+adds work equal to 2.86% to 3.42% of final attempts.
+At neither smaller allowance did any selection gain
+a correct answer. This only checks our proposed choices.
+An oracle could still find other candidates useful.
+
+The original and disabled builds and first-hit telemetry
+match, including executions of pending work. Independent
+grading agrees for final answers. The initial diagnostic
+reader looked for the chosen program inside the price
+record and then assumed changing probe order could never
+drop a fit. Corrected both assumptions before analysis.
+See `launch/{complete-joins-jc.sh,complete-joins-jdv.sh,joinchoice.py,joinchoice-src/,jctest.py}`,
+`{jc,jdv}{10,50}-proof.json` and `jc-selected.json`.

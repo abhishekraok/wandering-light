@@ -328,3 +328,55 @@ grades and digests. Training coverage grows from 68.78%
 to 85.73% over the full third pass. Use either-fit for
 the diagnostic refit. See `launch/revdiag.py`,
 `audit-md-mine.json` and `rev-first.json`.
+
+## Shorter final searches preserve transfer on tune
+
+**Halving the final correction budget is more promising
+than deciding which mistakes deserve a retry.** At an
+unchanged 50k deployment cap, the 50k and 25k third
+passes are within half a point of the full 100k pass.
+Both improve on returning only to problems where we
+had made a plausible guess. These frozen scores use
+the original learned library and handwritten joins,
+with the third pass changing the prices of its actions.
+
+| Final practice | Verified training | 4+ | Tune 10k | Tune 50k | 4+ at 50k |
+|---|---:|---:|---:|---:|---:|
+| Skip | 68.78% | 46.63% | 68.38% | 71.48% | 61.06% |
+| Earlier plausible fit | 78.37% | 59.13% | 70.79% | 72.85% | 62.83% |
+| Same share at random | 76.18% | 57.30% | 70.10% | 73.20% | 64.60% |
+| 25k | 83.05% | 68.68% | 71.13% | 73.54% | 64.60% |
+| 50k | 84.56% | 71.07% | 71.48% | 74.23% | 65.49% |
+| 100k | 85.73% | 72.89% | 71.48% | 73.88% | 64.60% |
+
+At 50k, the pilot estimate including deployment saves
+20.89% CPU and 17.85% elapsed by halving the third cap,
+or 28.47% and 23.02% by quartering it. **The full-cap
+mining search was timed earlier.** All phases were
+charged once including a fresh refit of each final
+learner. The selective refits use existing paths and
+supply no time estimate. The fresh full fit reproduces
+the previous model. Independent audits agree on grades.
+See `launch/{revisit-rev.sh,revslice.py,revcheck.py}`,
+`rev-price.json`, `rev{10,50}-proof.json` and
+`audit-rev{10,50,-mine}.json`.
+
+### Before repeating all changed stages
+
+Repeat 25k, 50k and 100k from the identical second-pass
+policy including a fresh timed third pass, final fit and
+10k, 50k and 1M tune deployments. Check exact trace and
+model parity against the pilot. Include the random refit
+in the 1M solve check too. The primary comparison is
+50k practice vs 100k, first at 50k deployment. Compare
+1M as the long-horizon check. For each uniform survivor,
+increase deployment as above to the first cap paying for
+the full teacher on both clocks and report the last
+affordable point. Include a 10% increase in the grid at
+1M since training matters less there. No benefit from
+selection is assumed. Require a positive lower paired
+95% bound and improvement on 4+ at an affordable point
+on excluded groups before proposing a solve gain on dev.
+A cost-only follow-up may instead test retaining accuracy
+within half a point and gaining at least 10% on both
+clocks.

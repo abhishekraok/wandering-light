@@ -121,3 +121,39 @@ permuted synthetic label controls. See
 `db-proxy.json`. These diagnostics used separate cores
 alongside other work and do not establish the price of
 training.
+
+## Weighting the discarded examples fails the control
+
+**Stop the distribution matching experiment.** Uniform
+discarded examples and randomly assigned weights each do
+as well as or better than matching request statistics.
+At 50k some models spend less execution work, including
+those trained with shuffled labels. The earlier
+[excluded-source result](traced-learning-from-discarded-work.md#rebuilding-on-excluded-sources)
+already tested the case for ordinary augmentation.
+There is no reason here to add a matching step to that
+learner or to a neural one.
+
+| Supervision | Weighting | 10k | 50k | Executions at 50k | Solver CPU at 50k |
+|---|---|---:|---:|---:|---:|
+| Original | Uniform | 71.48% | 73.88% | base | base |
+| Original | Light | 70.79% | 73.20% | −0.6% | −4.3% |
+| Small store | Uniform | 71.13% | 74.57% | −6.4% | −9.5% |
+| Small store | Light | 70.79% | 73.88% | −6.3% | −12.7% |
+| Full store | Uniform | 71.82% | 74.57% | −9.6% | −14.7% |
+| Full store | Light | 71.13% | 74.57% | −8.8% | −9.0% |
+| Full store | Light, shuffled | 71.82% | 74.91% | −10.6% | −13.6% |
+| Full store | Strong | 71.48% | 74.57% | −8.2% | −12.8% |
+| Full store | Strong, shuffled | 72.16% | 74.91% | −10.7% | −12.2% |
+| Full store | Uniform, permuted labels | 70.79% | 74.23% | −9.6% | −9.7% |
+
+Light and strong use penalties 1 and 0.05. Targeting
+requests with no submission reaches 71.82% and 74.23%
+on the full store, versus 71.82% and 74.91% with those
+weights shuffled. These are single deployment clocks
+before charging the extra data and training. Even replay
+of the unchanged fit with identical programs, grades,
+executions and attempts measured 5.1% less solver CPU
+at 50k. Independent grading agrees throughout. See
+`launch/matching-dbt.sh`, `dbt{10,50}-proof.json` and
+`audit-dbt{10,50}.json`.
