@@ -269,3 +269,48 @@ Keep all data, controls, directions and thresholds above.
   Keep the original multiplier and the same threshold for
   continuing. If the primary transfer misses again, stop
   before live testing.
+
+### Preserving distances does not solve transfer
+
+The rotation preserved every within-signature distance and
+centroid to numerical tolerance, but reduced stack ranking
+to 64.10%, a loss of 1.93 points [1.39, 2.46]. The loss
+at 4+ is 4.16 points. Typed rankings fall to 59.75%
+and 61.79%. The stronger anchor almost recovers direct
+comparison on all three. Keeping the type means with the
+original positive weights does better on the stack (66.62%,
+loss down 0.21%) but also misses. Other source orders agree
+on the direction of the primary change. See
+`launch/crossorth.py` and `crossorth.json`. Stop the
+cross-language policy before live search.
+
+### Is the transfer rule useful within a machine?
+
+A bad result on another machine leaves open whether the
+predictor learns anything useful at home. Use the same
+histories to predict operations in the **last batch**
+from earlier batches. Check the stack by source group
+and typed lists by request. No last-batch solutions for
+learning. The target actions are chosen by the historical
+solver, which was itself learning from the prefix.
+
+* Compare direct similarity, positive coefficients, the
+  anchored rotation, and positive coefficients applied
+  only to deviations from the signature mean. Keep every
+  coefficient and penalty choice fixed. Fit locally,
+  shuffled within the local signatures, or on the same
+  prefix of the other language in the matching order.
+  For typed goals continue to omit the first 12.5% probe
+  batch. For the changed goals use their own prefix
+  for local training. For the stack use the original
+  typed goals for transfer. Use stack panel seed zero
+  and the primary multiplier two.
+* Average orders zero through two. Include a separate
+  reading for actions absent from the prefix solutions.
+  Explain it as absence in the observed labels, since
+  the search engine could call them earlier. Predict the
+  local rotation beats remote by two points and direct
+  by one in same-signature ranking, yet loses its
+  advantage on unseen actions. Check loss and 4+
+  separately. This is a diagnostic of the transfer
+  failure. No live solver selection from this score.
