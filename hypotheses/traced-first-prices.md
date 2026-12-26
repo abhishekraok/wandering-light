@@ -738,3 +738,50 @@ and no slowdown over 5% on either full clock. Require
 the same for summing. Report uncertainty about the
 accuracy margin. Retain the stricter solve and cost
 tests above to claim a gain in solve rate. Prefix `ndf`.
+
+## Can the learner discover and price functions as it works?
+
+A fixed harvest teaches a useful price to a new definition.
+In the actual [evolving learner](streaming-function-discovery.md)
+a bad price could change which actions it observes next.
+Test the same simple predictor in this loop. Check whether
+the numerical saving has a counterpart in stored learner
+state once all candidate identities are included.
+
+* Use the [ungraded online comparison](traced-learning-without-requests.md#online-comparisons-including-discovery-2026-12-25-pacific).
+  First attempts on mining requests at 50k. Learn the
+  original backward steps and keep the same 10% budget
+  for them. Begin at equal prices. Update after each
+  doubling batch, expanding the submitted calls back to
+  primitive steps. As in the earlier measurements an
+  external evaluator grades the first answer. The learner
+  does not see the grades.
+* Begin on order zero. Compare separate context sums,
+  counts, the mean, the sum, the combination, and no
+  new functions. Use both the standard and the anonymous
+  encoders. Verify the standard references against the
+  earlier trajectories. Check each update from logged
+  paths. Report retained numerical arrays plus a separate
+  estimate from serializing the action moments and the
+  candidate dictionary including definitions. Exclude
+  the fitted model common to both, the fixed vocabulary,
+  instrumentation and digests used only for replay.
+  Include a peak process measurement for context if
+  comparable. Do not call the numerical estimate a
+  reduction in total RAM.
+* Predict the mean preserves overall first answers within
+  half a point on both encoders while saving at least half
+  of numerical state. Require no more than 5% extra on
+  either full clock. Take a qualifying memory rule per
+  encoder across orders, preferring the mean then the sum.
+  Also continue a pricing rule that adds a point overall
+  with better 4+ or saves 10% on both clocks without losing
+  accuracy. Test the simpler frequency option too if it
+  qualifies. Confirm with all orders, the previous source
+  intervals and the same cost ladder for a solve claim.
+  A stronger claim of matching accuracy needs the paired
+  lower bound above −0.5 points.
+* Only after confirming a memory or solve gain on first
+  answers, compare frozen snapshots on tuning groups.
+  Nothing learns on tune or dev. Keep the locked test
+  closed. Evidence prefix `pg`.
