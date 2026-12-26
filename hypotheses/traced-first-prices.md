@@ -785,3 +785,48 @@ state once all candidate identities are included.
   answers, compare frozen snapshots on tuning groups.
   Nothing learns on tune or dev. Keep the locked test
   closed. Evidence prefix `pg`.
+
+## Replacing the context sums loses accuracy at 50k
+
+![Paired changes when functions inherit search weights](../reports/learning-value-20261221/inheritance-cost.png)
+
+**Keep estimating a separate context for each candidate.**
+On excluded training sources, either inheritance rule
+saves 75.32% of retained numerical state across folds.
+Neither keeps the loss within half a point at both limits.
+Both cost within 1.14% of the full estimator on CPU and
+elapsed time, including the common 100k verified practice,
+fresh fit, search and grading. Their deployed weight arrays
+are exactly as large. Numerical state excludes templates,
+Python objects, transient work and any archive on disk.
+
+| New actions and their prices | 10k | 4+ at 10k | 50k | 4+ at 50k |
+|---|---:|---:|---:|---:|
+| Separate context | 69.85% | 50.28% | 74.57% | 57.87% |
+| Counts only | 68.73% | 48.88% | 73.45% | 56.88% |
+| Mean of parts | 69.70% | 49.86% | 73.99% | 56.60% |
+| Sum of parts | 70.04% | 51.40% | 74.04% | 57.58% |
+| Shuffled mean | 68.83% | 49.16% | 73.36% | 56.60% |
+| Separate plus mean | 70.09% | 51.54% | 74.67% | 58.85% |
+| No new actions | 68.05% | 48.88% | 72.24% | 55.20% |
+
+At 10k the paired change versus separate estimates is
+−0.15 points [−0.59, 0.29] for the mean and +0.19
+[−0.49, 0.89] for the sum. At 50k it is −0.58
+[−0.96, −0.24] and −0.54 [−1.18, 0.10]. Mean inheritance
+beats counts by +0.97 [0.44, 1.54] and +0.54 [0.05, 1.04].
+Keeping the full table and adding the mean recovers only
++0.24 [−0.24, 0.73] and +0.10 [−0.34, 0.54] versus the
+full reference. No solve gain established. These are
+equal attempt comparisons. The cost ladders are in the
+record, including a 62.5k separate estimate scoring
+0.54 points higher than the 50k separate estimate.
+
+Used the anonymous encoder, verified first paths from
+the complementary folds and exactly the same definitions
+across all arms with new functions. Checked original
+predictions, formulas for the new weights, fold membership
+and all grades. Evidence in `launch/{ndfold.py,ndfit.py,parts.py}`,
+`ndff*`, `audit-ndff*.json`, `ndf{10,50}-read.json`,
+`new-actions-folds-ndf.log` and
+`launch/plot-inheritance-cost.py`.
