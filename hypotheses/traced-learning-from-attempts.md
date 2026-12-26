@@ -186,3 +186,32 @@ experience. Use fresh timings for this control too.
   adjustments. These are repeated timings and an additional
   attribution check on the original streams. No new split
   and no dev. Evidence prefix `xrc`.
+
+## The effort correction does not transfer to typed lists
+
+![Counting attempts and counting successful uses on both machines](../reports/learning-value-20261221/attempts-and-usage.png)
+
+Keep ordinary learning on typed lists. With the
+original goals and the same call allowance, full
+correction changes the solve rate by −0.09 points
+[−0.41, 0.23]. With changed goals it adds 0.18
+[−0.14, 0.51]. It also needs 4.43% more CPU and
+3.51% more elapsed on the original goals, 6.27% and
+6.20% more on the changed goals.
+
+| Typed stream | Ordinary | Half | Full | Sharpen | Ordinary with 25% more calls | Full vs longer in points [95%] |
+|---|---:|---:|---:|---:|---:|---:|
+| Original | 44.95% | 44.84% | 44.86% | 44.57% | 46.40% | −1.54 [−1.99, −1.12] |
+| Changed | 44.13% | 44.22% | 44.31% | 44.02% | 46.15% | −1.84 [−2.30, −1.40] |
+
+The extra calls cover both median costs on each
+stream. At 4+ full correction reaches 14.19% and
+14.29%, against 16.26% and 16.67% with extra calls.
+Half strength also loses at covered cost. Recording
+alone reproduces the original scores, spending 2.12%
+and 6.46% more elapsed. Paired intervals keep the
+orders together for each request. Replayed updates
+and solutions independently. See
+`launch/{xtr.py,xtcheck.py,recheck-typed-xtr.sh,plot-attempts-and-usage.py}`,
+`xt{1,2}-recheck.json` and `xt-pooled.json`.
+2026-12-26 Pacific.
