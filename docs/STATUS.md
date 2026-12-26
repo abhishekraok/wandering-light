@@ -143,18 +143,19 @@ locked test closed.
    gives 75.37%. Refit on excluded groups. Include random
    selection, a [short stream](../hypotheses/traced-practice-horizon.md)
    if competitive and the stronger multipass reference.
-3. Check [practice on new inputs](../hypotheses/traced-practising-on-new-inputs.md)
-   and [substituting functions by behavior](../hypotheses/traced-choosing-reusable-functions.md)
-   on excluded sources. Both reproduce the tune pilots from
-   shared training histories. Test choice of examples against
-   random practice and behavior against syntax. Charge all
-   steps, including generating examples, verifying the
-   changes, and training.
+3. [Extra examples](../hypotheses/traced-practising-on-new-inputs.md#disagreement-does-not-transfer-as-a-selection-rule)
+   help a neural learner on excluded sources, but random
+   examples work about as well. The original policy wins
+   76.38% to 75.45% when it spends the savings on search.
+   Check [substituting functions by behavior](../hypotheses/traced-choosing-reusable-functions.md)
+   and [shortening the last pass](../hypotheses/traced-choosing-what-to-practise.md#which-earlier-answers-predict-useful-retries)
+   against the full multipass learner.
 
 **Other registered comparisons on training data**
 
 * [Input priorities](../hypotheses/traced-learning-input-dependencies.md)
-  changed little. Try [sharing experience across operations](../hypotheses/traced-sharing-across-actions.md).
+  changed little. [Sharing experience across operations](../hypotheses/traced-sharing-across-actions.md#transferring-the-method-to-a-different-machine)
+  helps predict rare operations on two machines. Check live solves.
   [Delaying by result type](../hypotheses/traced-learning-completion-costs.md)
   saves attempts but misses the CPU and accuracy targets.
 * Test [predicting the last operation](../hypotheses/traced-learning-goal-tests.md),

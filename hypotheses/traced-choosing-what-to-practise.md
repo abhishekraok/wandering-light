@@ -301,3 +301,30 @@ initial forward search.
   groups before proposing dev. No dev or locked test.
 
 Evidence under `checkpoints/learning-value-20261221/`.
+
+## Which earlier answers predict useful retries?
+
+The system gets the most from trying again where it made
+the same mistake twice. Repeating a wrong answer on both
+passes predicts 36.49% of new verified solutions at 14.56%
+of the last pass's attempts. Newly obtained wrong fits are
+less promising than expected. **Skipping problems without
+a plausible answer would lose 52.41% of the new long
+solutions.** This misses the selective training target.
+
+| Earlier visible fits | Attempts used | New labels kept | New 4+ kept | Total labels kept |
+|---|---:|---:|---:|---:|
+| Either | 31.33% | 56.61% | 47.59% | 91.42% |
+| Equal share at random | 44.45% | 43.68% | 40.64% | 88.86% |
+| Most recent | 31.06% | 55.75% | 46.52% | 91.25% |
+| Newly obtained | 10.18% | 8.62% | 8.56% | 81.93% |
+| Changed | 6.32% | 10.63% | 10.16% | 82.33% |
+| Unchanged | 14.56% | 36.49% | 27.81% | 87.44% |
+| Neither | 68.67% | 43.39% | 52.41% | 88.81% |
+| Skip last pass | 0.00% | 0.00% | 0.00% | 80.23% |
+
+This replays `md` after checking the earlier independent
+grades and digests. Training coverage grows from 68.78%
+to 85.73% over the full third pass. Use either-fit for
+the diagnostic refit. See `launch/revdiag.py`,
+`audit-md-mine.json` and `rev-first.json`.

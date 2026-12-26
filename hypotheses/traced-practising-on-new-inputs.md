@@ -291,3 +291,53 @@ ordering. This verifies the simplified data path before
 timing the stages. It supplies no new transfer estimate.
 See `launch/{training-scripts-parity.sh,dreamfold.py,choosedream.py,lpcheck.py}`
 and `dtp-parity.json`.
+
+## Disagreement does not transfer as a selection rule
+
+![New practice on excluded training sources](../reports/learning-value-20261221/fresh-inputs-transfer.png)
+
+**Extra examples help the neural policy. Random examples
+work about as well.** At 50k the gain over using the original
+examples alone is +0.65 points [0.05, 1.26], positive for each
+seed. Against random selection it is −0.05 [−0.38, 0.29].
+Reversing the criterion ties the original. Those intervals
+resample source groups, pairing all policies and seeds.
+The [tune separation](#the-gap-survives-changing-the-initialization-2026-12-25-pacific)
+between the two directions disappears on excluded sources.
+
+| Policy and practice | 10k | 4+ | 50k | 4+ |
+|---|---:|---:|---:|---:|
+| Original linear policy | 71.94% | 54.63% | 75.69% | 60.96% |
+| Neural, original examples | 72.04% | 55.62% | 74.80% | 60.35% |
+| New inputs, shuffled labels | 71.99% | 54.68% | 75.37% | 60.96% |
+| Random | 72.59% | 56.37% | 75.50% | 60.81% |
+| Reversed | 72.77% | 57.02% | 75.45% | 61.10% |
+| Selected by disagreement | 72.72% | 56.69% | 75.45% | 60.81% |
+
+**The simpler linear policy wins when we pay for training.**
+At 50k, selection uses 6.62% less deployment CPU and 5.79%
+less elapsed than the linear policy. With training, it costs
+7.05% more CPU and 20.43% more elapsed. At 10k it leads
+the linear learner by +0.78 points [0.13, 1.44], at 8.32%
+more CPU and 21.71% more elapsed overall. Here is what
+each cheaper policy buys with the savings. Affordable means
+the largest tested cap within both median budgets. Cover
+means the first one costing at least as much on both.
+
+| Selection budget | Cheaper policy | Affordable | Solve | Cover | Solve |
+|---|---|---:|---:|---:|---:|
+| 50k | Linear | 100k | 76.38% | 400k | 77.25% |
+| 50k | Random | 50k | 75.50% | 75k | 75.91% |
+| 50k | Original examples | 100k | 75.61% | 200k | 76.10% |
+| 10k | Linear | 40k | 75.16% | 320k | 77.11% |
+| 10k | Random | 10k | 72.59% | 40k | 75.21% |
+| 10k | Original examples | 40k | 74.49% | 160k | 75.92% |
+
+The linear policy at 100k beats the 50k proposal by 0.93
+points [0.24, 1.62] and by 1.54 points on 4+, with 1.64%
+less total CPU and 13.90% less elapsed. The baseline alone
+clears the decision, so no dev run. Full bills include the
+shared searches once per fit. Efficiency could differ with
+extensive reuse. See `launch/{dgv-held-out.sh,foldpay.py,foldread.py}`,
+`dgv{10,50}{,-proof}.json`, `audit-dgvx*.json`. The interim
+`dgv50-paid.json` and final analysis agree exactly.
