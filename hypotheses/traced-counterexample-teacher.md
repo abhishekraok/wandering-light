@@ -938,3 +938,63 @@ See `launch/{long-deadlines.sh,deadline-accounting.sh,project-clock.py,plot-larg
 `cl-{summary,extra,self,projected}.json` and
 `audit-cl.json`. The earlier single timing remains above
 for comparison.
+
+## Does the order of learning matter at a fixed practice budget?
+
+### Before shortening the whole curriculum, 2026-12-26 Pacific
+
+The [two-stage learner](#what-transfers-from-the-cheaper-teachers)
+spent 2k attempts searching and then up to 48k with learned
+prices on unresolved requests. It learned functions only
+afterwards. [Shortening the final pass](traced-choosing-what-to-practise.md#shorter-final-searches-preserve-transfer-on-tune)
+of the full student looks promising. Try combining the two.
+The question is when an extra round of learning beats extra
+attempts with the previous policy. This applies to any
+solver that can use its discoveries to change its vocabulary.
+Related ideas include [bootstrapping search](https://arxiv.org/abs/2305.16945)
+and [learning a library from solved problems](https://arxiv.org/abs/2006.08381).
+
+* Primary schedule **2k, 48k, 50k**. Start with the original
+  language and prices. Learn prices, then search the remaining
+  requests using them. Learn recurring functions and new prices.
+  Allow counterexamples on the third pass and refit the prices
+  over all the verified solutions. Stop working on each request
+  after a verified success. All stages use delayed execution and
+  cached calls. Use the original lifted operations and 10%
+  joins during the last pass with learned functions and at
+  deployment. Use those same fixed operations and joins on
+  both single 100k controls, to isolate corrections.
+* Hold the maximum total attempts fixed. Compare 50k then
+  50k with functions and corrections on the second pass,
+  and a single 100k search with or without corrections.
+  Read the policies learned at 50k cumulative work as well.
+  For references use the full 50k, 100k, 100k, and that
+  same schedule with the final pass shortened to 50k.
+  For a closer control on feedback, try 2k, 48k, 50k
+  without counterexamples in the final search. All
+  methods verify answers and induce a library for deployment.
+  Count training grades, learning, loading and deployment.
+  A per-request ceiling does not equalize total cost.
+* Predict the primary schedule will save at least 20%
+  on both CPU and elapsed against the full teacher at
+  50k deployment, within 0.5 points overall and one
+  point at 4+ on tune. Compare at 10k too. Compare 1M
+  for the primary, references, and the simplest shorter
+  recipe within those accuracy margins at 50k. Prefer
+  fewer passes, then fewer attempts and no corrections
+  on a tie. Record training coverage and use of new
+  functions separately from solving new problems.
+* Confirm qualifying schedules with independent fits
+  on the complementary training groups. Rotate timing
+  order and pay for all training stages. When reinvesting
+  savings, use the same cap grid and paired comparisons
+  as for [shortening the last pass](traced-choosing-what-to-practise.md#before-repeating-all-changed-stages).
+  Require a positive lower 95% bound by source and a 4+
+  improvement at an affordable point to claim a solve
+  gain. A cheaper recipe has to retain the accuracy
+  margins above. Attribute benefits to spending time
+  on learning between passes only against the controls
+  at covered cost. No dev selection or locked test.
+
+Private scripts and outputs under
+`checkpoints/learning-value-20261221/`, prefix `stg`.
