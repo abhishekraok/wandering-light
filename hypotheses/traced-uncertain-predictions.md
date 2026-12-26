@@ -84,3 +84,28 @@ The solver uses its usual complete vocabulary. See
 `launch/levfit.py`, `lv.npz`, `lv-fit.log` and `lv.json`.
 The covariance file is written before the evaluation paths
 are opened.
+
+## More likely actions do not reliably solve more tasks
+
+**Stop before a larger comparison.** At 10k the weakest
+adjustment gains 0.69 points. Its global counterpart has
+the same accuracy. At 50k all adjustments either tie or
+lose. The multiplier limit that increased geometric action
+likelihood by 14.95% costs 0.69 points overall and 2.65
+points at 4+ at the longer budget.
+
+| Adjustment | Tune 10k | 4+ | Tune 50k | 4+ |
+|---|---:|---:|---:|---:|
+| Original | 68.38% | 53.98% | 72.51% | 64.60% |
+| One observation | 69.07% | 55.75% | 72.51% | 64.60% |
+| Matched global reduction | 69.07% | 55.75% | 72.51% | 64.60% |
+| Weight 4 | 68.38% | 54.87% | 71.82% | 62.83% |
+| Diagonal, weight 4 | 68.73% | 55.75% | 72.16% | 62.83% |
+| Weight 16 | 67.35% | 53.10% | 71.82% | 62.83% |
+| Limit of 64 | 68.73% | 53.98% | 71.82% | 61.95% |
+
+No adjustment meets the CPU or accuracy threshold.
+Disabling the change reproduces all programs and attempts.
+All independent grades agree. See
+`launch/{levrun.py,uncertainty-lvt.sh}`,
+`lvt{10,50}-proof.json` and `audit-lvt{10,50}.json`.

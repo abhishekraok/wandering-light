@@ -59,3 +59,30 @@ merging away too many useful programs.
 
 Evidence in the main checkout under
 `checkpoints/learning-value-20261221/`. No locked test.
+
+## The last check needs a budget, 2026-12-25 Pacific
+
+The first implementation gave an active subset every
+remaining attempt. A successful backward step could then
+leave **no work to verify a candidate**, forcing an
+abstention. At 10k with four short pairs preferring diverse
+outputs, 11.34% of all requests ended with a proposed join
+and no remaining verification allowance. This rate is
+9.97% at 50k. Those candidates may be wrong.
+
+| Start and response to a failure | 10k | Solver CPU | 50k | Solver CPU |
+|---|---:|---:|---:|---:|
+| Full solver | 71.48% | reference | 73.88% | reference |
+| Shortest two, add the failed pair | 64.95% | −19.5% | 70.10% | −28.9% |
+| Shortest two, restart on all | 69.76% | +0.1% | 73.54% | −10.9% |
+| Diverse three, restart on all | 67.01% | −15.9% | 72.51% | −16.4% |
+| Diverse four, add the failed pair | 64.95% | −20.3% | 70.10% | −19.7% |
+
+The diverse triple clears the preliminary speed threshold
+at 50k. Before learning a selector, repeat the screen with
+one attempt held back per omitted pair on each restart.
+Debit only actual checks. This still uses the original
+total attempt cap and the same ordinary scoring. The
+disabled wrapper matches all programs, work and grades.
+See `launch/{refine.py,refine-src/replay.cpp,refine-examples-rf.sh}`,
+`rf{10,50}-proof.json` and `audit-rf{10,50}.json`.

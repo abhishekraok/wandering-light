@@ -557,3 +557,38 @@ Programs, work and grades agree across both repetitions.
 See `launch/cross-reuse-{xn,xo}.sh`,
 `{xn,xo}10-{base,off,lists,wide}.json` and
 `audit-{xn,xo}10.json`.
+
+## Executing fewer instructions costs more CPU, 2026-12-25 Pacific
+
+**Do not keep the cross-request cache.** The larger table
+avoids work as predicted, but computing keys, checking them
+and translating values between requests more than erase
+the savings on this machine. The closest variant reuses
+whole actions only. It still increases solver CPU.
+
+| Cache | Attempts | Fuel bypassed | Solver CPU | Job CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|
+| Both levels | 10k | 17.97% | +22.19% | +8.78% | +7.97% |
+| Both levels | 50k | 10.59% | +34.49% | +22.91% | +20.07% |
+| Whole actions | 10k | 13.98% | +3.97% | +3.12% | +0.45% |
+| Whole actions | 50k | 8.11% | +10.30% | +8.09% | +8.10% |
+| Nested calls | 10k | 5.08% | +24.58% | +9.90% | +7.84% |
+| Nested calls | 50k | 3.75% | +27.40% | +18.00% | +16.51% |
+| Scalars only, both | 10k | 11.80% | +19.57% | +8.77% | +6.65% |
+| Scalars only, both | 50k | 7.30% | +31.00% | +22.56% | +20.14% |
+
+Relative to the original solver. Costs are medians over
+rotated jobs with cold worker caches. Bypassed fuel is
+averaged across the same jobs. Against the new build with
+reuse disabled, enabling both levels adds 21.63% and 29.28%
+solver CPU. Exact successful hits still debit the original
+fuel. Failures replay. Short lists are limited to four
+small scalars. A hit can bypass a nested cache update or an
+allocation. For these searches, aggregate fuel charges match
+the observer, and every program, work counter checked and
+grade reproduces. The unmodified within-search cache remains
+enabled throughout.
+
+See `launch/{crossuse.py,crossuse-src/,live-cache-xp.sh,live-cache-xq.sh,xstats.py}`,
+`xp-timing.json`, `x{p,q}{10,50}-proof.json` and
+`audit-x{p,q}{10,50}.json`.
