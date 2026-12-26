@@ -596,7 +596,7 @@ Can the rule predict a new action in another language
 without operational demonstrations or a search archive?
 Use the existing [typed list first attempts](learning-to-undo-search.md#replaying-at-the-meeting-point)
 on both discovery goal streams, all orders. Keep the
-same relation features and types as in [typed forecasts](traced-sharing-across-actions.md#forecast-after-filtering).
+same relation features and types as in [typed forecasts](traced-sharing-across-actions.md#transferring-the-method-to-a-different-machine).
 Reproduce each pricing update from the earlier batches.
 
 * Track consecutive sequences of length two through four.
@@ -623,3 +623,68 @@ Reproduce each pricing update from the earlier batches.
   claim from rewriting. If this works, consider whether
   actually adding the calls, paying for every constituent
   operation, merits a live test. Files prefixed `typedparts`.
+
+## The inheritance rule transfers to typed lists
+
+![New action forecast across languages](../reports/learning-value-20261221/typed-inheritance.png)
+
+**The same averaging rule works in both goal streams.**
+For a new call, the chance of outranking another of the
+same input and output types rises from 59.89% to 66.44%
+and from 60.50% to 65.58%. Improvements over counts
+are +6.55 points [4.73, 8.42] and +5.07 [3.31, 6.82].
+Against shuffling the respective changes are +8.82
+[6.46, 11.23] and +8.77 [6.47, 11.09]. Log loss falls
+19.49% and 16.80% from counts. The final update alone
+gives +7.19 and +5.39 points in rank. A separate request
+sum for each candidate gives 64.72% and 64.30%. Its
+difference from inheritance is uncertain.
+
+On average over orders, one of these sequences appears in
+29.95% and 30.71% of the upcoming verified paths, covering
+15.91% and 16.01% of all upcoming requests. The calls have
+a same-type competitor 87.91% and 93.85% of the time.
+Retaining counts saves at least 78.08% of numerical state
+at the last update. A shuffle still predicts the general
+kind of call. It reaches 61.02% and 53.96% top-ten recall
+vs 64.44% and 60.05% from correct inheritance.
+
+Every prior model, update order and path digest matched.
+Intervals resample request IDs with all their occurrences
+and orders together, conditional on earlier price estimates.
+See `launch/typedparts.py`, `typedparts-run.log` and `typedparts.json`.
+
+### Before actually executing inherited functions
+
+Try making these sequences into additional forward edges
+in the same typed discovery streams. Keep search bounded
+by primitive calls. A failed intermediate call is charged.
+A partial sequence cannot enter the chart. Compute the type
+lower bound including the new edges, leaving the backward
+proposals and validation in the original language. Learn
+from the expanded primitive path. Answers affect only the
+next batch. Require the unchanged solver to reproduce the
+old paths, costs in calls and estimates. Replay new paths
+on real inputs, including their checks in both clocks.
+
+Use 1,024 calls per search on both goal streams. On
+order zero compare ordinary prices, counts alone, a mean
+of part weights, a sum, shuffled inheritance, separate
+estimates and the combination. Measure first attempts,
+late attempts and use of the new calls. Expect at least
+one point from inheritance over ordinary prices and a
+smaller gain over counts alone. Repeat across orders
+if the gain over ordinary prices averages a point with
+neither stream losing half a point, or if the estimate
+matches the separate learner to half a point with at
+least half its retained numerical state saved *and*
+the separate learner improves by one point on average.
+Check the same solve screen for the combination.
+
+For a solve claim, compare with fresh prices without
+extra edges and give the cheaper search 25%, 50%, 100%
+more calls then double until both median total CPU and
+elapsed are covered. Require a positive lower paired
+95% bound by request on each stream. Attribute a gain
+to inheritance only if it also beats matching controls.
+Use discovery only. Evidence prefix `tg`.

@@ -531,3 +531,37 @@ A gain requires a positive lower bound by source and higher
 4+ accuracy. Quote actual and expected costs separately.
 This checks first submissions only. No frozen conclusions
 from this comparison.
+
+## The independent learner catches up with longer search
+
+![How sharing compares with buying more attempts](../reports/learning-value-20261221/sharing-cost.png)
+
+**The advantage survives pricing in expectation. It does
+not clear the conservative comparison.** At 50k, fresh
+timings for half strength give 0.17% lower CPU and 0.93%
+higher elapsed vs independent. The learner at full strength
+uses 0.43% less CPU and 1.28% more elapsed. Both improve
+on the within-signature shuffle. The changes are +0.58
+points [0.15, 1.03] and +0.76 [0.33, 1.21].
+
+* At the median cost of a 62.5k search with independent
+  prices both clocks cover each shared rule. It reaches
+  65.40% vs 65.51% half and 65.69% full. The changes are
+  +0.11 points [−0.27, 0.51] and +0.29 [−0.15, 0.75].
+  For half strength that control costs 8.73% more CPU
+  and 2.20% more elapsed.
+* In expectation over orders and both clocks, an
+  independent learner can spend the half-strength budget
+  on 62.5k with probability 4.83% and 50k otherwise.
+  This gives 64.53%, leaving +0.98 points [0.59, 1.39]
+  for sharing, +1.43 [0.68, 2.22] at 4+. The corresponding
+  advantage for full strength is +1.18 [0.74, 1.65].
+  Requiring affordability in every order changes the
+  first difference to +1.07 [0.68, 1.49]. Those are
+  estimates conditional on the observed costs.
+
+The fresh 50k runs matched the original searches and
+weights exactly. All independent regrades agreed. Continue
+to distinguish first answers from the final frozen policy.
+See `launch/{sharing-cost-akc.sh,akc.py,akcheck.py,lottery.py}`,
+`akc-prices.json`, `akc-verified.json` and `audit-akc*.json`.

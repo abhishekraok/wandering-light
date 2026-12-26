@@ -169,8 +169,8 @@ locked test closed.
   helps predict rare operations on two machines, with
   [little solve gain on typed lists](../hypotheses/traced-sharing-across-actions.md#more-accurate-predictions-rarely-change-which-typed-requests-get-solved).
   On the stack, first-try accuracy rose from 64.49% to 65.51%
-  across orders. Check [the cost of sharing](../hypotheses/traced-sharing-across-actions.md#before-buying-more-attempts-for-the-independent-learner)
-  and compare [learning while answering requests](../hypotheses/traced-learning-during-service.md)
+  across orders. [Longer independent search](../hypotheses/traced-sharing-across-actions.md#the-independent-learner-catches-up-with-longer-search)
+  closes most of the gap. Compare [learning while answering requests](../hypotheses/traced-learning-during-service.md)
   with separate practice.
   [Learning from failed calls](../hypotheses/traced-learning-domains.md#local-rules-see-too-little-work)
   detects little expensive work.
@@ -183,8 +183,9 @@ locked test closed.
   learns locally. Transferring the weights fails.
   [Similarity alone](../hypotheses/traced-first-prices.md#similarity-misleads-the-search)
   increases wrong answers. Test its effect during learning.
-  For [new functions](../hypotheses/traced-first-prices.md#new-functions-benefit-most-from-recoding-the-old-solutions),
-  check whether retaining counts alone preserves accuracy.
+  For new functions, [averaging the weights of the parts](../hypotheses/traced-first-prices.md#the-inheritance-rule-transfers-to-typed-lists)
+  predicts future calls on both machines without keeping
+  a separate context sum per candidate. Test live search.
 * [Waiting for agreement](../hypotheses/traced-synthesizing-inverses.md#a-live-early-check-is-cheaper-than-waiting-for-agreement)
   missed the target in live search. One check at 20%
   saved 17.32% CPU and 11.35% elapsed on the ungraded
