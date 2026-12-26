@@ -72,3 +72,53 @@ a faster learner with the same deployment solver.
 
 Pilot and evidence under `checkpoints/learning-value-20261221/`
 in the main checkout.
+
+## Extra effort after a first guess, 2026-12-25 Pacific
+
+**A guess in the first 20k marks a useful place to keep
+working.** In the existing forward-only search logs, this
+rule retains 95.55% of the verified labels, including
+92.42% of the labels on longer tasks, with 56.46% of
+the original attempts. At the 20k boundary, continuing
+on these mistakes accounts for 27.74% of the remaining
+successes at 18.49% of the remaining work. Most later
+successes still come from continuing a search that
+produced no program by the cutoff.
+
+| Initial cap | Then practise | Attempts used | Verified labels kept | Labels at 4+ kept |
+|---|---|---:|---:|---:|
+| 2k | Early guess | 15.65% | 75.07% | 62.01% |
+| 5k | Early guess | 25.26% | 84.54% | 73.97% |
+| 10k | Early guess | 37.41% | 90.82% | 83.93% |
+| 20k | Stop | 46.58% | 93.84% | 88.68% |
+| 20k | Early guess | 56.46% | 95.55% | 92.42% |
+| 20k | No early guess | 90.12% | 98.29% | 96.26% |
+
+These percentages are relative to full 50k forward
+training with a 72.17% verified yield overall and
+51.26% at 4+, pooled over orders. Compare with
+`rb0-fwd`, `rd1-fwd`, `rd2-fwd` and their separate
+initial submission replays. See `launch/cpdiagnose.py`
+and `cp-first.json`. This calculation has **no**
+estimate of training speed or transfer.
+
+### Before running live
+
+At order zero, use the first 20k only to find a
+candidate, then let the challenger spend the rest
+of the original 50k. Reverse the choice for the
+opposite control. If a first submission appears
+before 20k, this control can challenge it within
+the 20k total. Otherwise it keeps going to 50k.
+Include the unmodified learner at 20k, 25k, 30k
+and 50k. Also randomly allocate the 50k cap with
+probability 0.185 and 20k otherwise, by a seeded
+hash of the question. This matches the estimated
+fraction of the additional work spent by the
+proposed rule. Use the next uniform cap covering
+the live attempt cost, and compare all clocks.
+Hold the other settings of the forward learner
+fixed, and deploy with discovered backward rules.
+Check initial prefix predictions against the full
+run while the policies are still identical. Keep
+the accuracy and cost rules above.

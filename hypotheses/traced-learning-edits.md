@@ -117,3 +117,65 @@ method, reporting any truncation or failed replays.
 Require the original three-point potential improvement
 on both splits. A replacement when the existing solver
 was correct measures risk.
+
+## New requests expose a problem of choice, 2026-12-25 Pacific
+
+**A correct edit exists for 3.02% of held-out training
+requests. A wrong edit of an already correct answer
+exists for 39.31%.** On tune the corresponding shares are
+3.09% and 49.48%. Edits pass the screen by a narrow margin.
+A useful policy will have to be very selective.
+
+| Proposals | Correctable on tune | At risk on tune | Correctable on excluded sources | At risk there | Correctable on 4+ there |
+|---|---:|---:|---:|---:|---:|
+| First rejected, same root | 2.06% | 28.87% | 1.75% | 28.35% | 1.54% |
+| First rejected, any root | 3.09% | 49.48% | 3.02% | 39.26% | 2.95% |
+| Last rejected, same root | 2.06% | 25.09% | 1.61% | 23.09% | 1.54% |
+| Last rejected, any root | 2.75% | 43.30% | 2.78% | 35.90% | 2.67% |
+| Paired edits combined | 3.09% | 49.48% | 3.02% | 39.31% | 2.95% |
+| Broken pairs combined | 1.72% | 21.31% | 1.80% | 27.23% | 0.70% |
+| Recall, rename inputs | 1.03% | 3.09% | 1.36% | 1.80% | 1.12% |
+| Recall unchanged | 1.03% | 2.75% | 0.78% | 0.54% | 1.12% |
+
+All percentages use all requests in the specified subset.
+Correctable means at least one proposal solves a problem
+the original missed. Risk means at least one proposal
+fits but fails the full grade where the first fit was
+correct. These are possibilities, **not achieved gains or
+losses**. Initial accuracy was 73.88% on tune and 75.69%
+on excluded groups. Independent grading reproduced it.
+No request hit the proposal limit. The alternative retention limit
+affected 0.39% of the excluded requests at most and none
+on tune. Fewer than 0.01% of proposed alternatives exceeded
+the native fuel limit, and more than 66% were refused by
+the machine. No timeouts or incomplete grades. See
+`launch/{reusable_edits.py,edit-replay-esr.sh,esoutstat.py}`,
+`esr{0,1,2,t}.json` and `esr-aggregate.json`.
+
+### Before deciding when to edit
+
+Pairing helps the most with longer programs. Whole
+program recall exposes fewer correct answers but risks
+fewer mistakes. Try deciding from the strength of the
+precedent. Use overlap between the new guess and the
+original rejected path, similarity of shown examples,
+agreement on an edit across sources, and properties of
+the two expressions, including cost. Include a choice using just paths,
+simple recall rules and the broken pairs. Fit a small
+linear model of whether replacing an answer will help
+or hurt it. Downweight requests with many alternatives.
+Try zero expected gain as the decision boundary, with
+a looser and a more conservative threshold as checks.
+
+Use the pooled *out-of-fold* training proposals and
+their outcomes only for fitting. All searches that
+created the training set were performed by models
+trained outside each scoring group. Freeze and check
+on tune. No source metadata, lengths from the reference,
+held-out pairs or outcomes are visible to a decision.
+Use the 50k accuracy and 4+ targets as an initial screen.
+A gain of one point and positive improvement on 4+
+merits testing live cost, 10k, and **nested** excluded
+source confirmation including training and proposing.
+The current pooled data alone cannot establish transfer
+of the chooser.
