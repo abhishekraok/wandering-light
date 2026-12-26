@@ -489,3 +489,48 @@ on repeats, and report disagreements in cost coverage rather
 than silently picking a faster run. A solve difference that
 persists on either side of the cost threshold is preferable
 to drawing a conclusion from a 1% difference in time.
+
+## Does backward search teach a better forward policy?
+
+**Before crossing the models and the search, 2026-12-25 Pacific.**
+Improving an online solver can also change what it teaches
+itself. With self-taught joins the 50k stream gains 7.37 points
+on first submissions. The share of all requests that yield an
+incorrect fit **also rises**, from 13.46% to 17.89%. Do the
+extra answers make the learned action prices more useful for
+future requests? This is a training-only follow-up to the
+registered comparison. No further dev selection.
+
+* Cross the final predictors from the already trained streams
+  in orders 0, 1 and 2 with search at deployment. Use the
+  same initial uniform pricing, lifted vocabulary, learned calls,
+  lazy evaluation and call cache. Switch only the availability
+  of reverse steps at deployment. Use forward only or 10%
+  self-generated joins. Compare models from training with
+  these two search modes. Include training with handwritten
+  and shuffled rules as controls. Keep models frozen. Do not
+  relearn the inverse menu or reuse one model's calls in another.
+* First compare predictions for a common set of **verified**
+  programs from the earlier corrected policy on tune at 50k
+  (handwritten joins, `ea50-hand`). Inline learned functions
+  to express every path in the same base operations. Ignore
+  reads, use a common normalization over the original vocabulary
+  and check relative action likelihood and top-8 recall. Also
+  compare training on each stream with using just its marginal
+  frequencies. This diagnostic conditions on past successes and
+  on the teacher's choices. Never fit to these programs.
+* Predict some benefit from better labels on longer programs,
+  but a larger benefit from the backward computation itself.
+  Check both at 10k and 50k on tune with independent grading.
+  Report the effect of the training policy holding deployment
+  fixed, the reverse comparison, and the interaction. Group each
+  source across orders for paired uncertainty. If a cheaper
+  training policy matches or beats a more expensive one at
+  both caps within half a point, consider using the expensive
+  search only at deployment. Require a point improvement with
+  positive 4+ and no loss beyond half a point at the other cap
+  or a 10% reduction in total CPU and elapsed at matched score
+  before scaling up. For a new solve claim first confirm on
+  excluded training groups and give the cheaper method 25%,
+  50%, 100% more work then double further to cover both costs.
+  Charge discovery once if used at any point.
