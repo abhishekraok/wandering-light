@@ -212,3 +212,58 @@ of replicating that function on a small synthetic input.
 Scale mismatch alone could hurt this variant. No live
 direct-prior comparison. See `launch/action_direct.py` and
 `akd{0,1}.{json,time,log}`.
+
+## Before using a common representation on two machines
+
+It was enough to describe each operation **as a question**
+with the existing question encoder, then learn the mapping
+from those descriptions to requests. That encoder includes
+specific tests for list and integer relations. Try
+[anonymous comparisons](traced-relational-transfer.md)
+for both sides. They require only aligned examples, sizes of
+nested collections and equality between leaves. The same
+estimator can also work on [a typed chain search](search-learning-across-machines.md)
+with a different runtime and vocabulary. This is a test of
+the method on other machines. Learn from scratch on each.
+
+* Keep the same prequential forecast on traced training
+  groups. Compare anonymous effects with ordinary request
+  features, then with anonymous request features too.
+  Probe with the previous operand seeds. No known
+  transformations on literals without arguments. Give
+  them either just a signature or zero relation features.
+  Match the models with no transfer, type-only transfer
+  and a within-type permutation. Compare relative to the
+  ordinary independent model in each representation.
+* Use the typed [verified inverse streams](learning-to-undo-search.md#replaying-at-the-meeting-point)
+  on the discovery split with both sets of goals, orders
+  0, 1 and 2, 1024 calls. The stream sees types and
+  anonymous relations. Use the first 12.5% of starts,
+  already processed before the first update, to give
+  each operation some compatible operands. No reference
+  goals needed for that step. For every input type
+  try up to four starts in arrival order. Record mean
+  relation features of the resulting transformation
+  weighted by the proportion of successful calls. Give
+  unobserved types no effect estimate. Compare to using
+  declared signatures alone, combining them with effects,
+  permuting the effects within types and the original
+  independent estimates. Report forecasting for the next
+  batch at each update, using the logged solutions and
+  checking each original model digest. Rare and never-used
+  actions supplied by the original searches may be poorly
+  represented. Report their share of labels.
+* Use full or half strength and the original penalty,
+  mass and smoothing. Pursue a live test on a machine if
+  the forecasts improve 1% overall or 3% for rare actions
+  without an overall regression. Require the result on
+  both typed goal sets or both stack probes for transfer
+  of the forecast. Only credit the features if better
+  than types and shuffling. The typed live screen requires
+  at least one point higher solve and positive effect on
+  4+ using the first order, or 10% less CPU and elapsed
+  with no loss. Charge also the additional work to obtain
+  descriptors. Repeat with the remaining orders, controls
+  and coverage checks for a survivor. Keep the earlier
+  stack criteria. No data from one machine to another
+  and no dev or locked test.

@@ -70,3 +70,40 @@ programs by what search learned. Check two questions.
 
 Evidence under `checkpoints/learning-value-20261221/` in
 the main checkout.
+
+## Price or length alone does not tell us when to continue
+
+[The original replay](traced-another-policy.md#retrying-only-after-a-miss-fails-on-tune-2026-12-25-pacific)
+lost to a single longer search. **At the shortest cap, most
+recoveries come from earlier misses. At larger caps, correcting
+an earlier answer matters about as much.** Replaying higher
+limits with the very same trained policies gives the following.
+
+| Change in allowance | Early solve | Later solve | Gain from misses | Wrong join becomes right | Right join becomes wrong |
+|---|---:|---:|---:|---:|---:|
+| 10k → 50k | 68.93% | 73.14% | 3.18% | 1.17% | 0.14% |
+| 50k → 100k | 73.14% | 74.68% | 0.77% | 0.92% | 0.14% |
+| 50k → 400k | 73.14% | 76.00% | 1.46% | 1.66% | 0.26% |
+
+Changes are shares of all requests. No direct forward
+answer changed grade. At 50k, 9.65% of requests ended in
+a join. Their accuracy was 52.38%, rising to 60.23% at
+100k and 66.79% at 400k. The price decreases in most
+recovered cases but also in almost every loss. Keeping
+the cheaper verified fit instead of the latest on each
+change gives 74.66% at 100k and 75.95% at 400k.
+
+Compare the registered rules with each measured uniform
+cap between the endpoints. Pool the random, information
+and weighted halves with the 25k uniform practice rule,
+averaging across orders. The largest improvement within
+10% extra solver CPU is +0.34 points when paying for a
+restart and +0.60 under an optimistic estimate of reuse.
+No rule saves 15% without a loss. The reuse estimate
+takes the slower search on each continued task, ignoring
+any extra work needed to ask about an early answer. No
+live scheduler for this rule. Continue with comparisons
+within the same reverse allowance.
+
+See `launch/joinreplay.py` and `jc-bills.json` derived
+from the same archived tune trials.
