@@ -131,3 +131,67 @@ request for such a menu.
   a separable price in ordinary enumeration. Require a
   change beyond an equivalent intervention that sees the
   request alone. No trial on dev.
+
+## Using a value without the name of its producer
+
+**With no producer indicators, the forecast improves
+more.** Adding comparisons to the final goal cuts log
+loss by 4.50% overall, 0.70% on steps before the last
+and 8.63% at the last operation. The reduction on the
+last operation is 14.61% when unary and 4.55% when
+binary. Looking only at computed operands consumed by
+a final unary operation gives the following comparison.
+
+| Training edges | Predictor | Top 1 | Top 4 | Top 16 | Loss reduction |
+|---|---|---:|---:|---:|---:|
+| All | Request only | 42.97% | 70.50% | 89.70% | base |
+| All | Full column | 54.65% | 80.99% | 92.67% | 19.16% |
+| All | 64 clusters | 52.67% | 77.23% | 91.68% | 18.32% |
+| Final only | Request only | 41.98% | 71.88% | 89.11% | base |
+| Final only | Full column | 57.43% | 79.01% | 90.89% | 20.74% |
+| Final only | 64 clusters | 56.63% | 79.21% | 90.30% | 19.48% |
+
+The shuffled comparison loses 0.37% and 0.12% against
+request-only for these events. With the shortest example
+alone the reductions are 9.59% and 10.91%. The smallest
+clustering that passes on these events is 64. With
+16 clusters the reductions are just 9.82% and 11.30%.
+This measures recall on an operand that **is useful**
+to some operation. In live search the learner might
+have to sift through many useless operands first.
+See `launch/nxcompact.py`, `nxcompact.{json,npz}`.
+
+### Before using local predictions on a miss
+
+Use the corrected student with 10% ordinary joins,
+lifted calls, caching and lazy evaluation at 10k and
+50k on tune. When the solver misses, order available
+operands by price, then visit their most likely unary
+operations in rank order. Use the learned vocabulary
+too. Preserve pending calls and test the shortest
+example before completing a postponed operand.
+Verify the entire column before submitting. Charge
+for every probe and possible match as in the earlier
+[goal test](traced-learning-goal-tests.md), with
+an extra allowance of 10%, also 25% for the primary
+width of four. Include all menu preparation and
+inference in the clocks.
+
+* Use the all-edge fit with 64 clusters at width four
+  as primary. For a delayed operand with only a single
+  result, use that first-result estimate. Compare the
+  same menu computed from the request alone, the
+  unquantized linear term where materialized, the
+  first result alone and shuffling the local contribution
+  among eligible operations. Check widths one and 16
+  at the smaller allowance and the final-only estimate
+  at width four. Verify a disabled path and all original
+  hits, including work. Use one fresh process per cell.
+* Use the earlier solve and cost screen. Compare to
+  giving the original solver the same extra attempts,
+  and per-operand choice to fixed scanning. If a
+  simpler menu ties, keep it. If the live rule fails,
+  measure where it spends work before making further
+  changes. The new labels for this forecast come from
+  replaying verified paths. They are not free in a
+  positive comparison. No labels from tune.
