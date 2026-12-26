@@ -326,3 +326,54 @@ variant. This permits sharing the search history in the next
 comparison and charging each policy for its own fit.
 See `launch/{training-scripts-parity.sh,library_online.py,lpcheck.py}`
 and `lop-parity.json`.
+
+## Extra matching costs more than extra search
+
+**Keep the existing fit.** On excluded training sources,
+asking whether two functions agree on fresh inputs made
+little difference to solves at the same limit. Deploying
+the new fit at 50k also took 1.11% more CPU and 0.96%
+more elapsed time. There is no speedup here to amortize.
+
+![Matching by behavior vs keeping the old fit or matching syntax](../reports/learning-value-20261221/behavioral-substitution.png)
+
+| How to select functions and rewrite the training paths | 10k | 4+ | 50k | 4+ |
+|---|---:|---:|---:|---:|
+| Original multipass learner | 71.94% | 54.63% | 75.69% | 60.96% |
+| Independent scores | 71.80% | 54.78% | 75.40% | 60.81% |
+| Marginal gain using syntax | 72.04% | 53.37% | 75.30% | 59.27% |
+| Match behavior on the shown panel | 71.75% | 53.37% | 75.21% | 59.55% |
+| Fresh checks for selection only | 71.89% | 54.07% | 75.74% | 60.67% |
+| Fresh checks for labels only | 72.09% | 53.51% | 75.60% | 59.83% |
+| Fresh checks for both | 72.09% | 54.21% | 75.79% | 60.53% |
+
+At 50k the primary contrast is +0.10 points [−0.68,
++0.88]. The fresh fit costs 8.66% more CPU and 14.54%
+more elapsed time including practice. The original
+learner reaches 76.38% overall and 62.36% at 4+ at
+100k with 3.09% less CPU and 9.49% less elapsed time.
+At the first limit covering both clocks, 400k, the
+original reaches 77.25%. The fresh fit trails by 1.46
+points [−2.39, −0.54]. Even projecting ten deployments
+of the same size per fit gives −0.44 [−1.27, +0.39]
+at the covering 75k. At 10k even the affordable 40k
+comparison costs 3.07 points [−4.12, −2.04].
+
+Compared with marginal selection by syntax, matching
+behavior at 50k gives +0.49 points [−0.10, +1.11].
+Against the covering 200k that becomes −1.27 [−2.06,
+−0.49]. Marginal selection by syntax itself trails the
+original by 1.07 points [−1.91, −0.24] when the latter
+spends its savings at 100k. The earlier improvement in
+the validity of substitutions is real in the archive.
+This test finds no corresponding advantage on new
+tasks. No dev run.
+
+Each fit used the same history through the final
+harvest and paid for all of it. Training measured once
+per fold, median total deployment time over rotated
+orders, paired 95% intervals by source. See
+`launch/{library_online.py,foldpay.py,foldread.py,lov-held-out.sh}`,
+`lov-held-out.log`, `lov*-sboth.npz`, `audit-lov*.json`,
+`lov{10,50}.json` and `lov{10,50}-proof.json` in the
+same evidence directory. 2026-12-26 Pacific.

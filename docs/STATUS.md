@@ -167,8 +167,8 @@ locked test closed.
    help a neural learner on excluded sources, but random
    examples work about as well. The original policy wins
    76.38% to 75.45% when it spends the savings on search.
-   Check [substituting functions by behavior](../hypotheses/traced-choosing-reusable-functions.md)
-   against the full multipass learner. [Shortening the last pass](../hypotheses/traced-choosing-what-to-practise.md#full-cost-after-shortening-the-last-pass-2026-12-26-pacific)
+   [Substituting functions by behavior](../hypotheses/traced-choosing-reusable-functions.md#extra-matching-costs-more-than-extra-search)
+   also loses to extra search, 75.79% vs 76.38%. [Shortening the last pass](../hypotheses/traced-choosing-what-to-practise.md#full-cost-after-shortening-the-last-pass-2026-12-26-pacific)
    saved 17.46% CPU and 11.79% elapsed on tune at 50k
    with no loss. After reinvestment, 73.88% became 75.95%.
    [One pass with joins](../hypotheses/traced-counterexample-teacher.md#one-pass-and-a-larger-deployment-on-excluded-sources)
