@@ -77,3 +77,47 @@ features actually removes selection bias.
 
 Evidence under `checkpoints/learning-value-20261221/` in
 the main checkout.
+
+## Matching the requests is easy, 2026-12-25 Pacific
+
+**Only the large store of discarded work shows a consistent
+diagnostic gain from matching all requests.** Its mean mismatch
+falls by 82.48% while preserving 81.31% effective action mass.
+With the weaker regularizer the discrepancy falls 96.38% at
+61.34% effective mass. The change in prediction loss is small
+either way. Correcting the distribution of the verified
+examples alone reduces the mismatch by 81.08% but makes mean
+word loss 0.18% higher.
+
+| Source | Mean to match | Penalty | Reduction in discrepancy | Effective mass | Word loss | 4+ word loss |
+|---|---|---:|---:|---:|---:|---:|
+| Verified | All | 1 | 81.08% | 97.76% | +0.18% | +0.11% |
+| Verified | All | 0.05 | 95.76% | 95.03% | +0.08% | −0.35% |
+| Verified | No submission | 1 | 73.78% | 56.13% | +2.67% | +2.62% |
+| Small store | All | 1 | 78.67% | 90.38% | +0.12% | +0.57% |
+| Small store | All | 0.05 | 95.20% | 73.65% | +0.08% | +0.31% |
+| Small store | No submission | 1 | 69.81% | 59.19% | +0.12% | +0.03% |
+| Full store | All | 1 | 82.48% | 81.31% | −0.25% | −0.32% |
+| Full store | All | 0.05 | 96.38% | 61.34% | −0.09% | −0.32% |
+| Full store | No submission | 1 | 72.44% | 59.36% | +0.12% | −0.13% |
+
+Loss changes compare to uniform weights **within** each
+source using the rounded prices. The target for measuring
+loss is the corrected student's own correct tune programs.
+The original uniform fits reproduce to numerical tolerance.
+We checked the gradient, the no-shift case and the response
+to a known shift on synthetic examples. The largest absolute
+gradient at a learned optimum is below 0.000001. Effective
+mass is the inverse mean squared importance ratio over
+action occurrences. Discrepancy measures Euclidean distance
+between standardized feature means.
+
+Test all full-store rules in search. For the small store use
+the primary setting only. For verified labels keep both
+all-request fits. Include uniform, scrambled weight, and
+permuted synthetic label controls. See
+`launch/{dbdata.py,dbfit.py,db-linear.sh,hvdiag.py}`,
+`db-weights.npz`, `db-lin-fit.json`, `db-compare.log` and
+`db-proxy.json`. These diagnostics used separate cores
+alongside other work and do not establish the price of
+training.

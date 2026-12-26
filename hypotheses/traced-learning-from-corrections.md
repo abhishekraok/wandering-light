@@ -400,3 +400,37 @@ See `launch/{repair-paid-rc50.sh,rcgrid.py,rcread.py,rcpartial.py,plot-repair-pa
 `rc50.json`, `rc50-first.json`, `rc50-proof.json`,
 `rc??b*.monotonic.json` and `audit-rc??b*.json` in
 the same directory. The 10k check remains separate.
+
+### A finer cost comparison by varying the cap between deployments
+
+**Before interpolating, 2026-12-25 Pacific.** The grid gives
+a direct conservative test and can leave a large unused
+balance. Given the 50k result and partial 10k cost measurements,
+estimate how the value of feedback varies with reuse. This
+relates to [accounting for inference demand](https://proceedings.mlr.press/v235/sardana24a.html)
+when deciding how much to spend on training.
+
+For each order, add the costs across its independent folds.
+Average across orders for an expected bill. For the cheaper
+training recipe choose the highest tested deployment cap
+that still fits the reference CPU **and** elapsed means.
+If the next higher cap exceeds the bill, randomly choose
+between the two caps per whole deployment. Set the probability
+of using the higher cap as large as both cost limits allow
+using costs alone. This mixes observed outcomes without
+assuming a particular solve curve, since we randomize
+*between measured policies*. It limits expected costs.
+An individual job can exceed the budget.
+
+Compare correcting versus discarding with and without
+backward steps in practice, and the more expensive multipass
+learner versus one pass. Use 10k and 50k, with reuse factors
+1, 2, 5, 10, 20 and 100 and a deployment-only limit. Average
+success probabilities over orders, then pair by source and
+bootstrap source groups. Check if using the minimum mixing
+probability across orders changes a conclusion. Mark missing
+brackets. The fitted clocks and orders are fixed in these
+intervals. Predict the 50k correction benefit requires
+substantial reuse, if it appears at all. Keep this descriptive
+analysis separate from the observed operating points and
+the decision about dev.
