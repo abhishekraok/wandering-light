@@ -2101,3 +2101,50 @@ See `launch/{practicedepth.py,hdpcompare.py,plot-shorter-practice.py}`,
 `hdp-compare.json`, `depth-and-examples-hdp.log`
 and `depth-compare-hdp.log` in
 `checkpoints/learning-value-20261221/`.
+
+## Shorter practice helps with either source of feedback
+
+![Full-job accuracy changes from halving practice with or without verification](../reports/learning-value-20261221/grades-and-depth.png)
+
+**The earlier 200k deployment does not fit on repeat.**
+With 50k practice learning every fit to the visible
+examples, it costs 4.63% less CPU but 2.42% more elapsed
+than the 100k verified practice / 50k deployment
+reference. It overshoots elapsed in every repetition
+(+4.63%, +3.17%, +1.39%). At 175k it fits every time.
+
+| Practice | Deployment | Solves | 4+ | Wrong | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| 100k verified | 50k | 74.72% | 59.83% | 17.05% | — | — |
+| 50k visible | 175k | 75.69% | 61.52% | 18.46% | −9.66% | −1.24% |
+| 50k verified | 150k | 75.55% | 60.96% | 18.07% | −1.01% | −0.77% |
+| 100k visible | 75k | 74.77% | 59.41% | 18.36% | −7.05% | −0.11% |
+
+* The primary change is +0.97 points [0.00, 1.96].
+  The lower bound is **exactly zero** before rounding.
+  The longer-program change is +1.69 [−0.42, 3.70].
+  Wrong answers rise by 1.41 [0.47, 2.37]. **No dev**
+  for this comparison under the registered criterion.
+* Halving practice gains +0.83 [0.05, 1.64] with
+  verification and +0.93 [0.19, 1.68] with visible
+  examples alone. At the shorter practice budget the
+  advantage of learning without grades is unresolved,
+  +0.15 [−0.74, 1.02]. Without buying more search
+  the shorter visible learner actually trails the
+  long verified reference by 0.83 points at 50k.
+* Requiring both clocks to fit every repetition
+  changes only the 100k visible learner, to 50k
+  and 73.89%. The first cap covering both clocks
+  for 50k visible practice reaches 76.18% at 250k,
+  using 2.71% more CPU and 8.32% more elapsed.
+
+Three new timing rotations, whole-job medians after
+summing the same training folds. Reconstructed the
+earlier models, checked first-answer parity across
+feedback conditions, and verified every deployment
+against independent grading. Source-paired 95%
+intervals reuse the same questions across timings.
+See `launch/{hrs.py,hrslib.py,hrscheck.py,plot-grades-and-depth.py}`,
+`shorter-supervision-hrs.log`, `hrscheck.log`,
+`hrs-verified.json` and `audit-hrs*.json` under
+`checkpoints/learning-value-20261221/`.

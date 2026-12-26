@@ -126,9 +126,11 @@ The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16
 * [Shorter practice](../hypotheses/traced-counterexample-teacher.md#shorter-practice-beats-saving-examples-for-tests)
   reached 74.62% on excluded training groups at the
   smallest budget. Holding back half the examples
-  reached 73.02%, or 72.72% ignoring the check. Repeat
-  [the cost of verification](../hypotheses/traced-counterexample-teacher.md#how-much-external-supervision-is-necessary-for-a-short-job)
-  at the larger budget and finish [checking between
+  reached 73.02%, or 72.72% ignoring the check.
+  [Repeated timings](../hypotheses/traced-counterexample-teacher.md#shorter-practice-helps-with-either-source-of-feedback)
+  put shorter visible and shorter verified practice
+  close at 75.69% and 75.55% at the larger budget.
+  Finish [checking between
   batches](../hypotheses/traced-counterexample-teacher.md#can-internal-checks-teach-the-next-batch).
 * [Tying the prices of new functions](../hypotheses/traced-pricing-compositions.md#fewer-fitted-parameters-do-not-make-search-cheaper)
   removes 32% of fitted conditional weights but increases
