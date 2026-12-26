@@ -131,9 +131,10 @@ misleading fits. The best measured dev score remains 69.50%
 with the corrected student and handwritten joins. Keep the
 locked test closed.
 
-* [Separate the effect on learning from the effect on search](../hypotheses/traced-learning-without-requests.md#does-backward-search-teach-a-better-forward-policy)
-  by swapping frozen solvers on tune. Try [repairing training
-  mistakes as the library grows](../hypotheses/traced-learning-from-corrections.md).
+* [Backward steps help at deployment](../hypotheses/traced-learning-without-requests.md#the-rules-help-when-solving-the-new-question-2026-12-25-pacific).
+  A forward-trained policy can use them immediately. Check
+  whether [repairing mistakes as the library grows](../hypotheses/traced-learning-from-corrections.md)
+  can pay for its training on excluded source groups.
 * Test [predicting a last operation](../hypotheses/traced-learning-goal-tests.md)
   and [learning a property that survives it](../hypotheses/traced-learning-join-keys.md).
   The latter exposes potential matches for another 9.06% of
@@ -146,13 +147,13 @@ locked test closed.
   and [learning redundant operations](../hypotheses/traced-learning-redundant-compositions.md)
   for a reduction in compute.
 
-* [Backward steps help at deployment](../hypotheses/traced-learning-without-requests.md#the-rules-help-when-solving-the-new-question-2026-12-25-pacific).
-  A forward-trained policy can use them immediately. Check
-  whether [repairing mistakes as the library grows](../hypotheses/traced-learning-from-corrections.md)
-  can pay for its training on excluded source groups.
-* [Transfer a learned function to a new context](../hypotheses/traced-reusing-operation-contexts.md)
-  by generalizing existing program bodies. Compare with
-  [retrieval of rare functions](../hypotheses/traced-retrieving-rare-functions.md).
+**Other comparisons on training groups**
+
+* [Refine the examples](../hypotheses/traced-refining-examples.md) only
+  when a candidate fails an omitted observation.
+* [Reusing a context](../hypotheses/traced-reusing-operation-contexts.md)
+  did not improve overall accuracy. Finish the test of
+  [retrieving rare functions](../hypotheses/traced-retrieving-rare-functions.md).
 * Check whether [calls made on past questions](../hypotheses/traced-selective-reuse.md#repeating-a-call-on-a-later-request-2026-12-25-pacific)
   account for enough time to justify reuse across questions.
 * [Early subgoals](../hypotheses/traced-synthesizing-inverses.md#early-questions-save-work-but-miss-the-target-2026-12-25-pacific),
