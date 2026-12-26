@@ -234,3 +234,84 @@ single-use pool falls short on savings.
 
 See `launch/{semantics.py,sem_transfer.py,library_dp.py,invention.py}`
 and `lf-{compare,tail}.json` in the same directory.
+
+## Choosing a library on solved examples and using it on tune
+
+**Execution-based selection just passes the first accuracy
+screen.** With fresh checks, learning both definitions and
+where to use them achieves 74.91% at 50k, a gain of 1.03
+points on the original policy. Its paired 95% interval
+[−1.12, 3.24] includes no effect. At 10k it gives up 0.34
+points. Using only the original panels for local matches
+leads at 50k but loses 0.69 points at 10k. Both approaches
+still grade every changed program on the training problem.
+
+| Choice from the full archive | 10k | 4+ | 50k | 4+ |
+|---|---:|---:|---:|---:|
+| Keep the original library and labels | 71.48% | 59.29% | 73.88% | 64.60% |
+| Independent | 70.10% | 54.87% | 72.16% | 59.29% |
+| Frequency | 71.48% | 58.41% | 73.20% | 62.83% |
+| Marginal without definition cost | 71.13% | 57.52% | 72.85% | 61.95% |
+| Marginal | 72.16% | 59.29% | 74.23% | 64.60% |
+| Marginal, half size | 70.45% | 57.52% | 72.16% | 61.06% |
+| Fresh checks for selection only | 70.45% | 56.64% | 73.88% | 63.72% |
+| Fresh checks for label assignment only | 72.16% | 59.29% | 74.57% | 64.60% |
+| Fresh checks for both | 71.13% | 57.52% | 74.91% | 65.49% |
+| Original panels for both | 70.79% | 56.64% | 75.26% | 66.37% |
+| Fresh checks for both, half size | 70.79% | 57.52% | 72.85% | 61.95% |
+
+Pricing by the base classifier, random selection and
+the positive-only price variant reach at most 69.76%
+and 73.54%. Positive-only selection by marginal nodes
+takes the whole budget on the complete training data.
+Reconstructing the original fit reproduced weights,
+programs and work. All grades agreed. The library
+comparison checks the exact vocabulary against each
+model, since it varies across arms.
+
+The two timing orders with marginal choice at 50k
+saved 11.3% and 6.8% solver CPU. Both used 11.07%
+fewer VM executions. The full fresh comparison took
+5.54% fewer attempts and 10.29% fewer VM executions,
+saving 4.9% solver CPU. These measurements exclude
+training. The reduction in work alone is encouraging.
+The elapsed improvement so far is small. Among whole
+solutions rewritten by behavior, the share failing
+grading was 28.57% without fresh checks and 4.65%
+with them. The definitions and proposed rewrites
+change too.
+
+Evidence in `launch/{library_fit.py,sem_fit.py,lfproof.py,learned-libraries-lf.sh,substitutions-lfs.sh}`,
+`lf-*.npz`, `{lfv,lfs}{10,50}-proof.json`, and
+`audit-{lfv,lfs}{10,50}.json`.
+
+### Before rebuilding without each source group
+
+Use the original multipass teacher rebuilt for
+[the correction comparison](traced-learning-from-corrections.md#one-pass-corrections-on-excluded-sources-2026-12-25-pacific).
+Share only its mining work and intermediate fits up
+to and including the last harvest. Fit each final
+learner from those traces. Include every stage in
+the bill. Parallelize grading the changes within
+the usual allocation. Check the single-fit driver
+against the pilot on the original archive.
+
+* Take full-size fresh selection with fresh labels as
+  primary. Compare with the old active learner, and
+  the same choice from the full archive by independent
+  scores or by marginal gains without any substitutions.
+  Include the original-panel version and hold selection
+  or labels fixed separately. Compare all at the same
+  attempt cap. Pay the price difference vs the active
+  learner and the marginal syntax-only version at 50k
+  and 10k using the original rule. Check the marginal
+  version against active too.
+* Use medians over rotated deployments after summing
+  fold jobs, with training measured once per model and
+  fold. Report a separate reuse calculation. For new
+  dev work require a positive paired lower bound at
+  the first point covering both whole-job clocks
+  against active, with a gain at 4+ there. Require a
+  benefit vs marginal syntax alone before crediting
+  behavioral matching. Keep a weaker secondary result
+  as training evidence only.
