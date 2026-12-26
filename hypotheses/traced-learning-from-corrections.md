@@ -182,3 +182,81 @@ Original and changed programs were independently
 regraded. The shared full student reproduced its
 programs and work. See `launch/{repair-cost-rb.sh,rsstat.py}`,
 `rb-pay.json` and `audit-rb0*.json`.
+
+## Forward training is close at a lower cost, 2026-12-25 Pacific
+
+**Use 50k forward search with corrections as the cheaper
+candidate.** Give it learned backward steps at deployment.
+It saves 21.5% CPU and 15.1% elapsed at 50k for an observed
+loss of 0.23 points. The 95% paired interval for forward
+minus full training is [−1.95, 1.47] points. The small
+observed difference meets the screen. It doesn't establish
+equivalence. At 10k the difference is −0.80 [−2.76, 1.20].
+
+| Training, joined deployment unless noted | Tune 10k | 4+ | Tune 50k | 4+ | CPU at 50k | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| 50k repair | 70.33% | 56.34% | 74.11% | 64.60% | same | same |
+| 50k forward repair | 69.53% | 54.87% | 73.88% | 65.19% | −21.5% | −15.1% |
+| Handwritten both stages | 69.07% | 53.69% | 72.16% | 61.36% | −6.4% | −7.7% |
+| Handwritten at deployment | 70.33% | 55.75% | 73.65% | 63.42% | −0.6% | −0.4% |
+| No function growth | 68.04% | 51.92% | 71.25% | 58.11% | −1.1% | −2.0% |
+| 10k repair | 69.19% | 54.87% | 71.82% | 61.06% | −41.5% | −25.8% |
+| 10k discard | 67.58% | 51.92% | 70.90% | 58.70% | −55.8% | −35.0% |
+| 10k imitate | 67.70% | 51.62% | 71.02% | 58.70% | −55.0% | −34.6% |
+| 10k upfront | 69.53% | 55.16% | 72.05% | 60.77% | −40.3% | −25.7% |
+
+These are means over the same orders with median whole-job
+costs including training. Removing function growth costs
+2.86 points at 50k and saves little time. Cheap 10k
+training loses more than a point at both caps. Full
+training with corrections and forward training both advance.
+See `launch/{repair-cost-rb.sh,repair-cost-rd1.sh,repair-cost-rd2.sh,rsstat.py}`,
+`rd-pay.json` and `audit-{rb0,rd1,rd2}*.json`. The
+[stream implementation](../experiments/traced_fragments/run.py)
+now supports one-pass corrections and
+[auditing initial submissions](../experiments/traced_fragments/audit.py)
+directly. Repeat the first repair job to check agreement
+of programs, model arrays and both grades with the pilot.
+
+### Before measuring the value of correction on other sources
+
+* Use the existing grouped mining folds, keeping each generating
+  program inside one fold. Relearn from the complement for
+  each order (0, 1, 2). Use the original dev and tune exclusions.
+  The inverse rules come from a task-independent experiment on
+  the interpreter. Charge their discovery once per paid model
+  if used at either stage. Test only the excluded group with
+  the model frozen, original shown examples, 10k and 50k.
+  Independently replay submissions and final outcomes.
+* For both full and forward training, compare verified repair,
+  discard and submission feedback under the same training
+  search. Test switching to handwritten rules at deployment
+  after each repair learner. Include handwritten repairs
+  throughout. Refit the earlier multipass learner, verify its
+  library and parameters and give it either set of rules. This
+  separates changing training search, feedback and deployment.
+* For a fixed deployment cap sum fold jobs within each order,
+  then take medians of total CPU and elapsed separately.
+  Include training, grading and deployment, excluding the
+  independent audit. Average the score over orders holding
+  requests fixed. Resample generating source groups with all
+  their orders together. Show the effect of reusing the model
+  over more deployments separately.
+* Compare each repair at its original cap to its cheaper
+  discard and imitation controls, increasing their attempts
+  by 25%, 50%, 100% and doubling further to first cover both
+  clocks. Also extend the cheaper repair to cover the original
+  multipass student and the full repair if needed. Report
+  uncovered clocks explicitly if search saturates. Keep the
+  first covering point even if either score is nonmonotone.
+  Do not use extra attempts to choose a model on dev.
+* The primary feedback comparison is against discarding.
+  Also report ungraded imitation. For a new dev comparison
+  require a positive lower 95% paired bound and an improvement
+  on 4+ at covered cost against a matched control. If both
+  learners qualify, prefer higher mean accuracy across original
+  caps, then forward training within half a point. Report
+  the original student regardless of which learner wins.
+  Do not treat the repeated orders as independent requests.
+  The folds are an additional training diagnostic. A dev
+  comparison would be separate and preregistered.
