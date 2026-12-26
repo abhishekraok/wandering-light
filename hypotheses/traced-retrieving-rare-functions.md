@@ -135,3 +135,39 @@ At 10k it trails the double-budget control by 1.37 points.
 All returns independently verified. See `launch/planned-tail-tb.sh`,
 `launch/{tdcounts.py,hctab.py}`, `tb{10,50}-proof.json`,
 `tb-paid.json`, `tb-usage.json` and `audit-tb{10,50}.json`.
+
+## Repeating the small menu on tune
+
+Median deployment cost for the closest four at 50k is
+0.41% above ordinary search on CPU and 7.82% above it
+on elapsed. The gain over ordinary search is +1.03 points
+[0.00, 3.19]. Choosing by global frequency ties ordinary
+search. Permuting the links to earlier solutions gives
+73.54% vs 74.91% for retrieval. Using only patterns seen
+once gets 74.23%, the same as using only those seen more
+often. There is no clear evidence for one-shot learning.
+
+Giving ordinary search 50% more attempts covers both
+deployment clocks and leaves +0.34 points [−1.45, 2.86].
+At 10k, doubling ordinary search leaves −1.37 [−3.56,
+0.71]. Charging for building the index, even doubling
+ordinary search does not cover elapsed at either limit.
+All common runs produced identical search trajectories
+and independently verified grades. See
+`launch/{tail-repeat-tc.sh,hctab.py}`, `tc-paid.json`,
+`tc{0,1}b{10,50}-proof.json` and `tdt-index.monotonic.json`.
+
+### Charging for retrieval once on excluded requests
+
+Keep the planned excluded-source check, with width four
+at price nine. Include frequency, a shuffle, the two
+frequency restrictions and the strict subtree controls.
+At 10k and 50k, try the original limit, 25%, 50% and
+100% more for ordinary search. Double further until both
+clocks cover building the index plus using it once on
+the primary arm. Both sides already use the same fitted
+student, so the common fitting bill cancels. Check the
+deployment-only reading separately. Expect a small positive
+change at equal attempts at 50k to reverse once paying
+for the lookup table. Keep the original comparisons and
+criteria for a genuine gain. Evidence prefix `to`.
