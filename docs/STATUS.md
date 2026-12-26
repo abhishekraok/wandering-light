@@ -132,10 +132,6 @@ The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16
   close at 75.69% and 75.55% at the larger budget.
   Finish [checking between
   batches](../hypotheses/traced-counterexample-teacher.md#can-internal-checks-teach-the-next-batch).
-* [Tying the prices of new functions](../hypotheses/traced-pricing-compositions.md#fewer-fitted-parameters-do-not-make-search-cheaper)
-  removes 32% of fitted conditional weights but increases
-  search cost. Check [delaying storage until reuse](../hypotheses/traced-first-prices.md#a-second-use-earns-a-context-estimate)
-  while learning from ungraded answers.
 
 **Does the next unit of compute buy more as learning or search?**
 At a 50k deployment reference, [one practice pass and
@@ -237,10 +233,17 @@ locked test closed.
   of numerical training state](../hypotheses/traced-first-prices.md#replacing-the-context-sums-loses-accuracy-at-50k)
   but 74.57% falls to 73.99% at 50k on excluded sources.
   [Waiting for a second use](../hypotheses/traced-first-prices.md#a-second-use-earns-a-context-estimate)
-  saves 52.40% while reaching 74.48%.
-  [During learning](../hypotheses/traced-first-prices.md#inheritance-works-during-ungraded-learning)
-  it saves 52.83% to 70.67% of serialized estimator state
+  saves 52.40% of numerical state while reaching 74.48%.
+  On an [ungraded stream](../hypotheses/traced-first-prices.md#the-active-stream-changes-the-storage-decision)
+  the same rule saves just 8.21% with standard features.
+  [Averaging the parts](../hypotheses/traced-first-prices.md#inheritance-works-during-ungraded-learning)
+  saves 52.83% to 70.67% of serialized estimator state
   while matching first answers within half a point.
+  [After freezing](../hypotheses/traced-first-prices.md#freezing-the-live-estimate)
+  the intervals still allow larger losses. [Tying deployed
+  weights](../hypotheses/traced-pricing-compositions.md#fewer-fitted-parameters-do-not-make-search-cheaper)
+  removes 32% of fitted conditional weights but increases
+  search cost.
   [Sharing exact sums](../hypotheses/traced-first-prices.md#sharing-identical-evidence-helps-most-at-peak-occupancy)
   helps mainly at peak occupancy.
   [Adding functions to typed search](../hypotheses/traced-first-prices.md#a-new-branch-costs-more-than-it-buys-on-typed-lists)

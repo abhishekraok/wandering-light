@@ -1291,3 +1291,54 @@ but smaller savings as more of the table fills with
 recurring functions. Replay with a dense estimate
 that drops the first observation after every admission.
 No dev or solve claim. Evidence prefix `dl`.
+
+## The active stream changes the storage decision
+
+![Memory and first answers for two representations](../reports/learning-value-20261221/function-memory.png)
+
+**Use the average of parts for a small live learner.**
+Waiting for a second use preserves the first answers
+well but saves much less storage here than in the
+[fixed harvest](#a-second-use-earns-a-context-estimate).
+Different feedback, search and stream length all change
+between those experiments. The mechanism only saves a
+vector while a candidate has occurred once since
+admission. The table measures final retained state
+for learning, including keys in the serialized estimate.
+The deployed policy has the same numerical size for
+each representation.
+
+| Delayed storage vs immediate, 50k | First answers | Change in points [95%] | 4+ | Numerical saved | Serialized saved | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Standard | 71.86% → 71.86% | 0.00 [−0.26, 0.26] | 55.57% → 55.38% | 8.21% | 6.68% | −0.68% | +0.19% |
+| Anonymous | 71.60% → 71.51% | −0.10 [−0.29, 0.08] | 54.45% → 54.45% | 40.91% | 36.46% | +1.18% | +3.16% |
+
+Neither meets the 50% numerical saving. Compared
+with the average of parts, waiting requires 97.83%
+and 116.64% more serialized state, respectively.
+Replayed updates with a dense table missing only the
+initial observation at each admission and audited
+grading separately. See `launch/{learn-on-repeat-dl.sh,dlo.py,dlocheck.py,defer.py}`,
+`dl-verified.json` and `audit-dl*.json`.
+
+### Freezing the live estimate
+
+At equal caps on unseen tune requests, using the average
+of parts after ungraded training stays close overall,
+but the intervals allow losses larger than half a point.
+Standard features miss the 4+ criterion at 50k.
+Keep full estimates for frozen deployment when possible.
+
+| Features | Cap | Full | Average | Change in points [95%] | 4+ full → average | Counts only | No functions |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Standard | 10k | 68.38% | 68.16% | −0.23 [−1.33, 0.89] | 54.28% → 53.69% | 67.35% | 67.01% |
+| Standard | 50k | 72.16% | 71.94% | −0.23 [−1.12, 0.66] | 62.83% → 61.65% | 70.68% | 69.87% |
+| Anonymous | 10k | 67.35% | 67.47% | +0.11 [−0.79, 1.06] | 51.33% → 51.33% | 65.52% | 65.64% |
+| Anonymous | 50k | 70.56% | 70.90% | +0.34 [−0.63, 1.31] | 59.00% → 59.59% | 69.19% | 70.79% |
+
+CPU and elapsed differ from full estimates by at most
+1.21% and 0.67% respectively for the average, counting
+discovery, practice, deployment and grading. Paired
+intervals keep sources together across orders. No dev
+run. See `launch/{inherit-frozen-pgf.sh,pgfread.py,plot-function-memory.py}`,
+`pgf-frozen.json` and `audit-pgf*.json`. 2026-12-26 Pacific.
