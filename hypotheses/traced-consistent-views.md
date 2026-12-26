@@ -55,3 +55,39 @@ and no dependence on training questions at inference.
 
 Private pilot under `checkpoints/learning-value-20261221/`
 in the main checkout.
+
+## The predictions change less, 2026-12-25 Pacific
+
+**Neither stability penalty meets the solve or CPU rule.**
+The ungraded learner did show a useful property. Penalizing
+directions in which views disagree reduces variation almost
+as much as shrinking the entire predictor, with much less
+change to the size of the estimator. At a mean penalty of
+0.05 the leave-one-out change in score drops by 15.67%
+vs 13.09% for isotropic shrinkage. The weight norm falls
+by 6.81% and 26.01% respectively. On disjoint halves the
+corresponding reductions in disagreement are 14.31% and
+12.49%. These are root mean square changes on the same
+mining inputs used to measure the penalty.
+
+| Penalty | Strength | 10k tune | 4+ | 50k tune | 4+ |
+|---|---:|---:|---:|---:|---:|
+| None | 0 | 68.38% | 53.98% | 72.51% | 64.60% |
+| Isotropic | 0.0125 | 68.73% | 55.75% | 71.82% | 63.72% |
+| Halves | 0.0125 | 69.07% | 55.75% | 72.16% | 63.72% |
+| Leave one out | 0.0125 | 69.07% | 55.75% | 72.16% | 63.72% |
+| Halves, diagonal only | 0.0125 | 69.07% | 56.64% | 72.16% | 64.60% |
+| Halves, shuffled | 0.0125 | 68.38% | 54.87% | 72.16% | 64.60% |
+| Halves, submissions | 0.0125 | 68.73% | 54.87% | 72.16% | 63.72% |
+| Halves, unanswered | 0.0125 | 69.07% | 55.75% | 72.16% | 63.72% |
+| Leave one out | 0.05 | 68.04% | 53.98% | 71.82% | 62.83% |
+| Leave one out, unanswered | 0.05 | 69.07% | 55.75% | 72.85% | 65.49% |
+
+The best result with unanswered questions costs an extra
+2.87 CPU seconds for views in this offline implementation.
+It gains 0.34 points at 50k. Stop before a live update.
+The training replay reproduced the original prices and
+feature statistics. All independent grades agree. See
+`launch/{viewfit.py,views-vat.sh,views-vbt.sh}`,
+`va-fit.log`, `va.json`, `v{a,b}t{10,50}-proof.json`
+and `audit-v{a,b}t{10,50}.json`.

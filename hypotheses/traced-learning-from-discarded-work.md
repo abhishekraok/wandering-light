@@ -537,3 +537,53 @@ the linear policy. Verify original programs on the shared
 seed. Use the existing decision rules including larger
 controls and rebuilding on excluded groups. Credit a
 training change only if the gain survives its controls.
+
+## The most predictive questions kept the inputs, 2026-12-25 Pacific
+
+All source and transformed paths replayed. No timeouts
+were recorded. With an intermediate as the new input
+and any generated goal, verified paths provided examples
+for 57.90% of the requests. 40.76% of those examples use
+more than one priced operation. With discarded paths,
+coverage was 35.27% and 21.42% used multiple operations.
+There, 51.89% of the new questions came from unsuccessful
+searches, including 34.37% from those without any answer.
+
+| Paths | New questions | Auxiliary mass | Word loss | Loss on 4+ | Loss with shuffled targets |
+|---|---|---:|---:|---:|---:|
+| None | Verified only | 0% | −1.64% | +0.82% | — |
+| Verified | Original inputs, intermediate goal | 25% | −2.29% | −0.70% | +1.63% |
+| Verified | Drop unused inputs | 50% | −2.58% | −1.52% | +2.06% |
+| Verified | New inputs, original goal | 25% | −2.47% | −1.05% | −0.81% |
+| Verified | New inputs, any goal | 25% | −2.25% | −0.52% | +0.44% |
+| Verified | Require a composition | 25% | −1.78% | +0.46% | +0.33% |
+| Discarded | Original inputs, intermediate goal | 25% | −3.74% | −2.12% | +0.21% |
+| Discarded | Drop unused inputs | 50% | −3.70% | −1.19% | +1.57% |
+| Discarded | New inputs, original goal | 25% | −2.68% | −1.63% | +0.67% |
+| Discarded | New inputs, any goal | 50% | −2.93% | −1.67% | +2.30% |
+| Discarded | Require a composition | 25% | −2.04% | −0.54% | +0.01% |
+
+Each row uses the halfway nonlinear blend and the best
+mixture by mean relative loss over all and 4+. Changes
+are relative to the original linear policy, on programs
+it already solved on tune. A negative value is better.
+The best linear change was −0.60% overall and −0.25% on
+4+, using discarded paths and unchanged inputs. Replacing
+the inputs as well gave +0.15% and +0.18%. The 25%
+linear mixture was better than the 50% mixture for all
+these comparisons. The program distribution after changing
+the starting inputs may be quite different from real
+queries.
+
+For actual 10k and 50k search use the 25% nonlinear mixture
+for the first four transformations on each path source.
+Include the stronger 50% settings for dropping unused
+inputs on verified paths and new inputs with any goal
+on discarded ones, with matched unchanged-input controls.
+Check original vs new inputs for the linear learner on
+discarded paths. Keep real-only and shuffled comparisons.
+Skip the composition-only transformations. They had the
+worst losses on 4+ for both sources. See
+`launch/{cutdata.py,cut-c.sh,train-cuts-cvcu.sh,hvnet2.py,cutlin.py,hvdiag.py}`,
+`c{u,v}-cut.log`, `c{u,v}-*-prep.npz` and `c-proxy.json` in the
+main evidence directory.

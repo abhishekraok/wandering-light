@@ -86,3 +86,58 @@ total attempt cap and the same ordinary scoring. The
 disabled wrapper matches all programs, work and grades.
 See `launch/{refine.py,refine-src/replay.cpp,refine-examples-rf.sh}`,
 `rf{10,50}-proof.json` and `audit-rf{10,50}.json`.
+
+## Reserving verification work, 2026-12-25 Pacific
+
+**Starting with four pairs and adding a failed example
+recovers 5.84 points at 10k** over the earlier implementation.
+It is now within 0.69 points of full search. No subset rule
+clears the final target. Restarting on every shown pair
+remains competitive even if the first attempt often fails.
+
+| Initial choice | Response | Rejected at 50k | Solved on restart at 50k | 10k | Solver CPU | 50k | Solver CPU |
+|---|---|---:|---:|---:|---:|---:|---:|
+| All | None | — | — | 71.48% | same | 73.88% | same |
+| Shortest two | All | 65.64% | 45.02% | 70.79% | −3.7% | 73.88% | −9.4% |
+| Longest three | All | 25.09% | 14.78% | 70.45% | −10.7% | 73.20% | −16.8% |
+| Diverse three | All | 36.77% | 21.65% | 69.42% | −10.1% | 73.54% | −16.3% |
+| Diverse four | Add failure | 21.31% | 8.93% | 70.79% | −13.7% | 72.85% | −18.2% |
+
+Rejections and successes after a restart are shares
+of all requests. Rejections include a candidate that
+cannot be executed safely. At 50k this affected 0.69%
+of all requests with the diverse triple. That variant
+saves 11.2% job CPU and 4.8% elapsed, and loses 0.34
+points. Starting with the shortest two matches the
+score, but costs 1.3% more elapsed. Disabling the
+wrapper still reproduces every answer and attempt.
+All returned fits agree with independent grading. See
+`launch/{refinereserve.py,refine-reserve-rg.sh,refstat.py}`,
+`rg-flow.json`, `rg{10,50}-proof.json` and
+`audit-rg{10,50}.json`.
+
+### Before choosing the examples by learning
+
+Use two sources of evidence in the training challenges,
+both available before adding new computation. A verified
+path identifies intermediate values that must survive
+merging. Give credit to examples that separate each from
+other available values, including rejected subexpressions.
+Separately form panels of extra **training** pairs that the
+challenger already queried up through its recorded witness.
+Learn which pairs exposed a wrong program. Using the
+original shown pairs for this second target alone would
+be uninformative because all rejected programs passed them.
+Use no pair after the witness for that rejection.
+
+Fit ridge on within-request differences. Rank by either
+target or their average, with 0.25 standard deviations
+of penalty per unit of standardized log size and a 0.5
+penalty for a repeated output. Test two and three pairs
+with full restarts, four with incremental restarts, and
+the blended triple without either penalty separately
+or together. Compare to shuffled targets within each
+panel and the original rules. The selector sees only
+shown pairs. Include fitting, loading, and extra
+verification in the cost comparison. Keep the original
+promotion criteria.

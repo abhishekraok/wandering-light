@@ -260,3 +260,16 @@ of programs, model arrays and both grades with the pilot.
   Do not treat the repeated orders as independent requests.
   The folds are an additional training diagnostic. A dev
   comparison would be separate and preregistered.
+
+### The training stream reproduces the private pilot
+
+The first order through the integrated implementation
+reproduced 100% of initial and final programs, attempts,
+operations, join counts and grades. The library, prior,
+normalization and weight arrays match exactly. Both
+10k and 50k tune deployments also reproduced the original
+programs, work and scores. Initial submissions were
+graded independently of final training outcomes. See
+`launch/{repair-production-rpar.sh,rparcheck.py}`,
+`rpar0-parity.json`, `audit-rpar0*.json` and the
+[commands](../docs/GUIDE.md).
