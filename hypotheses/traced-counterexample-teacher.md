@@ -2051,3 +2051,53 @@ independent grading.
   Repeats measure timing noise only. This reuses
   the same requests. No dev in this stage. Prefix
   `hrs` in the same evidence directory.
+
+## Shorter practice beats saving examples for tests
+
+![Most of the advantage survives ignoring the test. Halving the practice search limit buys more accuracy.](../reports/learning-value-20261221/shorter-practice.png)
+
+**Use all visible examples and stop the teacher earlier.**
+The held-back half raised the solve rate from 70.48%
+to 73.02% when 100k practice followed by 10k deployment
+set the budget. Keeping even the answers that failed
+the check reached 72.72% with the same 40k deployment.
+The test itself added 0.29 points [−0.63, 1.21].
+For programs of length 4+ the change was 55.76% to
+56.04%. Both arms fit the reference budget.
+
+Keeping all examples visible and shortening practice
+to 50k paid for 80k deployment. It reached **74.62%**,
+1.61 points [0.59, 2.65] above testing, and 59.55% on
+4+. Wrong answers fell from 18.27% to 18.17%. It used
+4.82% less CPU and 3.64% less elapsed than the original
+reference. Even 25k practice and 160k deployment reached
+74.48% but gave 19.48% wrong. With the larger 50k
+deployment reference the shorter 50k practice still
+improved 73.89% to 75.01%, +1.12 [0.34, 1.92],
+versus 74.28% with testing or 74.09% ignoring it.
+
+External verification changed the available budget.
+At the verified 10k reference of 70.87%, the 50k
+practice variants reached 74.62% with visible
+examples alone and 74.57% with verification. Both
+afforded 80k. Verified practice at 25k afforded
+160k and reached 74.91%. At the verified 50k reference
+the 50k visible variant also beat shorter verified
+practice by 1.02 points [0.10, 1.96], but the limits
+jumped from 100k to 200k between these two learners.
+[Repeat this last comparison](#how-much-external-supervision-is-necessary-for-a-short-job)
+with finer steps before attributing the advantage
+to doing without grades.
+
+These are single timings with the previous paired
+bootstrap by source, on the same training folds.
+The ignore controls pay for the check and use the
+tested policy's limit even if slightly dearer.
+Ignoring one omission ran 0.11% over elapsed at
+the smallest ungraded reference. No dev use.
+
+See `launch/{practicedepth.py,hdpcompare.py,plot-shorter-practice.py}`,
+`hdp*-train.json`, `hdp{10,50}-read.json`,
+`hdp-compare.json`, `depth-and-examples-hdp.log`
+and `depth-compare-hdp.log` in
+`checkpoints/learning-value-20261221/`.

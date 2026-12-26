@@ -123,14 +123,13 @@ The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16
 
 ## Future work
 
-* [Self-tests](../hypotheses/traced-counterexample-teacher.md#self-tests-buy-search-at-short-deployment-budgets)
-  improve the quality of training answers but lose at
-  equal deployment limits on excluded sources. At a
-  10k reference, holding back half the examples pays
-  for longer search and raises 70.48% to 73.02%.
-  There is no clear gain at 50k. Compare to ordinary
-  shorter practice, ignoring the check, and [checking
-  between batches](../hypotheses/traced-counterexample-teacher.md#can-internal-checks-teach-the-next-batch).
+* [Shorter practice](../hypotheses/traced-counterexample-teacher.md#shorter-practice-beats-saving-examples-for-tests)
+  reached 74.62% on excluded training groups at the
+  smallest budget. Holding back half the examples
+  reached 73.02%, or 72.72% ignoring the check. Repeat
+  [the cost of verification](../hypotheses/traced-counterexample-teacher.md#how-much-external-supervision-is-necessary-for-a-short-job)
+  at the larger budget and finish [checking between
+  batches](../hypotheses/traced-counterexample-teacher.md#can-internal-checks-teach-the-next-batch).
 * [Tying the prices of new functions](../hypotheses/traced-pricing-compositions.md#fewer-fitted-parameters-do-not-make-search-cheaper)
   removes 32% of fitted conditional weights but increases
   search cost. Check [delaying storage until reuse](../hypotheses/traced-first-prices.md#a-second-use-earns-a-context-estimate)
