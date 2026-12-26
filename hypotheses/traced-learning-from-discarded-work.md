@@ -587,3 +587,47 @@ worst losses on 4+ for both sources. See
 `launch/{cutdata.py,cut-c.sh,train-cuts-cvcu.sh,hvnet2.py,cutlin.py,hvdiag.py}`,
 `c{u,v}-cut.log`, `c{u,v}-*-prep.npz` and `c-proxy.json` in the
 main evidence directory.
+
+## Changing both inputs and targets on actual requests
+
+**The best tune result ties the unchanged-input result
+at 50k.** These learners get 25% auxiliary training
+from discarded computations. The remaining data are
+verified solutions. The nonlinear learners mix their
+predictions equally with the original policy.
+
+| Tune | 10k | 4+ | 50k | 4+ |
+|---|---:|---:|---:|---:|
+| Original | 71.48% | 59.29% | 73.88% | 64.60% |
+| Nonlinear, verified only | 72.85% | 62.83% | 73.88% | 63.72% |
+| Change targets | 72.51% | 61.95% | 75.26% | 67.26% |
+| Change inputs | 72.85% | 61.95% | 74.57% | 65.49% |
+| Change both | 73.20% | 62.83% | 75.26% | 67.26% |
+| Both, shuffled | 71.82% | 60.18% | 74.23% | 65.49% |
+| Both, linear | 72.16% | 59.29% | 75.26% | 67.26% |
+
+With the nonlinear learner changing both, deployment
+costs 6.4% more CPU and 2.9% more elapsed at 10k.
+At 50k it saves 7.8% and 7.6%. Shuffling saves 11.3%
+and 11.1% there. Independent grading passed. This is
+one training seed. Preparation, including generating
+the discarded work, and fitting remain extra. See
+`launch/change-starts-cb.sh`, `cb{10,50}-proof.json`,
+`audit-cb{10,50}.json`. 2026-12-26 Pacific.
+
+### Before replicating the starting-point comparison
+
+Repeat the 25% nonlinear contrasts above for seeds 0,
+1 and 2. Rotate the same linear fits as deterministic
+controls. Recheck the first fit against the previous
+solutions and weights. Include changing only inputs,
+changing only targets and the shuffled labels for
+each. Use the original at the same cap, 25%, 50%
+and 100% extra as needed. Confirm the same screen
+against the first original with covering median
+deployment costs. Require a gain over both the
+unchanged-input learner and verified-only with
+the same architecture as well as over shuffling
+to pursue changing inputs on excluded sources.
+Expect the differences to shrink across seeds.
+Evidence prefix `cbr`.
