@@ -720,3 +720,79 @@ from randomized restarts applies here.
   If a simple restart works just as well keep that.
 
 Artifacts under `checkpoints/learning-value-20261221/`.
+
+## A short search finds many answers worth accepting
+
+[![Checks on archived searches](../reports/learning-value-20261221/early-return.png)](../reports/learning-value-20261221/early-return.png)
+
+**Accepting all early fits misses the screen.** At 10k then
+50k the corrected learner with learned joins could avoid
+26.70% of forward attempts on tune, but solve rate drops
+from 74.91% to 74.23%. Without grades in training it drops
+from 72.51% to 71.82%. With handwritten joins the corrected
+learner drops from 73.88% to 72.85%. Every loss exceeds
+half a point. Compare full precision before rounding.
+No live test of indiscriminate acceptance on this evidence.
+
+On excluded sources with one-pass corrected forward training
+and learned backward steps at deployment, a 160k check
+before 800k can avoid **34.35%** of forward attempts.
+The loss is 0.28 points, including both gains and losses.
+When the short search fails, paying again for the entire
+long search still saves 22.38% of attempts on average and
+11.26% of solver CPU. That policy sometimes goes over
+budget. The figures describe opportunity only. We have
+yet to subtract the earlier probe cost from the final
+allowance in an actual search with reuse.
+
+These results use unmodified paired search cells and
+average the decisions over the original orders. A short
+forward hit always matches the longer one. Only a
+backward step can cause disagreement. A first extract
+found an older configuration with no cache. Replaced it
+with the cached, graded full student. See
+`launch/cutcounter.py`, `cc-plan2.log` and the paired inputs in `cc-plan.json`.
+
+### Before testing agreement over time
+
+The learner can observe changes of mind without ever
+seeing a grade. Can it rely on an answer that survives a
+substantial increase in effort? This adapts
+[patience in early exit](https://arxiv.org/abs/2006.04152)
+to a solver whose additional answers can come from a
+different algorithm.
+
+* Predict less than 0.25 points lost and at least 15%
+  net attempt savings if a backward answer must first
+  be found at 5% and again at 20% of the total attempts.
+  Compare exact program agreement, first fit at either
+  point alone, any fit at both points and accepting the
+  cheaper half of join answers by operation price. Use
+  an equal-probability independent decision among join
+  answers as a control for accepting fewer. Always stop
+  on an ordinary forward solution. Reuse forward attempts,
+  charge prior reverse probes, and also estimate the cost
+  of starting over on each miss. These are approximations
+  from paired logs. Do not select on the final grade.
+* Use the recorded runs of the one-pass learner on the
+  excluded training sources at 200k, 400k and 800k. Try
+  observing the first answer at 10% instead of 5% too.
+  Compare losses at 4+ and report remaining headroom.
+  As a test of learning, fit a small linear classifier to
+  predict agreement with the final program from the price,
+  action counts, work and changes so far. Include a classifier
+  predicting correctness under the same conditions as a
+  supervised reference. Compare a median cutoff from other
+  source groups. Keep all appearances of a source together
+  and try transferring the decision across budgets.
+  These classifiers share earlier fitted solvers across
+  the split, so treat them as preliminary. No training
+  on tune or dev.
+* For a rule saving at least 15% estimated net attempts
+  with less than a quarter point lost overall and less
+  than half a point lost on 4+ at two or more budgets,
+  check on tune with live timed jobs. Prefer a simpler
+  rule within the margins. Check the learner against
+  accepting all early joins and the terminal-only solver.
+  Retain the prior controls on costs and actual verification.
+  Include earlier learning charges before a deployment claim.
