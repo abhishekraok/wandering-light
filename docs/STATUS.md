@@ -151,10 +151,11 @@ locked test closed.
    against the full multipass learner. [Shortening the last pass](../hypotheses/traced-choosing-what-to-practise.md#full-cost-after-shortening-the-last-pass-2026-12-26-pacific)
    saved 17.46% CPU and 11.79% elapsed on tune at 50k
    with no loss. After reinvestment, 73.88% became 75.95%.
-   [Shorter earlier passes](../hypotheses/traced-counterexample-teacher.md#before-confirmation-on-excluded-training-sources)
-   gave 74.91% at 37.82% less CPU and 29.34% less
-   elapsed. Compare with one uncorrected 100k pass on
-   excluded groups before choosing a dev test.
+   [One pass with joins](../hypotheses/traced-counterexample-teacher.md#one-pass-and-a-larger-deployment-on-excluded-sources)
+   raises 75.69% to 77.30% at lower total cost on excluded
+   groups. Check close timings and longer budgets before
+   a dev comparison. [Voting across policies](../hypotheses/traced-agreement-across-searches.md#voting-fixes-almost-as-many-mistakes-as-it-introduces)
+   gave little improvement on these same requests.
 
 **Other registered comparisons on training data**
 

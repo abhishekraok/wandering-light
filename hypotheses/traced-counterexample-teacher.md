@@ -1147,3 +1147,51 @@ and 10k budgets to check whether the ordering changes.
 No extra comparisons on tune for selection. Check if
 the primary improves on simpler schedules at comparable
 cost before crediting updates between passes.
+
+## One pass and a larger deployment on excluded sources
+
+![First deployment budgets, with practice included](../reports/learning-value-20261221/one-pass.png)
+
+**The simplest competitive schedule uses one 100k search
+per training request, verifies the first submission and
+learns functions and prices once.** Use the lifted vocabulary
+and backward joins in that search. No corrections. Training
+accuracy falls from 85.48% to 69.80%. At the same deployment
+cap of 50k the trained learner loses 0.97 points. But when
+the full cost of its training and one deployment must fit
+the original budget, it can spend 400k on each new request.
+This raises solves from **75.69% to 77.30%**, a change of
++1.61 points [0.67, 2.59]. Longer programs improve from
+60.96% to 64.04%, +3.09 [1.26, 4.92]. Total CPU falls
+17.72%, elapsed 30.57%. The next rung, 800k, uses 9.70%
+too much CPU despite having time left on the other clock.
+The single-pass control with just the original forward
+menu loses more accuracy at equal attempts.
+
+The primary 2k, 48k, 50k schedule loses 1.12 points at
+unchanged deployment and misses its cost-only goal. At
+400k it reaches 76.67%, +0.97 [0.10, 1.86] over the full
+schedule at 50k. It has no clear advantage over the single
+100k pass. Spending the same practice allowance without
+correction gives 76.62% at 400k.
+
+These are the **first** times. The brief schedule at 400k,
+the half-length final pass at 200k and the single forward
+pass at 800k are within 3% of budget on at least one
+clock. Repeat timing in rotated order as planned, charging
+the full training again and deploying the original models.
+Repeat near either budget crossing and the thresholds for
+a cost-only claim. Use the median of complete bills on
+each clock. Long and short reference runs are pending.
+
+The first validation stopped after fitting the first fold.
+Its sum differed at floating point precision from a running
+addition used by the trainer. Matched the trainer's order
+of addition, checked equality, reused those completed fits
+and continued. The rebuilt reference weights, definitions
+and vocabulary matched earlier fits in every fold. All
+deployment grades replayed. Source intervals condition on
+the fitted learners and do not adjust for trying several
+schedules. See `launch/{stagefold.py,stages.py,train-fresh-sfv2.sh}`,
+`train-fresh-sfv.log`, `sfvf*-train.json`, `sfv50-read.json`
+and `audit-sfv50*.json`.

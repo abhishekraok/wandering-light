@@ -469,3 +469,17 @@ Share the full and half schedules with the
 if the schedule tests qualify on tune. Within each learner use the same trained policy,
 library and attempt budget across deployment timing repeats.
 No selection on dev or access to the locked test.
+
+## Shortening the last pass on excluded groups
+
+At the original 50k limit, halving the final search
+saves 14.83% CPU and 10.42% elapsed. Accuracy is 75.55%
+vs 75.69% overall, 60.53% vs 60.96% on 4+. Cutting it to
+25k saves 23.16% and 15.76%, but loses 0.54 points
+overall and misses the accuracy margin. At 200k deployment
+the shorter schedules reach 76.86% and 76.62%, giving
++1.17 points [0.58, 1.79] and +0.93 [0.29, 1.57],
+respectively, over the original at 50k. The first result
+hinges on a close clock. See the [common comparison and
+timing plan](traced-counterexample-teacher.md#one-pass-and-a-larger-deployment-on-excluded-sources).
+The single 100k pass merits a closer look.

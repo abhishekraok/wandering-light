@@ -62,3 +62,38 @@ the cost of training the other policies.
   independent fits before dev. No locked test.
 
 Private evidence under `checkpoints/learning-value-20261221/`.
+
+## Voting fixes almost as many mistakes as it introduces
+
+![Who benefits from agreement](../reports/learning-value-20261221/program-votes.png)
+
+**No rule passes.** The first answer scores 75.69% on
+excluded training groups. Among the five policies, giving
+each alternative up to 4096 forward attempts raises that to
+75.74% [change −0.30 to 0.43 points]. On 4+ steps it goes
+from 60.96% to 61.24%. This comparison charges an estimated
+31.02% more attempts even before paying for the independent
+policies. It counts a full retry on misses. A shorter 512
+allowance gives 75.79% [−0.15 to 0.38] for 8.01% more attempts.
+Removing the limit on forward hits gives 75.50%.
+
+With all policies and 4096 attempts the same rule gains
+0.19 points [−0.14, 0.53]. It fixes 0.39% of the workload
+and breaks 0.19%. The displayed rates round independently.
+The best change among all settings and agreement rules was
+also +0.19. When the alternatives come from one search,
+the best possible selector could gain 3.99 points using
+the larger candidate set. Voting by probe matches **loses**
+0.19 points. There is more choice within a search, but
+similar programs can repeat the same mistake.
+
+All first submissions, grades and work match the earlier
+archive. On the distinct programs needing a comparison the
+bounded native probe replayed 99.41% on the shown pairs.
+Every remaining mismatch was a refusal. It contributes
+no fresh matches. Repeating with a veto on any such
+comparison changes scores by at most 0.05 points. See
+`launch/{mbr.py,mbrsens.py,behavioral.py}`,
+`mbr-{vote,reject}.json`, `vh-proof.json` and
+`audit-sfv50f*b50000.json`. This is a selection diagnostic.
+No additional live search, dev or locked test.
