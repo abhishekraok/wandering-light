@@ -130,3 +130,76 @@ transfer from a different supervision signal.
   recorded policy's full-data history in all folds.
   Actual solver confirmation would require fresh
   policies and a clocked comparison.
+
+## An input predictor recognizes useful work midway through a solution
+
+![Comparing equally priced intermediate results](../reports/learning-value-20261221/recognizing-progress.png)
+
+**On same-price pairs the input model chose the useful
+intermediate result 73.80% of the time.** It only saw
+labels about reading original inputs. A model trained
+directly on other programs' intermediate results reached
+78.59%. This tests recognition of a value used in the
+particular expression that solved the problem. A lower
+scoring alternative could also occur in a valid answer.
+
+| Paired choice | Preserves distinctions | Lower price | Input use | Direct training |
+|---|---:|---:|---:|---:|
+| Nearest in price | 60.13% | 64.06% | 72.07% | 77.18% |
+| Direct operand of the answer | 60.99% | 60.28% | 73.93% | 78.96% |
+| Deeper operand | 55.94% | 86.70% | 63.22% | 66.36% |
+| Same price | 62.62% | 50.00% | 73.80% | 78.59% |
+
+Ties earn half credit. Comparisons are type matched.
+An estimated reduction in the number of colliding
+pairs is useful. So is the original price, especially
+below the root where the observed answer tends to have
+much cheaper subprograms than a random alternative.
+A simple model using only input variation reached
+52.67% on the first row. The 95% interval for transfer
+is [69.74%, 74.35%] overall and [70.68%, 76.81%] for
+equal price. Eligible comparisons exist for 52.04% of
+verified training solutions. All checked answers and the
+sampled alternatives agreed on replay. The archived search
+policy had seen the whole mining split. This is a screen
+before live work. See `launch/{value_transfer.py,cutdata.py,variable_fit.py}`,
+`hv-collect.rows.jsonl`, `vr1-value.json` `vr1-value.log` and `launch/plot-recognizing-progress.py`.
+
+### Before using a cheaper value estimate
+
+Computing full input features for every intermediate
+would be expensive. Compile a linear model on cheap
+binary features into a table. Index by result and target
+kind, equality, equality after taking a first item if
+present, nesting, sign, near-zero magnitude, and comparison
+of magnitudes including closeness within one or a factor
+of two. Use absolute value or list length as magnitude.
+Average over shown pairs, optionally augment with one bit
+indicating a collision of outputs under the candidate
+value. Fit on original input-variable labels or on paired
+intermediate results, excluding the scored source groups.
+Also test just the first example as chosen by delayed
+search. Advance encodings getting 60% with positive
+lower bound vs chance. Keep the earlier controls.
+
+* Use a solver with the corrected student and 10%
+  ordinary joins, lifted calls, lazy evaluation and
+  caching on tune. If the first-example model passes,
+  postpone the delayed proposal according to the price
+  of its first result. For full columns change the
+  expansion price only after materializing a novel
+  nonconstant computation. Keep input copies and
+  direct checks unchanged. Add one or three units per
+  standard deviation below the training score center,
+  rounded and capped at six units. Carry this penalty
+  into the parents. Compare with reversing the direction,
+  adding a constant, and a disabled check.
+* Match the first and full signature implementations
+  against Python on synthetic cases. Verify answers
+  through independent replay. Use the existing 10k
+  and 50k solve and price criteria. Require improvement
+  over simpler alternatives to credit the learned
+  ranking. Include replay and fitting in any positive
+  claim, and check the transferred estimator separately
+  from fitting to intermediate values. No dev on the
+  basis of this diagnostic.
