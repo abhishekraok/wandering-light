@@ -956,3 +956,45 @@ smaller positive gain at 50k, lost once the baseline
 gets more search. Use the [original solve criteria](#before-testing-direct-prediction-from-effects-2026-12-26-pacific)
 and report the early and late contributions. Evidence
 prefix `prc`.
+
+## Can the learner wait before allocating memory?
+
+The [per-candidate estimate](#replacing-the-context-sums-loses-accuracy-at-50k)
+improved solves enough to keep it. But **when does a
+candidate deserve its own weights?** Most candidates
+do not become functions. Borrow the admission idea from
+[S3-FIFO](https://www.cs.cmu.edu/~rvinayak/papers/s3-fifo-sosp-2023-fifo-queues-are-all-you-need-for-cache-eviction.pdf).
+Keep the existing frequency table. Wait for evidence of
+reuse before keeping the expensive part, a separate
+sum of request features.
+
+* Start accumulating on the second encounter since
+  admission. Also test waiting for positive compression
+  savings, exactly the existing eligibility criterion.
+  No replay. Count all occurrences. For those missed,
+  use the global mean in the regression so they have
+  zero centered contribution. Try both rules with and
+  without the [earlier prior](#can-a-function-inherit-when-to-run-from-the-operations-it-calls)
+  on the conditional prediction from the mean of parts.
+  Eviction resets both the count and the sum.
+* Repeat the bounded learner comparison on the same
+  excluded training groups, 10k and 50k. Verify the full
+  reference against the previous runs. Keep the harvest,
+  frequencies, selected functions and primitive weights
+  identical. Measure numerical storage, serialized state
+  including candidate identities and both clocks with
+  training. Exclude any archive and distinguish live
+  state from peak process memory.
+* I expect the second encounter to keep the gap under
+  half a point. To advance a rule require that at both
+  caps, no more than a point lost on 4+, at least 50%
+  of numerical and 25% of serialized state saved, and
+  neither full clock higher by more than 5%. Prefer the
+  simple second encounter rule, then waiting for savings,
+  then adding inheritance in that order. Keep the same
+  source intervals and require both lower bounds above
+  −0.5 points for a stronger claim. Test a survivor
+  in the ungraded online loop. This compares memory at
+  the same attempt caps. Give any cheaper control the
+  existing cost ladder before claiming a solve gain.
+  Training only, prefix `ddf`.
