@@ -589,3 +589,37 @@ equivalent scores from explicitly evaluating every part
 on the request. See `launch/{parts.py,ndfit.py,newcalls.py}`,
 `parts-run.log` and `parts-forecast.json`. Live search
 with the same rules remains to be checked.
+
+### Before transferring inheritance to sequential composition
+
+Can the rule predict a new action in another language
+without operational demonstrations or a search archive?
+Use the existing [typed list first attempts](learning-to-undo-search.md#replaying-at-the-meeting-point)
+on both discovery goal streams, all orders. Keep the
+same relation features and types as in [typed forecasts](traced-sharing-across-actions.md#forecast-after-filtering).
+Reproduce each pricing update from the earlier batches.
+
+* Track consecutive sequences of length two through four.
+  Give one vote per solution containing the sequence. Use
+  the same bounded table and dictionary sizes as on the
+  stack. Save one action per internal edge per occurrence
+  and charge the length to define it. Select on positive
+  net savings. Before updating on the next batch, rewrite
+  those paths for minimum call count with the vocabulary
+  from the preceding batches. Prefer one primitive step on
+  ties, then shorter definitions. Keep the original paths
+  for the actual price updates.
+* Predict the new calls, keeping the same parent operation
+  estimator, frequency smoothing, averaging and comparison
+  arms as on the stack. Match competitors on first input
+  and last output type. Require at least two points higher
+  within-type rank and 1% lower loss over counts, and rank
+  above the matched shuffle on *both* streams for transfer.
+  Pool calls over orders within each stream. Give a paired
+  interval by request, treating the preceding fits as fixed,
+  and show how often the new library applies. Check the
+  last update separately.
+* No feedback from the held-out split. No typed search
+  claim from rewriting. If this works, consider whether
+  actually adding the calls, paying for every constituent
+  operation, merits a live test. Files prefixed `typedparts`.
