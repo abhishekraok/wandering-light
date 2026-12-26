@@ -382,3 +382,55 @@ See `launch/{intervene.py,intervene-test.py,swdata.py,swfit.py,swsens.py,plot-sw
 `swap-sensitivity.json`, `swap-input.log` and `vfit.json`.
 The input check verified the paths and archived labels
 before replay. A refused swap counts as undefined.
+
+## Can reusable computations identify the better answer?
+
+### Before scoring the archived programs, 2026-12-26 Pacific
+
+[Learned functions](traced-open-search.md) change what
+programs the solver finds. Can it also use past solutions
+to decide **which program to trust**? Count subtrees of
+verified programs from practice, expanding the learner's
+own function calls and representing every variable read by
+the same leaf. Give each program credit for every way to
+assemble it from old computations, including overlapping
+ones used in different derivations. This uses the idea
+of [adaptor grammars](https://proceedings.neurips.cc/paper/2006/file/62f91ce9b820a491ee78c108636db089-Paper.pdf).
+No change to the search or to the library.
+
+* Use the [archived alternatives](#upper-bound) on the
+  excluded training sources with exactly the verified
+  trajectories that taught the corrected student for the
+  corresponding fold. Check the earlier model weights and
+  definitions against the previous fits. No training on
+  tune, dev or test. Count each occurrence. Let the base
+  score be the log probability of the tree under independent
+  node labels with add-half smoothing. At every node mix
+  that label model, recursing on children, with a 10%
+  chance of using a whole cached subtree sampled by
+  frequency from the nonleaves. Sum the alternatives exactly
+  bottom up. Add half the difference in log probability
+  between the two models to the solver's original score
+  (negative search cost divided by two).
+* Choose among the first eight shown fits within 4096
+  further attempts. Compare 512 further attempts, and
+  the full collection at both windows. Compare the
+  original ranking, independent label probabilities,
+  exact full-tree reuse only, reuse below the root only,
+  and using the best derivation instead of summing. Check
+  full and quarter strength, mixture weights 1% and 50%,
+  and keeping input positions distinct as sensitivity.
+  Prefer the first hit on ties and keep it unless the new
+  score wins by one natural log unit. Check zero margin
+  too. Count an answer changed only if the program changes.
+* Predict fewer unnecessary switches than with
+  [agreement](traced-agreement-across-searches.md). Require
+  half a point of gain with a positive change at 4+ for
+  a live budget test. Compare gains from fixing mistakes
+  with losses on correct answers. Check the source-paired
+  intervals, report the best sensitivity separately, and
+  never report an offline selector as a compute win. If
+  promising, charge the extra search, scoring and training
+  before assessing deployment value against a longer
+  single search. Evidence in the same directory, prefix
+  `treevote`.
