@@ -175,3 +175,60 @@ the two separate factors at 50% selection before
 crediting the combination. Also check 75% selection
 if it qualifies on measured costs. No dev comparison
 without the excluded-source trial.
+
+## Choosing half saves time across orders, 2026-12-25 Pacific
+
+![Selection after varying practice order](../reports/learning-value-20261221/practice-orders.png)
+
+**The time savings survive. The improvement over full
+practice does not.** The weighted half reached 73.65%
+versus 73.88% with full practice at 50k, a change of
+−0.23 points [−2.03, +1.50]. The difference in each
+order was +0.34, −0.34 and −0.69 points. At 10k it
+reached 69.76% vs 69.53%. The selection rule estimates
+how much each question will reduce uncertainty on the batch,
+weighted by estimated success per attempt.
+
+| Practice | Training attempts | Verified solutions | 10k | 50k | 4+ at 50k | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| All, 50k | 100.00% | 100.00% | 69.53% | 73.88% | 65.19% | base | base |
+| All, 20k | 47.64% | 92.62% | 68.04% | 72.74% | 62.54% | −23.18% | −13.50% |
+| Weighted half | 48.58% | 50.53% | 69.76% | 73.65% | 64.60% | −36.44% | −17.90% |
+| Random half | 55.66% | 47.74% | 68.84% | 72.62% | 61.65% | −36.92% | −17.89% |
+| Information half | 57.41% | 46.75% | 68.73% | 72.85% | 62.24% | −34.23% | −16.39% |
+| Yield half | 45.98% | 52.07% | 67.93% | 71.13% | 58.70% | −41.83% | −21.46% |
+| Reverse information | 46.89% | 51.54% | 62.66% | 67.24% | 50.74% | −48.17% | −23.42% |
+| Weighted 75% | 72.57% | 76.13% | 69.07% | 73.20% | 63.72% | −17.53% | −7.00% |
+| Random 75% | 79.12% | 73.29% | 69.07% | 73.31% | 62.83% | −20.03% | −9.60% |
+| Yield 75% | 69.04% | 78.00% | 68.04% | 73.08% | 62.83% | −23.00% | −10.93% |
+
+Training shares are relative to full practice within each
+order. Time changes compare the median costs of practice
+plus deployment at 50k. Scores are means across orders on
+the same tune problems, with paired 95% intervals resampling
+program groups. No adjustments for multiple comparisons.
+
+Choosing for information alone retained 91.15% of
+distinct primitive operations in correct solutions. Random
+selection kept 89.67% and weighting kept 89.60%. **Why the
+policy works is still open.** At 50k weighting beats random
+by 1.03 points [−0.25, +2.33] and information alone by 0.80
+[−0.49, +2.14]. Maximizing expected labels per attempt gives
+up 2.52 points [+0.97, +4.19] to weighting but costs less.
+Even the 20k rule retains 96.61% of distinct operations.
+Raw label volume and vocabulary coverage alone give a poor
+guide to transfer here.
+
+Reinvest savings for the weighted, random, information and
+yield halves. No 75% version clears the repeat criterion.
+Include the uniform shorter budgets from the linked study
+before deciding what generalizes. Hold dev out.
+
+All decisions replayed from each selected history, all
+first and final grades agreed, and selecting all reproduced
+the full practice searches. A wrapper terminated during the
+first regrade on the second order. Archived the partial
+audit in `interrupted-qd1/` and reran the audits from complete
+search records. Only complete cells enter any comparison.
+See `launch/{practice-new-orders-qd.sh,resume-orders-qd.sh,qdstats.py,qdlive.py,plot-practice-orders.py}`,
+`qd-all.json`, `qd-live-vocab.json` and `audit-qd*.json`.

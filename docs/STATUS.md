@@ -134,11 +134,11 @@ locked test closed.
    loses to spending the savings on double the search
    at 50k on excluded training sources. Check the short
    10k regime. The estimate with heavy reuse is uncertain.
-2. Repeat [choosing the practice set](../hypotheses/traced-choosing-questions.md#first-live-order-2026-12-25-pacific).
-   In the first order the selected half reached 74.57%
-   on tune at 50k vs 74.23% with full practice, with
-   35.38% less CPU and 17.42% less elapsed. Compare
-   reinvesting savings from this choice and from
+2. [Choosing half the practice set](../hypotheses/traced-choosing-questions.md#choosing-half-saves-time-across-orders-2026-12-25-pacific)
+   reached 73.65% on tune vs 73.88% for full practice
+   at 50k across training orders, with 36.44% less CPU and
+   17.90% less elapsed time. Reinvest the savings and
+   compare with random selection and
    [shorter searches](../hypotheses/traced-choosing-what-to-practise.md#what-if-we-reinvest-the-savings).
 3. Check [practice on new inputs](../hypotheses/traced-practising-on-new-inputs.md)
    and [substituting functions by behavior](../hypotheses/traced-choosing-reusable-functions.md)
