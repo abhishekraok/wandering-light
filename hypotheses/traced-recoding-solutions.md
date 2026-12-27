@@ -287,3 +287,56 @@ and deployment submissions. See `launch/dplive.py`,
 `dpc-timing.json`, `dpc-typed.json`,
 `dpc-audit.log` and `launch/plot-counting-solutions.py`.
 2026-12-26 Pacific.
+
+## Before using discarded expressions as lessons
+
+When search merges a new expression with an earlier
+one, their answers agree on the visible examples.
+[Substituting one into the current solution](traced-alternative-fragments.md#equal-columns-hide-some-better-programs)
+has little potential for correcting that solution.
+But this calculation produced two explanations
+for an intermediate result at almost the same time.
+The first one to arrive is disproportionately likely
+to be one the learner already knows. Can the second
+explanation teach a choice the learner missed?
+
+* Reproduce visible-only practice in order zero
+  (25k, lifted, lazy call cache, 10% learned backward
+  steps, refined joins, growing library). Save up
+  to four distinct alternative expressions per
+  retained value from the same computation. Prefer
+  expressions no longer than the retained one and
+  then lower cost. Keep up to 32 distinct replacements
+  per answer. Substitute at one proper subexpression.
+  Check that the original programs, work, updates
+  and final parameters reproduce. Replay additional
+  proposals on whole visible inputs with shared fuel
+  before learning. Never read a grade when fitting.
+* Freeze the vocabulary, its occurrence statistics
+  and the searches. Change the evidence for primitive
+  action costs at the final fit only. Expand learned
+  actions just as in ordinary training. Compare the
+  original choice, the shortest expanded explanation
+  including the original (prefer it on ties), and
+  spreading half of each eligible solution's weight
+  equally across alternate explanations. Keep only
+  replacements which preserve dependence on the same
+  inputs and have at most one more action after
+  expansion. Deduplicate after expansion. Include
+  a mixture control that shuffles the alternate
+  targets across eligible questions (seed 0)
+  while preserving total action counts.
+* Screen on training tune at 10k and 50k. First try
+  the mixture. Predict at least half a point over
+  the original learner at both limits, a positive
+  change on 4+ at 50k and a lead over shuffling.
+  Check the shortest variant against the same test.
+  Before scaling, require at least 10% of submissions
+  to have an eligible alternative, with different
+  action counts on at least 5%. If the first screen
+  fails, keep the original teacher. Otherwise time
+  collection, fitting and deployment against ordinary
+  learning with extra search covering both clocks,
+  on excluded training groups across orders. No dev or
+  test. Files under `checkpoints/learning-value-20261221/`
+  in the main checkout. Prefix `eqa`. 2026-12-27 Pacific.
