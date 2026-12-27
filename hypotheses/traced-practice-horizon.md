@@ -1219,3 +1219,54 @@ the guide digest. Evidence in
 `pub-verified.json`, `launch/pubcheck.py`,
 `documented-commands.log` and `documented-split.log`.
 No new timing or accuracy comparison. 2026-12-26 Pacific.
+
+## Can the learner set its own practice depth?
+
+The first job of a new program learner is often to
+find a way of solving *some* requests it can build on.
+Cap every request too low and we might learn only about
+familiar operations. Spend too long chasing every new
+problem and we could use up the budget before benefiting
+from what we learned. The [previous result](#practice-without-any-solution-metadata-beats-longer-search)
+uses a fixed 25k. [Intermediate difficulty](https://proceedings.mlr.press/v80/florensa18a.html)
+is a useful idea in curriculum learning. Here vary the
+search allowed to the student instead of generating
+goals or [selecting requests](traced-choosing-questions.md).
+The learner can't tell if a submission was correct.
+
+* During a single practice pass target a **60% to
+  75%** rate of producing a program. Start at 4k.
+  After each ordinary doubling batch, double the cap
+  if below this range and halve it if above. Keep
+  it between 250 and 25k. Use the same cap for
+  every request in a batch. Compare a more ambitious
+  75% to 90% submission target, fixed 1k, 4k, 10k
+  and 25k. Include both the early submissions and
+  training cost. Refitting, learned joins and the
+  growing library stay unchanged. No hidden feedback.
+* Screen on training tune over three shuffles. Check
+  the rate and chosen caps against an independent
+  replay. Rebuild the learner and verify the 25k
+  control against the published practice history.
+  Independently grade all deployments. Measure the
+  cost of practice including reading, filtering to
+  visible data and rule discovery. First use 100k
+  deployment. Predict the lower target saves at
+  least 30% in CPU and 20% in elapsed in practice
+  and comes within one point overall, two on 4+.
+  Keep methods meeting these limits, including
+  simple fixed alternatives.
+* A fixed small limit may be just as good. If the
+  100k screen misses, include one reinvestment at
+  150k for methods meeting both practice savings,
+  requiring a tie or better overall and no more than
+  one point lost on 4+, at or below the total of
+  25k practice and 100k deployment. This is a screen
+  on a small deployment where savings are especially
+  valuable. A final comparison needs both clocks on
+  excluded sources with shorter and longer horizons.
+  Require an advantage over fixed short practice
+  there before crediting feedback. No dev or test.
+  Prefix `cpr` under
+  `checkpoints/learning-value-20261221/` in the main
+  checkout. 2026-12-27 Pacific.
