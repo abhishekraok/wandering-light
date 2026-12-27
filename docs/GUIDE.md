@@ -977,6 +977,9 @@ for a historical replay.
 | [Same behavior, different code](../hypotheses/traced-same-function.md) | `als-results.json`, `alf-tune.json` | `alsdiag.py`, `lmpbatch.py`, `alfgrid.py` |
 | [Learning which steps to try while learning functions](../hypotheses/traced-teaching-by-example.md#more-inventions-recovered-with-every-new-teacher) | `xbp-tune.json`, `xbr-results.json`, `xbr-check.json` | `xbpfit.py`, `xbpgrid.py`, `xbrfit.py`, `xbrgrid.py`, `xbrcheck.py` |
 | [Serial learning from examples](../hypotheses/traced-teaching-by-example.md#the-ordinary-solver-learns-the-same-functions-and-saves-work) | `xbs-results.json` | `xbsone.py`, `xbsgrid.py` |
+| [Learning to update an answer](../hypotheses/traced-learning-updates.md#choosing-by-cost-preserves-answers-and-pays-for-discovery) | `ufx-results.json`, `ufc-results.json`, `ufg-results.json`, `ufg-check.json` | `ufx.py`, `ufcgrid.py`, `ufcjob.py`, `ufggrid.py`, `ufgjob.py`, `ufgcheck.py` |
+| [Reusing an update and finding hidden state](../hypotheses/traced-learning-updates.md#changing-what-the-learner-remembers) | `ufp-offers.json`, `ufp-grade.json`, `ufm-results.json`, `ufm-checked.json` | `ufp.py`, `ufpcheck.py`, `ufm.py`, `ufmcheck.py` |
+| [Choosing which compositions to keep](../hypotheses/traced-learning-redundant-compositions.md#different-filters-offer-little-beyond-one-global-profile) | `cra-results.json` | `cra2.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

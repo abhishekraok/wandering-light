@@ -238,6 +238,22 @@ reproduced the archived programs and grades.
    Separately, [learning when to decline](../hypotheses/traced-agreement-across-searches.md#a-cheap-decision-pays-at-equal-and-higher-penalties-on-training-folds)
    can help when errors have a cost. Keep maximizing
    solves for the ordinary task.
+5. **Can the learner discover cheaper algorithms?**
+   [Timing an update before adopting it](../hypotheses/traced-learning-updates.md#choosing-by-cost-preserves-answers-and-pays-for-discovery)
+   saved 10.06% CPU and 10.15% elapsed across
+   repeated streams after discovery. This is for
+   reporting after every item. If the answer discards
+   information, [remembering up to two other
+   quantities](../hypotheses/traced-learning-updates.md#changing-what-the-learner-remembers)
+   recovered 36.67% of the contradictory integer
+   functions with primitive updates. The learner
+   rediscovered how to use a sum and a length for
+   an integer mean. Check the cost of sharing that
+   state among several routines. [Turning updates
+   into new programs](../hypotheses/traced-learning-updates.md#the-additional-solutions-would-all-replace-submitted-programs)
+   would require displacing earlier guesses.
+   [Routing pair filters](../hypotheses/traced-learning-redundant-compositions.md#different-filters-offer-little-beyond-one-global-profile)
+   by request features missed the work target.
 
 Use training-only tune for screening. For claims, pair
 by generating program across orders, give the cheaper

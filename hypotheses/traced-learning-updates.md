@@ -296,3 +296,149 @@ There is no symbolic proof of equivalence.
   any useful incremental computations. No claim
   about solves on new requests. Prefix `ufm`.
   2026-12-27 Pacific.
+
+### Choosing by cost preserves answers and pays for discovery
+
+**The learner used 10.06% less CPU and 10.15% less
+elapsed time including discovery.** It kept 73.08% of
+the proposed updates. It used the original routine for
+the rest, including the one that ran out of fuel.
+All primary results matched on 100% reference coverage.
+So did the longer stress tests wherever the original
+was defined throughout. Fallback after a failed update
+was never invoked. The policy succeeded by declining to
+make some changes in the first place.
+
+![Learned updates after each new item, including the cost of discovering them](../reports/learning-value-20261221/updating-an-answer.png)
+
+| Workload | CPU saving | Elapsed saving |
+|---|---:|---:|
+| Scalar answers, during use | 46.78% | 46.64% |
+| Lists, during use | 4.20% | 4.46% |
+| Entire collection, including learning | 10.06% | 10.15% |
+
+The median elapsed time went from 102.49 s to
+92.08 s including 11.03 s to discover, test and
+select updates. This just clears the 10% bar.
+Across individual pairs the saving was 10.15% to
+10.94% on elapsed and 10.06% to 11.01% on CPU.
+The projected crossover is about 133 batches of
+the workload defined above. These estimates share
+one discovery bill. The per-routine choices depend
+on local timings. The Python interpreter independently
+confirmed every first-batch answer on both routes.
+It charged 63.47% less fuel for scalar answers and
+25.27% less for lists there.
+
+This measures repeated demands for **every prefix
+answer** on programs that search had previously
+found, using generated streams of length 16. The
+baseline reruns those programs from the beginning.
+We have no evidence here of a saving if the caller
+only needs the final answer, of correctness for
+unseen domains, or of a new solve on traced dev.
+
+See `launch/ufgjob.py`, `launch/ufggrid.py`,
+`launch/ufgcheck.py`, `ufg-discovery.json`,
+`ufg-results.json`, `ufg-check.json` and
+`launch/plot-updating-an-answer.py`.
+2026-12-27 Pacific.
+
+### Changing what the learner remembers
+
+**A running mean loses information. The learner
+found an update for the sum, an update for the
+length, and a program that divides them.** On a
+different task it remembered the minimum and maximum
+and subtracted them. The original programs were
+queried as functions throughout. The learner had
+no access to their implementations when choosing
+representations or fitting readouts.
+
+| State choices | Admit an unambiguous state | Learn the readout | Both new panels | Also wider values |
+|---|---:|---:|---:|---:|
+| One integer | 21.67% | 18.33% | 15.00% | 15.00% |
+| Up to two, prefer fewer distinct states | 53.33% | 35.00% | 31.67% | 31.67% |
+| Up to two, random order | 53.33% | 32.78% | 31.11% | 30.56% |
+| Up to two, only primitive updates | 51.67% | 40.00% | 36.67% | 36.67% |
+
+All rates are relative to the **contradictory varying
+scalar functions** on the practice panel. No
+deterministic rule for the current answer and the
+next item can reproduce these observations.
+The second integer accounts for 16.67 points of
+verified recovery using the ranking. Limiting the
+choice to simple updates worked best here. The
+ranking on its own had little value over random
+ordering. The primitive restriction can help because
+only the first three candidates are tried. Every
+test result matched an independent Python rollout.
+
+See `launch/ufm.py`, `ufm-results.json`,
+`launch/ufmcheck.py` and `ufm-checked.json`.
+2026-12-27 Pacific.
+
+### The additional solutions would all replace submitted programs
+
+**The folds could add 2.75 points with perfect choice
+and zero by filling in unanswered requests.** This
+clears the opportunity screen but makes the problem
+one of choosing between competing programs. The
+same discrepancy appears at both search depths.
+
+| Training tune | Original | Union with folds | Union at 4+ | Gain unique to learned updates |
+|---|---:|---:|---:|---:|
+| 10k | 67.70% | 70.45% | 51.33% → 53.10% | +1.03 points |
+| 100k | 72.16% | 74.91% | 61.95% → 63.72% | +1.03 points |
+
+The unique gain excludes primitive and library
+folds and applying the new update without a loop.
+It drops to zero at 4+. All additional answers
+required a transformed list. For example, the
+learned rule for counting zeros, fed the original
+list with each item decremented, counts ones.
+With initial value −1 this implements a count of
+ones minus one. Some apparent wins on related
+questions may only fit by accident. New answers
+require agreement with the Python grader on all
+examples. Every proposed program replayed on the
+visible pairs. Only 25.43% of requests had a
+correct first fold, versus 30.93% with any fold.
+The union using first folds adds only 1.03 points.
+
+See `launch/ufp.py`, `launch/ufpcheck.py`,
+`ufp-offers.json` and `ufp-grade.json`.
+The initial study counted distinct behavior on
+practice inputs. These groups were 92.75% as
+numerous as the distinct program bodies. Weighting
+each group by its number of bodies, its representative
+found a nontrivial update passing both new panels
+for 6.98% by direct learning, 9.30% by counting and
+7.64% by counting with calls, among varying bodies.
+Only the representative was checked on the new panels.
+
+### Before admitting the learned updates to search
+
+Add the new folds as ordinary available functions to
+the original 25k ungraded learner, using the standard
+price 13 for new inventions with no examples. Keep the
+rest of the learned policy unchanged. Let every fold
+compete with other expressions both during synthesis
+and as an answer. Test a caller-specified initial
+value and initialization from the first item. Compare
+adding the successful nontrivial updates against
+adding just the learned steps without a fold, against
+folds of the original and previously learned binary
+operations, and against no addition. Also try the
+two sources of folds together. No new fitting on
+tune. Verify all grades independently.
+
+Start at 10k and 100k on training tune using the same
+order as the opportunity check. Look for at least
+half a point with learned folds over the original
+and over steps alone at one budget, with no loss at
+the other, to compare across training folds. Screen
+before paying for learning. Full costs must include
+the time to find and validate the updates if the
+screen passes. I expect too little benefit given
+the short original answers. Prefix `ufl`.

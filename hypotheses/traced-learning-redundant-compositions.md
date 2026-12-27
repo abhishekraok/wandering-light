@@ -296,3 +296,29 @@ solver still has every original operation.
   mean shuffled at either retention point before
   timing live jobs. Check longer paths separately.
   Prefix `cra`. 2026-12-27 Pacific.
+
+### Different filters offer little beyond one global profile
+
+**Stop before timing.** On training tune, targeting
+99% intact paths gave the routed filter 9.72% of
+all measured work against 9.54% globally and 9.89%
+for shuffled features. At 98% the corresponding
+figures were 25.89%, 30.05% and 21.88%. Neither
+clears the 10% relative improvement over both
+comparisons. At the original 35% cut within the
+unprotected pairs, routing could suppress 18.33%
+of work against 17.24% globally. Both kept 98.88%
+of submitted paths intact, falling to 93.33% for
+paths with four or more non-read operations.
+
+These are profile weights, counting both operand
+slots when applicable. Joins bypass the filter,
+so checking every edge of a final path is conservative.
+The measurements predict neither elapsed time nor
+new solve rates. The first script indexed the
+wrong branch on its high route. Its wrapper also
+left an occupied log name. Neither attempt returned
+a result. Corrected both and repeated from scratch.
+See `cra-screen.log`, `launch/cra2.py`,
+`cra2-screen.log` and `cra-results.json`.
+2026-12-27 Pacific.
