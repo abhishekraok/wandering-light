@@ -521,3 +521,67 @@ Expect a smaller positive difference which still
 misses the original test. Treat this as the same
 experiment with a finer cost grid. No new split or
 mask. Prefix `fu`. 2026-12-26 Pacific.
+
+## Correcting the request helps a learner trained only on failures
+
+For a fixed set of refuted programs, **describe what
+each actually did**. This improved the stack solve
+rate from 66.86% to 67.54% on held-out training
+generators. The gain is clear relative to the
+original labels. Against plain action counts the
+interval still touches zero. Keep using successful
+examples alone when available.
+
+| Demonstrations at 100k | Solve | Comparison | Change in points, paired 95% | 4+ change |
+|---|---:|---|---:|---:|
+| Achieved outputs | 67.54% | Original outputs | +0.68 [0.26, 1.12] | +0.42 |
+| Achieved outputs | 67.54% | Counts alone | +0.67 [−0.05, 1.39] | +1.08 |
+| Matched examples | 67.40% | Original outputs | +0.54 [0.13, 0.95] | +0.47 |
+| Matched examples | 67.40% | Random subset | +0.31 [−0.13, 0.74] | +0.23 |
+| Achieved and passing | 70.63% | Passing alone | −1.49 [−2.09, −0.91] | −1.36 |
+| Matched and passing | 70.79% | Passing alone | −1.33 [−1.90, −0.79] | −0.98 |
+
+The achieved and matched versions retained 99.37%
+and 64.24% of positions respectively. Action counts
+stayed fixed. Relative to the original pairing, the
+achieved version reduced mistakes by 0.36 points,
+at 4.63% more CPU and 4.19% more elapsed. The first
+covering equal-price search at 200k trails by 0.71
+points [−0.36, 1.82], with the learner using 15.26%
+less CPU and 3.46% less elapsed. Hand prices at 400k
+still lead by 5.23 [3.94, 6.54]. No policy met
+the full screen.
+
+Evidence in `launch/fhfit.py`, `launch/fhgrid.py`,
+`relabel-practice.log`, `ff-results.json` and
+`fh-results.json`. Replayed the original practice
+records and independently checked deployments.
+2026-12-26 Pacific.
+
+## Before trying achieved outputs on the typed machine
+
+Test the most promising pairing on another search.
+Keep the above typed split, masks, seeds, controls
+and budgets. Recompute the complete achieved output
+for refuted programs before fitting. Check the same
+change after a single entry search, which gives
+many more refutations. Use the corresponding prior
+only and original labels as controls for each. Also
+combine relabeled half-mask failures with the
+unchanged visible successes. Verify identities,
+examples, labels, unchanged priors and execution.
+Use the retimed uniform grid above, extending it
+if necessary. This is a test of pairing on the
+same evidence, with cost as a separate check.
+
+Predict improvement over using the original task
+at the half mask. Require at least half a point
+and positive paired lower bounds against original
+labels and frequencies plus a 4+ gain. Check
+the same screen separately for the single entry
+and report the difference in practice yield.
+Compare pooling with full successes alone by
+the same rule. Use the original one point and
+4+ screen against the covering uniform solver
+for any fixed cost claim. Prefix `fv` in the
+same evidence folder. 2026-12-26 Pacific.
