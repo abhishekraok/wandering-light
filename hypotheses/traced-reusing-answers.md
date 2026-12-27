@@ -226,3 +226,44 @@ which donor to admit before searching. Stop this line.
 See `launch/ghd.py`, `ghd-analysis.log`, `ghd-results.json`
 and the original `ghv-results.json`. Training only,
 2026-12-26 Pacific.
+
+## Can the same search teach several solutions?
+
+The [interactive teacher](traced-teaching-by-example.md#shared-search-saves-cpu-but-teaches-at-the-same-pace)
+chose examples to let many lessons share a search.
+How often does this happen on natural questions?
+The analogue of [sharing work across database queries](https://www.cs.cmu.edu/~natassa/courses/15-721/papers/sellis88.pdf)
+here is to enumerate a single sequence of programs,
+watch for **every** requested result and let each
+question stop at its own first hit. Unlike importing
+a prior answer as an input this could preserve all
+program choices. At deployment the sequence depends
+on the goal. During the first practice pass with
+fixed prices it is the same for all goals with the
+same starting examples, up to screening.
+
+* Look at the initial 100k verified pass on each
+  training complement in `sfv`. Charge the largest
+  forward effort among questions sharing inputs,
+  then all backward work individually. Treat this
+  as optimistic. One case failing the target test
+  can also change early rejection of a malformed
+  computation, so check parity before any use.
+  Measure potential savings with the normal sort
+  and grouping by sorted input strings alone.
+* Use attempts, the corresponding projected search
+  CPU saving with the backward fraction estimated
+  by attempts and a greedy schedule on eight workers.
+  Include unshareable fit and job costs when
+  projecting practice savings. As a sensitivity,
+  allow a group only if it would save work in
+  practice even with every forward hit handled
+  separately. For deployment check how much remains
+  when the frozen 400k policy must give identical
+  price vectors.
+* Try a live implementation for at least 10% possible
+  CPU savings in practice and 5% on scheduled search,
+  allowing input-only ordering. Stop if dependence
+  on the question or little overlap rules this out.
+  Training only. `kma` under the same checkpoint
+  directory. 2026-12-27 Pacific.
