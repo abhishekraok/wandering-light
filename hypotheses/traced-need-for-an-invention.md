@@ -526,3 +526,74 @@ It does not fund training both policies.
   separate test of using a call versus gaining
   from one even if the screen fails. No new
   search, dev or test. Prefix `nen`. 2026-12-27 Pacific.
+
+## The learner can predict use better than it can choose a solver
+
+**Keep offering the library.** The strongest
+prediction held. When the learned probability
+mass on inventions rose, the solver used
+a call in its answer on 61.10% of requests
+in that group. Elsewhere this was
+26.33%. Library solve gains over prices alone
+were +2.63 and +0.86 points, respectively.
+The difference of +1.77 points [0.09, 3.52]
+is useful for explaining transfer but both
+groups still benefited.
+
+| Use the library when | Selected | Solved | 4+ | Wrong | Search CPU saved | Solves vs random, points |
+|---|---:|---:|---:|---:|---:|---:|
+| Always | 100.00% | 75.13% | 60.11% | 17.65% | — | — |
+| Total mass rises | 26.55% | 74.49% | 58.52% | 18.44% | −1.20% | +0.34 |
+| Largest probability rises | 74.72% | 74.93% | 59.97% | 17.99% | −0.72% | +0.19 |
+| Mass at least half the prior | 80.08% | 74.96% | 59.74% | 17.94% | −0.23% | +0.13 |
+| A call will appear | 35.56% | 75.66% | 60.77% | 18.01% | 5.78% | +1.39 |
+| Correct, breaking ties by CPU | 45.01% | 76.85% | 61.94% | 16.59% | 12.93% | +2.43 |
+
+The last two decisions would require knowing the
+future. Seeing actual use would recover 0.54 points
+[0.25, 0.85] and save 7.91% of executions. The
+mass rule lost 0.63 points [0.02, 1.26] while saving
+only 1.12% of executions. All rules get the second
+learner for free. No new search. See `launch/nen.py`,
+`nen-route.log` and `nen-results.json`.
+2026-12-27 Pacific.
+
+### Can a learner predict the advantage of using a skill directly?
+
+The last comparison predicted demand indirectly.
+Instead learn from paired attempts on earlier
+problems. Use only matched 25k ungraded practice
+requests after the first inventions arrived. Keep
+the same training sources out of both practices
+as in the 100k evaluation. Fit ridge regression
+on the existing visible request features, with
+standardization fitted on practice and penalty
+equal to the number of practice rows. Never
+use solution metadata, grades or deployment
+outcomes to fit a predictor.
+
+* Primary label is the difference in attempts
+  used to submit a candidate, charged the full
+  limit for missing answers. This is the difference
+  in area under the submission curve up to 25k.
+  Compare to predicting use of a call in the
+  answer, change in log effort and difference
+  in executions. Predictors see the same examples.
+* Offer the library on requests predicted to
+  save work. Also compare all rankings at a
+  common 50% rate per held-out fold and order,
+  using only predictions to rank requests.
+  Include the earlier mass ratio at 50%.
+  Resample source groups for paired intervals.
+  Predict the primary rank saves more search CPU
+  than predicting use at 50%, while retaining at
+  least as many solves. Separately compare to
+  always offering the library as above. Require
+  the same screen as before to justify trying a
+  deployable alternative. Report whether the
+  primary predictor can separate positive from
+  negative average solve gains at either threshold.
+* This tests whether past comparisons would
+  provide useful feedback if already available.
+  Training both solvers costs extra. No new
+  search, dev or test. Prefix `neo`. 2026-12-27 Pacific.
