@@ -654,3 +654,146 @@ defining the language split only.
   the same 4+ criterion to credit the inventions.
   No dev or locked test. Prefix `xbd` in the same
   directory. 2026-12-27 Pacific.
+
+## A smaller language recovers most of the gap to the teacher
+
+**Direct teaching closed 80.99% of the gap** on
+excluded training groups at the same deployment
+limit. The pupil solved **68.00%** against 68.37%
+for the original teacher, −0.37 points [−0.83,
+0.06]. This clears the one-point tolerance. It
+takes 11.11% more CPU and 27.53% more elapsed.
+The evidence for a solve improvement at covered
+cost falls short.
+
+The original teacher practised with 25k attempts on
+each visible request. The independent pupil did the
+same, starting with 20.59% fewer choices. The pupils
+that learned from the teacher received only examples,
+argument types and fitted action prices, including
+context weights. We paid for the teacher, generating
+examples, learning from them and deployment. All
+solvers use the same VM and anonymous input features.
+Each removed operation already had an apparent
+alternative on generated examples. This is a favorable
+test of rebuilding missing tools.
+
+![What makes a library portable](../reports/learning-value-20261221/learning-on-a-smaller-machine.png)
+
+* Independent practice in the reduced language
+  reached 66.41% at 100k. Direct teaching gained
+  1.59 points [0.63, 2.57] but added 10.15% elapsed.
+  Independent practice with 150k was the first
+  to cover both clocks. It reached 67.40%.
+  **+0.60 [−0.34, 1.55]** and +0.14 on 4+ with
+  19.02% less CPU and 3.56% less elapsed misses the
+  improvement criterion. Changes by order were
+  +0.73, +0.34 and +0.73 at covered cost. Wrong
+  answers fell from 15.41% to 14.68%.
+* Transferring only prices for shared choices
+  reached 59.73%. Also teaching missing original
+  operations reached 67.01%, +0.37 [−0.67, 1.43]
+  against independent practice with 110k. Teaching
+  inventions directly in addition gained 0.99 points
+  [0.36, 1.63] at 100k, including +1.64 on 4+.
+  Giving the learner without inventions 125k bought
+  67.51%. The gain shrinks to +0.49 [−0.18, 1.15].
+  The two median comparisons overspent elapsed
+  time in one order by 1.19% and 0.09% respectively.
+* Allowing learned operations in later lessons
+  raised recovery on fresh inputs from 73.65% to
+  78.31% of inventions. Of all inventions, 27.03%
+  passed that check and used an earlier lesson.
+  Correct answers using these later calls occurred
+  on 7.48% of requests, counting calls learned
+  with an earlier lesson before fresh testing.
+  But the solve difference vs learning them in
+  parallel was just +0.10 [−0.16, 0.38]. Against
+  the 125k learner with only original operations it
+  was +0.58 [−0.10, 1.28]. Both comparisons against
+  150k independent practice fit in every order.
+
+These are 95% paired intervals by generating program,
+keeping practice orders together. No dev or locked
+test. Where the original solver is available, keep it.
+
+### An earlier lesson unlocks a more general implementation
+
+![Specializing a learned function](../reports/learning-value-20261221/using-an-earlier-lesson.png)
+
+The teacher used its shortcut for `8x + 1`. Neither
+pupil could synthesize that shortcut from its
+examples. But the pupil that learned to multiply
+and increment first could then learn `xy + 1`.
+On an excluded request it set the second argument
+to eight. The direct pupil, the one taught only
+original operations and independent practice all
+left this request unanswered at 100k. The same
+decisions occurred in every order. The computation
+itself appeared during practice. This illustrates
+different ways of representing it.
+
+The figure script checks the lesson trajectories,
+action paths and decisions in each order. See
+`launch/plot-using-an-earlier-lesson.py`.
+All learning histories, weights, examples and final
+grades were checked. See `launch/xbdgrid.py`,
+`launch/xbcfit.py`, `launch/xbcverify.py`,
+`xbd-live.log` and `xbd-results.json`.
+2026-12-27 Pacific.
+
+## Can the pupil choose its own lesson order?
+
+[Teaching the missing operations first](#earlier-lessons-help-the-pupil-learn-later-ones)
+gave the pupil a way to multiply, then a way to
+learn `x × y + 1`. Could the pupil discover an order
+for itself? [Playgol](https://arxiv.org/abs/1904.08993)
+builds up knowledge by first solving its own tasks.
+Here the teacher supplies a shuffled collection of
+functions it would like the pupil to learn, with
+demonstrations as before. The pupil sees no ranking
+of basic versus advanced lessons. The budget is the
+same per question.
+
+* Use the original training tune donor and reduced
+  machine, lesson arguments and fresh tests. Shuffle
+  all missing actions and inventions together. Offer
+  every question up to 2k attempts. **Make every
+  answer that passes teaching available for the next
+  round.** Revisit unresolved questions at a cumulative
+  7k and finally 25k, counting all previous attempts
+  and keeping every example shown. Stop on a teaching
+  success, an expanded proposal that fails to execute
+  or reaching the usual lesson limit while still wrong.
+  Reconsider exhaustion in each new round.
+  Keep all attempts at equal prices.
+  Restore the original order for deployment to compare
+  at the same tie breaking rule.
+* Compare with identical restarts without reuse, and
+  with the 25k continuous and hand-staged comparisons
+  above. As a diagnostic, allow reuse of earlier
+  recovered **original operations only**. This
+  control knows the original partition. Check the
+  policy learned only after the last round. Reproduce
+  every search round from its transcript with the
+  ordinary solver. Use fresh tests only for analysis.
+* Predict five points of additional recovery on
+  inventions over continuous direct teaching, and
+  positive over the restart control. Require both,
+  at most a two-point fall on original choices and
+  agreement on fresh arguments for at least 98% of
+  accepted functions. To credit successive invention
+  over the original operations require a positive gain
+  over the privileged control and successful reuse
+  of earlier inventions in later ones, counting direct
+  copies separately.
+* If this works, compare 10k and 100k deployment on
+  tune, as above. Keep all attempts and costs. Require
+  a half-point gain on average over direct teaching,
+  no more than half a point lost at either limit and
+  a positive change on 4+ to continue to new sources
+  for a solve claim. A recovery-only result merits
+  checking the cheaper acquisition question if CPU
+  or elapsed drops 15% without increasing the other
+  by more than 5%. Prefix `xbe`. No dev or locked
+  test. 2026-12-27 Pacific.

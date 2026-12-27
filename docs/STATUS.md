@@ -173,9 +173,13 @@ reproduced the archived programs and grades.
    [Examples plus usage advice](../hypotheses/traced-teaching-by-example.md#the-pupil-nearly-preserves-solves-but-teaching-takes-time)
    transferred nearly all the utility of a subset
    of the library on the same machine. The time to
-   teach it erased the clear solve advantage. Test
-   whether a learner with *different primitives*
-   can recover it.
+   teach it erased the clear solve advantage. On a
+   [smaller action set](../hypotheses/traced-teaching-by-example.md#a-smaller-language-recovers-most-of-the-gap-to-the-teacher),
+   teaching closed 80.99% of the gap to the original
+   at equal limits. After giving independent practice
+   enough search to pay for that handoff, the gain
+   was uncertain. Test whether pupils can discover
+   a useful order for lessons on their own.
 3. **Can new descriptions of familiar problems teach
    more than new problems?** [An earlier invention
    appears in the origin of 18.75% of new functions](../hypotheses/traced-inventing-small-functions.md#earlier-inventions-change-how-the-solver-expresses-an-answer).

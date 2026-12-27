@@ -920,6 +920,7 @@ for a historical replay.
 | [Lazy evaluation of individual cells](../hypotheses/traced-refining-examples.md#demand-saves-calls-coarse-equality-loses-answers) and [shared values](../hypotheses/traced-selective-reuse.md#shared-value-identities-recover-calls-more-easily-than-time) | `ond-tune.json`, `chs-tune.json` | `ondentry.py`, `ondgrid.py`, `ond-src/`, `chsentry.py`, `chsgrid.py`, `chs-src/` |
 | [Predicting intermediate computations](../hypotheses/traced-predicting-intermediates.md) | `lmx-results.json`, `lms-results.json`, `lmp-reference.json`, `lmp-results.json`, `lml-tune.json` | `lmx.py`, `lms.py`, `lmpslow.py`, `lmp.py`, `lmpbatch.py`, `lmlfit.py`, `lmlive.py`, `lmlgrid.py` |
 | [Teaching functions through examples](../hypotheses/traced-teaching-by-example.md) | `xfs-diagnostic.json`, `xft-tune.json`, `xfu-results.json`, `xfv-tune.json`, `xmg-results.json` | `xfs.py`, `xftfit.py`, `xftverify.py`, `xftgrid.py`, `xfugrid.py`, `xfvgrid.py`, `xmg.py` |
+| [Teaching with shared search](../hypotheses/traced-teaching-by-example.md#shared-search-saves-cpu-but-teaches-at-the-same-pace) and transferring to fewer operations | `xmu-results.json`, `xbc-tune.json`, `xbd-results.json` | `xmufit.py`, `xmugrid.py`, `multicall.py`, `multi-src/`, `xbcfit.py`, `xbcverify.py`, `xbdgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

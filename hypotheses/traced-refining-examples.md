@@ -215,7 +215,7 @@ Pacific.
 ## Before computing an individual value only when needed
 
 Can search defer work without collapsing distinct
-computations? The [earlier restart](#before-refining-example-sets)
+computations? The [earlier restart](#before-refining-example-sets-2026-12-25-pacific)
 used a subset of examples for the entire search until
 a solution failed. The [recent profile](traced-optimizing-inventions.md#little-work-can-be-avoided-by-rejecting-the-first-example)
 suggests that many costly calls come **after** the

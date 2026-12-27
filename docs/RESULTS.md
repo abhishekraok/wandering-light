@@ -481,6 +481,20 @@ joint practice cost less. The [merge command](../experiments/traced_fragments/me
 reproduced the frozen models from saved statistics.
 [Routing](../hypotheses/traced-merging-skills.md#sharing-beats-live-routing-at-covered-cost) · [Smaller exchange](../hypotheses/traced-merging-skills.md#send-counts-first-and-request-details-for-the-winners) · [Figure](../reports/learning-value-20261221/sharing-or-routing.png)
 
+### Teaching a solver with fewer operations
+
+A pupil missing 20.59% of the original choices
+reached **68.00%** on excluded training groups,
+within a point of its teacher at 68.37%. It got
+input and output examples for missing functions
+and fitted prices for when to use them. It had
+the same underlying machine. The missing operations
+were selected for apparent recoverability. Independent
+practice reached 66.41%, or 67.40% with enough extra
+search to cover the handoff. The remaining +0.60
+points [−0.34, 1.55] are uncertain.
+[Costs and comparisons](../hypotheses/traced-teaching-by-example.md#a-smaller-language-recovers-most-of-the-gap-to-the-teacher) · [How one lesson unlocked another](../reports/learning-value-20261221/using-an-earlier-lesson.png)
+
 ## Traced values — learning without an answer archive
 
 **Starting all operations at equal price, learning from first
