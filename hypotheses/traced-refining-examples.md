@@ -184,3 +184,30 @@ deployment. No added grade or training data. Expect the
 ties to disappear. Report the break-even workload at
 equal caps if both deployment clocks improve. Keep the
 original promotion rule. Evidence prefix `ter`.
+
+## Charging the chooser against more search
+
+At 50k, solving on examples chosen using previous
+failures still ties ordinary search at **73.88%**
+on tune. The first ordinary limit covering both median
+bills after fitting is 200k, reaching **75.95%**, with
+69.91% vs 64.60% on 4+. The large jump to coverage
+reflects the time to fit, and a coarse ladder.
+Even 62.5k reaches 74.57%, but does not cover
+elapsed time. Stop at tune.
+
+| Chooser | Solver CPU | Deployment CPU | Deployment elapsed | With fit, CPU | With fit, elapsed |
+|---|---:|---:|---:|---:|---:|
+| Failures | −9.49% | −4.85% | −0.85% | +2.22% | +41.44% |
+| Blend | −10.16% | −7.74% | −3.29% | −0.66% | +39.22% |
+
+Relative to the same 50k ordinary deployment.
+Extrapolating the separate median times, fitting the
+blend breaks even on both clocks after about 13
+deployments. Failures alone take about 50. This
+projection is sensitive to small timing differences.
+Rechecked fit, programs, grades and work in the
+original and rotated timings. See `launch/tercost.py`,
+`pay-chooser-ter.log`, `ter-results.json` and
+`audit-ter*.json` in the same directory. 2026-12-26
+Pacific.

@@ -1383,3 +1383,42 @@ invented function can only start the program.
   against the disabled control before attributing it to
   calling functions. No stack dev or locked test. Prefix
   `tip` under `checkpoints/learning-value-20261221/`.
+
+## Starting with a function recovers most of the typed loss
+
+![Where to call a function in typed search](../reports/learning-value-20261221/first-call-typed.png)
+
+**Keep the primitive learner on both streams.** Letting
+an invented function start a chain closed 96.39% and
+98.86% of the solve deficits of unrestricted calls.
+Neither stream improved over the original learner.
+
+| Call rule, order zero | First goals | New goals | Work inside functions, first | New |
+|---|---:|---:|---:|---:|
+| Original learner | 51.54% | 50.48% | — | — |
+| Learn but never call | 51.54% | 50.37% | — | — |
+| Unrestricted | 47.13% | 45.80% | 34.21% | 36.88% |
+| At the input | 51.38% | 50.43% | 1.13% | 1.23% |
+| At the input, shuffled prices | 51.38% | 50.32% | 1.15% | 1.23% |
+| At the input, separate estimates | 51.65% | 50.37% | 1.13% | 1.22% |
+
+* Prices default to the mean of the component
+  coefficients. Work is the fraction of charged
+  primitive calls spent inside invented functions.
+  Among successful paths, use fell from 13.77% to
+  8.70% and from 16.49% to 11.08%.
+* The change vs unrestricted was +4.26 points
+  [3.30, 5.21] and +4.63 [3.62, 5.64]. Against the
+  original it was −0.16 [−0.69, 0.37] and −0.05
+  [−0.69, 0.59]. CPU changed by −0.95% and +2.33%,
+  elapsed by +0.62% and +3.68%. Intervals pair
+  requests in one fixed order. No speed claim.
+* Checked stock and unrestricted parity, first
+  batch identity, later updates, fully expanded
+  paths, and primitive charges by independently
+  counting executions again. Neither screen passes.
+
+See `launch/{tip-cell.sh,tipgrow.py,tipcheck.py,tipreport.py}`,
+`typed-first.log`, `tip-verify.log`, `tip-orders0.json`
+and `launch/plot-first-call-typed.py` in the same
+directory. 2026-12-26 Pacific.
