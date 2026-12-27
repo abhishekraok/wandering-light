@@ -316,6 +316,12 @@ Extending to 500k there did not buy more solves.
    perfect selection and short probes. [Expanding
    from counterexamples](../hypotheses/traced-learning-predictive-state.md#smaller-fixed-tables-compete-on-numbers-less-on-text)
    helped most for text on the Python machine.
+   [A continuation that separates two histories](../hypotheses/traced-learning-nonlinear-state.md#what-the-predictions-remember)
+   recovers a last item and a clock. Nonlinear
+   updates gained 3.23 points over remembering
+   only the answer but added no procedures to
+   the prior methods. Longer streams exposed
+   missing outputs from the originals.
    [Paying for learning and all original routines](../hypotheses/traced-learning-predictive-state.md#the-cost-of-answering-at-every-step)
    saved 31.93% CPU and 31.70% elapsed against
    direct execution on growing streams. Separate

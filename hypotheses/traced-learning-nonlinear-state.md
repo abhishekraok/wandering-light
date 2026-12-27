@@ -132,3 +132,43 @@ interpretation of the learned coordinates on fresh
 prefixes, plus short concrete illustrations.
 This is a post hoc explanation only. Prefix `wnt`,
 2026-12-27 Pacific.
+
+## What the predictions remember
+
+![A learned recent item and a learned three-step cycle](../reports/learning-value-20261221/what-to-remember.png)
+
+The histories `[2, 6]` and `[3, 4]` both return
+12. After appending 5 they return 30 and 20.
+The solver asked what would happen after appending
+**1**. That answer is exactly the most recent item.
+It learned to multiply this remembered item by
+the new item, then remember the new item. For a
+singleton the original answer is the item itself.
+
+A second procedure returns length rounded down
+to a multiple of three. Predicting answers after
+`[0]` and `[3, 5]` gives the next two phases.
+A step rotates the three predictions, adding
+three to the oldest on its way to the end. Both
+interpretations match **100%** of measured
+coordinates on the fresh prefixes, including their
+probe extensions. The identities describe the
+observed behavior. Equivalence off this support is
+open.
+
+All failures after acceptance were **extra
+answers**. On every fresh prefix where the original
+answered, the student agreed. The earliest missing
+teacher answer was at step 23. Some originals ran
+out of fuel at step 23 or 24. Another encountered
+an empty list at 32. The separate interpreter
+reproduced the missing outputs and replayed the
+symbolic updates on the affected streams. Linear
+predictions use the frozen arithmetic directly.
+The strict scores above stand. The [length-16
+service study](traced-learning-predictive-state.md#the-cost-of-answering-at-every-step)
+does not establish agreement for a longer service.
+
+See `launch/wnt.py`, `wnt-diagnosis.json`,
+`wnt-failure.log` and `launch/plot-what-to-remember.py`.
+2026-12-27 Pacific.
