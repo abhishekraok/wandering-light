@@ -1313,3 +1313,51 @@ workers or memoized evaluations between passes.
   bound, positive 4+ and positive net gain against
   both covering one-pass controls. No dev or locked
   test. Prefix `bq`. 2026-12-26 Pacific.
+
+## Before resuming the actual frontier on typed lists
+
+[Learning while a request waits](#public-retry-reproduces-the-decisions-and-pays-its-way)
+helped the stack machine. [On typed lists](#learning-helps-on-the-second-machine-but-the-restart-costs-too-much)
+the new policy helped the retry, but the restart
+gave away too much work. The simpler state space
+suggests another way to update an unfinished
+computation. Retain a representative path for each
+reached state, together with the operations already
+attempted from it. Recompute priorities for the
+remaining edges under the new policy. This lets the
+learner benefit from the answers to later questions
+without redoing any completed edge.
+
+* Use the same two typed-list training streams,
+  three orders and archived 256-call first passes.
+  Only those first answers teach the final policy.
+  For each deferred request reconstruct the visited
+  states in discovery order. Use their actual values,
+  paths and used moves. Reprice each path and the
+  untried outgoing moves under the final policy,
+  including the relaxed type bound. Keep the first
+  path to each state even if new prices would have
+  preferred a later path. Continue for 1,024 more
+  calls with fresh states treated as usual. No
+  backward moves. Replay every new solution.
+* First, check that rebuilding with unchanged prices
+  reproduces the uninterrupted search with that
+  policy, including tie order, solutions and calls.
+  Compare repricing with this continuation, the
+  archived restart and the stronger single-pass
+  learner which uses its own deeper successes on
+  subsequent questions. Test the same comparisons
+  at 512 then 512. Freeze both schedules in advance.
+  Report first and last halves, 4+, and paired
+  95% intervals by input root across orders.
+* This is an opportunity test with free retention
+  and reordering, comparing the same maximum total
+  function calls per request. Predict a gain from
+  repricing over the restart, but a narrow margin
+  over simply continuing. Only time and store
+  frontiers live if we gain at least 0.50 points
+  over both unchanged continuation and the stronger
+  one-pass learner with 4+ positive, on both goal
+  streams, with a positive lower bound versus
+  unchanged continuation. Prefix `tq`.
+  2026-12-26 Pacific.
