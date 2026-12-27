@@ -400,3 +400,60 @@ where the evidence is strongest.
   investigating a paid replacement. Report it
   separately if more work buys those gains.
   No dev or locked test. Prefix `fh`. 2026-12-26 Pacific.
+
+## A refuted program teaches frequencies but fails to pay for practice
+
+![Refuted programs against fixed and learned controls](../reports/learning-value-20261221/refuted-by-examples.png)
+
+**The learner can start on visible mistakes alone.
+The extra computation matters.** On new requests,
+66.86% solved beats equal prices at the same limit by
+2.13 points [1.01, 3.27]. After giving that solver
+enough search to cover the cost of practice the gain
+is 0.03 [−1.06, 1.15], with −0.33 on 4+. The
+ordinary hand-set solver beats both.
+
+| Policy | Limit | Solve | Wrong | Total CPU s | Elapsed s |
+|---|---:|---:|---:|---:|---:|
+| Equal prices | 100k | 64.73% | 21.72% | 136.14 | 20.34 |
+| Refuted only | 100k | 66.86% | 22.57% | 166.14 | 27.19 |
+| Equal prices | 200k | 66.83% | 21.92% | 205.14 | 29.35 |
+| Hand-set | 400k | 72.77% | 19.58% | 206.41 | 28.88 |
+| Error frequencies alone | 100k | 66.88% | 20.96% | 157.25 | 26.00 |
+| Error labels shuffled within type | 100k | 66.63% | 21.24% | 169.62 | 27.63 |
+| Passing visible checks | 100k | 72.12% | 19.13% | 144.66 | 24.65 |
+| Passing or refuted | 100k | 70.64% | 20.41% | 150.99 | 25.91 |
+
+* Of the practice requests, 32.88% yielded a
+  refuted program, 47.46% passed visible checks,
+  19.40% gave no answer and 0.26% were invalid.
+  The check never needed hidden examples. Every
+  refutation included an actual wrong output.
+* Full pairing changed solve rate by −0.02 points
+  [−0.76, 0.74] against frequencies and +0.23
+  [−0.42, 0.89] against shuffling, which moved
+  99.48% of the labels. Adding errors to the
+  visible successes **lost** 1.48 points
+  [0.90, 2.08] and added 1.28 points of mistakes.
+  These failures are easy to recognize. Keep
+  them separate from earlier answers that met
+  every visible requirement.
+* Relative to the covering 200k control the
+  learner used 19.01% less CPU and 7.34% less
+  elapsed. Solve gains by mask were −0.19,
+  +0.15 and +0.15 points. At 150k the control
+  reached 65.85%, still using less elapsed time
+  and the difference already included zero.
+  Against 400k hand-set search the change was
+  −5.91 [−7.23, −4.61] with 19.51% less CPU
+  and 5.83% less elapsed.
+
+Each time is the median of totals over folds.
+Both controls cover both times on every repeat.
+Verified labels by replay, equal counts across
+the error fits and original equal-price decisions.
+Deployment grades are independently checked. See
+`launch/falsified.py`, `launch/fffit.py`,
+`launch/ffgrid.py`, `teach-contradictions.log`,
+`ff-results.json` and `launch/plot-refuted-by-examples.py`.
+2026-12-26 Pacific.
