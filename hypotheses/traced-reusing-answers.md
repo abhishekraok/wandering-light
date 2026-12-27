@@ -267,3 +267,33 @@ same starting examples, up to screening.
   on the question or little overlap rules this out.
   Training only. `kma` under the same checkpoint
   directory. 2026-12-27 Pacific.
+
+## The questions share data but rarely share expensive search
+
+**Leave practice independent.** An exact match
+of inputs exposes 42.04% of practice questions to
+sharing. Even the optimistic projection saves only
+7.85% of total practice CPU, including fitting.
+Preserving the original ordering drops that to
+4.86%. During deployment conditioning on the
+requested outputs changes the program prices.
+Only 0.88% of requests could share a chart even
+after reordering inputs.
+
+| Eligible groups | Attempts saved | Scheduled search saved | CPU saved including other job costs |
+|---|---:|---:|---:|
+| Practice, existing ordering | 8.35% | 7.13% | 4.86% |
+| Practice, input ordering | 13.45% | 11.52% | 7.85% |
+| Practice, only misses in forward search | 8.21% | 7.80% | 5.31% |
+| Deployment, input ordering | 0.28% | 0.10% | 0.09% |
+| Deployment, also ignore prices | 8.75% | 7.27% | 6.22% |
+
+The last line ignores different search orders.
+It cannot preserve the solver. Scheduled search
+uses original CPU per request split in proportion
+to attempts, assigning each group to the earliest
+available worker. These figures project savings
+before accounting for any overhead. No new
+solver or grades. See `launch/kma.py`,
+`kma-projection.log` and `kma-report.json`.
+2026-12-27 Pacific.
