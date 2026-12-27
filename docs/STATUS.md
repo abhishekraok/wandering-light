@@ -230,6 +230,12 @@ Extending to 500k there did not buy more solves.
    The comparison learner answered most of those
    requests too. The suggested removal experiment
    [lacked matched controls](../hypotheses/traced-inventing-small-functions.md#do-new-inventions-actually-descend-from-earlier-ones).
+   [Withdrawing one used function at a time](../hypotheses/traced-need-for-an-invention.md#most-used-functions-are-replaceable-with-a-larger-cost-inside-a-composition)
+   cost a solve in 8.22% of tests on correct
+   answers, compared to 0.00% for a similar
+   unused function. Most lost solves involved
+   composition. Test whether the learner can
+   identify these functions during practice.
    Try teaching with alternative encodings found in
    the same computation. Compare with recoding the
    original program and with more ordinary search.

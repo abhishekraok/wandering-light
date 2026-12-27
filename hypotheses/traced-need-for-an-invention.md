@@ -57,3 +57,107 @@ for a used function than a comparable unused one.
   to keep. No dev or test. Records under
   `checkpoints/learning-value-20261221/`, prefix
   `nei`. 2026-12-27 Pacific.
+
+## Most used functions are replaceable, with a larger cost inside a composition
+
+![Withdrawing one learned function at a time](../reports/learning-value-20261221/necessary-inventions.png)
+
+Correct answers used a learned function in **38.50%**
+of cases. Disabling a single one cost the solve for
+**3.29% of originally correct answers**, or **2.48%
+of all requests**. A request qualifies if at least
+one of the individual removals loses its solution.
+Of these cases, **86.27%** combined the call with
+other operations. On 4+ requests the corresponding
+share of all requests is 3.09% and composition
+accounts for 95.45% of the losses. With 25% more
+proposals the shares of all requests fall only to
+2.34% overall and 2.90% on 4+.
+
+As an example, a learner invented a function that
+removes duplicates and sorts. It then took the
+first five items of that result on a new request.
+In the middle order, removing the function left
+no answer, even after the larger search. In
+the other orders, the solver wrote out the two
+operations separately and still solved. Necessity
+here depends on the search and the order of
+learning.
+
+| Delete one distinct function per answer, tested separately | Solve lost at 125k | At 156.25k |
+|---|---:|---:|
+| Used | **8.22%** | **7.62%** |
+| Matched unused | 0.00% | 0.05% |
+| Used as the only operation | 4.02% | 4.02% |
+| Part of a composition | 9.71% | 8.90% |
+| At the final step | 5.14% | 5.14% |
+| Below the final step | 11.78% | 10.49% |
+
+The table conditions on originally correct
+answers and weights each distinct used function
+in each answer once. The primary paired difference
+is **+8.22 points [6.44, 10.14]** and after extra
+search **+7.57 [5.86, 9.42]**. For the former,
+6.67% returned a wrong replacement and 1.55%
+ran out of answers. One difficulty is
+preferring the right explanation when several
+fit. Originally wrong answers became correct in
+10.46% versus 0.00% of the corresponding deletions,
+10.87% versus 0.20% with extra work. Neither
+percentage estimates a policy for knowing when
+to delete a call.
+
+All original replays on the affected cohort
+matched. Matching covered 100% by signature.
+47.23% had the same price and 72.91% the same
+length in primitives. Within the exact-price
+subset, the excess loss at 125k was +9.85 points
+[7.24, 12.68]. This intervention freezes other
+prices, including the contribution of the removed
+definition to normalization. No claim about
+retraining without access to the definition.
+
+See `launch/nei.py`, `launch/neieffects.py`,
+`launch/plot-necessary-inventions.py`,
+`nei-fold0.json`, `nei-fold1.json`, `nei-fold2.json`,
+`nei-effects.json`, `where-inventions-matter.log` and
+`nei-analyze.log`. 2026-12-27 Pacific.
+
+### Can practice predict which functions will matter later?
+
+If downstream computations are where a call is
+least replaceable, favor the ones that practice
+used inside other computations. Contrast with
+[retention by recent use](traced-retiring-functions.md#before-measuring-later-demand-2026-12-26-pacific)
+and with the original compression score.
+
+* Reconstruct each ungraded submission using only
+  its own active menu. Expand old local references
+  before looking for each final pattern, including
+  its exact argument sharing. Count at most once
+  per question. Record whether it occurs inside
+  some larger expression and the distinct parent
+  operations and argument positions where this
+  happened. Use no grades, assessment inputs or
+  knowledge of later deletions in building rankings.
+* On each final library rank by number of different
+  parent contexts, or number of internal uses.
+  Break ties by the other quantity then original
+  rank. Compare with original rank, total usage,
+  size alone, presence in a recent submission and
+  expected random retention. Compare the first
+  25% and 50%. The primary measure is the share
+  of used-function deletions costing a solution
+  that a half-size library would cover. Check all
+  used functions, wrong answers repaired by deletion
+  and 25% more attempts separately. Report by
+  practice order. This ranking study uses the
+  interventions already measured, with no claim of
+  gains from deploying a smaller library.
+* Require a five point improvement over the
+  original rank at half size with a positive
+  paired lower 95% bound grouped by generating
+  program and positive differences in each order
+  to try the new ranking in search. Otherwise keep
+  the existing compression rule. Prefix `nep`.
+  Training only, 2026-12-27 Pacific.
