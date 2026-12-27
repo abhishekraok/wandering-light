@@ -861,7 +861,9 @@ for a historical replay.
 | [Retry timing and alternative prices](../hypotheses/traced-unfinished-requests.md#waiting-two-updates-retains-most-of-the-improvement) | `aging-ub-results.json`, `aging-uq-results.json`, `uc-results.json`, `uh-results.json` | `age_curve.py`, `price_change.py`, `later_calls.py` |
 | [Teaching with delayed answers](../hypotheses/traced-unfinished-requests.md#the-middle-first-pass-is-worth-checking-at-equal-cost) | `uf-results.json`, `ur-results.json`, `us-results.json` | `ufgrid.py`, `urgrid.py`, `usgrid.py`, `follow_misses.py`, `limited_delay.py` |
 | [Transfer and matched practice](../hypotheses/traced-remembering-skills.md) | `bt-results.json`, `bg-results.json`, `bd-results.json` | `backward_transfer.py`, `btmix.py`, `balanced.py` |
-| [Combining independent learners](../hypotheses/traced-merging-skills.md) | `bm-results.json`, `bx-results.json`, `br-results.json`, `bpub-verified.json` | `merge_skills.py`, `bmgrid.py`, `short_exchange.py`, `brgrid.py`, `public_merge.py` |
+| [Combining independent learners](../hypotheses/traced-merging-skills.md) | `bm-results.json`, `bx-results.json`, `br-results.json`, `bs-results.json`, `bpub-verified.json` | `merge_skills.py`, `bmgrid.py`, `short_exchange.py`, `brgrid.py`, `share_counts.py`, `bsgrid.py`, `public_merge.py` |
+| [When errors teach useful operations](../hypotheses/traced-learning-from-mistakes.md) | `mp-results.json`, `ff-results.json`, `ft-results.json` | `mpgrid.py`, `falsified.py`, `fffit.py`, `ffgrid.py`, `ftlive.py`, `ftcheck.py` |
+| [Deciding whether to submit an answer](../hypotheses/traced-agreement-across-searches.md#can-the-same-knowledge-reduce-errors-without-giving-up-the-solve-gain) | `rk-results.json`, `ri-results.json`, `rj-results.json`, `rvd-results.json` | `trust_filter.py`, `risk_sweep.py`, `trust_paid.py`, `rjgrid.py`, `trust_dev.py`, `rvdgrid2.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

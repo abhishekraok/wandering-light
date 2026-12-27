@@ -39,6 +39,16 @@ reuses a list operation inside an integer transformation.
 
 [Costs](../reports/traced-open-search-20261220/cold.png) · [Record](../hypotheses/traced-counterexample-teacher.md#training-and-one-dev-pass) · [Replication](GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
 
+**Recognizing likely errors can help if abstaining is free.**
+On the archived one-pass traced dev answers a predictor trained
+on the first practice search reduces wrong answers from 22.33%
+to 15.83%. The solve rate falls from 67.50% to 66.17%.
+For equal reward and penalty the net gain over submitting all
+fits is 5.17 points [2.56, 7.93]. Compared with the unfiltered
+corrected learner it is 2.50 [−1.52, 6.42]. Keep the original
+submission rule for maximum solves.
+[Figure](../reports/learning-value-20261221/deciding-on-dev.png) · [Paired results and cost](../hypotheses/traced-agreement-across-searches.md#a-frozen-rule-avoids-errors-on-dev-at-a-cost-in-solves)
+
 ## Traced values — transfer at longer budgets
 
 **69.50% vs 66.50% on traced dev at the same 1M attempt ceiling**,

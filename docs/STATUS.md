@@ -134,22 +134,25 @@ at 64.50%. The budgets differ. See the [run guide and evidence index](GUIDE.md#r
 The [public commands](../hypotheses/traced-practice-horizon.md#guide-commands-reproduce-the-short-dev-results)
 reproduced the archived programs and grades.
 
-1. **When is another try useful?** A later learner
-   [solves earlier misses](../hypotheses/traced-unfinished-requests.md#transfer-survives-removing-relatives-the-scheduling-win-does-not)
-   more often on unrelated requests, yet the extra
-   search erases the fixed-cost win. [Two updates](../hypotheses/traced-unfinished-requests.md#waiting-two-updates-retains-most-of-the-improvement)
-   retain about 85% of the improvement. Compare
-   [learning from the harder answers](../hypotheses/traced-unfinished-requests.md#before-paying-for-the-second-pass-on-fresh-generators)
-   with spending the same amount on one pass. Include
-   the cost and accuracy of later deployments.
-2. **Can separate learners share their knowledge?**
-   [Combining their statistics](../hypotheses/traced-merging-skills.md#pooling-knowledge-helps-existing-specialists)
-   reproduced the search prices from unlimited replay
-   of the same trajectories. Joint practice costs
-   less and changes what they learn. Check [the cost
-   of routing to individual specialists](../hypotheses/traced-merging-skills.md#before-routing-to-specialists-in-a-live-search)
-   and [how much evidence they need to send](../hypotheses/traced-merging-skills.md#before-exchanging-just-enough-evidence)
-   before recommending pooling to existing learners.
+1. **Can a learned search rule save work reliably?**
+   [Retrying after learning from later requests](../hypotheses/traced-unfinished-requests.md#no-clear-gain-from-delaying-unrelated-work)
+   improves an individual retry, yet a single longer
+   pass is competitive on unrelated work. Reuse the
+   same difficulty and cost controls for proposals
+   that can retain a search in progress cheaply. Count
+   peak memory and both times, and test whether the
+   extra correct answers outweigh extra errors.
+2. **What makes shared knowledge useful?**
+   [Combining independently trained solvers](../hypotheses/traced-merging-skills.md#sharing-beats-live-routing-at-covered-cost)
+   beats routing to a specialist with more search.
+   The [public merger](../experiments/traced_fragments/merge.py)
+   reproduces the experimental policies. [Counts
+   with request context](../hypotheses/traced-merging-skills.md#context-crosses-between-learners-that-keep-their-own-functions)
+   helped even across separate libraries. Counts
+   alone did little. Test whether an exchange during
+   practice changes what the solvers can discover.
+   Keep histories disjoint, count communication and
+   compare to practising together from the outset.
 3. **Can new descriptions of familiar problems teach
    more than new problems?** [An earlier invention
    appears in the origin of 18.75% of new functions](../hypotheses/traced-inventing-small-functions.md#earlier-inventions-change-how-the-solver-expresses-an-answer).
@@ -164,12 +167,13 @@ reproduced the archived programs and grades.
 4. **When should the learner ignore mistakes?**
    [Substituting alternatives from the same search](../hypotheses/traced-alternative-fragments.md#equal-columns-hide-some-better-programs)
    and [judging two searches](../hypotheses/traced-agreement-across-searches.md#even-a-good-judge-would-struggle-to-buy-half-a-point)
-   leave little room for gains. Separate the harm of
-   submitting a wrong program from the effect of
-   training on it. Compare [the same errors as evidence
-   for new functions and primitive prices](../hypotheses/traced-learning-from-mistakes.md).
-   Include how the decision changes when incorrect
-   answers have a cost.
+   leave little room for gains. [Learning from
+   visible failures alone](../hypotheses/traced-learning-from-mistakes.md#a-refuted-program-teaches-frequencies-but-fails-to-pay-for-practice)
+   barely ties extra search. Check the relabeling
+   and typed-list follow-ups before revisiting this.
+   Separately, [learning when to decline](../hypotheses/traced-agreement-across-searches.md#a-cheap-decision-pays-at-equal-and-higher-penalties-on-training-folds)
+   can help when errors have a cost. Keep maximizing
+   solves for the ordinary task.
 
 Use training-only tune for screening. For claims, pair
 by generating program across orders, give the cheaper

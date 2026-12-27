@@ -472,3 +472,66 @@ on saved outputs. See `launch/trust_paid.py`,
   answers. If the primary fails, report the limitation
   and leave the rule fixed. No locked test. Prefix
   `rvd`. 2026-12-26 Pacific.
+
+## A frozen rule avoids errors on dev at a cost in solves
+
+![Correct, wrong and unanswered on traced dev](../reports/learning-value-20261221/deciding-on-dev.png)
+
+**For solve rate, keep the first answer.** If a
+mistake costs as much as a solve is worth, recognizing
+uncertainty adds 5.17 points [2.56, 7.93] of net
+value to the one-pass learner. It gives up 1.33
+solve points and avoids 6.50 of mistakes. The
+primary recommendation test missed. Against
+the unfiltered corrected learner the net gain of
+2.50 [−1.52, 6.42] is inconclusive.
+
+| Search and policy | Penalty | Solve | Wrong | No answer | Correct among submitted | Net value |
+|---|---|---:|---:|---:|---:|---:|
+| One pass, submit all | Equal | 67.50% | 22.33% | 10.17% | 75.14% | 45.17% |
+| One pass, decide | Half | 67.33% | 20.17% | 12.50% | 76.95% | 57.25% |
+| One pass, decide | Equal | 66.17% | 15.83% | 18.00% | 80.69% | 50.33% |
+| One pass, decide | Double | 61.17% | 10.50% | 28.33% | 85.35% | 40.17% |
+| Corrected, submit all | Equal | 65.00% | 17.17% | 17.83% | 79.11% | 47.83% |
+| Corrected, decide | Equal | 64.33% | 15.33% | 20.33% | 80.75% | 49.00% |
+| Fixed 1.25M, submit all | Equal | 64.17% | 24.67% | 11.17% | 72.23% | 39.50% |
+
+Net value is the solve rate less the wrong rate
+times the penalty. Compare only rows with the same
+penalty. The last column below gives the difference
+from the corrected learner trained with its own
+acceptance predictor.
+
+| Penalty | Gain over always submitting | Over fixed | Over unfiltered corrected | Over filtered corrected |
+|---|---:|---:|---:|---:|
+| Half | +0.92 [0.17, 1.72] | +5.42 [2.27, 8.62] | +0.83 [−2.11, 3.86] | +0.67 [−2.27, 3.69] |
+| Equal | +5.17 [2.56, 7.93] | +10.83 [6.20, 15.40] | +2.50 [−1.52, 6.42] | +1.33 [−2.71, 5.25] |
+| Double | +17.33 [10.53, 24.20] | +25.33 [16.89, 33.70] | +9.50 [2.10, 16.67] | +5.50 [−1.19, 11.96] |
+
+* At half cost the filtered learner still improves
+  solves by 2.33 points [0.32, 4.52] over corrected
+  search but adds 3.00 [0.35, 5.65] of errors. At
+  double cost the net advantage over unfiltered
+  corrected search clears the bar. With the same
+  option on both sides, no penalty clearly favors
+  one training curriculum.
+* Fitting and applying the decision added 0.33 CPU
+  seconds and 0.35 elapsed to the recorded single
+  pass. Total medians still saved 5.27% CPU and
+  20.91% elapsed versus unfiltered corrected search,
+  26.81% and 14.04% versus fixed. This prices a
+  separate decision on the archived searches. The
+  original unfiltered results were known in advance.
+* The first run stopped before fitting. Its loader
+  expected a training row for every ID in the file.
+  The full file includes the distinct tuning slice.
+  Applied the original mining split when projecting
+  examples and used fresh output names. The predictor
+  code and thresholds are unchanged. No tuning row
+  contributed to a fit. Decisions across repeats,
+  original grades and payload hashes all agreed.
+
+See `launch/trust_dev.py`, `launch/rvdgrid2.py`,
+`dev-acceptance.log`, `rvd-results.json`,
+`rvd0-coarse.fit.log` for the stopped attempt and
+`launch/plot-deciding-on-dev.py`. 2026-12-26 Pacific.

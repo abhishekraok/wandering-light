@@ -457,3 +457,67 @@ Deployment grades are independently checked. See
 `launch/ffgrid.py`, `teach-contradictions.log`,
 `ff-results.json` and `launch/plot-refuted-by-examples.py`.
 2026-12-26 Pacific.
+
+## Partial failures also teach a different search algorithm
+
+**The information transfers. The fixed-budget advantage
+is unclear.** On typed function chains, learning only
+from refuted paths gained 2.80 points [1.52, 4.08] at
+the same call limit. Counting actions alone gained
+2.77 [1.60, 4.01]. The main comparison against
+a longer search changed solves by −0.71
+[−1.84, 0.39] and lost 0.34 points on 4+. This is
+the same pattern as on the stack machine.
+
+| Practice signal | Call limit on new roots | Solve | 4+ | Total CPU s | Elapsed s |
+|---|---:|---:|---:|---:|---:|
+| None | 1024 | 42.77% | 8.92% | 20.51 | 2.99 |
+| Refuted paths | 1024 | 45.57% | 13.21% | 24.50 | 3.53 |
+| Frequency of refuted actions | 1024 | 45.53% | 12.69% | 24.08 | 3.46 |
+| Shuffle within type | 1024 | 45.21% | 12.64% | 24.46 | 3.57 |
+| Match a single entry first | 1024 | 45.04% | 15.27% | 25.05 | 3.65 |
+| Full successes | 1024 | 48.19% | 16.87% | 24.44 | 3.58 |
+| None | 1280 | 44.15% | 10.63% | 24.70 | 3.50 |
+| None | 1536 | 46.28% | 13.55% | 28.60 | 4.07 |
+
+* Only 8.83% of practice requests supplied a
+  refutation, 22.23% a full success. Starting with
+  one entry raised the refutation rate to 35.04%
+  with no clear overall improvement. The paired
+  advantage of using the actual request was 0.04
+  [−0.64, 0.71] over frequencies and 0.35
+  [−0.18, 0.92] over shuffling, which moved 81.92%
+  of the labels.
+* At 1280 the failure learner saved 0.82% CPU
+  and took 0.88% more elapsed. It gained 1.42
+  points [0.18, 2.66]. The next control covered
+  both clocks in each order, with the learner
+  using 14.34% less CPU and 13.28% less elapsed.
+  Changes by seed were −1.38, −0.43 and −0.32
+  points. There is a large gap between these
+  controls.
+
+Replayed practice and evaluation with an independent
+executor. Checked root separation, masks, donors,
+frozen arrays and decisions. Typed results are from
+the discovery split alone. See `launch/ftlive.py`,
+`launch/ftgrid.py`, `launch/ftcheck.py`,
+`typed-failure-teacher.log`, `ft-timing.json`
+and `ft-results.json`. 2026-12-26 Pacific.
+
+## Before narrowing the typed cost comparison
+
+The previous result depends on less than 1% elapsed.
+Retime the failure learner and both of its neighbors
+in the same bundle. Keep all settings, orders and
+the original screen. Include intermediate limits
+1344, 1408 and 1472, which give a 6.25% step relative
+to the base limit. Retime frequencies and successes
+and include 1024 for reference. Use the first control
+covering both medians for each learner, verifying
+exact decisions against the earlier repetitions.
+Check the next larger limit as a sensitivity too.
+Expect a smaller positive difference which still
+misses the original test. Treat this as the same
+experiment with a finer cost grid. No new split or
+mask. Prefix `fu`. 2026-12-26 Pacific.

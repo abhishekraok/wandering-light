@@ -413,3 +413,58 @@ required transferring details of those functions.
   what constitutes useful knowledge, with no claim
   to privacy. Training only. Prefix `bs`.
   2026-12-26 Pacific.
+
+## Context crosses between learners that keep their own functions
+
+![Operation counts with and without request context](../reports/learning-value-20261221/knowledge-in-context.png)
+
+**Share when operations helped.** Sending counts
+alone was cheap and gave essentially the original
+behavior in aggregate. Sending the additional
+statistics of the requests that elicited those
+operations helped even when each partner kept
+its own library. Neither case transferred a
+function definition.
+
+| What partners exchange | Search | Solve | 4+ | Wrong | CPU s | Elapsed s | Compressed savings |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Nothing, route | 125k | 73.66% | 57.49% | 19.11% | 199.71 | 33.51 | — |
+| Primitive counts | 100k | 73.52% | 57.49% | 18.57% | 186.23 | 32.38 | 99.71% |
+| Counts and request moments | 100k | 74.44% | 58.66% | 18.41% | 191.07 | 33.20 | 34.84% |
+| Share everything, combine | 100k | 74.90% | 59.18% | 18.09% | 185.52 | 32.14 | reference |
+
+* With context, sharing improved on the covering
+  control by **0.78 points [0.22, 1.34]** and on
+  4+ by 1.17 [0.14, 2.24]. Wrong answers fell
+  0.70 points [0.16, 1.24]. The solve gains were
+  0.63, 1.17 and 0.54 across orders. CPU fell
+  4.32% and elapsed 0.93% at the medians. In
+  one order elapsed exceeded the control by
+  0.37%. At 110k, the previous step, the gain
+  was 0.88 points [0.33, 1.43].
+* Against counts alone, adding context gained
+  0.93 [0.42, 1.45]. The change on A was +0.77
+  [−0.14, 1.69] and on B +1.05 [0.48, 1.65].
+  Counts versus no sharing at 125k changed overall
+  solves by −0.15 [−0.69, 0.39], with −0.55
+  on A and +0.17 on B. At equal limits the overall
+  difference from counts was 0.00 [−0.53, 0.52].
+* When partners can pool definitions too, keep
+  the [complete merge](#sharing-beats-live-routing-at-covered-cost).
+  The protocol with context lagged by 0.45
+  points [−0.92, 0.02] and consumed 2.99% more
+  CPU and 3.29% more elapsed. It was close to
+  the earlier controlled swap of primitive prices,
+  +0.08 [−0.21, 0.38]. Raw savings were 99.82%
+  with counts and 69.29% with context. No actual
+  network, privacy guarantee or latency estimate.
+
+Verified each predictor against independent logits
+from pooled primitive statistics and the corresponding
+local function scores. Prices, routes, invocations
+and grades checked. Used the existing timing grid
+for earlier controls and extended it to 125k live.
+See `launch/share_counts.py`, `launch/bsgrid.py`,
+`single-packet.log`, `bs-results.json` and
+`launch/plot-knowledge-in-context.py`.
+2026-12-26 Pacific.
