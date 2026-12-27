@@ -149,3 +149,42 @@ See `launch/{buckets.py,cxmodel.py,cxunit.py,cxtest.py,ctxtr.py,cxtlive.py,cxtch
 `cx-results.json`, `cxt-pooled.json`, `cxt1-recheck.json`,
 `cxt2-recheck.json` and `launch/plot-conditional-counts.py`.
 No dev or locked test.
+
+## New combinations explain the excess surprise
+
+![Where the forecasting error comes from](../reports/learning-value-20261221/surprise-in-context.png)
+
+**Favor predictors that can use a familiar action in a
+new context.** On the stack, 42.01% of primitive events
+are absent from the most specific matching group despite
+appearing earlier elsewhere. The nested counts add
+29.09% of global counting's log loss on these events
+alone. The saving on other events covers only 15.86%.
+The ridge learner improves on both slices. These
+contributions use total global log loss as denominator
+and round independently.
+
+* Nested counts improve the chance of outranking a random
+  primitive from 88.04% to 90.45% on the stack, from 74.68%
+  to 85.54% on lists and from 75.93% to 85.53% on changed
+  lists. Yet their log loss goes up 13.22% on the stack.
+  On lists, savings on other events just cancel the extra
+  surprise. Net changes are −0.55% and −0.36%, with both
+  paired intervals crossing zero. On 4+ the changes are
+  +16.58%, +9.88% and +5.59%. Ranking measures how many
+  alternatives an action beats. It can miss a large
+  increase in what one necessary step costs.
+* Adaptive mixing helps vs global counts, lowering loss
+  6.37%, 16.80% and 16.96% and improving rank in all
+  streams. It still costs 17.48% more log loss than ridge
+  on the stack. Stop before the live test.
+
+The predictor sees **the same submissions** across methods,
+including mistakes. This locates a prediction failure.
+The live searches collect different data, so attributing
+their entire solve gap to this error would require an
+intervention. The reference updates use richer features
+as well as a different estimator. Checked stream digests,
+expansion and batch boundaries. See `launch/cxforecast.py`,
+`cx-forecast.json` and `launch/plot-surprise-in-context.py`.
+2026-12-26 Pacific.
