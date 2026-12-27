@@ -196,3 +196,104 @@ to make these the **same lesson**.
   in case the reference programs fail there.
   These remain comparisons of learning, with
   no speed claim. Prefix `way`. 2026-12-27 Pacific.
+
+## Sharing differences improves recovery with less search
+
+**Subtract the first value before learning a
+response.** Responses that differ only by a constant
+now need the same program. This used 68.79% fewer
+attempts and improved recovery on the wider inputs
+from 32.26% to 40.32% **without calling the teacher
+on new symbols**. The old one-example adjustment
+did not help the [original synthesis benchmark](traced-learning-analogies.md#adjustment-missed-every-unanswered-request).
+It helps here because different contexts often ask
+for the same change.
+
+| Treatment | Distinct lessons relative to direct | Attempts relative to direct | Entry fit | Familiar | Wide | Stress |
+|---|---:|---:|---:|---:|---:|---:|
+| Direct | 100.00% | 100.00% | 62.81% | 33.87% | 32.26% | 28.23% |
+| Borrow any missing fit after search | 100.00% | 100.00% | 75.88% | 44.35% | 40.32% | 36.29% |
+| Center before learning | 29.15% | 31.21% | 76.88% | 45.16% | 40.32% | 36.29% |
+| Also normalize scale | 22.11% | 26.39% | 74.87% | 42.74% | 37.10% | 33.87% |
+| Center and pool budgets | 29.15% | 52.77% | 76.88% | 45.16% | 40.32% | 36.29% |
+| Scale and pool budgets | 22.11% | 53.78% | 73.87% | 41.94% | 36.29% | 33.06% |
+
+Entry fit is over the original distinct response
+functions. The last three columns require the
+**entire** procedure to pass all preceding panels
+from familiar onward. Stress requires length 24
+at magnitudes up to 100. The original program
+itself was available throughout that panel for
+84.68% of procedures. Centering gained 8.87
+points and lost 0.81 on wide. Borrowing after
+search lost none. We checked wider teacher
+responses when available after freezing the
+solutions. No merged group disagreed there.
+Direct reproduced the earlier fits and attempts.
+
+See `launch/wayretry.py`, `way-transfer.log` and
+`way-results.json`. The initial `launch/way.py`
+failed while joining contexts loaded from JSON
+as lists to tuples in the final divergence check.
+See `way-response.log`. Fixed the conversion and
+ran the complete comparison again. 2026-12-27 Pacific.
+
+### Before checking which hidden states overlap
+
+Use the **same fresh panels** for all continuations,
+including short probes on the new symbols, centered
+programs with no probes, and the [earlier shared
+summaries](traced-learning-updates.md#changing-what-the-learner-remembers).
+Use their archived practice decisions. Compare
+also with singletons. Keep the fixed alphabet
+and the wider symbols separate. Check the rate of
+agreement in the intersection and what each adds
+on the routines with contradictory raw updates.
+I expect the two approaches to remember different
+quantities, with at least five points unique
+to each on those contradictory routines. Score
+only full exact traces, counting undefined
+reference prefixes as failures. Prefix `waz`.
+
+### Before charging for the learned algorithms
+
+* Reuse the job in which every procedure must
+  answer after every symbol. Request all varying
+  list-to-integer routines, including those where
+  learning fails. Use synchronized independent
+  streams of length 16, known alphabet from −50
+  to 50. Compare original execution, learned
+  singleton updates with counting and learned
+  predictive states. Recompute unchanged originals
+  as needed. Charge both learners for processing
+  the previously submitted programs, discovering
+  rules, validation, precomputing their finite
+  symbol tables and starting the service.
+* The state learner queries the short contexts
+  for **all symbols** up front. There is no need
+  for symbolic extrapolation given access to the
+  teachers and a known finite alphabet. The
+  singleton learner gets to precompute the answer
+  on each symbol too. Use the same original
+  programs and the common native graph for their
+  execution and the learned singleton updates.
+  Give the linear state transition a native
+  implementation with checked integer arithmetic.
+  This comparison includes the effect of using a
+  specialized executor.
+* Validate both learners on practice and a
+  separate length 16 wide panel, keeping the
+  rest unchanged. Validate the native predictions
+  against Python state updates. Run a pilot then
+  128 fresh batches per order, width 64, rotating
+  process order three ways. Compare wall and CPU
+  medians and individual orders. Include all
+  failed discovery and all outputs including
+  unavailable ones. Require all traces identical.
+  Expect 10% lower time on both clocks with
+  discovery relative to original execution, and
+  look for 5% savings over singleton updates.
+  Report any effect of which procedures are
+  accelerated. This is an evaluation of service
+  for existing programs. No dev solve claim.
+  Prefix `was`. 2026-12-27 Pacific.
