@@ -1330,3 +1330,52 @@ procedures. Also checked singleton replacement and
 the [example](../docs/GUIDE.md#update-an-answer-after-a-replacement).
 See `launch/wepub.py`, `wepub-check.log` and
 `wepub-results.json`. 2026-12-27 Pacific.
+
+### Undoing helps when all procedures must answer
+
+**Restarting the learned machines already saves 30.07%
+CPU and 30.01% elapsed.** Discovering which of those
+machines can undo an old value saves a further 4.44%
+and 4.53% of the restart bill. The advantage survives
+every order on both clocks. All comparisons include
+learning and direct execution wherever needed.
+
+![An edit on two lists and the cost of each approach](../reports/learning-value-20261221/undoing-an-item.png)
+
+| System | Service CPU s | With learning CPU s | With learning elapsed s | CPU saved vs direct | Elapsed saved vs direct |
+|---|---:|---:|---:|---:|---:|
+| Original procedures | 88.98 | 88.98 | 91.24 | — | — |
+| Update a tree | 81.16 | 89.32 | 91.57 | −0.38% | −0.36% |
+| Restart the learned machines | 56.84 | 62.23 | 63.85 | 30.07% | 30.01% |
+| Undo where possible | 54.08 | 59.46 | 60.96 | 33.18% | 33.18% |
+
+* The restart row isolates the benefit of undoing a
+  symbol. The bigger difference from running the
+  originals includes both **what was learned** and
+  the dedicated native execution of the learned machines.
+  Relative to trees the final row saved 33.43% on each
+  clock. The [earlier tree comparison](traced-learning-to-merge-answers.md#tree-updates-still-pay-when-every-answer-is-requested)
+  used four times as many batches to amortize learning.
+* These are medians over fresh processes with rotated
+  order and fresh input seeds. The CPU savings
+  over restart were 3.94%, 3.74% and 4.44%. Elapsed
+  savings were 3.91%, 3.79% and 4.53%. The original
+  procedures provided an answer 99.07% to 99.08% of
+  the time. All traces agreed, including the missing
+  values. The edit service includes finding and
+  verifying inverses. The full learner charge comes
+  from the earlier timed discovery for each method.
+* This tests repeated use after practice. Each edit
+  replaced the same position in every row with
+  independently sampled values. The replacement
+  supplies the old value from the stored inputs.
+  The workload measures all varying integer routines
+  on integer lists from the earlier collection,
+  including procedures learned from mistaken proposals.
+  It says nothing about accuracy on new dev requests.
+
+See `launch/wsfjob.py`, `launch/wsfgrid.py`,
+`launch/plot-undoing-an-item.py`,
+`whole-collection.log`, `time-all-edits.log`,
+`wsf-results.json`, `was2-results.json`
+and `umz-results.json`. 2026-12-27 Pacific.

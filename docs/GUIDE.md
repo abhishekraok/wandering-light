@@ -1209,6 +1209,7 @@ for a historical replay.
 | [Timing shared states](../hypotheses/traced-learning-predictive-state.md#smaller-rational-state-costs-more-on-both-clocks) | `wsb-results.json`, `time-shared-state.log` | `wsbjob.py`, `wsbgrid.py`, `shared_fast.py` |
 | [Replacing fractions with integer coordinates](../hypotheses/traced-learning-predictive-state.md#integer-coordinates-avoid-division-with-more-terms) | `wsi-results.json`, `wsj-results.json` | `wshull.py`, `wsi.py`, `wsjjob.py`, `wsjgrid.py` |
 | [Discovering and checking reversible edits](../hypotheses/traced-learning-predictive-state.md#some-edits-need-no-history) | `wse-results.json`, `wst-results.json`, `wepub-results.json` | `wsedit.py`, `wse.py`, `wstjob.py`, `wstgrid.py`, `edit_fast.py`, `wepub.py` |
+| [Edits across the full collection](../hypotheses/traced-learning-predictive-state.md#undoing-helps-when-all-procedures-must-answer) | `wsf-results.json`, `time-all-edits.log` | `wsfjob.py`, `wsfgrid.py`, `plot-undoing-an-item.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

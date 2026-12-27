@@ -312,7 +312,12 @@ reproduced the archived programs and grades.
    [undo an old input](../hypotheses/traced-learning-predictive-state.md#some-edits-need-no-history)
    in 44.35% of routines. [Updating only those](../hypotheses/traced-learning-predictive-state.md#undoing-the-old-item-is-cheaper-than-a-restart)
    saves 24.73% CPU and 24.55% elapsed against
-   restarting them. [Edit example](GUIDE.md#update-an-answer-after-a-replacement).
+   restarting them. [When every program has to answer](../hypotheses/traced-learning-predictive-state.md#undoing-helps-when-all-procedures-must-answer),
+   the saving shrinks to 4.44% CPU and 4.53% elapsed
+   over restarting. The full method saves 33.18%
+   on both clocks against the originals. Test reuse
+   across programs that need nonlinear summaries.
+   [Edit example](GUIDE.md#update-an-answer-after-a-replacement).
    [Runnable example](GUIDE.md#learn-to-predict-continuations).
 
 Use training-only tune for screening. For claims, pair

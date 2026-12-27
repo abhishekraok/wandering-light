@@ -35,6 +35,15 @@ the rational predictions on the known alphabet. It
 
 ## Reusing computations after an edit
 
+[Undoing a replaced value](../hypotheses/traced-learning-predictive-state.md#undoing-helps-when-all-procedures-must-answer)
+saves **33.18% CPU and 33.18% elapsed** on the full
+integer procedure collection, including discovery
+and unchanged programs. Restarting the same learned
+machines already saves 30.07% CPU and 30.01% elapsed.
+All traces matched, including missing values.
+This measures repeated edits on a shorter workload
+than the original tree comparison below.
+
 **Learning to combine partial answers** from
 previously submitted programs allowed a tree to
 save 22.88% CPU and 22.90% elapsed on repeated
