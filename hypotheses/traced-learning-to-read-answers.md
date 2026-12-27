@@ -82,3 +82,42 @@ same savings, prefer it. Check what actually
 transferred before any new timing claim.
 
 Prefix `wna`. 2026-12-27 Pacific.
+
+## A shared training statistic could cross the split
+
+The first implementation excluded every target
+procedure from the available features. It froze its
+predictions and completed all fresh checks. It
+reported 36.02% recovery for all features together,
+28.23% for the stronger fixed set and 57.95% fewer
+label requests for active identification. Treat the
+comparisons involving singleton updates as provisional.
+The singleton learner had counted operations across
+**all** the lessons when choosing its prices. Even
+without reusing any of the resulting functions, a
+target could affect which other updates were found.
+The predictive machines are learned independently,
+one procedure at a time.
+
+* Repeat the registration exactly, retraining the
+  singleton update learner from scratch for each
+  split after excluding the targets. Only the
+  assignment and the descriptive subgroup of
+  previously unrecovered targets can rely on the
+  earlier experiment. Check how often the learned
+  functions change. Keep the same panels, candidate
+  ordering and checks. Distinguish short-panel
+  agreement from the first survivor being correct.
+* Account separately for fresh failures due to
+  absent teacher values and due to a wrong value
+  where the teacher answered. Require complete
+  defined answers for the main score. Describe
+  recovery conditional on the original collection,
+  which comes from a common practice history. No
+  claim of disjoint original task generators or
+  independence of the black boxes themselves.
+* See `launch/wnbase.py`, `launch/wna.py`,
+  `launch/wnacheck.py`, `wna-frozen.json`,
+  `wna-results.json` and `asking-donors.log`
+  for the first implementation. Prefix `wnb`
+  for the replacement. 2026-12-27 Pacific.
