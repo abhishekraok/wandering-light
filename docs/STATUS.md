@@ -126,7 +126,10 @@ The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16
 
 **Start from the cost of a complete job.** For a single
 traced dev deployment the [verified pass](../hypotheses/traced-counterexample-teacher.md#reinvesting-practice-savings-on-traced-dev)
-reaches 67.50% at the short reference budget. For repeated
+reaches 67.50% at the short reference budget.
+[Using both scheduling options](../hypotheses/traced-refining-examples.md#the-verified-learner-keeps-6750-on-dev-at-lower-cost)
+saves 18.17% CPU and 15.41% elapsed with the
+same decisions. For repeated
 use or long searches compare to the [corrected learner](../hypotheses/traced-counterexample-teacher.md#what-changes-with-a-long-deployment-budget)
 at 69.50%. For learning from visible requests alone use
 [25k practice and 100k deployment](../hypotheses/traced-practice-horizon.md#functions-help-a-learner-trained-from-requests-alone-on-dev)
@@ -281,6 +284,14 @@ frequencies alone.
    removing either matched alternative preserved it.
    [Including the mistakes](../hypotheses/traced-need-for-an-invention.md#the-same-new-combinations-can-also-cause-errors)
    leaves the net contribution uncertain.
+   [Keeping a replaceable call](../hypotheses/traced-need-for-an-invention.md#a-replaceable-call-can-still-avoid-substantial-work)
+   saved 39.31% of executions on the same expanded
+   answers. [Searching unused functions](../hypotheses/traced-need-for-an-invention.md#calls-save-search-where-they-appear-and-cost-search-elsewhere)
+   wiped out most of that advantage across requests.
+   [Predicting savings in practice](../hypotheses/traced-need-for-an-invention.md#earlier-work-predicts-gains-even-when-it-predicts-little-about-use)
+   identified the problems where the ungraded
+   learner gained most. The separation weakened
+   [for the verified learner](../hypotheses/traced-need-for-an-invention.md#the-prediction-weakens-with-another-learner).
    [Counting parent operations](../hypotheses/traced-need-for-an-invention.md#predicting-the-loss-from-practice-alone)
    during practice did not reliably improve on
    compression as a way to anticipate those losses.

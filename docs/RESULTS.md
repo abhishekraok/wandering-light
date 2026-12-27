@@ -492,6 +492,17 @@ and 0.44 [0.17, 0.76] in wrong answers. All
 controls get the same scheduling improvement.
 [Figure](../reports/learning-value-20261221/delaying-work-dev.png)
 
+The [verified learner on traced dev](../hypotheses/traced-refining-examples.md#the-verified-learner-keeps-6750-on-dev-at-lower-cost)
+keeps **67.50%** at 400k with **18.17% less CPU
+and 15.41% less elapsed** than the original schedule
+for the same learner. With the same optimizations,
+fixed search at 1.25M reaches 64.17%, a gap of
+3.33 points [1.17, 5.57]. Learning prices alone
+at 500k reaches 66.50%. The extra point from
+adding functions is uncertain [−0.34, 2.45].
+Both comparisons pay for practice where used.
+[Figure](../reports/learning-value-20261221/verified-work-dev.png)
+
 ### Learning from submissions during use
 
 On traced training streams excluded from initial practice,

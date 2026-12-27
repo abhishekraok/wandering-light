@@ -70,6 +70,9 @@ raises solves from **65.00% to 67.50%** while saving 5.40%
 CPU and 21.71% elapsed time. The solver attempts more answers
 and also makes more mistakes. With a longer search, the
 corrected learner remains the best measured at **69.50%**.
+[Waiting until a result is needed](hypotheses/traced-refining-examples.md#the-verified-learner-keeps-6750-on-dev-at-lower-cost)
+saves 18.17% CPU and 15.41% elapsed on the single-pass
+job, preserving every answer.
 
 A solver can also learn from [visible examples
 alone](hypotheses/traced-refining-examples.md#cheaper-backward-requests-also-transfer-to-dev).

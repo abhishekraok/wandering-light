@@ -1416,3 +1416,116 @@ in price-ordered dynamic programming.
   Only then check other orders and total cost
   with practice. No dev or test. Prefix `tma`.
   2026-12-27 Pacific.
+
+## A finer schedule saves little over the price bound
+
+**Keep the public delay.** Both alternatives
+reproduced every decision, attempt total and
+grade at 10k and 100k on tune. Neither reached
+the 100k time targets. Each cell below is a
+median saving versus the public implementation.
+
+| Wait for | Limit | Executions | Solver CPU | Job CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|
+| First operation | 10k | 1.52% | 2.55% | −0.87% | 0.68% |
+| Operand request | 10k | 1.58% | 7.86% | 4.13% | 2.54% |
+| First operation | 100k | 1.85% | 3.69% | 3.42% | 1.60% |
+| Operand request | 100k | 2.00% | 4.29% | 2.41% | 1.21% |
+
+Both reached 67.70% at 10k and 72.16% at
+100k. Against the unchanged copy, 100k solver
+CPU savings were 3.56% and 4.16%, elapsed
+1.71% and 1.32%. Limiting completion to
+actual operand requests cut retained values
+by another 5.68% versus the public code but
+saved few additional executions. No further
+search. See `launch/tmavariant.py`, `launch/tmabuild.py`,
+`launch/tmaentry.py`, `launch/tmagrid.py`,
+`wait-for-an-operation.log` and `tma-report.json`.
+2026-12-27 Pacific.
+
+## The verified learner keeps 67.50% on dev at lower cost
+
+![Scheduling savings with the same practice and dev answers](../reports/learning-value-20261221/verified-work-dev.png)
+
+**Use both options.** Delaying work until an
+operation can use it and answering backward
+requests incrementally cut the whole job by
+18.17% CPU and 15.41% elapsed. We recovered
+the original programs, grades, attempts, prices
+and definitions. Every timing repeat saved
+on both clocks. The reduction against refinement
+alone was 6.25% CPU and 4.53% elapsed. Elapsed
+missed the 5% prediction.
+
+| Method on traced dev | Solved | 4+ | Wrong | CPU s | Elapsed s |
+|---|---:|---:|---:|---:|---:|
+| Original 400k | 67.50% | 43.67% | 22.33% | 229.96 | 34.82 |
+| Refine 400k | 67.50% | 43.67% | 22.33% | 200.72 | 30.85 |
+| Both 400k | **67.50%** | **43.67%** | **22.33%** | 188.17 | 29.45 |
+| Prices alone 400k | 66.33% | 41.33% | 22.67% | 187.18 | 29.10 |
+| Prices alone 500k | 66.50% | 41.67% | 23.00% | 207.04 | 31.81 |
+| Fixed 1M | 63.83% | 39.67% | 24.33% | 209.79 | 27.55 |
+| Fixed 1.25M | 64.17% | 40.00% | 24.67% | 271.16 | 35.45 |
+
+Both control policies use both improvements.
+The first limits covering both medians also
+covered each repetition. Savings in practice
+and fitting alone were 8.47% CPU and 6.07%
+elapsed versus the original. In deployment
+alone they were 24.02% and 23.78%.
+
+* **Against fixed search at 1.25M**, +3.33
+  points [1.17, 5.57] overall, +3.67 [0.00,
+  7.64] at 4+ and −2.33 [−4.53, −0.16] wrong,
+  with 30.61% less CPU and 16.93% less elapsed.
+  The repetition with the largest fixed bill
+  is unusually slow. The smallest savings among
+  repetitions were 29.29% CPU and 15.68% elapsed.
+* **Against learning prices alone at 500k**,
+  +1.00 [−0.34, 2.45] overall, +2.00 [−0.34,
+  4.62] at 4+ and −0.67 [−2.29, 0.96] wrong.
+  The full learner saved 9.12% CPU and 7.41%
+  elapsed. The extra solve gain is uncertain.
+  Both learners paid for extracting the same
+  verified answers. A price is a search cost
+  assigned to an operation.
+
+These are paired 95% intervals by generating
+program. Dev answers for the primary solver
+were known before this timing experiment.
+See the [guide](../docs/GUIDE.md), `launch/tlugrid.py`,
+`verified-first-use-dev.log`, `tlu-frozen.json`,
+`tlu-verified.json` and `launch/plot-verified-work-dev.py`.
+2026-12-27 Pacific.
+
+### Recheck the short practice comparison with the same scheduler
+
+Does the [short-budget result](traced-counterexample-teacher.md#reinvesting-practice-savings-on-traced-dev)
+still fit when the corrected learner also uses
+the faster public implementation? Time just the
+original two recipes. Rebuild all fits and
+compare with their original decisions. This
+is a cost check on known answers with **no**
+new deployment limits or accuracy selection.
+
+* Compare a single verified 100k pass and 400k
+  deployment against 50k, 100k and corrected
+  100k practice with a 50k deployment. Keep
+  all training stages and correction attempts,
+  fitted prices and definitions. Enable type
+  delays for all searches and backward refinement
+  wherever there are joins. Keep native build
+  and independent audits separate. Alternate
+  recipe order over three fresh repetitions and
+  charge each for its own practice and deployment.
+* Predict the one-pass learner still costs
+  less on both medians, retaining the original
+  +2.50 points on dev. Compare each repetition,
+  recompute the source-paired intervals for
+  solves, 4+ and wrong, and report the ratio
+  of paid practice savings to extra deployment
+  cost on each clock. If the solve comparison
+  no longer fits, say so. No extrapolation
+  to a different deployment cap. No locked
+  test. Prefix `tlw`. 2026-12-27 Pacific.

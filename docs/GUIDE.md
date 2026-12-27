@@ -250,6 +250,16 @@ in both bills. Time the independent audit separately.
 For the price control, repeat the `policy` command with
 `"$out/prices.npz"` as output and omit `--library-size 96`.
 Run and audit with that model at the same 400k limit.
+
+For the [faster verified comparison](../hypotheses/traced-refining-examples.md#the-verified-learner-keeps-6750-on-dev-at-lower-cost)
+append `--refine-joins --delay-by-type` to every
+`fragment_run run` command above for one pass, including
+mine and both controls. Use a fresh output directory
+and fit both policies from the resulting practice rows.
+The first price-only limit covering both clocks was
+500k. Fixed search needed 1.25M. Keep the learner
+with functions at 400k.
+
 For the [long-budget comparison](../hypotheses/traced-counterexample-teacher.md#what-changes-with-a-long-deployment-budget)
 add `--indexed` at deployment for every model. Use 1M for
 the corrected learner, 1.5M for one pass and 3M for fixed
@@ -1362,6 +1372,7 @@ for a historical replay.
 | [Invented exercises](../hypotheses/traced-practising-on-new-inputs.md#the-single-call-gain-disappears-on-the-other-orders) | `wpa-results.json`, `wpb1-results.json`, `wpb2-results.json` | `play_pairs.py`, `wpagrid.py`, `play_direct.py`, `wpbgrid.py` |
 | [Work saved on identical programs](../hypotheses/traced-need-for-an-invention.md#calls-save-search-where-they-appear-and-cost-search-elsewhere) | `nel-report.json`, `nem-report.json` | `nel.py`, `nem.py` |
 | [Predicting the advantage of a library](../hypotheses/traced-need-for-an-invention.md#earlier-work-predicts-gains-even-when-it-predicts-little-about-use) | `nen-results.json`, `neo-results.json`, `ner-results.json` | `nen.py`, `neo.py`, `ner.py` |
+| [Verified dev timing](../hypotheses/traced-refining-examples.md#the-verified-learner-keeps-6750-on-dev-at-lower-cost) and [waiting for a consumer](../hypotheses/traced-refining-examples.md#a-finer-schedule-saves-little-over-the-price-bound) | `tlu-frozen.json`, `tlu-verified.json`, `tma-report.json` | `tlugrid.py`, `tmavariant.py`, `tmagrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
