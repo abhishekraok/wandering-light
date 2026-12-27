@@ -131,35 +131,40 @@ at 69.50%. For learning from visible requests alone use
 [25k practice and 100k deployment](../hypotheses/traced-practice-horizon.md#functions-help-a-learner-trained-from-requests-alone-on-dev)
 at 64.50%. The budgets differ. See the [run guide and evidence index](GUIDE.md#resume-the-traced-learning-experiments).
 
-1. **Can it keep a skill while learning another?**
-   Compare the same held-out subject before and after
-   practising the other one. Reverse the order and check
-   against mixed training. The [registered comparison](../hypotheses/traced-remembering-skills.md)
-   uses unrelated source groups for scoring. Separate
-   changes in primitive prices from the loss or acquisition
-   of functions if either direction changes materially.
-2. **What is the smallest useful learner?** Compare
-   [a hierarchy of counts](../hypotheses/traced-counting-similar-requests.md)
-   on both machines and [a closed-form fit](../hypotheses/traced-action-density.md)
-   against keeping every request. Include the cost of
-   extracting features, retained state and the size of
-   the compiled policy.
-3. **Does learning compound across generations?**
-   The learner can [build on earlier inventions](../hypotheses/traced-inventing-small-functions.md#pairing-earlier-inventions-matches-full-induction-within-half-a-point).
-   Replay those same ungraded submissions, keep the
-   first-generation functions and remove only their
-   descendants at deployment. Compare with removing
-   unrelated functions matched by support and cost.
-   Test new compositions outside direct replay. Distinguish
-   using a deeper invention from needing it for a solve.
-4. **Can the solver make fewer wrong submissions?**
-   The short-budget dev improvement raises mistakes from
-   17.17% to 22.33%. Before another reranker, measure
-   how often an affordable alternative both disagrees and
-   repairs a mistake on excluded training sources. Compare
-   to [policy voting](../hypotheses/traced-agreement-across-searches.md)
-   and stopping earlier, with missed answers charged
-   separately. Check the available gain before training.
+The [public commands](../hypotheses/traced-practice-horizon.md#guide-commands-reproduce-the-short-dev-results)
+reproduced the archived programs and grades.
+
+1. **When is another try useful?** A later learner
+   [solves earlier misses](../hypotheses/traced-unfinished-requests.md#transfer-survives-removing-relatives-the-scheduling-win-does-not)
+   more often on a batch of unrelated requests, yet
+   the extra search erases the fixed-cost win. Compare
+   [delay to the next update](../hypotheses/traced-unfinished-requests.md#how-many-updates-is-it-worth-waiting)
+   and [using these answers for more learning](../hypotheses/traced-unfinished-requests.md#can-the-work-that-finishes-one-batch-also-teach-the-next).
+   Keep changing the model separate from spending
+   another budget. On [typed lists](../hypotheses/traced-unfinished-requests.md#does-delaying-hard-requests-transfer-to-another-machine)
+   every submission can be checked completely.
+2. **What transfers between skills?** The same solver
+   [improves on non-list outputs after list practice](../hypotheses/traced-remembering-skills.md#practising-the-other-subject-helps-on-return).
+   Use [the two-way intervention](../hypotheses/traced-remembering-skills.md#before-separating-prices-from-inventions)
+   to localize this. Then compare the same amount
+   of additional practice on the original subject.
+   Hold update timing fixed to separate the effects
+   of novel skills, additional training and order.
+3. **What should the learner remember?** The
+   [mean built from an earlier function](../hypotheses/traced-inventing-small-functions.md#a-learner-builds-an-integer-mean-and-uses-it-on-a-new-question)
+   is a real example of composed reuse. The incremental
+   gain is uncertain after giving smaller functions
+   extra search. Compare keeping the descendants
+   with keeping unrelated functions matched by use
+   and definition length. [Retrieving old answers](../hypotheses/traced-episodic-memory.md#memory-finds-old-answers-but-struggles-to-tell-when-they-apply)
+   fell short even when free.
+4. **Can mistakes become less expensive?** At the short
+   dev budget the gain comes with more wrong answers.
+   [Even a good judge](../hypotheses/traced-agreement-across-searches.md#even-a-good-judge-would-struggle-to-buy-half-a-point)
+   has limited leverage if a second candidate requires
+   a fresh search. Look for disagreement among programs
+   already computed in one search before training a
+   new selector. Count displaced solutions and misses.
 
 Use training-only tune for screening. For claims, pair
 by generating program across orders, give the cheaper

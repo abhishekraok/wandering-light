@@ -389,3 +389,75 @@ both a final answer and a training example for later use.
   to cover both clocks including training before
   claiming a gain. No dev or test. Prefix `uf` in
   the same directory.
+
+## Transfer survives removing relatives, the scheduling win does not
+
+![Learning and retry costs with and without related requests](../reports/learning-value-20261221/unrelated-retries.png)
+
+**Do not recommend always retrying a short search.**
+Keep one request per generating program. On deferred
+requests a 50k retry improves from 8.78% to **18.24%**
+when it uses what the solver learned later. Yet a single
+longer first pass now does about as well as the full
+schedule. The effect of changing the model and the
+return on paying for a restart are different questions.
+
+| Reduced workload | Solve | Wrong | 4+ | First pass covering both clocks | Solve on that pass | Difference in points, paired 95% |
+|---|---:|---:|---:|---:|---:|---:|
+| 25k then 25k | 72.03% | 17.10% | 54.24% | 62.5k | 72.85% | −0.82 [−1.52, −0.11] |
+| 25k then 50k | 73.01% | 17.87% | 56.48% | 75k | 72.98% | +0.02 [−0.66, 0.70] |
+
+* The initial pass solved 70.61% and deferred 13.16%.
+  With the **same 50k retry**, later experience adds
+  9.47 points [6.15, 13.08] among deferrals and 1.25
+  [0.79, 1.74] to the whole batch. All orders gain.
+  For 4+ the gain is 2.72 [1.56, 4.01]. The first half
+  gains 1.63 [0.91, 2.43] and the last 0.86 [0.32, 1.44].
+  The whole batch also incurs 0.45 points more wrong
+  answers [0.11, 0.82].
+* The short retry saves 16.75% CPU and 12.12% elapsed
+  against 62.5k but trails even a 50k first pass by 0.75
+  points [−1.36, −0.14]. The 50k pass covered both
+  clocks only for order zero. With the longer retry
+  the savings are 7.55% and 5.19% against 75k, with
+  both clocks covered in all orders. Interval endpoints
+  and differences use the unrounded rates.
+* The reduced batch is also shorter and changes the
+  sequence of updates. The contrast with the full batch
+  does not isolate relatedness. No source-ID collisions
+  needed removal. Checked reconstruction, first-pass
+  parity, the frozen deferral set and independent grades.
+  See `launch/unique_retry.py`, `uq-input.json`,
+  `uq-grid.json`, `uq-results.json` and
+  `launch/plot-unrelated-retries.py`.
+
+## Oldest first captures most of the benefit of measuring change
+
+The distance between the old and new action distributions
+beats a random ordering. It adds almost nothing over trying
+earlier misses first. Keep the simple rule if only half the
+queue can be addressed. This screen budgets by requests and
+does not charge for the ranking.
+
+| Which half to retry | Full batch | Unrelated | Full retry work used | Unrelated retry work used |
+|---|---:|---:|---:|---:|
+| Largest policy change | 72.10% | 71.81% | 45.67% | 48.11% |
+| Oldest | 72.07% | 71.76% | 46.13% | 48.34% |
+| Latest | 71.33% | 71.34% | 53.58% | 51.49% |
+| Largest change on primitives | 72.06% | 71.80% | 45.85% | 48.25% |
+| Most mass on newly available calls | 72.10% | 71.74% | 47.07% | 48.47% |
+| Lowest final entropy | 71.98% | 71.91% | 47.81% | 48.39% |
+| Random in expectation | 71.71% | 71.56% | 49.87% | 49.91% |
+| Retry everyone | 73.06% | 72.52% | 100.00% | 100.00% |
+
+Solve rates include the first pass and average both
+retry limits equally. Work is the share of actual retry
+attempts used across both limits. Measuring change gains
+0.39 points [0.17, 0.61] and 0.25 [0.06, 0.44] over
+random. The gains over oldest first are +0.03
+[−0.12, 0.19] and +0.05 [−0.11, 0.20] with respective
+4+ changes of +0.30 and −0.10. Stop before charging
+the predictor. Rebuilt the update histories and compared
+the final arrays exactly before replaying selections.
+`launch/ugscore.py`, `ug-ub.json`, `ug-uq.json`.
+2026-12-26 Pacific.

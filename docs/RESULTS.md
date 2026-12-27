@@ -396,6 +396,30 @@ contributed 0.41 points [0.15, 0.69] to the 0.46 point
 library effect at equal search limits.
 [Budget comparison](../reports/learning-value-20261221/learning-or-more-search.png) · [Interventions](../reports/learning-value-20261221/new-functions.png)
 
+### What transfers between requests?
+
+**A later answer can help on a harder question that
+arrived earlier.** On a training workload with at most
+one request per generating program, the same 50k retry
+solved 8.78% of outstanding requests with the original
+policy and 18.24% with the final one. The whole job
+gained 1.25 points [0.79, 1.74] from switching policies.
+Against one longer first pass at a covering cost the
+change was just +0.02 [−0.66, 0.70]. A shorter retry
+beat a single pass only in the full batch, which also
+contains related requests.
+[Figure](../reports/learning-value-20261221/unrelated-retries.png) · [Learning and scheduling](../hypotheses/traced-unfinished-requests.md#transfer-survives-removing-relatives-the-scheduling-win-does-not)
+
+**Skills can help each other.** After the solver practised
+requests for list outputs, it improved from 73.90% to
+75.70% on new requests from its earlier subject, other
+outputs. The gain of 1.80 points [0.99, 2.66] required
+additional practice. In the reverse direction the change
+was +0.40 [−0.49, 1.27]. Ordinary mixing remains the
+best overall point estimate at 75.13%. These are frozen
+tests on excluded training sources.
+[Figure](../reports/learning-value-20261221/transfer-back.png) · [Transfer and order](../hypotheses/traced-remembering-skills.md#practising-the-other-subject-helps-on-return)
+
 ## Traced values — learning without an answer archive
 
 **Starting all operations at equal price, learning from first
