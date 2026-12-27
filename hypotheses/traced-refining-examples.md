@@ -851,3 +851,29 @@ false positives. A negative needs to be conclusive.
   also beating the unmodified copy. Precedence
   for the smaller mask. No dev or test.
   Prefix `npd`. 2026-12-27 Pacific.
+
+### An impossible pair saves few executions
+
+Unchanged decisions and separate grades throughout.
+The mask keeps the second result modulo its width
+for first-result IDs below 4096. Above that it
+leaves the question open. Completed columns and
+the second evaluations of pending proposals both
+contribute. The mask gave no consistent improvement
+over the unmodified build.
+
+| Proposals | Second result mask | Executions | Search CPU | Job CPU | Elapsed | Peak memory |
+|---|---:|---:|---:|---:|---:|---:|
+| 10k | Unmodified copy | 0.00% | −2.08% | +0.04% | −0.69% | +0.53% |
+| 10k | 64 bits | −0.69% | −2.86% | +0.88% | −0.13% | +0.53% |
+| 10k | 256 bits | −0.89% | −1.48% | +2.66% | +1.10% | +0.33% |
+| 100k | Unmodified copy | 0.00% | −2.84% | −2.63% | −1.37% | +0.19% |
+| 100k | 64 bits | −0.26% | −0.98% | −1.39% | −0.71% | +0.03% |
+| 100k | 256 bits | −0.40% | −1.24% | −1.46% | −0.76% | +7.47% |
+
+Median changes relative to production on training
+tune. Stop here. See `launch/npdvariant.py`,
+`launch/npdbuild.py`, `launch/npdentry.py`,
+`launch/npdgrid.py`, `launch/screening-an-inverse.sh`,
+`npd-report.json` and `screening-an-inverse.log`.
+2026-12-27 Pacific.
