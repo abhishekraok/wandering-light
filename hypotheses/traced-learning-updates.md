@@ -218,3 +218,81 @@ first matches as a comparison.
   update before paying for discovery in a solver.
   Count only programs also accepted by the Python
   grader. Prefix `ufp`. 2026-12-27 Pacific.
+
+### All learned updates together fail the execution test
+
+Median CPU fell by 11.59% and elapsed by 11.55%
+including discovery, yet only 96.97% of the list
+traces matched. **Reject the speedup.** Every
+routine was defined on every primary reference
+stream. The same list update failed across all
+replicates and all stresses. The first deployment
+batch also matched the independent Python
+implementation including the failure. Scalar
+traces matched throughout and took 44.87% less
+CPU during use. The longer stress tests had
+91.67% coverage for list routines. Missing
+reference streams give no evidence of agreement.
+
+These are independently drawn jobs at the
+predeclared cap of 256 batches. The original
+programs were already available. Discovering
+updates cost 8.41 CPU and 8.65 elapsed seconds.
+See `launch/ufcjob.py`, `launch/ufcgrid.py`,
+`ufc-results.json`, `launch/ufc0check.py` and
+`ufc-first-check.json`. 2026-12-27 Pacific.
+
+### Before learning what to remember
+
+**If different histories with the same answer react
+differently to the same item, no deterministic
+update of that answer alone can work.** This
+suggests finding another program that distinguishes
+those histories. The language of hypotheses is
+the collection of earlier solutions. This follows
+the interest in independent component synthesis in
+[AutoLifter](https://arxiv.org/abs/2202.12193)
+and online algorithms in
+[Opera](https://arxiv.org/abs/2404.04743).
+Here all the candidate state computations and
+targets come from prior search on ordinary requests.
+There is no symbolic proof of equivalence.
+
+* Take every distinct varying **integer** output
+  with a contradiction on the original practice
+  streams. Restrict the memory to one or two integers.
+  Select from every previously tested integer update
+  from the counting learner that passed both new
+  panels. Initialize each from its program on a
+  singleton. Run without looking back and learn
+  how to read out the intended result from the
+  current state. No teacher syntax, no full history
+  after the initial item, no access to later items.
+* Choose states defined when the target is defined
+  on complete practice streams. Reject candidates
+  with any identical states requiring different
+  answers. Rank the others by the number of stored
+  integers, then by the number of distinct states
+  they assign to practice prefixes, preferring
+  fewer. Break ties by earlier discovery. Try
+  the first three candidates, in order. Learn
+  each readout by examples with uniform prices
+  and up to 25k attempts. Stop at the first
+  complete practice fit. Compare with random order
+  among admissible states (three seeds), only one
+  integer, and only states with an available
+  primitive update. Check how often searching
+  for states alone removes the contradiction.
+* Freeze before evaluating the resulting programs
+  in free rollout. New short and long panels as in
+  the first study with fresh seeds, then a wider
+  length 16, range −50 to 50 panel. Count an
+  insufficient test as unconfirmed. Look for
+  at least 20% recovery on both new short and
+  long panels among the contradictory scalar
+  targets. Ask for five points over primitive
+  updates or random ordering to pursue the added
+  learning or ranking. Check the total work for
+  any useful incremental computations. No claim
+  about solves on new requests. Prefix `ufm`.
+  2026-12-27 Pacific.
