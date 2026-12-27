@@ -78,7 +78,8 @@ of two functions are visible.
 only confirmed rule. It reads the third answer, then
 the second and first, subtracts and adds. All three
 inputs affect the answer. The explicit additive
-rule confirmed exactly the same functions. A
+rule confirmed exactly the same functions. The search started with a
+single triple and added each first failed test. A
 further 0.48% fit the simple ratio b × c / a on
 nonzero anchors throughout, which search missed.
 
@@ -117,6 +118,8 @@ adding the difference. Prefix `any`.
 2026-12-27 Pacific.
 
 ### One rule covers the old Python transfers and a few more
+
+![Learning and using the fourth answer](../reports/learning-value-20261221/filling-the-fourth-answer.png)
 
 **Adjusting a primitive from one example reached
 33.68%.** The old library in combination with
@@ -191,3 +194,36 @@ then check the entire program under normal fuel.
   4+ at either limit. If wrong answers rise
   more than solves, require a better acceptance
   test first. Prefix `anz`. 2026-12-27 Pacific.
+
+### Adjustment missed every unanswered request
+
+**Stop here for the solver.** Both budgets produced
+0.00 points of extra coverage even with perfect
+choice among the offered adjustments on unanswered
+requests. Search often found an adjustment on a
+request it already answered.
+
+| Tune limit | Ordinary solves | Wrong | Adjustment available overall | New solves on unanswered | Possible fixes to wrong answers |
+|---|---:|---:|---:|---:|---:|
+| 10k | 67.70% | 19.24% | 15.46% | 0.00% | 0.34% |
+| 100k | 72.16% | 20.96% | 17.18% | 0.00% | 0.34% |
+
+On 4+ there were also no possible repairs in
+the pool. Among unanswered requests, 47.37% and
+40.00% respectively had varying integer targets.
+Completing pending columns as needed in the
+diagnostic cost 3.71% and 3.50% more executions
+over ordinary search on all requests, before
+timing overhead. No direct change to the solver.
+The observer kept the programs and ordinary
+charges identical, reported no truncation, and
+the larger reference agreed with independent
+regrading. The test only covers one representative
+per offset present by the ordinary stopping point.
+
+See `launch/analogy.py`,
+`launch/analogy-src/experiments/traced_fragments/search.cpp`,
+`launch/anz.py`, `launch/anzcheck.py`,
+`anz-offers.json`, `anz-grade.json`,
+`anz-screen.log` and `anz-replay.log`.
+2026-12-27 Pacific.

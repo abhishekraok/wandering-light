@@ -1045,6 +1045,8 @@ for a historical replay.
 | [Combining answers and processing the next item](../hypotheses/traced-learning-to-merge-answers.md#the-two-halves-can-be-easier-to-combine-than-the-raw-items) | `umx-results.json`, `umy-results.json`, `ums-replay.json` | `umx.py`, `umy.py`, `ums.py` |
 | [Transfer to Python](../hypotheses/traced-learning-to-merge-answers.md#the-old-program-helps-on-python-procedures-too) | `umr-results.json` | `umr.py`, `plot-processing-the-new-item.py` |
 | [Edits with a tree](../hypotheses/traced-learning-to-merge-answers.md#what-to-recompute-after-an-edit) | `umz-results.json`, `umz-independent.json`, `umz-verified.json` | `umzjob.py`, `umzgrid.py`, `umzcheck.py`, `umzcompare.py`, `plot-repair-after-an-edit.py` |
+| [Filling in a fourth answer](../hypotheses/traced-learning-analogies.md#all-the-confirmed-rules-are-the-same) | `anx-results.json`, `any-results.json` | `anx.py`, `any.py`, `plot-filling-the-fourth-answer.py` |
+| [Adjusting a proposal](../hypotheses/traced-learning-analogies.md#adjustment-missed-every-unanswered-request) | `anz-offers.json`, `anz-grade.json` | `analogy.py`, `analogy-src/experiments/traced_fragments/search.cpp`, `anz.py`, `anzcheck.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

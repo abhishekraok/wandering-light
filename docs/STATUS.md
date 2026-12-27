@@ -265,9 +265,11 @@ reproduced the archived programs and grades.
    updates rose from 25.00% to 42.74% on stack
    procedures and from 30.53% to 39.47% on Python.
    All extra Python chunk rules transferred from
-   the stack library were shifted sums. Try learning
-   how to adapt a previous answer from a demonstration
-   and compare against a constant shift.
+   the stack library were shifted sums. [A single learned
+   rule](../hypotheses/traced-learning-analogies.md#one-rule-covers-the-old-python-transfers-and-a-few-more)
+   for adjusting a primitive matched the explicit
+   shift and covered every previous transfer. It
+   offered no answers on unanswered tune requests.
    [Repairing a tree after edits](../hypotheses/traced-learning-to-merge-answers.md#what-to-recompute-after-an-edit)
    saved 22.88% CPU and 22.90% elapsed with discovery
    on routines with confirmed two-input rules.
