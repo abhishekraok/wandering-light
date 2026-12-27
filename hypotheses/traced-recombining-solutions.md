@@ -133,3 +133,36 @@ at least a third of all wins to survive. Recheck the
 worked example. The identity of an action and the program
 tree are still visible and this remains a structural test.
 No new fits or tuning. Prefix `rpb`. 2026-12-27 Pacific.
+
+## Even arbitrary input reassignment leaves new combinations
+
+![Which winning programs need more than one replacement](../reports/learning-value-20261221/one-replacement.png)
+
+**38.83% of the function learner's wins survive**,
+compared with 46.28% when input positions are fixed.
+The worked example still requires more than one
+replacement. Among wins at 4+ the share drops from
+61.54% to 58.97%. The more permissive bank covers
+every earlier match. Only 12.86% of all correct
+answers are outside its reach.
+
+* Allowing arbitrary input changes, one repair
+  accounts for 41.60% of wins remaining after
+  whole trees and direct calls and 41.67% of the
+  corresponding net gain. Both remain below half.
+* Wins minus losses beyond all these constructions
+  contribute +0.34 points [−0.10, 0.78] overall
+  and +1.08 [0.14, 2.03] on 4+. The overall
+  contribution is uncertain. At 4+ both learners
+  have 58.97% of their exclusive solves in this
+  category. More such wins for the function
+  learner reflect its higher solve rate.
+* This deliberately permissive syntax test
+  allows even inconsistent input reassignment.
+  Reconstructing a target tree is easier when the
+  final tree is available as a guide. The figure
+  measures coverage under this assumption.
+
+See `launch/rpbanalyze.py`, `rpb-analyze.log`,
+`rpb-report.json` and `launch/plot-one-replacement.py`.
+2026-12-27 Pacific.

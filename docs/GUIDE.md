@@ -1326,6 +1326,8 @@ for a historical replay.
 | [Recovering random parts](../hypotheses/traced-learning-from-callers.md#testing-one-example-first-makes-broad-reuse-pay) | `clv-transfer.json`, `clw-transfer.json`, `clw-exclusions.json` | `clvpack.py`, `clwpack.py`, `clwgrid.py`, `clwjob.py`, `clwcheck.py`, `clwreference.py` |
 | [Alternative expressions as targets](../hypotheses/traced-recoding-solutions.md#the-shortest-explanation-passes-a-first-screen) | `eqa-fit.json`, `eqa-results.json` | `eqcollector.py`, `eqaentry.py`, `eqafit.py`, `eqaverify.py` |
 | [Public solver with unnamed components](../hypotheses/traced-learning-from-callers.md#the-public-repair-solver-saves-both-time-and-errors) | `clx-frozen.json`, `clx-transfer.json` | `clxgrid.py`, `clxjob.py`, `clxcheck.py` |
+| [Pricing from shorter explanations](../hypotheses/traced-recoding-solutions.md#shorter-lessons-do-not-improve-the-next-search) | `eqb-report.json` | `paying-for-short-expressions.sh`, `eqbentry.py`, `eqbgrid.py` |
+| [One change to a previous solution](../hypotheses/traced-recombining-solutions.md#even-arbitrary-input-reassignment-leaves-new-combinations) | `rpa-report.json`, `rpb-report.json` | `rpaanalyze.py`, `rpbanalyze.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

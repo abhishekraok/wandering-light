@@ -408,3 +408,41 @@ preserving total primitive counts (seed zero).
   intervals by generating group and order sensitivity.
   A miss stops before dev. Prefix `eqb`.
   2026-12-27 Pacific.
+
+## Shorter lessons do not improve the next search
+
+**Keep the original labels.** Restricting replay to
+strictly shorter candidates and updating only their
+contributions to the final fit reproduced the pilot
+parameters to roundoff, with identical answers.
+On excluded training sources the mean share of
+practice submissions that changed was 1.92%.
+The advantage disappeared. No dev evaluation.
+
+| Learner | Proposals | Solved | At 4+ | Wrong | Job CPU in seconds | Elapsed in seconds |
+|---|---:|---:|---:|---:|---:|---:|
+| Original | 125k | 75.45% | 60.53% | 17.81% | 167.55 | 26.91 |
+| Shortest | 125k | 75.40% | 60.58% | 17.78% | 168.28 | 27.35 |
+| Shuffled short labels | 125k | 75.47% | 60.72% | 17.78% | 167.62 | 27.43 |
+| Original | 150k | 75.68% | 60.91% | 17.91% | 177.31 | 28.47 |
+
+Against the original at 125k the change was
+−0.05 points [−0.19, 0.08]. By order it was
+0.00, +0.19 and −0.34. Against shuffling it
+was −0.06 [−0.21, 0.08]. The shuffled learner
+had the same total counts per primitive. The
+first covering comparison at 150k gave −0.28
+[−0.47, −0.10]. It covered CPU and elapsed even
+per order, with headroom of 5.09% and 3.91% at
+the medians. Do not read this coarsely spaced
+comparison as an exact tie in cost. The equal
+limit already failed to improve.
+
+The practice paths, intermediate updates and
+libraries matched across treatments. The ordinary
+implementation reproduced the archived submissions.
+All deployment grades replayed. Under the campaign
+directory see `launch/eqbentry.py`, `launch/eqbgrid.py`,
+`launch/paying-for-short-expressions.sh`,
+`eqbgrid.log`, `eqbtest.json`, `eqb-frozen.json`
+and `eqb-report.json`. 2026-12-27 Pacific.

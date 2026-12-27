@@ -259,12 +259,15 @@ Extending to 500k there did not buy more solves.
    composition. [Counting parent operations](../hypotheses/traced-need-for-an-invention.md#predicting-the-loss-from-practice-alone)
    during practice did not reliably improve on
    compression as a way to anticipate those losses.
-   Try teaching with alternative encodings found in
-   the same computation. Compare with recoding the
-   original program and with more ordinary search.
-   Check the [earlier label test](../hypotheses/traced-recoding-solutions.md#changing-labels-does-not-pay-2026-12-25-pacific)
-   before fitting. Keep selection by estimated
-   savings. [Encouraging a range of operations](../hypotheses/traced-diverse-inventions.md#keeping-different-operations-fails-on-excluded-generators)
+   [Teaching the shortest explanation discovered in the same search](../hypotheses/traced-recoding-solutions.md#shorter-lessons-do-not-improve-the-next-search)
+   passed on tune and failed on excluded sources.
+   Keep the original price targets. [Replacing one part
+   of an old program](../hypotheses/traced-recombining-solutions.md#even-arbitrary-input-reassignment-leaves-new-combinations)
+   misses 38.83% of the function learner's wins
+   even after allowing whole answers, direct
+   calls and arbitrary changes to input positions.
+   At 4+ it misses 58.97%. This measures program
+   structure. [Encouraging a range of operations](../hypotheses/traced-diverse-inventions.md#keeping-different-operations-fails-on-excluded-generators)
    helped on tune but the gain vanished on excluded
    generators. [Merging apparent duplicates](../hypotheses/traced-same-function.md#some-pairs-differ-only-in-where-they-do-arithmetic)
    rarely freed a slot used in a correct answer.
