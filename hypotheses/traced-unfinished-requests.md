@@ -1581,3 +1581,73 @@ provide evidence beyond how early a request arrived?
   the full gain on a machine, prefer testing it
   first. Resample by source or root. Training
   streams only. Prefix `tlp`. 2026-12-26 Pacific.
+
+## Retaining the question is sometimes enough
+
+![Recomputing calls when the queue cannot keep them](../reports/learning-value-20261221/remembering-the-request.png)
+
+**Waiting for new knowledge matters more for accuracy
+than saving evaluations.** Full review with and
+without the cache returned identical programs on
+this workload. Recomputing cut peak memory by 74.07%
+while costing 15.89% more CPU and 11.04% more
+elapsed. It still beat one 40k pass at covering
+cost, **72.19% vs 71.26%**, +0.93 points [0.34,
+1.53]. On 4+ the gain was 1.32. Wrong answers
+fell from 16.76% to 15.70%. The net gain was
+1.98 [0.99, 3.00]. The solve gain by order
+was +1.56, +1.22 and 0.00.
+
+| Decision | Solved | Wrong | CPU s | Elapsed s | Peak MiB | Median final s |
+|---|---:|---:|---:|---:|---:|---:|
+| Full review retaining calls | 72.19% | 15.70% | 56.45 | 13.37 | 1,038 | 2.88 |
+| Full review recomputing calls | 72.19% | 15.70% | 65.41 | 14.84 | 269 | 3.55 |
+| Recompute, accept easy | 72.03% | 15.86% | 63.53 | 14.42 | 266 | 3.28 |
+| One pass 35k | 70.86% | 16.60% | 71.11 | 14.77 | 206 | 2.11 |
+| One pass 40k | 71.26% | 16.76% | 76.80 | 15.57 | 203 | 2.27 |
+
+* Making early decisions on submissions found within
+  10% of the initial limit finalized 46.53% of
+  requests at their first answer. This missed the
+  latency criterion. The median fell in the final
+  batch, 13.96% later than with retained calls.
+  It cost 0.16 points [0.07, 0.26] of accuracy.
+  The 90th percentile was also in that
+  batch. These times measure final decisions in
+  the implementation, which waits for the whole
+  review batch. The answer file is written later.
+* Against the one-pass 35k control, early acceptance
+  gains 1.18 points [0.61, 1.75], with 1.77 on
+  4+ and net +1.91 [0.97, 2.86]. It saves 10.65%
+  CPU and 2.35% elapsed. The 35k and 40k controls
+  for the two recomputation schedules cover both
+  clocks at the median and in every order. The
+  retained implementation needed only 27.5k as
+  its control in this run.
+* This is a memory tradeoff for a training queue.
+  The learner still reads and logs each request.
+  Search timing, exhaustion of native arenas and
+  calls made can differ when recomputing. On these
+  attempt budgets matching searches produced the
+  same decisions. All final models and submissions
+  checked. See `launch/bcqentry.py`, `launch/bcqgrid.py`,
+  `launch/bcqcheck.py`, `bcq-paid.json`,
+  `bcq-results.json`, `bcq-replay.log`,
+  `reconsidering-without-storage.log` and
+  `launch/plot-remembering-the-request.py`.
+  2026-12-26 Pacific.
+
+## Before exposing recomputation in the public solver
+
+Add an optional switch to retry and review without
+retaining native state. Repeat full review on the
+same training streams with original doubling
+updates and the same limits. Require no memory
+carried across attempts, identical decisions,
+all 4+ grades and identical final model arrays
+compared with the retained run. Require at least
+half the peak memory saved. Check this against
+both the public and private retained jobs.
+This is a reproducibility test on training.
+No new benchmark claim. Prefix `cqpub`.
+2026-12-26 Pacific.

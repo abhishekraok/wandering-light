@@ -429,6 +429,16 @@ review gains just 0.37 points on solves but 1.86 [1.25,
 2.50] on solves minus errors.
 [Public command](GUIDE.md#resume-the-traced-learning-experiments) · [Whole job](../reports/learning-value-20261221/public-live-queue.png) · [Isolating learning](../reports/learning-value-20261221/learning-while-waiting.png)
 
+[Making decisions earlier](../hypotheses/traced-unfinished-requests.md#closing-the-queue-early-loses-much-of-the-gain)
+saved 58.12% of peak memory but cost 1.36 points on
+the same training workload. [Waiting for the final policy
+and recomputing](../hypotheses/traced-unfinished-requests.md#retaining-the-question-is-sometimes-enough)
+preserved the answers. Recomputing reduced peak memory
+74.07% at a cost of 15.89% more CPU and 11.04% more
+elapsed. Full review still beat a 40k one-pass learner
+by 0.93 points [0.34, 1.53].
+[Memory and delay](../reports/learning-value-20261221/bounding-the-wait.png) · [Recomputation](../reports/learning-value-20261221/remembering-the-request.png)
+
 **In earlier runs without reuse, a later answer could help on a harder question that
 arrived earlier.** On a training workload with at most
 one request per generating program, the same 50k retry

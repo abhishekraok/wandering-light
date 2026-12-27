@@ -142,10 +142,13 @@ reproduced the archived programs and grades.
    to 71.32% while saving CPU and elapsed. It
    holds more memory and delays answers. [Review
    pays more when errors have a cost](../hypotheses/traced-agreement-across-searches.md#the-learner-can-also-correct-its-own-earlier-answers).
-   Test a bounded wait measured in new observations
-   or updates. Report memory and time to each answer.
-   Compare with giving each problem more work up front
-   and with the full queue. Prior attempts at
+   [Settling early](../hypotheses/traced-unfinished-requests.md#closing-the-queue-early-loses-much-of-the-gain)
+   cuts peak memory and latency but loses 1.36
+   points. [Recomputing the same work](../hypotheses/traced-unfinished-requests.md#retaining-the-question-is-sometimes-enough)
+   cuts memory 74.07% and preserves all decisions,
+   with 11.04% more elapsed time. If latency matters,
+   test which requests still benefit from future
+   experience and settle the others immediately. Prior attempts at
    [predicting search progress](../hypotheses/traced-compute-allocation.md#visible-progress-did-not-identify-profitable-continuations)
    missed useful continuations.
 2. **What makes shared knowledge useful?**
