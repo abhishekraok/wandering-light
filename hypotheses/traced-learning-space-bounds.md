@@ -271,3 +271,119 @@ used by search are unchanged.
   the simple rule.
 
 Prefix `scw`. 2026-12-27 Pacific.
+
+## Learning the limit cuts time and costs a little accuracy
+
+**Keep unrestricted search for solve rate.** At 100k
+deployment, the peak learned from practice saved 5.41%
+CPU and 4.21% elapsed after all charges. It lost
+0.39 points [−0.77, −0.05] on excluded generators.
+At 120k it came close to recovering this loss. The
+change against unrestricted 100k was −0.05 points
+[−0.46, +0.34]. On longer tasks the changes were
+−1.03 [−2.07, −0.09] and −0.61 [−1.69, +0.37].
+
+![What the saved time buys](../reports/learning-value-20261221/the-size-of-an-answer.png)
+
+| Minimum allowance | Attempts | Solve | 4+ | Wrong | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| Unrestricted | 100k | 75.13% | 60.11% | 17.65% | — | — |
+| Current request | 120k | 74.70% | 58.75% | 17.92% | −2.24% | −1.73% |
+| Current request | 135k | 74.78% | 58.99% | 18.02% | +0.89% | +0.83% |
+| Also past requests | 100k | 74.80% | 59.32% | 17.70% | −5.49% | −4.29% |
+| Also past requests | 110k | 74.96% | 59.50% | 17.70% | −0.66% | +0.18% |
+| Also past solutions | 100k | 74.74% | 59.08% | 17.68% | −5.41% | −4.21% |
+| Also past solutions | 110k | 74.95% | 59.41% | 17.68% | −1.52% | −0.78% |
+| Also past solutions | 120k | 75.08% | 59.50% | 17.76% | −2.04% | −1.40% |
+| Also past solutions | 135k | 75.17% | 59.64% | 17.94% | +1.50% | +1.30% |
+
+* The learned floor was nine or ten nodes from
+  solutions, eleven from the questions alone. Both
+  estimates came from the same measured practice
+  run. At 100k the advantage of learning from
+  solutions over requests was −0.06 points [−0.26,
+  +0.13]. At their respective covered budgets it
+  rose to +0.28 [0.02, 0.54], sensitive to a 0.18%
+  timing overrun for learning from requests. Against
+  just using the current request **at the same 120k**
+  the gain was +0.37 points [0.06, 0.72].
+* Timings use three rotated orders, adding fold
+  costs within each order. The registered median
+  rule selected the same budgets as requiring
+  coverage in each order. Savings with the peak
+  at 120k ranged from 1.63% to 2.04% CPU and
+  1.09% to 1.40% elapsed. Some timings were
+  nonmonotone across successive limits. Treat
+  nearby limits as uncertain. No dev run.
+* The measured ungraded practice reproduced the
+  original actions, attempts and fitted weights.
+  The largest intermediate came directly from the
+  solution tree and matched independent replay.
+  All deployment grades replayed. Costs include
+  input preparation, inverse discovery, 25k practice,
+  fitting, storing the allowance and reading it.
+  Independent checks are separate throughout.
+
+See `launch/scqfit.py`, `launch/scqpatch.py`,
+`launch/scqentry.py`, `launch/scqgrid.py`,
+`launch/scqverify.py`,
+`launch/plot-the-size-of-an-answer.py`,
+`verify-size.log`, `size-pricing.log`,
+`scq-results.json` and `scq-replay.json`.
+2026-12-27 Pacific.
+
+## Relearning the limit on typed lists restores solves without saving time
+
+**Keep an unrestricted typed search.** Transferring
+the number nine from the stack experiment lost
+1.70 points. Learning the local allowance restored
+the accuracy but it cost more time to check than it
+saved. Past requests alone performed about as well.
+
+| Allowance on the typed machine | Solve | Calls | CPU | Elapsed |
+|---|---:|---:|---:|---:|
+| Unrestricted | 48.19% | — | — | — |
+| Visible size | 45.21% | +3.55% | +0.94% | +1.51% |
+| Floor from stack programs | 46.49% | +2.36% | +1.34% | +2.02% |
+| Floor from typed solutions | 48.19% | +0.18% | +0.29% | +1.84% |
+| Floor from typed questions | 48.23% | +0.10% | +0.49% | +1.37% |
+
+The successful practice paths set floors of 22,
+24 and 29 across orders. The largest items in the
+questions alone set 29. The measured jobs include
+replaying practice solutions where needed. Confirmed
+all fitted weights and all unbounded decisions against
+the earlier study. Independently executed each solved
+path on its request. Mean solve rate and calls, median
+CPU and elapsed. See `launch/sctengine.py`,
+`launch/sctlive.py`, `launch/sctgrid.py`,
+`typed-allowance.log` and `sct-results.json`.
+2026-12-27 Pacific.
+
+## Simultaneous operands add no advantage
+
+The estimated register requirement was two, and the
+live value allowance twelve nodes. The first admitted
+96.60% of practice submissions, the second 97.77%.
+Neither beat the simpler peak rule. Trying a delayed
+operation also failed the screen. Keep ordinary
+search as the default for solving new requests.
+
+| Tune rule | Solve 10k | Solve 100k | 4+ at 100k | Deployment CPU at 100k | Elapsed at 100k |
+|---|---:|---:|---:|---:|---:|
+| Original | 67.70% | 72.16% | 61.95% | — | — |
+| Measured, no limit | 67.70% | 72.16% | 61.95% | +1.95% | +2.74% |
+| Single value | 67.70% | 72.51% | 62.83% | −12.19% | −7.43% |
+| Single, delay | 67.70% | 72.16% | 61.95% | −7.14% | −3.81% |
+| Live values | 68.04% | 72.51% | 62.83% | −6.59% | −3.50% |
+| Live, delay | 68.04% | 72.16% | 61.95% | −3.91% | −1.94% |
+| Registers | 67.70% | 72.16% | 61.95% | +3.44% | +3.53% |
+| Registers, delay | 67.70% | 72.16% | 61.95% | +0.47% | +1.19% |
+
+The unbounded and peak variants reproduced their earlier
+answers and search charges exactly. Replayed all grades.
+Timings are medians over rotations and exclude the
+offline learning step. See `launch/scwlearn.py`,
+`launch/scwentry.py`, `launch/scwpatch.py`,
+`launch/scwgrid.py`, `scw-learn.json`, `scw-tune.json`
+and `two-live-operands.log`. 2026-12-27 Pacific.

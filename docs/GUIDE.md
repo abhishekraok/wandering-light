@@ -1212,6 +1212,7 @@ for a historical replay.
 | [Edits across the full collection](../hypotheses/traced-learning-predictive-state.md#undoing-helps-when-all-procedures-must-answer) | `wsf-results.json`, `time-all-edits.log` | `wsfjob.py`, `wsfgrid.py`, `plot-undoing-an-item.py` |
 | [Changing coordinates](../hypotheses/traced-changing-coordinates.md#changes-of-coordinates-reproduce-familiar-answers) | `coa-complete.json`, `coa-check.json`, `coa-offers.json`, `coa-grade.json` | `coafix.py`, `coa-src/probe.cpp`, `cobank.py`, `cotest.py`, `coap.py`, `coag.py` |
 | [Size limits](../hypotheses/traced-learning-space-bounds.md#most-submissions-use-values-on-the-scale-of-the-request) | `scp-learn.json`, `scp-confirm.json`, `scp-tune.json` | `scplearn.py`, `scpwhy.py`, `scppatch.py`, `scpentry.py`, `scpgrid.py` |
+| [Learning size limits live](../hypotheses/traced-learning-space-bounds.md#learning-the-limit-cuts-time-and-costs-a-little-accuracy) and [typed transfer](../hypotheses/traced-learning-space-bounds.md#relearning-the-limit-on-typed-lists-restores-solves-without-saving-time) | `scq-results.json`, `scq-replay.json`, `sct-results.json`, `scw-tune.json` | `scqfit.py`, `scqpatch.py`, `scqentry.py`, `scqgrid.py`, `scqverify.py`, `sctgrid.py`, `sctlive.py`, `sctengine.py`, `scwlearn.py`, `scwpatch.py`, `scwgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

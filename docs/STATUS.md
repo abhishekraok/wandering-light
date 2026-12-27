@@ -258,6 +258,12 @@ reproduced the archived programs and grades.
    reduced solve rate on tune.
    [Routing pair filters](../hypotheses/traced-learning-redundant-compositions.md#different-filters-offer-little-beyond-one-global-profile)
    by request features missed the work target.
+   [Limiting value size](../hypotheses/traced-learning-space-bounds.md#learning-the-limit-cuts-time-and-costs-a-little-accuracy)
+   saved 5.41% CPU and 4.21% elapsed but lost 0.39
+   points. Reinvestment recovered most of the loss.
+   [Transferring the limit directly](../hypotheses/traced-learning-space-bounds.md#relearning-the-limit-on-typed-lists-restores-solves-without-saving-time)
+   lost 1.70 points on typed lists. Prefer unrestricted
+   search for solve rate.
 
 6. **What does one computation teach another?**
    [Use a program to represent its next input](../hypotheses/traced-learning-to-merge-answers.md#the-old-program-helps-on-python-procedures-too)
