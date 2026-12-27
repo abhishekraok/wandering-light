@@ -215,3 +215,50 @@ differs on other inputs.
   95% lower bound and positive 4+ at covered cost
   over three orders. Measure lost or changed answers
   explicitly. Prefix `xft`. 2026-12-26 Pacific.
+
+## Giving advice about when to use an invention changes the result
+
+**The new implementations alone lost to keeping primitive
+prices.** With the original usage estimates they gained
+0.69 points on average and matched the corresponding
+subset of teacher implementations at both caps. Proceed
+with the learner that receives prices. Calling this a
+benefit of sending examples alone would be misleading.
+
+| Library and source of prices | 10k | 10k 4+ | 100k | 100k 4+ | 100k wrong | Correct with invention at 100k |
+|---|---:|---:|---:|---:|---:|---:|
+| Primitives only | 68.04% | 53.98% | 71.82% | 61.06% | 20.27% | 0.00% |
+| Teacher, full | 69.42% | 55.75% | 72.51% | 62.83% | 19.93% | 30.93% |
+| Pupil, inherited estimates | 66.32% | 48.67% | 71.13% | 59.29% | 20.96% | 16.15% |
+| Pupil, teacher estimates | 68.73% | 53.98% | 72.51% | 62.83% | 19.93% | 29.90% |
+| Teacher subset, teacher estimates | 68.73% | 53.98% | 72.51% | 62.83% | 19.93% | 29.90% |
+
+Training tune. The last column is a share of all
+requests. The learner admitted 71.88% of the taught
+functions. Repeated the pupil's searches from the
+lesson transcripts without loading the teacher. Checked
+the teacher's answers to proposed programs, both sets
+of weights, identical practice, control paths and
+independent grading. The added stage for all variants
+cost 3.89 CPU and 1.45 elapsed seconds in this pilot.
+
+See `launch/xftfit.py`, `launch/xftverify.py`,
+`launch/xftgrid.py`, `xft-screen.log`, `xft.json` and
+`xft-tune.json`. 2026-12-26 Pacific.
+
+### Before the covered comparison
+
+Use the saved full and primitive practice histories
+from the [timing comparison](traced-practice-horizon.md#the-functions-pay-off-when-solving-new-problems).
+They are exactly the same within each training fold
+and order. Keep practice charges from that study.
+Repeat every deployment. Rotate their order, use
+the first median covering both clocks as before,
+and also check each presentation order. Charge the
+pupil for creating the entire export, including
+the comparisons from the same lesson. Measure the
+matched teacher subset as an implementation control
+only. Use the original teaching inputs for every
+order. Replay lessons independently and compare the
+outcomes with the earlier teaching test on order zero.
+Prefix `xfu`. No dev or locked test.
