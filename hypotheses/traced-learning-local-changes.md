@@ -633,3 +633,55 @@ after exploiting this?
   runnable learner.
 
 Prefix `wxy`. 2026-12-27 Pacific.
+
+### Before testing rare intersections
+
+In the space-check error above a scalar procedure
+behaved as though the two independent effects
+could be added. If either side contains a space
+the value is one. Only an input with spaces **on
+both sides** distinguishes addition from the real
+behavior. Can we learn where such cases might be
+without knowing the meaning of the procedure?
+
+* Use only the paid observations and the predicted
+  table. Group new rows by their predicted answers
+  and likewise for columns. Prefer a test at the
+  intersection of **infrequent row and column
+  patterns**. Keep the first random permutation of
+  new positions. For the second sweep, independently
+  shuffle ties on each axis and then pair the rarest
+  row with the rarest column, and so on. Use the
+  same number of distinct cells as before, replacing
+  duplicate cells by random unused ones.
+* Compare the old two random permutations, a second
+  sweep favoring rarely predicted **values**, and
+  covering rare pairs of row and column patterns
+  first, one cell per pair. Also test the union
+  of the old questions and one sweep for rare pairs
+  at extra cost. Primary is the matched-budget
+  sorted sweep. Include the constant restriction.
+  Test one shared change and the multiple-class rule
+  requiring novel answers, the timing finalists.
+* Run on fresh draws in two regimes. Ordinary as
+  before and a stress condition with less variety
+  among initial observations and more shared items
+  across axes. For stress use at most three items per
+  initial chunk. Include some reversed copies from
+  the left side on the right for chunk inputs.
+  Keep the original ranges of values, strictly
+  distinct entries per axis and the same grid
+  dimensions. Three independent grids per regime.
+  Freeze decisions before auditing. On the earlier
+  mistaken grids separately, check which tests
+  could have caught the errors. No tuning there.
+* Require at least half the old false acceptances
+  caught on fresh grids with no new misses to credit
+  targeted checks. Show the pooled numbers by machine
+  and regime. Require at least 99% confirmation and
+  15% fewer questions on both machines. A single
+  wrong value stops any claim of preserving results.
+  This is about the reliability of empirical prediction
+  with known errors. No deployment on the locked test.
+
+Prefix `wxz`. 2026-12-27 Pacific.
