@@ -259,9 +259,10 @@ Recovery by order becomes 53.12%, 52.08% and
 60.42%. Across the original exclusions, every
 failure involved a missing output. Of those
 failures the original submission already failed
-whole-program execution in 100.00%, 65.62% and
+whole-program replay in the fast VM in 100.00%,
+65.62% and
 96.97% by order. The remainder failed after
-rewriting. See [the difference in fuel charges](../AGENTS.md#measurement-traps).
+rewriting. See [the fast VM’s fuel limit](#random-holes-expose-the-cost-of-testing-the-memory).
 
 Evidence in `launch/cle.py`, `launch/clecheck.py`,
 `clea-only.json`, `cleb-only.json`, `clec-only.json`,
@@ -818,3 +819,75 @@ savings on both clocks at 25k. Check 37.5k separately
 at the same cost ceiling. If both fail, stop before
 lengthening search. Still a repair task. No dev
 or test. Prefix `clv`. 2026-12-27 Pacific.
+
+## Random holes expose the cost of testing the memory
+
+**A stable name still saves time. Broad reuse passes
+the solve test and fails the cost test.** Each row uses
+the same teacher trained without a library. Savings
+include serving the requests and maintaining memory.
+
+| Memory | Limit | Solved | Wrong | Reused | CPU saved | Elapsed saved |
+|---|---:|---:|---:|---:|---:|---:|
+| Independent | 25k | 64.00% | 26.48% | 0.00% | | |
+| Exact caller | 25k | 64.13% | 26.35% | 5.78% | 2.08% | 2.99% |
+| Same hidden expression | 25k | 65.14% | 25.52% | 31.05% | 13.14% | 13.25% |
+| Argument types | 25k | 65.59% | 25.08% | 36.06% | −2.79% | −2.84% |
+| Argument types | 37.5k | 66.41% | 25.40% | 36.06% | −15.71% | −15.91% |
+
+* Reuse by signature improved by 1.59 points
+  [0.65, 2.63] at 25k, positive in every order.
+  At 37.5k the change was 2.41 [1.24, 3.67].
+  Stop before longer search. Of the reused
+  bodies at 25k, 84.33% had already answered a
+  request for the same hidden expression.
+* A submitted answer was available for 93.27%
+  of training sources. A suitable proper part
+  appeared in 36.41%. The native checker admitted
+  35.67% of sources, one caller per source,
+  covering 25.57% of the requests. The hidden
+  expression had occurred earlier in 32.19%.
+* The fast check excluded **2.05% of the eligible
+  callers**. All their visible examples passed the
+  reference interpreter with both the original
+  and the extracted code. On the first failing
+  example each program used more than the fast
+  VM's 2,048 fuel, even before extraction. The
+  reference budget here is 100,000. An absent
+  fast result can mean a valid program was too
+  expensive for this check. The earlier description
+  of missing outputs also refers to the fast VM.
+
+See `launch/clvpack.py`, `launch/clvgrid.py`,
+`launch/clvcheck.py`, `launch/clsjob.py`,
+`hiding-random-code.log`, `clv-map.json`,
+`clv-frozen.json`, `clv-transfer.json`,
+`launch/clvloss.py`, `launch/clvreasons.py`,
+`launch/clvfuel.py`, `clv-exclusion.json`,
+`clv-reasons.json` and `clv-fuel.json`.
+2026-12-27 Pacific.
+
+### Before rejecting old components on a single example
+
+Repeat the random selection with every eligible
+source included, keeping the original draw.
+Use the original caller limits for all solvers
+and score every request. Also recheck the earlier
+teacher exclusions with the reference interpreter.
+A fast VM rejection is distinct from an incorrect
+implementation.
+
+Compare independent search, named reuse and broad
+reuse at 25k. For broad reuse, try testing one
+example first when the bank contains alternatives.
+Choose the shortest visible pair as in delayed
+search. A passing check must still survive full
+replay. Require identical answers and cache
+decisions to broad reuse, at least 5% lower
+median CPU and elapsed than that implementation,
+and both clocks covered by independent search
+in every order with at least a one point solve
+gain. Only if this misses the cost screen,
+try the same early rejection with the candidate
+loop in native code. Keep search length fixed.
+No dev or test. Prefix `clw`. 2026-12-27 Pacific.
