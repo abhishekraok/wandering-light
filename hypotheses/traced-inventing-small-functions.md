@@ -792,3 +792,62 @@ graded every policy. See `launch/{descstudy.py,desc_replay.py,desc_replay_test.p
 `launch/plot-second-generation.py`. The figure also
 checks the example against the practice updates and
 deployment rows. No dev or locked test. 2026-12-26 Pacific.
+
+## Do new inventions actually descend from earlier ones?
+
+Before tracing the standard learner, 2026-12-26 Pacific.
+The [previous intervention](#a-learner-builds-an-integer-mean-and-uses-it-on-a-new-question)
+relied on a rule that pairs adjacent operations as
+written. The standard learner instead opens the body
+of every call first. A long definition can come from
+primitive operations alone. Look at **how an invention
+was first found**.
+
+* Reconstruct all visible learning events in [the paired
+  practice histories](traced-practice-horizon.md#the-functions-pay-off-when-solving-new-problems).
+  Mark each primitive in an expanded program with the
+  occurrence of the learned call that contributed it.
+  An expression extends a call if it contains every
+  primitive of that call and another operation outside
+  it. Parameters are holes in the expression. A
+  repetition of the same function by itself does not
+  qualify. For a looser test, require only part of
+  the call and something outside it.
+* For each definition in the exported language, find
+  the first **request** supporting the pattern, even
+  before a possible eviction. Count it as extending
+  a previous invention if at least one occurrence in
+  that first request qualifies. Measure the share
+  ever extending another call and how often these
+  definitions appear in correct held-out answers.
+  Check whether the learner without calls in practice
+  found the pattern anywhere under the same budget
+  and whether it answered the original request at
+  all. These paired histories diverge. Absence in
+  one cannot prove necessity.
+* Try removal first on the strict definition, or
+  on the looser definition if there is too little
+  evidence. Match first discoveries to other
+  definitions that never met the corresponding test,
+  without replacement within a model. Require the
+  same argument types and number of primitive
+  operations, and support within a factor of two.
+  Prefer similar rounded prior price, then support.
+  Match independently of held-out grades and use.
+* Predict that at least 5% of standard definitions
+  first extended an earlier one. For a deployment
+  comparison require at least 50% of that set
+  matched and use of at least one matched extension
+  on at least 1% of correct answers. If neither test
+  qualifies, report how rare the opportunity was.
+  Otherwise remove only matched extensions, only
+  their controls or neither. Preserve prices and
+  their normalization. Use 100k on the same excluded
+  generators with all folds and orders. Compare
+  the solve and wrong effects and 4+, paired by
+  generating program with independent grades.
+  Require a 0.20 point gain with a positive 95%
+  lower bound for keeping the extensions over
+  keeping the controls and a gain on 4+ to try
+  promoting these inventions. No claim about cost,
+  dev or test. Prefix `family` in the same archive.
