@@ -727,3 +727,96 @@ The earlier reliability caveat still applies.
 See `launch/wxybank.py`, `launch/wxyjob.py`,
 `launch/wxygrid.py`, `wxy-results.json` and
 `sharing-table-inputs.log`. 2026-12-27 Pacific.
+
+## Rare intersections catch some errors but miss others
+
+**Keep both random permutations.** Replacing the
+second one by pairing infrequent patterns caught
+40.00% of the single-change learner's false
+acceptances in Python, short of the 50% target.
+It also introduced errors on stack. The more complex
+learner caught all the earlier Python errors in
+the new comparison, but also lost perfect confirmation
+on stack. All mistakes were wrong values on defined
+inputs. No policy here warrants a correctness guarantee.
+
+| Check, single change | Stack confirmation | Stack questions saved | Python confirmation | Python questions saved |
+|---|---:|---:|---:|---:|
+| Two random permutations | 100.00% | 29.06% | 99.27% | 23.34% |
+| Second favors rare rows and columns | 99.92% | 29.08% | 99.56% | 23.27% |
+| Second favors rare outputs | 100.00% | 29.06% | 99.42% | 23.30% |
+| Second covers rare pairs of patterns | 100.00% | 29.06% | 99.42% | 23.30% |
+| Add rare pairs to both permutations | 100.00% | 28.40% | 99.56% | 22.74% |
+
+* All checks recovered 35.66% of all stack tables
+  and 28.43% of Python tables with one shared change.
+  In the ordinary condition the primary check confirmed
+  99.84% on stack and 99.42% on Python. With shorter
+  initial lists and reversed chunks across axes
+  the rates were 100.00% and 99.71%. Among the richer
+  novel-change proposals it confirmed 99.85% on stack
+  and 100.00% on Python across the two conditions,
+  against 100.00% and 99.88% respectively for the
+  original questions.
+* Replaying just the earlier mistakes, targeting
+  infrequent patterns would have caught the Python
+  space tests but still missed the stack error.
+  This is separate from the new grids above.
+* The waiting shell stopped during the audit.
+  The capped service continued independently and
+  finished every draw and all replays. See
+  `launch/wxz.py`, `launch/wxzcheck.py`,
+  `wxz-frozen.json`, `wxz-results.json`,
+  `wxz-freeze.log`, `wxz-validate.log`
+  and `uncommon-interactions.log`.
+  2026-12-27 Pacific.
+
+### Can the initial square disappear?
+
+For a scalar procedure with separate effects of
+the two inputs one can fill the entire grid from
+the first row and column. For a sequence answer
+one can **try** the same thing with edits at either
+end. The earlier learner still used an initial
+square to decide whether to try. Remove it. The
+work to ask about the first row, first column and
+a fixed number of diagonals grows with the sides
+of the grid. The delivered table still has to
+contain every cell.
+
+* Compare **one change with no training square**
+  to the checked single-change rule with the
+  calibration square. Apply both to the same fresh
+  inputs. For each direction, take the change from
+  the top left answer to every answer in the first
+  row. Apply it to each answer in the first column.
+  Keep only varying predictions with complete
+  answers, including the axes. If two directions
+  fit the checks but disagree anywhere, decline.
+  Always use true calls for remaining inputs on
+  rejection. No unbilled teacher calls.
+* Challenge all the other rows and columns in
+  two random matchings as before. Also try a
+  **third** matching, pairing infrequent observed
+  answers on each axis. Break ties with independent
+  shuffles. Refuse if the prediction contradicts
+  any paid answer, including another position with
+  the same underlying input. Primary is three
+  matchings. Compare with an additional random
+  matching instead. The extra sweep can repeat
+  a previous observation. Charge distinct requests.
+* On three new ordinary and three new stress grids
+  report complete table agreement for each machine,
+  confirmed recoveries, and distinct queries saved.
+  Compare with the previous one-change rule with
+  the training square and two random matchings.
+  Use the same challenge seeding convention for
+  each teacher. Require 99% confirmed among
+  acceptances on each machine in each regime and
+  an extra two points of overall savings at no
+  more than a point lost in confirmed recovery.
+  Previously seen mistakes are motivation. This
+  comparison uses new inputs. No exact substitution
+  claim or default use in any solver.
+
+Prefix `wya`. 2026-12-27 Pacific.
