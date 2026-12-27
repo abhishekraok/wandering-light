@@ -888,37 +888,26 @@ could still learn to multiply by eight.
 
 ## Some lessons depend on the earlier function
 
-![Replaying the construction of quadrupling and later lessons](../reports/learning-value-20261221/withdrawing-a-lesson.png)
+**Correction in progress, 2026-12-27 Pacific.**
+The original removal rates are withdrawn. The program
+was supposed to hold the **other** lessons fixed. When
+the target lesson took longer than before, the learner
+could see its own prior answer as an available action
+in the next round. The error surfaced when removing
+both names for doubling. On that test, quadrupling
+missed the second round but the third round simply
+called the saved quadrupling program.
 
-**Taking away a function sometimes stops the pupil
-learning the next one.** Among direct calls from
-one successful invention to another, the later
-lesson failed 35.71% of the time when the earlier
-choice was removed. Removing another available
-invention of the same argument types from the same
-round lost 0.00%. Every tested link had a match.
-With a new 25k search on the final reduced menu,
-14.29% remained lost, against 0.00% in the controls.
-Withdrawing all directly used **inventions** together
-for each such lesson lost 38.46% of those lessons,
-or 15.38% after the fresh search.
-
-* Removing quadrupling stopped the pupil from learning
-  `4 × (x + 1)` even on the retry. Both tripling and
-  multiplying by eight depended on quadrupling at
-  the original budget, but the retry recovered them.
-* Removing doubling seemed to leave quadrupling
-  unaffected. The teacher had two separate descriptions
-  for doubling, `2 × x` and `x + x`. The pupil had
-  implemented both with the **same** program. It called
-  the other name twice.
-
-This tests direct access with other definitions frozen.
-It selects lessons that had already succeeded and used
-the operation. It says little about the average payoff
-from a larger vocabulary. See `launch/xbf.py`,
-`xbf-lesson.log` and `xbf-results.json` alongside the
-teaching runs. 2026-12-27 Pacific.
+Recheck the entire comparison, including every
+control and retry. Remove the target's own action
+at all stages and assert its absence in the recorded
+traces. Keep all other definitions frozen under
+the original protocol. Compare ordinary histories
+to the original unaltered learner. Use `xbj` for the
+full replay and `xbk` for the paired-name follow-up.
+No use of these results to pick an operating policy.
+The original artifacts `launch/xbf.py`, `xbf-results.json`,
+`launch/xbg.py` and `xbg-results.json` remain for audit.
 
 ### Before removing both names
 

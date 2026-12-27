@@ -466,6 +466,12 @@ Six designs were set aside after exploratory, unreviewed probes on 2026-09-20: [
 
 ## Superseded
 
+* **2026-12-27.** The [earlier lesson removal rates](../hypotheses/traced-teaching-by-example.md#some-lessons-depend-on-the-earlier-function)
+  let a delayed lesson call its own saved answer. Use the
+  replay excluding that action in every round. This affects
+  the removal diagnostic only. The original teaching runs
+  and all deployment scores are unchanged.
+
 Claims that were stated confidently and are wrong. Recorded here so a
 correction lands in one place instead of being chased across comment threads.
 
