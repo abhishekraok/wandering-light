@@ -147,7 +147,10 @@ with both clocks covered. The [public repeat](../hypotheses/traced-refining-exam
 saved 14.42% CPU and 12.28% elapsed at equal
 attempts, 8.83% and 7.47% at 125k. On dev the
 corresponding savings were 15.51% and 13.92% at
-100k, 6.15% and 6.03% at 125k.
+100k, 6.15% and 6.03% at 125k. On excluded training
+sources the [verified pass](../hypotheses/traced-refining-examples.md#the-verified-pass-gets-cheaper-too)
+also saves 12.33% CPU and 11.28% elapsed at 400k.
+Extending to 500k there did not buy more solves.
 
 1. **How long should a problem wait?**
    [Keep the evaluations of functions on old inputs](../hypotheses/traced-unfinished-requests.md#public-retry-reproduces-the-decisions-and-pays-its-way)

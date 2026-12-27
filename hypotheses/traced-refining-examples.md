@@ -783,3 +783,34 @@ word prices and functions are unchanged.
   sources. A tie in solves with lower costs at
   equal limits still measures an efficiency gain.
   No locked test. Prefix `kvs`. 2026-12-27 Pacific.
+
+## The verified pass gets cheaper too
+
+![Both learners save time but only one benefits from more attempts](../reports/learning-value-20261221/same-decisions-different-savings.png)
+
+**Keep the original 400k limit.** On training sources
+excluded from learning, refinement preserves 77.30%
+and saves **12.33% CPU and 11.28% elapsed**.
+Every practice and deployment program, attempt
+charge and grade agrees with the archive at equal
+limits. Fitted prices and functions agree too.
+Practice including fitting alone saved 6.97% CPU
+and 4.71% elapsed. Deployment alone saved 16.87%
+and 18.67%. This solver uses handwritten backward
+rules. The earlier gain from spending the savings
+on more attempts does not carry over.
+
+| Deployment | Solved | 4+ | Wrong | CPU saved | Elapsed saved |
+|---|---:|---:|---:|---:|---:|
+| Original 400k | 77.30% | 64.04% | 18.07% | — | — |
+| Refined 400k | 77.30% | 64.04% | 18.07% | 12.33% | 11.28% |
+| Refined 500k | 77.25% | 64.04% | 18.22% | 5.33% | 5.56% |
+| Refined 600k, over budget | 77.40% | 64.04% | 18.36% | −2.46% | −1.09% |
+
+500k fits in every timing repeat. Its solve change is
+−0.05 points [−0.24, 0.10] and the 4+ change is
+0.00 [−0.42, 0.42]. No new verified dev comparison.
+See `launch/kvsgrid.py`, `verified-backward.log`,
+`kvs-frozen.json` and `kvs-report.json`. Replayed
+training and deployment independently. Intervals
+pair by source program. 2026-12-27 Pacific.

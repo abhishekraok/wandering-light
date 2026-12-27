@@ -1250,6 +1250,7 @@ for a historical replay.
 | [Asking for an argument](../hypotheses/traced-refining-examples.md#deferred-work-pays-for-a-longer-search) | `kmj-report.json`, `kmk-frozen.json`, `kmk-report.json` | `kmjvariant.py`, `kmjbuild.py`, `kmjentry.py`, `kmjgrid.py`, `kmkgrid.py` |
 | [Public replay of the index](../hypotheses/traced-refining-examples.md#the-public-command-also-pays-for-125k) | `kmp-frozen.json`, `kmp-report.json` | `kmpgrid.py` |
 | [Index on traced dev](../hypotheses/traced-refining-examples.md#cheaper-backward-requests-also-transfer-to-dev) | `kmr-frozen.json`, `kmr-verified.json` | `kmrgrid.py` |
+| [Index with a verified learner](../hypotheses/traced-refining-examples.md#the-verified-pass-gets-cheaper-too) | `kvs-frozen.json`, `kvs-report.json` | `kvsgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

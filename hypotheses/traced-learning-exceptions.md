@@ -63,3 +63,70 @@ to every prediction.
   any transfer to dev. No locked test.
   `knf` in `checkpoints/learning-value-20261221/`.
   2026-12-27 Pacific.
+
+## A single condition passes the first search screen
+
+On tune a single interval chosen by predicted mass
+gained **0.69 points overall and 0.44 at 4+** averaged
+over both limits. It beat random and frequency
+selection on average. The losses on longer programs
+at 10k are a warning.
+
+| Delay selected by | 10k solve | 10k 4+ | 100k solve | 100k 4+ | 100k wrong |
+|---|---:|---:|---:|---:|---:|
+| No delay | 71.82% | 61.06% | 74.91% | 67.26% | 17.87% |
+| Mass, single | **72.16%** | 60.18% | **75.95%** | 69.03% | 16.84% |
+| Frequency, single | 71.48% | 58.41% | 75.60% | 68.14% | 17.18% |
+| Random, single | 71.48% | 60.18% | 74.91% | 67.26% | 17.87% |
+| Mass, up to four | 71.13% | 60.18% | 75.95% | 69.91% | 16.49% |
+| Frequency, up to four | 71.82% | 60.18% | 75.60% | 69.03% | 16.84% |
+| Random, up to four | 71.48% | 59.29% | 75.26% | 67.26% | 17.53% |
+
+* A single condition could be learned for 29.67%
+  of the operations. It caught 11.77% of predicted
+  mass in practice while delaying 0.00% of actual
+  uses there. In the unchanged 100k solver's correct
+  tune paths it reached 15.23% of predicted mass and
+  **11.28% of actual uses**. The condition overfits.
+  Four conditions reached 24.78% of actual uses.
+* Predictive log loss on those paths rose 0.26%,
+  against 1.82% after shuffling which queries trigger
+  delays and 2.37% for the stronger delay. At 10k
+  loss fell 0.12%. The rule changed 7.90% of answers
+  at 100k. Unchanged results and work when disabled.
+  All searches independently graded.
+* This compares attempts only. The diagnostic took
+  1.25 CPU and 1.31 elapsed seconds just to read
+  the training labels again and fit all the variants.
+  See `launch/knfmodel.py`, `launch/knffit.py`,
+  `launch/knfgrid.py`, `knf-fit.json`,
+  `knf-report.json` and `learning-exceptions.log`.
+  2026-12-27 Pacific.
+
+### Before checking independent training groups
+
+* Use the single condition by predicted mass as above.
+  Compare unchanged learning, frequency and random
+  single conditions. Repeat on the same excluded
+  sources as the [verified pass with deferred backward requests](traced-refining-examples.md#does-the-same-change-help-a-verified-solver).
+  Share the corresponding initial 100k practice
+  searches. Pay for fresh fitting, inference,
+  deployment and grading. Learn each condition in
+  the fit process on its own training complement.
+  Check original policy weights and definitions
+  against the shared learner. Use each repetition's
+  actual costs. Rotate timing, warm native builds.
+* Primary at **100k deployment**. Use 10k as a
+  sensitivity. Compare solves and 4+ at equal limits.
+  If a control costs less on either median clock,
+  give it extra deployment up to the first covering
+  cap on both. Increase by 10%, 25%, 50%, 75%, 100%
+  then double. Freeze limits by cost before grades.
+  Report timing variation across repetitions and
+  intervals by generating program, keeping repetitions
+  paired. Require positive overall lower 95% bound
+  and positive 4+ against unchanged learning to
+  proceed. Credit the selection method only for
+  a lead over random and frequency too. No dev or
+  locked test in this comparison. Prefix `kng`.
+  2026-12-27 Pacific.
