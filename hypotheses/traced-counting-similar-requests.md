@@ -188,3 +188,43 @@ as well as a different estimator. Checked stream digests,
 expansion and batch boundaries. See `launch/cxforecast.py`,
 `cx-forecast.json` and `launch/plot-surprise-in-context.py`.
 2026-12-26 Pacific.
+
+## Can we tell the estimator apart from its observations?
+
+Before the representation check, 2026-12-26 Pacific.
+The previous comparison changed both what the learner
+observed and how it estimated prices. To tell them apart,
+recover **the same linear fit** as the ordinary learner
+using only the contingency table of the grouped learner.
+This does not revive the failed interpolation rule.
+It tests whether a compact table contains enough
+information for a different rule.
+
+* Use exactly the previous primitive forecasting task,
+  eligibility and order. For every supported combination
+  construct a row of bits. Set one bit per observed level
+  of each of the original questions, including separate
+  bits for input and output type. A previously unseen
+  level contributes no bit. No order or numerical meaning
+  attaches to a level. Fit a coefficient per action and
+  level so the effect of, say, a length change can transfer
+  across different types.
+* Form the same action sums and Gram matrix directly from
+  table cells and counts. Check the arithmetic against
+  observing the events. Use the production frequency prior,
+  centering, shrinkage, regularization and score scale.
+  Compare to the same fit with only the types, a single
+  bit per whole combination, or a bit for every prefix.
+  Contrast with the ordinary full-feature model and the
+  original nested counts. Recheck original forecasts.
+  Report the size of the compiled predictors separately
+  from the training counts.
+* Predict separate bits will recover at least half of the
+  full ridge reduction in log loss, and improve on nested
+  counts when a familiar action appears in an unfamiliar
+  context. Try live search if they retain at least 75% of
+  that reduction and cut numerical predictor size in half
+  on the stack, with savings over flat on both list streams
+  and no penalty on new combinations in any stream. Otherwise
+  keep this as a diagnostic. No dev or locked test.
+  Prefix `cxa` in the same evidence directory.
