@@ -402,3 +402,70 @@ whole job to justify new teachers. Use the same
 timing protocol with both shuffled controls. Hold
 the full-pool decisions fixed. Prefix `exg`,
 2026-12-27 Pacific.
+
+## Comparing answer identifiers preserves every choice
+
+All candidate predictions agreed with separate
+execution, including undefined results and equality
+between predictions. Every choice and fitted program
+reproduced the full-pool run. Recovery stays at
+83.09%. The question phase fell from 3.133 to 0.812
+CPU seconds (−74.10%). The full course still costs
+48.07% more CPU and 47.24% more elapsed than
+ordinary shuffled questions. Median CPU and elapsed
+seconds were 2.072 and 2.144 against 1.399 and 1.456.
+Both thresholds missed. Stop here on this rule.
+
+The first build failed on a name collision before
+producing measurements. Renamed the private VM type.
+See `answer-equality.log`, `launch/exgtable.cpp`,
+`launch/exgtable.py`, `launch/exgjob.py`,
+`launch/exggrid.py`, `launch/exgverify.py`,
+`exg-frozen.json`, `exg-parity.json`,
+`answer-codes.log` and `exg-verify.log`.
+2026-12-27 Pacific.
+
+## Before designing one exam by simulating a learner
+
+Can the pupil teach itself which questions to
+ask **before seeing any real lesson**? Try to
+recover the behavior of the pupil's own programs
+from an exam. Score each proposed question by
+how many more programs the simulated student could
+recover. Related ideas include [Zhu's formulation
+of machine teaching](https://pages.cs.wisc.edu/~jerryzhu/machineteaching/pub/MachineTeachingAAAI15.pdf)
+and [choosing representative examples for synthesis](https://proceedings.mlr.press/v80/pu18b.html).
+Here we have no target during selection. We design
+one exam to use with any teacher of the right type.
+
+* Start with the first 32 inputs per signature.
+  Run the pupil's own operations on their possible
+  arguments and make some longer programs by
+  appending random unary operations. Keep up to
+  192 distinct, varying behaviors. Prefer fewer
+  operations, then fewer input reads. Each becomes
+  both a pretend teacher and a possible answer.
+* For a pretend teacher, count earlier, incorrect
+  programs still consistent with its answers. The
+  simplified learner succeeds if this count is
+  zero and the observed answers vary. Missing
+  teacher answers never rule a candidate out.
+  Greedily maximize successes, breaking ties by
+  the sum of reciprocal ranks among the varying
+  lessons. Start with the best pair. Compare
+  using only single operations, and maximizing
+  the number of pairs ever separated on the same
+  expanded library. Also include shuffled.
+* Actual learners all use the ordinary serial
+  procedure with counts and reuse, no auxiliary
+  search. Keep eight teacher calls per lesson,
+  original teachers, shuffled orders, pools and
+  fresh assessments. Charge the whole job including
+  exam design. Expect a three point increase over
+  shuffled. To repeat on different teachers require
+  three points, fewer errors, a gain in each order
+  and median CPU and elapsed within 20% of ordinary
+  shuffled. Prefer the cheaper eligible rule.
+  Require improvement over both simpler rules to
+  credit their combination. Prefix `exh`,
+  2026-12-27 Pacific.
