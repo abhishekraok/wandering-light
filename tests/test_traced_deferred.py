@@ -33,7 +33,8 @@ def config(review="none"):
     )
 
 
-def test_retry_returns_to_owner_with_new_menu_and_charges_every_search(menu):
+@pytest.mark.parametrize("recompute", [False, True])
+def test_retry_returns_to_owner_with_new_menu_and_charges_every_search(menu, recompute):
     tasks = [
         task("keep", "2", "6"),
         task("improve", "4", "8"),
@@ -42,9 +43,9 @@ def test_retry_returns_to_owner_with_new_menu_and_charges_every_search(menu):
         task("late", "4", "8"),
     ]
     meta = {"updates": [{"stage": 4}], "final_update": {"extra": []}}
-    with DeferredSearch(
-        config("early"), [], workers=2, eligible={"keep", "improve"}
-    ) as search:
+    cfg = config("early")
+    cfg.recompute_retries = recompute
+    with DeferredSearch(cfg, [], workers=2, eligible={"keep", "improve"}) as search:
         first = list(search.practice(tasks[:2], menu, None))
         first.extend(
             row | {"stream_stage": 4} for row in search.practice(tasks[2:], menu, None)
@@ -66,14 +67,23 @@ def test_retry_returns_to_owner_with_new_menu_and_charges_every_search(menu):
         task_retry.inputs, task_retry.outputs, attempts=config().retry_attempts
     )
     assert retry["actions"] == cold["actions"] and retry["attempts"] == cold["attempts"]
-    assert retry["executions"] < cold["executions"]
+    if recompute:
+        assert retry["executions"] == cold["executions"]
+        assert all("memory" not in row for row in first + rows)
+    else:
+        assert retry["executions"] < cold["executions"]
     extra = [keep["review_candidate"], improve["review_candidate"], retry, miss]
     for old, new in zip(first[:-1], extra, strict=True):
         assert old["carry_worker"] == new["carry_worker"]
         assert new["attempt_limit"] == (2 if old["submitted"] else 40)
     stats = meta["deferred"]
     assert (stats["retried"], stats["reviewed"], stats["revised"]) == (2, 2, 1)
-    assert stats["pending_bytes"] == sum(r["memory"]["bytes"] for r in first[:-1]) > 0
+    if recompute:
+        assert stats["pending_bytes"] == 0
+    else:
+        assert (
+            stats["pending_bytes"] == sum(r["memory"]["bytes"] for r in first[:-1]) > 0
+        )
     for field in ("search_seconds", "search_cpu_seconds", "attempts", "executions"):
         assert stats["total_work"][field] == pytest.approx(
             sum(r[field] for r in first + extra)

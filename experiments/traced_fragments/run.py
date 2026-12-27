@@ -656,6 +656,12 @@ def main():
         ),
     )
     parser.add_argument(
+        "--recompute-retries",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help="save memory by recomputing evaluations during retries and reviews",
+    )
+    parser.add_argument(
         "--review-answers",
         choices=("none", "early", "all"),
         default=argparse.SUPPRESS,
@@ -680,6 +686,8 @@ def main():
                 "(--feedback ungraded --stream-ridge) without work profiling"
             )
         args.stream_final = True
+    elif getattr(args, "recompute_retries", False):
+        parser.error("--recompute-retries needs --retry-attempts")
     elif getattr(args, "review_answers", "none") != "none":
         parser.error("--review-answers needs --retry-attempts")
     limit = getattr(args, "stream_batches", None)

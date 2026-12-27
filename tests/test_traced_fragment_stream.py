@@ -787,6 +787,7 @@ def test_state_flag_requirements(monkeypatch, capsys, args, flag):
     "flags",
     [
         "--review-answers all",
+        "--recompute-retries",
         "--retry-attempts 0",
         "--retry-attempts 5 --feedback verified",
         "--retry-attempts 5 --record-work work",
@@ -800,7 +801,8 @@ def test_reject_incompatible_retries(monkeypatch, capsys, flags):
     assert "--retry-attempts" in capsys.readouterr().err
 
 
-def test_retry_command_exports_only_the_first_pass(tmp_path, monkeypatch):
+@pytest.mark.parametrize("recompute", [False, True])
+def test_retry_command_exports_only_the_first_pass(tmp_path, monkeypatch, recompute):
     from experiments.traced_fragments import deferred
 
     for name in ("CONFIG", "SOLVER", "POLICY", "RANKER", "EFFECT"):
@@ -832,6 +834,8 @@ def test_retry_command_exports_only_the_first_pass(tmp_path, monkeypatch):
     updated = tmp_path / "retry.npz"
     plain, rows = invoke("plain", "--stream-final", "--save-stream", str(original))
     retry = ("--retry-attempts", "30", "--review-answers", "all")
+    if recompute:
+        retry += ("--recompute-retries",)
     result, final = invoke("retry", *retry, "--save-stream", str(updated))
     assert [r["submitted"] for r in rows] == [True, False]
     assert [r["behaviour"] for r in final] == [r["behaviour"] for r in rows]
@@ -848,6 +852,7 @@ def test_retry_command_exports_only_the_first_pass(tmp_path, monkeypatch):
                 np.testing.assert_array_equal(left[k], right[k])
     work = result["deferred"]
     assert work["reviewed"] == work["retried"] == 1
+    assert (work["pending_bytes"] == 0) == recompute
     assert (
         result["summary"]["total_wall_clock_seconds"]
         == work["total_work"]["search_seconds"]

@@ -715,8 +715,13 @@ to also revisit submissions in the first half or throughout
 the queue at 10k. Keep the new answer only when found in
 strictly fewer attempts. The model remains frozen throughout
 retries and reviews. Export is optional. Input IDs must be
-unique. Keep queues small enough for the memory cap, since
-workers hold evaluations for each pending request.
+unique.
+
+For long queues add `--recompute-retries`. Workers keep
+the requests and discard their cached evaluations between
+passes. This costs extra CPU but can [substantially lower
+peak memory](../hypotheses/traced-unfinished-requests.md#retaining-the-question-is-sometimes-enough).
+The memory cap applies to either mode.
 
 The output is ordered by arrival after grouping and shuffling.
 Look for `first_pass` on retried rows, `review_candidate` on

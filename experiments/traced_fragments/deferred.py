@@ -12,6 +12,7 @@ from .search import SearchMemory, Solver
 def _worker(link, parent, config, rules, eligible):
     parent.close()
     saved = {}
+    recompute = getattr(config, "recompute_retries", False)
     try:
         while True:
             update, request = link.recv()
@@ -30,7 +31,11 @@ def _worker(link, parent, config, rules, eligible):
             retry = isinstance(request, str)
             key = request if retry else request.behaviour
             if not retry:
-                saved[key] = request, config.attempts, SearchMemory()
+                saved[key] = (
+                    request,
+                    config.attempts,
+                    None if recompute else SearchMemory(),
+                )
             task, cap, memo = saved[key]
             costs = policy(task.inputs, task.outputs) if policy is not None else None
             row = solver.solve(
@@ -46,7 +51,8 @@ def _worker(link, parent, config, rules, eligible):
             submitted = row["program"] is not None
             if retry or (submitted and eligible is not None and key not in eligible):
                 saved.pop(key)
-                memo.close()
+                if memo is not None:
+                    memo.close()
             elif not submitted:
                 saved[key] = task, config.retry_attempts, memo
             row.update(
@@ -66,7 +72,8 @@ def _worker(link, parent, config, rules, eligible):
         link.send(traceback.format_exc())
     finally:
         for _, _, memo in saved.values():
-            memo.close()
+            if memo is not None:
+                memo.close()
         link.close()
 
 
@@ -216,8 +223,12 @@ class DeferredSearch:
             "retried": len(declines),
             "reviewed": len(reviews),
             "revised": 0,
-            "pending_bytes": sum(
-                r["memory"]["bytes"] for r in first if r["behaviour"] in repeated
+            "pending_bytes": (
+                0
+                if getattr(self.config, "recompute_retries", False)
+                else sum(
+                    r["memory"]["bytes"] for r in first if r["behaviour"] in repeated
+                )
             ),
             "first_work": _work(first),
             "retry_work": _work(declines),
