@@ -142,15 +142,14 @@ reproduced the archived programs and grades.
    [learning from the harder answers](../hypotheses/traced-unfinished-requests.md#before-paying-for-the-second-pass-on-fresh-generators)
    with spending the same amount on one pass. Include
    the cost and accuracy of later deployments.
-2. **Can two learners share what they learned?** The
-   [effect of a new subject](../hypotheses/traced-remembering-skills.md#a-new-subject-helps-through-both-prices-and-functions)
-   involves both primitive prices and functions. With
-   [equal amounts of practice](../hypotheses/traced-remembering-skills.md#switching-subjects-helps-but-so-does-staying)
-   neither switch clearly beats staying. Try
-   [combining statistics](../hypotheses/traced-merging-skills.md)
-   from independently trained learners. Compare
-   full memory with just their exported functions
-   and test both against interleaving.
+2. **Can separate learners share their knowledge?**
+   [Combining their statistics](../hypotheses/traced-merging-skills.md#pooling-knowledge-helps-existing-specialists)
+   reproduced the search prices from unlimited replay
+   of the same trajectories. Joint practice costs
+   less and changes what they learn. Check [the cost
+   of routing to individual specialists](../hypotheses/traced-merging-skills.md#before-routing-to-specialists-in-a-live-search)
+   and [how much evidence they need to send](../hypotheses/traced-merging-skills.md#before-exchanging-just-enough-evidence)
+   before recommending pooling to existing learners.
 3. **Can new descriptions of familiar problems teach
    more than new problems?** [An earlier invention
    appears in the origin of 18.75% of new functions](../hypotheses/traced-inventing-small-functions.md#earlier-inventions-change-how-the-solver-expresses-an-answer).

@@ -95,3 +95,161 @@ the choice of practice trajectories and the
 approximation in merging, before changing the rule.
 Evidence under `checkpoints/learning-value-20261221/`
 with prefix `bm`. No dev or test.
+
+## Pooling knowledge helps existing specialists
+
+![Combining independently acquired functions and prices](../reports/learning-value-20261221/sharing-memory.png)
+
+**An opportunity for learners that have already trained
+apart.** Combined memory scored 74.90%. Using each
+specialist on its own subject scored 73.52%, a gain
+from pooling of 1.38 points [0.74, 2.04]. On 4+
+the change was +1.92. Wrong answers fell from
+18.93% to 18.09%. The gains were 1.61, 1.75 and
+0.78 points by order. This routing comparison uses
+the matching specialist's results after scoring. It
+still needs a live cost test.
+
+**Prefer interleaving when the learners can train
+together from the start.** That solver was cheaper
+and slightly ahead at the same search limit. A
+larger budget for the cheaper method puts the
+predeclared half-point target out of reach here.
+
+| Reference for the full merge at 100k | Solve | Full minus reference, points | 4+ change | Wrong change |
+|---|---:|---:|---:|---:|
+| Own specialist | 73.52% | +1.38 [0.74, 2.04] | +1.92 | −0.84 |
+| Pooled primitive statistics, no functions | 73.47% | +1.43 [0.70, 2.17] | +1.69 | −1.38 |
+| A then B | 74.88% | +0.02 [−0.53, 0.56] | −0.70 | −0.08 |
+| B then A | 73.94% | +0.96 [0.29, 1.64] | +1.36 | −0.41 |
+| Interleaved 100k | 75.13% | −0.23 [−0.84, 0.38] | −0.94 | +0.44 |
+| Interleaved 200k | 76.02% | −1.12 [−1.78, −0.49] | −2.43 | +0.11 |
+
+* On lists (A) pooling gained 0.74 points [−0.22,
+  1.70] over the local specialist. On other outputs
+  (B) it gained 1.89 [1.03, 2.78]. Combining only
+  primitive statistics removes the specialists'
+  functions as well. This cannot isolate the effect
+  of sharing their code.
+* The merge itself added 0.65% CPU and 3.59% elapsed
+  to separate practice. Including both independent
+  training runs and a 100k deployment, totals were
+  5.88% and 13.12% above one interleaved learner.
+  At 125k the joint learner still took 1.17% less
+  CPU and 9.25% less elapsed, scoring 75.45%.
+  At 150k it scored 75.68%, using 3.43% more CPU
+  but 5.28% less elapsed. The first control covering
+  both medians was 200k. It used 15.09% more CPU
+  and 4.12% more elapsed. In order 1 the merger
+  took 0.47% more elapsed than that control. Report
+  the grid because the covering control has slack.
+* Of the joint functions 3.47% were absent from
+  **both** local menus. Only 2.55% were present in
+  both. Exchanging only the local finalists' evidence
+  would save 63.27% of the numerical state, before
+  encoding. It scored 74.75%, −0.15 [−0.39, 0.11]
+  overall versus full. On B the change was −0.44
+  [−0.80, −0.11]. An exact smaller exchange is
+  worth testing.
+
+### Where did information go?
+
+**The combined statistics reproduced the unlimited
+replay policy here.** Each separate table retained
+all proposals. Merging removed only singletons, which
+can never pay for their own definition under this
+selection rule. After the experiment, expanded the
+two sets of actual ungraded submissions and replayed
+them in the mixed order with room for every candidate.
+All definitions matched, with maximum absolute array
+difference below 1.4 × 10⁻¹². Every rounded price
+on the excluded requests agreed. A bounded replay
+in the same order shared 98.61% of the final calls.
+
+Thus a richer merge cannot recover what the solvers
+would have discovered by collaborating earlier.
+Practice generated different trajectories. In addition,
+the bounded joint learner may have evicted evidence.
+The replay checks concern this workload. In general a
+summary can lose information.
+
+The merger only loaded the two states. Verified
+primitive sums, reversing the inputs, control parity
+and independent grades. See `launch/merge_skills.py`,
+`launch/bmgrid.py`, `bm-results.json`, `bm-rungs.json`,
+`launch/bmreplay.py`, `bm-replay.json`,
+`launch/bmround.py`, `bm-round.json` and
+`launch/plot-sharing-memory.py`. 2026-12-26 Pacific.
+
+## Before exchanging just enough evidence
+
+Only selected functions need fitted prices. Their
+selection depends on how often the candidate occurred,
+never on its vector of observed requests. Can learners
+use that difference to share a model exactly?
+
+* Compare full records, each specialist's finalists and
+  two rounds of messages. First send primitive
+  statistics and the keys, votes and counts of all
+  local candidates. Pool and choose as before. Ask
+  each specialist for the feature sums of just the
+  joint winners it has seen. Include the requests
+  for these sums and every reply in the bill.
+* Use the same compact UTF-8 metadata and binary
+  numerical arrays for every message. Measure total
+  bytes both without compression and with zlib
+  level 6 on each packet. Reconstruct the models from
+  the messages only. Check all definitions, names and
+  arrays against the original deployments before
+  reusing any score.
+* Predict at least 25% savings both ways against the
+  one-round full messages and exact deployment parity.
+  Report even a loss on compressed traffic. No
+  assumption about latency or transport, no new
+  solve test. Prefix `bx`, 2026-12-26 Pacific.
+
+## Before routing to specialists in a live search
+
+Independent practice is already complete. Should
+a service keep a separate solver for each subject,
+or combine what they have learned first?
+
+* Train exactly as before by reusing the charged
+  independent runs. On each deployment load both
+  local policies once in one process. For each
+  request ID route by the same observable criterion
+  as in training. The outputs of the shown variants
+  are available together. No grades or generating
+  solutions may determine that choice. Check the
+  100k result against actual specialist decisions,
+  work and calls. Retime the full merged policy at
+  100k too and charge the merge only to it.
+* For attribution, swap the rounded prices of
+  primitives and the menu of functions with its
+  own prices separately. Each donor computes its
+  prices with its original normalization. Compare
+  both orders and average, as in the [previous
+  intervention](traced-remembering-skills.md#a-new-subject-helps-through-both-prices-and-functions).
+  In another control keep the merged prices fixed
+  but allow only functions whose definitions were
+  available in that subject's original policy. The
+  three controls measure decisions at equal limits.
+  Timing them does not establish an efficiency gain.
+* Starting at 100k give the local specialists 105k,
+  110k, 125k, 150k, 200k or 300k as needed to
+  cover both median total CPU and elapsed. Include
+  shared preparation, both practice jobs and one
+  deployment. Inspect every order. Report rates,
+  wrong submissions and 4+, independently regrade,
+  and pair by source with orders together.
+* Predict the joint solver beats routing at covering
+  cost by at least half a point, with a positive
+  paired lower bound, better 4+ and fewer mistakes.
+  Require all four for a recommendation to already
+  trained partners. Predict some of the benefit
+  comes from sharing code. Require half a point and
+  a positive lower bound against the restriction to
+  familiar functions for that claim. This is a
+  follow-up on the same practice histories and
+  requests. No dev or test. Prefix `br`,
+  2026-12-26 Pacific.
