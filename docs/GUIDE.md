@@ -903,6 +903,66 @@ on the supplied examples. Set `count=False` to keep the initial
 prices or `reuse=False` to withhold new calls. The routine keeps
 no state between invocations.
 
+#### Learn to combine two answers
+
+For a function of a list, can we combine its answers
+on two adjacent pieces to get the answer on the whole?
+Try [learning a binary operation](../hypotheses/traced-learning-to-merge-answers.md)
+from the behavior of a program for one plus the sum
+of absolute values. Run from the `wandering-light` root.
+
+```bash
+systemd-run --user --scope -p MemoryMax=12G -p MemorySwapMax=0 -- uv run python - <<'PY'
+from wandering_light.macro_actions import expand_program
+from wandering_light.stack_machine import Int, Lst
+from experiments.traced_fragments.probe import Probe
+from experiments.traced_fragments.reductions import learn_merges
+from experiments.traced_fragments.words import vocabulary
+
+program = tuple(expand_program("[ abs ] map sum inc".split()))
+words = [w for w in vocabulary() if w.name in {"add", "mul", "dec"}]
+practice = [[1, 2, 4, 2], [-1, 0, -3, 2]]
+fresh = [[2, -3, -4, 7], [0, 0, 0, 0]]
+fit = learn_merges(words, {"combine": program}, practice, check=[fresh])["combine"]
+assert fit.word and fit.both, fit.reason
+
+run = Probe()
+parts = [Lst(tuple(map(Int, xs))) for xs in [[2, -3], [-4, 7]]]
+left, right = run(program, [(x,) for x in parts])
+answer = run(fit.word.body, [(left, right)])[0]
+print(fit.actions, answer)
+assert answer == Int(17)
+PY
+```
+
+The original returns 6 and 12. Adding them counts
+the constant twice. The learner discovers how to
+produce 17 from the partial answers.
+
+Pass [`learn_merges`](../experiments/traced_fragments/reductions.py)
+a search vocabulary, a dictionary of names to
+expanded program bodies and sequences of integers.
+Each program takes a single list and should return
+an integer. The new name labels the learned operation
+and must be distinct from other actions. Only sequences
+of length at least two with integer answers on all
+nonempty intervals count toward `min_streams` in
+practice and in each panel of `check`.
+
+For every split the two partial answers are the
+input and the whole answer is the target. The
+learner checks every split of every interval.
+That covers all binary trees on the tested
+sequences. It provides no guarantee on other data.
+A contradiction means those two answers alone are
+insufficient. Inspect `reason` on failure, and use
+`word` only when present. The `both` flag says
+practice witnessed a change in output when either
+one of the two arguments varied by itself.
+The example uses the ordinary bounded `Probe`. The
+timing experiments also use a batched native
+executor listed below.
+
 #### Resume the traced learning experiments
 
 The [future work list](STATUS.md#future-work) links the predictions
@@ -981,6 +1041,10 @@ for a historical replay.
 | [Reusing an update and finding hidden state](../hypotheses/traced-learning-updates.md#changing-what-the-learner-remembers) | `ufp-offers.json`, `ufp-grade.json`, `ufm-results.json`, `ufm-checked.json` | `ufp.py`, `ufpcheck.py`, `ufm.py`, `ufmcheck.py` |
 | [Choosing which compositions to keep](../hypotheses/traced-learning-redundant-compositions.md#different-filters-offer-little-beyond-one-global-profile) | `cra-results.json` | `cra2.py` |
 | [Competing with earlier solutions](../hypotheses/traced-learning-updates.md#ordinary-search-preferred-too-many-wrong-folds) and [sharing hidden state](../hypotheses/traced-learning-updates.md#what-happens-when-the-execution-engine-sees-the-computation) | `ufl-results.json`, `ufs-results.json`, `uft-results.json` | `ufl.py`, `ufsjob.py`, `ufsgrid.py`, `tick.py`, `tick-src/probe.cpp`, `uftjob.py`, `uftgrid.py` |
+| [Shared summaries with every routine](../hypotheses/traced-learning-updates.md#the-diluted-savings-cover-discovery-narrowly) | `ufu-results.json` | `ufujob.py`, `ufugrid.py` |
+| [Combining answers and processing the next item](../hypotheses/traced-learning-to-merge-answers.md#the-two-halves-can-be-easier-to-combine-than-the-raw-items) | `umx-results.json`, `umy-results.json`, `ums-replay.json` | `umx.py`, `umy.py`, `ums.py` |
+| [Transfer to Python](../hypotheses/traced-learning-to-merge-answers.md#the-old-program-helps-on-python-procedures-too) | `umr-results.json` | `umr.py`, `plot-processing-the-new-item.py` |
+| [Edits with a tree](../hypotheses/traced-learning-to-merge-answers.md#what-to-recompute-after-an-edit) | `umz-results.json`, `umz-independent.json`, `umz-verified.json` | `umzjob.py`, `umzgrid.py`, `umzcheck.py`, `umzcompare.py`, `plot-repair-after-an-edit.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

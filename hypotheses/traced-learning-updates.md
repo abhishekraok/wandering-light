@@ -660,3 +660,33 @@ level with the common native engine.
   the advantage sharply. Still a service that
   requests all functions after each new item.
   Prefix `ufu`. 2026-12-27 Pacific.
+
+### The diluted savings cover discovery, narrowly
+
+**Sharing the learned state saved 6.66% CPU and
+6.77% elapsed** when asked for all the contradictory
+scalar programs, leaving the rest unchanged. Giving
+each recovered program its own summaries missed
+the 5% target on both clocks.
+
+| After each item | CPU in use | Elapsed in use | CPU with learning | Elapsed with learning |
+|---|---:|---:|---:|---:|
+| Originals | 72.14 s | 73.99 s | 72.14 s | 73.99 s |
+| Private | 61.63 s | 63.14 s | 68.63 s | 70.34 s |
+| Shared | 60.33 s | 61.79 s | 67.34 s | 68.98 s |
+
+Each learned arm pays the same discovery bill
+from `ufs`. Sharing across answers saved a further
+2.10% CPU and 2.14% elapsed in service relative to
+private updates. The elapsed gain against the
+originals with discovery was 12.74%, 2.96% and
+3.53% in the individual orders. The medians clear
+the bar, but the smaller two margins would not.
+Reference answers available 99.86% of the time.
+All outputs matched, including unavailable values.
+
+This still assumes repeated requests at every
+step, a shared native engine and the same fuel
+conventions as above. See `launch/ufujob.py`,
+`launch/ufugrid.py`, `ufu-results.json` and
+`all-contradictory-programs.log`. 2026-12-27 Pacific.

@@ -250,3 +250,136 @@ reference solutions or teacher code for the learner.
   streams from genuinely different behavior when
   possible. These are visible discovery trajectories
   only. Prefix `umr`. 2026-12-27 Pacific.
+
+### The old program helps on Python procedures too
+
+**The same learner can update more Python
+procedures if each one handles the new input
+itself.** Both by direct search and by counting
+earlier successes, recovery rose 8.95 points.
+Counting lost no previously confirmed updates.
+
+![What the learner sees on each step](../reports/learning-value-20261221/processing-the-new-item.png)
+
+| Python procedures | Raw item, direct | Singleton, direct | Raw item, counting | Singleton, counting |
+|---|---:|---:|---:|---:|
+| All | 30.00% | 38.95% | 30.53% | 39.47% |
+| Lists and tuples | 30.95% | 35.71% | 31.75% | 36.51% |
+| Strings and bytes | 28.12% | 45.31% | 28.12% | 45.31% |
+| Numeric, different from stack | 25.00% | 30.56% | 25.93% | 31.48% |
+
+The numeric subset alone fell just short of a
+five point gain. Of all distinct behaviors within
+these domains, 9.47% matched a stack program on
+the numeric practice inputs. The last row excludes
+those matches. The original program can be an
+intermediate step in a previously submitted chain.
+Results concern the represented behaviors, with
+no claim about how often tasks demand them.
+
+#### Ways of joining chunks transfer, with a simple explanation
+
+| Rules available | All | Numeric | Text | Different numeric |
+|---|---:|---:|---:|---:|
+| Primitive or read | 21.58% | 19.84% | 25.00% | 16.67% |
+| Frozen stack rules | 27.37% | 27.78% | 26.56% | 21.30% |
+| Primitive first, then frozen | 32.11% | 30.95% | 34.38% | 25.00% |
+| Learn on Python pairs | 34.74% | 33.33% | 37.50% | 27.78% |
+
+Every extra success over a single primitive
+in the union had the form **a + b + c**. The
+constant corrects double counting. For 60.00% of
+those gains its magnitude was one, for 35.00% two
+and for 5.00% three. The old rules on their own
+also lost 4.74 points of primitive successes.
+An apparent gain from transferring a library could
+come entirely from a very small family of rules.
+A useful next check would learn an adjustment from
+an example and compare to this simple family.
+
+All decisions used practice observations alone.
+Rates require agreement on both fresh panels.
+These tests pay no bill for constructing the
+representations and say nothing about runtime
+or correctness elsewhere. See `launch/umr.py`,
+`umr-languages.log`, `umr-results.json` and
+`launch/plot-processing-the-new-item.py`.
+2026-12-27 Pacific.
+
+### Replaying discovery through the public interface
+
+[`learn_merges`](../experiments/traced_fragments/reductions.py)
+takes a vocabulary and ordinary expanded programs.
+A [runnable example](../docs/GUIDE.md#learn-to-combine-two-answers)
+learns to undo double counting. On the original
+stack panel the public version matched 100% of
+decisions for both learners, including rejections,
+the fitted actions and attempts for successful
+fits, and the validated bodies. See
+`launch/ums.py`, `ums-replay.json`,
+`ums-agreement.log` and `ums-tests.log`.
+2026-12-27 Pacific.
+
+### What to recompute after an edit
+
+**Updating a tree saved 22.88% CPU and 22.90%
+elapsed with discovery charged.** Rebuilding a
+suffix used the same learned rules but lost overall.
+The tree updates one leaf and four ancestors.
+The learner discovered the rules for combining
+values. We supplied the tree and its maintenance
+algorithm.
+
+![Reusing old answers after edits](../reports/learning-value-20261221/repair-after-an-edit.png)
+
+| Approach | CPU in use | Elapsed in use | CPU with learning | Elapsed with learning |
+|---|---:|---:|---:|---:|
+| Run the originals | 69.80 s | 71.55 s | 69.80 s | 71.55 s |
+| Update the suffix | 67.69 s | 69.44 s | 75.85 s | 77.82 s |
+| Update the tree | 45.67 s | 46.78 s | 53.83 s | 55.17 s |
+
+Medians in fresh processes. Against the suffix
+cache the tree saved 32.53% CPU and 32.63% elapsed
+during use. Against direct execution, savings
+with discovery ranged from 22.83% to 24.98% CPU
+and 22.81% to 25.00% elapsed by order. The pilot
+projected break-even near 46 batches. Running at
+128 batches implies a crossover near 44 assuming
+linear serving costs. This requires many repeated
+edits across lists. Lists in a batch change at
+the same position, which is helpful
+for parallel execution.
+
+The bill starts with existing ungraded search
+output and a warm native installation for
+everyone. Each learner pays for extracting
+programs, learning and validating, even failed
+fits, and starting service. The selected programs
+and learned rules matched the earlier study. This
+job asks only for the 39.52% with a confirmed rule
+using both inputs. Original programs gave answers
+on 100% of requests and the traces agreed in full.
+An independent Python replay agreed with all
+methods on the pilot and the first timed batch.
+
+See `launch/umzjob.py`, `launch/umzgrid.py`,
+`umz-results.json`, `umz-live.log`,
+`launch/umzcheck.py`, `launch/umzcompare.py`,
+`umz-independent.json`, `umz-verified.json`
+and `launch/plot-repair-after-an-edit.py`.
+2026-12-27 Pacific.
+
+### Before including the unrecovered functions in every edit
+
+Use the full set of varying scalar behaviors from
+the original discovery. Compare executing all the
+originals against switching just the same validated
+ones to tree maintenance. Leave the others unchanged.
+Use the same job size and the same discovery cost,
+with new data and fresh processes. Alternate the
+order over three seeds. Require all output traces
+to match including unavailable positions. Require
+5% lower median CPU and elapsed with learning for
+this to motivate applying a tree to the broader
+workload. Dilution could take it below this bar.
+Prefix `umw`. 2026-12-27 Pacific.

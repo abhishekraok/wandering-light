@@ -251,12 +251,28 @@ reproduced the archived programs and grades.
    an integer mean. [Sharing state](../hypotheses/traced-learning-updates.md#what-happens-when-the-execution-engine-sees-the-computation)
    on a common native execution graph saved
    29.24% CPU and 28.98% elapsed on the recovered
-   routines, including learning. Check whether
-   that holds for the full set. [Adding the new
+   routines, including learning. [Keeping the rest
+   unchanged](../hypotheses/traced-learning-updates.md#the-diluted-savings-cover-discovery-narrowly)
+   saved 6.66% and 6.77% across the full set. [Adding the new
    loops to synthesis](../hypotheses/traced-learning-updates.md#ordinary-search-preferred-too-many-wrong-folds)
    reduced solve rate on tune.
    [Routing pair filters](../hypotheses/traced-learning-redundant-compositions.md#different-filters-offer-little-beyond-one-global-profile)
    by request features missed the work target.
+
+6. **What does one computation teach another?**
+   [Use a program to represent its next input](../hypotheses/traced-learning-to-merge-answers.md#the-old-program-helps-on-python-procedures-too)
+   and learn to combine the answers. Confirmed
+   updates rose from 25.00% to 42.74% on stack
+   procedures and from 30.53% to 39.47% on Python.
+   All extra Python chunk rules transferred from
+   the stack library were shifted sums. Try learning
+   how to adapt a previous answer from a demonstration
+   and compare against a constant shift.
+   [Repairing a tree after edits](../hypotheses/traced-learning-to-merge-answers.md#what-to-recompute-after-an-edit)
+   saved 22.88% CPU and 22.90% elapsed with discovery
+   on routines with confirmed two-input rules.
+   Check how much reuse pays on the unselected set.
+   [Runnable example](GUIDE.md#learn-to-combine-two-answers).
 
 Use training-only tune for screening. For claims, pair
 by generating program across orders, give the cheaper

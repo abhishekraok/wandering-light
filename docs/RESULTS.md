@@ -10,6 +10,18 @@ The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16
 
 [Record](../hypotheses/program-embeddings.md) · [Paired timing and coverage](../reports/program-embeddings-20261024/README.md)
 
+## Reusing computations after an edit
+
+**Learning to combine partial answers** from
+previously submitted programs allowed a tree to
+save 22.88% CPU and 22.90% elapsed on repeated
+edits, including discovery. This applies to
+the 39.52% with a confirmed rule using both
+arguments. The learner transferred simple rules
+to Python functions too. These are execution
+and induction experiments separate from the
+dev solver. [Comparison and limits](../hypotheses/traced-learning-to-merge-answers.md#what-to-recompute-after-an-edit).
+
 ## Traced values — paying for training on one dev pass
 
 **Learning reusable functions improves 66.50% to 69.00%**
