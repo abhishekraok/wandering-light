@@ -211,3 +211,56 @@ original and rotated timings. See `launch/tercost.py`,
 `pay-chooser-ter.log`, `ter-results.json` and
 `audit-ter*.json` in the same directory. 2026-12-26
 Pacific.
+
+## Before computing an individual value only when needed
+
+Can search defer work without collapsing distinct
+computations? The [earlier restart](#before-refining-example-sets)
+used a subset of examples for the entire search until
+a solution failed. The [recent profile](traced-optimizing-inventions.md#little-work-can-be-avoided-by-rejecting-the-first-example)
+suggests that many costly calls come **after** the
+first check. Try [call by need](https://launchbury.blog/wp-content/uploads/2019/01/semantics-of-lazy-evaluation.pdf)
+inside search. A value on an example has a recipe.
+Compute it when a downstream operation needs it or
+when two answers to the same question look identical
+so far. Remember it from then on.
+
+* Use the 25k ungraded learner with the current 100k
+  deployment setup on training tune. Use the discovered
+  inverses, function cache, shortest pairs first and
+  10% reserved for backward steps. Keep the ordinary
+  first check of a direct answer. At promotion into
+  the chart, use the first two examples, and extend
+  if needed to distinguish a computation from a constant.
+  Test starting with three and four as well. A hash
+  match alone can never establish equality. Resolve
+  collisions on demand. Verify on **every** shown pair
+  before returning a candidate. Regrade independently.
+* This is still a change to search. A program can be
+  valid on an early pair and undefined on an example
+  we have yet to see. It might generate useless work
+  before we discover that. Compare to the unmodified
+  solver and the same new implementation with full
+  initial evaluation, which must reproduce the earlier
+  attempts and paths. As an ablation, try discarding
+  candidates on a short match alone at two examples.
+  Still check all final answers.
+* Expect fewer executions. Interleave fresh processes
+  for three rotations at 10k and 100k. Look for 8%
+  less CPU and elapsed at 100k on the whole deployment
+  with no score loss there and at most half a point
+  lost at 10k. Also advance a gain of at least a point
+  at the same cost, with improvement on 4+. Check
+  smaller initial sets first. For qualification,
+  compare with unmodified search given enough calls
+  to cover both clocks. Report both clocks for the
+  control implementation as well. Only the full
+  equality method can support a claim that delayed
+  evaluation preserves distinctions.
+* Only then test on excluded training groups across
+  orders. Charge practice too and check against more
+  search, pairing by source. Require confirmed end-to-end
+  savings or a positive lower bound on solves before
+  considering integration. No dev or locked test.
+  Prefix `ond` in `checkpoints/learning-value-20261221/`.
+  2026-12-26 Pacific.
