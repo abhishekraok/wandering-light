@@ -63,3 +63,59 @@ unknown function with the same argument types.
   Training only. Under
   `checkpoints/learning-value-20261221/` use
   prefix `exa`, 2026-12-27 Pacific.
+
+## The most disagreements give a biased exam
+
+| Rule | Recovery at 4 | Recovery at 8 | Wrong at 8 |
+|---|---:|---:|---:|
+| Shuffled | **71.98%** | **80.92%** | 9.18% |
+| Most valid | 57.00% | 59.90% | 17.63% |
+| Most disagreements | 48.79% | 57.25% | 23.67% |
+| Discount earlier disagreements | 65.22% | 74.64% | 16.91% |
+
+At eight queries the greedy choice lost to shuffled
+examples in every order. It elicited answers to
+91.55% of lessons, compared to 90.10% for shuffled.
+The main failure was choosing an incorrect function.
+The full version reproduced earlier programs and
+grades with 91.30% recovery **over all lessons** and
+1.93% wrong. The earlier 90.62% concerned inventions
+only. The short versions used 1.64% or 3.29% of
+teacher calls. Accepted functions count as wrong
+if fresh variation is insufficient to confirm
+them. Assessment was available on 99.28%.
+
+See `launch/exa.py`, `launch/exacheck.py`,
+`exa-choices.json`, `exa-frozen.json`,
+`exa-report.json`, `exa-fit.log` and
+`exa-check.log`. 2026-12-27 Pacific.
+
+### Before covering the different ways programs can agree
+
+Seeking disagreement may omit situations where
+two routines agree. Cover the input space using
+the partition each input induces on the pupil's
+programs. This uses [facility location](https://submodlib.readthedocs.io/en/latest/functions/facilityLocation.html)
+for representative selection.
+
+* Keep the pupil alternatives, pool, teachers,
+  budgets and scoring above. Describe each input
+  by the behavior of every pair of operations.
+  Record agreement, disagreement or at least one
+  missing. Similarity between inputs is the share
+  of matching descriptors. First maximize average
+  similarity to all inputs. Then greedily maximize
+  improvement in similarity to the nearest selected
+  representative.
+* Compare with choosing the input least like its
+  nearest representative after the same start.
+  Also try greedy test cover with no credit for
+  repeated disagreements, and coverage of both
+  first agreement and first disagreement. Break
+  ties by original order. Use shuffled and discounted
+  selection above as controls. Predict representative
+  selection beats shuffled by three points at eight
+  queries. Require that margin and an advantage
+  in each order for any rule to proceed to new
+  teachers. No repeated tuning of the geometry.
+  Prefix `exb`, 2026-12-27 Pacific.
