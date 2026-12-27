@@ -129,3 +129,66 @@ transfer, with no special credit for inventions.
   pilot only. Further cost measurement needs enough
   gain to repay the course. Prefix `xcb`, training
   only, 2026-12-27 Pacific.
+
+## The pupil translates more unfamiliar programs by calling what it learned
+
+| What the pupil learns | 2k valid | 25k first → second | 25k second → first | 25k mean | 25k wrong |
+|---|---:|---:|---:|---:|---:|
+| No lessons | 0.00% | 11.54% | 21.95% | 16.74% | 1.92% |
+| Original operations | 0.41% | 30.77% | 39.02% | 34.90% | 8.91% |
+| Full course, counts only | 8.72% | 30.77% | 39.02% | 34.90% | 3.85% |
+| Full course, calls withdrawn | 4.88% | 23.08% | 34.15% | 28.61% | 3.85% |
+| Full course | **14.82%** | **52.56%** | **58.54%** | **55.55%** | **10.13%** |
+| Matched recurring sequences | 16.10% | 53.85% | 60.98% | 57.41% | 10.54% |
+
+Means weight the two directions equally. Wrong
+means accepted on demonstrations but failed on
+fresh inputs, as a share of all questions.
+Independent replays agreed. The full course
+itself had 94.15% fresh recovery. Matched recurring
+sequences had 91.95%. Exact overlap between the
+draw and target chains was 0.00%.
+
+Removing access to reconstructed lessons after
+training costs 26.94 points at 25k, even with
+the same learned counts on the remaining actions.
+The matched course does at least as well as the
+full one here. The evidence favors teaching common
+computations. The source learner's particular
+selection has no demonstrated advantage.
+The target exercises are a narrow compatible
+subset. This result concerns translation between
+these machines only. See `launch/xcb.py`,
+`launch/xcbcheck.py`, `xcb-frozen.json`,
+`xcb-report.json`, `xcb-fit.log` and `xcb-check.log`.
+2026-12-27 Pacific.
+
+### Before charging the full course to translation
+
+Can we pay for the course even if we translate
+each new program only once? I expect an advantage
+over direct translation and the original operations
+alone. Compare with counting and the matched
+course too. Predict no advantage over the latter.
+
+* Keep the exact questions, orders, lessons and
+  scoring rule. Start a new process per workload,
+  order, strategy and cap. Include imports, reading
+  a shared bank of paths from prior search, typed
+  execution to make demonstrations, student fitting,
+  answering and writing the frozen artifact.
+  Timings start with the archive available and
+  native solvers built. They exclude the earlier
+  typed searches and independent validation.
+* Start at 25k proposals per question. Charge
+  for the 25k course on every job that uses it.
+  For controls take the first of 25k, 40k, 65k,
+  100k and 160k covering the full course at 25k
+  on both CPU and elapsed, using the median over
+  seeds for each workload. If necessary extend
+  to 250k. Keep failures and wrong answers.
+  Replay coverage checks on fresh frozen outputs
+  and verify reproduction of the pilot at 25k.
+  Distinguish an efficiency gain on average from
+  one present for all orders. No dev or test.
+  Prefix `xcc`, 2026-12-27 Pacific.
