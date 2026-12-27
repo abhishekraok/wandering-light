@@ -1205,3 +1205,62 @@ in solves minus errors on the reviewed runs. If
 the costs diverge from the pilot, give priority to
 the end-to-end replication. Prefix `uz`. Training
 queue only. 2026-12-26 Pacific.
+
+## Public retry reproduces the decisions and pays its way
+
+![Live queue solve rates, errors, costs and memory](../reports/learning-value-20261221/public-live-queue.png)
+
+Use the [retry option](../docs/GUIDE.md#resume-the-traced-learning-experiments)
+when a queue can wait. On the training workload with
+one request per generating program, **69.85% becomes
+71.32%**. The gain is 1.47 points [0.89, 2.05] over
+one 25k pass with the original workers. CPU falls
+14.90% and elapsed 5.40%. Errors rise from 16.11% to
+16.58%. Solves minus errors still gains 1.01 [0.11,
+1.90]. On requests requiring at least four steps the
+gain is 2.58 points. This measures answers to the queue
+itself, with ungraded training on first submissions only.
+
+| Option after a 10k start | Solved | 4+ | Wrong | Matching one pass | Solve gain | Net gain | Less CPU | Less elapsed |
+|---|---:|---:|---:|---|---:|---:|---:|---:|
+| Retry declines at 25k | 71.32% | 53.16% | 16.58% | 25k, 69.85% | +1.47 | +1.01 | 14.90% | 5.40% |
+| Also review early | 71.98% | 54.04% | 15.92% | 27.5k, 70.34% | +1.64 | +1.85 | 14.52% | 4.19% |
+| Also review all | 72.19% | 54.41% | 15.70% | 30k, 70.57% | +1.62 | +2.22 | 15.12% | 4.90% |
+
+* Gains are percentage points at the first single-pass
+  budget covering both clocks **in each order**. Net
+  subtracts wrong from solved. The paired 95% intervals
+  for early review are [1.06, 2.22] and [0.93, 2.76],
+  for full review [1.06, 2.19] and [1.30, 3.15]. Both
+  clocks at the median are already covered at 25k and
+  27.5k for early and full review. Gains there are
+  2.13 and 1.86 points. See the [longer retry control](traced-agreement-across-searches.md#the-learner-can-also-correct-its-own-earlier-answers)
+  before choosing whether to pay for review.
+* Median peak memory rises from 156 MiB at 25k to
+  570 MiB with retries, 797 MiB with early review
+  and 1,007 MiB with full review. At the boundary
+  between passes, the selected requests hold 436,
+  685 and 903 MiB of native capacity respectively.
+  Longer queues can cost much more. The single-pass
+  comparison includes scheduling. The [policy swap](#updating-the-retry-policy-beats-working-longer-with-the-old-one)
+  isolates the value of learning during the wait.
+* The implementation keeps per-request value IDs
+  and pure function evaluations across a change of
+  policy. Each retry rebuilds its search chart. The
+  public command matched all pilot paths, attempts,
+  executions, learned arrays and grades for shared
+  budgets. Workers and timings can change. An early
+  synthetic test compared execution counts across
+  different menus. It now uses the same new menu
+  with and without retained calls. The regression
+  suite passed apart from existing skips for empty
+  lists and external corpus files.
+
+Public code in [run](../experiments/traced_fragments/run.py),
+[workers](../experiments/traced_fragments/deferred.py)
+and [native memory](../experiments/traced_fragments/search.py)
+at `e1e98be`. See `launch/uzgrid.py`, `launch/uzcheck.py`,
+`launch/jrentry.py`, `uz-cli-tests.log`, `uz-command-tests.log`,
+`uz-paid.json`, `uz-results.json`, `uz-replay.log`,
+`repeating-live-requests.log` and `launch/plot-public-live-queue.py`.
+2026-12-26 Pacific.

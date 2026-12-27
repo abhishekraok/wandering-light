@@ -91,6 +91,7 @@ These rows summarize measured findings on `main`. See the [headline numbers](RES
 | **A solver can grow a vocabulary from its own answers without an archive** | From equal prices with shape and equality features, adding a bounded library improves the online learner from 70.11% to 71.20% with 2.97% less total CPU. Fixed given prices at twice the attempt cap score 69.80%. The last active snapshot gives an uncertain gain on dev. Updating on all ungraded submissions with standard features reaches 68.11% vs 66.67% for prices alone with 25% more attempts, using 10.24% less total CPU. [Costs](../hypotheses/streaming-function-discovery.md#functions-against-a-more-expensive-price-learner) | [Figure](../reports/traced-open-search-20261220/growth.png) · [Record](../hypotheses/streaming-function-discovery.md#changing-the-action-set-during-learning) |
 | **Novel inputs can still benefit from memory** | Keeping the bounded learner raises 69.30% to 73.49% on random training blocks. After changing the number of inputs, keeping memory raises 70.37% to 71.94% and saves 5.55% CPU, even though the incoming examples trigger a proposed reset. Moving from non-list goals into the list block instead loses 1.84 points. | [Figure](../reports/traced-open-search-20261220/retention.png) · [Record](../hypotheses/traced-stream-learning.md#transfer-depends-on-direction) |
 | **Learning early helps when the solver starts without price preferences** | With equal starting costs an online learner that updates when the number of source groups doubles improves 69.57% to 70.73%, using 3.13% less total CPU. With the given starting table it keeps accuracy but costs more. | [Figure](../reports/traced-open-search-20261220/doubling.png) · [Record](../hypotheses/traced-stream-statistics.md#earlier-updates-help-from-an-equal-start) |
+| **Learning while a request waits pays on an ungraded training queue** | With time for delayed answers, [retaining evaluations](../hypotheses/traced-unfinished-requests.md#public-retry-reproduces-the-decisions-and-pays-its-way) and retrying after learning from other questions gives 71.32% vs 69.85% from one pass at 25k, with 14.90% less CPU and 5.40% less elapsed. [Reviewing submissions](../hypotheses/traced-agreement-across-searches.md#the-learner-can-also-correct-its-own-earlier-answers) reaches 72.19%, fewer errors than a covering 30k pass. Peak memory grows with pending requests. [Guide](GUIDE.md#resume-the-traced-learning-experiments) |
 | **A small online learner can start from equal prices** | On first encounters, learning from ungraded submissions lifts 62.93% to 69.57% with 27.54% less total CPU. The learner retains 0.613 MiB of numerical statistics. The halfway model gets 56.44% on 20 ms dev vs 50.50% for the standard fixed table. The existing starting costs help, with 71.26% for the same update vs 69.80% for twice as many fixed attempts. [Results](../hypotheses/traced-stream-statistics.md#what-the-initial-prices-buy) | |
 | **Learning from first submissions transfers to traced dev** | At 20 ms, a final fit on the solver’s own ungraded answers moves 50.28% to 59.37% across training orders. Excluding whole-answer replay, the gain ranges from 7.71 to 9.32 points. The seed 0 result survives removal of training grades and reference programs. Separately, learning from counterexamples in training moves the same library from 57.78% to 59.44%. Both comparisons use frozen policies and exclude training costs. | [Figure](../reports/traced-open-search-20261220/dev.png) · [Ungraded](../hypotheses/traced-stream-learning.md#the-cost-of-not-seeing-grades) · [Corrected](../hypotheses/traced-counterexample-teacher.md#correcting-a-training-fit-helps-at-20-ms-on-dev) |
 | **A solver can learn while it works on traced training problems** | From scratch, learning from its own first submissions without grades reaches 71.65% at 50k attempts vs 68.44% fixed at 75k. With all setup, search, learning and grading charged, it also beats 69.80% fixed at 100k, using 23.56% less CPU and 10.48% less elapsed time. This is a first-encounter score on the training stream, excluding tune. | [Record](../hypotheses/traced-stream-learning.md#learning-on-first-encounters-across-shuffles) · [Figure](../reports/traced-open-search-20261220/stream.png) · [Run it](GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs) |
@@ -134,16 +135,19 @@ at 64.50%. The budgets differ. See the [run guide and evidence index](GUIDE.md#r
 The [public commands](../hypotheses/traced-practice-horizon.md#guide-commands-reproduce-the-short-dev-results)
 reproduced the archived programs and grades.
 
-1. **Can a learned search rule save work reliably?**
-   [Retrying after learning from later requests](../hypotheses/traced-unfinished-requests.md#no-clear-gain-from-delaying-unrelated-work)
-   improves an individual retry, yet a single longer
-   pass is competitive on unrelated work. [Monitoring
-   the partial results](../hypotheses/traced-compute-allocation.md#visible-progress-did-not-identify-profitable-continuations)
-   at one point in a search did not identify which
-   tasks to pursue. Test whether the search itself
-   can survive a change of policy. Count the cost
-   of updating saved work and its peak memory. Check
-   whether extra solves outweigh extra errors.
+1. **How long should a problem wait?**
+   [Keep the evaluations of functions on old inputs](../hypotheses/traced-unfinished-requests.md#public-retry-reproduces-the-decisions-and-pays-its-way)
+   when learning from a queue. Retrying with the
+   final policy improves the batch from 69.85%
+   to 71.32% while saving CPU and elapsed. It
+   holds more memory and delays answers. [Review
+   pays more when errors have a cost](../hypotheses/traced-agreement-across-searches.md#the-learner-can-also-correct-its-own-earlier-answers).
+   Test a bounded wait measured in new observations
+   or updates. Report memory and time to each answer.
+   Compare with giving each problem more work up front
+   and with the full queue. Prior attempts at
+   [predicting search progress](../hypotheses/traced-compute-allocation.md#visible-progress-did-not-identify-profitable-continuations)
+   missed useful continuations.
 2. **What makes shared knowledge useful?**
    [Combining independently trained solvers](../hypotheses/traced-merging-skills.md#sharing-beats-live-routing-at-covered-cost)
    beats routing to a specialist with more search.

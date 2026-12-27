@@ -408,7 +408,28 @@ library effect at equal search limits.
 
 ### What transfers between requests?
 
-**A later answer can help on a harder question that
+**Saving the first search changes the comparison.**
+On [unrelated training requests](../hypotheses/traced-unfinished-requests.md#public-retry-reproduces-the-decisions-and-pays-its-way),
+start at 10k, learn from first submissions and retry
+unanswered questions at 25k with the updated model.
+Keeping past function evaluations gives **71.32%**
+against 69.85% for one 25k pass, +1.47 points [0.89,
+2.05], with 14.90% less CPU and 5.40% less elapsed.
+Peak memory grows from 156 to 570 MiB. Responses
+can wait until practice finishes. The [updated policy](../hypotheses/traced-unfinished-requests.md#updating-the-retry-policy-beats-working-longer-with-the-old-one)
+beats giving the original policy a 30k retry by 1.57
+points [1.10, 2.06] with the same evaluations available.
+
+[Reviewing earlier submissions](../hypotheses/traced-agreement-across-searches.md#the-learner-can-also-correct-its-own-earlier-answers)
+at their original limit and keeping only answers found
+sooner reaches **72.19%**, with 15.70% wrong. A single
+30k pass gets 70.57% with 16.30% wrong at covering cost.
+Compared with extending retries on unanswered questions,
+review gains just 0.37 points on solves but 1.86 [1.25,
+2.50] on solves minus errors.
+[Public command](GUIDE.md#resume-the-traced-learning-experiments) · [Whole job](../reports/learning-value-20261221/public-live-queue.png) · [Isolating learning](../reports/learning-value-20261221/learning-while-waiting.png)
+
+**In earlier runs without reuse, a later answer could help on a harder question that
 arrived earlier.** On a training workload with at most
 one request per generating program, the same 50k retry
 solved 8.78% of outstanding requests with the original
@@ -416,7 +437,7 @@ policy and 18.24% with the final one. The whole job
 gained 1.25 points [0.79, 1.74] from switching policies.
 Against one longer first pass at a covering cost the
 change was just +0.02 [−0.66, 0.70]. A shorter retry
-beat a single pass only in the full batch, which also
+without retention beat a single pass only in the full batch, which also
 contains related requests. [An earlier cutoff](../hypotheses/traced-unfinished-requests.md#no-clear-gain-from-delaying-unrelated-work)
 gave a similar result, +1.19 [0.59, 1.81] in the full
 batch and +0.46 [−0.12, 1.05] without repetition.
