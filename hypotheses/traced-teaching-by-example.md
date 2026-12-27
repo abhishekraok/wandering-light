@@ -888,26 +888,49 @@ could still learn to multiply by eight.
 
 ## Some lessons depend on the earlier function
 
-**Correction in progress, 2026-12-27 Pacific.**
-The original removal rates are withdrawn. The program
-was supposed to hold the **other** lessons fixed. When
-the target lesson took longer than before, the learner
-could see its own prior answer as an available action
-in the next round. The error surfaced when removing
-both names for doubling. On that test, quadrupling
-missed the second round but the third round simply
-called the saved quadrupling program.
+![Replaying the construction of quadrupling and later lessons](../reports/learning-value-20261221/withdrawing-a-lesson.png)
 
-Recheck the entire comparison, including every
-control and retry. Remove the target's own action
-at all stages and assert its absence in the recorded
-traces. Keep all other definitions frozen under
-the original protocol. Compare ordinary histories
-to the original unaltered learner. Use `xbj` for the
-full replay and `xbk` for the paired-name follow-up.
-No use of these results to pick an operating policy.
-The original artifacts `launch/xbf.py`, `xbf-results.json`,
-`launch/xbg.py` and `xbg-results.json` remain for audit.
+**Corrected on 2026-12-27 Pacific.** The original
+removal test could put the answer back into its own
+menu if a lesson slipped into a later round. That
+lowered the measured loss from 42.86% to 35.71%.
+We withdrew the original rates. We now omit the
+target action from every menu, check the actions
+against that omission and repeat every intervention,
+matched control and retry. Original unaltered lessons
+still replay exactly. The original artifacts
+`launch/xbf.py`, `xbf-results.json`, `launch/xbg.py`
+and `xbg-results.json` remain for audit.
+
+**Taking away a function sometimes stops the pupil
+learning the next one.** Among direct calls from
+one successful invention to another, the later
+lesson failed 42.86% of the time when the earlier
+choice was removed. Removing another available
+invention of the same argument types from the same
+round lost 0.00%. Every tested link had a match.
+With a new 25k search on the final reduced menu,
+28.57% remained lost, against 0.00% in the controls.
+Withdrawing all directly used **inventions** together
+for each such lesson lost 46.15% of those lessons,
+or 30.77% after the fresh search.
+
+* Removing quadrupling stopped the pupil from learning
+  `4 × (x + 1)` even on the retry. Both tripling and
+  multiplying by eight depended on quadrupling at
+  the original budget, but the retry recovered them.
+* Removing doubling seemed to leave quadrupling
+  unaffected. The teacher had two separate descriptions
+  for doubling, `2 × x` and `x + x`. The pupil had
+  implemented both with the **same** program. It called
+  the other name twice.
+
+This tests direct access with other definitions frozen.
+It selects lessons that had already succeeded and used
+the operation. It says little about the average payoff
+from a larger vocabulary. See `launch/xbj.py`,
+`xbj-lesson.log` and `xbj-results.json` alongside the
+teaching runs. 2026-12-27 Pacific.
 
 ### Before removing both names
 
@@ -920,3 +943,46 @@ the second round. Report whether a longer search in
 the third round or the 25k retry can recover it.
 This is a diagnostic prompted by inspecting the actual
 alternative solution. Prefix `xbg`, 2026-12-27 Pacific.
+
+### Without either name, quadrupling arrives later
+
+**Both names mattered to the timing.** With neither
+version of doubling, quadrupling missed the second
+round. Keeping the second name and removing each
+other matching invention in turn alongside the first
+name preserved the second-round success in 100.00%
+of controls.
+
+The corrected learner got there in the third round.
+It composed `2x + 1` with `2x − 1` and subtracted one.
+The resulting program computes `2(2x + 1) − 1 − 1`.
+**Both** helpers still used doubling internally. They
+were held fixed by this intervention. In the discarded
+first run, the third round called quadrupling itself.
+See `launch/xbk.py`, `xbk-lesson.log` and
+`xbk-results.json`. 2026-12-27 Pacific.
+
+### Before repeating the whole course without a lesson
+
+Now suppress the two doubling operations when adding
+new calls **throughout** learning. Repeat all subsequent
+searches and let every definition change. Keep the
+demonstrations and original request order fixed.
+Compare to removing just the first name and to
+removing the first with each matched control as above.
+Also try suppressing quadrupling alone. Let the
+learner solve a suppressed lesson but prevent using
+it as an action in any later round.
+
+* Predict loss of the later `4(x + 1)` lesson with
+  both doublings suppressed and with quadrupling
+  suppressed, relative to 100% success in the
+  matched controls. Expect fewer correct inventions
+  in aggregate. Check which additional inventions
+  disappear, change rounds or become possible.
+  Keep all gains as well as losses. Use the original
+  unseen arguments and the original 25k cumulative
+  limit. Only allow calls to unsuppressed earlier
+  lessons that have been learned in that run. Repeat
+  the baseline from scratch and check it matches.
+  Prefix `xbl`, 2026-12-27 Pacific.
