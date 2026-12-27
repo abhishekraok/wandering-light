@@ -1210,6 +1210,8 @@ for a historical replay.
 | [Replacing fractions with integer coordinates](../hypotheses/traced-learning-predictive-state.md#integer-coordinates-avoid-division-with-more-terms) | `wsi-results.json`, `wsj-results.json` | `wshull.py`, `wsi.py`, `wsjjob.py`, `wsjgrid.py` |
 | [Discovering and checking reversible edits](../hypotheses/traced-learning-predictive-state.md#some-edits-need-no-history) | `wse-results.json`, `wst-results.json`, `wepub-results.json` | `wsedit.py`, `wse.py`, `wstjob.py`, `wstgrid.py`, `edit_fast.py`, `wepub.py` |
 | [Edits across the full collection](../hypotheses/traced-learning-predictive-state.md#undoing-helps-when-all-procedures-must-answer) | `wsf-results.json`, `time-all-edits.log` | `wsfjob.py`, `wsfgrid.py`, `plot-undoing-an-item.py` |
+| [Changing coordinates](../hypotheses/traced-changing-coordinates.md#changes-of-coordinates-reproduce-familiar-answers) | `coa-complete.json`, `coa-check.json`, `coa-offers.json`, `coa-grade.json` | `coafix.py`, `coa-src/probe.cpp`, `cobank.py`, `cotest.py`, `coap.py`, `coag.py` |
+| [Size limits](../hypotheses/traced-learning-space-bounds.md#most-submissions-use-values-on-the-scale-of-the-request) | `scp-learn.json`, `scp-confirm.json`, `scp-tune.json` | `scplearn.py`, `scpwhy.py`, `scppatch.py`, `scpentry.py`, `scpgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

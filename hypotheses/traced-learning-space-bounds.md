@@ -61,3 +61,109 @@ Try learning **one number** instead.
   excluded generators.
 
 Prefix `scp`. 2026-12-27 Pacific.
+
+## Most submissions use values on the scale of the request
+
+**A single number passes the screen.** Allow up to
+the larger of the visible size and the 95th percentile
+of peak intermediate sizes in prior submissions. Here
+that percentile is nine nodes. At 100k, solver CPU
+fell 16.95%, deployment CPU fell 12.17% and elapsed
+fell 9.07%. Solve rates were 72.16% without the limit
+and 72.51% with it. Try independent generators. The
+simple rule of staying inside visible size lost
+0.69 points at 10k, beyond tolerance.
+
+![Practice and the timing screen](../reports/learning-value-20261221/measuring-intermediate-values.png)
+
+| At 100k on tune | Wrong | Attempts | Peak resident memory |
+|---|---:|---:|---:|
+| Original | 20.96% | — | — |
+| Same check without a limit | 20.96% | 0.00% | +9.71% |
+| Visible size | 20.96% | −0.10% | −17.36% |
+| Relative 99th percentile | 20.96% | −0.67% | −7.10% |
+| Peak 99th percentile | 20.27% | −0.63% | −10.81% |
+| Peak 95th percentile | 20.27% | −1.06% | −11.00% |
+
+* For each practice submission, record the largest
+  value returned by an operation, starting at size
+  one. Copying inputs alone costs no extra space here.
+  Relative growth uses at least the visible scale.
+  The relative 95th percentile was exactly one.
+  The 99th was 1.8333, allowing 99.22% of practice
+  submissions. The two absolute allowances let
+  99.05% and 99.55% through.
+* Recovered every path and every result word by
+  word. Whole-program native replay accepted 99.44%.
+  The independent Python interpreter accepted 100.00%
+  on the shown pairs. None of the native differences
+  exceeded the program token limit. Kept the complete
+  distribution of submissions, including any that
+  would fail on hidden examples. The limit acts
+  on forward values, leaving intermediate work inside
+  a word and reverse probes unchanged.
+* Median changes over rotated orders. Peak is
+  maximum resident size from GNU time, sensitive to
+  which process gets the biggest task. Without a
+  limit all programs and charges matched the archived
+  and live controls at both budgets. All independent
+  grades agreed. The fit was offline and excluded
+  from these deployment costs.
+
+See `launch/scplearn.py`, `launch/scpwhy.py`,
+`launch/scppatch.py`, `launch/scpentry.py`,
+`launch/scpgrid.py`,
+`launch/plot-measuring-intermediate-values.py`,
+`scp-learn.json`, `scp-confirm.json`,
+`relative-space.log` and `scp-tune.json`.
+2026-12-27 Pacific.
+
+### Before paying for the limit on excluded generators
+
+Can we learn this rule without replay? Each successful
+search already has its proposed solution in memory.
+Read the largest intermediate size directly from that
+derivation. Keep only a quantile for future service.
+
+* Check the measurement against independent replay
+  on the practice pilot above. Then repeat ungraded
+  25k practice with and without measurement, using
+  the same three training folds and shuffled orders
+  as [earlier practice](traced-practice-horizon.md).
+  Check proposals and fitted weights. Keep the
+  search unbounded throughout practice and expose
+  only visible questions. Each trained system serves
+  the generators held out of its practice. No dev.
+* Compare unrestricted search, staying at the visible
+  size, the learned peak rule and a control that takes
+  the same 95th percentile of the largest **visible**
+  item in each practice request. The latter never
+  needs a practice solution to estimate the allowance.
+  Apply the same minimum of the current visible size.
+  Include collecting either statistic in the practice
+  bill and read the limit on the deployment clock.
+  Compare to current production, so the unbounded and
+  visible-only systems need no instrumentation during
+  practice. Use the usual calls, cache and joins.
+* Start at 100k deployment. For each rule that
+  costs less on both clocks, try 110k, then 120k,
+  135k and 150k. Stop at the first excess. Keep
+  the largest consecutive covered rung for each,
+  selected by cost alone. Include preparation,
+  practice and service. Compare medians across
+  orders of the sum over folds. Show sensitivity
+  across orders. Use the usual paired 95% bootstrap
+  by generating program, grouping all orders.
+* Predict at least 5% CPU savings overall for peak
+  with at most half a point lost at the same cap.
+  Expect less than one point of solve gain from
+  reinvestment. To continue with it require at
+  least 5% CPU savings with both clocks down and
+  no more than half a point lost, or a covered
+  improvement of half a point with no decrease
+  at 4+. Prefer the simpler rule if it performs
+  as well. Keep separate any evidence for limiting
+  size and for needing an actual solution to learn
+  that limit. Check error rates too.
+
+Prefix `scq`. 2026-12-27 Pacific.
