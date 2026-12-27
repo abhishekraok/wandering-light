@@ -1178,3 +1178,74 @@ thing. Compare to the [learned tree algorithms](traced-learning-to-merge-answers
   learned matrices, so the effect of undoing is
   separate from the choice of engine. Prefix `wse`.
   2026-12-27 Pacific.
+
+### Some edits need no history
+
+**44.35% of all varying scalar procedures admit
+a reversible edit.** Undo the old entry and
+incorporate the new one. This takes two state
+updates at any position or list length. It needs
+the values of the old and new entries and the
+current state. There is no tree of partial results.
+
+* Both synchronized and independent edit locations
+  gave 100.00% agreement with the original programs.
+  Every updated state also matched running the
+  learned system on the full edited input. Matrix
+  checks established a common start, inverse
+  identities and commutation on generators of the
+  matrix span. Hence in a product of these updates
+  one can move any old entry to the end and cancel
+  it there. For length one, restart on the new
+  symbol. The implied empty state can be fractional.
+* Of the original population 4.03% stopped at a
+  singular matrix, 2.42% at an incompatible start
+  and 2.42% at noncommuting updates. These are
+  first encountered failures. 46.77% lacked a
+  validated linear system. The earlier **deployed**
+  tree rules cover 39.52%, with 31.45% in common
+  and 12.90% unique to undoing. Together they
+  could cover 52.42%.
+* 42.74% of all procedures qualified with more
+  than a single state coordinate. These coordinates
+  can hold constants. Stronger evidence comes from
+  collisions. In 1.61% overall we observed the
+  same current answer and the same edit giving
+  different new answers. For the square of the
+  sum, both 2 and −2 currently give 4. Replacing
+  zero with one gives 9 or 1. Integer division
+  of the sum by two also had such collisions.
+  These witnesses give a lower bound.
+
+See `launch/wsedit.py`, `launch/wse.py`,
+`wse-undo.log`, `wse-results.json` and
+`umz-discovery.json`. 2026-12-27 Pacific.
+
+### Before charging for undoing an item
+
+* Start with the routines meeting the algebraic
+  checks. Use the earlier uniform column replacement
+  workload, 64 independent rows of length 16 with
+  64 successive edits to each. Use 32 batches in
+  each of three process orders on fresh streams,
+  after a pilot. Compare running the original
+  procedures, restarting the learned linear
+  programs and undoing the old value. Give the
+  restart system the eligible set at no charge.
+  Both learned systems pay the full earlier
+  discovery cost. Charge only the edit system
+  for finding eligible procedures and their inverses.
+  The two use the same matrix code and report only
+  the final outputs per edit, also reporting initial
+  answers. Charge input generation, setup and
+  consuming every output. Require all traces to
+  agree with direct execution.
+* Expect 20% less CPU and elapsed with learning
+  than direct execution. Require 10% lower paid
+  time on both clocks than the learned restart to
+  pursue the full mix including procedures without
+  a rule. Check the size of the advantage before
+  and after the one-time costs. Compare the full
+  workload against both the originals and the
+  earlier tree approach if the screen passes.
+  Prefix `wst`. 2026-12-27 Pacific.
