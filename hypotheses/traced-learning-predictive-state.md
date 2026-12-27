@@ -1081,3 +1081,100 @@ so we can check the result algebraically.
   Analyze the trade even if the new algorithms
   only lower service time. Prefixes `wsi`, `wsj`.
   2026-12-27 Pacific.
+
+### Integer coordinates avoid division, with more terms
+
+**Every procedure admitted integer updates.** The
+integer construction made sharing faster than our
+rational construction. The best time was still
+with separate states. The fully paid advantage
+of separate integer over separate rational was
+only 1.71% on each clock. The direction of their
+recurring CPU difference varied across orders.
+
+| Sparse system | Service CPU s | Service elapsed s | Paid CPU s | Paid elapsed s | Peak MiB |
+|---|---:|---:|---:|---:|---:|
+| Separate rational | 5.23 | 5.36 | 11.01 | 11.33 | 79.43 |
+| Separate integer | 5.15 | 5.28 | 10.83 | 11.14 | 58.31 |
+| Shared rational | 5.54 | 5.69 | 13.42 | 13.79 | 41.82 |
+| Shared integer | 5.22 | 5.35 | 11.30 | 11.63 | 43.50 |
+
+* Recurring savings from the change of basis in
+  the shared case were 5.92% CPU and 5.93% elapsed,
+  below the prediction. Paid savings of 15.77% and
+  15.68% include the faster construction. Sharing
+  lost 4.39% and 4.42% against the separate
+  integer updates with learning. All pilots and
+  fresh streams agreed.
+* The new rows are generators of the integer span
+  of reachable states. Each first state is a sum
+  of generators with integer weights. For every
+  symbol, applying the old transition to each
+  generator gives another such sum. Checked both
+  identities against all original coordinates.
+  Consequently no computed coordinate of these
+  rational machines can have a fractional value
+  after any nonempty history on the alphabet.
+  Overflow and teacher agreement remain separate
+  questions.
+* The shared change of basis brought the average
+  update to 144 nonzero terms and the readout to
+  178, including 10.14 and 15 copies. Corresponding
+  terms were 300.76 and 66 with separate integer
+  updates, including 57.91 and 54 copies. Centered
+  remainders helped slightly. Rounding down gave
+  145.31 and 181 terms. Reversing coordinate order
+  gave 207.87 and 371. The largest absolute
+  update or output coefficient was 125547 for the
+  primary form versus 9802 for reversed order.
+  Fewer divisions and fewer stored values do not
+  guarantee lower running time.
+
+See `launch/wshull.py`, `launch/wsi.py`,
+`wsi-rebuild.log`, `wsi-results.json`,
+`launch/wsjjob.py`, `launch/wsjgrid.py`,
+`price-integers.log`, `updating-with-integers.log`
+and `wsj-results.json`. 2026-12-27 Pacific.
+
+## Can a learned machine undo an earlier item?
+
+After discovering updates by watching a procedure,
+can we change an arbitrary item **without** keeping
+the whole history or building a tree? [Subtract on
+eviction](https://hirzels.com/martin/papers/encyc18-sliding-window.pdf)
+works for invertible aggregates. Use algebra to
+discover which learned machines allow the same
+thing. Compare to the [learned tree algorithms](traced-learning-to-merge-answers.md#tree-updates-still-pay-when-every-answer-is-requested).
+
+### Before detecting a reversible edit
+
+* Take the same frozen independent rational models.
+  For each symbol x call its transition A(x) and
+  its initial predictions u(x). Find a common row
+  e such that u(x) = e A(x). Require invertible
+  A(x) for every symbol and check that any pair
+  of these matrices commutes. These are sufficient
+  conditions. A failure can have another solution.
+* When the old entry x changes to y, update the
+  final state s to s A(x)⁻¹ A(y), without consulting
+  the unchanged entries. The old and new entries
+  are provided by the caller. The guarantee is
+  relative to the learned rational model in exact
+  arithmetic. Check the [integer property](#integer-coordinates-avoid-division-with-more-terms)
+  and all matrix identities. If a deletion alone
+  reaches a fractional empty state, handle a
+  singleton by direct reinitialization.
+* Confirm on fresh column replacements and
+  fresh independently positioned edits. Compare
+  every updated answer with replay of the learned
+  machine and original program. Check the complete
+  population, acceptance, overlap with the earlier
+  tree rules and the share requiring more than an
+  answer coordinate. Require 25% of all varying
+  integer procedures and 100% trace agreement for
+  a timing trial. A timed comparison should charge
+  identification, discovery of inverses and initial
+  evaluation. Include a restart using the same
+  learned matrices, so the effect of undoing is
+  separate from the choice of engine. Prefix `wse`.
+  2026-12-27 Pacific.

@@ -306,7 +306,9 @@ reproduced the archived programs and grades.
    [Simple statistics](../hypotheses/traced-learning-predictive-state.md#simple-statistics-explain-the-entire-python-transfer)
    accounted for every transfer to Python. [Sharing](GUIDE.md#share-a-state-across-programs)
    [cost time](../hypotheses/traced-learning-predictive-state.md#smaller-rational-state-costs-more-on-both-clocks)
-   in the same engine. Test integer coordinates.
+   in the same engine. [Integer coordinates](../hypotheses/traced-learning-predictive-state.md#integer-coordinates-avoid-division-with-more-terms)
+   narrowed the gap. Use independent states for
+   speed on this workload.
    [Runnable example](GUIDE.md#learn-to-predict-continuations).
 
 Use training-only tune for screening. For claims, pair
