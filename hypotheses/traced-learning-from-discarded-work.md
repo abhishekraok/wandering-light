@@ -666,3 +666,46 @@ promotion rule fails.
   `confirm-cbr.log`, `cb-pooled.json`,
   `cbr?b*-proof.json` and `audit-cbr*.json` in
   the same directory. 2026-12-26 Pacific.
+
+## The gain from late pooling shrinks across seeds
+
+**Stop here.** With half the examples randomly omitted
+during training, late pooling of the mixture reaches
+71.82% at 10k and 74.80% at 50k on tune. All training
+seeds preserved the original requests and splits.
+Rotating the order of the solvers gives the following
+changes in points against the first linear reference
+covering median deployment CPU and elapsed. Extra
+training remains unpaid.
+
+| Training | 10k | 4+ | 50k | 4+ |
+|---|---:|---:|---:|---:|
+| Early, verified | 0.00 | +1.47 | −0.80 | −2.06 |
+| Late, verified | +0.34 | +0.29 | +0.34 | +0.29 |
+| Early, mixture | +0.80 | +1.47 | 0.00 | −0.59 |
+| Late, mixture | +0.69 | +0.88 | +0.11 | −0.59 |
+| Early, mixture with omission | +0.46 | +0.29 | +0.69 | +1.18 |
+| Late, mixture with omission | −0.34 | −0.29 | +0.92 | +1.77 |
+| Late, verified with omission | +0.57 | +0.88 | +0.80 | +1.47 |
+| Late, shuffled mixture with omission | −1.37 | −3.83 | −0.69 | −2.06 |
+
+* At 50k, late pooling with omission on the mixture
+  saves 1.6% CPU and 0.4% elapsed. The solve gain is
+  +0.92 [−0.60, 2.50] vs linear. At 10k the linear
+  control needs 15k for both clocks to cover.
+  No comparison passes either promotion criterion.
+* Holding attempts and omission fixed, the late mixture
+  beats the shuffled mixture by 1.37 [0.11, 2.86] and
+  1.60 [0.48, 2.86]. But the changes vs verified only
+  are −0.57 [−2.21, 1.10] and +0.11 [−1.03, 1.31].
+  Shuffling can damage a learner. Beating it alone
+  does not show useful data augmentation. Moving pooling
+  later changes the mixture by −0.46 and +0.11 without
+  omission, −0.46 and +0.23 with it.
+* The common initial fits reproduced the earlier
+  programs. Independent grading and repeated linear
+  controls passed. See `launch/pool-repeat-qp.sh`,
+  `launch/setnet3.py`, `launch/repeatread.py`,
+  `qp-pooled.json`, `qp-pooled.log` and per-cell
+  `qpr?b*-proof.json` and `audit-qpr*.json` in the same
+  directory. 2026-12-26 Pacific.
