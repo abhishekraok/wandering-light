@@ -97,3 +97,53 @@ on 100% of answers, including deadline repeats. No late answer
 scored. See `launch/{remember.py,episodic-vs-linear.sh,effort-pilot.sh,learning-controls.sh,memory-and-cold.sh}`,
 `mem-prepare.log`, `mem-traces.npz`, `ep{m,s,r}-*.json`
 and `audit-{epm-again,eps,epr}.json`.
+
+## Can a perfect memory of past answers match a growing library?
+
+Before a diagnostic on excluded training sources,
+2026-12-26 Pacific. [Turning whole answers into calls](traced-inventing-small-functions.md#adjacent-operations-retain-much-of-the-gain)
+did less than abstracting expressions **inside** an
+answer. [Replaying the disagreements](traced-practice-horizon.md#a-gain-remains-beyond-direct-reuse)
+showed a benefit even on questions with no exact past
+answer. But a memory may gain elsewhere. In particular,
+it could solve questions that neither system solved.
+Give the memory the strongest possible selector over a
+specified set of answers, including queries that cause
+no disagreement between the search policies.
+
+* Use both [matched histories](traced-practice-horizon.md#the-functions-pay-off-when-solving-new-problems)
+  for 25k practice, 100k search on excluded training
+  sources, pairing orders and folds. The primary history
+  practises without executing new functions. The other
+  already uses them in practice. Within a history,
+  hold the entire sequence of past programs fixed,
+  including errors. Compare allowing learned calls
+  with the recorded price-only first answer **plus
+  any unmodified program submitted previously**. Give
+  memory a free choice with full knowledge of the
+  grade on this new request.
+* Whenever the price-only solver failed, try the
+  complete set of prior programs in that order's
+  practice, stopping at a correct answer. Keep the
+  permissive empty-program convention. Also pool the
+  memories of other orders on the same complement,
+  separately per learning history. Report relief on
+  wrong answers and misses separately, unresolved
+  checks and the bound giving every unresolved case
+  to memory. Pair by generating program over orders.
+  All selection and memory costs are waived. No live
+  or general advantage over retrieval follows from
+  a tie or reversal.
+* Predict this recovers **at least half** the advantage
+  on the shared primary history, but leaves an advantage
+  for the library on longer tasks. Claim that search
+  with learned functions beats this upper bound only
+  for a positive paired 95% lower bound and higher 4+
+  on the conservative same-order result. Otherwise
+  test an implementable nearest-neighbor selector on the
+  same histories before asking about dev. The bound
+  applies to supplementing these fixed submissions and
+  excludes editing answers and reallocating saved time.
+  No training on the excluded fold, no dev or locked
+  test. Private prefix `mm` under
+  `checkpoints/learning-value-20261221/`.
