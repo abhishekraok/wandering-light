@@ -296,3 +296,45 @@ answers. See `launch/opq-src/`, `launch/opqentry.py`,
 `straight-sequences.log` and `launch/plot-cost-of-short-code.py`
 under `checkpoints/learning-value-20261221/`.
 2026-12-26 Pacific.
+
+## Before trying to avoid expensive answers that fail a cheap test
+
+The [time breakdown](#straight-line-calls-account-for-little-of-the-job)
+leaves a question about the work inside calls that
+include quotations or control. Is it concentrated in
+a few words? How much of it could a cheap check of the
+required result avoid? The [previous type rule](traced-learning-completion-costs.md)
+changed the order of the search. A test of whether a call
+can finish the program might avoid evaluating it altogether
+if later steps never need its result. [Presynthesis](https://arxiv.org/abs/2604.13290)
+precomputes abstract behavior for pruning. Our question
+is whether there is room to pay for such information
+at the level of an individual call.
+
+* Repeat the profile with the ungraded 25k practice
+  learner on training tune at 10k and 100k. Use a
+  sampling probability of 0.390625% on actual cache
+  misses, the same clock correction, orders and seeds.
+  Require identical outcomes and independent grading.
+  Compare against uninstrumented CPU including setup,
+  search and grading. Use 100k for the decision.
+* Separate first-example probes that fail, go on to
+  execute more examples or supply a needed intermediate,
+  return an answer, or remain pending. For pending
+  calls compare mismatched result kind with all
+  possible misses. Some still contribute to the
+  inverse lookup index and later cache hits. Ignoring
+  these dependencies is optimistic. This diagnostic
+  doesn't assess the cost of learning or using a rule.
+* Predict that taking account of later use leaves
+  under 10% of the job for a type test. Look for
+  at least 15% in unexpanded mismatches of either
+  kind before designing a richer test. Separately
+  estimate cost concentration by ranking words on
+  one sample and measuring their share on another,
+  keeping the inverse proposals as a separate group.
+  If the top 5% account for at least 20% of the job
+  consider whether to specialize a common pattern
+  in those calls. Sampling the same work twice does
+  not test transfer. No model selection on dev, no
+  locked test. Prefix `opv`. 2026-12-26 Pacific.
