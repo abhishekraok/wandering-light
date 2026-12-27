@@ -68,3 +68,37 @@ heuristic even for unrounded costs.
   program, better 4+ and agreement across timing orders
   before considering dev. No locked test. Private
   evidence prefix `rk` in `checkpoints/learning-value-20261221/`.
+
+## Lowering the syntactic bound barely moves solves
+
+**Keep fitting the action probabilities.** The volume
+fit lowered its penalized training loss by 1.08% from
+the original solution. Counting only the larger branch
+in that loss improved its own objective by 2.58%.
+The latter gained 0.34 points at 50k without improving
+4+ and lost 0.34 points at 10k. None meets either the
+solve or efficiency threshold. No excluded-group run.
+
+| Fit | Tune 10k | 4+ | Wrong | Tune 50k | 4+ | Wrong | Fit CPU / elapsed, s |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Original objective | 71.48% | 59.29% | 15.81% | 73.88% | 64.60% | 16.15% | 4.13 / 4.32 |
+| Volume | 71.82% | 59.29% | 15.46% | 73.54% | 62.83% | 16.49% | 7.05 / 7.30 |
+| Equal blend | 71.13% | 59.29% | 15.81% | 73.20% | 62.83% | 16.84% | 7.16 / 7.41 |
+| Larger branch | 71.13% | 58.41% | 16.15% | 73.88% | 64.60% | 16.49% | 4.88 / 5.10 |
+| Volume and larger branch | 71.13% | 57.52% | 16.49% | 74.23% | 64.60% | 16.49% | 7.74 / 8.00 |
+
+The last-step approximation applied to 18.18% of
+the training expressions. The volume fit's largest
+absolute error in the root equation was below 10⁻¹⁴.
+Synthetic checks covered derivatives and the bound on
+explicitly enumerated trees. The ordinary refit recovered
+the original programs and attempts exactly, and all
+grades replayed. Search CPU on the new fits rose
+3.5% to 6.1% at 10k. At 50k the best saving was 5.4%
+with the branch change alone. Single timings.
+
+See `launch/rankfit.py`, `launch/rankfit_test.py`,
+`launch/rank-loss.sh`, `play0-moves.npz`, `rank-loss.log`,
+`rk-*.npz` with diagnostic metadata, `rk10-proof.json`,
+`rk50-proof.json` and `audit-rk{10,50}.json` in the
+same directory. No dev or test. 2026-12-26 Pacific.

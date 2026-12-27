@@ -52,3 +52,51 @@ It needs a grader for attribution.
   approximating that distinction using visible
   examples alone. No dev or locked test. Prefix `mf`
   under `checkpoints/learning-value-20261221/`.
+
+## Correct solutions supply most of the useful code
+
+![Teaching functions from different subsets of practice programs](../reports/learning-value-20261221/what-mistakes-teach.png)
+
+**Keep using all submissions when grades are unavailable.**
+On the excluded training sources, functions from correct
+solutions alone raise solve rate by 1.23 points [0.61, 1.87].
+Adding the mistakes changes this by −0.02 [−0.27, +0.24].
+The learner does not need to identify its mistakes to
+get the benefit. This conclusion concerns **which programs
+teach functions**. Every learner still uses mistakes when
+learning primitive prices.
+
+| Evidence for new functions | Solve | 4+ | Wrong | Library filled | Correct paths with calls | CPU s | Elapsed s |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| None | 73.79% | 58.29% | 19.14% | 0.00% | 0.00% | 102.34 | 14.22 |
+| All submissions | 75.01% | 59.97% | 17.96% | 100.00% | 38.46% | 100.22 | 14.00 |
+| Correct | 75.03% | 60.07% | 17.76% | 100.00% | 36.83% | 100.00 | 13.95 |
+| Mistakes | 73.81% | 58.29% | 19.16% | 12.15% | 3.87% | 101.35 | 14.06 |
+| Equal volume of correct | 73.96% | 58.61% | 18.96% | 17.01% | 6.06% | 101.58 | 14.06 |
+
+* Mistakes made up 21.47% of submissions, averaging
+  the practice folds and orders. They yielded **1.33%**
+  of the full gain, +0.02 points [−0.24, +0.27] vs
+  none and zero change on 4+. They recovered 9.72%
+  of the functions from the full library. Correct
+  submissions recovered 84.14%.
+* Evidence volume matters. At equal volume the change
+  for mistakes vs correct is −0.15 [−0.41, +0.12].
+  Both produce few recurring functions worth their
+  definition cost. We cannot infer that an individual
+  mistake is less useful.
+* The 25k practice stream had no access to new
+  functions while searching. Grading the saved
+  submissions afterwards provided labels for this
+  diagnostic. All still fit their shown examples.
+  At 100k deployment the full and no-library controls
+  reproduce the earlier programs and attempts.
+  Times cover deployment and grading only, with no
+  efficiency claim for splitting the evidence.
+
+Every deployment regraded independently. Intervals pair
+generating sources with orders together. No dev or locked
+test. See `launch/mistakefit.py`, `launch/mfgrid.py`,
+`parts-of-mistakes.log`, `mf-results.json`, `mf??.json`
+and `audit-mf*.json` under `checkpoints/learning-value-20261221/`.
+2026-12-26 Pacific.
