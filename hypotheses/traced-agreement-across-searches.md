@@ -209,3 +209,35 @@ finding alternatives.
    bound overall and room to pay for the classifier
    before a timed trial. Otherwise stop here. No dev
    or locked test.
+
+## Learning which answer to trust does not pay for splitting the search
+
+![What a second answer buys](../reports/learning-value-20261221/choice-budget.png)
+
+**Keep the single 400k answer.** A predictor of first-fit
+reliability learned from the same verified practice gets
+61.65% on decisive disagreements at 200k plus 200k. It
+repairs 1.90% of the workload and breaks 2.00%. With
+the 0.29% gain on missed questions it scores **76.57%
+vs 77.30%** [change −1.74 to 0.25 points], with 61.66%
+vs 64.04% on 4+. Mistakes rise from 18.07% to 18.36%.
+We cannot attribute an improvement to the selector.
+
+* Prefer the answer found in fewer attempts and the
+  decisive accuracy goes up to 69.92%. This scores
+  77.11% [change −0.68 to 0.29 points], still below
+  400k alone. Always taking the learner if present
+  gives 76.67%. Preferring shorter emitted code gives
+  75.99%. Requiring twice or four times the odds to
+  switch gives 76.81% or 76.86%.
+* With prices as the second search at 200k the predictor
+  scores 76.42%. With 400k plus 50k fixed it scores
+  77.01%. The best sensitivity in that group reaches
+  77.40% [change 0.00 to 0.25 points] requiring four
+  times the odds. No variant meets the bar, even with
+  the choice rule itself free. Stop before a live trial.
+
+See `launch/choose_first.py`, `alt-selection.json` and
+`launch/plot-choice-budget.py`. Every model fit converged.
+Each uses the other training groups only. No dev or
+locked test.
