@@ -291,3 +291,88 @@ learning the **relationships between its answers**?
   address any clear problem with false acceptances.
 
 Prefix `wxu`. 2026-12-27 Pacific.
+
+## A reliable edit on small inputs can fail after the inputs change
+
+**Check on the new inputs.** Learning classes saved
+33.66% of questions on stack programs and 38.87%
+on Python chains. Only 94.27% and 90.91% of the
+accepted tables were fully correct. Neither cleared
+the 95% requirement. Using a single edit was safer,
+with 98.08% and 96.72% confirmed. It left a noticeable
+gap in recovery on Python.
+
+| Inputs | Raw rows | One change per column | Learned changes | Confirmed among accepted, learned | Questions saved, learned |
+|---|---:|---:|---:|---:|---:|
+| Stack list chunks | 1.43% | 38.57% | 40.00% | 91.80% | 36.97% |
+| Separate stack arguments | 0.68% | 32.88% | 34.93% | 97.14% | 30.48% |
+| Python numeric chunks | 7.65% | 15.31% | 25.51% | 86.21% | 24.30% |
+| Python text chunks | 17.56% | 42.93% | 58.54% | 93.02% | 52.80% |
+
+The first three columns require predicting part of
+the table, then passing every cell, over **all**
+procedures. Returning to direct execution avoids
+a bad answer but earns no recovery credit. The
+question bills include fallback, all initial cells
+and any mistakes. Every input tuple is charged once
+per procedure. Screening the historical inventory
+and auditing predictions are separate costs.
+
+* Among accepted tables with errors on the stack,
+  61.54% had missing teacher answers. All the Python
+  errors involved wrong values. Some have very few
+  witnesses. The palindrome tests on text missed
+  on just 0.08% of their cells.
+* A first audit stopped when writing two different
+  fields under the same name. Preserved its log.
+  The corrected audit reproduced the frozen decisions
+  and requested inputs from their recipes, then
+  independently executed complete tables. See
+  `launch/wxu.py`, `launch/wxucheck.py`,
+  `launch/wxuverify.py`, `wxu-frozen.json`,
+  `wxu-results.json`, `wxu-validate.log` and
+  `wxu-replay.log`. 2026-12-27 Pacific.
+
+### Before challenging a completed table
+
+Can the learner afford to **try to refute its own
+predictions on the new inputs**? An entire grid
+of repeated answers is weak evidence of a constant
+function. These procedures showed variation when
+included. Also, most invalid predictions in the
+earlier test had many witnesses.
+
+* Keep the learner unchanged. Primary is learned
+  changes, reject a constant predicted grid, then
+  test two disjoint random permutations of new
+  columns against the new rows. A permutation
+  assigns every new row one new column and checks
+  every new column once. Fall back to direct
+  execution on any failure. Include costs to
+  identify classes and validate all predictions.
+  Compare to the single-change rule under the
+  same checks.
+* Also try no checks with and without the constant
+  rule, permutation checks alone, equally many
+  uniformly sampled new cells, and several new
+  columns on every new row. For the last, also
+  sample a new row across all new columns, keeping
+  the overall check budget fixed. Test agreement
+  of two independent models, one grouping rows
+  and one grouping columns, charging their union
+  of actual queries. Predictions must agree
+  everywhere. Give none of those checks access
+  to the audit.
+* Three fresh independent grid seeds on every
+  earlier teacher with the same width and length
+  rules. Freeze before audit. Keep the two machines
+  separate. Require at least 99% exact tables among
+  acceptances in aggregate per machine, at least
+  98% in each draw and at least 15% fewer questions
+  than direct to proceed to a timing test. Prefer
+  one change if the advantage from multiple classes
+  falls below three points of confirmed recovery.
+  Report the cost of stronger checks and why a
+  rule rejects. No universal correctness claim.
+
+Prefix `wxv`. 2026-12-27 Pacific.
