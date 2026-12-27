@@ -30,7 +30,8 @@ to the original programs on the known alphabet
 before deployment. These measure learning a running computation separately
 from solving a new task on dev. [Sharing the learned state](../hypotheses/traced-learning-predictive-state.md#several-programs-can-share-one-smaller-state)
 reduces its dimension by 69.62% while preserving
-the rational predictions on the known alphabet.
+the rational predictions on the known alphabet. It
+[slowed service in the same engine](../hypotheses/traced-learning-predictive-state.md#smaller-rational-state-costs-more-on-both-clocks).
 
 ## Reusing computations after an edit
 

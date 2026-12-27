@@ -989,3 +989,95 @@ handle outputs available directly as copies.
   a workload requesting all learned outputs at every
   prefix. It excludes routines without predictive
   machines. Prefix `wsb`. 2026-12-27 Pacific.
+
+### Smaller rational state costs more on both clocks
+
+**Keep independent updates for this service.** Relative
+to the same sparse engine using separate states, the
+smaller system took 7.70% more CPU and 8.30% more elapsed
+during the long service. Charging for preparation and
+learning increased those penalties to 23.11% and 23.43%.
+Savings against the earlier dense loop during service
+are explained by the change of engine.
+
+| Job | Executor and state | Service CPU s | Service elapsed s | Paid CPU s | Paid elapsed s | Peak MiB |
+|---|---|---:|---:|---:|---:|---:|
+| Short | Dense independent | 0.83 | 0.85 | 6.33 | 6.52 | 33.32 |
+| Short | Sparse independent | 0.64 | 0.66 | 6.42 | 6.62 | 79.56 |
+| Short | Sparse shared | 0.68 | 0.69 | 8.49 | 8.74 | 41.85 |
+| Long | Dense independent | 6.87 | 7.05 | 12.36 | 12.70 | 33.22 |
+| Long | Sparse independent | 5.27 | 5.40 | 11.05 | 11.37 | 79.57 |
+| Long | Sparse shared | 5.68 | 5.85 | 13.61 | 14.03 | 42.07 |
+
+* All systems produced identical complete traces,
+  and the pilot agreed with the original programs.
+  Sharing lost CPU in every order, even excluding
+  setup. Changing the engine alone on the long job
+  saved 10.58% CPU and 10.53% elapsed including
+  discovery. Peaks are for the fresh service process
+  including setup. The sparse unshared path builds
+  a temporary dense block diagonal matrix. Neither
+  peak memory nor throughput scales directly with
+  the number of persistent coordinates.
+* Fractional coefficients occurred on 11.37% of
+  independent state updates after cancelling common
+  divisors. With sharing, 42.43% of the smaller set
+  of updates and 27.27% of the output maps required
+  division. The absolute number of divisions
+  **increased**. This is a possible explanation for
+  the slowdown. Counts exclude copies that need no
+  division from the numerator.
+
+See `launch/wsbjob.py`, `launch/wsbgrid.py`,
+`launch/shared_fast.py`, `launch/shared-fast-src/batch.cpp`,
+`launch/response_fast.py`, `many-predictions.log`,
+`time-shared-state.log` and `wsb-results.json`.
+2026-12-27 Pacific.
+
+### Before learning an integer representation
+
+Try changing the coordinates of the model rather
+than specializing the computer further. If the
+next state is always integer, can we also **compute**
+it using integer combinations alone? Related work
+on [learning weighted automata over principal ideal domains](https://strathprints.strath.ac.uk/72497/)
+includes learning over integers. Here the source
+is a learned rational system with known transitions,
+so we can check the result algebraically.
+
+* Generate the integer span of the reachable rows
+  in the original state space. Begin with all first
+  symbols. Reduce rows by integer operations, using
+  a greatest common divisor when one pivot does
+  not divide the next. Try every input symbol on
+  each generator. If a transition gives a fraction
+  the proposed construction fails. If it gives a
+  new integer row outside the span, add it and
+  repeat. Stop when all images are representable.
+  The coordinates are now the integer coefficients
+  in the resulting basis. Try centered remainders
+  with original answers first. Check one-sided
+  remainders and reversed coordinate order as
+  sensitivities. Also apply the same transformation
+  to each separate procedure.
+* Verify that every original initial row and every
+  image of every generator is exactly reconstructed.
+  Require agreement on fresh streams. If this
+  succeeds it shows integrality for the learned
+  machines at all lengths in unlimited precision.
+  Compare nonzero terms, copies, divisions, scale
+  and construction cost. The replacement can be
+  larger to evaluate than the old one.
+* On success for all procedures, compare separate
+  and shared integer updates against the sparse
+  independent reference, in the same engine on the
+  previous long workload with fresh streams, three
+  rotated orders and full charges. Time the primary
+  even if another form looks simpler. Repeat the
+  rational shared variant. Predict 10% lower
+  recurring CPU and elapsed than shared rational.
+  To prefer sharing require both clocks lower with
+  discovery against both unshared alternatives.
+  Analyze the trade even if the new algorithms
+  only lower service time. Prefixes `wsi`, `wsj`.
+  2026-12-27 Pacific.

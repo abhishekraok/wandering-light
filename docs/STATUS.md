@@ -304,9 +304,9 @@ reproduced the archived programs and grades.
    recovers 32.53% of excluded procedures, with
    only 1.61 points beyond combining current answers.
    [Simple statistics](../hypotheses/traced-learning-predictive-state.md#simple-statistics-explain-the-entire-python-transfer)
-   accounted for every transfer to Python. Check
-   [sharing](GUIDE.md#share-a-state-across-programs)
-   in a timed service.
+   accounted for every transfer to Python. [Sharing](GUIDE.md#share-a-state-across-programs)
+   [cost time](../hypotheses/traced-learning-predictive-state.md#smaller-rational-state-costs-more-on-both-clocks)
+   in the same engine. Test integer coordinates.
    [Runnable example](GUIDE.md#learn-to-predict-continuations).
 
 Use training-only tune for screening. For claims, pair

@@ -1163,6 +1163,7 @@ for a historical replay.
 | [Timing learned predictions](../hypotheses/traced-learning-predictive-state.md#the-cost-of-answering-at-every-step) | `was2-results.json`, `was2-live.log` | `was2job.py`, `was2grid.py`, `response_fast.py`, `tick.py`, `plot-paying-for-predictions.py` |
 | [Sharing state and teaching a readout](../hypotheses/traced-learning-predictive-state.md#several-programs-can-share-one-smaller-state) | `wsx-results.json`, `wsy-teach.json`, `wsy-results.json` | `wsbasis.py`, `wsx.py`, `wsy.py`, `wsycheck.py`, `plot-sharing-predictions.py` |
 | [Checking transfer to Python and fixed statistics](../hypotheses/traced-learning-predictive-state.md#simple-statistics-explain-the-entire-python-transfer) | `wsz-frozen.json`, `wsz-results.json`, `wsq-results.json`, `wsp-results.json` | `wszt.py`, `wszcheck.py`, `wsq.py`, `wsp.py` |
+| [Timing shared states](../hypotheses/traced-learning-predictive-state.md#smaller-rational-state-costs-more-on-both-clocks) | `wsb-results.json`, `time-shared-state.log` | `wsbjob.py`, `wsbgrid.py`, `shared_fast.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
