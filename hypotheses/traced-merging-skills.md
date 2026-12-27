@@ -357,3 +357,59 @@ command itself was checked for parity only.
 
 See `launch/public_merge.py`, `bpub-check.log` and
 `bpub-verified.json`. 2026-12-26 Pacific.
+
+## Before sharing without a common library
+
+Can two partners help each other if they can only
+agree on names for the primitive operations? The
+[price swap](#sharing-beats-live-routing-at-covered-cost)
+used a global policy fitted with **both** sets of
+function definitions. Even a familiar-only policy
+required transferring details of those functions.
+
+* Use the same independent ungraded learners and
+  live routing. Keep every specialist's functions
+  and its estimates for them. A partner sends only
+  how often each primitive occurred in the programs
+  it used to learn. Pool the counts, adding one
+  pseudocount per operation once. Redistribute the
+  receiver's original primitive probability mass
+  according to that distribution. Keep its original
+  request-dependent coefficients. Both partners
+  keep the original intercepts for learned calls.
+  Normalize all scores together as usual.
+* For the second transfer give partners the same
+  feature map. Also exchange primitive cross sums
+  and the common second moments. Pool these before
+  fitting the primitive slopes. Keep the same pooled
+  primitive prior, same local call scores and the
+  same total primitive mass as above before adding
+  the feature terms. Transform the two linear models
+  to a common coordinate system. Check the combined
+  scores on every request against separate predictors.
+  Exchange neither definitions nor evidence about
+  invented functions. Measure traffic using the
+  [earlier encoding](#send-counts-first-and-request-details-for-the-winners)
+  with a direct packet in each direction.
+* At 100k check against routing and the complete
+  merger. For costs include the recorded preparation
+  and both practice runs, preparing and consuming
+  the messages and deploying once with routing.
+  Count CPU and elapsed, excluding network latency.
+  Use fresh processes for the new work. Compare to
+  recorded routing at 100k, 105k and 110k. If none
+  cover both medians, continue at 125k, 150k, 200k
+  or 300k. As before check all orders, replay prices
+  and independently grade. Use paired intervals by
+  generating program.
+* Predict the question features matter beyond counts.
+  For useful transfer require half a point overall,
+  a positive paired lower bound and improved 4+ at
+  covering cost. For counts to replace the richer
+  protocol, require losing at most half a point
+  overall against it and improving on each side
+  against routing. Report wrong submissions and any
+  remaining gap to sharing everything. This tests
+  what constitutes useful knowledge, with no claim
+  to privacy. Training only. Prefix `bs`.
+  2026-12-26 Pacific.
