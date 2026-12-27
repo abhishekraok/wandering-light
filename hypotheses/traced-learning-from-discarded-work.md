@@ -631,3 +631,38 @@ the same architecture as well as over shuffling
 to pursue changing inputs on excluded sources.
 Expect the differences to shrink across seeds.
 Evidence prefix `cbr`.
+
+## Repeating the starting points changes the cost decision
+
+At 50k, changing both inputs and goals still gains
+**1.15 points** over the original at equal attempts.
+Median elapsed time is 0.25% higher. The first
+registered covering budget is 62.5k. The advantage
+then drops below a point at both limits. The initial
+promotion rule fails.
+
+| Tune, changing both | 10k | 4+ | 50k | 4+ |
+|---|---:|---:|---:|---:|
+| Nonlinear mix | 72.39% | 61.06% | 75.03% | 66.96% |
+| Original with 25% more attempts | 71.82% | 60.18% | 74.57% | 66.37% |
+| Change only goals | 72.05% | 61.06% | 74.57% | 66.37% |
+| Change only inputs | 72.05% | 60.77% | 74.68% | 66.08% |
+| Both, shuffled | 72.16% | 60.47% | 73.54% | 63.13% |
+
+* At 10k the mix used 4.74% more deployment CPU
+  and 3.61% more elapsed than the original. At
+  50k it used 1.99% less CPU. The solve differences
+  at covered cost were +0.57 [−1.51, 2.79] and
+  +0.46 [−1.77, 2.77]. At the same cap it beat
+  shuffling by 0.23 and 1.49 points. Its lead over
+  verified-only neural training was 0.23 and 1.26.
+  At 50k compared to changing goals alone the margin
+  was +0.46 [0.00, 1.03]. The lower bound includes
+  zero. The initial fit and repeated deterministic
+  predictions agreed. Independent grading passed.
+* These are equal-seed comparisons of deployed
+  models. Generating auxiliary tasks and fitting
+  remain extra. See `launch/{cbrepeat.py,repeatread.py}`,
+  `confirm-cbr.log`, `cb-pooled.json`,
+  `cbr?b*-proof.json` and `audit-cbr*.json` in
+  the same directory. 2026-12-26 Pacific.

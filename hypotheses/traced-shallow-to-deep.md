@@ -57,3 +57,44 @@ computation used to teach the learner.
   task. That partition depends on the controls and
   is only descriptive. Prefix `shd` under
   `checkpoints/learning-value-20261221/`.
+
+## Shallow practice saves work but misses the transfer target
+
+![Learning with different practice allowances](../reports/learning-value-20261221/shallow-to-deep.png)
+
+**The cheap solutions helped on tune. The gain on
+longer problems faded first.** At 4V the frozen learner
+kept 56.52% of the 25k solve gain at 100k. At 16V
+it kept 82.61%. Neither reached the registered transfer
+threshold (60% and 85%). Stop before the cost comparison
+on excluded groups.
+
+| Practice cap | Submitted in practice | Practice CPU | Elapsed | Solve at 10k | At 100k | 4+ at 100k | Wrong at 100k |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| No practice | — | — | — | 56.70% | 64.26% | 50.44% | 22.68% |
+| V | 34.49% | −82.82% | −57.99% | 55.33% | 65.29% | 47.79% | 24.05% |
+| 4V, prices only | 55.48% | −78.93% | −56.33% | 63.92% | 69.76% | 52.21% | 20.62% |
+| 4V | 55.09% | −76.78% | −51.45% | 64.26% | 68.73% | 53.98% | 21.31% |
+| 16V | 73.02% | −66.15% | −45.84% | 65.64% | 70.79% | 59.29% | 20.27% |
+| 25k | 87.29% | — | — | 67.70% | 72.16% | 61.95% | 20.96% |
+
+* Practice costs include preparation and rule discovery,
+  relative to 25k. V is 204 operations. Every solver
+  gets the same discovered inverses at deployment.
+  Without any practice on requests the solver still
+  pays for discovery. With 4V the learning pass itself
+  took 78.55% less CPU and 60.04% less elapsed, and
+  the entire job including deployment at 100k took
+  51.01% and 34.39% less.
+* The 4V learner kept 68.75% of the gain at 10k and
+  46.15% of the 4+ gain. At 100k the 4+ share fell to
+  **30.77%**. Even though 4V filled its library, prices
+  alone solved more overall at 100k. One order. The
+  value of reinvesting those savings remains unmeasured.
+
+Replayed every ungraded update and checked all exported
+arrays. At 25k, full parity with the original practice
+programs, work and weights. Independent grading passed.
+See `launch/{cheap-practice.sh,shdlib.py,plot-shallow-to-deep.py}`,
+`cheap-practice.log`, `shd-results.json` and
+`audit-shd*.json` in the same directory. 2026-12-26 Pacific.
