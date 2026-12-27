@@ -281,11 +281,15 @@ reproduced the archived programs and grades.
    raised recovery from 42.74% to 53.23% on new
    sequences over familiar integers. With new
    integers, short teacher queries preserved 53.23%.
-   [Learning unary programs](../hypotheses/traced-learning-predictive-state.md#before-sharing-transition-programs)
-   reached 32.26% with no more queries. Try sharing
-   these programs across different states. Test
-   overlap with the earlier hidden summaries and
-   transfer to another language.
+   [Sharing differences](../hypotheses/traced-learning-predictive-state.md#sharing-differences-improves-recovery-with-less-search)
+   improved extrapolation without new queries
+   from 32.26% to 40.32% with 68.79% fewer
+   synthesis attempts. [Allowing both kinds of
+   hidden state](../hypotheses/traced-learning-predictive-state.md#predicting-a-continuation-and-borrowing-a-summary-help-different-routines)
+   plus singleton answers covers 72.58% with
+   perfect selection and short probes. Check
+   actual selection and transfer to another
+   language. [Runnable example](GUIDE.md#learn-to-predict-continuations).
 
 Use training-only tune for screening. For claims, pair
 by generating program across orders, give the cheaper

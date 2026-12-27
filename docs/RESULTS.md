@@ -10,6 +10,21 @@ The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16
 
 [Record](../hypotheses/program-embeddings.md) · [Paired timing and coverage](../reports/program-embeddings-20261024/README.md)
 
+## Predicting the next answers as a form of memory
+
+On list procedures collected from ungraded search,
+predicting answers to short continuations learned
+to maintain 53.23% of procedures, versus 42.74%
+for earlier updates using the last answer. That
+requires access to the teacher on short contexts
+for unfamiliar integers. Without those queries,
+learning how the answers change improved recovery
+from 32.26% to 40.32% with 68.79% fewer search
+attempts. [How the state was learned](../hypotheses/traced-learning-predictive-state.md)
+and [an example](GUIDE.md#learn-to-predict-continuations).
+These measure learning a running computation separately
+from solving a new task on dev.
+
 ## Reusing computations after an edit
 
 **Learning to combine partial answers** from

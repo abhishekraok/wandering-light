@@ -963,6 +963,68 @@ The example uses the ordinary bounded `Probe`. The
 timing experiments also use a batched native
 executor listed below.
 
+#### Learn to predict continuations
+
+What must a learner remember to update a running
+answer? The [predictive state experiment](../hypotheses/traced-learning-predictive-state.md)
+asks an existing procedure what it would say if
+we appended different suffixes. Run from the
+`wandering-light` root.
+
+```bash
+systemd-run --user --scope -p MemoryMax=12G -p MemorySwapMax=0 -- uv run python - <<'PY'
+from experiments.traced_fragments.predictive import identify
+from experiments.traced_fragments.predictive_symbols import learn_symbols
+from experiments.traced_fragments.words import vocabulary
+
+def answers(rows):
+    assert all(-6 <= x <= 6 for row in rows for x in row)
+    return [sum(row) ** 2 for row in rows]
+
+small = [0] + [z for i in range(1, 7) for z in (i, -i)]
+contexts = [(x,) for x in small]
+basis = identify(answers, contexts, [(), *contexts])
+print(basis.suffixes)
+tables = {"square": basis.responses(answers, small)}
+words = [w for w in vocabulary() if w.name in {"add", "sub", "sq", "inc", "dec", "1", "2", "mul"}]
+student = learn_symbols(words, small, tables)
+new = [12, -23, 7]
+machine = basis.compile(new, student.predict(new)["square"])
+assert machine and machine.run(new) == (144, 121, 16)
+print(machine.run(new))
+PY
+```
+
+The teacher squares the running sum. We give it
+only small numbers. [`identify`](../experiments/traced_fragments/predictive.py)
+chooses the empty suffix, then appending 1 and
+appending −1. The state predicts those three
+answers. [`learn_symbols`](../experiments/traced_fragments/predictive_symbols.py)
+finds programs to fill the table on new integers.
+The last line prints `(144, 121, 16)`.
+
+* Supply a function answering a batch of sequences
+  with integers, marking unavailable responses
+  with `None`. Prefixes must be nonempty and the
+  first suffix must be empty. A missing answer,
+  a zero first column or rank above `limit` gives
+  no basis. There is no guarantee outside the
+  examples. Test on independent streams.
+* For a known finite alphabet, use
+  `basis.compile(symbols, basis.responses(answers, symbols))`
+  directly. Symbols can be strings or other
+  hashable objects. `run` gives the predicted
+  answer after each item. A missing symbol or
+  nonintegral coordinate fails the sequence.
+* When predicting on new integers without teacher
+  access, learn from complete response tables.
+  More than one table can share a program.
+  The first training symbol determines the
+  offset. Use `center=False` for exact column
+  sharing only. Inspect `student.fits` for the
+  programs or reasons for failure. An incomplete
+  prediction prevents compiling that machine.
+
 #### Resume the traced learning experiments
 
 The [future work list](STATUS.md#future-work) links the predictions
@@ -1048,6 +1110,7 @@ for a historical replay.
 | [Filling in a fourth answer](../hypotheses/traced-learning-analogies.md#all-the-confirmed-rules-are-the-same) | `anx-results.json`, `any-results.json` | `anx.py`, `any.py`, `plot-filling-the-fourth-answer.py` |
 | [Adjusting a proposal](../hypotheses/traced-learning-analogies.md#adjustment-missed-every-unanswered-request) | `anz-offers.json`, `anz-grade.json` | `analogy.py`, `analogy-src/experiments/traced_fragments/search.cpp`, `anz.py`, `anzcheck.py` |
 | [Predicting continuations](../hypotheses/traced-learning-predictive-state.md#predicting-future-answers-recovers-updates-that-a-single-answer-cannot) | `wax-results.json` | `response_basis.py`, `wax.py`, `plot-predicting-continuations.py` |
+| [Sharing responses and testing overlap](../hypotheses/traced-learning-predictive-state.md#predicting-a-continuation-and-borrowing-a-summary-help-different-routines) | `way-results.json`, `waz-results.json`, `wap-results.json` | `wayretry.py`, `wazfix.py`, `wapverify.py`, `plot-sharing-the-response.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

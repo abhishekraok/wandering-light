@@ -297,3 +297,65 @@ reference prefixes as failures. Prefix `waz`.
   accelerated. This is an evaluation of service
   for existing programs. No dev solve claim.
   Prefix `was`. 2026-12-27 Pacific.
+
+## Predicting a continuation and borrowing a summary help different routines
+
+**With perfect selection the two kinds of hidden
+state cover 55.00% of the contradictory routines.**
+The earlier method borrowed summaries from
+different programs. The new one needed only the
+answers of the program being learned.
+
+![Recovery and overlap](../reports/learning-value-20261221/sharing-the-response.png)
+
+| Method on the same panels | All | Contradictory |
+|---|---:|---:|
+| Singleton answer | 42.74% | 0.00% |
+| Borrow summaries | 17.74% | 36.67% |
+| Predict continuations with short probes | 53.23% | 31.67% |
+| Predict continuations with centered programs | 40.32% | 28.33% |
+| First two together | 60.48% | 36.67% |
+| Also allow continuations with short probes | 72.58% | 55.00% |
+| Instead use centered programs for continuations | 70.97% | 51.67% |
+
+These rates include the wider integers. The
+unions are upper bounds on choosing among these
+solutions on these inputs. On the contradictory
+routines 13.33% worked both with borrowed
+summaries and with short probes. Another 23.33%
+worked only with the former, 18.33% only with
+the latter. A success required full agreement
+with all reference answers. All comparisons
+use new panel seeds. The three-way unions
+still allow looking up singleton answers.
+
+The first driver left out an empty control group
+required by the earlier panel loader. It exited
+before comparison. See `launch/waz.py` and
+`waz-overlap.log`, then `launch/wazfix.py`,
+`waz-replay.log`, `waz-results.json` and
+`launch/plot-sharing-the-response.py`.
+2026-12-27 Pacific.
+
+### The public implementation reproduces the decisions
+
+The [runnable example](../docs/GUIDE.md#learn-to-predict-continuations)
+uses the square of the running sum and refuses
+questions about unfamiliar integers. The
+[extraction code](../experiments/traced_fragments/predictive.py)
+and [symbol learner](../experiments/traced_fragments/predictive_symbols.py)
+reproduced the private basis choices, matrices,
+practice decisions, centered fits, actions and
+attempts. Decisions agreed on 100% of procedures
+for each panel including stress. Focused tests
+include a case in which a perfect finite table
+gives a wrong answer on a longer input.
+
+The first replay compared pairs in the public
+layout with triples in the prototype. The latter
+also records an unused scale factor of one.
+The corrected comparison checked that factor as
+well. See `launch/wap.py`, `wap-audit.log`,
+`launch/wapverify.py`, `wap-replay.log`,
+`wap-results.json` and `predictive-tests.log`.
+2026-12-27 Pacific.
