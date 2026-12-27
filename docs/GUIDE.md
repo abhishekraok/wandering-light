@@ -922,8 +922,8 @@ for a historical replay.
 | [Teaching functions through examples](../hypotheses/traced-teaching-by-example.md) | `xfs-diagnostic.json`, `xft-tune.json`, `xfu-results.json`, `xfv-tune.json`, `xmg-results.json` | `xfs.py`, `xftfit.py`, `xftverify.py`, `xftgrid.py`, `xfugrid.py`, `xfvgrid.py`, `xmg.py` |
 | [Teaching with shared search](../hypotheses/traced-teaching-by-example.md#shared-search-saves-cpu-but-teaches-at-the-same-pace) and transferring to fewer operations | `xmu-results.json`, `xbc-tune.json`, `xbd-results.json` | `xmufit.py`, `xmugrid.py`, `multicall.py`, `multi-src/`, `xbcfit.py`, `xbcverify.py`, `xbdgrid.py` |
 | [Practice depth from submission rates](../hypotheses/traced-practice-horizon.md#the-savings-were-real-but-the-shorter-practice-lost) | `cpr-tune.json`, `cph-results.json` | `cprlearn.py`, `cprgrid.py`, `cphgrid.py` |
-| [Earlier lessons and their removal](../hypotheses/traced-teaching-by-example.md#some-lessons-depend-on-the-earlier-function) | `xbe-tune.json`, `xbj-results.json`, `xbk-results.json` | `xbefit.py`, `xbegrid.py`, `xbj.py`, `xbk.py` |
-| [Choosing a check for an answer](../hypotheses/traced-asking-for-feedback.md) | `qax-check.json` | `qax.py` |
+| [Earlier lessons and their removal](../hypotheses/traced-teaching-by-example.md#some-lessons-depend-on-the-earlier-function) | `xbe-tune.json`, `xbj-results.json`, `xbk-results.json`, `xbl-results.json` | `xbefit.py`, `xbegrid.py`, `xbj.py`, `xbk.py`, `xbl.py` |
+| [Choosing a check for an answer](../hypotheses/traced-asking-for-feedback.md) | `qax-check.json`, `qal-audit.json`, `qal-tune.json`, `qam-results.json` | `qax.py`, `qalone.py`, `qaverify.py`, `qalresume.py`, `qamcore.py`, `qam.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

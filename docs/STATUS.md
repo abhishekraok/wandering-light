@@ -184,7 +184,10 @@ reproduced the archived programs and grades.
    that helps it learn particular functions, but this
    failed to improve total recovery. [Removing earlier
    functions](../hypotheses/traced-teaching-by-example.md#some-lessons-depend-on-the-earlier-function)
-   sometimes blocked later learning. Test how to
+   sometimes blocked later learning. [Rebuilding the
+   whole course](../hypotheses/traced-teaching-by-example.md#losing-doubling-changes-what-the-pupil-can-invent)
+   exposed a dependency that the test missed while
+   holding helper functions fixed. Test how to
    recognize which lessons to teach first.
 3. **Can new descriptions of familiar problems teach
    more than new problems?** [An earlier invention

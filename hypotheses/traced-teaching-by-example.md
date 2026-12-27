@@ -986,3 +986,44 @@ it as an action in any later round.
   lessons that have been learned in that run. Repeat
   the baseline from scratch and check it matches.
   Prefix `xbl`, 2026-12-27 Pacific.
+
+## Losing doubling changes what the pupil can invent
+
+**A later invention can depend on a learned function
+even when a local removal test suggests a workaround.**
+Without either name for doubling available to later
+lessons, the learner failed to recover quadrupling,
+tripling, multiplying by eight, `2x − 1` and
+`4(x + 1)`. Removing just the first name left all
+successful inventions and their rounds unchanged.
+Removing quadrupling as an available action left the
+pupil able to learn quadrupling itself but cost it
+tripling, multiplying by eight and `4(x + 1)`.
+
+| Choices suppressed after learning | Inventions recovered by 7k | By 25k |
+|---|---:|---:|
+| Nothing | 44.79% | 71.88% |
+| First name for doubling | 44.79% | 71.88% |
+| Both names | 41.67% | 68.75% |
+| Quadrupling | 44.79% | 68.75% |
+
+* Removing the first name plus another matched choice
+  preserved `4(x + 1)` in 100.00% of the controls.
+  Mean final recovery was 72.62%, ranging from
+  71.88% to 72.92%.
+* With both doublings suppressed, the pupil did
+  recover `2x + 1` in the last round by constructing
+  the pair `[x, 1]` and summing its running totals,
+  `x` and `x + 1`. More space in the search also
+  let it count list elements above a threshold and
+  recover `x − (y mod x)` up to argument order.
+  This is why gross losses overstate net losses.
+* Each compared course rebuilt its own choices from
+  scratch and reproduced every trajectory in an
+  independent single-lesson solver. The unchanged
+  course matched the original archive. Each rate
+  requires agreement on fresh valid inputs. This
+  controlled example is about transmission within
+  a curriculum, with no claim about overall task
+  improvement. See `launch/xbl.py`, `xbl-reteach.log`
+  and `xbl-results.json`. 2026-12-27 Pacific.
