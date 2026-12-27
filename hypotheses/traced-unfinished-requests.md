@@ -209,3 +209,94 @@ also have a relative arrive later. Test for transfer
   survives. Keep any change of task family separate.
   Prefix `uq` in the same directory. No dev or test.
   2026-12-26 Pacific.
+
+## Does delaying hard requests transfer to another machine?
+
+Before testing on typed lists, 2026-12-26 Pacific.
+One reason to expect transfer is that a failed search
+cannot teach itself a successful path. Other requests
+can teach a policy how to make better use of a second
+chance. A reason for doubt is the frequency of failures.
+When many requests remain open, restarting them can
+consume most of the budget.
+
+* Test both [typed list discovery streams](search-learning-across-machines.md#what-counting-alone-explains)
+  with one request per root, on original and changed
+  goals. They share the same root distribution. These
+  are distinct goals with complete checks. There is no
+  ambiguity about a submitted answer, no stack machine,
+  no learned functions and no backward steps. Keep
+  the native types, lower bounds and standard learner
+  using both types and anonymous relations. Start with
+  equal prices. Use the doubling rule on seeds zero
+  through two. Learn from each first submission once,
+  including the last batch in the final estimate.
+* Primary schedule is 256 calls per request then 1024 on
+  failures using the final policy. As a sensitivity try
+  512 then 512. Retry from scratch. As before every
+  answer is final. Replay the same initial trajectory
+  but use the policy at original arrival for each
+  retry, matching the limit and requests. At 512 this
+  should reproduce each miss. Check the first passes
+  and independently execute the witnesses.
+* Compare whole batches with learning as usual at 1024,
+  1280, 1536, 2048 calls then doubling until the median
+  CPU and elapsed costs cover. Always include 1024 and
+  1280 for the equal total allowances. Count startup,
+  learning, final fit and search through export. Check
+  every order and report full and conditional changes,
+  4+ and halves by arrival. Pair by root across orders.
+* Predict a gain on both streams comparing 1024 retries
+  at final vs original prices. Require half a point on
+  the full batch and a positive paired lower 95% bound
+  on each before crediting transfer of the learning
+  effect. Separately require those criteria vs the
+  first covering learner and a positive change on 4+
+  on both streams before recommending delay as a
+  general scheduling rule. No dev or test. Prefix
+  `ut` under `checkpoints/learning-value-20261221/`.
+
+## Can a learner tell which failed searches have become affordable?
+
+Before ordering the second pass, 2026-12-26 Pacific.
+[Progress-driven curricula](https://arxiv.org/abs/1704.03003)
+can measure how much is learned from a sample.
+[Teacher-student search](https://levilelis.github.io/papers/2024/pendurkarLSS24.pdf)
+seeks problems of suitable difficulty. Here a learner
+has a queue of failures and would like to know which
+ones it can now solve. It can estimate **how much its
+own behavior would change** on a question, without
+trying the question again. That can be misleading if
+its new decisions are just as bad.
+
+* Use the full ungraded training batch above, then check
+  separately on the reduced batch with relatives removed.
+  Keep the first pass fixed. Take the same deferred
+  questions. Allow half the queue by number of requests,
+  rounding down. Rank by squared Hellinger distance
+  between the predicted distribution over operations at
+  arrival and the one after the batch. Normalize exp of
+  minus half the actual rounded prices. Identify each
+  invention by its definition, since its name can be
+  reassigned. Break ties by original arrival. Select
+  without grades, and check against actual outcomes
+  at 25k and 50k on those same deferred questions.
+* Compare to oldest first, random selection in
+  expectation and most recent first. Try measuring
+  change on the original vocabulary alone, the mass
+  on newly available functions and low final entropy.
+  Age is a strong simple baseline given the observed
+  first-half gain. This asks about additional value
+  beyond [the failed search itself](traced-compute-allocation.md#learn-which-misses-deserve-another-try-from-earlier-rounds).
+* Predict that change beats random. For a useful
+  scheduler require at least 0.20 points more solved
+  on the entire batch than oldest first, averaged
+  across the retry caps, with a gain on 4+ and a
+  positive paired lower bound on both workloads.
+  They overlap. Keep the orders and both caps together
+  by generating group. Include the share of actual
+  retries' work chosen. Conditional intervals hold
+  selections fixed. Only after this screen time a
+  paying scheduler and compare against simply retrying
+  more questions. No dev or test. Prefix `ug` under
+  the same evidence directory.
