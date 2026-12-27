@@ -97,3 +97,64 @@ paying for the second search. Keep the original labels.
 See `launch/planned-recode-rda.sh`, `rd-train.log`,
 `rd-*.npz`, `rda{10,50}-proof.json` and
 `audit-rda{10,50}.json`.
+
+## Before giving credit to the decisions search still makes
+
+**What should a learner see after it invents a
+shortcut?** If it chose to double a minimum, it
+decided to take a minimum once. Expanding the
+doubling function into addition counts the minimum
+twice and also counts an addition. The expansion
+helps discover patterns across generations of
+functions. Is it also the right target when learning
+which primitive operations to try next?
+
+Separate the evidence for inventing functions from
+the evidence for using primitives. The distinction
+between an option and its constituent actions
+also arises in [hierarchical reinforcement learning](https://arxiv.org/abs/1609.05140).
+Varying how a path is written during training has
+a parallel in [subword regularization](https://aclanthology.org/2020.acl-main.170/).
+Here functions have fixed bodies and we observe
+the actual actions the current search selected.
+
+* Keep online candidate induction, support and
+  selection on **expanded** paths in every arm.
+  Keep the same feature sums for candidates given
+  the same submitted program. Change the credit
+  for primitives throughout practice, including
+  the covariance used for the price estimates.
+  Never revisit an old solution or use external
+  correctness information.
+* Primary **chosen** counts only the primitives
+  in the submitted action sequence. This masks
+  the internals of calls and counts arguments once
+  per use in the sequence. Compare with the usual
+  expansion and with drawing exactly as many
+  occurrences uniformly without replacement from
+  the expanded primitives of that answer. Also
+  give one vote per distinct expanded primitive
+  and try a fair coin per submission between the
+  chosen and expanded encodings. Seed the draw
+  and coin by practice order. Keep all contributions
+  from other operations unchanged except as
+  required by those rules.
+* Use the [ungraded learner](traced-practice-horizon.md#functions-help-a-learner-trained-from-requests-alone-on-dev)
+  with equal starting prices, learned inverses,
+  25k practice on mine, the same three orders and
+  96 functions. Measure 10k and 50k on training
+  tune including practice and preparation. Check
+  model reconstruction, grading and original
+  decisions. Record the share of primitive credit
+  removed and the share of lessons affected.
+* Predict that counting the actual decisions
+  increases solve by half a point on average
+  and beats random thinning. Require both, no
+  loss over half a point on either budget, no
+  mean loss on 4+, and whole CPU and elapsed
+  within 5% of expansion for further testing.
+  Apply the same screen to the exploratory rules,
+  then confirm any winner on excluded generators
+  with search extended to cover both costs. Do
+  not claim gains from tune alone. Prefix `res`.
+  No dev or test. 2026-12-26 Pacific.
