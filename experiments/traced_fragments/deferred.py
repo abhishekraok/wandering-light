@@ -24,6 +24,7 @@ def _worker(link, parent, config, rules, eligible):
                     cache_calls=config.cache_calls,
                     early_joins=getattr(config, "early_joins", False),
                     refine_joins=getattr(config, "refine_joins", False),
+                    delay_by_type=getattr(config, "delay_by_type", False),
                     inverses=inverses.align(rules, words)
                     if rules is not None
                     else None,

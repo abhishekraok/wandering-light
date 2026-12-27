@@ -11,6 +11,7 @@
 
 namespace {
 constexpr unsigned max_cost = 160;
+constexpr unsigned input_cost = 3;
 constexpr unsigned path_limit = 128;
 constexpr unsigned max_fits = 64;
 constexpr unsigned max_contrasts = 128;
@@ -134,7 +135,7 @@ public:
 
     int solve(WireReader<FragmentVM>& reader, unsigned nw, const Spec* specs,
               Action data, const unsigned* costs, unsigned* out, bool early_joins, const unsigned* ids,
-              const CallSite* sites) {
+              const CallSite* sites, bool delay_by_type) {
         std::array<Column, max_stack_height> inputs{};
         unsigned height = 0;
         if (sites) callers.reserve(n);
@@ -172,7 +173,6 @@ public:
             moves.push_back({run.prepare(body), s.left, s.right, s.commutes,
                              reserved && !synthesized ? inverse_for(body, s) : Inverse::none,
                              code});
-            if (pending && s.left) promote_after = std::min(promote_after, costs[i]);
         }
         for (const auto& spec : inverses) if (!valid_inverse(spec)) return -2;
         if (early_joins && reserved / 5 >= 2) {
@@ -180,13 +180,13 @@ public:
             prices = costs;
         }
         // Copying an input costs three units, independently of its position.
-        current = 3;
+        current = input_cost;
         for (unsigned i = 0; i < height; ++i) {
             if (record(inputs[i], nullptr, nullptr, nw+i)) return complete(out);
         }
         bool spent = false;
         try {
-            if (forward(costs)) return complete(out);
+            if (forward(costs, delay_by_type)) return complete(out);
         } catch (const BudgetSpent&) {
             if (!reserved) throw;
             spent = true;
@@ -311,10 +311,42 @@ private:
         return static_cast<unsigned>(std::round(std::clamp(score, 0.0L, 12.0L)));
     }
 
-    bool forward(const unsigned* costs) {
+    // A price-p result cannot be used before p plus the price of
+    // a consumer and, for a binary consumer, its other argument.
+    // Every expression contains an input copy or a nullary move.
+    std::array<unsigned, 3> first_use(const unsigned* costs, bool by_type) const {
+        unsigned leaf = input_cost;
+        if (by_type) {
+            for (unsigned i = 0; i < moves.size(); ++i) {
+                const auto& m = moves[i];
+                if (!m.left) leaf = std::min(leaf, costs[i]);
+                // A custom commutative move could compare ordinals across kinds.
+                if (m.commutes && m.right && m.left != m.right) by_type = false;
+            }
+        }
+        std::array<unsigned, 3> delay{max_cost, max_cost, max_cost};
+        for (unsigned i = 0; i < moves.size(); ++i) {
+            const auto& m = moves[i];
+            if (!m.left) continue;
+            const unsigned price = costs[i] + (by_type && m.right ? leaf : 0);
+            delay[m.left] = std::min(delay[m.left], price);
+            if (m.right) delay[m.right] = std::min(delay[m.right], price);
+        }
+        if (!by_type) delay[1] = delay[2] = std::min(delay[1], delay[2]);
+        return delay;
+    }
+
+    bool forward(const unsigned* costs, bool delay_by_type) {
+        const auto delay = first_use(costs, delay_by_type);
+        const auto fast = std::min(delay[1], delay[2]);
+        const auto slow = std::max(delay[1], delay[2]);
+        const auto first_kind = delay[1] < delay[2] ? Kind::integer : Kind::list;
         for (current = 1; current <= max_cost; ++current) {
             stats.cost = current;
-            if (pending && current > promote_after) promote(current - promote_after);
+            if (pending && current > fast) {
+                if (current > slow) promote(current - slow);
+                if (fast != slow) promote(current - fast, first_kind);
+            }
             for (unsigned w = 0; w < moves.size(); ++w) {
                 if (costs[w] > current) continue;
                 const unsigned rest = current - costs[w];
@@ -897,19 +929,26 @@ private:
         return p.retained;
     }
 
-    void promote(unsigned cost) {
-        // Visit older layers first, preserving the eager representative and
-        // its order relative to other retained effects, including input copies.
+    void promote(unsigned cost, std::optional<Kind> only = {}) {
+        // Keep the original order within each kind. The remaining proposals
+        // stay available to backward queries, even on the last forward layer.
         auto& proposals = (*pending)[cost];
         if (proposals.empty()) return;
         if (stats.attempts == limit) throw BudgetSpent{};
+        std::size_t remaining = 0;
         for (std::size_t j = 0; j < proposals.size(); ++j) {
             deadline.tick();
             if (j % 16 == 0 && join_after != Clock::time_point::max() &&
                 Clock::now() >= join_after) throw BudgetSpent{};
-            materialize(proposals[j], false);
+            if (only && vm.values[proposals[j].first].kind != *only) {
+                if (j != remaining) proposals[remaining] = proposals[j];
+                ++remaining;
+            } else {
+                materialize(proposals[j], false);
+            }
         }
-        std::vector<Pending>().swap(proposals);
+        if (remaining) proposals.resize(remaining);
+        else std::vector<Pending>().swap(proposals);
         if (join_after != Clock::time_point::max() && Clock::now() >= join_after) throw BudgetSpent{};
     }
 
@@ -978,7 +1017,6 @@ private:
     IdTable edges;
     std::uint64_t checkpoint = 0;
     const unsigned* prices = nullptr;
-    unsigned promote_after = max_cost;
     unsigned current = 0;
     Column target{};
     Fragment winner{};
@@ -1017,6 +1055,8 @@ extern "C" int fragment_search_v9(const std::int64_t* wire, std::size_t length, 
         Retained* state, const unsigned* ids,
         unsigned early_joins, unsigned refine_joins, std::int64_t join_after_ns, const std::uint8_t* blocked,
         std::uint64_t* work, const CallSite* sites, unsigned site_count) {
+    // lazy = 0 eager, 1 common delay, 2 per-kind delay.
+    if (lazy > 2 || (lazy == 2 && join_after_ns >= 0)) return -2;
     if (site_count != (sites ? n : 0)) return -2;
     if (sites && (lazy || reserved || early_joins || refine_joins || join_after_ns >= 0 ||
                   synthesized || inverse_count || inverse_size || effect || contrasts || state || ids))
@@ -1048,7 +1088,7 @@ extern "C" int fragment_search_v9(const std::int64_t* wire, std::size_t length, 
         Search search(*state, deadline, n, budget, reserved, *stats, {fits, fit_capacity},
                       effect, contrasts, join_after, lazy, cache_calls, refine_joins, blocked, work,
                       synthesized, {inverses, inverse_count}, {inverse_data, inverse_size});
-        return search.solve(reader, nw, specs, Action(data, size), costs, program, early_joins, ids, sites);
+        return search.solve(reader, nw, specs, Action(data, size), costs, program, early_joins, ids, sites, lazy == 2);
     } catch (const DeadlineReached&) { return -3; }
       catch (const UnsupportedExamples&) { return -4; }
       catch (const ArenaFull&) { return -5; }

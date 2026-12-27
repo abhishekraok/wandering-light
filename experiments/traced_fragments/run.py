@@ -393,6 +393,8 @@ def _learn(batches, meta, moments, deferred=None, journal=None):
             options = {}
             if getattr(config, "early_joins", False):
                 options["early_joins"] = True
+            if getattr(config, "delay_by_type", False):
+                options["delay_by_type"] = True
             if getattr(config, "refine_joins", False):
                 options["refine_joins"] = True
             if "inverse_rules" in meta:
@@ -522,6 +524,12 @@ def main():
         action="store_true",
         default=argparse.SUPPRESS,
         help="after a fifth of forward attempts, try joins with a fifth of their reserve",
+    )
+    parser.add_argument(
+        "--delay-by-type",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help="finish lazy proposals when their type can first be used",
     )
     parser.add_argument(
         "--refine-joins",
@@ -795,6 +803,8 @@ def main():
         parser.error(
             "--early-joins requires --lazy and positive --joins without --solve-ms"
         )
+    if getattr(args, "delay_by_type", False) and (not args.lazy or args.timed_joins):
+        parser.error("--delay-by-type requires --lazy without --timed-joins")
     if getattr(args, "refine_joins", False) and (
         not args.lazy or not args.joins or args.timed_joins
     ):
@@ -853,6 +863,8 @@ def main():
         )
     if getattr(args, "refine_joins", False):
         options["refine_joins"] = True
+    if getattr(args, "delay_by_type", False):
+        options["delay_by_type"] = True
     solver = Solver(words, lazy=args.lazy, **options)
     policy = Policy(
         solver.words,

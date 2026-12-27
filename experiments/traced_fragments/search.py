@@ -210,6 +210,7 @@ class Solver:
         inverses=None,
         early_joins=False,
         refine_joins=False,
+        delay_by_type=False,
     ):
         """Use handwritten joins for None and the supplied inverse menu otherwise.
 
@@ -222,6 +223,9 @@ class Solver:
             raise ValueError("early joins require lazy search")
         if refine_joins and not lazy:
             raise ValueError("refining joins requires lazy search")
+        if delay_by_type and not lazy:
+            raise ValueError("type delays require lazy search")
+        self.delay_by_type = delay_by_type
         self.refine_joins = refine_joins
         self.early_joins = early_joins
         self.lazy = lazy
@@ -364,6 +368,8 @@ class Solver:
             raise ValueError("early joins need an attempt-based join reserve")
         if self.refine_joins and (not joins or forward_fraction is not None):
             raise ValueError("refining joins requires an attempt-based join reserve")
+        if self.delay_by_type and forward_fraction is not None:
+            raise ValueError("type delays are incompatible with timed joins")
         reserved = min(attempts, int(attempts * joins))
         if reserved < 2:
             reserved = 0  # An inverse probe and its VM check need two attempts.
@@ -413,7 +419,7 @@ class Solver:
                     fits if slots is not None else 0,
                     effect,
                     contrasts,
-                    self.lazy,
+                    2 if self.delay_by_type else self.lazy,
                     self.cache_calls,
                     synthesized,
                     inverse_specs,

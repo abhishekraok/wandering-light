@@ -984,3 +984,50 @@ separately. The method can still be useful at
 equal attempts if longer searches do not pay.
 No dev yet or locked test. Prefix `tlb`.
 2026-12-27 Pacific.
+
+## Waiting for a consumer pays for a longer search
+
+**150k fits in every practice order.** With 25k
+ungraded practice on the other training groups,
+the increase from 125k gains 0.23 points [0.10, 0.37]
+overall and 0.37 [0.09, 0.68] on 4+. The error rate
+increases by 0.10 points [0.00, 0.21]. Changes and
+intervals use unrounded rates and group by source
+program. 175k missed the elapsed limit by 0.11%.
+
+| Schedule | Solved | 4+ | Wrong | CPU saved | Elapsed saved |
+|---|---:|---:|---:|---:|---:|
+| Common delay 125k | 75.45% | 60.53% | 17.81% | — | — |
+| By type 125k | 75.45% | 60.53% | 17.81% | 10.84% | 8.70% |
+| By type 150k | 75.68% | 60.91% | 17.91% | 5.92% | 4.28% |
+| By type 175k, over | 75.81% | 61.19% | 17.96% | 0.62% | −0.11% |
+
+With the limit held fixed, practice saved 9.59%
+CPU and 6.71% elapsed. Deployment alone saved
+11.11% and 10.17%. The model, attempts, programs,
+decisions and grades agreed. The ordinary version
+also reproduced the previous runs. Both used
+refinement for backward calls. See `launch/tlbgrid.py`,
+`spending-the-delay.log`, `tlb-frozen.json` and
+`tlb-report.json`. 2026-12-27 Pacific.
+
+### Before releasing the schedule in the shared command
+
+Make the schedule opt-in with `--delay-by-type`.
+Default to the previous delay. Restrict the new
+one to lazy proposals with no timed join cutoff.
+If a custom operation compares the generation order
+of two different types to exploit commutativity,
+fall back to the ordinary delay.
+
+Repeat the comparison with the public command on
+both sides. Require the same decisions as the
+private version wherever the limits overlap.
+Use the same stop at the first overrun and the
+same criteria to consider dev. Require both
+public and private comparisons to pass before
+increasing the limit on dev. Frozen limits
+will come from the public comparison. Compare
+to unmodified scheduling in the same build and
+report order sensitivity and errors. Prefix
+`tld`. 2026-12-27 Pacific.

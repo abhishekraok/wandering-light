@@ -521,6 +521,22 @@ the returned program. Discovery excludes tune, non-training rows and
 the world-v3 dev manifest. Pass only the training side of each fold
 to the discovery command when testing transfer.
 
+For [delays based on the first possible use](../hypotheses/traced-refining-examples.md#the-price-of-using-a-value-predicts-when-to-finish-evaluating-it),
+add `--delay-by-type` with `--lazy` during practice
+and deployment, or use
+`Solver(words, lazy=True, delay_by_type=True)`.
+This works with or without `--refine-joins`.
+Leave `--timed-joins` off. Each search uses the
+current prices to find the cheapest operation
+taking a list or an integer. Binary operations
+also have to pay for the other input. A candidate
+still gets its chance to match the target right
+away. Full evaluation for later reuse waits until
+a consumer could afford it. A backward query can
+ask for it sooner. Keep the attempt limits fixed
+to check the decisions. Deadlines and arena limits
+can still change the outcome.
+
 To [defer work on candidate arguments](../hypotheses/traced-refining-examples.md#deferred-work-pays-for-a-longer-search),
 add `--refine-joins` alongside `--lazy --joins .1`
 for practice and deployment. In Python use
