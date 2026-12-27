@@ -1027,3 +1027,56 @@ tripling, multiplying by eight and `4(x + 1)`.
   a curriculum, with no claim about overall task
   improvement. See `launch/xbl.py`, `xbl-reteach.log`
   and `xbl-results.json`. 2026-12-27 Pacific.
+
+## Can earlier lessons teach the learner how to search?
+
+We observed [genuine chains of dependencies](#losing-doubling-changes-what-the-pupil-can-invent)
+on individual lessons. But [learning everything
+at the same price](#the-order-arises-on-its-own-with-a-cost-in-competition)
+caused competition for a fixed number of attempts.
+[Forgetting](https://arxiv.org/abs/1911.06643)
+is one approach to an overgrown library. Try
+**learning which actions to try first** during
+acquisition itself. Is the information in an earlier
+lesson mainly the new computation or the evidence
+about useful pieces of other computations?
+
+* Reuse the shuffled teaching protocol (2k, 7k, 25k
+  cumulative, always carrying earlier failures forward).
+  Learn action frequencies from the final proofs of
+  all accepted lessons so far, as written including
+  calls to earlier answers. Add one count to each
+  available operation. Newly solved lessons added to
+  the next round start with this count too. Use twice
+  negative log probability rounded as usual. In the
+  first round all prices remain equal. The pupil sees
+  no teaching implementations or practice problems.
+* Also try the donor's marginal prices among
+  available actions from the start. These are already
+  transferred for deployment. For both rules compare
+  to the same calculation **without adding new calls**
+  and to permuting the price advice within signature
+  including new calls. Replay with the single-goal
+  solver. Recheck the uniform controls, independent
+  fresh arguments, cost and calls to acquired functions.
+  Synthesis prices are temporary. Restore the donor
+  prices and original ordering at deployment as before.
+* I expect the teacher's frequencies to help most.
+  To claim better acquisition require five points or
+  more on the inventions over direct continuous
+  teaching and the corresponding uniform control,
+  no loss exceeding two points on original actions,
+  fresh confirmation of at least 98% of accepted
+  functions and a gain over the permuted rule.
+  To credit new functions beyond a price change
+  require at least two further points over the
+  corresponding frequencies alone, and new calls
+  inside confirmed solutions.
+* For methods clearing the acquisition screen, test
+  the final pupils against direct teaching at 10k
+  and 100k tune search, with all grades audited.
+  Only try source exclusions for a half-point mean
+  gain with improved 4+, and at most half a point lost
+  at either limit. Check elapsed and CPU including
+  the teacher, the transfer and deployment. No dev
+  or locked test. Prefix `xbp`. 2026-12-27 Pacific.
