@@ -105,3 +105,63 @@ the deployments. No dev or locked test. In
 `ret-replay.log`, `use-and-keep-ret.log`,
 `ret-verified.json` and `audit-ret*.json`.
 2026-12-26 Pacific.
+
+## Can a learner change its basic operations without growing its menu?
+
+Before trying replacements, 2026-12-26 Pacific. The
+[earlier experiment](#a-smaller-export-with-little-change-in-compute)
+removed only invented functions. Is there a reason to
+protect the initial language forever? [Taking operations
+away before learning](traced-recovering-operations.md)
+hurt search. Try changing what is directly callable
+**after** practice. A useful but rarely invoked
+operation can survive inside another function.
+
+* Use the [learner that waits to deploy its inventions](traced-practice-horizon.md#the-functions-pay-off-when-solving-new-problems).
+  It keeps the initial actions throughout 25k ungraded
+  practice, records counts and ranks proposed functions
+  by estimated compression. Spend only the original
+  number of menu slots at deployment too. **Swap**
+  an original action absent from all submitted paths
+  for one of the proposed functions, in rank order,
+  until either runs out. This rule needs no thresholds
+  on observed frequencies, resource tracing or grades.
+  Take replacements in original menu order. A second
+  rule, **exchange all**, promotes the entire proposal
+  list and retires the least used originals, stable by
+  menu position. Recompute normalized probabilities on
+  the resulting support. Keep the original observations
+  and feature transformation. Standalone inverse proposals
+  disappear with their forward operation. The underlying
+  interpreter can still run the same code.
+* Compare with original prices learned on the identical
+  submissions, with the complete enlarged menu and with
+  adding just the selected inventions while retaining
+  all primitives. Also retire without replacing, and
+  randomly retire as many primitives of each argument
+  signature as in swap, using the practice seed. Count
+  active operations and numerical prediction bytes.
+  A fixed menu controls branching choices, not the bytes
+  of definitions or the size of the candidate table.
+* On training tune use the order-zero 25k practice
+  solver with discovered inverses and all controls at
+  10k and 100k deployment. Reproduce every practice
+  answer, both unmodified model arrays and independent
+  grades. Expect swap to beat prices by half a point
+  averaged across caps with no decline overall at
+  either, positive average on 4+ and no more than
+  half a point lost to the enlarged menu on average.
+  Give exchange all the same test as a secondary rule.
+  A diagnostic fit can be reconstructed from practice
+  observations. No claims about compute at this stage.
+* Advance qualifying rules to live deployment on the
+  excluded training groups with 100k, all orders and
+  full training cost, against added calls, prices,
+  and removal alone. Give cheaper controls 110k, 125k,
+  150k, 200k and doubling as needed. Require at least
+  half a point vs prices with a positive source-paired
+  95% lower bound, positive 4+ and a lower bound above
+  −0.5 vs full at covered cost to consider dev. A gain
+  over removal alone is needed to credit invention.
+  No dev or locked test. Prefix `swap` in
+  `checkpoints/learning-value-20261221/`.

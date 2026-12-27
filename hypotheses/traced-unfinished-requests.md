@@ -1797,3 +1797,52 @@ schedule with the same implementation.
   both covering comparisons. Stop optimizing this
   representation if neither schedule pays for itself.
   Prefix `tll`. 2026-12-26 Pacific.
+
+## Sharing the faster queue with the control changes the conclusion
+
+![Waiting on the first half of arrivals with a smaller queue](../reports/learning-value-20261221/who-can-afford-to-wait.png)
+
+**Stop here for typed lists.** Waiting on early arrivals
+solved 46.42% on original goals and 45.39% on changed
+goals at 512 + 512. Against the earlier implementation
+that looks like a clear improvement on both goals at
+lower cost. Both solvers can use the faster queue. The
+remaining gain at covered cost is small and uncertain.
+
+| Early wait | One pass, equal calls | One pass, covering | Wait | Change vs covering in points [95%] | 4+ change |
+|---|---:|---:|---:|---:|---:|
+| Original, 512 | 45.20% | 46.19% | 46.42% | +0.23 [−0.30, 0.76] | +0.34 |
+| Changed, 512 | 44.38% | 45.28% | 45.39% | +0.11 [−0.35, 0.57] | +0.39 |
+| Original, 256 | 46.67% | 47.62% | 47.59% | −0.04 [−0.60, 0.53] | −0.03 |
+| Changed, 256 | 46.22% | 47.54% | 46.70% | −0.83 [−1.40, −0.27] | −1.08 |
+
+* Each state queues only the next group of actions with the same priority.
+  At a pause, states sharing an action order and the
+  same tried prefix share one record of the actions
+  already taken. At 512, holding only early requests cut peak
+  memory on the original goals from 744 MiB to 501 MiB.
+  An uninterrupted run with the compact queue used
+  232 MiB. The extra CPU was 6.39% and 6.78% on the
+  two goal sets. With everyone waiting it was 11.43%
+  and 14.57%. The original queue cost about 40% extra.
+* At 512 the faster uninterrupted control covers median
+  CPU and elapsed at 1,152. The first half changes
+  +1.52 and +0.57 points, the second −1.06 and −0.35.
+  Covering each shuffle on changed goals takes 1,216,
+  giving −0.34 overall [−0.82, 0.14]. For 256 the
+  median covering caps are 1,408 and 1,472. Waiting
+  on everyone loses at covered cost for both budgets.
+* With the previous implementation as control, both
+  early schedules fit at equal calls on median clocks.
+  The 512 gains are +1.22 [0.67, 1.77] and +1.01
+  [0.53, 1.49] and fit each order. These gains reflect
+  both changes together. The earlier timings were
+  reused. Hold input roots together when interpreting
+  these training results.
+
+Checked answer replay, fits, every previous call count,
+path and pending count on unchanged searches, and the
+shared first stages on mixed schedules. Evidence in
+`launch/tqlight.py`, `launch/tllgrid.py`, `launch/tllcheck.py`,
+`tll-paid.json`, `tll-results.json`, `tll-replay.log` and
+`launch/plot-who-can-afford-to-wait.py`. 2026-12-26 Pacific.

@@ -338,3 +338,53 @@ at the level of an individual call.
   in those calls. Sampling the same work twice does
   not test transfer. No model selection on dev, no
   locked test. Prefix `opv`. 2026-12-26 Pacific.
+
+## Little work can be avoided by rejecting the first example
+
+![Costs of uncached calls in different parts of search](../reports/learning-value-20261221/expensive-first-checks.png)
+
+**Stop before learning an early rejection test.** At
+100k, calls to answer the first example that never
+led to evaluation on another example cost only **4.87%**
+of deployment CPU. Even that assumes they could be
+identified for free and ignores later uses in reverse
+search indexes or cache hits.
+
+| Share of deployment CPU, median | 10k | 100k |
+|---|---:|---:|
+| Never expanded, incompatible result kind | 1.78% | 2.47% |
+| Never expanded, compatible result kind | 1.63% | 2.16% |
+| First call failed | 1.58% | 3.24% |
+| First call for a candidate examined further | 4.39% | 5.61% |
+| Other work in uncached calls | 20.30% | 43.93% |
+| All uncached calls | 29.68% | 58.17% |
+
+Medians for each row are separate. The first two
+rows cover pending candidates. The fourth includes
+a first result that immediately led to trying another
+example, even on failure. Final successes directly
+from the first check had negligible estimated cost.
+Other work includes evaluations on subsequent examples,
+calls during joins and rejected intermediate shapes.
+Instrumentation changed whole-job CPU at the medians
+by +5.37% and +3.21%. Checked that all original decisions,
+grades and execution counts were unchanged. Small bins
+are noisy after subtracting the empty timing interval.
+
+The costliest 5% of words account for 12.38% and
+22.87%, choosing on one draw and measuring on the
+next. This passes the second screen at 100k. The
+work spans quite different operations, including
+integer bit operations, sorting, and generating a
+sequence. Some expensive inventions also generate a
+sequence and transform its elements. All inventions
+combined cost 15.34% of deployment CPU at 100k. These
+categories overlap. A common opportunity is to learn
+which calls are worth keeping. The [earlier cost
+filter](traced-stream-learning.md#including-the-cost-of-learning-what-to-skip)
+paid too much for measuring work during practice.
+
+See `launch/opv-src/`, `launch/opventry.py`,
+`launch/opvgrid.py`, `opv-profile.json`,
+`price-of-the-first-check.log` and
+`launch/plot-expensive-first-checks.py`. 2026-12-26 Pacific.

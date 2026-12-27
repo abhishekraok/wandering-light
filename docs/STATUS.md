@@ -151,7 +151,9 @@ reproduced the archived programs and grades.
    if only some can wait. On typed lists, [keeping
    the search open](../hypotheses/traced-unfinished-requests.md#accounting-for-the-cost-of-keeping-a-search-open)
    improves solves per call but loses at covered cost.
-   Test retaining less work for early arrivals only.
+   The [smaller queue](../hypotheses/traced-unfinished-requests.md#sharing-the-faster-queue-with-the-control-changes-the-conclusion)
+   helps both solvers. Prefer an uninterrupted search
+   there. Test waiting where execution itself is costly.
 2. **What makes shared knowledge useful?**
    [Combining independently trained solvers](../hypotheses/traced-merging-skills.md#sharing-beats-live-routing-at-covered-cost)
    beats routing to a specialist with more search.
