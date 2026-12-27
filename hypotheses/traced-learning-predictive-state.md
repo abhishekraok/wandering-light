@@ -901,3 +901,91 @@ on a second fresh panel as well. An absence of
 observed variation is no guarantee of invariance.
 No further learning from the programs inspected.
 Prefix `wsq`. 2026-12-27 Pacific.
+
+### Simple statistics explain the entire Python transfer
+
+**Length, sum, their squares and their parities
+match every Python success.** The explanation
+was chosen after seeing which procedures worked.
+It is a useful control on what to conclude from
+the transfer. The state learned by search recovers
+these calculations without being told to track
+them. On Python we found no extra ability beyond
+this small menu.
+
+| Readout on | Length features | Also sum features | Learned state | Only learned | Only simple |
+|---|---:|---:|---:|---:|---:|
+| Text or bytes | 48.44% | 48.44% | 48.44% | 0.00% | 0.00% |
+| Numeric Python inputs | 26.98% | 35.71% | 35.71% | 0.00% | 0.00% |
+| All Python | 34.21% | 40.00% | 40.00% | 0.00% | 0.00% |
+| Excluded stack procedures | 12.10% | 17.74% | 28.49% | 12.37% | 1.61% |
+
+**Same length, different content.** Among all
+Python procedures, 48.95% were defined throughout
+and varied with content at a fixed length. Each
+method recovered 5.79% of all procedures in this
+way, or 11.83% conditional on that variation.
+On stack, 68.55% varied with content. The learned
+state recovered 15.05% overall against 5.65% for
+the simple features. Conditional rates were
+21.96% and 8.24%. The learned state alone found
+11.02% of all stack procedures with demonstrated
+variation. The simple features found some the
+learned state missed.
+
+The earlier panel reproduced, including independent
+grades for the length and sum control without
+squares or parity. All reported rates repeated on
+the new panel. The fits and validation examples
+are common across both panels. See
+`launch/wsq.py`, `wsq-replay.log` and
+`wsq-results.json`. 2026-12-27 Pacific.
+
+### Public state sharing reproduces the evidence
+
+[The standard library implementation](../experiments/traced_fragments/predictive_shared.py)
+reproduced the coordinates, witness sequences,
+initial predictions and every transition and
+answer map in the full calculation, every stack
+split and both Python domains. Compared rational
+coefficients exactly, including every new joint
+readout from the spanning histories and failures
+on missing labels. Checked the [runnable example](../docs/GUIDE.md#share-a-state-across-programs)
+as well. See `launch/wsp.py`,
+`wsp-shared.log` and `wsp-results.json`.
+
+### Before timing the smaller state
+
+Focus on the routines that learned linear updates.
+Is maintaining their state together faster than
+the same operation on all their independent states?
+Compare the existing specialized loop over small
+dense machines with a single sparse update that
+holds all the independent states, and with the
+same sparse engine after `share`. Preserve output
+order. A full unreduced matrix is block diagonal.
+Both sparse variants discard zero coefficients and
+handle outputs available directly as copies.
+
+* Charge each for the common recorded fee of
+  discovering and validating the earlier program
+  set, then measure all new setup including the
+  reduction or conversion, service and consuming
+  every output. Also show recurring service costs
+  with setup excluded. Report both clocks from
+  fresh processes, using precompiled code.
+  Use a pilot with reference replay, then 128 and
+  1024 batches of length 16 at width 64 in three
+  rotated orders with fresh streams. Require exact
+  trace agreement including availability.
+* Predict 10% lower recurring CPU and elapsed
+  on both sizes relative to the unreduced sparse
+  system, but expect setup to dominate the short
+  job. Require both clocks lower including discovery
+  versus both implementations at the longer horizon
+  before recommending sharing for speed. The space
+  result applies to the dimension of the recurrent
+  state. Also check peak process memory. This tests
+  a workload requesting all learned outputs at every
+  prefix. It excludes routines without predictive
+  machines. Prefix `wsb`. 2026-12-27 Pacific.

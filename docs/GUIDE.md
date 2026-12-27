@@ -1025,6 +1025,53 @@ The last line prints `(144, 121, 16)`.
   programs or reasons for failure. An incomplete
   prediction prevents compiling that machine.
 
+#### Share a state across programs
+
+[One state can support multiple answers](../hypotheses/traced-learning-predictive-state.md#several-programs-can-share-one-smaller-state).
+In this example each original procedure counts
+ordered pairs of distinct positions containing
+the specified symbol. Learn the balance between
+zeros and ones by answering just the questions
+that distinguish the shared states. Run from
+the `wandering-light` root.
+
+```bash
+uv run python - <<'PY'
+from experiments.traced_fragments.predictive import identify
+from experiments.traced_fragments.predictive_shared import share
+
+def counter(symbol):
+    def query(rows):
+        return [row.count(symbol) * (row.count(symbol) - 1) for row in rows]
+
+    contexts = [(0,), (1,), (0, 0), (1, 1)]
+    basis = identify(query, contexts, [(), *contexts])
+    return basis.compile((0, 1), basis.responses(query, (0, 1)))
+
+joint = share([counter(0), counter(1)], (0, 1), constant=True)
+labels = [row.count(0) - row.count(1) for row in joint.histories]
+balance = joint.teach(labels)
+assert balance.rules is joint.rules
+assert joint.run((0, 1, 1)) == ((0, 0), (0, 0), (0, 2))
+print(balance.run((0, 1, 1, 1, 0)))
+PY
+```
+
+The new readout returns `(1, 0, -1, -2, -1)` without
+changing a transition. `coordinates` lists the
+retained machine and slot indices. Pass
+`constant=True` to allow a fixed offset. Any
+complete set of integer labels fits the chosen
+histories, including inconsistent guesses about
+future behavior. Check on fresh sequences.
+
+The reduction is exact for the rational linear
+models on the given alphabet. The integer runner
+rejects fractional retained coordinates or
+outputs. It can still succeed where an original
+machine rejects a fractional auxiliary coordinate
+that was dropped during sharing.
+
 #### Resume the traced learning experiments
 
 The [future work list](STATUS.md#future-work) links the predictions
@@ -1115,6 +1162,7 @@ for a historical replay.
 | [Choosing continuation tests](../hypotheses/traced-learning-predictive-state.md#smaller-fixed-tables-compete-on-numbers-less-on-text) | `wac-results.json`, `wad-results.json` | `wac.py`, `wadfix.py`, `plot-choosing-a-continuation.py` |
 | [Timing learned predictions](../hypotheses/traced-learning-predictive-state.md#the-cost-of-answering-at-every-step) | `was2-results.json`, `was2-live.log` | `was2job.py`, `was2grid.py`, `response_fast.py`, `tick.py`, `plot-paying-for-predictions.py` |
 | [Sharing state and teaching a readout](../hypotheses/traced-learning-predictive-state.md#several-programs-can-share-one-smaller-state) | `wsx-results.json`, `wsy-teach.json`, `wsy-results.json` | `wsbasis.py`, `wsx.py`, `wsy.py`, `wsycheck.py`, `plot-sharing-predictions.py` |
+| [Checking transfer to Python and fixed statistics](../hypotheses/traced-learning-predictive-state.md#simple-statistics-explain-the-entire-python-transfer) | `wsz-frozen.json`, `wsz-results.json`, `wsq-results.json`, `wsp-results.json` | `wszt.py`, `wszcheck.py`, `wsq.py`, `wsp.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

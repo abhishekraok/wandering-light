@@ -303,7 +303,10 @@ reproduced the archived programs and grades.
    how to read the answer](../hypotheses/traced-learning-predictive-state.md#an-unseen-procedure-can-use-the-old-state-directly)
    recovers 32.53% of excluded procedures, with
    only 1.61 points beyond combining current answers.
-   Check sharing in a timed service.
+   [Simple statistics](../hypotheses/traced-learning-predictive-state.md#simple-statistics-explain-the-entire-python-transfer)
+   accounted for every transfer to Python. Check
+   [sharing](GUIDE.md#share-a-state-across-programs)
+   in a timed service.
    [Runnable example](GUIDE.md#learn-to-predict-continuations).
 
 Use training-only tune for screening. For claims, pair
