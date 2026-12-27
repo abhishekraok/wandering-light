@@ -196,3 +196,33 @@ answer but were changed by its presence in the chart.
   half of this gain before pursuing an actual confidence
   rule. No timing or new searches, no dev. Prefix
   `ghd`. 2026-12-26 Pacific.
+
+## Errors propagate, but useful answers can also mislead
+
+**57.14% of the regressions** used a previous answer
+that failed its own checks. Only **6.90% of gains** did.
+A direct donor failed on 2.48% of requests overall.
+Conditional on using such a donor, 89.54% of submissions
+were wrong. With only correct donors 8.86% were wrong.
+The sets of requests differ, so this is not a causal
+estimate of the cost of a mistake.
+
+| Choice between already computed answers | Solve | Wrong | Change vs independent [95%], points | 4+ change |
+|---|---:|---:|---:|---:|
+| Independent | 75.13% | 17.65% | — | — |
+| Always use the new search | 75.16% | 18.02% | +0.03 [−0.42, 0.48] | +0.94 |
+| Require early donors | 75.37% | 17.63% | +0.24 [−0.11, 0.63] | +1.12 |
+| Require correct donors, hidden grades | 75.61% | 17.44% | +0.49 [0.08, 0.95] | +1.31 |
+
+Even with correct donors the search breaks a correct
+answer on 0.34% of all requests. A further 0.05% are
+lost without reading an earlier answer. The grade-aware
+choice missed the half-point requirement. Requiring
+answers within the first 10% of the limit keeps exactly
+half its unrounded gain. These choices use two complete
+searches and would not measure the benefit of deciding
+which donor to admit before searching. Stop this line.
+
+See `launch/ghd.py`, `ghd-analysis.log`, `ghd-results.json`
+and the original `ghv-results.json`. Training only,
+2026-12-26 Pacific.

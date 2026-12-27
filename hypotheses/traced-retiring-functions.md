@@ -165,3 +165,49 @@ operation can survive inside another function.
   over removal alone is needed to credit invention.
   No dev or locked test. Prefix `swap` in
   `checkpoints/learning-value-20261221/`.
+
+## Replacing unused operations loses answers on longer searches
+
+![Changing what the solver can call directly](../reports/learning-value-20261221/replace-unused-operations.png)
+
+**Keep the originals.** Adding the selected inventions
+at 100k solves **72.51%**. Replacing unused actions
+with those same inventions solves **71.13%**. On 4+
+the drop is **62.83% to 59.29%**. Just removing the
+unused operations also hurts, from 71.82% to 70.45%
+overall. The short search gives the opposite impression.
+Replacement solves 68.73% at 10k against 68.04% with
+the initial choices.
+
+Replacing unobserved operations changed 32.84% of
+the choices. Numerical prediction state stayed at
+0.314 MiB and active definitions used 22.56% fewer
+tokens than the originals, 42.11% fewer than the
+enlarged library. This excludes candidate storage.
+The complete exchange retired 0.94% of observed calls
+and did worse. Neither replacement passed the screen.
+Even a signature-matched random replacement was much
+worse, retiring 26.70% of observed calls.
+
+Training tune, one order. Reproduced practice, the
+unmodified model arrays and independent grading.
+No timing claim. See `launch/swapping.py`,
+`launch/swaputil.py`, `launch/swaptune.py`,
+`replace-unused-operations.log`, `swap-tune.json` and
+`launch/plot-replace-unused-operations.py` under
+`checkpoints/learning-value-20261221/`.
+
+## Before checking what was lost, 2026-12-26 Pacific
+
+Distinguish the need for an operation from the effect
+of changing prices and search order. For each regression
+at 100k check whether the previous correct answer
+explicitly called any removed operation. Compare swap
+to adding the same inventions, removal to keeping
+the originals, and complete exchange to adding all.
+Also check 10k. A majority of losses with a removed
+call would favor retaining access to rare actions.
+Otherwise investigate the cost of changing probabilities
+before trying to learn what to remove. Inspect returned
+paths only. Another expression could still compute
+the same function.
