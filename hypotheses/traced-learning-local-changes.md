@@ -192,3 +192,102 @@ the next symbol changes.
   possible classes. Small subsets can miss one.
 
 Prefix `wxt`. 2026-12-27 Pacific.
+
+## Grouping by changes reproduces the learned text rules cheaply
+
+**Asking 4.93% of the new questions sufficed for
+the same fully confirmed procedures.** Every completed
+table matched all entries. The learner refused the
+stack extension on which the original later failed
+to return some long answers. It also lost the usable
+short answers from that table. This was a deliberately
+narrow test, restricted to the procedures that needed
+neighboring pairs.
+
+| How to identify rows | New question bill | Completed table | Every cell exact, including refusals as failures | Full sequence checks |
+|---|---:|---:|---:|---:|
+| Query all extensions | 100.00% | 100.00% | 100.00% | 87.50% |
+| Match raw rows | 13.18% | 0.00% | 0.00% | 0.00% |
+| Assume one edit per column | 2.71% | 62.50% | 50.00% | 50.00% |
+| Learn classes of edits | 4.93% | 87.50% | 87.50% | 87.50% |
+
+For example, title case needed two classes. Starting
+from the output for each row with an anchor column,
+compare the changes when the column varies. Prior
+characters that produce different initial outputs
+can nevertheless share the **same changes**. The
+learner asks one additional distinguishing question
+about a new row and pays to fill each new column
+only on a representative of each class. Title case
+cost 4.59% of the full extension. The choice of
+anchor made no difference to aggregate recovery
+or query cost here.
+
+| Saving on distinct teacher questions | Stack | Python numbers | Python text |
+|---|---:|---:|---:|
+| Pair rule extensions only | 86.09% | 97.39% | 96.33% |
+| Include learning all sequence rules | 8.33% | 19.57% | 37.36% |
+| Include screening and all scalar rules too | 2.78% | 4.12% | 16.66% |
+
+The last row includes the input panel for every
+original program considered, including discarded
+candidates, reusing each distinct input within a
+teacher. All costs here exclude the original synthesis
+of the programs. The experiment also asked the
+unrequested questions to audit the decisions.
+No timing claim.
+
+See `launch/wxtbase.py`, `launch/wxt.py`,
+`launch/wxtcheck.py`, `launch/wxtbill.py`,
+`wxt-frozen.json`, `wxt-results.json`,
+`wxt-bills.json` and `wxt-account.log`.
+2026-12-27 Pacific.
+
+### Before filling tables of arbitrary computations
+
+Replace adjacent items with entire lists or
+independent function arguments. Can a learner
+save work on an unfamiliar function by first
+learning the **relationships between its answers**?
+
+* Use every earlier stack and Python sequence and
+  scalar procedure above, with a chunk on each
+  axis. Separately take the multidimensional
+  integer-output stack programs of the
+  [analogy experiment](traced-learning-analogies.md#all-the-confirmed-rules-are-the-same)
+  with the first argument on one axis and the
+  remaining arguments on the other.
+* Give every teacher a grid with a core, a
+  calibration region and a wider deployment around
+  it. Use 8 then 12 then 36 distinct choices per
+  axis. The initial 12 use the earlier small
+  alphabet and lengths up to six. The rest use
+  the broad alphabet and lengths up to 16. Enumerate
+  independent choices on the two axes with fixed
+  seeds and charge the full initial square.
+  No old programs inspected by the learner.
+* Fit the core, require exact predictions throughout
+  the calibration square and keep that rule. Use
+  classes of edits. For sequences test changes at
+  either end. Order qualifying rules by estimated
+  number of queries, preferring changes at the end
+  on a tie. Compare to one common change or raw
+  row identity. Require actual predictions on
+  calibration and deployment. Reject incomplete
+  tables. Round off a rejected job by computing
+  every cell directly. A wrong accepted table counts
+  as a failure, including missing teacher answers.
+  Audit every request independently after decisions.
+* Measure exact recovery over **all** teachers,
+  confirmation among completed predictions, and
+  distinct question savings across both successful
+  and failed jobs. Include calibration, missing
+  classes and fallback. Report by domain. Expect
+  strong savings but weak extra coverage for
+  multiple classes. Look for at least 95% confirmation
+  with at least 15% fewer questions in both machines,
+  and three extra points of recovery over the single
+  edit to credit the classes. Before measuring time,
+  address any clear problem with false acceptances.
+
+Prefix `wxu`. 2026-12-27 Pacific.
