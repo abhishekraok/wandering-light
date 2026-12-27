@@ -102,3 +102,38 @@ and `dvi-tune.json` in
   overall loss at equal 10k before considering
   changing the standard library. No dev or locked
   test. Prefix `dvf`. 2026-12-27 Pacific.
+
+## Keeping different operations fails on excluded generators
+
+![Effect of choosing a variety of functions](../reports/learning-value-20261221/variety-and-transfer.png)
+
+**Keep ordinary savings.** The priority penalty changed
+15.28% of selected definitions. Their outer operations
+were more varied, filling 35.88% of slots with distinct
+operations against 26.16% with scrambled labels. The
+library retained 97.02% of estimated savings.
+
+* At 100k solve went from 75.13% to 75.17%, +0.05
+  points [−0.16, 0.24] by unrounded rates. The change on
+  4+ was −0.14 [−0.61, 0.29]. Against scrambled labels
+  the gain was 0.15 [−0.06, 0.35]. At equal 10k the
+  change against savings was +0.13 [−0.13, 0.38].
+* Including the same full practice charge and
+  charging re-selection to the new method, CPU grew
+  by 2.87% and elapsed by 1.88% at 100k. The first
+  ordinary control covering both was 125k. It covered
+  every order. Solve moved from 75.45% to 75.17%,
+  −0.28 [−0.55, −0.03], and on 4+ from 60.53% to
+  59.97%. Wrong answers fell from 17.81% to 17.54%.
+  The exact timing boundary is less important than
+  the small upper bound at equal attempts.
+
+Paired by source, keeping orders together. The first
+launch stopped before selecting any functions because
+the script read keys as records. After fixing it the
+second launch checked every pick using integer arithmetic.
+The control reproduced the archived 100k programs,
+attempts and grades. All saved programs regraded.
+See `launch/dvfgrid.py`, `dvfgrid.log`,
+`spread-across-functions-r.log`, `dvfrestart.log`
+and `dvf-results.json`. No dev run. 2026-12-27 Pacific.

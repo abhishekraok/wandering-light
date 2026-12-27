@@ -91,3 +91,28 @@ replacement at that limit and no solve loss against
 ordinary selection at 10k to try the paid source
 exclusion. No dev or test. Prefix `alf`, 2026-12-27
 Pacific.
+
+## Pooling the evidence falls just below the target
+
+**Keep the original library.** Removing the duplicates
+did not change aggregate accuracy at 100k. Refilling
+the library had the same overall effect as replacing
+an equal fraction at random. Pooling uses in addition
+gained 0.46 points over ordinary selection, short of
+the 0.50 criterion even before paying for discovery.
+
+| Treatment | 10k | 100k | 4+ at 100k | Wrong at 100k |
+|---|---:|---:|---:|---:|
+| Ordinary | 67.93% | 72.51% | 62.24% | 20.16% |
+| Remove duplicates | 68.04% | 72.51% | 62.24% | 20.16% |
+| Replace random names | 68.04% | 72.85% | 62.83% | 19.82% |
+| Replace duplicates | 68.16% | 72.85% | 63.13% | 20.05% |
+| Also pool evidence | 67.93% | 72.97% | 63.42% | 19.93% |
+
+Training tune only. Pooled estimates combined evidence
+for 9.03% of deployed inventions. Grouping reproduced
+from the teaching panel alone. The ordinary control
+matched both archived attempts and programs. Regraded
+every submitted answer. See `launch/alfgrid.py`,
+`sharing-between-equal-functions.log`,
+`alf-live.log`, and `alf-tune.json`. 2026-12-27 Pacific.

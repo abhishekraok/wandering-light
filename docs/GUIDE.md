@@ -928,6 +928,8 @@ for a historical replay.
 | [Recovering missing arguments](../hypotheses/traced-learning-arguments.md) | `hpx-discovery.json`, `hpy-offers.json`, `hpy-grade.json` | `hpx.py`, `hpy.py`, `hpycheck.py` |
 | [Learning after asking](../hypotheses/traced-asking-for-feedback.md#learning-still-gains-when-every-order-costs-less) | `qap-plan.json`, `qap-audit.json`, `qaq-plan.json`, `qaq-audit.json` | `qapone.py`, `qapgrid.py`, `qapverify.py`, `qaqgrid.py`, `qaqverify.py` |
 | [Making practice problems](../hypotheses/traced-practising-from-scratch.md) | `ipt-tune.json`, `ipw-tune.json` | `iptlearn.py`, `iptgrid.py`, `iptverify.py`, `ipwlearn.py`, `ipwgrid.py`, `ipwverify.py` |
+| [Different uses of a function library](../hypotheses/traced-diverse-inventions.md) | `dvi-tune.json`, `dvf-results.json` | `dvigrid.py`, `dvfgrid.py` |
+| [Same behavior, different code](../hypotheses/traced-same-function.md) | `als-results.json`, `alf-tune.json` | `alsdiag.py`, `lmpbatch.py`, `alfgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

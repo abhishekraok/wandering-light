@@ -199,7 +199,11 @@ reproduced the archived programs and grades.
    the same computation. Compare with recoding the
    original program and with more ordinary search.
    Check the [earlier label test](../hypotheses/traced-recoding-solutions.md#changing-labels-does-not-pay-2026-12-25-pacific)
-   before fitting.
+   before fitting. Keep selection by estimated
+   savings. [Encouraging a range of operations](../hypotheses/traced-diverse-inventions.md#keeping-different-operations-fails-on-excluded-generators)
+   helped on tune but the gain vanished on excluded
+   generators. [Merging apparent duplicates](../hypotheses/traced-same-function.md#some-pairs-differ-only-in-where-they-do-arithmetic)
+   rarely freed a slot used in a correct answer.
 4. **When should the learner ignore mistakes?**
    [Substituting alternatives from the same search](../hypotheses/traced-alternative-fragments.md#equal-columns-hide-some-better-programs)
    and [judging two searches](../hypotheses/traced-agreement-across-searches.md#even-a-good-judge-would-struggle-to-buy-half-a-point)
