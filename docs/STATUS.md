@@ -213,6 +213,16 @@ reproduced the archived programs and grades.
    also failed on later requests even though
    the revisions improved the original answers.
    Keep the learner frozen during review.
+   On [interactive training requests](../hypotheses/traced-asking-for-feedback.md#learning-still-gains-when-every-order-costs-less)
+   a question after a first answer helps. Learning
+   from past searches raised 72.01% to 74.87% with
+   the same allowance for questions as handcrafted
+   search. Updating on the corrections instead of
+   the first answers failed to help at covered cost.
+   [Practising on invented goals](../hypotheses/traced-practising-from-scratch.md#longer-imaginary-problems-did-not-improve-the-first-solver)
+   also failed to beat simple action frequencies
+   on later requests. Try asking for feedback where
+   the answer might change a reusable function.
    Separately, [learning when to decline](../hypotheses/traced-agreement-across-searches.md#a-cheap-decision-pays-at-equal-and-higher-penalties-on-training-folds)
    can help when errors have a cost. Keep maximizing
    solves for the ordinary task.

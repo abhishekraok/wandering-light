@@ -144,3 +144,39 @@ witness on the displayed data.
   more generators. If it fails, do not spend time
   on alternative sampling weights. Prefix `ipw`,
   2026-12-27 Pacific.
+
+## Longer imaginary problems did not improve the first solver
+
+**Stop here.** On training tune the best solve rate
+at 10k was 56.70%, tying uniform prices. On 50k
+the highest was 63.57%, using just action frequencies.
+Conditional learning gave at most 62.89%. The
+handcrafted solver remained ahead at both budgets.
+Each walk read all starting inputs. Changing the
+order of examples in each input column separately
+produced at least one different valid answer for
+every column on 82.52% of the walks. Every witness
+replayed on the original examples. We succeeded in
+making the synthetic lessons deeper, but 69.19%
+using at least three calls and 62.84% using at
+least three transformations did not translate into
+better search.
+
+| Prices | 10k | 50k | 4+ at 50k | Wrong at 50k |
+|---|---:|---:|---:|---:|
+| Uniform | 56.70% | 62.54% | 48.67% | 21.65% |
+| Action frequencies | 56.01% | 63.57% | 46.02% | 21.65% |
+| Anonymous | 56.01% | 61.17% | 45.13% | 27.49% |
+| Anonymous, permuted | 56.70% | 62.89% | 47.79% | 21.65% |
+| Anonymous, last action | 53.26% | 58.08% | 43.36% | 28.18% |
+| Standard | 56.70% | 61.51% | 46.90% | 26.46% |
+| Standard, permuted | 55.33% | 62.89% | 47.79% | 23.37% |
+| Standard, last action | 50.17% | 57.73% | 46.90% | 27.84% |
+
+Combined generation and fitting took 20.08 CPU seconds
+and 11.20 elapsed. The failure at equal search limits
+already misses the screen. No further seeds or dev.
+See `launch/ipwlearn.py`, `launch/ipwverify.py`,
+`launch/ipwgrid.py`, `ipw0.json`, `ipw0-audit.json`,
+`make-multistep-goals.log` and `ipw-tune.json`.
+2026-12-27 Pacific.

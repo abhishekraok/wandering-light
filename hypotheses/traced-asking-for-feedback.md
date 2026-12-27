@@ -458,3 +458,37 @@ search to stay over a point with a positive lower
 bound and positive 4+. Expect no reliable advantage
 for learning from corrected answers. These are
 further sensitivity checks on the same requests. Prefix `qaq`, 2026-12-27 Pacific.
+
+## Learning still gains when every order costs less
+
+![First and final accuracy after feedback with the larger controls](../reports/learning-value-20261221/what-to-keep-after-asking.png)
+
+**At 65k the handcrafted control covered both clocks
+in every order.** Learning with the 25k limit saved
+21.16% CPU and 9.08% elapsed by medians. This time
+it gained 2.86 points [1.56, 4.19], from 72.01% to
+74.87%. Solve changes ranged from +2.14 to +3.21
+points. Before any feedback on that request it gained
+2.84 [1.48, 4.22], from 68.05% to 70.89%. On 4+
+the final gain was 4.35 [1.94, 6.91], from 52.20%
+to 56.55%. Wrong answers went from 8.64% to 8.26%.
+The learner used 94.92% of its label budget compared
+with 93.23% for the control. This comparison tests
+the whole adaptive system, including discovery.
+
+The learner that ignores corrections **when
+updating** but still supplies them to the user
+covered both clocks in each order at 30k. At that
+point learning the corrections at 25k was down 0.10
+points [−0.61, 0.42] before replies and 0.52 [0.05,
+0.98] after. Its 4+ changed from 58.47% to 56.55%.
+No learner exceeded the label allowance. The
+larger budget can matter more than what the learner
+does with a correction. The small 25k benefit to
+initial answers is insufficient to justify a claim
+of improvement on the final answers.
+
+Kept the reference fixed, checked questions and grades
+again. See `launch/qaqgrid.py`, `launch/qaqverify.py`,
+`all-orders-on-budget.log`, `qaq-plan.json` and
+`qaq-audit.json`. 2026-12-27 Pacific.
