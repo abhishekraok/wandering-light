@@ -927,3 +927,60 @@ further forward search.
   check the other practice orders at 125k and assess
   whether savings hold when learning is charged.
   No dev or test. Prefix `tla`, 2026-12-27 Pacific.
+
+## The price of using a value predicts when to finish evaluating it
+
+**Use both argument types and the cost of the
+other operand in the next comparison.** Every
+attempt, decision and grade reproduced. At 100k
+this saved 20.11% of search CPU, 14.02% of job
+CPU and 10.63% elapsed. The smaller search still
+saved solver time but most job costs are fixed.
+
+| Proposals | Delay from | Executions saved | Retained values saved | Search CPU saved | Job CPU saved | Elapsed saved |
+|---|---|---:|---:|---:|---:|---:|
+| 10k | Binary argument | 11.02% | 26.00% | 7.09% | 3.38% | 4.13% |
+| 10k | Also by type | 16.33% | 39.37% | 13.26% | 3.79% | 4.15% |
+| 100k | Binary argument | 12.92% | 26.92% | 12.18% | 8.75% | 5.90% |
+| 100k | Also by type | 19.04% | 39.93% | 20.11% | 14.02% | 10.63% |
+
+Median savings over production. The unmodified
+copy saved 1.03% job CPU but took 1.12% longer
+at 100k. Peak process memory fell 11.21% with
+type and binary delay there. All tune solve rates
+were 67.70% at 10k and 72.16% at 100k.
+See `launch/tlavariant.py`, `launch/tlabuild.py`,
+`launch/tlaentry.py`, `launch/tlagrid.py`,
+`launch/first-use.sh`, `waiting-for-a-consumer.log`,
+`first-use.log` and `tla-report.json`.
+2026-12-27 Pacific.
+
+### Before charging for practice and spending any time saved
+
+Use all excluded training groups at 125k with
+25k ungraded practice. Keep learned functions,
+learned prices, 10% synthesized joins with
+refinement and call caching. Use the chosen
+schedule during both practice and deployment.
+Repeat the ordinary solver on the same build
+and verify it against the earlier results.
+Use fresh processes with warmed binaries, include
+setup, learning, search and grading, audit all
+submissions separately. Require parity on attempts,
+programs, grades and policy estimates at the same
+budget. Report any disagreement, including changes to
+which program represents an identical effect.
+
+Predict at least 5% savings on both full-job
+clocks at 125k. Try 150k and then increments
+of 25k through 225k until either median exceeds
+ordinary 125k. Select the last affordable cap
+before considering grades. Report coverage by
+order as well. To try a longer fixed search on
+dev, require positive solve differences overall
+and at 4+ with a positive lower bound overall,
+pairing by source across orders. Check errors
+separately. The method can still be useful at
+equal attempts if longer searches do not pay.
+No dev yet or locked test. Prefix `tlb`.
+2026-12-27 Pacific.
