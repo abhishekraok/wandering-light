@@ -123,6 +123,53 @@ The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16
 
 ## Future work
 
+**Start from the cost of a complete job.** For a single
+traced dev deployment the [verified pass](../hypotheses/traced-counterexample-teacher.md#reinvesting-practice-savings-on-traced-dev)
+reaches 67.50% at the short reference budget. For repeated
+use or long searches compare to the [corrected learner](../hypotheses/traced-counterexample-teacher.md#what-changes-with-a-long-deployment-budget)
+at 69.50%. For learning from visible requests alone use
+[25k practice and 100k deployment](../hypotheses/traced-practice-horizon.md#functions-help-a-learner-trained-from-requests-alone-on-dev)
+at 64.50%. The budgets differ. See the [run guide and evidence index](GUIDE.md#resume-the-traced-learning-experiments).
+
+1. **Can it keep a skill while learning another?**
+   Compare the same held-out subject before and after
+   practising the other one. Reverse the order and check
+   against mixed training. The [registered comparison](../hypotheses/traced-remembering-skills.md)
+   uses unrelated source groups for scoring. Separate
+   changes in primitive prices from the loss or acquisition
+   of functions if either direction changes materially.
+2. **What is the smallest useful learner?** Compare
+   [a hierarchy of counts](../hypotheses/traced-counting-similar-requests.md)
+   on both machines and [a closed-form fit](../hypotheses/traced-action-density.md)
+   against keeping every request. Include the cost of
+   extracting features, retained state and the size of
+   the compiled policy.
+3. **Does learning compound across generations?**
+   The learner can [build on earlier inventions](../hypotheses/traced-inventing-small-functions.md#pairing-earlier-inventions-matches-full-induction-within-half-a-point).
+   Replay those same ungraded submissions, keep the
+   first-generation functions and remove only their
+   descendants at deployment. Compare with removing
+   unrelated functions matched by support and cost.
+   Test new compositions outside direct replay. Distinguish
+   using a deeper invention from needing it for a solve.
+4. **Can the solver make fewer wrong submissions?**
+   The short-budget dev improvement raises mistakes from
+   17.17% to 22.33%. Before another reranker, measure
+   how often an affordable alternative both disagrees and
+   repairs a mistake on excluded training sources. Compare
+   to [policy voting](../hypotheses/traced-agreement-across-searches.md)
+   and stopping earlier, with missed answers charged
+   separately. Check the available gain before training.
+
+Use training-only tune for screening. For claims, pair
+by generating program across orders, give the cheaper
+control enough search to cover CPU and elapsed, and
+separate practice paid once from reuse. Record the next
+comparison in its hypothesis before running. Keep dev
+for frozen comparisons and the locked test closed.
+
+### Evidence from earlier comparisons
+
 * [Shorter practice](../hypotheses/traced-counterexample-teacher.md#shorter-practice-beats-saving-examples-for-tests)
   reached 74.62% on excluded training groups at the
   smallest budget. Holding back half the examples
@@ -307,21 +354,27 @@ locked test closed.
   it saves 21.58% CPU and 14.57% elapsed at 1M, with
   76.42% falling to 76.16%. Spending the savings
   recovers little. Keep checking at the end for solves.
-* Test [predicting the last operation](../hypotheses/traced-learning-goal-tests.md),
-  [matching partial information](../hypotheses/traced-learning-join-keys.md)
-  and [solving an inferred goal](../hypotheses/traced-solving-inferred-questions.md).
-* Check the cost of [refining the examples](../hypotheses/traced-refining-examples.md),
-  [retrieving rare functions](../hypotheses/traced-retrieving-rare-functions.md),
-  [restricting the library](../hypotheses/traced-conditional-library.md)
-  and [restricting use of computed inputs](../hypotheses/traced-calling-learned-functions.md).
+* [Predicting the last operation](../hypotheses/traced-learning-goal-tests.md#a-good-guess-at-the-last-step-rarely-rescues-a-miss)
+  rarely rescues a miss. [Computing a key](../hypotheses/traced-learning-join-keys.md#direct-execution-is-cheaper-on-unary-operations)
+  costs more than testing directly. [A new subgoal](../hypotheses/traced-solving-inferred-questions.md#changing-the-question-loses-to-continuing-the-original-search)
+  loses to simply continuing search.
+* [Refining the examples](../hypotheses/traced-refining-examples.md#charging-the-chooser-against-more-search)
+  misses once fitting is charged. [A small active library](../hypotheses/traced-conditional-library.md#a-small-active-set-works-better-with-the-question-but-saves-little-time)
+  beats shuffled choices but saves little against full.
   [Filtering expensive pairs](../hypotheses/traced-learning-redundant-compositions.md#filtering-rarely-changes-which-requests-get-solved)
   saved 5.18% CPU and 4.60% elapsed at 1M, with solves
   falling from 76.55% to 76.42%.
 * [Discarded work](../hypotheses/traced-learning-from-discarded-work.md#rebuilding-on-excluded-sources)
-  failed to beat shuffled labels on excluded groups in the
-  first comparison. Test the new example encoder and matched
-  starting points separately. [Partial execution joins](../hypotheses/traced-joins-from-partial-executions.md#timing-coverage-in-rotated-order-2026-12-25-pacific)
+  failed to beat shuffled labels on excluded groups in
+  the first comparison. [Changing inputs and outputs](../hypotheses/traced-learning-from-discarded-work.md#repeating-the-starting-points-changes-the-cost-decision)
+  helped on tune but missed the threshold once costs
+  were covered. [Partial execution joins](../hypotheses/traced-joins-from-partial-executions.md#timing-coverage-in-rotated-order-2026-12-25-pacific)
   tied scrambled constraints even after rotating timing order.
+* [Functions mined from all submissions](../hypotheses/traced-learning-from-mistakes.md#correct-solutions-supply-most-of-the-useful-code)
+  solve 75.01% on excluded training sources against 75.03%
+  using only correct solutions for that step. Limiting the
+  evidence to mistakes or to an equal volume of correct
+  answers gives little improvement over primitive prices.
 
 See [saved drafts and evidence](GUIDE.md#resume-the-traced-learning-experiments).
 
