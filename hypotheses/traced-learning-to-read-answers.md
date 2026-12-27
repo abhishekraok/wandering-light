@@ -354,3 +354,92 @@ are needed to rank the checks.
   construction of candidate programs.
 
 Prefix `wnd`. 2026-12-27 Pacific.
+
+## Comparison coverage is unreliable but the old answers complement simple features
+
+**Keep the simple check.** Asking about untried
+comparisons after the first long check missed the
+quality target on stack and text. It met the numeric
+Python target but even random checks after the first
+long one were competitive. Every identification
+and check order gave the same recovery in the primary
+arithmetic pool on each environment.
+
+| Early acceptance using learned quantities | Stack | Python numbers | Python text |
+|---|---:|---:|---:|
+| Confirmed after random identification, two long checks | 96.40% | 96.26% | 85.71% |
+| Active, three long checks | 95.04% | 95.24% | 81.55% |
+| Active, one long then random | 91.16% | 97.83% | 75.68% |
+| Active, one long then shortest | 94.37% | 97.30% | 77.06% |
+| Active, one long then fixed comparisons | 92.41% | 96.77% | 78.50% |
+| Active, one long then learned comparisons | 93.71% | 96.77% | 77.78% |
+| Contradicted elsewhere on check menu among the last row's acceptances | 6.29% | 3.23% | 18.52% |
+| Questions vs random identification for the learned comparisons | −47.17% | −48.13% | −56.83% |
+| Total length vs random identification for the same comparison | −40.49% | −44.44% | −54.96% |
+
+The active alternatives use three checks. Four checks
+with learned comparisons confirmed 96.40%, 97.83%
+and 78.50% respectively. Each percentage of confirmed
+answers conditions on acceptance. In contrast, the
+next table **includes every teacher** and requires
+both panel and fresh agreement.
+
+| Quantities before the arithmetic instruction | Stack | Python numbers | Python text |
+|---|---:|---:|---:|
+| Fixed | 28.23% | 30.16% | 25.00% |
+| Learned | 36.02% | 47.62% | 43.75% |
+| Both | 45.43% | 47.62% | 46.88% |
+| Requiring both sets in this comparison | 2.15% | 0.00% | 1.56% |
+
+The last row measures joint fits missed by both
+separate searches. In Python the new fits over
+fixed features often use simple shortcuts, like
+squaring half the length. In text, the extra
+recoveries of learned over fixed features all
+start with a length. The number of distinct
+arithmetic candidates with fixed features was
+roughly 1% to 2% of the learned candidate pool.
+This is weak evidence for transferring a general
+inductive bias. The integer encoding of characters
+comes from the earlier Python comparison.
+
+See `launch/wnd.py`, `launch/wndcheck.py`,
+`wnd-frozen.json`, `wnd-results.json`,
+`wnd-freeze.log` and `wnd-validate.log`.
+2026-12-27 Pacific.
+
+### Before matching the size of the feature bank
+
+How much of the advantage can we reproduce simply
+by writing down extra arithmetic summaries?
+
+* Keep the same panels, target folds, and arithmetic
+  instruction. Use the entire short panel. Freeze
+  the first fitting representative of each behavior
+  before testing independently generated sequences
+  and their prefixes. Include the fixed, learned
+  and combined banks as before. Use the original
+  generators with new seeds, keeping the alphabet.
+* Add fixed transformations of each fixed summary
+  in rounds. Try adding or subtracting one, doubling,
+  halving, squaring, negating, parity, absolute value,
+  adding or subtracting two, rounding half up,
+  tripling, and small divisors. Remove duplicate
+  features on the short panel, cap at the number of
+  distinct quantities available in the combined bank.
+  Compare against a random expansion by sampling
+  distinct one-instruction compositions on fixed
+  summaries up to the same cap. Also try all of
+  the prescribed transformations without the cap.
+  Report actual ratios of distinct candidate counts.
+* Keep this a capacity comparison. Count the answers
+  the two banks uniquely recover. For a cross-machine
+  claim require the learned plus fixed bank to beat
+  both capped alternatives by five points on stack
+  and on at least one of the Python families. Predict
+  the advantage will shrink substantially in Python.
+  Report whether the uncapped fixed set covers all
+  transfer. Distinguish recovery from the cost of
+  computing the summaries.
+
+Prefix `wne`. 2026-12-27 Pacific.
