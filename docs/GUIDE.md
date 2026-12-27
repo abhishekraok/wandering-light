@@ -1442,6 +1442,7 @@ for a historical replay.
 | [Same scheduler for corrected practice](../hypotheses/traced-refining-examples.md#one-pass-still-wins-the-short-job-with-the-same-scheduler) | `tlw-verified.json` | `tlwgrid.py` |
 | [Compiling both learners](../hypotheses/traced-learning-predictive-state.md#the-predictive-learner-covers-more-expensive-routines) | `wat-results.json`, `wat-check.json` | `watjob.py`, `watgrid.py`, `watexec.py`, `wat-batch.cpp` |
 | [Selecting questions for new inputs](../hypotheses/traced-learning-predictive-state.md#the-smaller-query-set-transfers-to-numbers-and-text) | `wav-results.json`, `wqy-results.json`, `wqy-exceptions.json` | `wav.py`, `wqy.py`, `wqyinspect.py` |
+| [Time saved by selecting queries](../hypotheses/traced-learning-predictive-state.md#choosing-questions-also-reduces-learning-time) | `wqz-results.json` | `wqzjob.py`, `wqzgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

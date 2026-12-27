@@ -62,6 +62,10 @@ fell to 33.21% and 5.00%. The clipped minimum
 is a counterexample to exact extrapolation.
 [Figure](../reports/learning-value-20261221/questions-about-symbols.png)
 and [example](GUIDE.md#predict-the-next-answer-with-fewer-queries).
+[Including the cost of choosing questions](../hypotheses/traced-learning-predictive-state.md#choosing-questions-also-reduces-learning-time),
+discovery on stack used **10.21% less CPU and
+10.34% less elapsed**. Every installed rule
+matched. [How much that saves in repeated use](../reports/learning-value-20261221/paying-for-questions.png)
 
 ## Reusing computations after an edit
 

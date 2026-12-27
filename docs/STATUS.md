@@ -2,7 +2,7 @@
 
 Project state and corrections to claims that other work depends on. Start in [hypotheses/](../hypotheses/) for individual research questions, attempts and outcomes.
 
-Last updated 2026-12-27. [Learning reusable functions on traced dev](../hypotheses/traced-practice-horizon.md#the-longer-search-gains-beyond-direct-reuse-on-dev) and [future work](#future-work).
+Last updated 2026-12-27. [Choosing practice and search budgets on traced dev](../hypotheses/traced-refining-examples.md#one-pass-still-wins-the-short-job-with-the-same-scheduler), [evidence for reusable functions](../hypotheses/traced-practice-horizon.md#the-longer-search-gains-beyond-direct-reuse-on-dev) and [future work](#future-work).
 
 ## What is true now
 
@@ -143,6 +143,47 @@ for 64.94% if the extra errors are acceptable
 lost even with extra deployment search on excluded
 training groups. The budgets differ. See the [run guide and evidence index](GUIDE.md#resume-the-traced-learning-experiments).
 
+### Next experiment for solve rate
+
+**Learn the cost of offering each function.** A call
+can save a lot of work where it occurs, yet the
+search also pays to try it elsewhere. [Choosing
+the entire library per request](../hypotheses/traced-need-for-an-invention.md#earlier-work-predicts-gains-even-when-it-predicts-little-about-use)
+did not improve the solver. Try a more local
+decision during an ordinary pass.
+
+1. Start with the [verified comparison](../hypotheses/traced-refining-examples.md#the-verified-learner-keeps-6750-on-dev-at-lower-cost)
+   and the [withdrawal experiment](../hypotheses/traced-need-for-an-invention.md#a-replaceable-call-can-still-avoid-substantial-work).
+   Freeze a library between updates. On practice
+   only, randomly delay individual functions for
+   some requests. Record the assignment even if
+   the function never appears in the answer.
+   Estimate effects on correct answers, wrong
+   answers and CPU by request features. Pay for
+   every extra search and grade.
+2. Use the estimates to raise the initial price of
+   expensive functions on future requests. Keep
+   them callable. Compare to unchanged prices,
+   random delays at the same rate, and delaying
+   the least used functions. Include fitting,
+   scheduling and all unsuccessful practice in
+   the bill. A cheaper control gets longer search.
+3. Proposed screen on training tune only, then
+   paired checks on excluded source groups if it
+   passes. Look for 0.5 points more solved within
+   both time budgets or 5% less CPU and elapsed
+   with no solve loss. Check errors and longer
+   programs separately. Record the prediction
+   and uncertainty rule before running. Keep
+   dev for one frozen comparison and test closed.
+
+A useful second test is to apply the same rule
+when [repairing missing code](../hypotheses/traced-learning-from-callers.md#the-public-repair-solver-saves-both-time-and-errors).
+That changes the caller and what counts as success
+while preserving the decision to offer a skill.
+
+### Reproducing the controls
+
 The [public commands](../hypotheses/traced-practice-horizon.md#guide-commands-reproduce-the-short-dev-results)
 reproduced the archived programs and grades.
 
@@ -178,6 +219,8 @@ by 0.44 points. [Request-specific prices](../hypotheses/traced-refining-examples
 gave the scheduler room to skip 19.04% of executions
 on training tune, against 0.00% with learned
 frequencies alone.
+
+### Other open questions
 
 1. **How long should a problem wait?**
    [Keep the evaluations of functions on old inputs](../hypotheses/traced-unfinished-requests.md#public-retry-reproduces-the-decisions-and-pays-its-way)
@@ -415,7 +458,10 @@ frequencies alone.
    any recovery. [The public planner](GUIDE.md#predict-the-next-answer-with-fewer-queries)
    transfers to Python. Check integer extrapolations
    even if they look exact. A clipped minimum failed
-   at the boundary.
+   at the boundary. [Paying for the question planner](../hypotheses/traced-learning-predictive-state.md#choosing-questions-also-reduces-learning-time)
+   still cuts discovery by 10.21% CPU and
+   10.34% elapsed. [Reusing previous teachers’ preferred inputs](../hypotheses/traced-learning-predictive-state.md#previous-teachers-can-hide-distinctions-needed-by-the-next-one)
+   misses distinctions needed by new procedures.
    [Sharing across programs](../hypotheses/traced-learning-predictive-state.md#several-programs-can-share-one-smaller-state)
    removes 69.62% of the state coordinates without
    changing the rational predictions. [Learning just

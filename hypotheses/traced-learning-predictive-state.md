@@ -1717,6 +1717,8 @@ Use the same arithmetic on both kinds of table.
 
 ## Choosing questions also reduces learning time
 
+![The cost reduction from table entries to total learning time](../reports/learning-value-20261221/paying-for-questions.png)
+
 **Use the public planner with the ordinary compiler.**
 The learner spent 10.21% less CPU and 10.34% less
 elapsed on discovery and validation. The complete
@@ -1757,7 +1759,8 @@ include question planning, teacher execution
 for the transitions and compilation. Discovery
 includes those steps. See `launch/wqzjob.py`,
 `launch/wqzgrid.py`, `wat-learn-predict.json`,
-`wqz-results.json`, `wqz-live.log` and
+`wqz-results.json`, `wqz-live.log`,
+`launch/plot-paying-for-questions.py` and
 `pay-for-symbol-questions.log`. 2026-12-27 Pacific.
 
 ### Can earlier programs teach us which histories to try first?
@@ -1978,3 +1981,84 @@ still missed some cases.
   public option. Evaluate speed separately if
   warranted. No dev or test. Prefix `wrc`.
   2026-12-27 Pacific.
+
+## Tests between distinct behaviors recover the missed text rules
+
+**Keep an option for expensive teachers.** The learner
+groups histories that currently give identical answers.
+It does the same for continuations. When a representative
+pair disagrees with the prediction, both the history and
+the continuation become part of the state. This found
+the missing interaction in the count of a plus one.
+
+| Source | Full | Two matchings | Extra random pairs | Four matchings | Distinct pairs | Questions vs full | Symbols vs full |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Stack lists | 53.23% | 52.96% | 52.96% | 53.23% | 52.96% | 32.44% | 28.37% |
+| Python numbers | 38.10% | 37.30% | 37.57% | 38.10% | 37.83% | 37.95% | 34.28% |
+| Python text | 78.65% | 70.31% | 70.31% | 73.44% | 78.65% | 18.36% | 23.54% |
+| Reshuffled text alphabet | 77.60% | 69.27% | 69.27% | 72.92% | 77.60% | 18.26% | 23.40% |
+
+These are whole procedures correct on all tested
+prefixes through the wider panel. Each draw used
+fresh probes and test sequences on the same
+procedures. The reshuffle is another check on
+the text population. All comparisons use the
+public planner for transitions.
+
+* Compared with four matchings, testing distinct
+  pairs gained 5.21 points using 5.75% fewer
+  questions on text, and 4.69 points with 5.86%
+  fewer on reshuffled text. The extra random pairs
+  drew exactly as many initial challenges, then
+  diverged after a discovery. On text their final
+  costs were 16.36% and 16.26% of full acquisition.
+  The stronger four matching control cost 19.49%
+  and 19.40%.
+* Every text recovery decision agreed with the
+  full method. On each numeric population the loss
+  was about 0.27 points. The sparse method missed
+  rank five when it only exposed rank four, including
+  for a tuple length halved twice. It never recovered
+  an additional procedure relative to full acquisition.
+  The independent test covers finite sequences.
+  Correctness on other inputs is open.
+
+See `launch/wrc.py`, `testing-interactions.log`
+and `wrc-results.json`. 2026-12-27 Pacific.
+
+### Before making sparse discovery available
+
+* Repeat all the last comparison's distinct-pair
+  fits with a public implementation. Require
+  identical histories and continuations where
+  fitted, query and symbol totals, and recovery
+  decisions for every procedure. Include the old
+  count example. Check against dense integer
+  elimination separately on deterministic examples,
+  including rejection at excess rank. Prefix `wrd`.
+* Time the [earlier stack discovery workload](#choosing-questions-also-reduces-learning-time)
+  with the public planner and compiler held fixed.
+  Compare dense state discovery with two matchings
+  plus distinct pairs, seed zero. Keep the
+  original contexts. Alternate fresh processes
+  over three repetitions and verify repeated
+  installations and both native checks. Expect
+  a 5% saving on both clocks for discovery.
+  Require identical sets of admitted routines
+  for an equal coverage claim. The coordinates
+  of a state can differ. Check all output traces
+  on the first complete [original service workload](#the-predictive-learner-covers-more-expensive-routines)
+  against its saved direct execution if sparse
+  discovery finishes. Charge fallback for missing
+  rules. No new service timing claim.
+* Measure the break-even dependence on teacher
+  cost separately by timing acquisition on the
+  Python procedures with the same discovery
+  methods and original context pools. Keep the
+  familiar and wider panels of the [initial transfer study](#the-smaller-query-set-transfers-to-numbers-and-text).
+  Charge table acquisition, planning and compilation,
+  with evaluation separate. Compare median CPU
+  and elapsed over three interleaved repetitions.
+  Report recovery differences. A query reduction
+  alone need not save time on inexpensive tasks.
+  No dev or test. Prefix `wre`. 2026-12-27 Pacific.
