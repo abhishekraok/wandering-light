@@ -427,3 +427,73 @@ programs, refining classes only as they are used?
   groups including practice, and reinvest the
   savings. No dev or test. Prefix `kmj` in the
   previous directory. 2026-12-27 Pacific.
+
+## Splitting on demand preserves decisions and saves execution
+
+**Advance full refinement.** Distinguishing all
+the answers a backward request actually needs
+preserved every returned program and every
+attempt and join charge on training tune. At
+100k it saved 17.80% of search CPU, 12.36% of
+deployment CPU and 12.01% of elapsed time.
+
+| Attempts | How far to split as needed | Calls saved | Search CPU saved | CPU saved | Elapsed saved | Peak MiB |
+|---|---|---:|---:|---:|---:|---:|
+| 10k | Original | — | — | — | — | 56.0 |
+| 10k | Through second example | 12.53% | 8.32% | 0.14% | −0.47% | 56.1 |
+| 10k | As far as needed | 17.69% | 13.46% | 2.45% | 0.58% | 56.1 |
+| 100k | Original | — | — | — | — | 114.3 |
+| 100k | Through second example | 13.20% | 14.15% | 9.97% | 10.29% | 102.4 |
+| 100k | As far as needed | 17.23% | 17.80% | 12.36% | 12.01% | 102.5 |
+
+Solves were 67.70% and 72.16% at the two
+budgets, 51.33% and 61.95% on 4+. Fresh
+process medians across three rotations. The
+private copy without changes agreed on programs,
+attempts and executions. Against that copy, full
+refinement saved 16.38% of search CPU and 11.57%
+CPU and 12.01% elapsed on deployment at 100k.
+Peak memory was almost the same as that copy.
+Calls count uncached executions. The retained
+chart was 31.93% smaller at 100k because fewer
+unrequested alternatives had been completed.
+No practice charged yet.
+
+See `launch/kmjvariant.py`, `launch/kmjbuild.py`,
+`launch/kmjentry.py`, `launch/kmjgrid.py`,
+`ask-for-a-prefix.log` and `kmj-report.json`.
+All submissions regraded separately. 2026-12-27
+Pacific.
+
+### Before spending the saved time
+
+* Repeat the [ungraded 25k practice and 100k
+  deployment](traced-practice-horizon.md#practice-without-any-solution-metadata-beats-longer-search)
+  on source-disjoint training folds, in all three
+  orders. Run ordinary search and full refinement
+  in rotation during practice and deployment.
+  Reuse the same charged preparation and backward
+  discovery for each. Reconstruct every fit and
+  audit grades after deployment. Check program and
+  attempt parity at equal budgets including against
+  the saved original answers. Report divergences.
+* Against the original at 100k, take the last
+  affordable **consecutive** cap on the grid 100k,
+  110k, 120k, 125k, 135k, 150k, 175k, 200k. Sum
+  folds and take the median over orders, both CPU
+  and elapsed for the entire job including practice.
+  Also show the last cap fitting every order. Stop
+  at the first over budget. Make the choice by
+  cost alone before reading scores. Report 95%
+  intervals resampling sources with orders together,
+  all requests and 4+, and show wrong answers.
+* Expect identical decisions at equal attempts,
+  at least 5% savings on both clocks and at least
+  110k affordable. If so, make the improvement
+  available as an option. Require a positive lower
+  bound before claiming more solves and before
+  proposing a frozen dev comparison. Measure the
+  efficiency of this search method separately from
+  any advantage of learning. Handwritten inverses
+  can benefit from this organization too.
+  Prefix `kmk`. 2026-12-27 Pacific.
