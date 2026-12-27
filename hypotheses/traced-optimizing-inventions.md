@@ -216,3 +216,41 @@ See `launch/{outerwire.py,outercase.py,outergrid.py,outerproof.py}`,
 `using-answers-retry.log`, `outer-results.json`,
 `outer-paid.json` and `outer??-*.json` in the same
 directory. 2026-12-26 Pacific.
+
+## Before measuring the opportunity to compile hot instruction sequences
+
+[Combining common sequences of instructions](https://www.complang.tuwien.ac.at/anton/euroforth/ef02/gregg02.pdf)
+can remove dispatch and temporary stack operations.
+Which sequences run often enough during *search*
+to warrant compiling? [Earlier profiles](traced-selective-reuse.md#reusing-more-calls-slows-search)
+measure total instructions, including quotation
+work, and change the way invented functions run.
+They do not locate the CPU spent on straight-line
+code. A lower instruction count by itself has proved
+misleading.
+
+* Use the same frozen learner as the earlier
+  compilation test on tune. Run the stock solver
+  and a separately instrumented copy at 10k and
+  100k, fixed attempts. Estimate the fraction of total
+  deployment CPU spent passing arguments and running
+  **whole straight-line bodies with multiple primitive
+  instructions**, after memo hits. Include failures.
+  Also report single instructions and all uncached
+  calls for context. Sample execution time on random
+  calls at low frequency with a timing overhead
+  control. Include the cost of setup and ordinary
+  grading in the denominator. Check results against
+  uninstrumented search and independent grading.
+* Treat even eliminating all time in the eligible
+  calls as an optimistic opportunity estimate. This
+  includes unavoidable value operations. Sampling,
+  instrumentation and CPU scheduling can bias it.
+  Predict less than 10% at 100k. Only consider
+  implementing a compiler above that threshold with
+  a stable repeat. Keep learning the hot sequences
+  on practice data separate from timing on tune.
+  A follow-up would compare with a compiler using
+  static frequencies, charging for profiling and
+  compilation. No dev or test. Prefix `opq`.
+  2026-12-26 Pacific.

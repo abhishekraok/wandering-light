@@ -183,9 +183,11 @@ reproduced the archived programs and grades.
    barely ties extra search. [Teaching what a
    rejected program actually did](../hypotheses/traced-learning-from-mistakes.md#relabeling-does-not-travel-to-the-typed-machine)
    failed to establish gains over counts across
-   machines. A useful next test would preserve the
-   learner trained on successes and choose what
-   evidence could change its mind about an answer.
+   machines. [Teaching revised
+   answers](../hypotheses/traced-learning-from-corrections.md#self-correction-on-past-questions-fails-to-improve-future-lessons)
+   also failed on later requests even though
+   the revisions improved the original answers.
+   Keep the learner frozen during review.
    Separately, [learning when to decline](../hypotheses/traced-agreement-across-searches.md#a-cheap-decision-pays-at-equal-and-higher-penalties-on-training-folds)
    can help when errors have a cost. Keep maximizing
    solves for the ordinary task.

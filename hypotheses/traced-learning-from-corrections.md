@@ -578,3 +578,34 @@ answers were accepted.
   bound and 4+ ahead. Require the same of keeping
   both before separately testing that route.
   Training only. Prefix `jrf`. 2026-12-26 Pacific.
+
+## Self-correction on past questions fails to improve future lessons
+
+![Using corrected earlier answers to teach the next task](../reports/learning-value-20261221/teaching-revisions.png)
+
+**Keep the original lessons.** On excluded training
+sources, replacing them with programs that the final
+model found sooner changed solves by −0.20 points
+[−0.46, 0.05]. Keeping both changed solves by −0.26
+[−0.56, 0.05]. Both upper bounds are far below the
+0.50 target even before paying for review or refitting.
+This is a different outcome from improving the
+[answers to the queue itself](traced-unfinished-requests.md#public-retry-reproduces-the-decisions-and-pays-its-way).
+
+| Training version | Future 10k | Future 100k | Mean | Mean 4+ | Mean wrong |
+|---|---:|---:|---:|---:|---:|
+| First plus new retry successes | 69.70% | 75.03% | 72.37% | 55.08% | 16.59% |
+| Replace earlier answers | 69.56% | 74.77% | 72.16% | 55.01% | 16.68% |
+| Append changed answers | 69.44% | 74.77% | 72.11% | 54.47% | 16.75% |
+
+Replacement changed 12.96% of library definitions and
+moved 2.87% of normalized operation mass (total variation).
+Appending the changes added 10.28% more lessons and
+14.50% more operation uses. Library turnover rose to
+16.67%. All observations were ungraded. Expanded actions
+reproduced the earlier student's digest and arrays.
+Replayed the baseline alongside each alternative. See
+`launch/jfgrid.py`, `jrf-results.json` and
+`launch/plot-teaching-revisions.py` under
+`checkpoints/learning-value-20261221/`.
+2026-12-26 Pacific.
