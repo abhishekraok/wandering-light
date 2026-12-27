@@ -171,3 +171,48 @@ deployment-only reading separately. Expect a small positive
 change at equal attempts at 50k to reverse once paying
 for the lookup table. Keep the original comparisons and
 criteria for a genuine gain. Evidence prefix `to`.
+
+## The small menu loses its advantage when we pay for it
+
+![Retrieval compared with longer search](../reports/learning-value-20261221/retrieval-cost.png)
+
+**Keep the existing vocabulary.** Adding four functions
+from related requests helps at 10k but does less than a
+longer search. At 50k it changes the solution on some
+requests with almost no net effect. These are excluded
+training groups with the corrected student fixed.
+
+| Source of extra functions | 10k | 4+ | 50k | 4+ |
+| --- | ---: | ---: | ---: | ---: |
+| None | 71.94% | 54.63% | 75.69% | 60.96% |
+| Neighbors | 72.43% | 55.76% | 75.74% | 61.52% |
+| Global frequency | 71.94% | 54.92% | 75.55% | 60.81% |
+| Shuffled neighbors | 71.99% | 54.49% | 75.55% | 60.67% |
+| Only seen once | 72.14% | 55.48% | 75.45% | 60.96% |
+| Only seen repeatedly | 72.33% | 55.48% | 75.74% | 61.66% |
+
+* At 10k the gain is 0.49 points [0.05, 0.94]. At
+  50k it is 0.05 [−0.39, 0.49]. Retrieved operations
+  occur on correct paths on 7.11% and 7.50% of all
+  questions. At 50k the solver gains a correct answer
+  using a once-seen function on 0.24% of all requests.
+  Usage overstates the net advantage. Restricting the
+  menu to strict subtrees does not improve either rate
+  over ordinary retrieval.
+* The first larger caps covering **deployment only**
+  are 20k and 62.5k. Including the index once pushes
+  them to 80k and 100k. That last comparison gives
+  75.74% vs 76.38% [change −1.22 to −0.10 points].
+  Crossing both thresholds can give a much more
+  expensive control, especially on the shortest job.
+  Even at 15k the ordinary solver uses 0.29% less CPU
+  and 29.15% less elapsed time than indexing and using
+  retrieval at 10k. It reaches 73.21% [retrieval minus
+  ordinary −1.46 to −0.15 points].
+
+All jobs are complete and independently graded. Indexes
+use the training complements and exclude the groups
+being scored. No dev or locked test. See
+`launch/{tail-folds-to.sh,pay-for-tail-to.sh,tocheck.py,tailrun.py,taildict.py}`,
+`to10-read.json`, `to50-read.json`, `audit-to*.json`
+and `launch/plot-retrieval-cost.py`. 2026-12-26 Pacific.

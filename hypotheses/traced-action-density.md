@@ -113,3 +113,23 @@ disappears at 100k. Neither alternative passes.
 See `launch/{tiltfit.py,tiltfit_test.py,tiltgrid.py}`,
 `tilt-results.json` and `tilt0-replay.json` through
 `tilt2-replay.json`. No dev or locked test.
+
+## Tighter optimization changes work slightly and no submissions
+
+All fits reached the stopping tolerance before the new
+limit. The largest absolute unscaled gradient is below
+0.00000024. Every program and solve decision agrees
+with the shorter optimization at both caps. For the
+empirical fit 99.89% of attempt counts match at 10k
+and 99.54% at 100k. The 4+ improvement and the small
+mean effect are unchanged. Stop before testing on fresh
+groups.
+
+Keeping the feature bank increases the combined numerical
+training state across orders by 116.81% with no change
+in compiled model size. Median reconstruction and fitting
+take 4.98 CPU seconds and 5.10 elapsed vs 1.35 and 1.40
+for the original readout. This excludes collecting the
+paths, which are shared. Evidence `launch/{tilttight.py,tightgrid.py}`,
+`tight-results.json` and `tight0-replay.json` through
+`tight2-replay.json`. 2026-12-26 Pacific.
