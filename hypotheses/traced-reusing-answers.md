@@ -122,3 +122,77 @@ Use the original request alone for action prices.
   both clocks with identical answers. No dev, tuning on
   these groups, or use of locked test. Prefix `ghv`.
   2026-12-26 Pacific.
+
+## Reusing earlier answers changes which problems are solved
+
+![Earlier answers as new arguments](../reports/learning-value-20261221/answers-as-arguments.png)
+
+**Stop at this budget.** The solver called an earlier
+answer on 13.30% of requests, saving **11.96% of
+uncached executions**. It gained only 0.03 points
+[−0.42, 0.48] and made 0.37 points more errors
+[−0.07, 0.83]. At 4+ the gain is +0.94 [0.00, 1.97],
+just below the point required for confirmation.
+
+| Reuse at 100k | Solve | 4+ | Wrong | Total CPU seconds | Elapsed seconds |
+|---|---:|---:|---:|---:|---:|
+| Independent, original | 75.13% | 60.11% | 17.65% | 172.88 | 27.65 |
+| Independent, grouped | 75.13% | 60.11% | 17.65% | 175.13 | 28.34 |
+| Pairwise evaluation cache | 75.13% | 60.11% | 17.65% | 171.67 | 27.90 |
+| Duplicate an input | 75.13% | 60.11% | 17.65% | 174.92 | 28.28 |
+| Read earlier programs | 75.16% | 61.05% | 18.02% | 168.45 | 27.36 |
+
+* Reuse repairs a wrong answer on 0.62% of requests
+  and fills a miss on 0.32%, but breaks a correct answer
+  on 0.91%. The overall solve changes across orders
+  were +0.05, +0.54 and −0.49 points.
+* Pairwise caching cuts executions 5.68%, CPU 1.97%
+  and elapsed 1.54% vs grouped independent. The
+  corresponding CPU and elapsed savings for earlier
+  programs are 3.81% and 3.46%. Compared to the original
+  solver they shrink to 2.56% and 1.07%. Times include
+  the shared practice bills as well as service and
+  grading. The small differences have no timing repeat.
+* Grouped searches received only the visible inputs
+  and goals. Grading ran after freezing the submissions.
+  Reconstructed all prior programs, available and used
+  arguments, virtual reads and expanded submissions.
+  Independent grading agreed. The grouped control,
+  redundant reads and raw cache all reproduced the
+  original programs and attempts. Intervals cluster
+  by generator across deployment orders. Related
+  requests only offer local evidence for this rule.
+
+See `launch/ghserve.py`, `launch/ghvgrid.py`,
+`launch/ghvcheck.py`, `ghv-paid.json`, `ghv-results.json`,
+`ghv-check.log` and `launch/plot-answers-as-arguments.py`.
+2026-12-26 Pacific.
+
+## Before attributing failed transfers to a previous mistake
+
+Did the reusable program itself fail its original
+hidden checks? It might be correct and still provide
+an accidental solution to another question. On the
+same archive classify every regression and gain by
+whether the resulting program reads a previous answer
+and whether every such direct donor was itself correct.
+Report the role of wrong donors as an association only.
+A parent's own tests need not cover its child's inputs.
+Also distinguish searches that never chose a donated
+answer but were changed by its presence in the chart.
+
+* Use the independent answer in place of a donated
+  solution whenever one of the called donors was wrong.
+  This hypothetical choice knows hidden grades and
+  both searches. It bounds the scope of that specific
+  replacement. Compare with a visible criterion where
+  every called donor must have returned in at most
+  10% of its budget, and with no donor check.
+  Pair by generating program.
+* Expect mistakes to explain some but not all
+  regressions. Require the grade-aware rule to gain at
+  least half a point overall with a positive lower bound
+  over independent search and the visible rule to keep
+  half of this gain before pursuing an actual confidence
+  rule. No timing or new searches, no dev. Prefix
+  `ghd`. 2026-12-26 Pacific.
