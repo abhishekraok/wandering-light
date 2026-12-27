@@ -1010,3 +1010,106 @@ only the reusable executions?
   already known. The new test concerns **cost**.
   Stop before larger runs if retention itself
   fails. No dev or test. Prefix `ux`. 2026-12-26 Pacific.
+
+## Reusing executions pays for the retry
+
+![The cost of keeping old executions and learning a new policy](../reports/learning-value-20261221/keeping-prior-executions.png)
+
+**Keep work that remains valid after learning.** On
+unrelated training requests the new schedule cleared
+both registered comparisons. A first 10k search left
+18.74% of requests unanswered. Their retry used the
+knowledge acquired since they arrived. Reusing the
+previous executions **did not change any answer**.
+It changed how much search a single pass could afford.
+
+| Complete job | Solve | 4+ | Wrong | CPU s | Elapsed s | Median peak MiB |
+|---|---:|---:|---:|---:|---:|---:|
+| Original one pass 25k | 69.85% | 50.58% | 16.11% | 59.13 | 13.01 | 156 |
+| Original one pass 27.5k | 70.34% | 51.26% | 16.12% | 63.13 | 13.57 | 161 |
+| Persistent one pass 25k | 69.85% | 50.58% | 16.11% | 56.78 | 14.23 | 188 |
+| Original retry | 71.32% | 53.16% | 16.58% | 64.74 | 13.89 | 177 |
+| Persistent retry | 71.32% | 53.16% | 16.58% | 62.20 | 14.66 | 238 |
+| Persistent retry and retain | 71.32% | 53.16% | 16.58% | 54.74 | 13.36 | 614 |
+
+* Compared to resetting memory in the same persistent
+  workers, executions fell 17.27%, whole CPU 11.99% and
+  elapsed 8.89%. Both times fell on every order.
+  Relative to fresh worker pools CPU fell 15.45%
+  and elapsed 3.81%. Peak memory is the scope high
+  water mark per run over a training fold and order.
+  It reached 636.16 MiB with retention. At most
+  459.25 MiB went into the pending evaluation tables
+  and interned values. This memory grows with the queue.
+* With the original scheduling the first single pass
+  to cover both clocks took 27.5k. Retention gained
+  **0.99 points [0.40, 1.56]** and 1.90 on 4+ while
+  using 13.29% less CPU and 1.57% less elapsed.
+  The changes in solves by order were +1.05,
+  +1.46 and +0.44. Wrong rose 0.45 points. The
+  change in solves minus errors was +0.53
+  [−0.38, 1.45]. Against the persistent 25k
+  equivalent the solve change was +1.47 [0.89, 2.05],
+  with net +1.01 [0.11, 1.90].
+* The timing margin matters. On the last order
+  retention took 5.57% more elapsed than the original
+  27.5k pass and 6.20% more CPU than persistent 25k.
+  This passes on medians. Assignment by position
+  leaves some workers idle while others are still
+  searching. Check the result with dynamic assignment.
+
+Independently reconstructed practice, verified the
+exported models against the earlier runs and replayed
+all submissions. The comparisons concern solving
+the current batch, not future deployment. See
+`launch/carry_work.py`, `launch/uxentry.py`,
+`launch/uxgrid.py`, `launch/uxcheck.py`,
+`bill-work-kept.log`, `ux-replay.log`, `ux-paid.json`,
+`ux-results.json` and `launch/plot-keeping-prior-executions.py`.
+2026-12-26 Pacific.
+
+## Before isolating what learning adds with a live queue
+
+Reusing calculations makes it cheaper to run a new
+policy. It should make it cheaper still to keep the
+old one. **Could the learner just continue working
+with the prices and definitions it had at the time
+of each request?**
+
+* Assign new work from each batch to available
+  workers, in place of the previous fixed stripes.
+  Keep the same order for learning and return
+  deferred requests to their owners. Work on the
+  same unrelated requests, folds and orders. The
+  objective is now strictly to answer this batch.
+  No learning from the retry. Make the model update
+  at the end of the first sweep common to both retry
+  policies. Preserve ordinary ungraded price and
+  function learning between batches in each case.
+* Keep the 10k first attempts, 25k retry and cache.
+  Retry with the updated prices and functions or
+  those from the original arrival. Repeat both
+  without a cache. Require the same decisions
+  and the earlier parity with the learned policy.
+  Check the cost of learning against an extension
+  of the original-policy retry with retained work, against a
+  dynamic one-pass solver and against the ordinary
+  fresh-pool single pass. Use 25k, 27.5k, 30k,
+  32.5k, 35k, 40k, 50k then doubling on the retry
+  or one-pass limit to cover both median clocks.
+  Extend up to coverage on **every order** as a
+  sensitivity. Charge the full jobs consistently
+  through the last answer and any export.
+* Expect the new policy to pay for its cost with
+  at least half a point over using the old policy,
+  with a positive paired lower bound and 4+ ahead.
+  Require the same comparison with both single
+  passes for recommending this schedule. Report
+  both margins, wrong answers, net at equal penalty
+  and worker idle time estimated from each wave's
+  search times. Require retention to save 5% CPU
+  and lower elapsed against the same live schedule.
+  Initial solve rates are known. The new questions
+  are changes caused by the policy and sensitivity
+  to timing. No dev or test. Prefix `uy`.
+  2026-12-26 Pacific.
