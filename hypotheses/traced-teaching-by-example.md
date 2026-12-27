@@ -564,3 +564,93 @@ unseen requests.
   only with positive gains at covered cost. No dev
   or locked test. Prefix `xbc` in the same directory.
   2026-12-27 Pacific.
+
+## Earlier lessons help the pupil learn later ones
+
+When the receiver could use recovered actions, **79.17%**
+of inventions matched on fresh valid arguments, up from
+71.88% when each lesson stood alone. In both settings
+95.24% of missing original actions matched. Agreement
+means the teacher's valid outputs on a separate usable
+panel, with the denominator including every lesson. The
+pupil may compute something else outside that domain.
+
+* **25.00%** of all inventions were recovered using
+  an earlier lesson. For example the pupil first
+  learned to multiply by forming a pair and taking
+  its product, and to increment by subtracting −1. With
+  them it could reconstruct `x × y + 1`, which it
+  failed to reconstruct directly. On 8.93% of all
+  tune requests at 100k the pupil used a dependent
+  invention in a correct answer.
+* Better acquisition did **not** give a clear solve
+  gain from teaching in sequence. The single shared
+  enumeration per group of lessons passes the screen
+  and is simpler. It closes 75.00% of the gap at
+  100k and leads by 1.72 points at the first covering
+  independent control (200k), with 23.58% less CPU
+  and 5.54% less elapsed. It trails on 4+ at that
+  larger comparison limit. Teaching just the missing
+  operations also passes. In each case we charged
+  the full cost of donor practice.
+
+| Solver | Solve 10k | Solve 100k | 4+ 100k | Wrong 100k |
+|---|---:|---:|---:|---:|
+| Independent with fewer choices | 53.95% | 64.26% | 54.87% | 15.46% |
+| Transfer shared prices | 44.67% | 55.67% | 51.33% | 18.21% |
+| Also teach missing operations | 56.01% | 67.70% | 57.52% | 15.81% |
+| Also teach inventions independently | 58.76% | 68.38% | 58.41% | 15.46% |
+| Teach inventions using earlier lessons | 58.08% | 68.38% | 58.41% | 15.12% |
+| Original teacher | 59.11% | 69.76% | 60.18% | 15.12% |
+
+A check stopped before deployment. It assumed even
+a rejected proposal would replay once expanded.
+The first proposal for counting bits ran out of
+fuel as a single new call. The two visible inputs
+needed 2,277 and 2,275 fuel against 2,048. Component
+calls each get their own budget during search.
+The learner had already rejected that proposal.
+Corrected the check, kept completed lesson exports
+and verified all transcripts, advice and grades.
+No limit change.
+
+See `launch/xbcfit.py`, `launch/xbcgrid.py`,
+`xbc-live.log`, `launch/xbcinspect.py`, `xbc-inspect.log`,
+`launch/xbcverify.py`, `xbc-recheck.log` and
+`xbc-tune.json`. 2026-12-27 Pacific.
+
+### Before comparing on excluded training groups
+
+Train both languages afresh on complementary sources.
+Vary practice order as in the earlier studies. Keep
+lesson arguments and the language split fixed. Score
+100k on the excluded sources. Compare the receiver
+taught **in parallel** with its own independent 25k
+practice in the reduced language, and with the full
+teacher. Charge the original practice, handoff and
+deployment. Recheck transfer of common prices and
+teaching only missing primitives. Keep the sequential
+case to check how many new functions can be learned
+and used. The archive of missing methods is for
+defining the language split only.
+
+* Compare at equal limits, then give the independent
+  learner 10%, 25%, 50%, 100% and doubling extra
+  deployment until both median clocks cover all
+  handoffs. Use the first covering cap for each.
+  Check per-order coverage and pair by generating
+  program across orders. Require a point advantage,
+  a positive 95% lower bound, positive 4+ and actual
+  use for an improvement. Also measure the fraction
+  of the original gap closed at equal limit. For the
+  gap to the teacher check whether the parallel
+  pupil is within a point at the lower confidence
+  bound. Keep errors separate.
+* Does demonstrating inventions help over teaching
+  just the missing actions? Give the latter extra
+  deployment by the same schedule until it covers
+  the two teaching methods. Require half a point
+  and a positive lower bound over that control with
+  the same 4+ criterion to credit the inventions.
+  No dev or locked test. Prefix `xbd` in the same
+  directory. 2026-12-27 Pacific.
