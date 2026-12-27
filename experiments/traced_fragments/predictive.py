@@ -29,18 +29,23 @@ def _alphabet(symbols):
     return alphabet
 
 
-def identify(query, prefixes, suffixes, *, limit=6):
-    """Select independent suffixes, starting with the answer itself.
-
-    The query receives a list of symbol tuples and returns integers or None entries.
-    Return None on incomplete observations, a zero first column or excessive rank.
-    """
+def _contexts(prefixes, suffixes):
     prefixes = tuple(map(tuple, prefixes))
     suffixes = tuple(map(tuple, suffixes))
     if not prefixes or not all(prefixes):
         raise ValueError("expected nonempty prefixes")
     if not suffixes or suffixes[0]:
         raise ValueError("expected the empty suffix first")
+    return prefixes, suffixes
+
+
+def identify(query, prefixes, suffixes, *, limit=6):
+    """Select independent suffixes, starting with the answer itself.
+
+    The query receives a list of symbol tuples and returns integers or None entries.
+    Return None on incomplete observations, a zero first column or excessive rank.
+    """
+    prefixes, suffixes = _contexts(prefixes, suffixes)
     rows = _query(query, [p + s for p in prefixes for s in suffixes], len(suffixes))
     if rows is None:
         return None

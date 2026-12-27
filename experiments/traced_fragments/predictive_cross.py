@@ -1,0 +1,109 @@
+"""Choose histories and continuations by testing a partially observed table."""
+
+from itertools import chain, islice, product
+from random import Random
+
+from .predictive import Basis, _contexts, _query
+
+
+def _matchings(height, width, seed):
+    """Pair each row with a nonempty suffix twice, cycling the shorter axis."""
+    rng = Random(seed)
+    if width > 1:
+        for _ in range(2):
+            columns = list(range(1, width))
+            rng.shuffle(columns)
+            for i in range(max(height, len(columns))):
+                yield i % height, columns[i % len(columns)]
+
+
+def _representatives(indices, signature):
+    first = {}
+    for i in indices:
+        first.setdefault(signature(i), i)
+    return first.values()
+
+
+def identify_sparse(query, prefixes, suffixes, *, seed=0, limit=6):
+    """Propose a Basis from a subset of the questions used by identify.
+
+    A wrong prediction supplies both a new history and a continuation to
+    predict. After two random matchings, test combinations of distinct
+    observations, subject to the same extra question budget. An interaction
+    outside the probes can still be missed. Validate on independent examples.
+
+    Return None for missing observations, an all-zero answer column or a
+    detected rank above limit. The teacher must return integers or None.
+    """
+    prefixes, suffixes = _contexts(prefixes, suffixes)
+    rows, cols = range(len(prefixes)), range(len(suffixes))
+    answers = {}
+    updates = []
+    left, right = [], []
+
+    def ask(cells):
+        fresh = list(dict.fromkeys(cell for cell in cells if cell not in answers))
+        if not fresh:
+            return True
+        values = _query(
+            query, [prefixes[i] + suffixes[j] for i, j in fresh], len(fresh)
+        )
+        if values is None:
+            return False
+        if any(type(x) is not int for x in values[0]):
+            raise ValueError("expected integer responses")
+        answers.update(zip(fresh, values[0], strict=True))
+        return True
+
+    def residual(i, j):
+        # Fraction-free elimination. The value is a bordered minor of
+        # the current pivot matrix, so the previous pivot divides exactly.
+        x, previous = answers[i, j], 1
+        for pivot, column, row in updates:
+            x = (pivot * x - column[i] * row[j]) // previous
+            previous = pivot
+        return x
+
+    def interactions():
+        histories = _representatives(
+            rows, lambda i: tuple(answers[i, j] for j in right)
+        )
+        tests = _representatives(cols, lambda j: tuple(answers[i, j] for i in left))
+        return (c for c in product(histories, tests) if c not in answers)
+
+    if not ask((i, 0) for i in rows):
+        return None
+    choice = next(((i, 0) for i in rows if answers[i, 0]), None)
+    if choice is None:
+        return None
+
+    probes = list(_matchings(len(rows), len(cols), seed))
+    budget = len(probes)
+    while choice is not None:
+        if len(left) >= limit:
+            return None
+        i, j = choice
+        if not ask(chain(((i, k) for k in cols), ((k, j) for k in rows))):
+            return None
+        left.append(i)
+        right.append(j)
+        column = [residual(k, j) for k in rows]
+        row = [residual(i, k) for k in cols]
+        updates.append((column[i], column, row))
+        if len(left) == 1 and not ask(probes):
+            return None
+        choice = next((c for c in probes if residual(*c)), None)
+        if choice is None and budget:
+            extra = list(islice(interactions(), budget + 1))
+            if len(extra) > budget:
+                break
+            if not ask(extra):
+                return None
+            budget -= len(extra)
+            probes.extend(extra)
+            choice = next((c for c in extra if residual(*c)), None)
+    return Basis(
+        tuple(prefixes[i] for i in left),
+        tuple(suffixes[j] for j in right),
+        tuple(tuple(answers[i, j] for j in right) for i in left),
+    )
