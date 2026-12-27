@@ -193,7 +193,10 @@ reproduced the archived programs and grades.
    50.69% recovery to 76.74% for new teachers.
    The [original deployment](../hypotheses/traced-teaching-by-example.md#the-pupil-learns-more-by-counting-what-worked)
    still lost a useful operation and solved less.
-   Test which lessons deserve another check.
+   The [serial example](GUIDE.md#teach-functions-from-examples)
+   reproduces the [gains in acquisition](../hypotheses/traced-teaching-by-example.md#the-ordinary-solver-learns-the-same-functions-and-saves-work)
+   and saves both CPU and elapsed. Test which
+   lessons deserve another check.
 3. **Can new descriptions of familiar problems teach
    more than new problems?** [An earlier invention
    appears in the origin of 18.75% of new functions](../hypotheses/traced-inventing-small-functions.md#earlier-inventions-change-how-the-solver-expresses-an-answer).

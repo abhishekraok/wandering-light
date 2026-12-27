@@ -1255,3 +1255,41 @@ solver gets no other information about the target.
   98%. No claim of improving deployed solves or
   cutting the cost of the shared search. No dev,
   test or deployment. Prefix `xbs`, 2026-12-27 Pacific.
+
+## The ordinary solver learns the same functions and saves work
+
+The [public interface](../experiments/traced_fragments/teach.py)
+reproduced every program, action sequence, attempt charge,
+revealed example and grade from the corresponding shared
+search. [Run a small example](../docs/GUIDE.md#teach-functions-from-examples).
+No teacher implementation is passed to `teach`.
+
+| Teacher | During instruction | Inventions recovered | Original actions | CPU | Elapsed |
+|---|---|---:|---:|---:|---:|
+| Original | Direct | 72.22% | 92.86% | 3.04 s | 3.14 s |
+| Original | Count | 86.81% | 93.65% | 2.74 s | 2.84 s |
+| Original | Count and call | 90.62% | 92.86% | 2.64 s | 2.72 s |
+| New | Direct | 50.69% | 92.86% | 3.60 s | 3.72 s |
+| New | Count | 71.53% | 96.03% | 3.20 s | 3.30 s |
+| New | Count and call | 76.74% | 92.86% | 2.94 s | 3.03 s |
+
+**The earlier attempt savings translate into real time
+when running each search separately.** Compared with
+direct teaching, counting and using earlier calls saved
+13.28% and 18.45% CPU and 13.58% and 18.55% elapsed.
+Both costs were lower on every panel against both
+controls at the same per-lesson cap. Timings are
+medians using an existing instructor, including process
+startup and making the examples.
+
+Against counting alone the new teachers gave up 3.17
+points of recovery on original operations. This misses
+the two-point tolerance even while gaining 5.21 points
+on inventions. Also keep the 97.95% confirmation
+caveat above. The specialized shared search remains
+faster for this collection and didn't show savings from
+these rounds. No new deployment comparison.
+
+See `launch/xbsone.py`, `launch/xbsgrid.py`,
+`xbs-live.log`, `public-lesson-replay.log` and
+`xbs-results.json`. 2026-12-27 Pacific.
