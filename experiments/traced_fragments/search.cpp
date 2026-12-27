@@ -324,15 +324,17 @@ private:
                 if (m.commutes && m.right && m.left != m.right) by_type = false;
             }
         }
+        // Index 0 records the ordinary promotion boundary for budget accounting.
         std::array<unsigned, 3> delay{max_cost, max_cost, max_cost};
         for (unsigned i = 0; i < moves.size(); ++i) {
             const auto& m = moves[i];
             if (!m.left) continue;
+            delay[0] = std::min(delay[0], costs[i]);
             const unsigned price = costs[i] + (by_type && m.right ? leaf : 0);
             delay[m.left] = std::min(delay[m.left], price);
             if (m.right) delay[m.right] = std::min(delay[m.right], price);
         }
-        if (!by_type) delay[1] = delay[2] = std::min(delay[1], delay[2]);
+        if (!by_type) delay[1] = delay[2] = delay[0];
         return delay;
     }
 
@@ -343,6 +345,10 @@ private:
         const auto first_kind = delay[1] < delay[2] ? Kind::integer : Kind::list;
         for (current = 1; current <= max_cost; ++current) {
             stats.cost = current;
+            // Keep "budget" vs "exhausted" and the reported cost stable.
+            // At its ordinary boundary no part of this layer has moved yet.
+            if (pending && stats.attempts == limit && current > delay[0] &&
+                !(*pending)[current - delay[0]].empty()) throw BudgetSpent{};
             if (pending && current > fast) {
                 if (current > slow) promote(current - slow);
                 if (fast != slow) promote(current - fast, first_kind);
@@ -934,7 +940,6 @@ private:
         // stay available to backward queries, even on the last forward layer.
         auto& proposals = (*pending)[cost];
         if (proposals.empty()) return;
-        if (stats.attempts == limit) throw BudgetSpent{};
         std::size_t remaining = 0;
         for (std::size_t j = 0; j < proposals.size(); ++j) {
             deadline.tick();

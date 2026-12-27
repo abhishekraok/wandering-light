@@ -77,6 +77,40 @@ def test_join_can_complete_a_delayed_integer(inverses, attempts, joins, early):
         assert row["early_joined"] is early
 
 
+@pytest.mark.parametrize(
+    ("words", "shown", "limit", "reason"),
+    [
+        # The ordinary check is exactly at the end of the chart.
+        (
+            [Word("zero", "", 3, ("0",), False), ADD._replace(cost=157)],
+            "(5)",
+            1,
+            "budget",
+        ),
+        # The zero was affordable before the last attempt. Its delayed
+        # evaluation at 160 must not turn exhaustion into a budget stop.
+        (
+            [
+                TAIL._replace(cost=3),
+                Word("cons", "li", 4, ("cons",), False),
+                Word("zero", "", 153, ("0",), False),
+                Word("one", "", 159, ("1",), False),
+            ],
+            "5",
+            2,
+            "exhausted",
+        ),
+    ],
+)
+def test_delay_preserves_unsuccessful_termination(words, shown, limit, reason):
+    for by_type in (False, True):
+        solver = Solver(words, lazy=True, delay_by_type=by_type)
+        result = solver.solve((shown,), ("99",), attempts=limit)
+        assert result["termination"] == reason
+        assert result["attempts"] == limit
+        assert result["cost"] == 160
+
+
 def test_delay_requires_lazy_search_without_a_join_clock():
     with pytest.raises(ValueError, match="lazy"):
         Solver([INC], delay_by_type=True)

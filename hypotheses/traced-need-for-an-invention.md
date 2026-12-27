@@ -195,3 +195,37 @@ simultaneous removal or smaller deployment was
 tested. See `launch/nep.py`, `nep-ranks.json`,
 `nep-effects.json` and `nep-score.log`.
 2026-12-27 Pacific.
+
+### Can solving one problem require two independently useful inventions?
+
+Hiding a name can [leave a useful answer](traced-learning-from-callers.md#the-public-repair-solver-saves-both-time-and-errors).
+A stronger test of composition asks whether a
+learner ever needs **both** of two functions where
+practice provided no example of their joint use.
+
+* Reuse the original single-deletion interventions
+  on held-out training. Count each request in each
+  practice order once. Among correct submissions using
+  two or more distinct inventions, identify those
+  that fail when either one of a pair is removed
+  separately. Require success if its matched unused
+  function is removed instead. Repeat at the larger
+  cap. These events depend on search and its budget.
+  An alternative policy could solve without either.
+* Expand every submitted practice solution to the
+  base vocabulary. Credit every matching occurrence
+  of a typed pattern, even if it was never called
+  by name. Check that every invention has support.
+  A pair is new across sources when no originating
+  program supplied both patterns, even in different
+  solutions. Also pool all orders on the same side
+  of the split for a stricter test.
+* Report the share of all requests and of correct
+  multiple-invention answers, with intervals by
+  generating source. Expect such a pair in at least
+  one ordinary answer, but less than 1% of all
+  requests. If so, inspect a surviving example
+  with extra search. Otherwise distinguish rare
+  co-use from frequent substitution. No training,
+  timing, dev or locked test. Prefix `nej`.
+  2026-12-27 Pacific.

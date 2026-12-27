@@ -1031,3 +1031,45 @@ will come from the public comparison. Compare
 to unmodified scheduling in the same build and
 report order sensitivity and errors. Prefix
 `tld`. 2026-12-27 Pacific.
+
+## The public implementation preserves the trained solver
+
+The paired public runs reproduced the archived
+programs and grades. Practice and deployment at
+the original limits saved 10.87% of job CPU and
+8.45% elapsed. At 150k the gains were 6.47% and
+4.56%. At 175k the two clocks were
+1.44% and 0.39% under budget. That narrow elapsed
+margin had the opposite sign in the pilot. All
+orders fit at 175k in this run. The solve gain
+was 0.36 points [0.17, 0.57], to 75.81%.
+A further increase to 200k overspent both limits.
+
+See `launch/tldgrid.py`, `public-type-delays.log`,
+`tld-frozen.json` and `tld-report.json`. This
+comparison used the first public version. The
+next check covers the final stopping condition.
+2026-12-27 Pacific.
+
+### Budget checks near the final price
+
+Review identified an artificial case in the first
+implementation. If a literal consumes the last
+attempt, the old check at its first possible use
+under the common delay may fire before the end of
+the chart. Waiting for the new delay can miss the
+check. The opposite can happen when the budget runs
+out between these two boundaries. The distinction
+is between `budget` and `exhausted` on a miss. It
+can matter to callers.
+
+Small menus reproduced both failures. Moving only
+the check back to the ordinary boundary fixed both.
+The affected solver tests passed. Rerun the full
+public comparison, including the search for the
+first overrun. Require the same programs, attempts
+and grades at matching limits in both public runs,
+along with the same savings and accuracy criteria.
+Use the smaller of the two public caps if both
+extend the previous limit. Prefix `tlq`.
+2026-12-27 Pacific.
