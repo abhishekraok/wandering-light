@@ -325,3 +325,85 @@ at service time. Report separately from ordinary PBE.
   recommending. Pair intervals by generating
   program across orders. No dev or test. Prefix
   `qan`, 2026-12-27 Pacific.
+
+## A small allowance for questions improves the current service
+
+![Learning in service with an allowance for replies](../reports/learning-value-20261221/when-a-user-can-reply.png)
+
+**On a stream where the user can supply another
+example**, asking and learning together beat both
+not learning and not asking, even giving each control
+more CPU and elapsed. There was no clear gain in
+solves from checking a second proposal over simply
+asking once. Rechecking was good at catching errors.
+These are **training stream** results with a different
+information budget from ordinary PBE. Nothing here
+gives the deployment solver access to a new label.
+
+| Learning and queries | Limit | Correct | 4+ | Wrong | Label budget used | CPU vs repeated checks | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| No learning, recheck | 25k | 65.04% | 42.13% | 8.98% | 87.50% | +29.03% | +19.76% |
+| Learn, no questions | 35k | 71.18% | 53.79% | 18.12% | 0.00% | +6.53% | +4.77% |
+| Learn, ask up front | 25k | 74.56% | 56.41% | 10.46% | 100.00% | +8.47% | +6.06% |
+| Learn, ask after first fit | 25k | 74.38% | 55.81% | 9.42% | 87.64% | −1.85% | −2.42% |
+| Learn, ask after first fit | 30k | 75.37% | 58.10% | 9.22% | 88.63% | +7.49% | +5.94% |
+| Learn, recheck | 25k | 74.87% | 56.55% | 8.26% | 94.92% | — | — |
+
+* The reference learner spent at most 95.57% of
+  the label budget in any order. At 25k it solved
+  70.89% **before** asking on the current request.
+  The solver without learning reached 61.18% before
+  asking. Giving both the same rule for questions
+  and the same label allowance resulted in different
+  actual use. With rechecks the difference was
+  +9.82 points [8.45, 11.26] after answers. These
+  solvers start with equal prices. The untrained
+  control has no handcrafted preferences.
+* At 35k without questions, the rechecking learner
+  still gained 3.69 points [2.80, 4.60] and gave
+  9.86 points fewer wrong answers [8.67, 11.08].
+  Against asking once up front it gained 0.31
+  [−0.11, 0.74] with 2.19 points fewer mistakes
+  [1.65, 2.77]. Against one check on a fit at
+  30k it lost 0.50 [0.05, 0.95] with 0.96 fewer
+  mistakes [0.48, 1.46]. Uncertainty pairs the
+  same generating program across orders. The
+  histories within each order remain dependent.
+* Replayed the pilot decisions, every learned
+  update, challenges and every grade. The label
+  charge is separate from both clocks. It excludes
+  the time a user might need to reply. See
+  `launch/qanone.py`, `launch/qangrid.py`,
+  `launch/qanverify.py`, `questions-during-service.log`,
+  `qan-plan.json` and `qan-audit.json`.
+  2026-12-27 Pacific.
+
+### Before isolating learning from a correction
+
+Try a more demanding fixed solver and a cleaner
+control for the feedback. For each fit, give both
+learners the same rule of one new random check at
+a time. One learns from the answer it returns, the
+other learns from **the very first proposal**, before
+any questions on that request, even if it is later
+rejected. Check this latter learner reproduces the
+no-question models. Keep estimates of both current
+success after interaction and the first answer before
+interaction. The latter is also a test of improvement
+from learning on past answers alone.
+
+* Contrast repeated feedback with learning only first
+  proposals. Expect little extra success from teaching
+  the corrections at fixed compute. Credit that step
+  only for at least half a point with a positive source
+  paired lower bound on **both** the first and final
+  answers and no loss on 4+. Also compare to the
+  handcrafted search with no learning and the same
+  question rule. Require a point gained with positive
+  lower bound overall and higher 4+ before claiming
+  success over prior engineering.
+* Start at 25k. Give cheaper controls more search as
+  above, adding 27.5k first for a finer comparison.
+  Check label use and fit before drawing conclusions.
+  Reuse the same training requests and replay checks.
+  No dev or test. Prefix `qap`, 2026-12-27 Pacific.

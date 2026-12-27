@@ -924,6 +924,8 @@ for a historical replay.
 | [Practice depth from submission rates](../hypotheses/traced-practice-horizon.md#the-savings-were-real-but-the-shorter-practice-lost) | `cpr-tune.json`, `cph-results.json` | `cprlearn.py`, `cprgrid.py`, `cphgrid.py` |
 | [Earlier lessons and their removal](../hypotheses/traced-teaching-by-example.md#some-lessons-depend-on-the-earlier-function) | `xbe-tune.json`, `xbj-results.json`, `xbk-results.json`, `xbl-results.json` | `xbefit.py`, `xbegrid.py`, `xbj.py`, `xbk.py`, `xbl.py` |
 | [Choosing a check for an answer](../hypotheses/traced-asking-for-feedback.md) | `qax-check.json`, `qal-audit.json`, `qal-tune.json`, `qam-results.json` | `qax.py`, `qalone.py`, `qaverify.py`, `qalresume.py`, `qamcore.py`, `qam.py` |
+| [A question after each proposal](../hypotheses/traced-asking-for-feedback.md#a-small-allowance-for-questions-improves-the-current-service) | `qan-plan.json`, `qan-audit.json` | `qanone.py`, `qangrid.py`, `qanverify.py` |
+| [Recovering missing arguments](../hypotheses/traced-learning-arguments.md) | `hpx-discovery.json`, `hpy-offers.json`, `hpy-grade.json` | `hpx.py`, `hpy.py`, `hpycheck.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

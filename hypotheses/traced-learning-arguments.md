@@ -72,3 +72,49 @@ rest. Test learning the completion procedure itself.
   under `checkpoints/learning-value-20261221/`, prefix
   `hpx` for discovery and `hpy` for transfer.
   2026-12-27 Pacific.
+
+## Recovery works but the values were already available
+
+**Do not add the inverse proposals.** On tune, the
+best possible choice between ordinary search and
+these extra programs could improve **72.16% to
+75.26%** (+3.09 points, before rounding). On 4+
+the corresponding figure is **61.95% to 63.72%**.
+Every rescue also had at least one correct proposal
+with a parameter already in the language or available
+from fixed literal inference. The upper bound beyond
+such parameters is 0.00 points on both groups. This
+does not imply that a bounded solver would actually
+find those programs with the fixed proposals.
+
+| Parameter role | Testable | All practice probes correct | At least 80% on new probes | Perfect on new probes |
+|---|---:|---:|---:|---:|
+| Primitive | 97.96% | 15.31% | 18.37% | 13.27% |
+| Learned compound | 99.22% | 27.34% | 28.91% | 25.78% |
+
+* For `y = max(xs) − p`, the learner synthesized
+  `p = max(xs) − y`. For `y = x × (p − 1)`, it found
+  `p = (y // x) + 1`, with 99.22% recovery on fresh
+  synthetic inputs. For each role, choose the proposal
+  with best recovery in practice among those passing
+  their displayed examples, breaking ties toward
+  the first. Retain by the criterion on new arguments.
+* The procedures offered a program on 42.96% of
+  tune requests. All offers survived shown-example
+  replay. With only raw inputs, the maximum extra
+  solve rate was 1.37 points and 0.00 on 4+. Adding
+  one operation gave the upper bounds above. Using
+  only primitive roles could give 2.41 points overall.
+  The contribution unique to compounds was at most
+  0.69. Some new arguments worked too, but none
+  gave an exclusive rescue. Parameters from ordinary
+  constants alone covered 2.41 points.
+* The comparison uses the first order of
+  `cpr0-25000.json` and `cpr0b100000-25000.json`.
+  The generator froze its candidate set before
+  independent grading. The control checks the
+  **availability of a value**. Choosing it could
+  still be expensive. See `launch/hpx.py`, `launch/hpy.py`,
+  `launch/hpycheck.py`, `hpx-discovery.json`,
+  `hpy-offers.json` and `hpy-grade.json`.
+  2026-12-27 Pacific.
