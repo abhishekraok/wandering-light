@@ -1327,3 +1327,30 @@ lesson teaches a basic skill.
   a covered limit in either group. Otherwise keep the
   existing course. No task deployment, dev or test.
   Prefix `xta`. 2026-12-27 Pacific.
+
+## Returning to the original actions rarely fills the gaps
+
+Open lessons include 4.76% of original actions for
+both groups. Open inventions are more common for the
+new teachers, 21.18% against 5.21%. Even so, retrying
+these with the smaller vocabulary recovers little.
+
+| Teachers | Extra search on open lessons | Limit | Attempts relative to direct | Original gain | Invention gain |
+|---|---|---:|---:|---:|---:|
+| Original | Direct | 25k | 87.05% | +1.59 points | +1.04 points |
+| Original | Counts, no calls | 25k | 87.77% | +0.79 points | +1.04 points |
+| New | Direct | 15k | 96.99% | +0.79 points | +0.35 points |
+| New | Counts, no calls | 15k | 97.10% | +0.00 points | +1.04 points |
+
+With the original teacher, counts without calls
+would also add wrong implementations on 0.79% of
+original actions. The other covered estimates added
+0.00% errors. At 25k with the new teachers, replaying
+counts would add 3.17 points on original operations
+and 3.12 on inventions but cost 109.56% of direct
+attempts. The counts comparison assumes free access
+to the price history of an independently trained
+pupil. The table estimates potential gains before
+implementation. Stop before a live run. See `launch/xta.py`,
+`xta-prefix.log` and `xta-report.json`.
+2026-12-27 Pacific.
