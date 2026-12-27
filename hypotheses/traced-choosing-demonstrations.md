@@ -358,3 +358,47 @@ Prefer the cheaper short list meeting those criteria.
 Check whether it also beats shuffled with reuse.
 If close on time, look at the phase costs before
 choosing the next step. Prefix `exf`, 2026-12-27 Pacific.
+
+## Fewer choices can cost the student a lesson
+
+| Questions | Recovery | Wrong | Proposals | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|
+| Shuffled | 80.92% | 9.18% | 100.00% | 1.412 | 1.474 |
+| Shuffled with reuse | 80.43% | 9.18% | 87.79% | 1.237 | 1.287 |
+| Next 12 with reuse | 81.88% | 7.49% | 88.97% | 1.403 | 1.468 |
+| Next 28 with reuse | 81.88% | 7.73% | 89.23% | 1.589 | 1.649 |
+| Entire pool with reuse | **83.09%** | **6.76%** | 88.54% | 4.314 | 4.452 |
+
+Proposals are relative to the ordinary shuffled
+student. Times are median seconds. The short lists
+improved on both shuffled means but lost to
+ordinary shuffled in the middle order. The cheaper
+list took 0.228 CPU seconds to answer possible
+questions, versus 3.133 on the whole pool.
+Neither clears the recovery screen. All overlapping
+choices and answers reproduced the earlier run.
+Independent replay agreed. See `launch/exfjob.py`,
+`launch/exfgrid.py`, `launch/exfcheck.py`,
+`exf-frozen.json`, `exf-report.json`,
+`short-list.log` and `exf-check.log`.
+2026-12-27 Pacific.
+
+### Before keeping the full predictions inside the interpreter
+
+The chooser needs to know which programs agree.
+Instead of transferring and reconstructing each
+predicted value, let the interpreter assign equal
+values the same identifier. Pass just these
+identifiers to the chooser. Convert an actual
+teacher reply to an identifier only after choosing
+the question. Keep the existing interpreter limits
+and the full pool with direct admission. Verify
+equality on every prediction, choice and resulting
+program against the previous implementation.
+
+I expect a saving of at least 80% in the selection
+phase. Require the previous time screen for the
+whole job to justify new teachers. Use the same
+timing protocol with both shuffled controls. Hold
+the full-pool decisions fixed. Prefix `exg`,
+2026-12-27 Pacific.
