@@ -77,3 +77,58 @@ Can we combine the advantages?
   Training only, no dev or locked test. Prefix
   `wns` in `checkpoints/learning-value-20261221/`.
   2026-12-27 Pacific.
+
+## Contradictions suggest useful experiments, but the linear solver already covers the wins
+
+Choosing the continuation that separates the most
+conflicting histories raises the share with a
+deterministic training update from 48.39% to **76.61%**.
+Solving for that update is harder. The improvement
+after all checks is **3.23 points**. No additional
+procedure passes that neither prior learner covered.
+
+| State | Deterministic on practice | Program found | Passes wider selection | Fresh ordinary | Also repeated and alternating |
+|---|---:|---:|---:|---:|---:|
+| Answer only | 48.39% | 41.13% | 40.32% | 40.32% | 39.52% |
+| First available | 62.90% | 45.16% | 44.35% | 44.35% | 41.94% |
+| Random, mean | 63.71% | 44.35% | 43.55% | 43.55% | 41.13% |
+| Separate conflicts | 76.61% | 45.97% | 45.16% | 45.16% | 42.74% |
+| Prior singleton | | | 42.74% | 42.74% | 41.94% |
+| Prior linear | | | 53.23% | 53.23% | 47.58% |
+
+The first four all see the raw item and the answer
+on that item alone. The extra predictions add
+3.23 points on top of both. Separating conflicts
+beats random by 1.61 points and the first available
+by 0.81. With the prior linear predictions first
+and singleton updates second, the total passing all
+fresh checks stays at 55.65% even after adding the
+new transitions. No service test. The stricter
+check includes streams twice as long as in the
+earlier timing comparison.
+
+The first run stopped before learning because the
+public teaching interface only installs unary or binary
+functions. Used the same single-lesson search with
+the larger input tuple, without installing the result.
+No change to the public interface. See
+`launch/wns-original.py`, `wns-learn.log`,
+`launch/wns.py`, `launch/wnscheck.py`,
+`wns-frozen.json`, `wns-report.json` and
+`distinguishing-histories-retry.log`.
+2026-12-27 Pacific.
+
+### Before explaining the transfer and the failures
+
+On the same frozen streams distinguish disagreements
+on defined inputs, missing teacher answers, missing
+student answers and extra student answers. Recheck
+mismatches in the independent interpreter and inspect
+whether the failure occurs within the first 16 steps.
+Do not relax the original recovery criterion.
+Two accepted programs suggest a product of recent
+inputs and a rounding of the length. Check the
+interpretation of the learned coordinates on fresh
+prefixes, plus short concrete illustrations.
+This is a post hoc explanation only. Prefix `wnt`,
+2026-12-27 Pacific.
