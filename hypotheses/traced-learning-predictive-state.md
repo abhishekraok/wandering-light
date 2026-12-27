@@ -2162,3 +2162,85 @@ distinctions cheaply.
   data efficiency diagnostic. Full replay in
   Python could spend more time than it saves.
   No dev or test. Prefix `wrf`. 2026-12-27 Pacific.
+
+## Replaying the paid inputs can expose a missing state
+
+**On the extra stack procedures, replay erased a
+0.76 point deficit.** The learner reused inputs it
+had already asked about. When its sequential
+predictions disagreed with their answers, it
+retried with the full table. The cheaper check
+of the outputs on the original prefixes alone
+missed the distinction.
+
+| Procedure source | Full | Sparse | Random retry | Replay and retry | Retried | Distinct inputs used | Calls including repeats |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Stack | 53.23% | 53.23% | 53.23% | 53.23% | 2.69% | 32.38% | 35.37% |
+| Other stack orders | 31.82% | 31.06% | 31.16% | 31.82% | 1.52% | 34.11% | 36.09% |
+| Python numbers | 38.10% | 38.10% | 38.10% | 38.10% | 10.05% | 44.05% | 50.13% |
+| Python text | 71.88% | 71.88% | 71.88% | 71.88% | 18.75% | 32.31% | 39.18% |
+
+* Recovery matched full discovery procedure by
+  procedure. Costs are relative to the full fit,
+  averaged over the draws. Random retry gets
+  the same probability of retry among successful
+  initial fits in expectation. The earlier stack
+  and Python misses also both recovered. Retrying
+  those cases in isolation used more distinct
+  inputs than starting with the full table.
+* Evidence of a fresh repair is narrow. It came
+  from a single input draw on other stack
+  procedures with new practice response patterns,
+  still from the same training corpus. In the
+  other populations, the new probes left no
+  lost recovery to fix. On text, retries increased
+  the distinct input budget from 14.07% to 32.31%
+  without any additional recovery. Treat this as
+  a diagnostic. It does not establish that
+  replaying everything is worth the time.
+
+See `launch/wrf.py`, `replay-paid-inputs.log`,
+`wrf-results.json`, `cpr1-25000.json` and
+`cpr2-25000.json`. 2026-12-27 Pacific.
+
+### Does each coordinate really predict its continuation?
+
+Test an internal consistency check that needs
+only the basis and compiled machine. Let H be
+the table on pivot histories and suffixes.
+Running each pivot history should give the
+**entire** corresponding row of H as the state.
+If coordinate j predicts suffix s, applying
+the transitions for s to an arbitrary state
+and reading the first coordinate should return
+the original coordinate j. Check this by
+multiplying the first unit column backwards
+through s and comparing it with unit column j.
+Use exact integer products and denominators.
+When H is invertible, testing on its rows would
+suffice by linearity. This condition alone
+cannot validate an unseen input, or guarantee
+integral intermediate states on every future
+sequence.
+
+* Use either failed identity to request a full
+  fit from the same teacher. Compare to each
+  identity alone, replay of the pivot grid only
+  and replay of every paid query. Record the
+  alternatives on each case. No new teacher
+  questions to decide. Keep the last study's
+  accounting. Revisit the earlier failures and
+  use three fresh draws from 96100 in steps of
+  100 on all the preceding populations.
+* Predict the combined check catches all earlier
+  repairable losses. Check for any new losses
+  relative to full discovery, and whether it
+  requests fewer dense retries than replaying
+  everything. Retain a compact check for timing
+  only if it catches the earlier cases, uses
+  fewer than half the distinct questions of
+  full discovery everywhere and loses no fresh
+  recoveries. Compare workloads using the
+  number of symbol steps needed for each
+  decision. No dev or test. Prefix `wrg`.
+  2026-12-27 Pacific.
