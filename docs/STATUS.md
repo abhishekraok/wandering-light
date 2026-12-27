@@ -234,8 +234,9 @@ Extending to 500k there did not buy more solves.
    cost a solve in 8.22% of tests on correct
    answers, compared to 0.00% for a similar
    unused function. Most lost solves involved
-   composition. Test whether the learner can
-   identify these functions during practice.
+   composition. [Counting parent operations](../hypotheses/traced-need-for-an-invention.md#predicting-the-loss-from-practice-alone)
+   during practice did not reliably improve on
+   compression as a way to anticipate those losses.
    Try teaching with alternative encodings found in
    the same computation. Compare with recoding the
    original program and with more ordinary search.

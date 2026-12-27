@@ -161,3 +161,37 @@ and with the original compression score.
   to try the new ranking in search. Otherwise keep
   the existing compression rule. Prefix `nep`.
   Training only, 2026-12-27 Pacific.
+
+## Predicting the loss from practice alone
+
+| Ranking at half size | Uses covered | Losses covered | With 25% extra proposals | Repairs covered |
+|---|---:|---:|---:|---:|
+| Random expectation | 50.00% | 50.00% | 50.00% | 50.00% |
+| Original compression | 72.07% | 73.78% | 73.03% | 61.54% |
+| Different parent contexts | 72.75% | 76.83% | 76.32% | 59.62% |
+| Internal occurrences | 72.91% | 76.22% | 75.66% | 61.54% |
+| Total occurrences | 75.48% | 76.22% | 75.66% | 55.77% |
+| Longer definitions first | 51.85% | 59.76% | 62.50% | 76.92% |
+| Called in last block | 77.53% | 77.44% | 78.95% | 75.00% |
+
+Losses and repairs refer to originally correct
+and incorrect answers respectively that changed
+grade when that function was removed. Each use
+counts once per function in a submitted answer.
+At half size, counting different parent contexts
+improves coverage of losses by 3.05 points
+[−6.32, 12.79] over the original rank. The
+differences by order are +1.75, −3.64 and +11.54.
+Counting internal uses gives +2.44 [−6.82, 11.92].
+
+At quarter size, the original rank covers 57.32%
+of losses, versus 53.66% by parent contexts,
+55.49% by internal uses and 57.93% by recent
+calls. A pattern can appear in a submission
+without an explicit call after expanding the
+whole expression. Only the last row requires
+explicit use. Keep the original ranking. No
+simultaneous removal or smaller deployment was
+tested. See `launch/nep.py`, `nep-ranks.json`,
+`nep-effects.json` and `nep-score.log`.
+2026-12-27 Pacific.

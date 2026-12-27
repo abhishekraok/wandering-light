@@ -814,3 +814,40 @@ See `launch/kvsgrid.py`, `verified-backward.log`,
 `kvs-frozen.json` and `kvs-report.json`. Replayed
 training and deployment independently. Intervals
 pair by source program. 2026-12-27 Pacific.
+
+### Can an earlier failed request reject a later one immediately?
+
+The solver now defers most work on candidate inputs
+until a backward step asks for them. The step still
+computes its request on all examples if the first
+answer looks possible. Can failed requests teach
+the solver to stop generating later requests sooner?
+This is a small test of [approximate membership](https://doi.org/10.1145/362686.362692)
+as an index built while doing other work. Allow
+false positives. A negative needs to be conclusive.
+
+* For each observed first result, accumulate a bit
+  mask of possible second results from complete
+  operands. Add the second result for each pending
+  operand when it first leaves its original queue,
+  including any materialized by another query.
+  Only after the queue is empty may an unset bit
+  reject a new pair. Restrict this shortcut to
+  synthesized backward rules with at least three
+  examples. Keep charging for each proposal.
+* On training tune use the frozen ungraded 25k
+  policy, learned inverse rules, 10% backward
+  search, lifting, caching and on-demand refinement.
+  Compare production, an unchanged private copy,
+  a 64-bit mask and a 256-bit mask on the second
+  result. Use fresh processes, prebuilt executables,
+  rotated trials, 10k and 100k. Require identical
+  choices, attempts and independently replayed
+  grades. Report executions, search CPU, job CPU,
+  elapsed and peak memory.
+* I expect modest savings at 100k. Advance only
+  with at least 5% savings on search CPU and 3%
+  each on both job clocks there over production,
+  also beating the unmodified copy. Precedence
+  for the smaller mask. No dev or test.
+  Prefix `npd`. 2026-12-27 Pacific.
