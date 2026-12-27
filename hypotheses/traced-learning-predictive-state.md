@@ -419,3 +419,79 @@ with integer answers, and our checks are finite.
   procedure to trust, and report any attrition
   after passing practice. Prefix `wac`.
   2026-12-27 Pacific.
+
+## Small tables work when the learner can ask again
+
+**Start small, then add tests from examples the
+learner got wrong.** On the stack programs this
+recovered the full table's 53.23% with 51.98%
+fewer teacher queries. On Python procedures it
+reached 50.00% vs 51.58% with 82.08% fewer queries.
+Keeping the initial table fixed worked poorly.
+
+| How to choose contexts | Stack recovery | Queries vs full | Python recovery | Queries vs full |
+|---|---:|---:|---:|---:|
+| Full table | 53.23% | 100.00% | 51.58% | 100.00% |
+| Small fixed table | 19.35% | 31.45% | 4.21% | 8.68% |
+| Expand from random examples of matching length | 52.42% | 50.67% | 47.37% | 19.02% |
+| Expand from the mistake | 53.23% | 48.02% | 50.00% | 17.92% |
+| Earlier singleton updates | 42.74% | — | 39.47% | — |
+
+Each comparison counts unique sequences sent
+to each teacher including the practice tests,
+excludes evaluation and requires all test prefixes
+to be correct. Weighting each query by length,
+the active learner used 46.02% and 24.96% of
+the full table's work. Neither metric measures
+total time. The singleton comparison uses the
+earlier learners which had a different query
+protocol.
+
+* Choosing the exact failure missed the target
+  of three points over random expansion on both
+  machines. The largest difference was on the
+  Python text procedures, 75.00% vs 67.19%. Here
+  the full table reached 78.12%. The active
+  learner used 10.91% of the queries. On lists
+  and tuples both expansion rules reached 37.30%
+  vs 38.10% with the full table.
+* The active learner fit 54.03% in practice on
+  stack, 55.26% on Python. The rates on new
+  sequences over familiar symbols were 53.23%
+  and 51.58%. The last test for numeric inputs
+  allows new queries in the chosen contexts for
+  unfamiliar integers. For text it tests new
+  sequences over the original alphabet. This
+  is one draw. Testing a larger fixed table at
+  comparable cost could change the conclusion.
+
+See `launch/wac.py`, `wac-transfer.log` and
+`wac-results.json`. 2026-12-27 Pacific.
+
+### Before comparing with a more serious fixed choice
+
+Use the same frozen functions. Shuffle the original
+practice streams in four new orders. The first
+two distinct symbols determine the initial table.
+Keep the original active refinement and random
+expansion controls. As alternatives, take random
+**prefixes and suffixes of practice sequences**
+without looking at errors. Keep the initial
+contexts and use up to 4, 8, 12 or 16 on
+each axis plus the empty suffix. Draw a prefix
+length uniformly from one to the full practice
+length and use independent sequences for each
+axis. Ignore duplicates. Use a fresh fixed
+panel of each earlier kind for all orders.
+
+Compare costs and recovery averaged over orders.
+Keep the largest fixed size with no more queries
+and the smallest one covering the active query
+cost. Check individual orders and the text subset
+as well. I expect an appropriately sized fixed
+table could match the active one within two points.
+If it does, prefer that simpler method at the
+same cost. In particular, do not credit the
+benefit to counterexamples solely because the
+large initial table was wasteful. Prefix `wad`.
+2026-12-27 Pacific.
