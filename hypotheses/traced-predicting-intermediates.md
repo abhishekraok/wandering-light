@@ -222,3 +222,51 @@ also create extra combinations to search.
 See `launch/lmpslow.py`, `launch/lms.py`,
 `launch/variable_fit.py`, `lmp-serial.log` and
 `lmp-reference.json`. 2026-12-26 Pacific.
+
+## Before inserting a predicted result in a live search
+
+A shortcut can shorten a good answer while making
+it compete with many new bad ones. Use the [full
+delayed solver](traced-retiring-functions.md#replacing-unused-operations-loses-answers-on-longer-searches)
+from the menu comparison on tune. Refit the same
+predictors on its visible submissions. Check the fast
+probe against individual calls and the previous price
+diagnostic. Count all learning and probing time
+separately.
+
+* Execute the same shortlist and apply the same
+  exclusions. Select up to four different extra
+  columns by the combined score. Also try the
+  highest-scoring column alone. Compare both to
+  ranking the survivors by the earlier recipe
+  probabilities, by the value model alone and with
+  value scores shuffled within the request. Fix
+  prices from the original question. Make a new
+  column as cheap to read as an original input.
+  Replace every read in an answer with its actual
+  expression before grading. Check expansion,
+  work limits and independent grades.
+* Compare at 10k and 100k with unmodified search,
+  identical practice history. Prefer four then one.
+  Screen on a half point gain on average with positive
+  4+ overall, no loss above half a point at either
+  limit and at least a quarter point vs filtering
+  and vs shuffling. Test the combined score and then
+  values alone. Require the solver to use the added
+  inputs in new successes.
+* For qualifying rules give unmodified search 10%,
+  25%, 50%, 100% and repeated doubling until CPU
+  and elapsed cover, charging all extra costs. If
+  a positive solve difference remains, repeat on
+  excluded training sources across folds and orders,
+  requiring a source-paired positive 95% lower bound
+  before advancing. No dev or locked test. Prefix
+  `lml`. 2026-12-26 Pacific.
+
+The fast evaluator has now reproduced every probe in
+the earlier diagnostic, including failures. All fitted
+arrays and price summaries in `lmp-results.json`
+match `lmp-reference.json` exactly. See
+`launch/lmp.py`, `launch/lmpbatch.py`,
+`launch/lmp-src/probe.cpp` and `lmp-analysis.log`.
+No live scoring on tune yet.

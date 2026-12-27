@@ -123,3 +123,95 @@ pair as well. Require the same decisions on the
 lessons and the same outcomes from native evaluation.
 Use only the corrected checks for the original
 decision. Prefix `xfs`.
+
+## A pupil can reconstruct the functions responsible for most later calls
+
+![Learning invented functions through demonstrations](../reports/learning-value-20261221/teaching-a-function.png)
+
+**Interactive lessons recovered 78.12% of functions,
+accounting for 90.43% of learned calls in correct
+solutions on excluded training groups.** The pupil
+used 80.46% fewer demonstrations than the longer
+fixed lesson, with similar work in search. With an
+equally short fixed lesson the recovered functions
+accounted for only 76.14% of calls. There is no solve
+or cost advantage established yet.
+
+| Lesson | Admitted | Agree when admitted | Recovered | Later call coverage | Attempt budget used |
+|---|---:|---:|---:|---:|---:|
+| Ask for counterexamples | 78.47% | 99.56% | 78.12% | 90.43% | 34.69% |
+| Fixed | 76.04% | 99.54% | 75.69% | 88.45% | 33.90% |
+| Fixed at interactive length | 67.01% | 99.48% | 66.67% | 76.14% | 29.05% |
+
+* **Example.** The teacher used `multiply(2,x)`.
+  The pupil returned `add(x,x)`. It also replaced
+  `multiply(x,x)` by `square(x)`. Across admitted
+  interactive lessons 90.71% of the expression trees
+  were identical up to argument order on commutative
+  operators. Only 2.65% had shorter executable bodies.
+  This is primarily reconstruction in a common language.
+* Assessable functions and teachable functions each
+  cover 99.65% of the exports. Every admitted function
+  had adequate assessment. Agreement on successful
+  calls and agreement including failures were equal at
+  the precision shown. Coverage weights use archived
+  correct solutions, separate from all demonstrations.
+  Finite panels test small arguments. Unlike an exact
+  proof they can miss a difference on a new input.
+* The repeated native lessons and assessment results
+  were unchanged. The corrected bounded Python replay
+  agreed on successes and failures for teachers and
+  accepted proposals, and ordinary full-program grading
+  confirmed successful results. See `launch/xfs.py`,
+  `xfs-teaching.log`, `xfs-diagnostic.json` and
+  `launch/plot-teaching-a-function.py`. Training only,
+  order zero across folds. 2026-12-26 Pacific.
+
+## Before deploying the pupil's implementations
+
+Use the live [tune comparison](traced-retiring-functions.md#replacing-unused-operations-loses-answers-on-longer-searches)
+with exactly the same 25k practice stream. That
+learner exports both the policy learned on primitive
+operations and the policy that also knows its new
+functions. Teach the functions interactively as
+above. Never filter using the fresh assessment or
+the upcoming requests. Keep the pupil's first
+implementation that passes teaching even when it
+differs on other inputs.
+
+* **Transfer only the function by example.** Keep
+  the primitive policy. Learn the extra bodies from
+  the demonstration channel alone. Give each accepted
+  function an initial log score of −6.5 (the ordinary
+  default price of 13) plus the average contextual
+  score of its pupil-side operations. Normalize over
+  all choices. This uses the [inheritance rule](traced-first-prices.md#inheriting-context-gets-close-to-learning-it-from-examples)
+  without support counts. The pupil already has the
+  primitive policy from the same experience. The only
+  *new* information is the ordered lessons and argument
+  kinds. This is not transfer to an empty solver.
+* **Isolate implementation.** Also give the pupil
+  the exact fitted price parameters for accepted
+  operations, comparing to the same subset of the
+  original code at identical prices. Remove missing
+  functions from the normalization. Compare to the
+  complete source library and the matching solver
+  without extra operations. Verify all action orders,
+  replay examples and independently grade every answer.
+* Screen at 10k and 100k deployment on training tune.
+  Advance the example-only rule first, then the one
+  with prices, if average gain over primitive prices
+  is at least half a point with positive 4+, no loss
+  overall at either cap and at most half a point lost
+  on average vs complete original functions. Require
+  actual use on correct answers. To count a solve
+  improvement include teaching, fitting, practice and
+  execution at 100k on held-out training groups.
+  Charge the source the same practice to isolate the
+  cost of handoff. Compare to primitive prices with
+  10%, 25%, 50%, 100% and doubling extra search until
+  both clocks cover. Before considering dev require
+  at least half a point gain with a positive paired
+  95% lower bound and positive 4+ at covered cost
+  over three orders. Measure lost or changed answers
+  explicitly. Prefix `xft`. 2026-12-26 Pacific.
