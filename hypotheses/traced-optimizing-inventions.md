@@ -254,3 +254,45 @@ misleading.
   static frequencies, charging for profiling and
   compilation. No dev or test. Prefix `opq`.
   2026-12-26 Pacific.
+
+## Straight-line calls account for little of the job
+
+![Call time as a fraction of whole deployment CPU](../reports/learning-value-20261221/cost-of-short-code.png)
+
+**Stop before compiling short sequences.** At 100k,
+functions made of multiple primitive instructions
+without control or quotation accounted for 21.81%
+of uncached calls and an estimated **1.59% of total
+CPU**. Even including the timer cost gave 6.96%.
+A compiler would still have to execute the value
+operations.
+
+| Whole body on a transition miss | Tune at 10k | Tune at 100k |
+|---|---:|---:|
+| Single primitive | 0.97% | 1.68% |
+| Multiple primitives | 1.09% | 1.59% |
+| Control or quotation | 30.15% | 51.85% |
+
+These are medians of separate estimates. CPU from
+argument placement to the end of the call is divided
+by whole uninstrumented deployment CPU, including
+grading. Memo lookup and insertion are outside the
+sampled call. Nested execution belongs to its caller.
+Control or quotation is a broad category. It includes
+work on the underlying values as well as dispatch.
+It gives no estimate of what part can be optimized.
+
+Used deterministic random sampling per visible request
+with three seeds. Subtracted an adjacent empty
+thread-clock interval, with randomized placement.
+The range for the multi-instruction estimate at
+100k was 1.10% to 1.89%. Total CPU for instrumented
+deployments differed by +1.26% at 10k and −0.76% at
+100k at the median. Short durations and timing noise
+limit precision. Checked every path, execution count
+and grade against stock and independently replayed the
+answers. See `launch/opq-src/`, `launch/opqentry.py`,
+`launch/opqgrid.py`, `opq-profile.json`,
+`straight-sequences.log` and `launch/plot-cost-of-short-code.py`
+under `checkpoints/learning-value-20261221/`.
+2026-12-26 Pacific.
