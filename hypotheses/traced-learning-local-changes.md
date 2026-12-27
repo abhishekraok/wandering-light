@@ -685,3 +685,45 @@ without knowing the meaning of the procedure?
   with known errors. No deployment on the locked test.
 
 Prefix `wxz`. 2026-12-27 Pacific.
+
+## The learned change saves more time after sharing the inputs
+
+**Sharing inputs and execution is the larger gain.**
+A grouped direct run saved 72.71% CPU and 72.81%
+elapsed compared with the [independent calls](#predicting-values-pays-with-independent-stack-calls).
+Learning one common change per column then saved
+**another 17.01% CPU and 16.82% elapsed** while
+returning every answer identically in these runs.
+The earlier reliability caveat still applies.
+
+![Cost of producing every answer in a grid](../reports/learning-value-20261221/paying-for-a-table.png)
+
+| Method for stack programs | CPU seconds | Elapsed seconds | Peak MiB |
+|---|---:|---:|---:|
+| Earlier direct probe | 20.02 | 20.58 | 198.83 |
+| Share input objects, evaluate separately | 11.17 | 11.53 | 192.52 |
+| Also batch programs | 5.46 | 5.59 | 230.84 |
+| Batch and predict | 4.53 | 4.65 | 212.99 |
+
+* The batch API with shared input objects saved
+  44.19% CPU and 43.97% elapsed even when evaluating
+  one program at a time. That comparison changes
+  both the interface and preparation of values.
+  Grouping by input signature shares the encoding
+  and native execution setup too. The experiment
+  does not isolate each contribution separately.
+* Held inputs, decisions, number of distinct
+  requests paid per program, and every ordered
+  answer digest matched the independent audit
+  for the corresponding strategy. CPU savings from
+  prediction ranged from 16.75% to 19.49%, elapsed
+  from 16.75% to 19.45%. Checks specific to each
+  learner can break a large batch into smaller jobs.
+  Each failed learner used direct calls for only
+  its remaining inputs. This result concerns a grid
+  of requests to programs that have already been
+  discovered, separate from solving a new PBE task.
+
+See `launch/wxybank.py`, `launch/wxyjob.py`,
+`launch/wxygrid.py`, `wxy-results.json` and
+`sharing-table-inputs.log`. 2026-12-27 Pacific.

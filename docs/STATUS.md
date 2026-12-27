@@ -340,8 +340,10 @@ reproduced the archived programs and grades.
    sharply reduces the cost of extending a rule for
    title case. [Testing on new cells](../hypotheses/traced-learning-local-changes.md#testing-predictions-on-new-rows-and-columns-catches-most-errors)
    caught most errors on arbitrary functions, but
-   Python case tests escaped. Measure time including
-   training, challenges and direct fallback.
+   Python case tests escaped. [Batching and learning the change](../hypotheses/traced-learning-local-changes.md#the-learned-change-saves-more-time-after-sharing-the-inputs)
+   cut CPU by another 17.01% and elapsed by 16.82%
+   over batching alone on stack. Use direct execution
+   for Python. Check for rare interactions.
 
 Use training-only tune for screening. For claims, pair
 by generating program across orders, give the cheaper
