@@ -670,3 +670,69 @@ clocks per presentation order and teacher to carry
 over a compute claim for that budget. No new
 selection on the grades. Prefixes `clp`, `clq`,
 `clr`. 2026-12-27 Pacific.
+
+## The public implementation preserved every decision
+
+The [documented API](../docs/GUIDE.md#learn-a-missing-function-from-its-callers)
+at `af64acf` reproduced the components, full programs,
+cache choices, attempts and grades. This includes
+all of the uncertainty about generalization. Equal
+answers are expected because the program inputs,
+orders and limits are identical. The new measurement
+is the cost with parsing, invocation checks and replay
+in the public implementation.
+
+| Teacher | CPU saved at 25k | Elapsed saved | CPU saved at 37.5k | Elapsed saved |
+|---|---:|---:|---:|---:|
+| First | 16.46% | 16.68% | 7.13% | 7.61% |
+| Second | 21.52% | 21.41% | 12.32% | 12.33% |
+| Third | 17.07% | 16.97% | 3.71% | 3.86% |
+
+Savings use medians against independent 25k.
+Both budgets fit per order. The caller can now
+pass a different surrounding program per example.
+No changes to default search or the grader.
+
+See `launch/clpjob.py`, `launch/clpgrid.py`,
+`launch/clncheck.py`, `launch/public-callers.sh`,
+`public-callers.log`, `clp-frozen.json`,
+`clq-frozen.json`, `clr-frozen.json`,
+`clp-transfer.json`, `clq-transfer.json` and
+`clr-transfer.json`. 2026-12-27 Pacific.
+
+### Can the caller identify the function without a name?
+
+A stable name conveys which lessons belong
+together. Can execution replace that advice?
+On the same streams strip all names from the
+solver input. Try any previous component of
+the right argument types, most recent success
+first. Accept only by replay. Compare with
+a separate memory per surrounding program,
+independent search and the named learner.
+Share by exact prefix and suffix for the
+separate memories. Neither anonymous learner
+sees any identifier for the missing function.
+Preserve supplied syntax, signature, orders
+and budgets. Log the first matching candidate
+and audit its earlier occurrence after inference.
+
+* Compare at 25k. Predict the broad memory
+  will save CPU and elapsed over independent
+  search in every order and the solve rate
+  will be within half a point of named reuse
+  for each teacher on average. A caller with an
+  uninformative suffix could accept an unrelated
+  function. Check how often a reused body had
+  already answered a request with the same name.
+  Check wrong submissions and gains on unseen
+  caller shapes for repeated names.
+* Test broad reuse at 37.5k too. Require positive
+  mean gains on every stream with no increase
+  in wrong submissions versus independent 25k,
+  under both clocks per order, before pursuing a
+  longer search. Use the same paired intervals.
+  Broad reuse can connect different names so
+  the interval is descriptive for these fixed
+  histories. No dev or test. Prefixes `cls`,
+  `clt`, `clu`. 2026-12-27 Pacific.

@@ -1315,6 +1315,7 @@ for a historical replay.
 | [Learning a hidden function through the programs that call it](../hypotheses/traced-learning-from-callers.md#matching-average-recovery-without-intermediate-answers) | `clf-report.json`, `clg-report.json`, `clh-report.json`, `cli-disjoint.json` | `clasketch.py`, `cle.py`, `clfnative.cpp`, `clfgoal.py`, `clfcheck.py`, `cli.py` |
 | [Trying the reconstructed functions on ordinary requests](../hypotheses/traced-learning-from-callers.md#the-recovered-library-retains-less-than-half-the-gain-on-ordinary-synthesis) | `clj-frozen.json`, `clj-report.json` | `cljprep.py`, `cljstudent.py`, `cljgrid.py`, `cljread.py` |
 | [Repair from whole-program answers](../hypotheses/traced-learning-from-callers.md#reusing-functions-saved-time-across-teachers) | `cll-transfer.json`, `cln-transfer.json`, `clo-transfer.json`, `clm-assessment.json` | `clkjob.py`, `cllgrid.py`, `clngrid.py`, `clncheck.py`, `clm.py` at `971dce6` |
+| [Public repair solver](../hypotheses/traced-learning-from-callers.md#the-public-implementation-preserved-every-decision) | `clp-transfer.json`, `clq-transfer.json`, `clr-transfer.json` | `public-callers.sh`, `clpjob.py`, `clpgrid.py`, `clncheck.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
