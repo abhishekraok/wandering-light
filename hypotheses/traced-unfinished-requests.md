@@ -137,3 +137,75 @@ how to allocate work over developing another learner.
 This is a mechanism test on the same mining streams,
 with no use of grades in search. No clock claim. Private
 prefix `ua` in the same directory.
+
+## The same retry solves more after learning
+
+![Early and late policies on the same requests](../reports/learning-value-20261221/later-experience.png)
+
+**Later experience matters even when the old policy gets
+more attempts.** For each originally deferred question
+restore the prices and functions from when it arrived.
+Rerunning that learner at 25k reproduced the original
+decision, attempts and execution counts. The same requests
+with the same 50k retry went from **9.87%** with that
+learner to **25.20%** with the final one. That is +15.33
+points [11.50, 19.39] on the deferred questions.
+
+| Policy on retry | Retry cap | Solve among deferred | Wrong among deferred | Solve overall | Wrong overall |
+|---|---:|---:|---:|---:|---:|
+| At arrival | 25k | 0.00% | 0.00% | 70.37% | 17.45% |
+| At arrival | 50k | 9.87% | 8.80% | 71.57% | 18.53% |
+| At arrival | 75k | 15.73% | 11.73% | 72.28% | 18.88% |
+| After learning | 25k | 19.07% | 8.80% | 72.69% | 18.53% |
+| After learning | 50k | 25.20% | 12.00% | 73.44% | 18.92% |
+
+* Across the job, 50k vs 50k gave +1.87 points
+  [1.37, 2.40] overall and +3.32 [2.22, 4.52] on 4+.
+  Gains by order were +2.34, +1.70 and +1.56.
+  The first half gained 2.63 [1.86, 3.45] and the last
+  half 1.10 [0.67, 1.58]. Calls to learned functions
+  appeared in 28.38% of new solves before and 61.90%
+  after learning.
+* Giving the original policy an extra 25k still leaves
+  +1.12 [0.69, 1.57] for the 25k final retry and +1.15
+  [0.70, 1.62] for 50k. This measures the effect of
+  learning with the first pass and deferral decisions
+  fixed. Use the live comparison above for time savings.
+* Only first submissions updated the model. Checked
+  update histories and final arrays. Audited programs
+  after sealing the runs. See `launch/arrival_retry.py`,
+  `ua-grid.json`, `ua-results.json`, `ua-replay.log`,
+  `ua-audit0.json`, `ua-audit1.json`, `ua-audit2.json`
+  and `launch/plot-later-experience.py`.
+
+## Before limiting the batch to unrelated requests
+
+Only 52.80% of the full workload had no other request
+from the same generating program. Earlier answers can
+also have a relative arrive later. Test for transfer
+**within the batch without these relatives**.
+
+* Take one request per group in the mining split of
+  training. Choose the smallest SHA-256 digest of its
+  behavior ID. Keep file order, dropping later repeats
+  of a source ID if necessary. The split uses source
+  information only for evaluation design. The learner
+  receives just visible requests and their IDs.
+* Repeat the 25k practice, 25k and 50k final retries
+  and one-pass controls from 50k upward as in the
+  original design. Charge projection, selection and
+  discovery too. Use the same seeds, seeded ID shuffle,
+  grade isolation, disjoint generator bootstrap and
+  cost rule as above. Check the snapshot at arrival
+  on the same deferrals at 25k and 50k. Report gains
+  and errors, early vs late arrivals, and 4+.
+* Predict smaller gains. For evidence of transfer
+  require at least half a point overall with a positive
+  paired lower bound for the **same 50k retry** and a
+  positive change on 4+. Separately require the original
+  fixed-cost criterion vs a live learner for the 25k
+  retry. Treat 50k as a sensitivity. Only consider a
+  general-purpose schedule if the matched comparison
+  survives. Keep any change of task family separate.
+  Prefix `uq` in the same directory. No dev or test.
+  2026-12-26 Pacific.

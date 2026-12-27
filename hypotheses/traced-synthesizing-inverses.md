@@ -1049,3 +1049,38 @@ has not built the intermediate product.
   search to cover CPU and elapsed including learning.
   No dev or locked test. Prefix `lc` under
   `checkpoints/learning-value-20261221/`.
+
+## A second inferred goal can work but seldom adds a solve
+
+**Keep a single backward step.** The extra step gained
+0.26 points on average over the limits and policies at
+equal attempts. On 4+ it lost 0.22. The favorable 50k
+results both disappear on 4+.
+
+| Tune | Limit | One step | Two available | Shuffled inner | Used both | Correct via both |
+|---|---:|---:|---:|---:|---:|---:|
+| Corrected | 10k | 71.82% | 71.82% | 71.48% | 0.34% | 0.34% |
+| Corrected | 50k | 74.57% | 75.26% | 74.57% | 1.03% | 0.69% |
+| Visible practice | 10k | 67.70% | 67.35% | 67.01% | 0.69% | 0.34% |
+| Visible practice | 50k | 71.13% | 71.82% | 71.13% | 0.69% | 0.69% |
+
+The last columns use all requests. The extension spent
+1.61% to 2.05% of charged attempts. With fewer or more
+goals the mean changes were +0.17 and 0.00 points. With
+a quarter share the change was +0.34 and 4+ tied. No
+variant passed. Covering both clocks on the corrected
+policy took 11k and 55k for one step, scoring 71.82% and
+74.91%. With visible practice the original limits
+covered. This is a screen on one practice order.
+
+The first archive check used a set operation on a
+dictionary. Corrected it to compare keys and resumed
+the completed cell. The first ordinary cell in the
+private build directory included compilation. Repeated
+with a warm build and verified decisions and work.
+The disabled extension matched the ordinary solver.
+Independent grading passed. See `launch/latechain.py`,
+`launch/latechain-src/`, `launch/lcgrid.py`,
+`two-backward-steps.log`, `join-two-deep.log`,
+`lc-results.json`, `launch/lcwarm.py` and
+`lc-pdi-warm.json`. 2026-12-26 Pacific.

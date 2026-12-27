@@ -224,3 +224,40 @@ program while retaining the frequencies.
   on excluded groups against a control covering both
   clocks before considering dev. No dev or locked test.
   Prefix `ma` in the same evidence directory.
+
+## Memory finds old answers but struggles to tell when they apply
+
+![Programs vs functions](../reports/learning-value-20261221/parts-or-whole.png)
+
+**Keep the functions.** On excluded training sources the
+nearest four programs raised solve rate from 73.79% to
+73.96%, a change of +0.16 points [−0.18, 0.51]. Even
+with free retrieval and verification, the result trails
+functions by 1.06 points [0.42, 1.71]. Among 4+ requests,
+prices alone solved 58.29%, adding memory solved 58.01%
+and adding functions solved 59.97%.
+
+| Retrieval | Shown fit | Changed program | Fixed | Broke | Solve |
+|---|---:|---:|---:|---:|---:|
+| Closest | 5.07% | 0.97% | 0.08% | 0.19% | 73.68% |
+| Closest four | 9.64% | 2.16% | 0.44% | 0.28% | 73.96% |
+| Closest sixteen | 14.14% | 3.43% | 0.60% | 0.45% | 73.94% |
+| Closest thirty-two | 16.69% | 4.09% | 0.68% | 0.60% | 73.88% |
+| Most frequent four | 1.09% | 0.03% | 0.03% | 0.00% | 73.83% |
+| Shuffled four | 0.18% | 0.03% | 0.00% | 0.00% | 73.79% |
+
+* Rates use all requests as denominator. A shown fit can
+  return exactly what search would have found. Every fix
+  in the nearest four replaced a wrong answer. Against
+  frequency the gain was +0.13 [−0.22, 0.49] and against
+  shuffled +0.16 [−0.18, 0.51]. With functions already
+  available, retrieving four changes 75.01% to 74.95%,
+  −0.06 [−0.31, 0.17].
+* The selector misses both the accuracy and bypass
+  criteria. Stop before a paid run. The earlier ceiling
+  reproduced. The selections were frozen before grading,
+  all chosen programs passed visible replay and every
+  gain was available under the same-order oracle. See
+  `launch/near_answers.py`, `ma-replay.log`,
+  `ma-results.json` and `launch/plot-parts-or-whole.py`.
+  2026-12-26 Pacific.

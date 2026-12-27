@@ -64,3 +64,43 @@ Learn which operations have been useful that way.
   on excluded training sources for any solve claim.
   No dev or locked test. Evidence prefix `pdi` under
   `checkpoints/learning-value-20261221/`.
+
+## Conflicting operands are common and sometimes useful
+
+**No gain on tune.** During practice, 44.77% of
+nonconstant proposals could not finish the program
+because their operands had lost a required distinction.
+Yet 10.66% of submitted programs contained such a call.
+Learning exceptions from those uses allowed conflicting
+inputs for 22.99% of the original nonconstant operations.
+
+| Policy | 10k | 4+ | 100k | 4+ | Skipped at 100k |
+|---|---:|---:|---:|---:|---:|
+| Unchanged | 67.70% | 51.33% | 72.16% | 61.95% | 0.00% |
+| Learn exceptions | 67.35% | 50.44% | 71.82% | 61.06% | 6.15% |
+| Ban all original conflicts | 67.35% | 50.44% | 71.82% | 61.06% | 19.87% |
+| Frequency exceptions | 67.35% | 50.44% | 71.82% | 61.06% | 5.46% |
+| Random exceptions | 67.35% | 51.33% | 71.82% | 61.06% | 12.18% |
+| Also ban conflicts on new functions | 67.01% | 51.33% | 71.13% | 61.06% | 26.04% |
+
+* The skipped share is of all forward proposals in
+  the corresponding search. The solver can spend the
+  released attempts elsewhere. At 100k the learned
+  filter still cost 3.11% more deployment CPU and
+  3.60% more elapsed. It left wrong answers unchanged
+  at 20.96%. Stop before the charged-skip test.
+* On unfiltered tune searches the conflicting share
+  of nonconstant proposals fell from 41.30% to 35.18%
+  with more search. The share of submissions using
+  at least one was 9.88% and 9.23%. A filter that is
+  sound for answers can discard useful intermediates.
+* Checked 25k practice history and weights, disabled
+  and profiled parity, proposal accounting and grades.
+  Repeated the ordinary 10k control after compilation
+  in a private build directory. Same decisions and work.
+  On warm clocks 12.5k covered the learned filter and
+  reached 68.38%. Evidence in `launch/partsearch.py`,
+  `launch/partition-src/`, `launch/partgrid.py`,
+  `necessary-observations.log`, `pdi-results.json`,
+  `launch/lcwarm.py` and `lc-pdi-warm.json`.
+  2026-12-26 Pacific.
