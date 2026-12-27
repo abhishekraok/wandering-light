@@ -75,3 +75,41 @@ requires reducing the score elsewhere.
   and improved 4+ before considering dev. Keep the
   locked test closed. Prefix `tilt` under
   `checkpoints/learning-value-20261221/`.
+
+## The Gaussian readout loses on tune
+
+The original model wins over the proposed approximation
+in every order at both budgets. Retaining all question
+features yields a more interesting trade. It helps at
+10k and on 4+, but its overall gain at the short limit
+disappears at 100k. Neither alternative passes.
+
+| Fit from the same ungraded practice | 10k | 100k | Mean 4+ | Mean wrong |
+| --- | ---: | ---: | ---: | ---: |
+| Original | 67.93% | 72.51% | 57.08% | 19.42% |
+| Gaussian | 67.12% | 71.71% | 57.52% | 20.27% |
+| Gaussian without offset | 67.01% | 71.25% | 56.78% | 19.99% |
+| Offset on original | 68.27% | 72.16% | 57.37% | 19.42% |
+| Diagonal covariance | 55.44% | 65.41% | 45.43% | 21.88% |
+| Empirical replay | 68.50% | 72.05% | 60.03% | 19.87% |
+
+* Mean effect over caps vs original is −0.80 points
+  [−2.74, 0.98] for Gaussian, +0.06 [−1.33, 1.35] for
+  empirical. The replay gain at 4+ is +2.95 [0.45, 5.46].
+  This is secondary on tune. The much larger loss with
+  diagonal covariance cautions against treating redundant
+  signals as independent. CPU and elapsed did not improve
+  by 10% at both budgets for either full model.
+* All original updates and final arrays reproduce. Every
+  deployment was regraded. **All replay optimizations hit
+  the step limit.** Maximum scaled gradients range from
+  0.0016 to 0.0026. Before drawing conclusions about
+  convergence, repeat the same comparison with the same
+  stopping criterion, allowing 1024 iterations instead
+  of 80. Check changes to programs, solves, the 4+ effect
+  and numerical storage. This is a precision check. Keep
+  the decision rule, histories and search limits fixed.
+
+See `launch/{tiltfit.py,tiltfit_test.py,tiltgrid.py}`,
+`tilt-results.json` and `tilt0-replay.json` through
+`tilt2-replay.json`. No dev or locked test.
