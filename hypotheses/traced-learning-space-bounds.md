@@ -167,3 +167,47 @@ derivation. Keep only a quantile for future service.
   that limit. Check error rates too.
 
 Prefix `scq`. 2026-12-27 Pacific.
+
+### Before testing the rule on typed lists
+
+Is this about one interpreter? Unlike stack words,
+a primitive here can process an entire column of
+Python values at once. Use the earlier
+[fixed practice split](traced-learning-from-mistakes.md)
+and its teacher trained on successful programs. Freeze
+the usual relational pricing policy after practice.
+At the existing deployment budget of 1,024 calls,
+try these choices on all three orders.
+
+* Unrestricted, with the production search.
+* Stop expanding values bigger than every visible
+  input or answer on the current request.
+* The same rule with a floor of nine, transferred
+  unchanged from stack practice.
+* Relearn that floor from successful **typed**
+  practice paths, using the same 95th percentile.
+  Also fit on the largest visible item for each
+  practice request, ignoring its solution.
+
+Count a number as one and a sequence as one plus
+the sizes of its contents. Use characters or bytes
+as single items and count both keys and values of a
+mapping. Check the size only on a new state that
+would otherwise be scheduled, after checking for
+completion. Replay submitted answers independently.
+Include practice and checking in the cost. Compare
+to unbounded paths from the earlier study. Here
+all deployment examples are visible, so success
+means matching the examples, with no claim about
+new inputs to the same procedure.
+
+The check itself may cost more than it saves in
+Python. Expect at most half a point lost for the
+local quantile but a time loss. For a follow-up
+require either at least 5% savings on both clocks
+with at most half a point lost, or a gain of at least
+one point with both clocks down. Compare medians.
+If a variant trades a clear accuracy improvement
+for more time, compare to the first unrestricted
+limit covering both clocks from 1,152, 1,280,
+1,536 and 2,048. Prefix `sct`. 2026-12-27 Pacific.
