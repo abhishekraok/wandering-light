@@ -257,3 +257,40 @@ that the old direct inverses already cover most uses.
   availability of inputs in a real chart.
 
 Private prefix `kza`. 2026-12-27 Pacific.
+
+## Matching changes rediscovers what backward search already knows
+
+**Stop at the coverage check.** Repeated two-input
+computations permit accurate matching on 12.44% of
+the solved training problems. Requiring the root to
+lack a known inverse leaves 0.06%. That match was
+the head of a zip of two lists. The two changes add
+almost no reach to this solver.
+
+| Requirement | All verified | 4+ | After a correction |
+|---|---:|---:|---:|
+| Two varying arguments in a repeated context | 42.61% | 52.41% | 47.06% |
+| Also require a computed argument and strict matching | 12.44% | 14.07% | 7.19% |
+| Also exclude known inverses | 0.06% | 0.00% | 0.00% |
+
+Strict matching here means that comparing the
+effect of the right argument against the first
+column yields the same key on **every** row and
+the diagonal query retains at most 25% of the
+crossed pairs. The comparison allowing ratios,
+the one dropping the repeat requirement, and
+the one checking only the diagonal each leave
+the last row unchanged. An outer function could
+occur in another source without admitting the
+same changes there. This is already generous
+about how well the rule would transfer. Existing
+inverse coverage is the earlier name and arity
+test. It can overstate success at execution time.
+
+See `launch/kza.py`, `kza.json` and `kza-b.log`
+in the same directory. An initial run stopped at
+the replay assertion. An undefined inner call on
+a crossed pair had incorrectly invalidated the
+other pairs. Propagating errors per pair restored
+the original answers on every diagonal. No tune
+or dev calls. 2026-12-27 Pacific.
