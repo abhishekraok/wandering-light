@@ -244,3 +244,46 @@ We selected this question after seeing tune.
   for evidence of transfer. Check errors where there
   are separate grading examples. Prefix `dpc`.
   2026-12-26 Pacific.
+
+## One vote per solution does not improve transfer
+
+![Frequency, presence and matched sampling](../reports/learning-value-20261221/counting-solutions.png)
+
+**Keep frequency.** On excluded training generators,
+the change at equal attempts was −0.02 points
+[−0.36, 0.33] relative to the original learner.
+At the first cost-covering limit it was −0.13
+[−0.50, 0.24]. By order it was +0.29, −0.39
+and −0.29. The tune advantage disappeared.
+
+| Credit | Deployment limit | Solved | 4+ | Wrong | CPU s | Elapsed s |
+|---|---:|---:|---:|---:|---:|---:|
+| Once | 100k | 75.11% | 60.16% | 17.73% | 179.98 | 28.67 |
+| Frequency | 100k | 75.13% | 60.11% | 17.65% | 179.14 | 28.55 |
+| Frequency | 110k | 75.24% | 60.25% | 17.70% | 181.32 | 28.90 |
+| Matched sampling | 100k | 75.16% | 59.78% | 17.70% | 178.68 | 28.55 |
+| Matched sampling | 110k | 75.34% | 60.07% | 17.71% | 181.46 | 28.92 |
+
+* The one-vote rule changed 14.57% of teaching
+  paths, keeping 91.62% of primitive credit. It
+  trailed matched sampling by 0.23 points
+  [−0.08, 0.55] in favor of sampling at 110k.
+  At 105k neither control covered CPU. At 125k
+  frequency reached 75.45% and sampling 75.55%.
+* On typed lists only 1.92% of lessons changed.
+  Frequency solved 48.19% and one vote 48.09%,
+  a change of −0.11 [−0.46, 0.18]. On 4+ the
+  rates were 16.87% and 16.64%. Sampling and
+  one vote agreed on which tasks were solved
+  even though the training paths differed.
+  This is a weak test on the second machine.
+
+All comparisons include practice. Verified the
+model arrays, the archived frequency references
+and deployment submissions. See `launch/dplive.py`,
+`launch/dpgrid.py`, `launch/dpctyped.py`,
+`launch/dpctest.py`, `launch/dptgrid.py`,
+`launch/dptcheck.py`, `dpc-stack.json`,
+`dpc-timing.json`, `dpc-typed.json`,
+`dpc-audit.log` and `launch/plot-counting-solutions.py`.
+2026-12-26 Pacific.
