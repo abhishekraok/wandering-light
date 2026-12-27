@@ -211,3 +211,63 @@ If a variant trades a clear accuracy improvement
 for more time, compare to the first unrestricted
 limit covering both clocks from 1,152, 1,280,
 1,536 and 2,048. Prefix `sct`. 2026-12-27 Pacific.
+
+### Before allowing simultaneous intermediates
+
+A program can fit every intermediate within a size
+limit but need to **keep both operands at once**.
+Try estimating how much working space a hypothetical
+evaluator would need to return the answer. Reuse
+the observation as a bias on the next search.
+[Appel and Supowit](https://www.cs.princeton.edu/~appel/papers/sun.pdf)
+generalize Sethi–Ullman evaluation order to results
+that occupy several registers. Here use a similar
+quantity as evidence about a program being sought.
+The interpreter, emitted order and the space actually
+used by search are unchanged.
+
+* For a leaf take its size. For a unary call take
+  the largest of the child's requirement and the
+  result size, assuming overwrite. For a binary call
+  take the maximum of result size, left requirement,
+  and left size plus right requirement. Also try
+  starting on the right and keep the cheaper order.
+  Use the largest size across examples as the cost
+  of a value. Include input copies. Treat a learned
+  call as a single operation and a repeated subtree
+  as computed again. Compare counting nodes and
+  treating every value as one register.
+* Fit 95th percentile requirements on the same
+  ungraded practice submissions, holding ordinary
+  search prices fixed. Use at least the largest
+  visible item on the current request. For comparison,
+  include the earlier peak size per value. Test
+  each quantity as a hard filter and as a delay.
+  The latter charges six price units for retaining an
+  expression above the limit, close to twice the
+  negative log of 5%. Apply the charge at each
+  oversized intermediate. Always allow an answer
+  found directly and the original inputs. Leave
+  reverse probes alone. In the hard versions skip
+  a forward combination that already requires too
+  much space before spending a proposal on it.
+* Compare the original solver, the unbounded
+  instrumentation and these choices at 10k and 100k
+  on training tune. Check that the instrumentation
+  preserves original results and that the simple
+  peak filter preserves the earlier ones. Replay
+  grading and compare medians in fresh processes.
+  Predict the register limit will be too permissive
+  and the space limit will remove some useful
+  combinations. Expect the delay to recover some
+  lost answers. Require at least one point over
+  stock without time loss or 10% less deployment
+  CPU and lower elapsed at 100k, with at most
+  half a point lost at either cap. For complexity
+  beyond the simple peak filter require at least
+  a further half point or 5% lower CPU without
+  loss on either budget. This is a screen. If the
+  derived statistic ties a simple rule, prefer
+  the simple rule.
+
+Prefix `scw`. 2026-12-27 Pacific.
