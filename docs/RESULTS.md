@@ -32,7 +32,9 @@ previously submitted programs allowed a tree to
 save 22.88% CPU and 22.90% elapsed on repeated
 edits, including discovery. This applies to
 the 39.52% with a confirmed rule using both
-arguments. The learner transferred simple rules
+arguments. [On all procedures](../hypotheses/traced-learning-to-merge-answers.md#tree-updates-still-pay-when-every-answer-is-requested),
+savings were 6.87% CPU and 6.86% elapsed.
+The learner transferred simple rules
 to Python functions too. These are execution
 and induction experiments separate from the
 dev solver. [Comparison and limits](../hypotheses/traced-learning-to-merge-answers.md#what-to-recompute-after-an-edit).

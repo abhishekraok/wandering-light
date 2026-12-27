@@ -273,7 +273,8 @@ reproduced the archived programs and grades.
    [Repairing a tree after edits](../hypotheses/traced-learning-to-merge-answers.md#what-to-recompute-after-an-edit)
    saved 22.88% CPU and 22.90% elapsed with discovery
    on routines with confirmed two-input rules.
-   Check how much reuse pays on the unselected set.
+   [Keeping the other routines unchanged](../hypotheses/traced-learning-to-merge-answers.md#tree-updates-still-pay-when-every-answer-is-requested)
+   saved 6.87% CPU and 6.86% elapsed overall.
    [Runnable example](GUIDE.md#learn-to-combine-two-answers).
 
 7. **Can the answer to a future question serve as
@@ -287,9 +288,10 @@ reproduced the archived programs and grades.
    synthesis attempts. [Allowing both kinds of
    hidden state](../hypotheses/traced-learning-predictive-state.md#predicting-a-continuation-and-borrowing-a-summary-help-different-routines)
    plus singleton answers covers 72.58% with
-   perfect selection and short probes. Check
-   actual selection and transfer to another
-   language. [Runnable example](GUIDE.md#learn-to-predict-continuations).
+   perfect selection and short probes. [Expanding
+   from counterexamples](../hypotheses/traced-learning-predictive-state.md#smaller-fixed-tables-compete-on-numbers-less-on-text)
+   helped most for text on the Python machine.
+   Check actual selection and include training costs. [Runnable example](GUIDE.md#learn-to-predict-continuations).
 
 Use training-only tune for screening. For claims, pair
 by generating program across orders, give the cheaper

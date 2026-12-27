@@ -495,3 +495,47 @@ same cost. In particular, do not credit the
 benefit to counterexamples solely because the
 large initial table was wasteful. Prefix `wad`.
 2026-12-27 Pacific.
+
+### Smaller fixed tables compete on numbers, less on text
+
+**With similar query budgets the choice of tests
+mattered most on text.** The active learner there
+reached 75.00%, compared with 60.16% for the
+cheaper neighboring fixed table and 65.23% for
+the first larger table. On the same Python
+procedures over lists and tuples it lost slightly
+to both neighbors. On stack even the smaller
+neighbor came within a point.
+
+![Choosing continuation tests](../reports/learning-value-20261221/choosing-a-continuation.png)
+
+| Procedures | Active | Random expansion | Smaller fixed | Queries | Larger fixed | Queries |
+|---|---:|---:|---:|---:|---:|---:|
+| Stack | 53.02% | 52.02% | 52.42% | 93.84% | 52.82% | 103.62% |
+| Python | 50.00% | 46.05% | 45.13% | 91.38% | 47.11% | 104.37% |
+| Lists and tuples | 37.30% | 37.30% | 37.90% | 92.01% | 38.10% | 100.28% |
+| Strings and bytes | 75.00% | 63.28% | 60.16% | 99.78% | 65.23% | 116.67% |
+
+The query percentages are relative to the active
+learner on that group. The neighboring limits per
+axis were 12 and 16 for stack and Python numbers,
+8 and 12 for all Python and text. Larger tables
+can exceed the rank limit sooner and cost less
+than expected. Averages over shuffles of the
+same practice streams. The Python advantage over
+the first larger fixed table ranged from 2.11
+to 3.68 points by order. Against random expansion
+of the same length the gains ranged from 2.11 to
+5.26 points on Python, 6.25 to 15.62 on text and
+0.00 to 1.61 on stack. Text gains include procedures
+that count a particular letter or check the last
+letter. These tests tell us about the behavior of
+these submitted chains including their intermediate
+steps. Their distributions can be quite different
+from a new population of programs.
+
+The first driver reused the query variable as a
+suffix and failed before the comparison. See
+`launch/wad.py`, `wad-fixed.log`, then
+`launch/wadfix.py`, `wad-queries.log`,
+`wad-results.json`. 2026-12-27 Pacific.

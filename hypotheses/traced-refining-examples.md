@@ -299,3 +299,53 @@ grades agree. See `launch/ond-src/`,
 `launch/ondentry.py`, `launch/ondgrid.py`,
 `demand-more-values.log`, `ond-tune.json` and
 `audit-ond*.json`. 2026-12-26 Pacific.
+
+## Before learning which example should veto a candidate first
+
+The [continuation study](traced-learning-predictive-state.md#smaller-fixed-tables-compete-on-numbers-less-on-text)
+shows how much a choice of examples can matter
+for recovering a program. Return to the original
+solver. The default [delayed evaluation](traced-open-search.md#delaying-execution-on-tune)
+orders examples by the length of the serialized
+input and output together. The **first** example
+is special. Each proposal is executed on it,
+and its result is used both for checking the
+goal and for indexing proposals during backward
+search.
+
+Can a learner use a different first example to
+make evaluation cheaper? A cheap input might
+also be one where incorrect programs match
+the target too often. An expensive one might
+cause much unnecessary work in the reverse
+index. Keep the full set of examples. Change
+only the first, without changing the order
+of the rest or the policy's inputs.
+
+* Use the standard first 25k ungraded learner
+  at 10k and 100k on training tune. Force each
+  possible first observation exactly once per
+  request in randomized order and repeat with
+  new order and fresh process. Verify that
+  ordinary ordering reproduces the same programs,
+  attempts and executions as the earlier search.
+  Grade programs separately after freezing.
+* Report an optimistic saving from picking
+  the best **CPU** observation per task on one
+  repeat and measuring on the other, averaging
+  both directions. Compare also minimizing
+  actual calls and choosing the shortest input
+  regardless of output. Report solve rates
+  including 4+ and the rate at which order
+  changes a submission. Check the upper bound
+  on solves if we could pick the correct answer.
+* Pursue if the optimistic saving in solver CPU
+  reaches 10% or if the solve ceiling improves
+  by one point or two points on 4+ at either
+  budget. If so, train on practice or a
+  separate deployment within training, keeping
+  all tuning requests out of fitting. Charge a
+  new predictor's training and runtime against
+  longer search before claiming an improvement.
+  Otherwise leave the first example alone.
+  Prefix `orx`. 2026-12-27 Pacific.

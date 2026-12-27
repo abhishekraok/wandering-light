@@ -1111,6 +1111,8 @@ for a historical replay.
 | [Adjusting a proposal](../hypotheses/traced-learning-analogies.md#adjustment-missed-every-unanswered-request) | `anz-offers.json`, `anz-grade.json` | `analogy.py`, `analogy-src/experiments/traced_fragments/search.cpp`, `anz.py`, `anzcheck.py` |
 | [Predicting continuations](../hypotheses/traced-learning-predictive-state.md#predicting-future-answers-recovers-updates-that-a-single-answer-cannot) | `wax-results.json` | `response_basis.py`, `wax.py`, `plot-predicting-continuations.py` |
 | [Sharing responses and testing overlap](../hypotheses/traced-learning-predictive-state.md#predicting-a-continuation-and-borrowing-a-summary-help-different-routines) | `way-results.json`, `waz-results.json`, `wap-results.json` | `wayretry.py`, `wazfix.py`, `wapverify.py`, `plot-sharing-the-response.py` |
+| [Edits with all procedures requested](../hypotheses/traced-learning-to-merge-answers.md#tree-updates-still-pay-when-every-answer-is-requested) | `umw-results.json` | `umwjob.py`, `umwgrid.py` |
+| [Choosing continuation tests](../hypotheses/traced-learning-predictive-state.md#smaller-fixed-tables-compete-on-numbers-less-on-text) | `wac-results.json`, `wad-results.json` | `wac.py`, `wadfix.py`, `plot-choosing-a-continuation.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

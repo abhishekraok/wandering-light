@@ -383,3 +383,28 @@ to match including unavailable positions. Require
 this to motivate applying a tree to the broader
 workload. Dilution could take it below this bar.
 Prefix `umw`. 2026-12-27 Pacific.
+
+### Tree updates still pay when every answer is requested
+
+**Saved 6.87% CPU and 6.86% elapsed including
+discovery.** The improvement was smaller than
+on selected routines and remained above the 5%
+target in every order. This uses the entire
+population of varying scalar procedures, running
+the rest normally.
+
+| All routines | CPU in use | Elapsed in use | CPU with learning | Elapsed with learning |
+|---|---:|---:|---:|---:|
+| Originals | 341.41 s | 350.08 s | 341.41 s | 350.08 s |
+| Maintain the validated trees | 309.80 s | 317.68 s | 317.96 s | 326.06 s |
+
+The tree pays the same archived discovery bill as
+before. Paid savings by order were 6.64%, 6.87%
+and 6.41% CPU, 6.65%, 6.86% and 6.42% elapsed.
+The original programs produced values 99.07% to
+99.08% of the time. All responses, including
+unavailable ones, matched exactly. The workload
+still uses synchronized point replacements in
+independent rows. See `launch/umwjob.py`,
+`launch/umwgrid.py`, `umw-live.log` and
+`umw-results.json`. 2026-12-27 Pacific.
