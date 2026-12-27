@@ -107,3 +107,45 @@ Check this mechanism before another solver comparison,
   ridge on the stack and ranks above flat on all three.
   Otherwise stop. These predictions are conditional on
   the earlier learner's paths. No dev or locked test.
+
+## Finer groups lose on both machines
+
+![Grouped counts versus flat counts and ridge at covered costs](../reports/learning-value-20261221/conditional-counts.png)
+
+**Keep the fitted predictor.** The groups save training
+state but they slow both systems and reduce solves.
+Adding global frequencies back with a 50% weight
+recovers most of the loss on the stack. On typed lists
+the mixture still trails plain counting. These are first
+answers on training streams at **equal** allowances.
+
+| Stream | Global | Types | All groups | Half global | Ridge | 4+ groups | 4+ ridge |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Stack, 50k | 61.42% | 61.41% | 50.87% | 61.76% | 64.49% | 33.19% | 44.43% |
+| Lists, original goals | 44.06% | 41.08% | 34.95% | 42.57% | 44.95% | 8.59% | 14.33% |
+| Lists, changed goals | 42.70% | 40.30% | 34.52% | 40.89% | 44.13% | 7.61% | 13.95% |
+
+* On the stack, ridge with 25% extra search covers both
+  clocks in every order. The all-group loss reaches 14.53
+  points [13.21, 15.88]. Both simpler count models need
+  50% extra. In the typed streams all three controls
+  cover median costs at 50% and 10% extra respectively,
+  missing coverage in some orders. Even with no extra
+  search the paired lower bound for the loss against
+  global counts exceeds 7 points in each stream.
+* The grouped learner saves 96.77% of peak numerical
+  state vs ridge on the stack. The final snapshots
+  that drive search are **34.48% larger** because they
+  store probabilities for every action in every observed
+  group. On lists the last deployed updates save 84.16%
+  and 83.63% of training state but their predictors
+  grow by 208.63% and 217.53%. Excludes interpreter
+  overhead. Stack uses order means, lists medians.
+
+Every reference trajectory and grade checked. A synthetic
+fixture initially expected an invention with no net
+compression. Increased its support to test a real saving.
+See `launch/{buckets.py,cxmodel.py,cxunit.py,cxtest.py,ctxtr.py,cxtlive.py,cxtcheck.py}`,
+`cx-results.json`, `cxt-pooled.json`, `cxt1-recheck.json`,
+`cxt2-recheck.json` and `launch/plot-conditional-counts.py`.
+No dev or locked test.
