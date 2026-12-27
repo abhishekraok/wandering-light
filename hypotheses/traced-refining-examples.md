@@ -1177,3 +1177,126 @@ to evaluate many values it cannot use.
   with no inference that a wider spread of prices
   is itself a good learning objective. Training
   only. Prefix `tlm`. 2026-12-27 Pacific.
+
+## Type delays transfer to dev but more search barely changes solves
+
+![Type delays save work with little gain from spending more on search](../reports/learning-value-20261221/delaying-work-dev.png)
+
+**Use 125k with both delays.** This reproduced
+64.94% on traced dev with the same programs, grades
+and attempts. The full job saved 8.73% CPU and
+6.87% elapsed, including 25k ungraded practice.
+The frozen 150k limit fits every order but the
+gain is uncertain, **+0.11 points [−0.11, 0.34]**,
+with errors up **0.44 points [0.17, 0.76]**.
+
+| Method | Solved | 4+ | Wrong | CPU s | Elapsed s |
+|---|---:|---:|---:|---:|---:|
+| Common delay 125k | 64.94% | 40.89% | 20.11% | 85.72 | 12.94 |
+| By type 125k | 64.94% | 40.89% | 20.11% | 78.24 | 12.05 |
+| By type 150k | 65.06% | 41.00% | 20.56% | 84.27 | 12.83 |
+| Learn prices alone 175k | 63.22% | 38.56% | 22.61% | 90.67 | 13.45 |
+| Fixed search 400k | 63.50% | 39.00% | 22.83% | 103.79 | 14.14 |
+| Equal prices, learn inverses 250k | 59.00% | 35.33% | 24.17% | 114.33 | 16.32 |
+
+The 150k run saved 1.69% CPU and 0.82% elapsed
+against 125k with the common delay. Changes in
+solve rate by practice order were −0.17, +0.50
+and 0.00 points. The difference on 4+ was +0.11
+[−0.24, 0.50]. Differences use unrounded rates.
+Intervals resample generating programs across
+orders. Timing margins are separate.
+
+**Learning functions still helps.** Against
+prices alone at 175k, the 150k learner gains
+1.83 points [0.47, 3.25], 2.44 [0.45, 4.63] on
+4+, and reduces errors by 2.06 [0.73, 3.41].
+The solve difference against handcrafted search
+is +1.56 [−0.89, 4.03] and against equal prices
++6.06 [3.48, 8.76]. All controls received the
+same scheduling change. The first limit covering
+both medians also covers each practice order for
+every control. All comparisons use refinement.
+
+The grader replayed every submission. All records
+agreed with the archive wherever the caps
+overlapped. See `launch/tlegrid.py`,
+`first-use-on-dev.log`, `tle-frozen.json`,
+`tle-verified.json`, `audit-tle0.json`,
+`audit-tle1.json`, `audit-tle2.json` and
+`launch/plot-delaying-work-dev.py`. Locked
+test unused. 2026-12-27 Pacific.
+
+## Request-specific prices make more work avoidable
+
+![The same delay saves more with prices that depend on the request](../reports/learning-value-20261221/when-prices-save-work.png)
+
+**The delay saved 19.04% of executions with
+request-dependent prices, 8.37% with manual
+prices and 0.00% with global frequencies.** A
+global estimate helped choose what to try but
+provided no extra room to wait on this menu.
+All comparisons keep the same learned functions.
+Search decisions within each row are identical.
+
+| Prices on training tune | Solved | 4+ | Executions saved | Solver CPU saved | Job CPU saved | Elapsed saved |
+|---|---:|---:|---:|---:|---:|---:|
+| Equal for basic operations | 67.70% | 53.10% | 0.00% | −1.41% | −1.42% | −0.73% |
+| Handwritten | 68.38% | 51.33% | 8.37% | 9.28% | 5.91% | 5.18% |
+| Learned frequencies | 70.10% | 56.64% | 0.00% | −1.44% | −1.43% | −2.50% |
+| Learned per request | 72.16% | 61.95% | 19.04% | 21.68% | 14.65% | 10.82% |
+
+For the last row, a delay increase of three to
+five price units for at least one type, and no
+greater increase for the other, accounts for
+73.77% of original executions. These searches
+saved 21.11% of executions. When neither type
+could wait longer, execution counts agreed
+exactly. For manual prices the delay increased
+by one. Different policies also visit different
+programs. This is evidence for exploiting the
+structure of a learned policy, with no claim
+about deliberately widening price differences.
+
+Medians over fresh deployments at 100k, excluding
+the common training cost. Practice and timing
+have been charged together separately above.
+See `launch/tlmgrid.py`, `scheduling-prices.log`,
+`tlm-report.json` and `launch/plot-when-prices-save-work.py`.
+2026-12-27 Pacific.
+
+### Can the same schedule reduce the cost of verified learning?
+
+Test transfer to a different kind of learner.
+Here feedback from a verifier decides what becomes
+a training label. The student learns from those
+solutions once. It uses a handwritten backward
+search, instead of discovering the backward rules.
+Keep its [original training and deployment](#the-verified-pass-gets-cheaper-too)
+at 100k and 400k.
+
+* Repeat on excluded training sources with the
+  ordinary schedule, refinement alone and refinement
+  plus type delays. Rotate across repetitions.
+  Check that each practice run, each newly fitted
+  library and each 400k deployment agrees with the
+  saved decisions. Replay all submissions and verify
+  that fitting selects only correct first solutions.
+  Measure median job cost across fresh processes on
+  both clocks. Look for at least 5% additional
+  savings on each over refinement alone.
+* Find how far the combination stretches the
+  original budget, also reporting coverage against
+  refinement alone. Test 500k then 100k increments
+  through 900k up to the first overrun of either
+  original median. Freeze both limits before reading
+  grades. Report consistency within repetitions and
+  changes in incorrect submissions. 500k is known
+  to lose slightly and 600k to gain little.
+* For an accuracy comparison on dev require at
+  least 0.20 points, a positive lower 95% bound
+  overall and an increase on 4+ at a covered
+  limit. An efficiency comparison at unchanged
+  limits is useful independently if decisions
+  agree and both savings clear 5%. No locked
+  test. Prefix `tlv`. 2026-12-27 Pacific.

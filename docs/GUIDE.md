@@ -640,6 +640,13 @@ solve rate. Use separate output names for the dev
 files and audit each. The longer run also returns
 more wrong answers.
 
+For [the faster version at 125k](../hypotheses/traced-refining-examples.md#type-delays-transfer-to-dev-but-more-search-barely-changes-solves),
+keep the same 25k practice and add
+`--refine-joins --delay-by-type` to both runs.
+Set `--attempts 125000` on dev. The extra option
+preserved every answer at this limit. The 150k
+comparison changes only that final attempt limit.
+
 `--stream-by-id` reads just the request fields below. It
 numbers source IDs in order of first appearance, keeps
 variants of an ID together, excludes tuning and shuffles
@@ -1348,6 +1355,9 @@ for a historical replay.
 | [One change to a previous solution](../hypotheses/traced-recombining-solutions.md#even-arbitrary-input-reassignment-leaves-new-combinations) | `rpa-report.json`, `rpb-report.json` | `rpaanalyze.py`, `rpbanalyze.py` |
 | [First-use scheduling](../hypotheses/traced-refining-examples.md#longer-search-still-fits-with-the-original-stopping-rule) | `tla-report.json`, `tlb-report.json`, `tld-report.json`, `tlq-report.json` | `tlagrid.py`, `tlbgrid.py`, `tldgrid.py`, `tlqgrid.py` |
 | [Depending on two learned functions](../hypotheses/traced-need-for-an-invention.md#a-solution-needed-two-functions-learned-from-different-sources) | `nej-pairs.json` | `nej.py` |
+| [First use on dev](../hypotheses/traced-refining-examples.md#type-delays-transfer-to-dev-but-more-search-barely-changes-solves) | `tle-frozen.json`, `tle-verified.json` | `tlegrid.py` |
+| [Removing calls from new combinations](../hypotheses/traced-need-for-an-invention.md#the-same-new-combinations-can-also-cause-errors) | `nek-effects.json` | `nek.py` |
+| [Savings by price policy](../hypotheses/traced-refining-examples.md#request-specific-prices-make-more-work-avoidable) | `tlm-report.json` | `tlmgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

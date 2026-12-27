@@ -158,7 +158,15 @@ A [further delay based on learned prices](../hypotheses/traced-refining-examples
 saves 10.81% CPU and 8.34% elapsed at 125k on
 excluded training groups. It pays for 150k there,
 raising 75.45% to 75.68%. At 175k the timing
-margin changes sign across repeats.
+margin changes sign across repeats. [On dev](../hypotheses/traced-refining-examples.md#type-delays-transfer-to-dev-but-more-search-barely-changes-solves)
+use `--refine-joins --delay-by-type` with the
+125k limit. This preserves 64.94% and saves
+another 8.73% CPU and 6.87% elapsed. 150k reaches
+65.06% but the gain is uncertain and errors rise
+by 0.44 points. [Request-specific prices](../hypotheses/traced-refining-examples.md#request-specific-prices-make-more-work-avoidable)
+gave the scheduler room to skip 19.04% of executions
+on training tune, against 0.00% with learned
+frequencies alone.
 
 1. **How long should a problem wait?**
    [Keep the evaluations of functions on old inputs](../hypotheses/traced-unfinished-requests.md#public-retry-reproduces-the-decisions-and-pays-its-way)
@@ -267,6 +275,8 @@ margin changes sign across repeats.
    of all cases. Removing either one changed a
    correct solution to a wrong one even though
    removing either matched alternative preserved it.
+   [Including the mistakes](../hypotheses/traced-need-for-an-invention.md#the-same-new-combinations-can-also-cause-errors)
+   leaves the net contribution uncertain.
    [Counting parent operations](../hypotheses/traced-need-for-an-invention.md#predicting-the-loss-from-practice-alone)
    during practice did not reliably improve on
    compression as a way to anticipate those losses.

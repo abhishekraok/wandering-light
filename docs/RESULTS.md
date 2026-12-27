@@ -483,6 +483,15 @@ of the gain outside direct reuse is estimated
 at 76.47%, with a majority still uncertain.
 [Figure](../reports/learning-value-20261221/composition-on-traced-dev.png)
 
+[Waiting until an operation can afford an input](../hypotheses/traced-refining-examples.md#type-delays-transfer-to-dev-but-more-search-barely-changes-solves)
+preserves **64.94%** with another 8.73% CPU and
+6.87% elapsed saved at 125k on traced dev. 150k
+fits the old budget in every practice order but
+adds only 0.11 points [−0.11, 0.34] in solves
+and 0.44 [0.17, 0.76] in wrong answers. All
+controls get the same scheduling improvement.
+[Figure](../reports/learning-value-20261221/delaying-work-dev.png)
+
 ### Learning from submissions during use
 
 On traced training streams excluded from initial practice,

@@ -341,3 +341,64 @@ shared searches once per fit. Efficiency could differ with
 extensive reuse. See `launch/{dgv-held-out.sh,foldpay.py,foldread.py}`,
 `dgv{10,50}{,-proof}.json`, `audit-dgvx*.json`. The interim
 `dgv50-paid.json` and final analysis agree exactly.
+
+## Can a learner make its own exercises by combining newly invented functions?
+
+The [separate skills example](traced-need-for-an-invention.md#a-solution-needed-two-functions-learned-from-different-sources)
+shows an answer that depends on inventions learned
+from disjoint sources. Instead of waiting for such
+an exercise, let the learner make one. The question
+is whether predicting the actions behind its own
+examples helps search on real requests. Earlier
+[play from scratch](traced-practising-from-scratch.md)
+lacked both learned functions and real starting states.
+
+* Freeze the ordinary 25k learner that sees
+  requests without grades (`cpr0-25000.npz`).
+  Use only its own practice inputs. Expand its
+  submitted solutions and find which typed
+  inventions appeared anywhere under each source
+  program. Require two distinct inventions with
+  no shared source in that practice order.
+* On each stack set try six random compositions
+  with compatible types. The second call must
+  consume the first result and may take another
+  original input. Require both stages to vary
+  across the visible examples and to differ from
+  the original inputs and from one another.
+  Independently replay the selected exercises
+  with full programs. No new external feedback.
+* Choose one successful composition per eligible
+  request. Primary rule chooses the one whose
+  two calls look most unexpected to the current
+  learner. Minimize their mean logit adjustment
+  relative to the prior on the synthetic question.
+  Compare a random valid pair from the same request,
+  the first call alone from the primary pair,
+  its shuffled pair labels across requests, and
+  lowering all conditional weights of inventions
+  with no generated signal. Give the single call
+  double weight so all generated fits see the
+  same total weight. Use seed zero.
+* Use the same ridge estimator on these new tasks.
+  Replace 25% of the original conditional weights
+  of inventions, transforming back into the
+  original feature coordinates and centering at
+  the original mean. Keep the prior, base operation
+  prices, menu, and deployment code unchanged.
+  The shrinkage control just multiplies the old
+  conditional weights of inventions by 75%.
+* On training tune at 10k and 100k check solve
+  rate, 4+, wrong answers and search work. Use
+  type delays, call caching, 10% learned backward
+  steps and refinement. Expect selecting unexpected
+  combinations to help the longer search. Require
+  at least 0.50 points over the original at 100k,
+  positive 4+, no loss at 10k and a lead over
+  shuffled labels and shrinkage to repeat with new
+  seeds. Allow the random pair rule the same check
+  but prefer it unless selection adds 0.50 points.
+  Learning cost and a matched search comparison
+  on excluded training sources would follow a
+  reliable screen. No dev or locked test.
+  Prefix `wpa`. 2026-12-27 Pacific.

@@ -308,3 +308,32 @@ conditional on the choice made by the original
 solver. It does not measure a rule for deleting
 functions before search. Training only. Prefix
 `nek`. 2026-12-27 Pacific.
+
+## The same new combinations can also cause errors
+
+**Keep the example. The average benefit is
+uncertain.** In 2.11% [1.61%, 2.65%] of all
+requests the first submission combined patterns
+with disjoint sources even after pooling every
+practice order. On these answers removing a
+participating call instead of a matched unused
+one lowered solve rate by 4.87 points [−1.04,
+11.51]. The corresponding effect over all
+requests, counting zero outside this selection,
+was 0.10 points [−0.02, 0.25].
+
+| Removal in selected answers | Solved | Wrong | No answer |
+|---|---:|---:|---:|
+| Matched unused, 125k | 63.08% | 36.92% | 0.00% |
+| Used, 125k | 58.21% | 35.77% | 6.03% |
+| Matched unused, 25% more | 63.08% | 36.92% | 0.00% |
+| Used, 25% more | 59.74% | 36.15% | 4.10% |
+
+The loss with more search was 3.33 points [−2.57,
+9.62]. Among initially **wrong** submissions in
+this group, 6.25% became correct when either part
+of some pair was removed separately, with both
+matched controls staying wrong. With extra search
+this rose to 8.33%. There is no simultaneous-removal
+test. See `launch/nek.py`, `nek-check.log` and
+`nek-effects.json`. 2026-12-27 Pacific.
