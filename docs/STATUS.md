@@ -343,7 +343,10 @@ reproduced the archived programs and grades.
    Python case tests escaped. [Batching and learning the change](../hypotheses/traced-learning-local-changes.md#the-learned-change-saves-more-time-after-sharing-the-inputs)
    cut CPU by another 17.01% and elapsed by 16.82%
    over batching alone on stack. Use direct execution
-   for Python. Check for rare interactions.
+   for Python. [Removing the training square](../hypotheses/traced-learning-local-changes.md#learning-from-the-axes-misses-both-targets)
+   preserved recoveries but rare interactions
+   still escaped. Use the inferred answer as a
+   proposal when a cheap check is available.
 
 Use training-only tune for screening. For claims, pair
 by generating program across orders, give the cheaper

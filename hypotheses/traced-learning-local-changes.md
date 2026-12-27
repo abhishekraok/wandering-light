@@ -820,3 +820,38 @@ contain every cell.
   claim or default use in any solver.
 
 Prefix `wya`. 2026-12-27 Pacific.
+
+## Learning from the axes misses both targets
+
+**The initial square changed no confirmed recoveries.**
+The smaller learner with the extra rare matching and
+the previous learner recovered exactly the same tables
+in this comparison. Going from the old rule to the
+primary one saved 26.67% → 28.27% of all distinct
+calls including fallback, short of the extra two
+points required. The Python stress grids also missed
+the 99% reliability target.
+
+| Inputs and executor | Confirmed tables among all requests | Confirmed among accepted, previous → new | Distinct questions saved, previous → new |
+|---|---:|---:|---:|
+| Ordinary stack | 35.61% | 100.00% → 100.00% | 29.01% → 30.82% |
+| Stress stack | 35.55% | 100.00% → 100.00% | 28.96% → 30.78% |
+| Ordinary Python | 28.43% | 99.42% → 100.00% | 23.30% → 24.61% |
+| Stress Python | 28.10% | 97.69% → 98.54% | 23.44% → 24.68% |
+
+The residual errors with the rare matching were
+incorrect values on text procedures in the same
+stress draw. One favorable draw can easily hide
+them. The same learner with two random sweeps only
+saved 29.19% but had 97.69% precision on Python
+stress and 99.84% on stack stress. A third random
+sweep saved 28.33%, reaching 97.97% and 100.00%.
+Keep the learner experimental. This measures
+questions on fixed training procedures, with no
+claim about elapsed time or synthesis accuracy.
+
+Reproduce from the [evidence index](../docs/GUIDE.md#resume-the-traced-learning-experiments).
+`launch/wya.py` froze choices and table digests in
+`wya-frozen.json`. `launch/wyacheck.py` replayed the
+choices, verified the digests and checked every cell
+in `wya-results.json`. 2026-12-27 Pacific.

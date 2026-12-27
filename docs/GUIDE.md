@@ -1217,6 +1217,7 @@ for a historical replay.
 | [Double checks and feature controls](../hypotheses/traced-learning-to-read-answers.md#simple-arithmetic-accounts-for-all-transfer-to-python) | `wnc-results.json`, `wnd-results.json`, `wne-results.json` plus each corresponding `-frozen.json` | `wnc.py`, `wnccheck.py`, `wnd.py`, `wndcheck.py`, `wne.py`, `wnecheck.py` |
 | [Changes to list and text answers](../hypotheses/traced-learning-local-changes.md) | `wxs-results.json`, `wxt-results.json`, `wxt-bills.json`, `wxt-example.json`, `wxu-results.json`, `wxv-results.json` | `wxsbase.py`, `wxs.py`, `wxscheck.py`, `wxtbase.py`, `wxt.py`, `wxtcheck.py`, `wxtbill.py`, `wxtdemo.py`, `wxu.py`, `wxuverify.py`, `wxv.py`, `wxvcheck.py` |
 | [Costs to produce all the answers](../hypotheses/traced-learning-local-changes.md#the-learned-change-saves-more-time-after-sharing-the-inputs) | `wxw-results.json`, `wxx-timed.json`, `wxx-verified.json`, `wxy-results.json` | `wxw.py`, `wxwcheck.py`, `wxxjob.py`, `wxxgrid.py`, `wxxcheck.py`, `wxybank.py`, `wxyjob.py`, `wxygrid.py` |
+| [Removing the training square](../hypotheses/traced-learning-local-changes.md#learning-from-the-axes-misses-both-targets) | `wxz-results.json`, `wya-frozen.json`, `wya-results.json` | `wxz.py`, `wxzcheck.py`, `wya.py`, `wyacheck.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
