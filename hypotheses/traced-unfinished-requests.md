@@ -569,3 +569,200 @@ functions on pending requests. Otherwise favor ordinary
 composition. This estimates the opportunity among
 programs the solver found. It cannot rule out shorter
 answers or prove a function was essential. Prefix `uh`.
+
+## New functions help inside larger expressions
+
+**A newly available function on its own never supplied
+a correct retry answer in these searches.** Pooling
+successful retries across limits and orders, 48.80%
+in the full batch and 56.80% with relatives removed
+used a function unavailable at the first attempt.
+Every such use combined it with another operation.
+
+| Among successful retries | Full | One per generator |
+|---|---:|---:|
+| Only the original language | 37.05% | 31.36% |
+| Uses learned calls, all available at arrival | 14.16% | 11.83% |
+| A new call directly on inputs | 0.00% | 0.00% |
+| A new call within a composition | 48.80% | 56.80% |
+
+At 25k, new calls appear on 51.75% and 61.90% of the
+respective successful retries. At 50k the shares are
+46.56% and 53.77%. With the limits pooled, a new
+function is the outermost operation in only 6.33%
+and 13.02% of successes. Restricting the entire answer
+to at most two non-copy operations leaves 7.23% and
+9.47% using a new function anywhere. Do not build
+the proposed short search. Classifying the witnesses
+cannot tell us which functions were necessary. See
+`launch/later_calls.py`, `uh-read.log` and
+`uh-results.json` for the tree checks and classifications.
+2026-12-26 Pacific.
+
+## Emphasizing changes in the policy buys little
+
+The failed search was a poor negative reference.
+Multiplying the probabilities by the proposed factor
+gained 0.08 points [−0.04, 0.21] across the full
+batch and 0.02 [−0.11, 0.16] without relatives.
+It raised the rate of incorrect answers more than
+the rate of correct ones. Doubling new calls did
+worse. Keep ordinary prices on both workloads.
+
+Each entry is a change in percentage points over
+ordinary prices, averaging the retry budgets.
+The last three columns condition on deferral.
+
+| Batch and reference | Solve | 4+ | Wrong | Retry solve | Retry 4+ | Retry wrong |
+|---|---:|---:|---:|---:|---:|---:|
+| Full, arrival | +0.08 | −0.14 | +0.16 | +0.67 | −0.61 | +1.33 |
+| Full, uniform | +0.02 | −0.12 | +0.15 | +0.20 | −0.51 | +1.27 |
+| Full, double new calls | −0.02 | −0.16 | +0.06 | −0.13 | −0.72 | +0.47 |
+| One per generator, arrival | +0.02 | −0.03 | +0.08 | +0.17 | −0.13 | +0.60 |
+| One per generator, uniform | +0.16 | +0.31 | −0.07 | +1.20 | +1.20 | −0.52 |
+| One per generator, double new calls | −0.10 | −0.27 | −0.09 | −0.77 | −1.07 | −0.69 |
+
+The primary change was larger at 25k (+0.11 and
++0.16 points) than at 50k (+0.05 and −0.11). The
+square root of the factor gave +0.09 and +0.06 on
+average. Squaring it gave 0.00 and +0.01. Nothing
+qualified for a paid test. Ordinary attempts and
+programs matched before independent grading. See
+`launch/price_change.py`, `launch/afterprice.py`,
+`uc-seal.json`, `uc-pilot.log` and `uc-results.json`.
+2026-12-26 Pacific.
+
+## Waiting two updates retains most of the improvement
+
+**A retry after two updates retained 85.31% and
+85.71% of the eventual gain.** Waiting for more
+examples was particularly useful near the start.
+On the full workload a retry two updates later added
+2.70 points for the early half and 1.27 for the late
+half. With relatives removed the gains were 1.59
+and 0.86. Late requests may have to wait only until
+the last partial update.
+
+![How much of the gain remains at each wait](../reports/learning-value-20261221/how-long-to-wait.png)
+
+Both passes allow 25k. Each cell in the last columns
+compares total attempts with one retry at the end.
+
+| Retry policy | Full solve | Full wrong | One per generator solve | Wrong | Full attempts | One per generator attempts |
+|---|---:|---:|---:|---:|---:|---:|
+| No retry | 70.37% | 17.45% | 70.61% | 16.24% | −26.94% | −29.57% |
+| Next update | 72.04% | 18.02% | 71.51% | 16.80% | +1.70% | +1.08% |
+| Second update | 72.35% | 18.27% | 71.83% | 16.96% | +1.02% | +0.52% |
+| Third update | 72.54% | 18.48% | 72.01% | 17.07% | +0.48% | +0.18% |
+| End | 72.69% | 18.53% | 72.03% | 17.10% | reference | reference |
+| Every update until a fit | 72.89% | 18.59% | 72.12% | 17.16% | +28.30% | +28.34% |
+
+The second update added 1.98 points [1.55, 2.45]
+and 1.22 [0.88, 1.59] over leaving the requests
+unanswered, with 4+ gains of 3.46 and 2.24.
+The next update alone retained 72.03% and 63.49%.
+Only the second meets the retention bar that early.
+Carry a two-update limit to a live learner.
+
+A hidden grader choosing the best retry would have
+solved 20.93% and 11.70% of the deferred requests.
+Of those, 8.92% and 7.35% were lost by the final
+policy. Accepting the first visible fit was wrong
+on 9.33% and 7.06% of the deferred requests. Only
+0.27% and 0.17% of all deferrals had a wrong fit
+followed by a correct one. Trying every time misses
+both the gain and cost thresholds.
+
+No deferred answer fed back during this reconstruction.
+The policies were sealed before grading. Check
+`launch/age_curve.py`, `aging-ub-seal.json`,
+`aging-uq-seal.json`, `aging-ub-results.json`
+and `aging-uq-results.json`. 2026-12-26 Pacific.
+
+## The middle first pass is worth checking at equal cost
+
+**10k followed by 25k on unanswered requests improves
+the current batch.** Its effect on later requests is
+promising but uncertain. It charges a little more on
+both clocks. Starting at 2.5k leaves too much for the
+second pass. It spends 80.08% of attempts on retries
+compared with 48.64% for the 10k start, averaging
+over orders.
+
+| Practice | Batch solve | Batch wrong | Future 10k | Future 100k | Future mean vs 25k, points | Future wrong | Batch CPU | Batch elapsed |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2.5k | 56.86% | 12.65% | 65.18% | 70.22% | −2.52 [−4.24, −0.91] | 19.24% | −68.32% | −47.81% |
+| 2.5k then 25k | 69.85% | 18.04% | 67.35% | 71.94% | −0.57 [−1.90, 0.80] | 19.19% | −5.73% | +1.27% |
+| 10k then 25k | 71.57% | 18.54% | 69.19% | 73.08% | +0.92 [−0.06, 1.94] | 18.79% | +4.58% | +5.58% |
+| 25k | 70.37% | 17.45% | 67.93% | 72.51% | reference | 19.42% | reference | reference |
+| 25k then 25k | 72.69% | 18.53% | 68.61% | 72.85% | +0.52 [−0.41, 1.59] | 19.07% | +33.88% | +25.91% |
+| 50k | 72.04% | 18.40% | 68.96% | 73.88% | +1.20 [−0.23, 2.82] | 18.16% | +54.89% | +42.51% |
+
+Teaching the harder answers after 2.5k improved
+future solve by 1.95 points [0.39, 3.63] relative to
+that first pass. Against 25k the 10k start gained
+1.20 [0.50, 1.91] on the batch and 2.29 on 4+,
+with a rise in wrong answers. It revisited 17.06%
+of requests. On tune, mean 4+ solve rose from
+57.08% to 59.88%. Including deployment, CPU rose
+5.21% at 10k and 4.13% at 100k. Elapsed rose 5.69%
+and 5.92%. Only this schedule met the cost and gain
+criteria. No pure practice candidate gained a point.
+
+The first-pass and final retry controls reproduced
+the archived searches. All intermediate and final
+estimates replayed. No submission failed the visible
+checks in the batch audit. See `launch/follow_misses.py`,
+`launch/ufgrid.py`, `uf-measure.log` and
+`uf-results.json`. 2026-12-26 Pacific.
+
+## Before paying for the second pass on fresh generators
+
+A solution to a request that was too hard initially
+may be a valuable example, yet the budget could
+instead be spent learning more per request on the
+first try. Compare these uses of training compute.
+
+* Keep the 10k start and 25k retry above. Take one
+  retry at the end on every unanswered request. Also
+  try the limited delay. For batch i, retry just
+  after arrivals in batch i+1, using the model updated
+  on those arrivals. Flush the remaining queue at
+  the end. Let all retry submissions teach later
+  batches, including wrong but visibly fitting answers.
+  Charge extra updates and worker starts. Compare
+  also with training on the initial 10k pass alone.
+* Use the original three folds and orders. Practice
+  one stream per training complement. Score those
+  answers afterwards and independently grade frozen
+  10k and 100k deployments on the excluded generators.
+  Weight both deployments equally for the primary
+  future-work statistic. Count each practice answer
+  in both training complements, pair by source
+  keeping orders and repetitions together, replay
+  every update and check direct 25k practice against
+  the earlier run.
+* Start the ordinary one-pass control at 25k. Increase
+  to 27.5k, 30k, 35k, 40k, 50k, 65k, 80k or 100k as
+  needed. For each candidate use the first setting
+  covering median total CPU and elapsed separately
+  on practice, practice plus 10k, and practice plus
+  100k. Use one control covering all three jobs.
+  Sum across folds before taking medians. Do not
+  choose settings by solve rate. Report any gaps
+  by order. No dev or locked test.
+* Predict some batch benefit survives and the future
+  gain shrinks. For a better teacher require at least
+  half a point on future work with a positive 95%
+  paired lower bound, neither deployment declining,
+  positive 4+ and no loss over half a point in the
+  practice batch. For batch value reverse the roles
+  of batch and mean future solve, require positive
+  4+ on the batch and check whether wrong answers
+  offset the gain. Require the pattern on unrelated
+  requests before considering a general recommendation.
+  For an earlier answer alone check whether the
+  limited delay loses less than half a point on
+  each workload while costing at most 10% extra on
+  both clocks versus the final retry. Evidence
+  prefix `ur`. 2026-12-26 Pacific.
