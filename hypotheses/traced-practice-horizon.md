@@ -1379,3 +1379,42 @@ The early tune screen underestimated the losses.
 No dev follow-up. See `launch/cphgrid.py`,
 `decide-practice-by-return.log` and `cph-results.json`
 alongside the earlier screen. 2026-12-27 Pacific.
+
+### Before checking the longer ungraded dev search
+
+The [125k deployment](traced-refining-examples.md#cheaper-backward-requests-also-transfer-to-dev)
+has a larger advantage over prices alone than
+the 100k deployment. Does that advantage still
+require more than a remembered solution?
+This is retrospective analysis of the same
+dev split and the same practice, with no new
+dev searches or model selection.
+
+* Repeat the [direct reuse audit](#do-the-gains-on-dev-require-more-than-a-remembered-answer)
+  on all disagreements in the frozen comparison.
+  Pool all submitted practice programs and all
+  intermediate or final learned definitions from
+  the two learning methods across all orders.
+  Check programs unchanged, then each definition
+  on every assignment of original input slots,
+  allowing repeats. Include unresolved cases and
+  check consistency with the earlier replay on
+  any overlapping requests.
+* Primary is the share of the net dev solve gain
+  beyond these two menus against prices alone at
+  **125k**, the first control covering both median
+  costs. Also check 150k for coverage in every
+  order. Compare the same partition of the gain
+  against the original 100k solver to isolate
+  what the extra search buys. Include the 400k
+  and 500k handcrafted controls for context.
+* Expect a positive contribution against prices
+  alone, with a positive paired lower 95% bound
+  by source needed for a claim. Test whether the
+  contribution exceeds half the whole gain with
+  the same bound on the difference. Use adverse
+  attribution of unresolved replays before any
+  positive claim. Report composition among wins
+  separately. The price learner can have a different
+  practice history. No locked test. Prefix
+  `kmrreuse`. 2026-12-27 Pacific.
