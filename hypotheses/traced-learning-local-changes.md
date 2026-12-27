@@ -461,3 +461,92 @@ permutation checks throughout.
   timing test. Check its replication too.
 
 Prefix `wxw`. 2026-12-27 Pacific.
+
+## Requiring novel answers reduces the Python advantage
+
+**Time the simple rule on both and add novel
+changes on Python.** The primary restriction met
+the confirmation bar on both machines. Its extra
+recovery over a single change was 2.33 points on
+stack and 4.74 on Python. Neither method was exact.
+They made the **same** remaining mistakes.
+
+| Machine | Change policy, with checks | Recovered | Confirmed among accepted | Worst draw confirmation | Questions saved |
+|---|---|---:|---:|---:|---:|
+| Stack | Single | 35.72% | 99.84% | 99.51% | 29.15% |
+| Stack | Learned classes | 38.34% | 99.85% | 99.53% | 31.16% |
+| Stack | Require novel output | 38.05% | 99.85% | 99.53% | 30.94% |
+| Stack | More values than classes | 38.05% | 99.85% | 99.53% | 30.94% |
+| Python | Single | 28.26% | 99.42% | 98.29% | 23.16% |
+| Python | Learned classes | 40.40% | 98.78% | 98.14% | 32.83% |
+| Python | Require novel output | 33.00% | 99.50% | 98.54% | 26.84% |
+| Python | More values than classes | 33.42% | 99.26% | 98.57% | 27.22% |
+
+Every remaining error for the primary and simple
+rules was a disagreement on a defined value. On
+Python the error occurred in tests of whether the
+input contained a space. The wrong outputs only
+affected 0.54% of cells on each faulty Python grid
+and 0.46% on the faulty stack grid. It is easy for
+a few random questions to miss the intersection
+of two rare conditions. Timing a new draw cannot
+establish correctness in general. Seek a check
+that targets these interactions.
+
+See `launch/wxw.py`, `launch/wxwcheck.py`,
+`wxw-frozen.json`, `wxw-results.json`,
+`wxw-freeze.log` and `wxw-validate.log`.
+2026-12-27 Pacific.
+
+### Before paying for table completion
+
+The question count neglects the cost of computing
+edits, detecting new classes and managing a program's
+execution. Can a learner **produce all the actual
+answers sooner**? Use the single-change rule first.
+It needs just one common edit for each column, so
+it has a particularly simple implementation. Compare
+to the multiple-class novelty rule where it passes
+the previous test.
+
+* Use the same programs, grid sizes, order of choices
+  and independent permutation checks as the latest
+  confirmation test. Use three new draws. Execute
+  each arm on its own in a fresh process, reversing
+  the order on the middle draw. Give each a cold
+  memo within a procedure. Charge the initial grid,
+  identifying the rule, challenges and full fallback
+  when needed. In fallback keep all true calls already
+  made. No unqueried answer can enter the prediction.
+* The job starts with the historical inventory and
+  requests a **materialized** answer for every cell
+  in every table. Include startup, input construction
+  and all learning. Time through returning the answers
+  in memory, with evidence serialization and independent
+  audit afterwards. Give direct execution the same
+  deduplication by actual inputs with one batch per
+  procedure. Use the ordinary Python typed executor
+  and the native stack probe. Use the original output
+  types for Python, without forcing the direct baseline
+  to encode every token. A stack list can be returned
+  as its tuple of immutable items. All answers are
+  read-only. Keep unavailable results in place.
+  Check both contents and types.
+* Compare total CPU and monotonic elapsed separately
+  on stack and Python. Check the paid inputs,
+  decisions and answers against the reference learner
+  and direct execution. Require **every answer** to
+  agree with direct execution, including missing
+  values. A missed prediction is a failure even if
+  the aggregate quality was high earlier. Require
+  median savings of at least 5% on each clock with
+  lower costs in every draw to recommend the method
+  on that machine. If the first draw finds a
+  disagreement or both clocks rise by more than 20%,
+  stop the corresponding timing comparison to
+  diagnose it. Keep the reference audit. Timings
+  can depend on serialization and the executor.
+  Measure the cost of that interface before inferring
+  a more general speed advantage.
+
+Prefix `wxx`. 2026-12-27 Pacific.
