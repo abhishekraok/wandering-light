@@ -141,3 +141,80 @@ processes including startup and delivery of results.
   that reuse level. This cannot show that it pays
   to learn if the caller needs just the final value.
   Prefix `ufc`. 2026-12-27 Pacific.
+
+### A missing answer can look fast
+
+The learned list routine that prepends a positive
+item failed on larger integers. The Python interpreter
+and the native implementation agreed on **all**
+pilot traces, including the failures. On adding
+50 to the stream `−30, 17, −14, 35, −24, 24`,
+the teacher adds 50 to the front. The proposed
+update tries to generate the interval from 50 to
+50. It exceeds the probe's execution budget. Only
+67.19% of pilot streams completed for this routine.
+There were no mismatched defined results in this
+pilot. See `launch/ufccheck.py`, `ufc-check.json`
+and `ufc-pilot-{direct,next}.json`.
+
+### Before selecting an update
+
+Some updates do more work than the original. Try
+a general rule. Time each proposed update and the
+original on a calibration panel matching the old
+length 16, range −12 to 12 check. Require correct
+answers, at least 10% median savings on both clocks
+over three repetitions, and fall back to the
+original whenever an update returns no answer.
+Run the original for any routine that does not
+qualify. Charge the full discovery, calibration,
+fallback and delivery work. Keep every routine in
+the workload. Reuse the batch size chosen by the
+previous comparison. Fit once, compare in three
+fresh process pairs in alternating order on new
+draws, and check length 32 with varied, constant
+and alternating items again. Repeat the independent
+Python check for both arms on the first deployment
+batch. I expect this to clear the same 10% net
+bar for prefix workloads with agreement on every
+complete reference stream. This includes no remedy
+for an update that returns a plausible wrong answer.
+Prefix `ufg`.
+
+### Before using the updates for new requests
+
+Can an update first learned on one set of examples
+solve a new request by running it over a different
+sequence or starting answer? Check the opportunity
+on training tune, with the ungraded order zero
+learner as the reference at 10k and 100k. No dev.
+Score the **union with** correct reference answers,
+so the gain assumes perfect choice. Freeze the
+proposals before accessing hidden examples. Keep
+first matches as a comparison.
+
+* Try each update over a list argument or a list
+  obtained in one call to an original operation
+  on input arguments. Start with a compatible
+  raw argument, zero, one, minus one or an empty
+  list. Include starting with the first element
+  or a singleton made from it, and scanning the
+  tail. Collapse equivalent inputs on the visible
+  examples. Require a single final value and
+  replay the whole answer.
+* Compare the nontrivial updates to reductions
+  with binary operations from the original and
+  learned libraries. Include swapped inputs. Also
+  try an ordinary single application of the update
+  where possible. Report unique contributions
+  beyond the reference and other proposals. A
+  correct answer here need not use a correct
+  sequential interpretation of the original
+  routine.
+* I expect little left for folds. Look for two
+  more points overall or three on requests with
+  at least four steps to try a live version. Ask
+  for half a point attributable to learning the
+  update before paying for discovery in a solver.
+  Count only programs also accepted by the Python
+  grader. Prefix `ufp`. 2026-12-27 Pacific.
