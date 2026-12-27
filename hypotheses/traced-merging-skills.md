@@ -287,3 +287,73 @@ on a high-latency link. This experiment says
 nothing about speed or privacy. See `launch/short_exchange.py`,
 `bx-results.json` and `launch/plot-smaller-exchange.py`.
 2026-12-26 Pacific.
+
+## Sharing beats live routing at covered cost
+
+![Combining memories and routing by output type](../reports/learning-value-20261221/sharing-or-routing.png)
+
+**When the partners have already learned separately,
+combine their statistics.** With practice, merging
+and deployment all included, the shared solver
+improves by 1.33 points [0.69, 1.99] and reduces
+mistakes by 0.93 points [0.31, 1.54]. The alternative
+routes to each specialist in one process and gets
+10% more search. From scratch, [mixed practice](#pooling-knowledge-helps-existing-specialists)
+is still cheaper.
+
+| Requests | Route at 110k | Share at 100k | Change in points |
+|---|---:|---:|---:|
+| Overall | 73.57% | 74.90% | +1.33 [0.69, 1.99] |
+| 4+ steps | 57.35% | 59.18% | +1.83 [0.57, 3.11] |
+| Any list output in ID (A) | 73.11% | 73.77% | +0.66 [−0.29, 1.62] |
+| Others (B) | 73.93% | 75.79% | +1.86 [1.00, 2.75] |
+
+* Wrong submissions fell from 19.01% to 18.09%.
+  Solve gains by order were 1.61, 1.66 and 0.73
+  points. Sharing used 3.02% less CPU and 0.33%
+  less elapsed. All orders covered both, with only
+  0.01% elapsed margin in the closest. At 105k,
+  routing still used less elapsed time and scored
+  73.55%. The choice is insensitive to that boundary.
+* At equal limits routing scored 73.52%. Swapping
+  in the joint prices for primitive operations alone
+  gave 74.36%. Swapping only the functions and
+  their prices gave 74.07%. Averaging over which
+  component changed first attributes **0.84 points
+  [0.35, 1.33] to primitive prices and 0.54
+  [0.11, 0.99] to the function menu and its prices**.
+  Interaction was −0.02 [−0.39, 0.36].
+* Keep merged prices and allow only familiar
+  functions, and the score is still 74.69%. The
+  full language gains just 0.21 [−0.11, 0.54].
+  On B the difference is +0.58 [0.14, 1.05],
+  on A −0.26 [−0.76, 0.22]. The evidence supports
+  merging what learners know about **using** code.
+  It does not establish a general gain from giving
+  them access to unfamiliar definitions. The
+  familiar control used the pooled fit, including
+  evidence from later masked functions.
+
+Checked live against recorded specialist and pooled
+decisions at the same limit. Replayed call prices,
+subject assignments and grades. These are follow-ups
+on the same training folds. See `launch/route_live.py`,
+`launch/brgrid.py`, `route-after-practice.log`,
+`br-results.json` and `launch/plot-sharing-or-routing.py`.
+2026-12-26 Pacific.
+
+## Reproducing the merged policies from saved states
+
+The [merge command](../experiments/traced_fragments/merge.py)
+in the [guide](../docs/GUIDE.md#resume-the-traced-learning-experiments)
+reproduced every full model used here. The numerical
+arrays matched byte for byte, as did their types and
+shapes. Checked the serialized functions, ordering,
+vocabulary, state sizes, stream lengths and training
+digests. All agree. The command writes a frozen
+policy and records both histories. The measurements
+above charge the original research merger. The
+command itself was checked for parity only.
+
+See `launch/public_merge.py`, `bpub-check.log` and
+`bpub-verified.json`. 2026-12-26 Pacific.

@@ -407,7 +407,10 @@ gained 1.25 points [0.79, 1.74] from switching policies.
 Against one longer first pass at a covering cost the
 change was just +0.02 [−0.66, 0.70]. A shorter retry
 beat a single pass only in the full batch, which also
-contains related requests. On [typed lists](../hypotheses/traced-unfinished-requests.md#learning-helps-on-the-second-machine-but-the-restart-costs-too-much)
+contains related requests. [An earlier cutoff](../hypotheses/traced-unfinished-requests.md#no-clear-gain-from-delaying-unrelated-work)
+gave a similar result, +1.19 [0.59, 1.81] in the full
+batch and +0.46 [−0.12, 1.05] without repetition.
+On [typed lists](../hypotheses/traced-unfinished-requests.md#learning-helps-on-the-second-machine-but-the-restart-costs-too-much)
 the updated learner also improved the retry, and one
 longer initial pass was cheaper and solved more.
 [Figure](../reports/learning-value-20261221/unrelated-retries.png) · [Learning and scheduling](../hypotheses/traced-unfinished-requests.md#transfer-survives-removing-relatives-the-scheduling-win-does-not)
@@ -424,6 +427,18 @@ found no clear advantage of switching subjects over
 continued practice on the first one. Both comparisons
 use frozen models on excluded training sources.
 [Figure](../reports/learning-value-20261221/transfer-back.png) · [Transfer and order](../hypotheses/traced-remembering-skills.md#practising-the-other-subject-helps-on-return)
+
+**When partners have trained independently, combine their
+statistics.** On the same training folds the combined solver
+reached 74.90%, compared with 73.57% when routing each
+request to its specialist with 10% more search. The gain
+was 1.33 points [0.69, 1.99]. Errors declined from 19.01%
+to 18.09%. Total CPU fell 3.02%, elapsed 0.33%. Pooling
+improved the prices of familiar actions. Access to new
+definitions alone had an uncertain effect. From scratch,
+joint practice cost less. The [merge command](../experiments/traced_fragments/merge.py)
+reproduced the frozen models from saved statistics.
+[Routing](../hypotheses/traced-merging-skills.md#sharing-beats-live-routing-at-covered-cost) · [Smaller exchange](../hypotheses/traced-merging-skills.md#send-counts-first-and-request-details-for-the-winners) · [Figure](../reports/learning-value-20261221/sharing-or-routing.png)
 
 ## Traced values — learning without an answer archive
 

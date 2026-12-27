@@ -690,7 +690,33 @@ actual prefix saved. A truncated final batch counts too.
 `--stream-final` includes the last observations in the export.
 A stream that learns nothing from a cold start has no estimate
 to export. For frozen use pass the separate prices file to
-`--model`. Use the state file only with `--resume-stream`.
+`--model`. A saved state can resume a stream or contribute
+to a new combined policy.
+
+**Combining independent learners.** Start with disjoint
+histories. Using the files above, train on the second part
+from scratch. Do not combine `start-state.npz` with
+`later-state.npz`. The latter already includes the former,
+and merging adds shared evidence twice.
+
+```bash
+fragment_run run "$out/later.jsonl" "$out/independent.json" "${stream_flags[@]}" \
+  --attempts 25000 --joins .1 --inverses "$out/explored.json" \
+  --save-stream-state "$out/independent-state.npz"
+fragment_run merge "$out/start-state.npz" "$out/independent-state.npz" "$out/pooled.npz"
+fragment_run run "$train" "$out/pooled-tune.json" --slice tune --attempts 100000 \
+  --lift --uniform --lazy --cache-calls --joins .1 --inverses "$out/explored.json" \
+  --model "$out/pooled.npz"
+```
+
+[`merge`](../experiments/traced_fragments/merge.py)
+requires compatible vocabulary, features and table sizes.
+It exports a frozen model. The learned names can change
+because it ranks the combined definitions again. Merging
+cannot restore discarded candidates. This example uses
+the simple split above. The [routing comparison](../hypotheses/traced-merging-skills.md#sharing-beats-live-routing-at-covered-cost)
+trained on separate output types with 25k searches and
+compared on unseen training generators.
 
 The [work filter](../hypotheses/traced-expression-grammar.md#a-lighter-filter-on-held-out-groups)
 is optional. To learn it during the same correction pass, add
@@ -831,7 +857,11 @@ for a historical replay.
 | [Retrieving whole programs](../hypotheses/traced-episodic-memory.md#memory-finds-old-answers-but-struggles-to-tell-when-they-apply) | `mm.json`, `ma-results.json` | `menu_ceiling.py`, `near_answers.py` |
 | [Returning to unanswered requests](../hypotheses/traced-unfinished-requests.md) | `ub-results.json`, `ua-results.json` | `unfinished.py`, `arrival_retry.py` |
 | [Public command reproduction](../hypotheses/traced-practice-horizon.md#guide-commands-reproduce-the-short-dev-results) | `pub-verified.json` | `pubcheck.py` |
-| [Learning the next subject](../hypotheses/traced-remembering-skills.md) | `bt-results.json` | `backward_transfer.py` |
+| [Retries without relatives and on typed lists](../hypotheses/traced-unfinished-requests.md#transfer-survives-removing-relatives-the-scheduling-win-does-not) | `uq-results.json`, `ut-results.json` | `unique_retry.py`, `utgrid.py`, `utcheck.py` |
+| [Retry timing and alternative prices](../hypotheses/traced-unfinished-requests.md#waiting-two-updates-retains-most-of-the-improvement) | `aging-ub-results.json`, `aging-uq-results.json`, `uc-results.json`, `uh-results.json` | `age_curve.py`, `price_change.py`, `later_calls.py` |
+| [Teaching with delayed answers](../hypotheses/traced-unfinished-requests.md#the-middle-first-pass-is-worth-checking-at-equal-cost) | `uf-results.json`, `ur-results.json`, `us-results.json` | `ufgrid.py`, `urgrid.py`, `usgrid.py`, `follow_misses.py`, `limited_delay.py` |
+| [Transfer and matched practice](../hypotheses/traced-remembering-skills.md) | `bt-results.json`, `bg-results.json`, `bd-results.json` | `backward_transfer.py`, `btmix.py`, `balanced.py` |
+| [Combining independent learners](../hypotheses/traced-merging-skills.md) | `bm-results.json`, `bx-results.json`, `br-results.json`, `bpub-verified.json` | `merge_skills.py`, `bmgrid.py`, `short_exchange.py`, `brgrid.py`, `public_merge.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
