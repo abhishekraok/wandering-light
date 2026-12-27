@@ -1810,3 +1810,89 @@ answers from the new teacher.
   total query cost. Require both in at least two
   populations to recommend general use. No dev
   or test. Prefix `wra`. 2026-12-27 Pacific.
+
+## Previous teachers can hide distinctions needed by the next one
+
+**Keep exploring on the new task.** Even a larger
+shuffled table cost less than learning the contexts
+on the numeric tasks. On Python, prior experience
+sometimes favored only singletons and the empty
+suffix. No such table can exhibit changes that
+require varying the length of a history.
+
+| Source | Full | Original order | Shuffled | Learned | Larger shuffle | Learned queries | Larger queries |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Stack lists | 53.23% | 33.87% | 50.32% | 51.77% | 52.74% | 48.56% | 31.48% |
+| Python numbers | 38.10% | 14.60% | 36.19% | 20.48% | 37.62% | 52.33% | 32.80% |
+| Python text | 78.12% | 15.62% | 32.19% | 34.69% | 60.62% | 23.88% | 26.27% |
+
+Recovery requires every prefix through the wider
+panel. Queries are relative to full acquisition
+of the initial table with the same public planner
+for transitions. Each rotation paid for all
+procedures. The larger shuffle got a similar
+budget for the initial table alone.
+
+* On later tasks, wins and losses against shuffled
+  contexts at equal size were 2.42% and 0.60% on
+  stack, 0.60% and 20.24% on Python numbers,
+  13.28% and 10.16% on text. Only text cleared
+  the two point target. None beat the larger
+  allocation.
+* The initial table can also tell us to **stop**.
+  On stack the larger shuffle found no usable
+  basis in 41.94% of cases against 21.13% for
+  learned contexts. This avoided the cost of
+  learning many transitions for poor models.
+  Charging for input symbols instead of queries
+  still favored the larger shuffle on both
+  numeric populations.
+
+The stack split can include related routines.
+The Python split separates first operations and
+its parts have different sizes. Rotations reuse
+teachers. See `launch/wra.py`, `teaching-contexts.log`
+and `wra-results.json`. 2026-12-27 Pacific.
+
+### Can failures on a few questions choose both histories and continuations?
+
+Use [adaptive cross approximation, Algorithm 1 in Hofreither](https://www.gs.jku.at/pubs/NFNreport55.pdf#page=9)
+on the table of answers to prefix plus suffix.
+If a prediction fails, query the entire row and
+column through the failure. This supplies both a
+distinguishing history and a new quantity worth
+remembering. Keep the arithmetic exact. A small
+set of probes can miss a distinction. The
+resulting machine is still a proposal.
+
+* Keep the preceding populations, fresh panels
+  from that comparison, context pools, transition
+  planner and scoring. Work on each procedure
+  separately. Ask the empty suffix for all
+  prefixes first, using the first nonzero answer
+  to start. For probes pair all prefixes with a
+  permutation of the nonempty suffixes. Use two
+  permutations in the main comparison, also
+  inspect one and four. If a probe has nonzero
+  residual, acquire its row and column, update
+  the predictions and check the probes again.
+  Reject missing answers or rank above six.
+* Compare to shuffled rectangles using 25%, 50%
+  and 75% of each axis (round up, always include
+  the empty suffix) and to the full table. Use
+  three paired shuffles starting with 91938. Count
+  each requested cell once within the initial
+  table, then charge for all transition queries
+  as before. Count query lengths separately.
+  Report all comparisons even if question costs
+  are out of order.
+* Look for recovery within one point of full
+  discovery using at most half its questions
+  on every population. Compare to the cheapest
+  fixed rectangle reaching that target. Require
+  a further 10% saving against it on at least
+  two populations for a general recommendation.
+  In particular check text, where rare symbols
+  should favor covering each axis. No timing
+  claim. No dev or test. Prefix `wrb`.
+  2026-12-27 Pacific.
