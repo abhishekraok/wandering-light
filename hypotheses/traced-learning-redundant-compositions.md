@@ -248,3 +248,51 @@ It never blocks an edge used by a training submission.
   only. See `aw012-results.json`, `transfer-traffic-aw.log`,
   `aw*-work.npz`, `aw*.filtered.npz` and `audit-aw*.json`
   in the same directory. 2026-12-26 Pacific.
+
+### Before using different filters for different questions
+
+A pair of operations might be useful in one kind of
+question and costly in most others. Can the learner
+identify that distinction from its searches alone?
+The [previous conditional library](traced-conditional-library.md)
+removed an operation altogether. Test choosing one
+of a few **pair** filters from the same request
+features that the learner already computes. The
+solver still has every original operation.
+
+* Fit on `aw00-filter` above. Its primitive search
+  work, ungraded submitted paths and visible practice
+  examples are enough. The library becomes available
+  after practice. Protect every edge in a submitted
+  path within the corresponding group and every
+  read. Pool the two slots of a commutative parent
+  and leave new functions unrestricted.
+* Split using a request feature threshold wherever
+  doing so makes more work eligible. Estimate work
+  in a child by its fraction of all requests times
+  the global profile. Try quartile thresholds and
+  midpoints between the extremes. Stop at depth two,
+  with no child below 10% of all requests. Compare
+  with global protection and with three independent
+  shuffles of the features within practice and
+  evaluation. All filters first suppress the
+  costliest unprotected pairs by the practice
+  profile, as before.
+* On training tune use the same frozen model at
+  100k. Record its unfiltered work per request and
+  the pairs used in its submitted answers. How
+  much measured work could each policy block
+  while leaving 99% or 98% of **submitted paths**
+  intact? Compare the best fraction in increments
+  of 1% of unprotected mass in each leaf. Use
+  neither correct grades nor the held-out examples
+  for this diagnostic. Fit no parameters on tune.
+  These are optimistic opportunities. A changed
+  search can get an answer another way, or lose
+  one even if the path is still available.
+* The global filter already has about 90% of
+  the traffic unprotected. Require 10% more
+  removable work relative to both global and
+  mean shuffled at either retention point before
+  timing live jobs. Check longer paths separately.
+  Prefix `cra`. 2026-12-27 Pacific.
