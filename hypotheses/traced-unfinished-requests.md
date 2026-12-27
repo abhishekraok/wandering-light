@@ -1453,3 +1453,81 @@ cache and still wait for enough useful experience?
   This bounds memory devoted to execution. Inputs
   and outputs still scale with work. No dev or test.
   Prefix `bcq`. 2026-12-26 Pacific.
+
+## The pending moves can be worth more than a restart
+
+![Changing the order of the remaining calls on typed lists](../reports/learning-value-20261221/repricing-the-frontier.png)
+
+**Advance both schedules.** The biggest change is
+at 512 calls followed by 512 more. Continuing the
+original work with new prices gains **3.48 points**
+on the original goals and **3.72** on the changed
+goals over restarting with the same updated prices.
+It also gains about a point over each uninterrupted
+control. These comparisons charge calls only.
+
+| Goals and call limits | Restart | Continue unchanged | One pass | Reprice | Gain over one pass [95%] | Gain on 4+ |
+|---|---:|---:|---:|---:|---:|---:|
+| Original, 256 + 1024 | 45.96% | 46.31% | 46.67% | 47.46% | +0.80 [0.16, 1.45] | +1.32 |
+| Changed, 256 + 1024 | 45.30% | 45.55% | 46.22% | 46.74% | +0.51 [−0.07, 1.10] | +0.91 |
+| Original, 512 + 512 | 42.80% | 45.21% | 45.20% | 46.28% | +1.08 [0.46, 1.70] | +1.71 |
+| Changed, 512 + 512 | 41.68% | 44.34% | 44.38% | 45.41% | +1.03 [0.48, 1.58] | +1.58 |
+
+* Rebuilding the pending queue with unchanged
+  prices reproduced uninterrupted search with the
+  same learner, including path and call count. At
+  256, updating prices gains 1.15 [0.55, 1.77] and
+  1.19 [0.59, 1.81]. At 512 the gains are 1.06
+  [0.48, 1.67] and 1.06 [0.48, 1.65].
+* The separate one-pass learner gets to learn from
+  its deeper first answers throughout practice.
+  Against it, first-half gains were 1.88 and 1.24
+  points at 256, 2.16 and 1.81 at 512. Later
+  changes were −0.28, −0.21, 0.00 and +0.25.
+  The two choices of goals use the same input
+  distribution. Paired intervals keep orders
+  together by input root.
+* Reconstructed policies from first submissions,
+  matched training digests and model fingerprints
+  and executed the answers independently. See
+  `launch/reprice_edges.py`, `launch/tqgrid.py`,
+  `tq-results.json`, `tq-open.log` and
+  `launch/plot-repricing-the-frontier.py`.
+  2026-12-26 Pacific.
+
+## Before paying for the open frontier
+
+Can the typed learner afford to keep the search
+open? Run the same two training streams and orders
+with live workers. Work stays with its owner. At
+the end of practice, continue each unfinished
+search with the remaining calls and new prices.
+Carry each starting budget forward with its own
+remaining limit. Require the same first updates,
+final policy and decisions as in the diagnostic.
+Also run the unchanged-price continuation live.
+
+* Compare with a single uninterrupted learner
+  using the same worker arrangement. Each job
+  includes startup, fitting, work distribution,
+  answer checks, export and cleanup. Time each
+  separately and record peak memory. Audit all
+  submissions and updates outside that interval.
+* Compare at equal total call limits, then give
+  the one-pass control 1,024 through 1,536 calls
+  in steps of 64, then 1,664, 1,792, 2,048 and
+  doubling if necessary. Start each comparison
+  at its original total. Use the first cap covering
+  both median CPU and elapsed for each stream and
+  schedule. Also check each order. Rotate order
+  and interleave the first common budgets with
+  live cells. Pair as in the opportunity test.
+* Predict extra storage and queue rebuilding will
+  cost most of the gain, especially at 512. Require
+  at least half a point with positive paired 95%
+  lower bound and 4+ ahead on both streams for
+  the same schedule against the median covering
+  comparisons. If overhead dominates, consider
+  deferring only early requests, where the price
+  change helped. Keep the two goal sets distinct.
+  Prefix `tql`. 2026-12-26 Pacific.
