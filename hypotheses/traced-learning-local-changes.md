@@ -211,6 +211,8 @@ neighboring pairs.
 | Assume one edit per column | 2.71% | 62.50% | 50.00% | 50.00% |
 | Learn classes of edits | 4.93% | 87.50% | 87.50% | 87.50% |
 
+![How the title-case learner completed rows](../reports/learning-value-20261221/learning-the-change.png)
+
 For example, title case needed two classes. Starting
 from the output for each row with an anchor column,
 compare the changes when the column varies. Prior
@@ -376,3 +378,86 @@ earlier test had many witnesses.
   rule rejects. No universal correctness claim.
 
 Prefix `wxv`. 2026-12-27 Pacific.
+
+## Testing predictions on new rows and columns catches most errors
+
+**One shared change plus checks passed on both
+machines.** With several classes the primary rule
+passed on stack programs but missed on Python.
+Checking the transposed prediction too did not
+resolve rare interactions. Before timing the richer
+learner, try a rule for which changes to trust.
+
+| Machine | Check with learned classes | Every table cell exact over all teachers | Confirmed among accepted | Questions saved |
+|---|---|---:|---:|---:|
+| Stack | None | 38.05% | 96.03% | 33.57% |
+| Stack | Variation and permutations | 38.05% | 100.00% | 30.88% |
+| Stack | Variation and uniform | 38.05% | 100.00% | 30.88% |
+| Stack | Variation and crossing lines | 38.05% | 98.49% | 31.34% |
+| Stack | Transpose agrees | 37.18% | 98.00% | 32.19% |
+| Python | None | 41.90% | 93.85% | 37.30% |
+| Python | Permutations | 41.90% | 98.44% | 34.13% |
+| Python | Variation and permutations | 40.48% | 98.38% | 32.97% |
+| Python | Variation and uniform | 40.48% | 98.38% | 32.98% |
+| Python | Variation and crossing lines | 40.48% | 97.40% | 33.30% |
+| Python | Transpose agrees | 39.32% | 96.93% | 34.08% |
+
+* Variation and permutations is primary. One shared
+  change with these checks recovered 35.55% on stack
+  and 27.60% on Python with 100.00% confirmation in
+  every draw. It saved 28.96% and 22.49% of questions.
+  The multiple-class advantage in recovery was 2.50
+  and 12.88 points. The primary confirmation rates
+  on Python were 98.80%, 99.40% and 96.89% by draw.
+  The missed changes were on case tests in text. All
+  were wrong values, none unavailable. The checks
+  share positions across teachers within a draw.
+* Failing the calibration square accounted for 42.31%
+  of stack decisions and 45.89% of Python decisions.
+  An unrecognized class cost another 1.81% and 8.56%.
+  Actual challenges caused fallback on 1.57% and 2.08%
+  respectively. Measured over all teachers. Returning
+  to the original program can still give no answer.
+  At least one reference value was missing on 26.81%
+  of the stack grids and 0.25% of Python grids.
+* The audited unit is an entire procedure on one
+  grid. All cells of accepted predictions have to
+  agree. These are distinct-query estimates, charging
+  fallback in full. The audit shared identical calls
+  across alternatives while recording the separate
+  questions required. Time each alternative on its
+  own with a fresh memo.
+
+See `launch/wxv.py`, `launch/wxvcheck.py`,
+`wxv-frozen.json`, `wxv-results.json`,
+`wxv-freeze.log` and `wxv-validate.log`.
+2026-12-27 Pacific.
+
+### Before requiring evidence that a change can produce a new value
+
+A learned class can look useful when it simply
+copies one of two old values. Rare exceptions
+can be hard to detect this way. Restrict the
+extra classes. Keep the same variation rule and
+permutation checks throughout.
+
+* **Primary**. If the table uses multiple classes,
+  require that at least one predicted value is
+  absent from all the answers already observed
+  when building it, before the challenges. Keep
+  single-class fits. Also test requiring more
+  distinct predicted values than classes. No extra
+  teaching calls. Compare to always assuming a single
+  class, to unrestricted classes and to refusing
+  constant predictions alone.
+* Keep the population and grid structure. Test
+  on three fresh draws and use independent challenge
+  schedules by procedure. Same 99% aggregate and
+  98% worst draw confirmation, at least 15% fewer
+  questions per machine. Prefer one change unless
+  the primary adds three points to strict recovery
+  on a machine while meeting the other criteria.
+  The single-change learner has already earned a
+  timing test. Check its replication too.
+
+Prefix `wxw`. 2026-12-27 Pacific.

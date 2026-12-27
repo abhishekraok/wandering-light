@@ -333,6 +333,16 @@ reproduced the archived programs and grades.
    [Edit example](GUIDE.md#update-an-answer-after-a-replacement).
    [Runnable example](GUIDE.md#learn-to-predict-continuations).
 
+8. **Can the learner ask about only part of a table?**
+   [Edits from small inputs](../hypotheses/traced-learning-local-changes.md#most-stack-list-answers-that-could-be-updated-needed-only-singletons)
+   update 44.23% of stack list procedures.
+   [Grouping by the change](../hypotheses/traced-learning-local-changes.md#grouping-by-changes-reproduces-the-learned-text-rules-cheaply)
+   sharply reduces the cost of extending a rule for
+   title case. [Testing on new cells](../hypotheses/traced-learning-local-changes.md#testing-predictions-on-new-rows-and-columns-catches-most-errors)
+   caught most errors on arbitrary functions, but
+   Python case tests escaped. Measure time including
+   training, challenges and direct fallback.
+
 Use training-only tune for screening. For claims, pair
 by generating program across orders, give the cheaper
 control enough search to cover CPU and elapsed, and
