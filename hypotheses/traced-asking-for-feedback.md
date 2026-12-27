@@ -407,3 +407,54 @@ from learning on past answers alone.
   Check label use and fit before drawing conclusions.
   Reuse the same training requests and replay checks.
   No dev or test. Prefix `qap`, 2026-12-27 Pacific.
+
+## Learning from past searches matters more than the choice of label
+
+With one new reply per fit on the training stream,
+the learner at 25k solved **74.87%**. Giving the
+handcrafted solver the same interaction rule and
+50k, the first cap covering both median clocks, gave
+**70.89%**. The learner gained 3.98 points [2.63,
+5.37] and gained in every order. On 4+ it moved
+50.56% to 56.55%, +5.99 [3.44, 8.68]. Errors were
+8.46% and 8.26%, respectively. The learner used
+94.92% of the label allowance, the control 91.67%.
+The advantage was there **before** the reply on the
+current problem too, 67.17% to 70.89% or +3.72
+[2.30, 5.16]. Both solvers stayed inside the
+allowance in every order. Neither knew the grade
+of the current submission before giving that answer.
+
+**Which label it learned from mattered less.**
+Learning the corrected answers instead of the first
+proposals raised the next first answers by 0.52 points
+[0.07, 0.98], from 70.37% to 70.89%. After interaction
+the difference shrank to 0.24 [−0.20, 0.70], 74.62%
+to 74.87%. On 4+ the final change was −0.14
+[−1.05, 0.77]. It missed the joint screen.
+Learning from initial answers reproduced the
+no-question models exactly. The repeated correction
+control reproduced the earlier trajectories.
+
+The learner used 11.01% less CPU and 1.60% less
+elapsed than handcrafted search at 50k by medians.
+One order took 5.96% longer. Against the learner
+of first proposals, savings were 5.53% and 6.89%,
+with small overruns in individual orders. Checked
+every question, grade and learned state. Evidence
+in `launch/qapone.py`, `launch/qapgrid.py`,
+`launch/qapverify.py`, `charge-for-interaction.log`,
+`qap-plan.json` and `qap-audit.json`. 2026-12-27 Pacific.
+
+### Before the timing sensitivity check
+
+Keep the complete 25k reference. Increase each
+control by the same registered schedule until it
+covers both clocks in **every** order. Start with
+65k manual and 27.5k learning first proposals.
+Repeat the measurements of label use and first and
+final answers. I expect the gain over handcrafted
+search to stay over a point with a positive lower
+bound and positive 4+. Expect no reliable advantage
+for learning from corrected answers. These are
+further sensitivity checks on the same requests. Prefix `qaq`, 2026-12-27 Pacific.
