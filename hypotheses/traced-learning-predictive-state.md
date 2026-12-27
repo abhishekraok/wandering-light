@@ -2413,3 +2413,46 @@ See [the length example](../docs/GUIDE.md#check-the-state-before-relying-on-it),
 `launch/wri.py`, `replaying-the-basis.log`,
 `wri-results.json` and `launch/plot-checking-the-basis.py`.
 2026-12-27 Pacific.
+
+### Can an inconsistent prediction specify the missing memory?
+
+Use [the counterexample construction for weighted automata, Proposition 1](https://www.cs.ox.ac.uk/james.worrell/MA-learning.pdf#page=2)
+on mistakes the learner can find in its own
+table. The paper uses an equivalence query.
+Here the learner never receives one. It can
+ask the original program for more answers and
+may miss distinctions outside the chosen tests.
+
+* Replay the pivot grid. On the first failed
+  word, walk from its singleton. For each step
+  from u to ux ask what the teacher says on ux
+  followed by each selected suffix. If a prediction
+  differs for suffix s, add history u and
+  continuation xs. The missing entry is outside
+  the old linear prediction, so verify the new
+  table gains a rank. Refit, recheck and stop
+  on agreement, missing responses or excess rank.
+  Keep the existing limit of six and use a cache
+  of teacher answers.
+* Compare to full discovery, no repair, full
+  retry on a grid failure and adding all splits
+  of the failed word to the old pivots. Compare
+  also to all splits of an unrelated random
+  word of the same length. Use up to the
+  same remaining number of rounds. Keep the
+  transition planner and count all teacher
+  questions, including failed fits. Use the
+  [last study](#checking-what-the-coordinates-mean-is-much-cheaper-in-symbol-steps)
+  for known failures, then fresh draws starting
+  at 97100, 97200 and 97300 with the same
+  original and additional stack teachers,
+  Python numbers and reshuffled text.
+* Look for recovery of all earlier misses,
+  no fresh losses relative to full acquisition
+  and 5% fewer distinct questions than full
+  retry on at least two populations. Compare
+  to adding all splits before recommending a
+  more complicated learner. Report repeat
+  calls separately. This is a query diagnostic,
+  no time claim, dev or test. Prefix `wrj`.
+  2026-12-27 Pacific.
