@@ -1249,6 +1249,53 @@ Use `identify` to measure the full starting table.
 The resulting `Basis` from either method works with
 `plan_queries` above.
 
+#### Check the state before relying on it
+
+The basis stores selected histories, continuations
+and answers to their concatenations. Replay this
+small grid without asking the teacher again. Here
+the teacher advances a counter every fourth symbol.
+With an incomplete table, the machine advances at
+seven. From the `wandering-light` root run
+
+```bash
+uv run python - <<'PY'
+from experiments.traced_fragments.predictive import identify
+from experiments.traced_fragments.predictive_cross import consistent_coordinates
+
+def teacher(rows):
+    return [len(row) // 4 for row in rows]
+
+def fit(lengths, endings):
+    p = ["a" * i for i in lengths]
+    s = ["a" * j for j in endings]
+    basis = identify(teacher, p, s)
+    return basis, basis.compile("a", basis.responses(teacher, "a"))
+
+small, early = fit([5, 1, 2, 3], [0, 4, 2, 1])
+assert early.run("a" * 7)[-1] == 2
+assert not small.reproduced_by(early)
+full, fixed = fit(range(1, 6), range(6))
+assert fixed.run("a" * 7)[-1] == 1
+assert full.reproduced_by(fixed)
+assert consistent_coordinates(full, fixed)
+PY
+```
+
+After `identify_sparse`, apply the check to a
+machine compiled on familiar symbols. If it fails,
+try `identify` once on the original context pool
+and recompile. The [timing comparison](../hypotheses/traced-learning-predictive-state.md#repair-preserves-the-speedup-on-stack-and-text)
+favored `basis.reproduced_by(machine)` on stack
+for simplicity. On text, `consistent_coordinates(basis, machine)`
+was faster. It checks whether running each selected
+history gives the entire expected state, and whether
+each selected continuation returns the answer its
+coordinate predicts. The latter check uses rational
+arithmetic. Intermediate fractions can still make
+`machine.run` fail. Neither method validates unseen
+inputs. Check a separate panel before installing.
+
 #### Share a state across programs
 
 [One state can support multiple answers](../hypotheses/traced-learning-predictive-state.md#several-programs-can-share-one-smaller-state).
@@ -1479,6 +1526,7 @@ for a historical replay.
 | [Time saved by selecting queries](../hypotheses/traced-learning-predictive-state.md#choosing-questions-also-reduces-learning-time) | `wqz-results.json` | `wqzjob.py`, `wqzgrid.py` |
 | [Choosing histories and finding missed interactions](../hypotheses/traced-learning-predictive-state.md#tests-between-distinct-behaviors-recover-the-missed-text-rules) | `wra-results.json`, `wrb-results.json`, `wrc-results.json` | `wra.py`, `wrb.py`, `wrc.py` |
 | [Public sparse discovery and timing](../hypotheses/traced-learning-predictive-state.md#sparse-discovery-is-faster-even-after-validation-on-stack) | `wrd-results.json`, `wre-results.json`, `wre-traces.json` | `wrd.py`, `wrejob.py`, `wregrid.py` |
+| [Repair by replay or by checking coordinates](../hypotheses/traced-learning-predictive-state.md#repair-preserves-the-speedup-on-stack-and-text) | `wrf-results.json`, `wrg-results.json`, `wrh-results.json`, `wri-results.json` | `wrf.py`, `wrg.py`, `wrhjob.py`, `wrhgrid.py`, `wri.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

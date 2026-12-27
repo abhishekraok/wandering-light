@@ -78,6 +78,15 @@ direct execution. The transition planner was
 the same on both sides. [Why test pairs](../reports/learning-value-20261221/finding-rare-pairs.png)
 and [how to run it](GUIDE.md#find-which-histories-are-worth-testing).
 
+[Refitting after a failed consistency check](../hypotheses/traced-learning-predictive-state.md#repair-preserves-the-speedup-on-stack-and-text)
+restored the missed length rule and matched full
+recovery on the timing inputs. Including retries,
+the simple replay saved **20.99% CPU and 20.72%
+elapsed on stack**. Checking what each coordinate
+predicts saved **27.56% and 27.48% on Python text**.
+Neither check reliably saved time on Python numbers.
+[Example and times](../reports/learning-value-20261221/checking-the-basis.png) · [Commands](GUIDE.md#check-the-state-before-relying-on-it)
+
 ## Reusing computations after an edit
 
 [Undoing a replaced value](../hypotheses/traced-learning-predictive-state.md#undoing-helps-when-all-procedures-must-answer)

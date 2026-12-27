@@ -468,7 +468,22 @@ frequencies alone.
    fell by 23.04% CPU and 23.63% elapsed.
    [Use sparse discovery](GUIDE.md#find-which-histories-are-worth-testing)
    with an independent check. It missed a rule
-   for halving a length twice.
+   for halving a length twice. [Checking the learned state](GUIDE.md#check-the-state-before-relying-on-it)
+   and refitting only on failure restored that
+   rule. [Including retries](../hypotheses/traced-learning-predictive-state.md#repair-preserves-the-speedup-on-stack-and-text)
+   saved 20.99% CPU and 20.72% elapsed on stack
+   with grid replay, 27.56% and 27.48% on text
+   with the two identities. Use full discovery
+   on the numeric Python workload when time
+   matters. Next, test whether discrepancies
+   can supply enough new observations for a
+   **local repair**. Keep the old measurements
+   and add only splits of the earliest failed
+   input. Compare with both a full retry and
+   extra random pairs on new teachers, paying
+   for checks and verifying all outputs. The
+   [earlier mistakes](../hypotheses/traced-learning-predictive-state.md#replaying-the-paid-inputs-can-expose-a-missing-state)
+   can serve as debugging examples.
    [Sharing across programs](../hypotheses/traced-learning-predictive-state.md#several-programs-can-share-one-smaller-state)
    removes 69.62% of the state coordinates without
    changing the rational predictions. [Learning just

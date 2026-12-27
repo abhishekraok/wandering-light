@@ -2319,6 +2319,8 @@ retry. Use no teacher cache in any arm here.
 
 ## Repair preserves the speedup on stack and text
 
+![A counter advances early and replay detects the error](../reports/learning-value-20261221/checking-the-basis.png)
+
 **For stack, replay the pivot grid. For text,
 check both state identities. For these numeric
 Python routines, use the full table when time
@@ -2384,4 +2386,30 @@ missing or is an incorrect integer. Separately
 test a fractional intermediate state and an
 order-sensitive continuation. No new timing
 claim, dev or test. Prefix `wri`.
+2026-12-27 Pacific.
+
+## Public checks reproduce every retry decision
+
+The public [grid replay](../experiments/traced_fragments/predictive.py)
+and [coordinate test](../experiments/traced_fragments/predictive_cross.py)
+reproduced the corresponding private decisions,
+including earlier losses. The resulting recoveries
+matched full discovery on the preceding draws
+and on the Python timing inputs.
+
+Where grid replay alone failed, the interpreter
+returned no result. In the original text timing
+draw this happened on 14.06% of procedures. In
+the numeric Python draw it happened on 7.94%.
+All required symbols were present. The rational
+continuation identity does not test whether an
+intermediate state is integral. This explains
+why the grid check retried more often. Passing
+either check is insufficient to replace the
+teacher on all future inputs.
+
+See [the length example](../docs/GUIDE.md#check-the-state-before-relying-on-it),
+[the fractional example](../tests/test_traced_predictive_cross.py),
+`launch/wri.py`, `replaying-the-basis.log`,
+`wri-results.json` and `launch/plot-checking-the-basis.py`.
 2026-12-27 Pacific.
