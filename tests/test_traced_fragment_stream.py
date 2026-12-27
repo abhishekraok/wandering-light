@@ -474,6 +474,47 @@ def test_rank_groups_match_the_original_schedule(tmp_path, monkeypatch):
             stream.batches(tasks, route, ranked=True, seed=0)
 
 
+def test_request_order_matches_external_first_seen_ranks(tmp_path, monkeypatch):
+    # Nonadjacent variants, nested IDs and identical examples across different IDs.
+    names = ["z@q@a", "y@0", "b@0", "c@0", "z@q@b", "a@0", "y@t", "d@0", "x@0", "f@0"]
+    items = [task(name) for name in names]
+    monkeypatch.setattr(stream, "tuning", lambda name: name == "y@t")
+    ranks = {}
+    for t in items:
+        ranks.setdefault(t.behaviour.rsplit("@", 1)[0], len(ranks))
+    route = tmp_path / "rank"
+    with route.open("w") as f:
+        for key, rank in reversed(ranks.items()):
+            print(json.dumps({"id": key, "rank": rank}), file=f)
+    for size in (None, 8):
+        opts = {"seed": 42, "vocabulary_size": size, "ranked": True}
+        grouped = stream.batches(items, None, **opts)
+        assert grouped == stream.batches(items, route, **opts)
+        stages = {t.behaviour: s for s, group in grouped for t in group}
+        assert stages["z@q@a"] == stages["z@q@b"]
+        assert set(stages) == {
+            t.behaviour for t in items if not t.behaviour.startswith("y@")
+        }
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        "",
+        "--feedback submitted",
+        "--feedback verified",
+        "--feedback fixed",
+        "--stream route --feedback ungraded",
+    ],
+)
+def test_id_schedule_is_only_for_ungraded_practice(extra, monkeypatch, capsys):
+    argv = "run payload output --slice mine --attempts 10 --stream-by-id"
+    monkeypatch.setattr(run.sys, "argv", argv.split() + extra.split())
+    with pytest.raises(SystemExit):
+        run.main()
+    assert "--stream-by-id" in capsys.readouterr().err
+
+
 def test_ungraded_prefix(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(stream, "tuning", lambda name: False)
     payload, route = tmp_path / "shown.gz", tmp_path / "route"
@@ -562,3 +603,181 @@ def test_prefix_requires_a_positive_limit_and_final_export(monkeypatch, limit):
     monkeypatch.setattr(run.sys, "argv", args)
     with pytest.raises(SystemExit):
         run.main()
+
+
+@pytest.mark.parametrize("grow", [None, (1, 1)])
+def test_ridge_state_round_trip(tmp_path, grow):
+    words = vocabulary(lift=True)
+    learner = stream.Moments(words, grow=grow)
+    query = task("private-example")
+    path = ["copy-0", "neg", "sq"]
+    if grow:
+        learner.observe(query, ["copy-0", "sq", "neg"])
+    for _ in range(6):
+        learner.observe(query, path)
+    model, update = learner.estimate()
+    state = tmp_path / "state.npz"
+    learner.save_state(state, {"stream_groups": 3, "final_update": update})
+    with pytest.raises(FileExistsError):
+        learner.save_state(state, {"stream_groups": 3, "final_update": update})
+    with np.load(state, allow_pickle=False) as archive:
+        assert set(archive.files) == {"frequency", "gram", "cross", "metadata"} | (
+            {"sums"} if grow else set()
+        )
+        assert query.behaviour not in str(archive["metadata"])
+    with pytest.raises(ValueError, match="incompatible"):
+        stream.Moments(words, grow=grow, relational=True).restore(state)
+
+    restored = stream.Moments(words, grow=grow)
+    assert restored.restore(state) == (3, update["training_sha256"])
+    current, info = restored.estimate()
+    assert update["extra"] == info["extra"]
+    for key, array in model.items():
+        np.testing.assert_array_equal(array, current[key])
+    if grow:
+        assert info["extra"][0]["word"].name == "learn-0"
+        assert learner.library.table.sweeps == restored.library.table.sweeps > 0
+    # A served temporary id must expand under the recovered definitions.
+    for i in range(8):
+        q = task(f"fresh-{i}")
+        actions = ["copy-0", "learn-0"] if grow and i == 0 else ["copy-0", "sq", "neg"]
+        for trial in (learner, restored):
+            trial.observe(q, actions)
+        if i in (1, 3, 7):
+            expected, ref = learner.estimate()
+            actual, info = restored.estimate()
+            assert info["extra"] == ref["extra"]
+            for k, v in expected.items():
+                np.testing.assert_array_equal(v, actual[k])
+
+
+def test_practice_then_resume_on_new_groups(tmp_path, monkeypatch):
+    import hashlib
+
+    words = [w for w in vocabulary() if w.name in {"sq", "neg"}]
+    monkeypatch.setattr(run, "vocabulary", lambda **kw: words)
+    monkeypatch.setattr(stream, "tuning", lambda *_: False)
+    monkeypatch.setattr(run, "provenance", lambda _: {})
+    monkeypatch.setattr(run, "grade", lambda *_: pytest.fail("graded practice"))
+    monkeypatch.setattr(run, "load", lambda *_: pytest.fail("read grades"))
+    for field in ("CONFIG", "SOLVER", "POLICY", "RANKER", "EFFECT"):
+        monkeypatch.setattr(run, field, None)
+    monkeypatch.setattr(run, "Solver", lambda words, **kw: SimpleNamespace(words=words))
+    monkeypatch.setattr(run, "ProcessPoolExecutor", lambda *a, **kw: nullcontext(None))
+    path = ["copy-0", "neg", "sq"]
+
+    def submit(_, batch):
+        for request in batch:
+            yield {
+                "behaviour": request.behaviour,
+                "program": ["neg", "sq"],
+                "actions": path,
+                "termination": "found",
+                "graded": False,
+                "solved": None,
+                "shown": None,
+                "submitted": True,
+            }
+
+    monkeypatch.setattr(run, "_batch_results", submit)
+
+    def serve(tag, groups, *opts, by_id=False):
+        payload, route = tmp_path / tag, tmp_path / (tag + "-rank")
+        out = tmp_path / (tag + ".json")
+        with payload.open("w") as requests, route.open("w") as ranks:
+            for i in range(groups):
+                key = f"{tag}-{i}"
+                print(json.dumps({"id": key, "rank": i}), file=ranks)
+                for suffix in ("a", "b"):
+                    item = task(key + "@" + suffix)
+                    print(json.dumps(vars(item)), file=requests)
+        state = tmp_path / (tag + "-state.npz")
+        flags = "--slice mine --attempts 10 --feedback ungraded --stream-ridge --stream-doubling --stream-relations --stream-grow 1 48 --stream-final"
+        argv = [
+            "run",
+            str(payload),
+            str(out),
+            *(["--stream-by-id"] if by_id else ["--stream", str(route)]),
+            *flags.split(),
+            "--save-stream-state",
+            str(state),
+            *map(str, opts),
+        ]
+        monkeypatch.setattr(run.sys, "argv", argv)
+        run.main()
+        rows = list(
+            map(json.loads, run.companions(out)["rows"].read_text().splitlines())
+        )
+        result = json.loads(out.read_text())
+        assert result["stream_state_sha256"] == run.sha256(state)
+        return state, result, rows
+
+    # Two variants of each group. A checkpoint prefix keeps the first two groups.
+    state, before, rows = serve("practice", 6, "--stream-batches", 2)
+    assert before["stream_groups"] == 2 and [r["stream_stage"] for r in rows] == [
+        0,
+        0,
+        1,
+        1,
+    ]
+    weights = tmp_path / "weights.npz"
+    next_state, after, rows = serve(
+        "next", 7, "--resume-stream", state, "--save-stream", weights, by_id=True
+    )
+    assert [r["stream_stage"] for r in rows] == [2] * 4 + [4] * 8 + [8] * 2
+    assert after["config"]["stream_by_id"] and after["config"]["stream"] is None
+    assert "stream_sha256" not in after and after["payload_sha256"] == run.sha256(
+        tmp_path / "next"
+    )
+    assert "stream_by_id" not in before["config"]
+    with np.load(next_state) as checkpoint:
+        assert (
+            json.loads(str(checkpoint["metadata"]))["stream_order"]
+            == after["stream_order"]
+        )
+    assert after["resume_stream_sha256"] == run.sha256(state)
+    assert after["stream_groups"] == 9 and after["resume_groups"] == 2
+    assert after["updates"][0]["extra"] == before["final_update"]["extra"]
+    assert [u["stage"] for u in after["updates"]] == [2, 4, 8]
+    chain = [before["final_update"]["training_sha256"]]
+    records = iter([*after["updates"], after["final_update"]])
+    for i, row in enumerate(rows):
+        if i in (0, 4, 12):
+            expected = hashlib.sha256(json.dumps(chain).encode()).hexdigest()
+            assert next(records)["training_sha256"] == expected
+        chain.append([row["behaviour"], path])
+    expected = hashlib.sha256(json.dumps(chain).encode()).hexdigest()
+    assert after["final_update"]["training_sha256"] == expected
+    assert after["stream_model_sha256"] == run.sha256(weights)
+    trial = stream.Moments(words, relational=True, grow=(1, 48))
+    assert trial.restore(next_state) == (9, expected)
+    with np.load(weights) as saved:
+        for k, v in trial.estimate()[0].items():
+            np.testing.assert_array_equal(v, saved[k])
+    # The previous segment stopped partway through its next refresh interval.
+    _, tail, rows = serve("tail", 1, "--resume-stream", next_state)
+    assert [r["stream_stage"] for r in rows] == [9, 9]
+    assert tail["stream_groups"] == 10 and tail["resume_training_sha256"] == expected
+
+
+@pytest.mark.parametrize(
+    ("args", "flag"),
+    [
+        ("--save-stream-state state", "--stream-doubling"),
+        ("--resume-stream state --stream-ridge", "--stream-doubling"),
+        (
+            "--stream-doubling --stream-ridge --save-stream-state state",
+            "--stream-final",
+        ),
+        (
+            "--stream-doubling --stream-ridge --stream-final --save-stream state --save-stream-state state",
+            "separate",
+        ),
+    ],
+)
+def test_state_flag_requirements(monkeypatch, capsys, args, flag):
+    opts = "run requests summary --attempts 10 --slice mine --stream route"
+    monkeypatch.setattr(run.sys, "argv", opts.split() + args.split())
+    with pytest.raises(SystemExit):
+        run.main()
+    assert flag in capsys.readouterr().err

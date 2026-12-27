@@ -13,6 +13,7 @@ from wandering_light.stack_machine import (
 )
 from wandering_light.stack_pbe import BASIS, run_program
 
+from .search import accumulate_early_joins
 from .words import copy_at
 
 
@@ -107,6 +108,7 @@ def solve_indexed(
         for key in ("attempts", "executions", "join_attempts", "retained", "cost"):
             result[key] += row[key]
         result["skipped"] = result.get("skipped", 0) + row.get("skipped", 0)
+        accumulate_early_joins(result, row)
         result["joined"] |= row["joined"]
         result["termination"] = row["termination"]
         return row if row["program"] is not None else None

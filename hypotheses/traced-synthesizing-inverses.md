@@ -1084,3 +1084,24 @@ Independent grading passed. See `launch/latechain.py`,
 `two-backward-steps.log`, `join-two-deep.log`,
 `lc-results.json`, `launch/lcwarm.py` and
 `lc-pdi-warm.json`. 2026-12-26 Pacific.
+
+## Optional earlier check in the shared solver
+
+Add `--early-joins` to the delayed, attempt-limited
+runner to reproduce the 20% check. The
+[guide](../docs/GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
+explains the timing and the risk of an earlier wrong
+answer. Search behavior without this flag is unchanged.
+The native entry point is now `fragment_search_v6`.
+
+Checked order zero on the first excluded training fold
+at 50k and 1M against both the earlier implementation
+and ordinary search. Programs, grade, attempts,
+executions and join charges agreed throughout. The
+initial private copy omitted two dependencies used
+by the run digest and stopped before search. Completed
+that copy, then repeated verification from the shared
+tree. See `launch/oncecheck.py`, `ocmirror-check.json`,
+`ocprod-check.json` and `ocprod-verify.log`. The
+verification runs carry no new timing claim.
+2026-12-26 Pacific.

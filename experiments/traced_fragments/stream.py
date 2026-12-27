@@ -13,7 +13,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from experiments.learned_words.run import parent, tuning
-from experiments.search_prices import ActionMoments, doubling_batches
+from experiments.search_prices import ActionMoments, Occurrences, doubling_batches
 
 from . import library
 from .policy import features, relation_features
@@ -55,20 +55,34 @@ def _ranks(rows):
     return ranks
 
 
-def batches(tasks, sources, *, seed, vocabulary_size=None, ranked=False):
-    """Keep each generating program and all its copies in a single batch."""
+def batches(
+    tasks,
+    sources,
+    *,
+    seed,
+    vocabulary_size=None,
+    ranked=False,
+    served=0,
+    group_ends=None,
+):
+    """Keep each source group intact. Ranked practice can derive IDs from payload order."""
     if any(t.split != "train" for t in tasks):
         raise ValueError("a stream needs a training payload")
     parents = {t.behaviour: t.behaviour.rsplit("@", 1)[0] for t in tasks}
-    # A source outside the payload can link a question to a duplicate
-    # program. Compute the whole closure before filtering to training.
-    with sources.open() as handle:
-        if ranked:
-            groups = _ranks(map(json.loads, handle))
-        else:
-            from experiments.traced_values.carve import solution_groups
+    if ranked and sources is None:
+        # Assign ranks before dropping any tuning groups. No solution-based linkage.
+        groups = {}
+        for source in parents.values():
+            groups.setdefault(source, len(groups))
+    else:
+        # Sources outside the payload can link duplicate programs across splits.
+        with sources.open() as handle:
+            if ranked:
+                groups = _ranks(map(json.loads, handle))
+            else:
+                from experiments.traced_values.carve import solution_groups
 
-            groups = solution_groups(map(json.loads, handle))
+                groups = solution_groups(map(json.loads, handle))
     ids = set(parents.values())
     if missing := ids - groups.keys():
         if ranked:
@@ -88,10 +102,13 @@ def batches(tasks, sources, *, seed, vocabulary_size=None, ranked=False):
     )
     random.Random(seed).shuffle(order)
     if vocabulary_size is not None:
-        return [
-            (seen, [t for key in keys for t in by_group[key]])
-            for seen, keys in doubling_batches(order, vocabulary_size)
-        ]
+        batches = []
+        for seen, keys in doubling_batches(order, vocabulary_size, served=served):
+            if group_ends is not None:
+                # Count groups before flattening variants or cutting the prefix.
+                group_ends[seen] = seen + len(keys)
+            batches.append((seen, [t for key in keys for t in by_group[key]]))
+        return batches
     # Doubling the prefix keeps the total volume of replay linear.
     result = []
     for a, b in ((0, 1), (1, 2), (2, 4), (4, 8)):
@@ -168,6 +185,98 @@ class Moments:
             "state_bytes": self.stats.nbytes
             + (self.library.table.nbytes if self.library else 0),
         }
+
+    def save_state(self, path, meta):
+        """Export only sufficient statistics and bounded candidate keys, after the final fit."""
+        labels = (
+            "seed",
+            "commit",
+            "dirty",
+            "wandb_run.url",
+            "config",
+            "payload_sha256",
+            "stream_sha256",
+            "stream_order",
+            "resume_stream_sha256",
+            "source",
+        )
+        header = {k: meta[k] for k in labels if k in meta}
+        header.update(
+            version=1,
+            groups=meta["stream_groups"],
+            base=list(self.stats.index),
+            relational=self.relational,
+            training_sha256=meta["final_update"]["training_sha256"],
+        )
+        arrays = {
+            "frequency": self.stats.frequency,
+            "gram": self.stats.gram,
+            "cross": self.stats.cross,
+        }
+        if self.library:
+            table = self.library.table
+            header.update(
+                grow=[self.library.limit, table.capacity],
+                sweeps=table.sweeps,
+                entries=[[key, e.votes, e.count] for key, e in table.entries.items()],
+            )
+            arrays["sums"] = np.array(
+                [e.cross for e in table.entries.values()]
+            ).reshape(len(table.entries), len(self.stats.cross))
+        with path.open("xb") as handle:
+            np.savez(handle, metadata=json.dumps(header, default=str), **arrays)
+
+    def restore(self, path):
+        """Load into a fresh learner. The first price update activates the restored templates."""
+
+        def nested(x):
+            return tuple(map(nested, x)) if isinstance(x, list) else x
+
+        with np.load(path, allow_pickle=False) as z:
+            h = json.loads(str(z["metadata"]))
+            grow = (
+                [self.library.limit, self.library.table.capacity]
+                if self.library
+                else None
+            )
+            if (
+                h.get("version") != 1
+                or h["base"] != list(self.stats.index)
+                or h["relational"] != self.relational
+                or h.get("grow") != grow
+                or type(h["groups"]) is not int
+                or h["groups"] <= 0
+            ):
+                raise ValueError("incompatible stream state or vocabulary")
+            stats = self.stats
+            stats.frequency, stats.gram, stats.cross = (
+                z["frequency"],
+                z["gram"],
+                z["cross"],
+            )
+            width, actions = stats.cross.shape
+            if (
+                stats.gram.shape != (width, width)
+                or stats.frequency.shape != (actions,)
+                or actions != len(stats.index)
+            ):
+                raise ValueError("inconsistent stream state dimensions")
+            if self.library:
+                table = self.library.table
+                table.sweeps = h["sweeps"]
+                sums = z["sums"]
+                if len(h["entries"]) > table.capacity or sums.shape != (
+                    len(h["entries"]),
+                    width,
+                ):
+                    raise ValueError("inconsistent stream candidates")
+                table.entries = {
+                    nested(key): Occurrences(votes, count, row.copy())
+                    for (key, votes, count), row in zip(h["entries"], sums, strict=True)
+                }
+        # The old hex digest becomes element zero of this segment's JSON path history.
+        self.digest.update(json.dumps(h["training_sha256"]).encode())
+        return h["groups"], h["training_sha256"]
 
 
 def refit(examples, words, *, library_size=0, conditional=True, relational=False):

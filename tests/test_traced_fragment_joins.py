@@ -1,7 +1,10 @@
+import numpy as np
 import pytest
 
+from experiments.traced_fragments.indexed import solve_indexed
+from experiments.traced_fragments.policy import Policy
 from experiments.traced_fragments.search import Solver
-from experiments.traced_fragments.words import vocabulary
+from experiments.traced_fragments.words import Word, vocabulary
 from wandering_light.stack_machine import parse_stack
 from wandering_light.stack_pbe import BASIS, run_program
 
@@ -174,3 +177,89 @@ def test_fragment_memo_keeps_value_identity_across_scratch_stack_resets():
     for given, wanted in zip(inputs, outputs, strict=True):
         actual, _ = run_program(result["program"], parse_stack(given, basis=BASIS))
         assert actual == parse_stack(wanted, basis=BASIS)
+
+
+INC = Word("inc", "i", 1, ("1", "add"), False)
+ADD = Word("add", "ii", 140, ("add",), True)
+LITERAL = Word("zero", "", 4, ("0",), False)
+
+
+@pytest.mark.parametrize("inverses", [None, {7: (1, 1, "ii", ("sub",), 1)}])
+def test_early_join_matches_independent_prefix(inverses):
+    # Materialize an inc that has only been screened on the first stack.
+    data = (("7 11", "22 43"), ("19", "66"))
+    words = [INC, ADD] + [LITERAL] * 15
+    args = {"lazy": True, "cache_calls": True, "inverses": inverses}
+    control = Solver(words, **args).solve(*data, attempts=20, joins=0.5)
+    result = Solver(words, early_joins=True, **args).solve(
+        *data, attempts=103, joins=0.5
+    )
+    assert_replays(result, *data)
+    assert result.pop("early_joined")
+    assert result.pop("early_join_attempts") == control["join_attempts"]
+    assert result == control
+
+
+def test_missed_early_join_restores_promotable_columns_and_forward_order():
+    # The join needs both inc columns completed, but misses by one. The
+    # ordinary answer then needs one of those columns promoted for expansion.
+    plus_two = Word("plus-two", "ii", 2, ("add", "1", "add", "1", "add"), False)
+    words = [INC, ADD, plus_two] + [LITERAL] * 20
+    args = (("7 11", "22 43"), ("21", "68"))
+    direct = Solver(words, lazy=True).solve(*args, attempts=200, joins=0.5)
+    result = Solver(words, lazy=True, early_joins=True).solve(
+        *args, attempts=200, joins=0.5
+    )
+    assert result["program"] and not result["joined"]
+    assert result["attempts"] - result["join_attempts"] == direct["attempts"]
+    assert 0 < result["early_join_attempts"] == result["join_attempts"] <= 20
+    for key in ("actions", "cost", "retained"):
+        assert result[key] == direct[key]
+
+
+def test_early_probes_and_final_joins_share_a_reserve():
+    # Every unsuccessful inverse needs one probe, saving one for verification.
+    solver = Solver(
+        [INC, ADD._replace(cost=2)],
+        lazy=True,
+        early_joins=True,
+        inverses=[(0, 0, "i", ("drop", "0"), 1)] * 120,
+    )
+    result = solver.solve(("10", "25"), ("1000", "997"), attempts=1000, joins=0.1)
+    assert result["early_join_attempts"] == 19
+    assert result["join_attempts"] == 99 and result["attempts"] == 999
+    assert result["termination"] == "budget"
+
+
+def test_early_joins_with_indexed_inputs():
+    words = [INC, ADD] + [LITERAL] * 30
+    model = {"prior": np.array([0, -9] + [0] * 30)}
+    policy = Policy(words, model, strength=1, condition=0)
+    blocked = np.ones((len(words), 2, len(words)))
+    solver = Solver(
+        words, lazy=True, blocked=blocked, cache_calls=True, early_joins=True
+    )
+    result = solve_indexed(
+        solver, policy, ("2 3", "3 8"), ("(3 4)", "(8 9 10)"), attempts=120, joins=0.5
+    )
+    assert result["termination"] == "found"
+    assert (
+        result["early_joined"]
+        and result["early_join_attempts"] <= result["join_attempts"]
+    )
+    assert result["attempts"] <= 120
+
+
+def test_early_join_guards_and_disabled_output():
+    with pytest.raises(ValueError, match="lazy"):
+        Solver([INC], early_joins=True)
+    solver = Solver([INC], lazy=True, early_joins=True)
+    args = (("7",), ("9",))
+    with pytest.raises(ValueError, match="reserve"):
+        solver.solve(*args, attempts=100)
+    with pytest.raises(ValueError, match="reserve"):
+        solver.solve(*args, attempts=100, joins=0.5, forward_fraction=0.75)
+    plain = Solver([INC], lazy=True).solve(*args, attempts=10, joins=0.5)
+    tiny = solver.solve(*args, attempts=10, joins=0.5)
+    assert tiny.pop("early_join_attempts") == 0 and not tiny.pop("early_joined")
+    assert tiny == plain

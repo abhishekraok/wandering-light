@@ -11,15 +11,17 @@ from itertools import islice
 import numpy as np
 
 
-def doubling_batches(groups, vocabulary_size):
+def doubling_batches(groups, vocabulary_size, *, served=0):
     """Yield (groups already served, next group batch) without looking ahead.
 
     Refresh search prices after a quarter vocabulary of requests, then
     whenever that prefix doubles. The scheduler buffers one batch. A
     group can be one request or all variants of a common source.
+    After a checkpoint, double from the actual prefix served on prior data.
     """
     it = iter(groups)
-    start, stop = 0, max(1, vocabulary_size // 4)
+    start = served
+    stop = 2 * served if served else max(1, vocabulary_size // 4)
     while batch := list(islice(it, stop - start)):
         yield start, batch
         start, stop = stop, 2 * stop

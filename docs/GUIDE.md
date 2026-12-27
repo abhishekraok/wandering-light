@@ -521,6 +521,19 @@ the returned program. Discovery excludes tune, non-training rows and
 the world-v3 dev manifest. Pass only the training side of each fold
 to the discovery command when testing transfer.
 
+For [one early check](../hypotheses/traced-synthesizing-inverses.md#the-cost-and-accuracy-of-checking-before-the-end)
+add `--early-joins` alongside `--lazy --joins .1`. Use an attempt
+budget without `--solve-ms`. This works with either join menu.
+After 20% of the forward allowance, the solver tries up to 20%
+of the join reserve. A miss leaves the unspent reserve for the
+end. A hit can end the search before a better answer turns up.
+At 1M on excluded training sources, deployment used 21.58%
+less CPU and 14.57% less elapsed time. Solve rate fell from
+76.42% to 76.16%. The default still waits until the end.
+`join_attempts` includes `early_join_attempts`.
+`early_joined` records any early native hit, even in a subcall
+or an answer later replaced by replay or correction.
+
 To [learn backward steps without prior tasks](../hypotheses/traced-learning-without-requests.md),
 generate small values by running the operations themselves. For each
 missing operand try a single operation on the goal and optionally the
@@ -564,6 +577,32 @@ fallback runs only at deployment. For each order sum discovery,
 training and one deployment before comparing median CPU and elapsed.
 Include ordinary grading. Time the independent audit separately.
 
+To [learn from visible requests alone](../hypotheses/traced-practice-horizon.md#practice-without-any-solution-metadata-beats-longer-search),
+reuse the `explored.json` above. Start with equal operation
+prices. A program that fits the visible examples is a training
+signal even if it would fail an unseen example.
+
+```bash
+fragment_run run "$train" "$out/requests.json" --slice mine --attempts 25000 \
+  --lift --uniform --lazy --cache-calls --joins .1 --inverses "$out/explored.json" \
+  --feedback ungraded --stream-by-id --stream-seed 0 --stream-ridge \
+  --stream-doubling --stream-grow 96 1536 --stream-final --save-stream "$out/requests.npz"
+fragment_run run "$dev" "$out/requests-dev.json" --slice all --attempts 100000 \
+  --lift --uniform --lazy --cache-calls --joins .1 --inverses "$out/explored.json" \
+  --model "$out/requests.npz"
+fragment_run audit "$dev" "$out/requests-audit.json" "$out/requests-dev.json"
+```
+
+`--stream-by-id` reads just the request fields below. It
+numbers source IDs in order of first appearance, keeps
+variants of an ID together, excludes tuning and shuffles
+the groups using the given seed. Different IDs sharing
+a solution stay distinct. Keep evaluation sources disjoint
+before training. The recorded timing included separately
+writing the visible pairs and an equivalent ID order.
+To reproduce the other orders change the training seed
+to 1 or 2 and use new output paths. Keep discovery fixed.
+
 For [practice without grading](../hypotheses/traced-practice-horizon.md#replaying-practice-without-access-to-grades-2026-12-26-pacific),
 separate the preparation of the order from the input to the
 learner. It needs only `behaviour`, `split` set to `train`,
@@ -606,6 +645,52 @@ Use the model in a fresh deployment as above. The practice rows
 carry no scores. To check their programs separately run
 `fragment_run audit "$train" "$out/practice-audit.json" "$out/practice.json"`.
 The missing recorded grades are expected.
+
+To [continue learning on new requests](../hypotheses/traced-learning-during-service.md#one-update-improves-the-remaining-answers),
+save the ridge statistics and candidate table too. Here is a
+training-only example using the visible pairs and ranks above.
+Use fresh files. Split by source group before serving, since
+the checkpoint keeps no list of past requests. The example
+uses a simple rank split and practises on a prefix of the first file.
+The experiments used the archived
+training folds.
+
+```bash
+uv run python - "$out" <<'PY'
+import gzip, json, sys
+from pathlib import Path
+
+out = Path(sys.argv[1])
+with (out / "order.jsonl").open() as f:
+    ranks = {r["id"]: r["rank"] for r in map(json.loads, f)}
+with (
+    gzip.open(out / "shown.jsonl.gz", "rt") as rows,
+    (out / "start.jsonl").open("x") as start,
+    (out / "later.jsonl").open("x") as later,
+):
+    for line in rows:
+        source = json.loads(line)["behaviour"].rsplit("@", 1)[0]
+        (start if ranks[source] % 3 else later).write(line)
+PY
+stream_flags=(--slice mine --lift --uniform --lazy --cache-calls
+  --stream "$out/order.jsonl" --feedback ungraded --stream-seed 0
+  --stream-ridge --stream-doubling --stream-grow 96 1536 --stream-final)
+fragment_run run "$out/start.jsonl" "$out/start.json" "${stream_flags[@]}" \
+  --attempts 50000 --stream-batches 3 --save-stream-state "$out/start-state.npz"
+fragment_run run "$out/later.jsonl" "$out/later.json" "${stream_flags[@]}" \
+  --attempts 100000 --joins .1 --inverses "$out/explored.json" \
+  --resume-stream "$out/start-state.npz" --save-stream-state "$out/later-state.npz" \
+  --save-stream "$out/later-prices.npz"
+```
+
+Use the same vocabulary, feature settings and table limits.
+The resumed solver computes prices immediately and refreshes
+once the total number of groups served doubles, counting the
+actual prefix saved. A truncated final batch counts too.
+`--stream-final` includes the last observations in the export.
+A stream that learns nothing from a cold start has no estimate
+to export. For frozen use pass the separate prices file to
+`--model`. Use the state file only with `--resume-stream`.
 
 The [work filter](../hypotheses/traced-expression-grammar.md#a-lighter-filter-on-held-out-groups)
 is optional. To learn it during the same correction pass, add
@@ -717,6 +802,35 @@ The cached comparison is in `it-pool.json`, earlier timings in
 `sn-paid.json` and the complete dev cost comparison in `mb-final.json`.
 The frozen inverse menu from all eligible training data is `iut.json`.
 
+For the current comparisons, start with the result files
+below. These paths are relative to the evidence directory.
+Read the hypothesis record for the version of the learner
+and the budget rule. Use the commands above for new jobs.
+Private drivers sometimes import an older native interface
+or use a specific snapshot of the stream runner. The
+`commit` on each run identifies the checkout to inspect
+for a historical replay.
+
+| Question | Result files | Driver under `launch/` |
+|---|---|---|
+| [Shorter training on dev](../hypotheses/traced-counterexample-teacher.md#reinvesting-practice-savings-on-traced-dev) | `sdv50-read.json`, `sdv1000-read.json`, price controls `sdp50-read.json`, `sdp1000-read.json` | `stagedev.py`, `sdp.py` |
+| [Reusing a fit](../hypotheses/traced-counterexample-teacher.md#how-long-do-the-training-savings-help) | `sfr10-reuse.json`, `sfr50-reuse.json`, `sfr1000-reuse.json` | `stage_reuse.py` |
+| [Learning without grades](../hypotheses/traced-practice-horizon.md#functions-help-a-learner-trained-from-requests-alone-on-dev) | `arr-verified.json` on training folds, `ard-verified.json` on dev | `arrive.py`, `arrdev.py` |
+| [When to enable functions](../hypotheses/traced-practice-horizon.md#the-functions-pay-off-when-solving-new-problems) | `tt-verified.json` | `whenfunctions.py` |
+| [Learning while serving](../hypotheses/traced-learning-during-service.md#continued-learning-beats-a-longer-frozen-search) | `wcost-proof.json`, `wmx-diagnostic.json`, `wrt-diagnostic.json` | `matching-freeze-wcost.sh`, `components-of-change-wmx.sh`, `adding-functions-wrt.sh` |
+| [Composition beyond replay](../hypotheses/traced-practice-horizon.md#a-gain-remains-beyond-direct-reuse) | `ttreuse-effects.json`, `ardreuse-effects.json` | `ttreuse.py`, `ardreuse.py` |
+| [Size of an invention](../hypotheses/traced-inventing-small-functions.md) | `twig-verified.json`, `bind-results.json`, `layer-verified.json` | `twigtest.py`, `bindtree.py`, `layertest.py` |
+| [Which calls to allow](../hypotheses/traced-calling-learned-functions.md) | `edge-verified.json` | `edgetest.py` |
+| [Retiring unused functions](../hypotheses/traced-retiring-functions.md) | `ret-verified.json` | `retdriver.py` |
+| [Smaller candidate table on dev](../hypotheses/traced-inventing-small-functions.md#capacity-saves-memory-on-dev-but-the-accuracy-test-is-inconclusive) | `smd-verified.json` | `smdgrid.py`, `smdverify.py` |
+| [Paying for feedback](../hypotheses/traced-practice-horizon.md#more-search-narrows-the-gap-but-does-not-establish-a-match) | `chp-verified.json` | `champ.py` |
+| [Which submissions teach useful functions](../hypotheses/traced-learning-from-mistakes.md) | `mf-results.json` | `mistakefit.py`, `mfgrid.py` |
+| [Choosing between answers](../hypotheses/traced-agreement-across-searches.md#even-a-good-judge-would-struggle-to-buy-half-a-point) | `alt-headroom.json`, `alt-selection.json` | `affordable_choice.py`, `choose_first.py` |
+| [Conditional counts on two machines](../hypotheses/traced-counting-similar-requests.md) | `cx-results.json`, `cxt-pooled.json` | `cxtest.py`, `ctxtr.py` |
+| [Building functions from functions](../hypotheses/traced-inventing-small-functions.md) | `des-results.json` | `descstudy.py`, `desc_replay.py` |
+| [Retrieving whole programs](../hypotheses/traced-episodic-memory.md#memory-finds-old-answers-but-struggles-to-tell-when-they-apply) | `mm.json`, `ma-results.json` | `menu_ceiling.py`, `near_answers.py` |
+| [Returning to unanswered requests](../hypotheses/traced-unfinished-requests.md) | `ub-results.json`, `ua-results.json` | `unfinished.py`, `arrival_retry.py` |
+
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
 running a copy. The [self-generated examples](../hypotheses/traced-learning-without-requests.md)
@@ -753,8 +867,11 @@ Use the integrated command for new jobs.
 
 For the [new starting points](../hypotheses/traced-learning-from-discarded-work.md#the-most-predictive-questions-kept-the-inputs-2026-12-25-pacific)
 experiment, see `launch/cut-c.sh`, `launch/train-cuts-cvcu.sh`
-and the action loss screen in `c-proxy.json`. The comparison
-on actual requests is open.
+and the action loss screen in `c-proxy.json`. The
+[repeated comparison](../hypotheses/traced-learning-from-discarded-work.md#repeating-the-starting-points-changes-the-cost-decision)
+on actual requests missed the threshold to continue.
+See `cb-pooled.json` and `launch/cbrepeat.py`.
+
 For prior runs, `launch/watch.py` recorded monotonic elapsed time in
 `*.monotonic.json`. Read independent grading audits before scoring.
 If changing scripts for an additional run, use fresh output names.

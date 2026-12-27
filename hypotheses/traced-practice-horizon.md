@@ -1163,3 +1163,28 @@ No follow-up on dev or locked test. Evidence under
 `checkpoints/learning-value-20261221/` in `launch/champ.py`,
 `chp-prepare.log`, `strong-baselines.log`, `chp-verified.json`
 and `audit-chpt*.json`. 2026-12-26 Pacific.
+
+## Practising by ID in the shared runner
+
+The [run guide](../docs/GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
+now uses `--stream-by-id --feedback ungraded` for this
+procedure. No ranks or solution groups are needed.
+On one different training fold per seed the new path
+reproduced the explicit rank projection exactly,
+including the update histories, programs, search work
+and exported numeric arrays. See `launch/arrparity.py`,
+`idmirror-check.json`, `idprod-check.json` and
+`idprod-verify.log`.
+
+### Before checking the documented commands on dev
+
+Replay the fixed [short verified comparison](traced-counterexample-teacher.md#reinvesting-practice-savings-on-traced-dev)
+and the ungraded 25k then 100k learner here for each
+original order using the exact argument lists in the
+guide. Expect identical program, work and grade on
+every request and identical policy weights. Check the
+explored rules and regrade independently. Treat any
+mismatch as a reproducibility problem. No search over
+settings, new score selection, timing comparison or
+locked test. Prefix `pub` in the same directory.
+2026-12-26 Pacific.

@@ -530,3 +530,27 @@ says nothing about timing.
 See `launch/{warmretain.py,warmretain_test.py,wrttrial.py,plot-new-functions.py}`,
 `adding-functions-wrt.log`, `wrt-diagnostic.json`
 and `audit-wrt*.json` in `checkpoints/learning-value-20261221/`.
+
+## Continuing from a bounded checkpoint
+
+The [run guide](../docs/GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
+shows `--save-stream-state` and `--resume-stream` for
+the doubling learner. This stores feature sums and
+products, candidate counters, the number of groups
+served and training metadata. It does not keep
+requests or their action histories. Supply disjoint
+streams. The separate price snapshot remains usable
+with `--model`.
+
+The original prefix, an ungraded continuation and
+a scored continuation reproduced the archived order
+zero trajectory on the first training fold. Checked
+the decisions, costs in attempts, update histories
+and saved numeric arrays including the next state.
+The private check first imported the wrong checkout
+and later tried to read a private digest field from
+the public output. Fixed the checker and compared
+the arrays directly, then ran it in the shared tree.
+See `launch/resumecheck.py`, `recmirror2-check.json`,
+`recprod-check.json` and `recprod-parity.log`.
+2026-12-26 Pacific.

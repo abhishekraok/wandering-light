@@ -92,6 +92,7 @@ struct Stats {
     std::uint64_t attempts = 0, retained = 0, cost = 0, executions = 0;
     std::uint64_t join_attempts = 0, joined = 0, fits = 0, contrasts = 0, skipped = 0;
     std::uint64_t inverse_rule = 0;  // One-based index into the supplied inverses.
+    std::uint64_t early_join_attempts = 0, early_joined = 0;
 };
 
 struct Fit {
@@ -114,7 +115,7 @@ public:
           pending(lazy ? std::make_unique<PendingLayers>() : nullptr) {}
 
     int solve(WireReader<FragmentVM>& reader, unsigned nw, const Spec* specs,
-              Action data, const unsigned* costs, unsigned* out) {
+              Action data, const unsigned* costs, unsigned* out, bool early_joins) {
         std::array<Column, max_stack_height> inputs{};
         unsigned height = 0;
         for (unsigned i = 0; i < n; ++i) {
@@ -141,6 +142,10 @@ public:
             if (pending && s.left) promote_after = std::min(promote_after, costs[i]);
         }
         for (const auto& spec : inverses) if (!valid_inverse(spec)) return -2;
+        if (early_joins && reserved / 5 >= 2) {
+            checkpoint = limit / 5;
+            prices = costs;
+        }
         // Copying an input costs three units, independently of its position.
         current = 3;
         for (unsigned i = 0; i < height; ++i) {
@@ -154,14 +159,49 @@ public:
             spent = true;
         }
         if (reserved && !stats.fits) {
-            limit = stats.attempts + reserved;
-            const bool joined = synthesized ? finish_synthesized(costs, spent) : finish(costs, spent);
-            if (joined) return complete(out);
+            limit = stats.attempts + (reserved - stats.join_attempts);
+            if (join(costs, spent)) return complete(out);
         }
         return spent ? -6 : -1;
     }
 
 private:
+    bool join(const unsigned* costs, bool& spent) {
+        return synthesized ? finish_synthesized(costs, spent) : finish(costs, spent);
+    }
+
+    bool early_join() {
+        // Joins append to the bank and seen, but never to forward layers.
+        // Snapshot lazy completion flags and complement links too. Pending
+        // fragments refer to stable deque entries. Keep the VM and memo warm.
+        const auto boundary = bank.size();
+        auto saved_pending = std::make_unique<PendingLayers>(*pending);
+        auto saved_seen = seen;
+        const auto forward_limit = limit;
+        const auto layer = current;
+        limit = stats.attempts + reserved / 5;
+        bool spent = false;
+        try {
+            stats.early_joined = join(prices, spent);
+        } catch (...) {
+            stats.early_join_attempts = stats.join_attempts;
+            throw;
+        }
+        stats.early_join_attempts = stats.join_attempts;
+        if (stats.early_joined) return true;  // Keep the winner's operands alive.
+
+        buckets.clear();
+        pending.swap(saved_pending);
+        seen = std::move(saved_seen);
+        while (bank.size() > boundary) bank.pop_back();
+        current = layer;
+        stats.cost = layer;
+        stats.retained = boundary;
+        // Probe and replay attempts count against the reverse reserve only.
+        limit = forward_limit + stats.join_attempts;
+        return false;
+    }
+
     bool valid_inverse(const InverseSpec& spec) const {
         if (spec.word >= moves.size() || spec.argument > 1 ||
             !spec.left || spec.left > 2 || spec.right > 2 ||
@@ -697,14 +737,17 @@ private:
         ++stats.attempts;
         stats.join_attempts += terminal;
         if (pending && !terminal) {
-            if (!work || !a) return screen(w, a, b);
+            if (!work || !a) {
+                if (screen(w, a, b)) return true;
+                return stats.attempts == checkpoint && early_join();
+            }
             // Each operand sees one proposal (16 units) plus the immediate
             // VM fuel on misses. Completion of a deferred column is separate.
             unsigned fuel = 0;
             bool hit = screen(w, a, b, &fuel);
             if (a->word < nw) work[row + a->word] += 16 + fuel;
             if (b && b->word < nw) work[row + nw + b->word] += 16 + fuel;
-            return hit;
+            return hit || (stats.attempts == checkpoint && early_join());
         }
         Column values{};
         for (unsigned i = 0; i < n; ++i) {
@@ -733,6 +776,8 @@ private:
     Action inverse_data;
     std::unique_ptr<PendingLayers> pending;
     std::vector<Pending*> buckets;
+    std::uint64_t checkpoint = 0;
+    const unsigned* prices = nullptr;
     unsigned promote_after = max_cost;
     unsigned current = 0;
     Column target{};
@@ -748,19 +793,21 @@ extern "C" const char* fragment_opcode(unsigned index) {
     return index < words.size() ? words[index] : nullptr;
 }
 
-extern "C" int fragment_search_v5(const std::int64_t* wire, std::size_t length, unsigned n,
+extern "C" int fragment_search_v6(const std::int64_t* wire, std::size_t length, unsigned n,
         unsigned nw, const Spec* specs, const std::uint8_t* data, std::size_t size,
         const unsigned* costs, std::uint64_t budget, std::uint64_t reserved, std::int64_t timeout_ns,
         unsigned* program, Stats* stats, Fit* fits, unsigned fit_capacity,
         const double* effect, Contrast* contrasts, unsigned lazy, unsigned cache_calls,
         unsigned synthesized, const InverseSpec* inverses, std::size_t inverse_count,
         const std::uint8_t* inverse_data, std::size_t inverse_size,
-        std::int64_t join_after_ns, const std::uint8_t* blocked, std::uint64_t* work) {
+        unsigned early_joins, std::int64_t join_after_ns, const std::uint8_t* blocked,
+        std::uint64_t* work) {
     if (!wire || !n || n > max_examples || !nw || nw > max_actions ||
         !specs || !data || !program || !stats || !costs || reserved > budget ||
         inverse_count > max_actions || inverse_size > max_actions * max_action_tokens ||
         (inverse_count && (!synthesized || !inverses || !inverse_data)) ||
         (inverse_size && !inverse_data) ||
+        (early_joins && (!lazy || join_after_ns >= 0)) ||
         fit_capacity > max_fits || (fit_capacity && (!fits || contrasts)) ||
         (lazy && (fit_capacity || effect || contrasts))) return -2;
     try {
@@ -774,7 +821,7 @@ extern "C" int fragment_search_v5(const std::int64_t* wire, std::size_t length, 
         Search search(vm, deadline, n, budget, reserved, *stats, {fits, fit_capacity},
                       effect, contrasts, join_after, lazy, cache_calls, blocked, work,
                       synthesized, {inverses, inverse_count}, {inverse_data, inverse_size});
-        return search.solve(reader, nw, specs, Action(data, size), costs, program);
+        return search.solve(reader, nw, specs, Action(data, size), costs, program, early_joins);
     } catch (const DeadlineReached&) { return -3; }
       catch (const UnsupportedExamples&) { return -4; }
       catch (const ArenaFull&) { return -5; }

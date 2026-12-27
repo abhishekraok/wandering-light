@@ -49,7 +49,7 @@ def engine():
     opcode.argtypes = (UINT,)
     opcode.restype = ct.c_char_p
     opcodes = {opcode(i).decode("ascii"): i for i in range(len(MARK_OPS))}
-    search = library.fragment_search_v5
+    search = library.fragment_search_v6
     search.argtypes = (
         ct.POINTER(ct.c_int64),
         ct.c_size_t,
@@ -75,12 +75,21 @@ def engine():
         ct.c_size_t,
         ct.POINTER(ct.c_uint8),
         ct.c_size_t,
+        UINT,
         ct.c_int64,
         ct.POINTER(ct.c_uint8),
         ct.POINTER(ct.c_uint64),
     )
     search.restype = ct.c_int
     return search, opcodes
+
+
+def accumulate_early_joins(total, row):
+    """Count every subcall, including hits superseded by replay or correction."""
+    if "early_join_attempts" in row:
+        total.setdefault("early_join_attempts", 0)
+        total["early_join_attempts"] += row["early_join_attempts"]
+        total["early_joined"] = total.get("early_joined", False) or row["early_joined"]
 
 
 class Solver:
@@ -93,6 +102,7 @@ class Solver:
         profile=False,
         cache_calls=False,
         inverses=None,
+        early_joins=False,
     ):
         """Use handwritten joins for None and the supplied inverse menu otherwise.
 
@@ -101,6 +111,9 @@ class Solver:
         The inverse takes the goal alone or the goal below one known operand.
         A mapping from original IDs to rules preserves IDs after filtering.
         """
+        if early_joins and not lazy:
+            raise ValueError("early joins require lazy search")
+        self.early_joins = early_joins
         self.lazy = lazy
         self.cache_calls = cache_calls
         self.search, self.opcodes = engine()
@@ -211,6 +224,8 @@ class Solver:
             raise ValueError("forward_fraction must be a fraction in [0, 1]")
         if not 0 <= joins <= 1:
             raise ValueError("joins must be a fraction in [0, 1]")
+        if self.early_joins and (not joins or forward_fraction is not None):
+            raise ValueError("early joins need an attempt-based join reserve")
         reserved = min(attempts, int(attempts * joins))
         if reserved < 2:
             reserved = 0  # An inverse probe and its VM check need two attempts.
@@ -223,7 +238,7 @@ class Solver:
             raise ValueError("one cost in [1,160] per word")
         wire = encode_examples(inputs, outputs, self.opcodes)
         path = (UINT * PATH_LIMIT)()
-        stats = (ct.c_uint64 * 10)()
+        stats = (ct.c_uint64 * 12)()
         slots = (Fit * fits)() if fits > 1 else None
         contrasts = (Contrast * MAX_CONTRASTS)() if trace else None
         prices = (UINT * len(costs))(*costs)
@@ -261,6 +276,7 @@ class Solver:
                 len(inverse_specs) if synthesized else 0,
                 inverse_data,
                 len(inverse_data) if synthesized else 0,
+                self.early_joins,
                 -1
                 if forward_fraction is None
                 else int(remaining_ns * forward_fraction),
@@ -291,6 +307,8 @@ class Solver:
             "joined": bool(stats[5]),
             "skipped": stats[8],
         }
+        if self.early_joins:
+            result.update(early_join_attempts=stats[10], early_joined=bool(stats[11]))
         if synthesized:
             result["inverse_rule"] = (
                 self._inverse_ids[stats[9] - 1] if stats[9] else None

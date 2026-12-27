@@ -40,7 +40,7 @@ from .indexed import list_output, solve_indexed
 from .library import learned_words
 from .policy import Policy
 from .rank import pick
-from .search import Solver
+from .search import Solver, accumulate_early_joins
 from .words import vocabulary
 
 # Construct once before fork. Neither the engine nor the policy receives a Task.
@@ -77,6 +77,7 @@ def solve_with_counterexamples(
     work = dict.fromkeys(
         ("attempts", "executions", "retained", "join_attempts", "skipped"), 0
     )
+    early = {}
     extra_pairs, failed_fits = [], []
     first, calls = None, 0
     while True:
@@ -96,6 +97,7 @@ def solve_with_counterexamples(
             joins=joins,
         )
         result.setdefault("skipped", 0)
+        accumulate_early_joins(early, result)
         if record_first:
             calls += 1
             if calls == 1:
@@ -127,7 +129,9 @@ def solve_with_counterexamples(
         x, y = pairs[index]
         inputs.append(x)
         outputs.append(y)
-    row = result | work | {"extra_pairs": extra_pairs, "failed_fits": failed_fits}
+    row = (
+        result | work | early | {"extra_pairs": extra_pairs, "failed_fits": failed_fits}
+    )
     if record_first:
         row.update(first=first, search_calls=calls, role="training_result")
     return row
@@ -247,6 +251,7 @@ def solve_one(task):
             for name in ("attempts", "executions", "join_attempts", "retained"):
                 fallback[name] += row[name]
             fallback["skipped"] = row.get("skipped", 0) + fallback.get("skipped", 0)
+            accumulate_early_joins(fallback, row)
             row.update(fallback)
         candidates = row.get("candidates", [])
         if candidates:
@@ -328,22 +333,20 @@ def _batch_results(pool, tasks):
     return rows
 
 
-def solve_batches(batches, meta):
+def solve_batches(batches, meta, *, moments=None):
     """Each pool inherits one immutable policy, trained on earlier batches only."""
     global SOLVER, POLICY  # noqa: PLW0603 - inherited by the next forked pool
     config = CONFIG
     base = SOLVER.words
+    online = config.stream or getattr(config, "stream_by_id", False)
     history = []
     doubling = getattr(config, "stream_doubling", False)
     final = getattr(config, "stream_final", False)
     relational = getattr(config, "stream_relations", False)
-    moments = (
-        stream.Moments(
+    if moments is None and getattr(config, "stream_ridge", False):
+        moments = stream.Moments(
             base, relational=relational, grow=getattr(config, "stream_grow", None)
         )
-        if getattr(config, "stream_ridge", False)
-        else None
-    )
     update_cpu = 0.0
     model = None
     fixed = {}
@@ -367,6 +370,8 @@ def solve_batches(batches, meta):
                 )
             previous = getattr(SOLVER, "work", None)
             options = {}
+            if getattr(config, "early_joins", False):
+                options["early_joins"] = True
             if "inverse_rules" in meta:
                 options["inverses"] = inverses.align(meta["inverse_rules"], words)
             SOLVER = Solver(
@@ -393,11 +398,11 @@ def solve_batches(batches, meta):
             continue
         with ProcessPoolExecutor(8, mp_context=mp.get_context("fork")) as pool:
             for task, row in zip(batch, _batch_results(pool, batch), strict=True):
-                if config.stream:
+                if online:
                     row["stream_stage"] = fixed.get(task.behaviour, stage)
                 yield row
                 if (
-                    config.stream
+                    online
                     and config.feedback != "fixed"
                     and (final or doubling or stage < 4)
                 ):
@@ -420,6 +425,9 @@ def solve_batches(batches, meta):
         meta["final_update"] = dict(
             cpu_seconds=update_cpu + process_time() - start, **record
         )
+        if state := getattr(config, "save_stream_state", None):
+            moments.save_state(state, meta)
+            meta["stream_state_sha256"] = sha256(state)
     if model is not None and config.save_stream:
         with config.save_stream.open("xb") as handle:
             np.savez(handle, **model, metadata=json.dumps(meta | record, default=str))
@@ -466,6 +474,12 @@ def main():
     parser.add_argument("--length", type=float, default=0.0)
     parser.add_argument("--joins", type=float, default=0.0)
     parser.add_argument(
+        "--early-joins",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help="after a fifth of forward attempts, try joins with a fifth of their reserve",
+    )
+    parser.add_argument(
         "--inverses",
         type=Path,
         help="spend the join reserve on learned inverse programs",
@@ -506,18 +520,26 @@ def main():
         "--effect", type=Path, help="delay intermediates with a low learned value"
     )
     parser.add_argument("--delay", type=float, default=2.0)
-    parser.add_argument(
+    schedule = parser.add_mutually_exclusive_group()
+    schedule.add_argument(
         "--stream",
         type=Path,
         metavar="SOURCES",
         help="schedule disjoint groups from sources.jsonl or, with --feedback ungraded, "
         "JSONL rows containing only source id and integer rank",
     )
+    schedule.add_argument(
+        "--stream-by-id",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help="with --feedback ungraded, shuffle IDs from first-seen payload order. "
+        "Supply disjoint source groups; equal solutions across IDs stay separate",
+    )
     parser.add_argument(
         "--feedback",
         choices=["submitted", "ungraded", "verified", "fixed"],
         help="imitate graded submissions (default), learn ungraded from shown pairs "
-        "with an id/rank schedule, keep verified fits or freeze prices",
+        "with id/rank rows or --stream-by-id, keep verified fits or freeze prices",
     )
     parser.add_argument(
         "--stream-batches",
@@ -566,16 +588,46 @@ def main():
         help="save the last active policy, or the post-stream estimate with --stream-final",
     )
     parser.add_argument(
+        "--save-stream-state",
+        type=Path,
+        default=argparse.SUPPRESS,
+        help="export bounded ridge statistics after --stream-final, separately from prices",
+    )
+    parser.add_argument(
+        "--resume-stream",
+        type=Path,
+        default=argparse.SUPPRESS,
+        help="price a new disjoint stream immediately, refresh after the saved number of groups, then double",
+    )
+    parser.add_argument(
         "--stream-final",
         action="store_true",
         help="include the last batch in the saved ridge estimate after all submissions",
     )
     args = parser.parse_args()
     ungraded = args.feedback == "ungraded"
+    by_id = getattr(args, "stream_by_id", False)
+    if by_id and not ungraded:
+        parser.error("--stream-by-id requires --feedback ungraded")
+    online = by_id or args.stream is not None
     limit = getattr(args, "stream_batches", None)
     if limit is not None and (limit < 1 or not args.stream_final):
         parser.error("--stream-batches requires a positive count and --stream-final")
-    if args.stream:
+    state = getattr(args, "save_stream_state", None)
+    resume = getattr(args, "resume_stream", None)
+    if (state or resume) and not (
+        online and args.stream_ridge and args.stream_doubling
+    ):
+        parser.error(
+            "stream state requires a stream with --stream-ridge --stream-doubling"
+        )
+    if state and not args.stream_final:
+        parser.error("--save-stream-state requires --stream-final")
+    if state and state in (args.save_stream, *companions(args.out).values()):
+        parser.error("use a separate --save-stream-state path")
+    if state and state.exists():
+        raise FileExistsError(state)
+    if online:
         if (
             args.slice != "mine"
             or args.model
@@ -587,7 +639,8 @@ def main():
             or args.length
             or args.stream_library < 0
         ):
-            parser.error("--stream requires --slice mine with a fresh first-fit solver")
+            flag = "--stream-by-id" if by_id else "--stream"
+            parser.error(f"{flag} requires --slice mine with a fresh first-fit solver")
         if args.counterexamples and args.feedback != "verified":
             parser.error("--stream requires --feedback verified with --counterexamples")
         if args.feedback == "fixed" and (args.stream_library or args.save_stream):
@@ -606,8 +659,12 @@ def main():
                 parser.error("work counters require stable action IDs across updates")
         if args.stream_doubling and not args.stream_ridge:
             parser.error("--stream-doubling requires --stream-ridge")
-        if args.stream_final and not (args.stream_ridge and args.save_stream):
-            parser.error("--stream-final requires --stream-ridge and --save-stream")
+        if args.stream_final and not (
+            args.stream_ridge and (args.save_stream or state)
+        ):
+            parser.error(
+                "--stream-final requires --stream-ridge and --save-stream or --save-stream-state"
+            )
     elif (
         args.feedback
         or args.stream_doubling
@@ -619,7 +676,7 @@ def main():
         or args.stream_ridge
         or args.stream_relations
     ):
-        parser.error("stream options require --stream")
+        parser.error("stream options require --stream or --stream-by-id")
     if args.solve_ms is not None and (
         not 1 <= args.solve_ms < 120000 or args.fits != 1
     ):
@@ -644,6 +701,12 @@ def main():
         )
     if args.record_work and (args.slice != "mine" or not args.lazy):
         parser.error("--record-work needs --slice mine and --lazy")
+    if getattr(args, "early_joins", False) and (
+        not args.lazy or not args.joins or args.solve_ms is not None
+    ):
+        parser.error(
+            "--early-joins requires --lazy and positive --joins without --solve-ms"
+        )
     if args.inverses and not args.joins:
         parser.error("--inverses needs a positive --joins reserve")
     if args.timed_joins and not (args.solve_ms and args.joins):
@@ -688,6 +751,12 @@ def main():
         options["cache_calls"] = True
     if args.record_work:
         options["profile"] = True
+    if getattr(args, "early_joins", False):
+        options["early_joins"] = True
+        meta["early_joins"] = (
+            "early_join_attempts are included in join_attempts. early_joined means any native "
+            "early hit, including subcalls superseded by indexed replay or correction."
+        )
     solver = Solver(words, lazy=args.lazy, **options)
     policy = Policy(
         solver.words,
@@ -720,24 +789,48 @@ def main():
     SOLVER, CONFIG, POLICY, RANKER, EFFECT = solver, args, policy, ranker, effect
     tasks = stream.load_shown(args.payload) if ungraded else load(args.payload)
     bands = BANDS
-    if args.stream:
+    resume_options = {}
+    if online:
         group_start, group_cpu = time.monotonic(), process_time()
+        served = 0
+        ends = {} if resume or state else None
+        if resume:
+            learner = stream.Moments(
+                SOLVER.words, relational=args.stream_relations, grow=args.stream_grow
+            )
+            served, prefix = learner.restore(resume)
+            resume_options["moments"] = learner
+            meta.update(
+                resume_groups=served,
+                resume_training_sha256=prefix,
+                resume_stream_sha256=sha256(resume),
+            )
         batches = stream.batches(
             tasks,
             args.stream,
             seed=args.stream_seed,
             ranked=ungraded,
             vocabulary_size=len(SOLVER.words) if args.stream_doubling else None,
+            served=served,
+            group_ends=ends,
         )
         if limit is not None:
             batches = [(s, batch) for s, batch in batches if batch][:limit]
             if len(batches) != limit:
                 parser.error("--stream-batches exceeds available nonempty batches")
+        if ends is not None:
+            meta["stream_groups"] = ends[batches[-1][0]] if batches else served
         meta.update(
             grouping_seconds=time.monotonic() - group_start,
             grouping_cpu_seconds=process_time() - group_cpu,
         )
-        meta.update(stream_sha256=sha256(args.stream), updates=[])
+        if by_id:
+            meta["stream_order"] = (
+                "first-seen source IDs before tuning, then seeded shuffle"
+            )
+        else:
+            meta["stream_sha256"] = sha256(args.stream)
+        meta["updates"] = []
         if args.counterexamples:
             excluded = dev_split.dev_ids()
             if any(t.behaviour in excluded for _, batch in batches for t in batch):
@@ -793,15 +886,15 @@ def main():
     )
     files = companions(fresh(args.out))
     rows = []
-    if not args.stream:
+    if not online:
         batches = [(0, tasks)]
     with files["partial"].open("x") as handle:
-        for row in solve_batches(batches, meta):
+        for row in solve_batches(batches, meta, **resume_options):
             rows.append(row)
             print(json.dumps(row), file=handle, flush=True)
     summary = practice_summary(rows) if ungraded else summarize(rows, bands=bands)
     summary["total_wall_clock_seconds"] = sum(r.get("search_seconds", 0) for r in rows)
-    if args.stream and args.counterexamples:
+    if online and args.counterexamples:
         submissions = [
             (row.get("first") or {"termination": "no_submission", "solved": None})
             | {"behaviour": row["behaviour"], "band": row["band"]}

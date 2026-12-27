@@ -2195,3 +2195,13 @@ sources, retaining every order. See
 `launch/{self-test-orders-hss.sh,hssrun.py,hssproof.py,hsseffect.py,plot-test-during-practice.py}`,
 `hss012b{10,50}-read.json`, `hss012-proof.json`,
 `hss-effect.json` and `audit-hss*.json`. 2026-12-26 Pacific.
+
+## Before reproducing the short run from the guide
+
+Check the verified 100k practice and 400k deployment
+and the fixed 1.25M comparison from the public guide
+against the archived outputs. See the
+[paired reproduction plan](traced-practice-horizon.md#before-checking-the-documented-commands-on-dev).
+This checks the existing measurements after integrating
+the optional stream controls. No new selection.
+2026-12-26 Pacific.
