@@ -2,7 +2,7 @@
 
 Project state and corrections to claims that other work depends on. Start in [hypotheses/](../hypotheses/) for individual research questions, attempts and outcomes.
 
-Last updated 2026-12-26. Backward search on dev and [practice budgets](#future-work).
+Last updated 2026-12-27. [Learning reusable functions on traced dev](../hypotheses/traced-practice-horizon.md#the-longer-search-gains-beyond-direct-reuse-on-dev) and [future work](#future-work).
 
 ## What is true now
 
@@ -147,7 +147,9 @@ with both clocks covered. The [public repeat](../hypotheses/traced-refining-exam
 saved 14.42% CPU and 12.28% elapsed at equal
 attempts, 8.83% and 7.47% at 125k. On dev the
 corresponding savings were 15.51% and 13.92% at
-100k, 6.15% and 6.03% at 125k. On excluded training
+100k, 6.15% and 6.03% at 125k. In the [dev replay audit](../hypotheses/traced-practice-horizon.md#the-longer-search-gains-beyond-direct-reuse-on-dev)
+1.44 points [0.22, 2.73] of the 1.89 over learning
+prices alone remain outside direct reuse. On excluded training
 sources the [verified pass](../hypotheses/traced-refining-examples.md#the-verified-pass-gets-cheaper-too)
 also saves 12.33% CPU and 11.28% elapsed at 400k.
 Extending to 500k there did not buy more solves.
@@ -278,7 +280,9 @@ Extending to 500k there did not buy more solves.
    points. Reinvestment recovered most of the loss.
    [Transferring the limit directly](../hypotheses/traced-learning-space-bounds.md#relearning-the-limit-on-typed-lists-restores-solves-without-saving-time)
    lost 1.70 points on typed lists. Prefer unrestricted
-   search for solve rate.
+   search for solve rate. [Delaying calls outside
+   their previous input range](../hypotheses/traced-learning-exceptions.md#the-single-condition-does-not-improve-transfer)
+   preserved past positives but lost on 4+ after refitting.
 
 6. **What does one computation teach another?**
    [Use a program to represent its next input](../hypotheses/traced-learning-to-merge-answers.md#the-old-program-helps-on-python-procedures-too)

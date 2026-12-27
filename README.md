@@ -71,6 +71,18 @@ CPU and 21.71% elapsed time. The solver attempts more answers
 and also makes more mistakes. With a longer search, the
 corrected learner remains the best measured at **69.50%**.
 
+A solver can also learn from [visible examples
+alone](hypotheses/traced-refining-examples.md#cheaper-backward-requests-also-transfer-to-dev).
+On traced dev it reaches **64.94%** against **63.06%**
+for learning search priorities alone. Both solvers
+also discover how to work backward from a goal.
+In one new problem it combined a learned way to
+subtract a list minimum with a learned way to square
+a number. A [replay check](hypotheses/traced-practice-horizon.md#the-longer-search-gains-beyond-direct-reuse-on-dev)
+places 1.44 points of the 1.89-point gain beyond
+applying a single learned function or replaying
+any practice program unchanged.
+
 A separate [online version](hypotheses/streaming-function-discovery.md)
 learns which operations to try and which combinations to make callable
 from its own first answers. It needs neither grades nor stored solutions.

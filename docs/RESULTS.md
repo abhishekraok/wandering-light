@@ -460,6 +460,16 @@ by 1.89 points [0.51, 3.32]. The gain over handcrafted
 search is uncertain (+1.44 [−1.05, 3.94]).
 [Figure](../reports/learning-value-20261221/backward-requests-dev.png)
 
+A [replay audit](../hypotheses/traced-practice-horizon.md#the-longer-search-gains-beyond-direct-reuse-on-dev)
+places **1.44 points [0.22, 2.73]** of the 1.89
+outside the reach of unchanged practice programs
+or single learned calls on any original inputs.
+In 93.62% of the wins there, a learned function
+was combined with other operations. The share
+of the gain outside direct reuse is estimated
+at 76.47%, with a majority still uncertain.
+[Figure](../reports/learning-value-20261221/composition-on-traced-dev.png)
+
 ### Learning from submissions during use
 
 On traced training streams excluded from initial practice,

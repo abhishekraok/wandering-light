@@ -1418,3 +1418,77 @@ dev searches or model selection.
   separately. The price learner can have a different
   practice history. No locked test. Prefix
   `kmrreuse`. 2026-12-27 Pacific.
+
+## The longer search gains beyond direct reuse on dev
+
+![Decomposition of the original and longer search gains](../reports/learning-value-20261221/composition-on-traced-dev.png)
+
+**Of the 1.89 points gained over price learning,
+1.44 [0.22, 2.73] come from requests that no
+unchanged past program or single learned call
+could solve.** The contribution on 4+ is 2.33
+[0.32, 4.48]. This is an analysis of the frozen
+[ungraded dev run](traced-refining-examples.md#cheaper-backward-requests-also-transfer-to-dev)
+that reached 64.94% against 63.06%. The audit is
+a separate experiment with access to grades. It
+changed no model, answer, budget or timing.
+
+For example, one student learned to subtract a
+list minimum from a number and to square a number.
+On a new request it computed
+
+    offset(x, ys) = x − min(ys)
+    square(x) = x × x
+    answer(xs, ys) = square(offset(min(xs), ys))
+
+The new search found the answer after 99,434 forward
+attempts. The 100k limit reserves 10% for backward
+search, so this path was out of reach there. The
+learner with prices alone returned nothing at
+125k and 150k. Handcrafted search found the same
+calculation using basic operations at lower forward
+effort. This example illustrates composition.
+It does not show only this solver can do it.
+
+| Comparison solver | Net gain | Replay possible | Single call suffices after replay fails | Neither works [95%] |
+|---|---:|---:|---:|---:|
+| Prices alone 125k | +1.89 | +0.17 | +0.28 | +1.44 [0.22, 2.73] |
+| Prices alone 150k | +1.83 | +0.17 | +0.28 | +1.39 [0.17, 2.66] |
+| Original 100k | +0.44 | 0.00 | 0.00 | +0.44 [0.11, 0.81] |
+| Handcrafted 400k | +1.44 | +0.39 | +0.44 | +0.61 [−1.69, 2.86] |
+| Handcrafted 500k | +1.61 | +0.39 | +0.44 | +0.78 [−1.51, 3.04] |
+
+All contributions are percentage points of the
+full workload. Intervals pair by source program.
+The median cost comparison uses 125k for prices
+alone and 400k for handcrafted. The larger limits
+cover every order.
+
+* The primary estimate beyond both menus is 76.47%
+  of the gain. Its excess over half the gain is
+  +0.50 points [−0.18, 1.18]. **The data support
+  a contribution. Its being a majority remains
+  uncertain.** On these requests the learner gained
+  solves on 2.61% of all requests and lost them
+  on 1.17%. In 93.62% of those wins it combined a
+  learned call with other operations. On the rest
+  it used only primitives. Prices and practice
+  trajectories can change as well as the vocabulary.
+* Against the previous 100k solver the full 0.44
+  point gain lies outside the two menus. 66.67% of
+  the corresponding wins include composition with
+  a learned call. Against handcrafted search the
+  earlier uncertainty remains.
+* Checked 15.33% of dev, all cases that could change
+  any reported difference. No unresolved replays.
+  The classification agreed in every case overlapping
+  the earlier audit. The panels reuse the same dev
+  requests. The intervals describe variation across
+  sources, conditional on these fits.
+* See `launch/kmrreuse.py`, `launch/directreuse.py`,
+  `kmrreuse-audit.json`, `kmrreuse-effects.json` and
+  `memory-and-search-on-dev.log`. For the example
+  see `kmr1b125000-short.rows.jsonl` with `min`,
+  `learn-19`, `learn-23` and the corresponding
+  `kmr1b125000-short.json` for definitions.
+  2026-12-27 Pacific.

@@ -130,3 +130,38 @@ at 10k are a warning.
   a lead over random and frequency too. No dev or
   locked test in this comparison. Prefix `kng`.
   2026-12-27 Pacific.
+
+## The single condition does not improve transfer
+
+**Keep the original learner.** After refitting on
+the training complements the change at 100k was
+−0.10 points [−0.58, 0.39] against ordinary search
+at 110k. On 4+ the change was −0.98 [−2.00, 0.00].
+Even at equal limits the ordinary solver led by
+0.10 overall and 0.84 on 4+. The predictor's
+training constraints do not protect unseen uses.
+
+| Solver at covering budget | Solved | 4+ | Wrong | CPU s | Elapsed s |
+|---|---:|---:|---:|---:|---:|
+| Predicted mass 100k | 75.65% | 60.67% | 17.44% | 252.87 | 45.18 |
+| Original 110k | 75.74% | 61.66% | 17.49% | 256.67 | 45.78 |
+| Frequency 110k | 75.35% | 60.67% | 17.92% | 258.47 | 46.21 |
+| Random 110k | 75.55% | 60.81% | 17.68% | 257.91 | 46.09 |
+
+The leads over frequency and random were +0.29
+[−0.19, 0.79] and +0.10 [−0.38, 0.58]. At the
+shorter limit, 70.92% against 70.87% at 10k became
+70.92% against 72.19% at covered cost (15k). The
+previous 12.5k control missed elapsed coverage by
+less than 0.05%. Timing drives that comparison.
+
+All primary controls covered the learned solver in
+each repeat. Shared mining, fresh fits, deployment
+and grading included. The random control used the
+first of the original four choices to preserve its
+seeded sequence. Weights and definitions checked,
+all submissions audited. See `launch/kngfit.py`,
+`launch/knggrid.py`, `transferring-the-condition.log`,
+`kng-frozen.json` and `kng-report.json`. Intervals
+pair by source program. No dev or locked test.
+2026-12-27 Pacific.

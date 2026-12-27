@@ -1251,6 +1251,7 @@ for a historical replay.
 | [Public replay of the index](../hypotheses/traced-refining-examples.md#the-public-command-also-pays-for-125k) | `kmp-frozen.json`, `kmp-report.json` | `kmpgrid.py` |
 | [Index on traced dev](../hypotheses/traced-refining-examples.md#cheaper-backward-requests-also-transfer-to-dev) | `kmr-frozen.json`, `kmr-verified.json` | `kmrgrid.py` |
 | [Index with a verified learner](../hypotheses/traced-refining-examples.md#the-verified-pass-gets-cheaper-too) | `kvs-frozen.json`, `kvs-report.json` | `kvsgrid.py` |
+| [Dev composition audit](../hypotheses/traced-practice-horizon.md#the-longer-search-gains-beyond-direct-reuse-on-dev) | `kmrreuse-effects.json`, `kmrreuse-audit.json` | `kmrreuse.py`, `directreuse.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
