@@ -1249,3 +1249,70 @@ See `launch/wsedit.py`, `launch/wse.py`,
   workload against both the originals and the
   earlier tree approach if the screen passes.
   Prefix `wst`. 2026-12-27 Pacific.
+
+### Undoing the old item is cheaper than a restart
+
+**On the reversible routines, including learning,
+undoing saved 24.73% CPU and 24.55% elapsed over
+restarting the same learned machines.** Against
+the original programs the savings were 69.44%
+and 69.30%. The comparison to restarting isolates
+the value of retaining the learned state across
+edits in the same native engine.
+
+| Method | Service CPU s | Service elapsed s | Paid CPU s | Paid elapsed s |
+|---|---:|---:|---:|---:|
+| Execute the original procedure | 23.79 | 24.42 | 23.79 | 24.42 |
+| Restart the learned system | 4.28 | 4.40 | 9.66 | 9.94 |
+| Undo and apply | 1.89 | 1.96 | 7.27 | 7.50 |
+
+Both learners pay for the entire previous
+discovery. The service columns include the actual
+setup, so only undoing pays for checking the
+matrices. Excluding the common earlier discovery,
+savings against restart are 55.84% and 55.46%.
+All traces matched. Even the smallest paid
+savings against the learned restart were 24.60%
+CPU and 24.45% elapsed across orders. The earlier
+full mix was a longer service over all routines.
+These results concern only the eligible 44.35%
+of routines.
+
+See `launch/wstjob.py`, `launch/wstgrid.py`,
+`launch/edit_fast.py`, `launch/edit-fast-src/batch.cpp`,
+`unlearning-an-item.log`, `time-edits.log`
+and `wst-results.json`. 2026-12-27 Pacific.
+
+### Before updating the whole collection
+
+Does it help when most requests still need something
+more? Use the same point substitutions and ask all
+original procedures for an answer initially and
+after every edit. Compare the following systems
+on fresh inputs, 32 batches in each of three
+rotated orders, with a pilot. Require agreement
+on every output, including missing values.
+
+* Direct evaluation. Run all original programs.
+* Earlier tree method. Update its validated trees,
+  execute the remaining procedures as written.
+* Restart the learned machines on every edit for
+  the **entire** 53.23% with validated predictions.
+  Run the remaining procedures as written.
+* As for restart, but automatically find reversible
+  transitions and undo the old item when possible.
+  Charge this system the extra work to decide,
+  invert and verify. Include the cost of updating
+  any unchanged original procedures in every case.
+
+Charge full recorded discovery for each learner.
+Compare CPU and elapsed medians with each control
+and check the direction in individual orders.
+Expect 15% savings with learning over direct,
+at least 10% over trees, and less than 5% over
+restarting the same machines. If either clock
+loses to restart in any order, treat the saving
+from undoing as uncertain on this mix. Compare
+the strongest control honestly, even one that
+also paid for learning. Prefix `wsf`.
+2026-12-27 Pacific.
