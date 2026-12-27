@@ -260,3 +260,97 @@ scheme with an additional cost for validation.
   interpreting a small difference.
 
 Prefix `wnc`. 2026-12-27 Pacific.
+
+## Extra checks help but random identification remains safer
+
+**The longest checks after random questions confirmed
+97.79% of accepted answers.** After active questions
+the same checks confirmed 90.48%. The latter saved
+50.71% of questions but missed the reliability
+criterion in every split order. Learning from earlier
+mistakes failed to beat long checks. Keep random
+identification with long checks as the simple control.
+
+| How to identify | Checks | Accepted | Confirmed among accepted | Also contradicted elsewhere in check menu among accepted | Questions vs random then longest | Items queried vs same |
+|---|---|---:|---:|---:|---:|---:|
+| Random | Longest | 36.56% | 97.79% | 0.74% | — | — |
+| Random | Learned | 37.10% | 96.38% | 2.17% | +0.16% | −6.68% |
+| Active | Longest | 39.52% | 90.48% | 6.80% | −50.71% | −20.06% |
+| Active | Learned | 40.05% | 89.26% | 8.05% | −50.55% | −27.49% |
+| Active | Random | 41.94% | 85.26% | 12.18% | −50.20% | −36.18% |
+| Active | Cycle through kinds | 40.32% | 88.67% | 8.67% | −50.17% | −27.69% |
+
+* With two checks all orders recovered 35.75% of all
+  teachers. No extra check rejected a confirmed answer.
+  Without checks, active identification alone confirmed
+  58.85% of acceptances. A single longest check raised
+  this to 86.93%, four to 93.01%. At four checks
+  the random and cycling menus both reached 94.33%,
+  the learned order 92.36%.
+* The check menu is separate from the short panel
+  and fresh tests used to confirm a fit. After active
+  identification and two longest checks, 92.86%
+  of the remaining bad acceptances already failed
+  somewhere on the short panel. In hindsight, a
+  question of length three or less occurred during
+  36.83% of active interviews against 97.31% in
+  random order. Short questions might offer a
+  cheap check on the simplest special cases.
+* Split each donor set in half and let each half
+  imitate the other using the available donor state.
+  For the learned order, reusing questions within
+  each teacher cost 11.37% of asking all the target
+  teachers both complete panels. Checking these
+  proposals cost a further 59.95%. This discovery
+  bill alone was over twenty times the subsequent
+  target question bill. Other policies avoid it.
+  No clock savings follow from this simulation.
+
+See `launch/wnc.py`, `launch/wnccheck.py`,
+`wnc-frozen.json`, `wnc-results.json`,
+`wnc-freeze.log` and `wnc-validate.log`.
+2026-12-27 Pacific.
+
+### Before choosing checks to exercise missing comparisons
+
+A program that fits everything asked so far could
+still have a branch we never exercised. Ask old
+computations when such branches would fire. For each
+pair of old answers, include tests for less than,
+equal and greater than. After one long check, greedily
+ask the question that exercises the most **previously
+unseen** comparison outcomes, counting the original
+identification questions as seen. Collapse duplicate
+patterns, ignore impossible outcomes and break
+ties in a fixed shuffled order. No teacher labels
+are needed to rank the checks.
+
+* Change all seeds, keep the partitions and frozen
+  state. For the familiar domain keep the same short
+  identification panel design. Use one longest check,
+  then up to three questions from unused short and
+  separate validation examples. Also try random
+  without replacement, shortest first and the same
+  comparison rule with fixed features alone. Count
+  questions and lengths across all attempts. Compare
+  to random identification then two longest checks
+  and to active identification with long checks.
+* Require the same full panel plus fresh prefix
+  tests. Record other contradictions on unused checks.
+  Primary is active identification and three checks.
+  Require 95% confirmation, 20% fewer queries than
+  random identification then two longest checks and
+  at most one point lost on confirmation or recovery.
+  Require two points over the strongest other active
+  control to attribute the gain to learned comparisons.
+* Check transfer unchanged to the numeric and text
+  teachers from the [Python readout test](traced-learning-predictive-state.md).
+  Use all donors from stack practice and adapt the
+  alphabet as there. Report separately, including
+  failures. Compare the full arithmetic fit with
+  fixed features and their union on every domain.
+  Repeat on other orders before trusting small
+  differences. These questions still assume free
+  construction of candidate programs.
+
+Prefix `wnd`. 2026-12-27 Pacific.
