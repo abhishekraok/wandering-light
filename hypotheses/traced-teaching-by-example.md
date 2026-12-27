@@ -81,3 +81,21 @@ used. Their order and argument signatures are public.
   solve advantage. Register before deployment. No dev
   or locked test. Prefix `xfn` in
   `checkpoints/learning-value-20261221/`.
+
+## First teaching run stopped during independent replay
+
+The searches and the teacher's checks finished. Replaying
+a teacher on the larger Python whole-program fuel limit
+timed out inside a fold while hashing the operands to
+a nested quotation. There are no scores for that run.
+See `launch/xfn.py` and `xfn-teaching.log`.
+
+Repeat the same comparison with the Python interpreter
+checking a **single call**, the unit actually offered
+to the pupil. Apply the native call budget of 2048
+and stop at the native bounds on integers, list length,
+nesting and expanded size. This is an additional
+check on the meaning of a callable operation. It
+does not change the eventual grading of submissions.
+Keep the process memory and wall limits. Record
+disagreements including rejections. Prefix `xfr`.

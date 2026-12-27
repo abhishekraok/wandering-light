@@ -191,3 +191,34 @@ the values it returns are another.
   the extra calculations before making any efficiency
   claim. Prefix `lmp`. No fresh dev or test searches.
   2026-12-26 Pacific.
+
+## Seeing the results helps select work to reuse
+
+**Try the selected inputs in search.** Among solutions
+absent in practice, using the returned values as well
+as the predicted recipes saved 11.35% of the expression
+price, up from 7.84% with validity checks alone. Among
+late answers the corresponding change was from 5.09%
+to 7.10%. These are relative gains above 39% in both
+cases. Knowing only the values worked nearly as well.
+
+| Correct programs | Filter | Combined | Values alone | Shuffled | All surviving candidates |
+|---|---:|---:|---:|---:|---:|
+| All | 7.17% | 10.60% | 10.48% | 5.94% | 13.73% |
+| Absent | 7.84% | 11.35% | 11.20% | 6.50% | 15.16% |
+| 4+ | 7.77% | 11.89% | 11.74% | 7.08% | 16.96% |
+| Late | 5.09% | 7.10% | 7.23% | 4.61% | 12.92% |
+| Late and absent | 5.07% | 7.05% | 7.24% | 4.58% | 12.81% |
+
+Both learners passed the price screen. Even the
+values-only rule uses the learned shortlist. Across
+practice and scoring, failures or inconsistent kinds
+eliminated 5.52% of proposals, constants or unchanged
+inputs another 6.61% and direct hits 0.75%. These
+comparisons use independent calls to each recipe.
+**No claim about timing or solves.** New inputs
+also create extra combinations to search.
+
+See `launch/lmpslow.py`, `launch/lms.py`,
+`launch/variable_fit.py`, `lmp-serial.log` and
+`lmp-reference.json`. 2026-12-26 Pacific.
