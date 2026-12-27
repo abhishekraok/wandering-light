@@ -51,3 +51,48 @@ No interpretation of a particular task.
   system with more search. These screens alone
   cannot demonstrate a compute gain. Prefix `spa`.
   2026-12-27 Pacific.
+
+## Combining partial answers only offered repairs
+
+**No recovery of unanswered tasks at either budget.**
+Among wrong submissions, perfect selection could
+repair 2.75% of all requests. This missed the 3 point
+screen. More elaborate mixtures did little. Every
+potential repair with two columns was also available
+using a plain sum or difference.
+
+| Tune limit | Original solve | Alternative fits visible examples | Extra wrong if used on unanswered | Perfect selection on unanswered | Perfect repairs overall | Perfect repairs at 4+ |
+|---|---:|---:|---:|---:|---:|---:|
+| 10k | 67.70% | 41.58% | 1.72% | 0.00% | 2.75% | 2.65% |
+| 100k | 72.16% | 43.30% | 0.69% | 0.00% | 2.75% | 2.65% |
+
+The percentages for extra wrong answers and
+repairs use **all** requests in the indicated
+group. On both budgets a single column could
+repair 0.69%, two columns 2.41%, and using
+two contributed 2.06 points over one alone.
+Shifts added 0.00 unique points. Choosing
+the cheapest alternative whenever possible
+would lose previously correct answers on
+6.19% and 7.90% respectively, before any gains.
+
+The observer reproduced every original decision
+and search charge and completed every scan.
+Finishing pending proposals required an extra
+22.13% and 21.33% of original executions. The
+reported ceilings cover the kept alternatives,
+which passed shown replay in 100.00% of cases.
+They exclude the cost of fitting and deciding.
+No follow-up on this selector.
+
+The synthetic exhaustive check first disagreed
+on ordering of same-sign operands in the result
+records. Canonicalized by column index before
+comparison. Direct enumeration and replay then
+passed. See `spa-testcore.log`, `spa-testcore2.log`,
+`launch/columns.py`, `launch/columns-src/experiments/traced_fragments/search.cpp`,
+`launch/spatest.py`, `launch/spa.py`,
+`launch/spacheck.py`, `spa-test.log`,
+`spa-search.log`, `spa-offers.json`,
+`spa-check.log` and `spa-grade.json`.
+2026-12-27 Pacific.
