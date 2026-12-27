@@ -78,16 +78,24 @@ def _encode(sites, count, opcodes):
     )
 
 
-def _checker(inputs, outputs, sites):
+def _checker(inputs, outputs, sites, *, screen=False):
     probe = Probe()
     groups = defaultdict(list)
-    for src, dst, site in zip(inputs, outputs, sites, strict=True):
-        groups[site].append(
-            (parse_stack(src, basis=BASIS), parse_stack(dst, basis=BASIS))
-        )
+    checks = []
+    # Reject a bad remembered body on a cheap example before running the batch.
+    # Still require the full replay with the original fuel and stack limits.
+    first = None
+    if screen and len(inputs) > 1:
+        first = min(range(len(inputs)), key=lambda i: len(inputs[i]) + len(outputs[i]))
+    for i, (src, dst, site) in enumerate(zip(inputs, outputs, sites, strict=True)):
+        pair = parse_stack(src, basis=BASIS), parse_stack(dst, basis=BASIS)
+        if i == first:
+            checks.append((site, [pair]))
+        groups[site].append(pair)
+    checks.extend(groups.items())
 
     def matches(body):
-        for site, examples in groups.items():
+        for site, examples in checks:
             xs, ys = zip(*examples, strict=True)
             values = probe(site.fill(body), list(xs))
             if any(v is None or (v,) != y for v, y in zip(values, ys, strict=True)):
@@ -132,7 +140,10 @@ class RepairMemory:
         self._answers = defaultdict(list)
 
     def repair(self, name, site: CallSite, inputs, outputs, *, attempts) -> Repair:
-        """Use a stable name per component. Only the supplied examples are checked."""
+        """Use a stable name, or None to share by argument types alone.
+
+        Check the supplied examples with a 2,048 fuel limit per whole program.
+        """
         if not 1 <= len(inputs) <= 16 or len(outputs) != len(inputs):
             raise ValueError("expected 1-16 matched examples")
         if not 1 <= attempts < 2**64:
@@ -140,7 +151,7 @@ class RepairMemory:
         cases = [site] * len(inputs)
         bank = self._answers[name, site.args]
         if bank:
-            matches = _checker(inputs, outputs, cases)
+            matches = _checker(inputs, outputs, cases, screen=len(bank) > 1)
             for k, p in enumerate(bank):
                 if matches(p):
                     # A type-agnostic implementation (e.g. identity) could

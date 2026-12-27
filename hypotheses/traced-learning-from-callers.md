@@ -891,3 +891,51 @@ gain. Only if this misses the cost screen,
 try the same early rejection with the candidate
 loop in native code. Keep search length fixed.
 No dev or test. Prefix `clw`. 2026-12-27 Pacific.
+
+## Testing one example first makes broad reuse pay
+
+Restoring every eligible request gives 36.41%
+of training sources or 26.11% of requests.
+Missing results from the fast VM are included.
+All limits are 25k. The named learner receives
+an exact code identity. The pooled learner receives
+just a partial program, the types and visible answers.
+
+| Memory | Solved | Wrong | Reused | CPU saved | Elapsed saved |
+|---|---:|---:|---:|---:|---:|
+| Independent | 62.69% | 26.12% | 0.00% | | |
+| Same hidden expression | 63.81% | 25.19% | 30.22% | 12.78% | 12.61% |
+| Argument types | 63.99% | 25.00% | 34.95% | −3.29% | −3.26% |
+| Argument types, test one pair first | 63.99% | 25.00% | 34.95% | 2.95% | 2.99% |
+
+The short check preserved every decision and saved
+6.04% CPU and 6.06% elapsed over checking all pairs
+together. Both clocks fit in each order. Against
+starting fresh the solve gain was 1.31 points
+[0.32, 2.31] with order changes +1.31, +1.12,
++1.49. Against stable names the 0.19 point difference
+[−0.59, 0.95] is uncertain. When names are available,
+use them to save time. No further native loop test.
+
+Every early teacher exclusion in the local lesson
+study also passed the reference interpreter on
+the visible examples, with the original and the
+restored code. Every excluded restoration exceeded
+the fast VM fuel budget somewhere. The comparison
+using all callers is the appropriate result.
+See `launch/clwreference.py`, `clw-exclusions.json`,
+`launch/clwpack.py`, `launch/clwgrid.py`,
+`launch/clwjob.py`, `launch/clwcheck.py`,
+`screening-the-repairs.log`, `clw-map.json`,
+`clw-frozen.json` and `clw-transfer.json`.
+2026-12-27 Pacific.
+
+### Before checking release behavior on random holes
+
+The public version screens only remembered candidates
+and reuses the parsed pair. Check independent, named
+and pooled reuse on all the same inputs, with the same
+decision checks and per-order clock rule. Preserve
+the old full-replay policy as a comparator. Stop
+before trying longer searches. Prefix `clx`.
+2026-12-27 Pacific.

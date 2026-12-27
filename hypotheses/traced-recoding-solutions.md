@@ -340,3 +340,71 @@ explanation teach a choice the learner missed?
   on excluded training groups across orders. No dev or
   test. Files under `checkpoints/learning-value-20261221/`
   in the main checkout. Prefix `eqa`. 2026-12-27 Pacific.
+
+## The shortest explanation passes a first screen
+
+The ordinary ungraded teacher found alternatives
+within the same search for 64.12% of submissions.
+The coverage after filtering and whole-program
+checks was 53.63%. Primitive counts differed for
+53.35%. Of the alternatives tested, 97.23%
+survived replay. Only **2.46%** of answers had
+a shorter expansion. Teaching just those changes
+passed the screen on tune. The mixture failed.
+
+| Targets | 10k | 10k at 4+ | 50k | 50k at 4+ | Wrong at 50k |
+|---|---:|---:|---:|---:|---:|
+| Original | 67.70% | 51.33% | 71.13% | 59.29% | 20.27% |
+| Mixture | 67.35% | 51.33% | 71.48% | 60.18% | 19.59% |
+| Shuffled mixture | 67.35% | 48.67% | 70.79% | 55.75% | 19.93% |
+| Shortest | 68.38% | 52.21% | 72.16% | 61.06% | 19.93% |
+
+The first parity check used the old teacher
+without refined joins. It matched the attempted
+operations and answers, but stored more completed
+values on 23.48% of requests. The matched control
+used refined joins. Programs, attempts, retained
+values, executions and intermediate teaching
+updates agreed. Its parameters also reproduced.
+The deployment checks replayed every submission.
+No cost claim yet. Under the campaign directory
+see `launch/eqcollector.py`, `launch/eqaentry.py`,
+`launch/eqagrid.py`, `launch/eqaverify.py`,
+`launch/eqafit.py`, `extra-explanations.log`,
+`equal-execution-control.log`, `eqa-fit.json`,
+`eqa-results.json`, `audit-eqa10000.json` and
+`audit-eqa50000.json`. 2026-12-27 Pacific.
+
+### Before paying for shorter explanations
+
+Change only the final price fit, after the last
+practice update. Reproduce the tune fit to roundoff
+and verify the returned programs. Avoid checking
+paths that could never be shorter. For eligible
+alternatives preserve the collector order and prefer
+the original on ties. Report collection and fitting
+cost with practice. Compare with original practice
+and with shuffling just the selected **short**
+replacement targets among affected questions,
+preserving total primitive counts (seed zero).
+
+* Use the same [excluded training groups](traced-practice-horizon.md)
+  across practice orders with 25k ungraded practice
+  and 125k deployment, refined joins throughout.
+  Keep all original updates, generating groups and
+  test requests fixed. Replay packed teacher actions
+  and independently grade the deployments.
+* Use fresh processes with warmed binaries, include
+  setup and training, aggregate fold costs per order,
+  report medians and individual coverage. Extend the
+  cheaper original control in 25k steps through 250k
+  until both CPU and elapsed cover the new teacher,
+  also check coverage per order. If the new method
+  is already cheaper keep 125k for both.
+* Require at least half a point over both the
+  equal-limit and first covering original control,
+  an improvement on 4+ there and a lead over the
+  shuffled fit at equal attempts. Report paired
+  intervals by generating group and order sensitivity.
+  A miss stops before dev. Prefix `eqb`.
+  2026-12-27 Pacific.

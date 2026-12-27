@@ -932,7 +932,10 @@ to try [every known function of that input type](../hypotheses/traced-learning-f
 Memory
 tries the most recently successful first, then searches
 on a miss. Every returned program passes the current
-examples with one shared fuel limit. A later request
+examples with the fast VM’s 2,048 fuel limit on the
+full program per example. The reference interpreter can
+accept longer runs. With several candidate bodies, the
+memory tests a short example first. A later request
 can still expose a wrong implementation.
 
 For joint constraints, pass one site per example to
@@ -1320,6 +1323,8 @@ for a historical replay.
 | [Repair from whole-program answers](../hypotheses/traced-learning-from-callers.md#reusing-functions-saved-time-across-teachers) | `cll-transfer.json`, `cln-transfer.json`, `clo-transfer.json`, `clm-assessment.json` | `clkjob.py`, `cllgrid.py`, `clngrid.py`, `clncheck.py`, `clm.py` at `971dce6` |
 | [Public repair solver](../hypotheses/traced-learning-from-callers.md#the-public-implementation-preserved-every-decision) | `clp-transfer.json`, `clq-transfer.json`, `clr-transfer.json` | `public-callers.sh`, `clpjob.py`, `clpgrid.py`, `clncheck.py` |
 | [Hiding function names](../hypotheses/traced-learning-from-callers.md#reuse-survives-hiding-the-names) | `cls-transfer.json`, `clt-transfer.json`, `clu-transfer.json` | `anonymous-callers.sh`, `clsjob.py`, `clsgrid.py`, `clscheck.py` |
+| [Recovering random parts](../hypotheses/traced-learning-from-callers.md#testing-one-example-first-makes-broad-reuse-pay) | `clv-transfer.json`, `clw-transfer.json`, `clw-exclusions.json` | `clvpack.py`, `clwpack.py`, `clwgrid.py`, `clwjob.py`, `clwcheck.py`, `clwreference.py` |
+| [Alternative expressions as targets](../hypotheses/traced-recoding-solutions.md#the-shortest-explanation-passes-a-first-screen) | `eqa-fit.json`, `eqa-results.json` | `eqcollector.py`, `eqaentry.py`, `eqafit.py`, `eqaverify.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

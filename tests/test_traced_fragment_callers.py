@@ -136,6 +136,19 @@ def test_reuse_only_after_whole_replay_and_latest_success_breaks_ties():
     assert repair("f", "1", either).component == a.component
 
 
+def test_anonymous_reuse_needs_more_than_the_shortest_example():
+    memory = RepairMemory(Solver([SQ, NEG]))
+    site = CallSite("i")
+    identity = memory.repair(None, site, ["3"], ["3"], attempts=8)
+    square = memory.repair(None, site, ["3"], ["9"], attempts=8)
+    assert square.component != identity.component
+    # Both answers fit the short pair 0 -> 0. Only identity fits the other one.
+    result = memory.repair(None, site, ["12", "0"], ["12", "0"], attempts=8)
+    assert result.reused and result.component == identity.component
+    negative = memory.repair(None, site, ["3"], ["-3"], attempts=8)
+    assert negative.program and not negative.reused
+
+
 def test_predicate_return_can_feed_the_suffix_on_cold_and_cached_calls():
     head = Word("head", "l", 1, tuple(expand_program(["head"])), False)
     bank = RepairMemory(Solver([head]))
