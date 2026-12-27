@@ -597,3 +597,71 @@ outcomes to fit a predictor.
   provide useful feedback if already available.
   Training both solvers costs extra. No new
   search, dev or test. Prefix `neo`. 2026-12-27 Pacific.
+
+## Earlier work predicts gains even when it predicts little about use
+
+**The two predictions come apart.** Give the
+library to the half expected to save the most
+attempts. On those requests the actual solve
+gain from the library was +2.57 points against
++0.10 elsewhere. The gap is 2.47 points
+[1.25, 3.74]. The gap in actual use was only
+6.72 points [3.78, 9.68]. Training directly on
+use separated use by 23.48 points [19.92, 26.96]
+but gains by 1.56 [0.20, 2.93].
+
+| Rank by predicted | Solved | 4+ | Wrong | Executions saved | Search CPU saved |
+|---|---:|---:|---:|---:|---:|
+| Fewer attempts | 75.08% | 59.93% | 17.99% | 2.03% | −0.44% |
+| Use of an invention | 74.85% | 59.50% | 18.18% | 0.97% | −0.76% |
+| Log effort reduction | 74.95% | 59.83% | 18.09% | 2.67% | −0.21% |
+| Fewer executions | 74.88% | 60.07% | 18.18% | 3.90% | 1.36% |
+| Relative mass | 74.48% | 58.57% | 18.35% | −0.97% | −1.95% |
+| Library everywhere | 75.13% | 60.11% | 17.65% | — | — |
+
+The primary ranking gained 0.23 points [−0.13,
+0.60] and saved 0.32% search CPU [−1.18%, 1.76%]
+relative to predicting use. Both differences
+remain uncertain. Selecting on predicted positive
+savings offered the library on 50.46% of requests
+and scored 75.08%. Its solve gains split into
++2.54 and +0.10 points, again positive in both
+groups. **No rule earns a live search test.**
+These are retrospective comparisons with both
+training histories supplied. No new search.
+See `launch/neo.py`, `neo-compare.log` and
+`neo-results.json`. 2026-12-27 Pacific.
+
+### Can the estimate transfer to a different learner?
+
+A learner might discover which problems benefit
+from inventions without predicting which invention
+will help. Test whether the signal outlives the
+library that generated it.
+
+* Freeze the ungraded estimates above. Rank
+  requests exactly as above in each order and
+  fold, and retain the same selected halves.
+  Replace the recipients with the [single verified
+  practice pass](traced-counterexample-teacher.md)
+  at 400k and its price-only control. These
+  trained on the same excluded-source split but
+  use different feedback, practice limits, search
+  rules and fitted policies. Compare effects
+  over the same requests. Average the selection
+  decisions over earlier orders. Pair by generating
+  source throughout. This tests transfer between
+  learners on the same problems.
+* Predict higher solve gains from inventions on
+  the selected requests. Require a positive lower
+  95% bound on this difference for the attempt
+  predictor. Repeat at 50k and for longer tasks,
+  compare to predicting use, and check whether
+  simply learning prices versus fixed prices
+  shows a similar separation. For an overall
+  sensitivity, match the length distribution by
+  averaging differences within reference bands,
+  weighted by each band's workload share. These
+  bands are for analysis only.
+* No new search, deployment proposal, dev or
+  test. Prefix `ner`. 2026-12-27 Pacific.
