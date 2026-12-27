@@ -462,6 +462,13 @@ frequencies alone.
    still cuts discovery by 10.21% CPU and
    10.34% elapsed. [Reusing previous teachers’ preferred inputs](../hypotheses/traced-learning-predictive-state.md#previous-teachers-can-hide-distinctions-needed-by-the-next-one)
    misses distinctions needed by new procedures.
+   [Testing interactions on the current task](../hypotheses/traced-learning-predictive-state.md#tests-between-distinct-behaviors-recover-the-missed-text-rules)
+   preserved text recovery with 81.64% fewer
+   questions. [Time including validation on stack](../hypotheses/traced-learning-predictive-state.md#sparse-discovery-is-faster-even-after-validation-on-stack)
+   fell by 23.04% CPU and 23.63% elapsed.
+   [Use sparse discovery](GUIDE.md#find-which-histories-are-worth-testing)
+   with an independent check. It missed a rule
+   for halving a length twice.
    [Sharing across programs](../hypotheses/traced-learning-predictive-state.md#several-programs-can-share-one-smaller-state)
    removes 69.62% of the state coordinates without
    changing the rational predictions. [Learning just

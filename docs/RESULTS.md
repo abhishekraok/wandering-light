@@ -67,6 +67,17 @@ discovery on stack used **10.21% less CPU and
 10.34% less elapsed**. Every installed rule
 matched. [How much that saves in repeated use](../reports/learning-value-20261221/paying-for-questions.png)
 
+[Choosing the initial histories by testing predictions](../hypotheses/traced-learning-predictive-state.md#tests-between-distinct-behaviors-recover-the-missed-text-rules)
+matched full Python text recovery with 81.64%
+fewer teacher questions. Sparse discovery lost
+about 0.27 points on both numeric populations.
+[In the stack timing study](../hypotheses/traced-learning-predictive-state.md#sparse-discovery-is-faster-even-after-validation-on-stack)
+it saved **23.04% CPU and 23.63% elapsed** including
+validation. All outputs in the replay matched
+direct execution. The transition planner was
+the same on both sides. [Why test pairs](../reports/learning-value-20261221/finding-rare-pairs.png)
+and [how to run it](GUIDE.md#find-which-histories-are-worth-testing).
+
 ## Reusing computations after an edit
 
 [Undoing a replaced value](../hypotheses/traced-learning-predictive-state.md#undoing-helps-when-all-procedures-must-answer)

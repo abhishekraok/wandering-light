@@ -1984,6 +1984,8 @@ still missed some cases.
 
 ## Tests between distinct behaviors recover the missed text rules
 
+![Apparent doubling fails when two rare histories meet](../reports/learning-value-20261221/finding-rare-pairs.png)
+
 **Keep an option for expensive teachers.** The learner
 groups histories that currently give identical answers.
 It does the same for continuations. When a representative
@@ -2024,7 +2026,8 @@ public planner for transitions.
   Correctness on other inputs is open.
 
 See `launch/wrc.py`, `testing-interactions.log`
-and `wrc-results.json`. 2026-12-27 Pacific.
+`wrc-results.json` and `launch/plot-finding-rare-pairs.py`.
+2026-12-27 Pacific.
 
 ### Before making sparse discovery available
 
@@ -2062,3 +2065,100 @@ and `wrc-results.json`. 2026-12-27 Pacific.
   Report recovery differences. A query reduction
   alone need not save time on inexpensive tasks.
   No dev or test. Prefix `wre`. 2026-12-27 Pacific.
+
+## Sparse discovery is faster even after validation on stack
+
+![Discovery cost and accuracy on stack, Python integers and text](../reports/learning-value-20261221/paying-for-histories.png)
+
+**The public implementation reproduced the research
+decisions.** It chose the same pivots and asked
+the same questions in the same order in each
+comparison, with matching costs in queries and
+input symbols. All recovery decisions matched.
+For the old count example, the audit restored
+the random generator after the older protocol's
+shuffles. The ordinary default also recovered
+the count on its tests. [Run the example](../docs/GUIDE.md#find-which-histories-are-worth-testing).
+
+| Teacher and scope | Full recovery | Sparse recovery | Questions saved | CPU saved | Elapsed saved |
+|---|---:|---:|---:|---:|---:|
+| Stack, complete discovery | 53.23% | 53.23% | 66.36% | 23.04% | 23.63% |
+| Python numbers, acquisition | 38.10% | 37.30% | 63.34% | 6.93% | 7.15% |
+| Python text, acquisition | 78.12% | 78.12% | 80.99% | 27.90% | 28.50% |
+
+* Both stack learners used the same transition
+  planner, ordinary compiler, training inputs
+  and final validation. Discovery went from
+  4.676 to 3.599 CPU seconds and 4.867 to
+  3.717 elapsed. Every repetition saved over
+  22% on each clock. They admitted the same
+  routines. The [sparse implementation](../experiments/traced_fragments/predictive_cross.py)
+  passed both native checks. All outputs including
+  missing values on the replayed workload agreed
+  with direct execution. This is a different
+  comparison from the [savings on transition queries](#choosing-questions-also-reduces-learning-time).
+  Do not add the percentages.
+* Python times include fitting the rules, without
+  subsequent testing or process startup. CPU went
+  from 0.856 to 0.797 seconds on numbers and
+  1.258 to 0.907 on text. Every repetition saved
+  time on both clocks. Halving a length twice
+  was lost on numbers. These timings used the
+  original contexts and a single probe seed.
+  The [independent draws](#tests-between-distinct-behaviors-recover-the-missed-text-rules)
+  are a better guide to recovery variation.
+
+Evidence in `launch/wrd.py`, `wrd-results.json`,
+`public-behavior-pairs.log`, `launch/wrejob.py`,
+`launch/wregrid.py`, `wre-live.log`,
+`wre-results.json`, `wat-0-direct.json`,
+`wre-traces.json` and `launch/plot-paying-for-histories.py`.
+2026-12-27 Pacific.
+
+### Can the learner detect a missing state using only answers it already bought?
+
+A sparse table might agree with every entry
+because the representation was fit to those
+entries. Applying the learned transitions one
+symbol at a time imposes another constraint.
+If they do not reproduce those very same
+answers, pay for full discovery on that
+procedure. Test whether this recovers omitted
+distinctions cheaply.
+
+* Compare sparse, dense and sparse with repair.
+  Fit from familiar symbols as above. Before
+  extending to the wider alphabet, replay all
+  observed inputs from identification and
+  familiar transition queries. Check the final
+  answer on each and require integral prediction
+  throughout. If any disagrees, use dense discovery
+  with the same contexts, then extend the selected
+  machine using the usual planner. Leave failed
+  initial fits alone. Also test a cheaper check of
+  just the original prefix pool. Give each arm
+  its own cache of exact teacher answers. Count
+  distinct inputs charged during fitting as well
+  as total requests including cache hits. Count
+  failed fits. Compare to requesting the same
+  fraction of dense retries at random among
+  eligible fits, in expectation.
+* Revisit the earlier numeric failures separately.
+  Then test fresh draws starting at seeds 95100,
+  95200 and 95300 with the [distinct pairs protocol](#tests-between-distinct-behaviors-recover-the-missed-text-rules)
+  on stack, Python numbers and shuffled text.
+  Also draw a separate set of stack teachers
+  from the other ungraded 25k practice orders,
+  retaining only new practice response patterns
+  under the original varying integer criterion.
+  These orders share a training corpus. Keep
+  repeated draws together when interpreting
+  the result.
+* Look for no lost full-table recoveries, fewer
+  than half the distinct inputs and at least
+  half the loss recovered beyond random retry
+  on sources with failures. If there is no loss
+  to fix, judge only overhead there. This is a
+  data efficiency diagnostic. Full replay in
+  Python could spend more time than it saves.
+  No dev or test. Prefix `wrf`. 2026-12-27 Pacific.

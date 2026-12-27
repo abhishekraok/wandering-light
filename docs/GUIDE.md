@@ -1215,6 +1215,40 @@ reconstruction returns `None`. Even an integer prediction
 can be wrong. [Check independent sequences](../hypotheses/traced-learning-predictive-state.md#the-smaller-query-set-transfers-to-numbers-and-text)
 before relying on a new table.
 
+#### Find which histories are worth testing
+
+When teacher calls cost more than bookkeeping, start
+with [sparse state discovery](../experiments/traced_fragments/predictive_cross.py).
+The teacher here counts the letter a and adds one.
+The learner discovers that appending a to a behaves
+differently from doubling the answer. Run from the
+`wandering-light` root.
+
+```bash
+uv run python - <<'PY'
+from experiments.traced_fragments.predictive_cross import identify_sparse
+
+def teacher(rows):
+    return [1 + row.count("a") for row in rows]
+
+basis = identify_sparse(teacher, "bcadefgh", ["", *"abcdefgh"], seed=0)
+assert basis.matrix == ((1, 2), (2, 3))
+machine = basis.compile("ab", basis.responses(teacher, "ab"))
+assert machine.run("aaaba") == (2, 3, 4, 4, 5)
+PY
+```
+
+The empty continuation always comes first. Each wrong
+prediction supplies a row and column to measure.
+After random checks pass, the learner pairs histories
+and continuations that produced distinct answers.
+It can [miss an interaction](../hypotheses/traced-learning-predictive-state.md#tests-between-distinct-behaviors-recover-the-missed-text-rules)
+outside the questions it asked. Validate on fresh
+sequences and keep the original routine as fallback.
+Use `identify` to measure the full starting table.
+The resulting `Basis` from either method works with
+`plan_queries` above.
+
 #### Share a state across programs
 
 [One state can support multiple answers](../hypotheses/traced-learning-predictive-state.md#several-programs-can-share-one-smaller-state).
@@ -1443,6 +1477,8 @@ for a historical replay.
 | [Compiling both learners](../hypotheses/traced-learning-predictive-state.md#the-predictive-learner-covers-more-expensive-routines) | `wat-results.json`, `wat-check.json` | `watjob.py`, `watgrid.py`, `watexec.py`, `wat-batch.cpp` |
 | [Selecting questions for new inputs](../hypotheses/traced-learning-predictive-state.md#the-smaller-query-set-transfers-to-numbers-and-text) | `wav-results.json`, `wqy-results.json`, `wqy-exceptions.json` | `wav.py`, `wqy.py`, `wqyinspect.py` |
 | [Time saved by selecting queries](../hypotheses/traced-learning-predictive-state.md#choosing-questions-also-reduces-learning-time) | `wqz-results.json` | `wqzjob.py`, `wqzgrid.py` |
+| [Choosing histories and finding missed interactions](../hypotheses/traced-learning-predictive-state.md#tests-between-distinct-behaviors-recover-the-missed-text-rules) | `wra-results.json`, `wrb-results.json`, `wrc-results.json` | `wra.py`, `wrb.py`, `wrc.py` |
+| [Public sparse discovery and timing](../hypotheses/traced-learning-predictive-state.md#sparse-discovery-is-faster-even-after-validation-on-stack) | `wrd-results.json`, `wre-results.json`, `wre-traces.json` | `wrd.py`, `wrejob.py`, `wregrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
