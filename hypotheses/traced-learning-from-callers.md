@@ -467,3 +467,68 @@ the correct implementation or a local example.
   search. Record the accuracy of the original
   programs on this subset for context. Prefix
   `clk`, 2026-12-27 Pacific.
+
+## A remembered implementation saves work on new callers
+
+Checking previous implementations of a named
+function most recent first and falling back to
+new search improved whole-program solves from
+**67.06% to 69.18%**, saving **14.47% CPU and
+14.30% elapsed**. The improvement held in every
+order (+1.98, +1.98, +2.38 points, before rounding
+the rates). The pupil saw partial programs. This
+is a separate task from writing the whole solution.
+
+| At 25k | Solved | Wrong | Reused | CPU seconds | Elapsed seconds |
+|---|---:|---:|---:|---:|---:|
+| Independent | 67.06% | 23.81% | 0.00% | 3.458 | 3.569 |
+| Remember | 69.18% | 22.09% | 44.97% | 2.958 | 3.059 |
+| Also constrain new search | 68.65% | 21.96% | 45.11% | 3.400 | 3.509 |
+| Scramble name assignments | 67.86% | 23.02% | 6.75% | 3.431 | 3.544 |
+
+* A single learned invocation below another
+  operation was available on 14.27% of requests.
+  Keeping one per generating source left 12.27%.
+  The missing name had occurred before on 51.19%
+  of this stream. The original teacher solved
+  78.57% on the subset. These callers come from
+  solutions the teacher was able to submit.
+* The first rule saved 17.95% of proposals.
+  Every exercise reached the pupil. Across-order
+  means, medians for time. The interval by
+  generating source was +0.66 to +3.84 points.
+  Exercising the same function couples requests,
+  so also check uncertainty by function.
+
+See `launch/clkpack.py`, `launch/clkjob.py`,
+`launch/clkgrid.py`, `launch/clkcheck.py`,
+`clk-stream.json`, `clk-map.json`, `clk-frozen.json`,
+`clk-report.json`, `stream-of-sketches.log` and
+`clk-check.log`. 2026-12-27 Pacific.
+
+### Before spending the savings
+
+Repeat the same frozen stream and primary comparison.
+Also allow **independent** search 25% and 50% extra
+attempts over its original 25k. This overpays for
+the time saved. Give reuse the same ladder. At the
+time of 25k independent, take the longest reuse run
+still fitting under both clocks. Separately, at 25k
+reuse, take the first independent run covering both
+times. Include a 20k independent point. If 20k
+already covers it, try 15k then 10k. Extend the
+ladder on the high side by 25% of the original
+limit until the crossover if necessary. No outcome
+selection. Use fresh processes and rotated order.
+Require exact replay at 25k.
+
+Predict a point of improvement at covered cost
+and an advantage even over the 50% larger independent
+limit. Bootstrap missing names within this fixed
+stream, keeping all of a name's callers and orders
+together. Check whether different **implementations**
+of the surrounding program benefit by excluding
+exact sketch repetitions from a secondary analysis.
+If the covered result is positive in all orders with
+the interval above zero, try new teachers. Prefix
+`cll`, 2026-12-27 Pacific.
