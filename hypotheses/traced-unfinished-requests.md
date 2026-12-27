@@ -1175,3 +1175,33 @@ and replayed all submissions. See `launch/balanced_work.py`,
 `uy-paid.json`, `uy-results.json`, `uy-replay.log`,
 `updating-the-menu.log` and `launch/plot-learning-while-waiting.py`.
 2026-12-26 Pacific.
+
+## Before replaying the live queue through the public command
+
+Promote the updated retry and the optional
+[answer review](traced-agreement-across-searches.md#the-learner-can-also-correct-its-own-earlier-answers)
+as opt-in options in the experiment CLI. Reproduce
+the same one-request-per-generator folds and arrival
+orders. Use the new native memory and worker pool
+for retry at 25k after first attempts at 10k, with
+no reviews, early reviews and all reviews. Replay
+final submissions and compare the actual first,
+retry and review paths, attempt counts, actions,
+learned arrays and grades to the pilots. Require
+identical decisions and unchanged ordinary single-pass
+results at 25k. Different assignments of requests
+to workers are fine.
+
+Repeat whole-job CPU and elapsed measurements including
+preparation, practice and export in fresh processes
+after warming the compiler cache. For a comparison
+with the public one-pass command, use 25k, 27.5k, 30k,
+35k, 40k, 50k, 65k, 80k, 100k, then double until
+both clocks cover **in each order**. Report first
+median coverage too. Predict at least 0.50 points
+on solves with a positive paired 95% lower bound
+and 4+ ahead for the plain retry. Look for a gain
+in solves minus errors on the reviewed runs. If
+the costs diverge from the pilot, give priority to
+the end-to-end replication. Prefix `uz`. Training
+queue only. 2026-12-26 Pacific.

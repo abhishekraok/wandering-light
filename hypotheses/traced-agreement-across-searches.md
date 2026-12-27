@@ -689,3 +689,60 @@ during learning or review.
   separate teachers before trying more review rules.
   All training requests, no dev or test. Prefix
   `jrr`. 2026-12-26 Pacific.
+
+## The learner can also correct its own earlier answers
+
+![Review versus one pass or a longer retry](../reports/learning-value-20261221/reconsidering-answers.png)
+
+**Review is useful when errors matter.** At matched
+cost it adds 0.38 points on solves for the first half
+and 0.37 for the full queue over spending more on
+unanswered questions. Both miss the registered 0.50
+point threshold. Subtract wrong answers from solves
+and the gains are **1.39 [0.91, 1.90]** and **1.86
+[1.25, 2.50]**. The same learner has seen its own
+earlier answers. No correctness feedback, new examples
+or separate teacher.
+
+| What to do after first attempts at 10k | Solved | 4+ | Wrong | CPU s | Elapsed s |
+|---|---:|---:|---:|---:|---:|
+| Retry declines at 25k | 71.32% | 53.16% | 16.58% | 49.97 | 12.27 |
+| Also review early answers | 71.98% | 54.04% | 15.92% | 52.99 | 12.83 |
+| Also review all answers | 72.19% | 54.41% | 15.70% | 55.36 | 13.09 |
+| Retry declines at 30k | 71.59% | 53.50% | 16.93% | 55.01 | 13.23 |
+| Retry declines at 35k | 71.82% | 53.94% | 17.19% | 57.31 | 13.79 |
+| One dynamic pass at 27.5k | 70.34% | 51.26% | 16.12% | 57.67 | 13.02 |
+| One dynamic pass at 30k | 70.57% | 51.87% | 16.30% | 60.15 | 13.40 |
+
+* Review first answers at the original 10k. Keep the
+  new program only if found sooner. Across all arrivals,
+  reviewing early answers changed 15.47% of programs,
+  recovered 0.74% and spoiled 0.08%. The gain over no
+  review is 0.66 points [0.44, 0.89]. Across the full
+  queue, 26.67% changed, 0.97% recovered and 0.10%
+  spoiled for +0.87 [0.61, 1.15]. The other learner's
+  +1.43 above had different experience and its cost
+  was excluded. These are different information sets.
+* With extra retries covering both median clocks the
+  paired solve intervals are [0.12, 0.65] and [0.03,
+  0.71]. The early rule saves 3.66% CPU and 2.98%
+  elapsed. Reviewing all saves 3.42% and 5.04%.
+  Relative to no review at 25k, median peak memory
+  goes from 618 MiB to 844 and 1,047 MiB respectively.
+  Open requests hold their evaluations until review.
+* Against a single dynamic pass early review gains
+  1.64 points [1.06, 2.22] and full review gains
+  1.62 [1.06, 2.19]. Against original workers the
+  gains are 2.13 [1.56, 2.71] at 25k and 1.86 [1.28,
+  2.45] at 27.5k. The first margin is only 0.13%
+  elapsed. At the next step early review still gains
+  1.64 [1.06, 2.22].
+
+One practice request per generator. Training only.
+The fit is identical across reviews, including final
+model arrays. All selected submissions replayed. See
+`launch/review_work.py`, `launch/jrentry.py`,
+`launch/jrgrid.py`, `launch/jrcheck.py`,
+`jrr-early-results.json`, `jrr-extend-paid.json`,
+`jrr-extend-results.json`, `learning-to-revise.log` and
+`launch/plot-reconsidering-answers.py`. 2026-12-26 Pacific.
