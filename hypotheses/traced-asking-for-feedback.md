@@ -140,3 +140,57 @@ substitute for checking every pair. This is an error
 detection diagnostic on training, with no use of
 future requests. See `launch/qax.py`, `qax-audit.log`
 and `qax-check.json`. 2026-12-27 Pacific.
+
+## Can the learner tell when to spend a question?
+
+A single check caught most errors but still cost a
+label for every correct answer. Learn the **decision
+to ask** from previous answers to questions. Inspired
+by [Learning Active Learning from Data](https://proceedings.neurips.cc/paper/2017/hash/8ca8da41fe1ebc8d3ca31dc14f5fc56c-Abstract.html),
+use regression on experience. Here the predicted
+reward is an observed contradiction on one proposed
+answer. It does not require a future validation score.
+
+* Replay the same ungraded practice histories as
+  [the detection test](#one-check-catches-most-errors-and-still-misses-many)
+  in chronological batches. Freeze all fits. Keep
+  questions on the training mining split. Offer a
+  single unlabelled input pool whenever a program
+  was submitted. Retain the novel **input** rule to
+  avoid executing every guess. Budget half of
+  submissions per batch, rounding up. A selector
+  can learn from only those replies it buys, after
+  finishing the batch. Never share experience
+  between orders. Count error recall and the share
+  of additional training labels requested.
+* Cold start by random order. Use ridge regression
+  with unit penalty, unpenalized bias, one update per
+  batch from sufficient statistics. Predict the
+  probability that asking detects an error using log
+  attempts, cost and program structure without action
+  names, plus visible evidence such as repetition,
+  permutation and compression of outputs as in the
+  [abstention study](traced-agreement-across-searches.md#a-visible-measure-of-ambiguity-improves-the-decision).
+  Evaluate the highest scores first. Controls ask
+  uniformly at random, ask on the most expensive
+  fits by attempts, or ask on the least informative
+  outputs first by permutation score. Also try these
+  two quantities jointly as the only learned inputs.
+* Separate which request gets a question from which
+  input to ask about. For the latter, add distances of
+  an extra input to the shown strings, relative sizes
+  and repetition, with interactions. Fit from the
+  same single replies, no labels for alternatives.
+  Try the learned input at full and half allowance.
+* Predict that learning when to ask preserves 75% of
+  the refutations of asking every time, beats asking
+  on the slowest half by at least five recall points
+  and beats asking on the least informative half.
+  Prefer the simple learned rule if within two
+  points of the full one. Require five more points
+  over the novel input before also learning the
+  choice of input. If selection passes, try a live
+  comparison charging for decisions and restarts.
+  Do not train on evaluation requests. This offline
+  diagnostic alone cannot establish utility for
+  future requests. Prefix `qam`, 2026-12-27 Pacific.
