@@ -507,3 +507,80 @@ earlier inclusion decisions.
   programming tasks to obtain an initial collection
   of functions. No new search on tune or dev.
   Prefix `ufs`. 2026-12-27 Pacific.
+
+### Sharing is cheaper than updating through separate calls
+
+**The learned representation worked. It cost 20.99%
+more elapsed after paying for learning.** In service
+alone, calling the updates was still 5.14% slower
+on elapsed than recomputing the shared quantities
+and then calling the learned readouts.
+
+| Method | CPU seconds during use | Elapsed seconds during use | CPU change with learning | Elapsed change with learning |
+|---|---:|---:|---:|---:|
+| Original programs | 24.72 | 25.33 | — | — |
+| Recompute shared quantities | 21.76 | 22.31 | +16.35% | +16.46% |
+| Update shared quantities | 22.84 | 23.46 | +20.71% | +20.99% |
+
+The learner recovered the same primitive state
+set, candidate orders, successful readouts and
+assignments as before. Learning and validation
+took 7.00 CPU and 7.19 elapsed seconds. All output
+traces agreed at 100% reference coverage for the
+primary workload. Stress coverage was 90.91%
+with every defined reference trace matching.
+Each call crossed the Python boundary, sharing
+one call among routines with identical operands.
+The pilot suggested a crossover around 254
+batches but the full run at 256 failed. In one
+of the three orders even recomputing shared
+quantities cost more than the original in service.
+
+The terminal stopped waiting during the second
+order. The isolated service completed all orders,
+with success codes and verified artifacts for
+each child. No cells were discarded. See
+`launch/ufsjob.py`, `launch/ufsgrid.py`,
+`ufs-discovery.json`, `ufs-results.json`
+and `pay-for-state.log`. 2026-12-27 Pacific.
+
+### Before running the learned programs together
+
+The earlier implementation dispatches a native
+call for each group of arguments at every item,
+converts each intermediate back to Python and
+passes it across again. What if an execution
+engine could see the whole computation?
+
+Build a generic acyclic graph of calls within
+one tick, with inputs allowed to refer to values
+from the preceding tick. Run all three alternatives
+on that engine. Continue to call the original
+interpreter with its normal bounds for every
+node. No hand implementation of any discovered
+formula. Recompute a list prefix only when an
+algorithm reads it. No access to future items.
+
+* Use the exact same learned algorithms, pay
+  the full discovery bill again, and include
+  building the graph and delivering the answers
+  in serving. Assume a common already installed
+  native executor, as for the earlier bank.
+  Start with repetitions of the first saved
+  reference batch and check against its digests,
+  then the same stresses. Use fresh inputs on
+  the full job with the same reuse level. Rotate
+  all three methods for three new processes each.
+  Demand complete agreement on all defined
+  trajectories. The existing implementation and the new one
+  each have their own reference measurements.
+* Use the same 10% criterion on both complete
+  costs and an additional service gain over shared
+  recomputation. I expect a win in service. If
+  discovery still wipes out the win, project
+  the reuse needed to break even. If the operating
+  saving exceeds 20% on both clocks compare at
+  twice the projected break-even, rounded up to
+  the next power of two batches, up to 2048.
+  Do this only if the first complete job falls
+  short. Prefix `uft`. 2026-12-27 Pacific.
