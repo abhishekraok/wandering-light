@@ -149,3 +149,86 @@ both ways of exchanging their prices and functions.
   combined policies compute both sets of prices for
   diagnosis. No efficiency claim, dev or test. Private
   prefix `bg` in the same evidence directory.
+
+## A new subject helps through both prices and functions
+
+**Both changes helped when put in first or last.** On
+fresh B requests after practicing A, 73.90% became
+75.70%. Updated primitive prices contributed 0.89
+points and the library with its call prices 0.92.
+Neither accounts for two thirds. Reversing the order
+of practice gave a different kind of evidence. On A
+either swap alone recovered most of the deficit of
+ending with A. Doing both added little.
+
+All entries are percentage points at 100k. Each component
+averages the effect of switching it first and last.
+Interaction measures the change from switching a component
+last instead of first. Intervals pair generating sources.
+
+| Policy change and subject tested | Solve | Primitive prices | Library and prices | Interaction | Wrong | 4+ solve |
+|---|---:|---:|---:|---:|---:|---:|
+| B → BA on B | +1.80 | +0.89 [0.28, 1.53] | +0.92 [0.41, 1.46] | −0.15 [−0.61, 0.30] | −1.51 | +3.07 |
+| BA → AB on A | +1.73 | +0.96 [0.02, 1.93] | +0.77 [−0.13, 1.66] | −1.40 [−2.30, −0.53] | −0.92 | +1.87 |
+| A → AB on A | +0.40 | +0.42 [−0.36, 1.17] | −0.02 [−0.53, 0.46] | −0.18 | 0.00 | +0.18 |
+| BA → mixed on A | +2.91 | +1.38 [0.56, 2.23] | +1.53 [0.72, 2.38] | −0.77 | −2.28 | +3.47 |
+
+On B, prices gave +0.96 first and +0.81 last, the
+library +0.99 first and +0.84 last. For 4+ they
+contributed +1.34 and +1.73 in the average. On A,
+moving from BA to AB gave +1.66 or +0.26 for primitive
+prices and +1.47 or +0.07 for the library. A single
+attribution order would be misleading. No dominant
+component qualifies for the proposed intervention.
+
+The first cost cross-check failed on returning an
+input directly. The native solver recognizes this while
+initializing, at zero attempts and zero charge. Copies
+within an expression still cost three. Corrected the
+checker, retained the completed cells and rechecked
+them. Self-exchanges, original policies, charges, rule
+alignment and independent grades passed. See
+`launch/btmix.py`, `bg-mix.log`, `bg-recheck.log`
+and `bg-results.json`. 2026-12-26 Pacific.
+
+## Before matching the amount of new practice
+
+Does practice on a different subject teach **more**
+about B than the same amount of fresh B practice?
+A positive change after more practice cannot establish
+that. In particular, B includes numerical outputs of
+list computations. A can teach intermediate steps even
+when the required answer has a different type.
+
+* In each of the original folds exclude every held-out
+  generator. Use [one visible request per remaining
+  generator](traced-unfinished-requests.md#transfer-survives-removing-relatives-the-scheduling-win-does-not).
+  Keep the A/B subjects defined on the original shown
+  variants. Independently shuffle each subject per
+  order. Divide the smaller in half, rounding down,
+  and take two disjoint blocks of that size from
+  each subject. Compare B alone, B then fresh B, and
+  B then A starting with exactly the same B. Reverse
+  A and B. Compare with the same A and B interleaved
+  at random and cut at the same boundary.
+* Reuse the visible-only learner above, 25k per request.
+  Keep every price and candidate statistic at the
+  boundary. Match doubling and boundary updates.
+  Deploy frozen at 100k on all variants in the
+  excluded groups with the same three orders.
+  Verify every intermediate estimate and independently
+  grade. Record both clocks including preparation,
+  training and deployment. Equal exposure may cost
+  different amounts of computation.
+* Primary on B is BA minus BB, and on A is AB minus
+  AA. Also report improvements from the first block,
+  AB vs BA and interleaving vs both orders, wrong
+  answers, 4+ and 95% intervals paired by source.
+  Predict adding A helps B but does no better than
+  fresh B. Look for a benefit of diverse practice
+  when the gain over same-subject practice reaches
+  half a point, is positive for 4+ and has a positive
+  paired lower bound. Require a separate control
+  covering both clocks before a fixed-cost claim.
+  No dev or test. Evidence prefix `bd` in the same
+  directory. 2026-12-26 Pacific.
