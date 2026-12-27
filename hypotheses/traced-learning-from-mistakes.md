@@ -160,3 +160,129 @@ positive 4+. In that case ask whether the learner can
 identify bad training data on its own. Otherwise
 keep the simpler unfiltered update. No tune, dev or
 locked test. Evidence prefix `mp` in the same directory.
+
+## Rejected programs still teach useful operations
+
+![What a price model learns from wrong answers](../reports/learning-value-20261221/useful-errors.png)
+
+**Correct answers make better teachers, but even a
+model refitted on errors alone gains 5.76 points
+[4.50, 7.10] over equal prices.** On 4+ the gain
+is 8.75 [6.47, 11.08]. Gains by order were 5.99,
+5.55 and 5.75 overall. This measures information
+in the rejected programs. Earlier successes could
+help find them, and an external grader was needed
+to separate them.
+
+All rows solve fresh requests at 100k. CPU and elapsed
+are seconds for deployment, with a separate process
+per cell. No learned functions in the first table.
+
+| Evidence for primitive prices | Solve | 4+ | Wrong | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|
+| Equal prices | 64.73% | 45.08% | 21.72% | 137.54 | 18.59 |
+| Frequencies in mistakes | 69.39% | 52.06% | 20.59% | 114.71 | 15.70 |
+| Mistakes | 70.50% | 53.84% | 21.03% | 119.98 | 16.44 |
+| Matched correct, frequencies | 70.48% | 52.34% | 19.86% | 113.62 | 15.69 |
+| Matched correct | 72.25% | 55.66% | 19.31% | 110.16 | 15.24 |
+| All correct | 73.94% | 58.24% | 18.56% | 104.30 | 14.39 |
+| All submissions | 73.79% | 58.29% | 19.14% | 105.53 | 14.61 |
+
+* Learning frequencies from mistakes added 4.66
+  points [3.46, 5.91]. Conditioning on the request
+  gave a further 1.10 [0.40, 1.82] and 1.78 on
+  4+. Mistakes supply some useful information about
+  **when** to try an operation. Against an equal
+  volume of correct paths, learning from mistakes
+  lost 1.75 points [0.98, 2.55] and increased wrong
+  submissions by 1.72 points.
+* The marginal effect is different. With all the
+  correct data already in hand, removing the errors
+  from price learning changed solves by just +0.15
+  [−0.27, 0.57] with the library off. With the
+  library on, filtering both components changed
+  solves by +0.23 [−0.22, 0.67] and wrong answers
+  by −0.52 points. The gain over the same amount
+  of random data was +0.19 [−0.29, 0.68]. No
+  filtering experiment qualifies.
+
+| Primitive prices | Functions | Solve | 4+ | Wrong | CPU | Elapsed |
+|---|---|---:|---:|---:|---:|---:|
+| All | All | 75.01% | 59.97% | 17.96% | 100.56 | 14.00 |
+| All | Correct | 75.03% | 60.07% | 17.76% | 102.81 | 14.33 |
+| Correct | All | 75.22% | 60.16% | 17.65% | 98.76 | 13.70 |
+| Correct | Correct | 75.24% | 60.35% | 17.44% | 101.04 | 14.09 |
+| Random | Same subset | 75.04% | 60.25% | 17.80% | 102.63 | 14.29 |
+
+Reproduced the training grades and matched example
+sets. Checked the original models, work and decisions
+against earlier runs and independently regraded.
+See `launch/mpfit.py`, `launch/mpgrid.py`,
+`mp-results.json`, `price-from-mistakes.log` and
+`launch/plot-useful-errors.py`. 2026-12-26 Pacific.
+
+## Before learning from programs refuted by visible examples alone
+
+**Can the learner start without a single successful
+program in the training signal?** Remove the two
+sources of indirect help above. Keep the policy
+fixed while generating data, with all prices equal.
+Use no hidden tests to decide which examples teach.
+The solver still gets to execute programs and see
+whether they match parts of a request. Related
+[work on partial solutions](traced-learning-from-partial-solutions.md)
+adapted to the same question. Here the question
+being answered will be new.
+
+1. Use the same mining complements and orders. For
+   each request, select a seeded random half of its
+   visible examples, rounding up. Search for just
+   5k with the ordinary uniform primitive solver,
+   lazy evaluation, lifting, caching, discovered
+   inverse rules and 10% joins. Do this independently
+   on every request, with no price updates or
+   invented functions. Skip requests with nothing
+   left to check and charge all work.
+2. A teaching program must pass the selected pairs
+   under whole-program fuel and **produce a concrete
+   wrong output** on at least one withheld visible
+   pair. A crash alone does not qualify. Throw away
+   successful programs, failures to return a program
+   and the remaining cases. Refit the primitive price
+   predictor from scratch on just these paths, using
+   the original visible request as features. Use
+   every such path, without a difficulty filter.
+3. Also learn only their frequencies, shuffle paths
+   between requests with the same input and output
+   types on the first visible example, learn only
+   from passing answers, and pool the passing and
+   refuted submissions. The shuffle keeps singleton
+   strata fixed. It tests how much the pairing
+   beyond coarse types matters. Verify every label
+   and keep the learner away from solutions, hidden
+   pairs, deployment features and grades.
+4. Freeze on excluded generators at 100k, independently
+   regrade and pair by generator with all orders
+   together. Compare to equal prices with the same
+   discovered rules and to the ordinary fixed solver
+   with its own prices and inverse operations. Charge
+   input preparation, discovery where used, cold
+   search, replay of visible examples, fit and
+   deployment. Increase each fixed control to
+   110k, 125k, 150k, 200k, 300k, 400k, 600k,
+   800k or double further to cover both median
+   total CPU and elapsed of the failure learner.
+   Report variation across orders.
+5. Predict at least a point over the equal-price
+   control at covered cost with a positive paired
+   95% lower bound and positive 4+. Require a
+   gain over the other fixed solver by the same
+   criteria to recommend using it in preference to
+   that solver. Require half a point with a positive
+   lower bound against both frequency and shuffle
+   controls to claim useful information in the
+   particular pairing. If the main comparison
+   passes, check whether such failures are useful
+   on a different machine or at the start of a
+   stream without successes. No tune, dev or locked
+   test. Evidence prefix `ff`. 2026-12-26 Pacific.
