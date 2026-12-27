@@ -115,3 +115,79 @@ at least the earlier 32.11% recovery and no
 advantage of the learned rule over explicitly
 adding the difference. Prefix `any`.
 2026-12-27 Pacific.
+
+### One rule covers the old Python transfers and a few more
+
+**Adjusting a primitive from one example reached
+33.68%.** The old library in combination with
+primitives reached 32.11%. Every extra success
+came from a text procedure. The adapted rule
+recovered every previous success. Directly adding
+the required difference and calling the learned
+program agreed on every decision to accept on
+both new panels.
+
+| Procedures | Primitive | Also use frozen library | Also allow a shift of a primitive | Search on Python lessons |
+|---|---:|---:|---:|---:|
+| All | 21.58% | 32.11% | 33.68% | 34.74% |
+| Lists and tuples | 19.84% | 30.95% | 30.95% | 33.33% |
+| Strings and bytes | 25.00% | 34.38% | 39.06% | 37.50% |
+| Different numeric | 16.67% | 25.00% | 25.00% | 27.78% |
+
+For example, double the length of a byte string
+after adding two. Adding the two partial answers
+overshoots by four. The first example gives the
+correction. For negative parity of length, the
+two answers are either 0 or −1. Subtract one
+from an indicator that they agree. This works
+because the parity of a sum is odd just when the
+two parities differ. No need to store either
+specific adjustment in advance.
+
+The anchor supplies a candidate, then we still
+use **all** practice examples to choose the
+operation. This does not imply the primitive
+itself could be chosen from one example. The
+earlier Python results motivated the study. The
+mechanism offers a simpler explanation of the
+observations, with no new population sampled.
+See `launch/any.py`, `any-python.log`,
+`any-results.json`. 2026-12-27 Pacific.
+
+### Before trying the learned rule in search
+
+When a proposed value varies exactly like the
+requested output across examples, search could
+turn it into a program by adding one constant.
+Specialize H to the observed difference for
+integer answers. This is equivalent to providing
+the arithmetic rule directly, under exact
+arithmetic. Compile a literal and ordinary addition,
+then check the entire program under normal fuel.
+
+* Replay the first ungraded practice model
+  `cpr0-25000` at 10k and 100k attempts on the
+  training tune requests. Compare ordinary search
+  to using the first acceptable adjustment on
+  **unanswered** requests. Also measure opportunities
+  on wrong answers with an oracle as a diagnostic.
+  Require the ordinary program and charges to
+  match with and without the diagnostic. Cross-check
+  100k against `cpr0b100000-25000`.
+* On varying integer targets, consider the first
+  representative per nonzero offset in the retained
+  values, then unmatched offsets among pending
+  proposals still waiting to be evaluated. Prefer
+  retained values, lower original cost and
+  earlier discovery. Give an upper bound over
+  this pool, the actual first choice and the
+  marginal gain from pending work. Freeze shown
+  fits before separate grading. Report the share
+  of wrong answers as well. No dev or locked data.
+* [Guessing literals before search](traced-literal-invention.md)
+  helped mainly on short tasks. Do not time a
+  live implementation here unless first choice
+  gains at least one point overall or two on
+  4+ at either limit. If wrong answers rise
+  more than solves, require a better acceptance
+  test first. Prefix `anz`. 2026-12-27 Pacific.
