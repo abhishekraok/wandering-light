@@ -665,3 +665,33 @@ library that generated it.
   bands are for analysis only.
 * No new search, deployment proposal, dev or
   test. Prefix `ner`. 2026-12-27 Pacific.
+
+## The prediction weakens with another learner
+
+**No clear transfer specific to inventions.**
+For the verified 400k learner the library
+advantage differed by +1.11 points [−0.30,
+2.53] between the halves ranked by past savings.
+Matching reference length gave +1.19 [−0.22,
+2.58]. Restricting to 4+ gave +1.27 [−1.39,
+3.97]. The gap for ranking by predicted use was
+−0.06 [−1.83, 1.72]. The difference between
+predictors was uncertain too.
+
+| Recipient and comparison | Higher predicted savings | Lower predicted savings | Gap in points [95%] |
+|---|---:|---:|---:|
+| Ungraded 100k, functions over prices | +2.57 | +0.10 | +2.47 [1.25, 3.74] |
+| Verified 400k, functions over prices | +2.31 | +1.20 | +1.11 [−0.30, 2.53] |
+| Verified 50k, functions over prices | +2.05 | +1.07 | +0.98 [−0.38, 2.33] |
+| Verified 400k, prices over fixed | +3.51 | +2.04 | +1.46 [−0.24, 3.17] |
+| Verified 50k, prices over fixed | +7.60 | +4.38 | +3.22 [1.12, 5.33] |
+
+Entries are solve gains in percentage points.
+At 50k the signal also picks out problems where
+price learning alone helps more. The ranking
+may capture opportunities to learn in general.
+These were the same held-out training requests
+for different solvers. No data from the verified
+learner went into the ranking. See `launch/ner.py`,
+`ner-transfer.log` and `ner-results.json`.
+2026-12-27 Pacific.

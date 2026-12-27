@@ -1376,3 +1376,43 @@ earlier comparison against prices alone left a
 gain uncertain. No change to the corrected
 learner or long-budget comparisons. No locked
 test. Prefix `tlu`. 2026-12-27 Pacific.
+
+### Can the consumer itself decide when to finish its inputs?
+
+Even the type-aware schedule finishes a full layer
+of values at the beginning of a price level. Search
+might stop before reaching the operation that can
+use them. Test two refinements of lazy evaluation
+in price-ordered dynamic programming.
+
+* Keep a lower bound for each type as before,
+  but wait until the **first operation** at that
+  price that could consume the values. Preserve
+  menu order. For binary operations the other
+  input still costs at least the cheaper of a
+  copy and a literal.
+* Alternatively ask for the inputs when visiting
+  an operation and an actual division of its
+  budget between children. Skip empty pairs.
+  Finish cheaper values of the same kind first
+  to preserve deduplication order. In either
+  version backward requests can still ask for
+  pending values. Retain the original attempt
+  boundary. Use fixed attempt limits only.
+* Start with the ordinary request-only 25k learner
+  in order zero at 10k and 100k on training tune.
+  Keep learned backward steps, refinement, call
+  caching and type delays. Compare to the public
+  solver and an unchanged private build. Rotate
+  over three fresh processes. Check answers,
+  attempts and independent grades. Count retained
+  intermediates and executions, and include policy
+  evaluation in the clocks. Expect fewer executions
+  for both but less overhead from the first.
+* Require identical decisions and at least 5%
+  lower solver CPU and 3% lower job CPU and
+  elapsed medians at 100k against both references.
+  Reject any 10k solver CPU regression above 3%.
+  Only then check other orders and total cost
+  with practice. No dev or test. Prefix `tma`.
+  2026-12-27 Pacific.

@@ -1361,6 +1361,7 @@ for a historical replay.
 | [Verified learner with both scheduling changes](../hypotheses/traced-refining-examples.md#both-scheduling-changes-pay-for-the-verified-learner) | `tlv-report.json` | `tlvgrid.py` |
 | [Invented exercises](../hypotheses/traced-practising-on-new-inputs.md#the-single-call-gain-disappears-on-the-other-orders) | `wpa-results.json`, `wpb1-results.json`, `wpb2-results.json` | `play_pairs.py`, `wpagrid.py`, `play_direct.py`, `wpbgrid.py` |
 | [Work saved on identical programs](../hypotheses/traced-need-for-an-invention.md#calls-save-search-where-they-appear-and-cost-search-elsewhere) | `nel-report.json`, `nem-report.json` | `nel.py`, `nem.py` |
+| [Predicting the advantage of a library](../hypotheses/traced-need-for-an-invention.md#earlier-work-predicts-gains-even-when-it-predicts-little-about-use) | `nen-results.json`, `neo-results.json`, `ner-results.json` | `nen.py`, `neo.py`, `ner.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
