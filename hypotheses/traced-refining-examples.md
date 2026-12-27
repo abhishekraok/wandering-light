@@ -877,3 +877,53 @@ tune. Stop here. See `launch/npdvariant.py`,
 `launch/npdgrid.py`, `launch/screening-an-inverse.sh`,
 `npd-report.json` and `screening-an-inverse.log`.
 2026-12-27 Pacific.
+
+## Before scheduling the first possible use of a value
+
+The solver learns a price for each operation on the
+current request. Can these predictions also determine
+when an intermediate result needs to be evaluated?
+[Early prediction of the final cost](traced-learning-completion-costs.md)
+changed search order. Here we already know the kind
+of the first actual result. We need a lower bound on
+the cost of using it, and we have the learned prices.
+
+Currently the solver takes a proposal of cost p and
+finishes evaluating it on every example at p plus
+the cheapest operation price in the entire language.
+A cheap operation on numbers cannot use a list. Also,
+a binary operation must pay for the *other* operand.
+Until the first possible use, the solver can leave a
+calculation pending. If it runs out of forward budget,
+the existing backward index can ask only for values
+it needs. The distinction from [deferring arbitrary
+pairs](#demand-saves-calls-coarse-equality-loses-answers)
+is that no partially tested value participates in
+further forward search.
+
+* Keep original prices, decisions,
+  join budget and order within each kind. For a
+  binary operation add a lower bound for the missing
+  input, the minimum of a copy and the cheapest
+  literal. First try this alone. Then keep a separate
+  earliest use for each argument type, including
+  both positions in a binary operation. If the
+  bounds coincide use one pass. Check the whole
+  answer after the first hit.
+* Replay training tune at 10k and 100k under the
+  ordinary 25k ungraded model in order zero,
+  10% learned joins with refinement, lazy and cached
+  evaluation. Compare production, an unchanged build,
+  the binary adjustment and the typed adjustment.
+  Rotate in fresh processes over three repetitions.
+  Compare attempts, actions, programs, joins and
+  independent grades. Inspect any difference. Report
+  executions and retained intermediates separately.
+  No claims about fixed-time deadlines.
+* Look for at least 5% savings in solver CPU and 3%
+  in both full-job clocks at 100k with no decision
+  change, also improving on the private copy. Prefer
+  the simpler adjustment if within a point. Then
+  check the other practice orders at 125k and assess
+  whether savings hold when learning is charged.
+  No dev or test. Prefix `tla`, 2026-12-27 Pacific.
