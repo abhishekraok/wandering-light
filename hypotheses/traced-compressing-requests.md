@@ -75,3 +75,94 @@ CPU and elapsed, counting practice. Do not select on
 dev or use the locked test. Evidence under
 `checkpoints/learning-value-20261221/`, prefix
 `zcx`.
+
+## Basic sizes predict actions, joint compression adds little
+
+**The useful signal is cheap.** On typed lists the
+size and repetition features alone improve on type
+by 1.21 points [0.46, 1.99] and by 1.89 on 4+.
+On the stack they improve on counts at both caps.
+Coding inputs and outputs together fails to improve
+on these cues. No compact representation passed
+both stack accuracy checks.
+
+| What the learner sees | Stack 10k | Stack 50k | Stack 50k 4+ | State vs ordinary | Typed 1024 | Typed 4+ |
+|---|---:|---:|---:|---:|---:|---:|
+| No context beyond type on typed lists | 63.92% | 68.73% | 51.33% | 1.00% | 46.67% | 14.52% |
+| Lengths and distinctness | 65.98% | 70.45% | 56.64% | 6.18% | 47.87% | 16.41% |
+| Plus separate compression | 66.32% | 70.79% | 56.64% | 8.04% | 47.98% | 16.58% |
+| Plus joint compression | 65.29% | 70.45% | 56.64% | 10.27% | 47.84% | 16.35% |
+| Plus compression per pair | 65.64% | 71.48% | 57.52% | 11.60% | 48.05% | 16.75% |
+| Parsed anonymous relations | 67.70% | 70.79% | 58.41% | 55.15% | 48.19% | 16.87% |
+| Ordinary stack features | 67.70% | 71.13% | 59.29% | 100.00% | — | — |
+
+State is the numerical training state on the
+stack including candidate sums. It excludes code,
+keys and the worker processes. The tiny size fit
+saved only 0.58% CPU and 2.06% elapsed on the
+whole stack job at 50k. The per-pair fit cost
+1.86% more CPU and 0.38% more elapsed. On typed
+lists the joint fit changed solves vs size by
+−0.04 points [−0.43, 0.35] and the per-pair fit
+by +0.18 [−0.21, 0.60]. Do not pursue the
+compressor on this evidence.
+
+One practice order on stack tune, three on typed
+discovery. Reconstructed all models and checked
+example reversal, both original policies and
+deployment grades. Typed timing initially gave
+a control the same path as a completed stack job.
+The configuration check stopped it before use.
+Kept the completed type-only cell and used
+distinct typed paths thereafter. See `launch/zcx.py`,
+`launch/zcxlive.py`, `launch/zcxgrid.py`,
+`launch/zcxtyped.py`, `launch/zcxtest.py`,
+`launch/zctgrid.py`, `launch/zctverify.py`,
+`compression-stack.log`, `compression-typed.log`,
+`compressed-chains.log`, `zcx-stack.json`,
+`zcx-typed.json`. 2026-12-26 Pacific.
+
+## Before comparing shared symbols instead of compressed sizes
+
+Try to keep the compact representation, learning
+whether outputs repeat parts of the input. This
+goes back to [anonymous relations](traced-relational-transfer.md),
+using only a simple tokenizer that works on bytes
+from either machine. Can we discard most of the
+per-action state without consulting the parser?
+
+* Keep the previous size statistics. Split each
+  example into maximal alphanumeric or underscore
+  runs. Treat each run as an opaque token. In each
+  direction measure how many distinct tokens occur
+  on both sides, how often overlap is absent or
+  complete and how much the remaining tokens repeat
+  across rows. Compare the overlap with the same
+  outputs rotated by one row in sorted order. Use
+  the primary version on token sets. Try adding
+  adjacent token pairs. Compare to keeping all
+  tokens but rotating the pairings before measuring
+  overlap and to the original size map. Lengths
+  and distinctness remain those of the real pairs
+  even in the rotation control.
+* Reuse the stack and typed settings, held-out
+  problems, budgets, model checks and grading
+  above. Rotate all stack references together on
+  the original order. For typed lists use the
+  earlier verified references and fresh observations
+  over the three original orders.
+* Predict that the aligned version improves on
+  size and requires less than a quarter of the
+  ordinary stack numerical state. Require a half
+  point gain on stack tune on average over size,
+  ahead of rotation and within half a point of
+  ordinary at both limits, with no more than a
+  point lost on 4+ on average. Advance the simpler
+  passing variant if the whole job is within 5%
+  on both clocks. Check performance on the remaining
+  orders and then at matched cost on excluded
+  generators before adoption. For typed transfer
+  require the same half point gain and a positive
+  paired lower bound over size, ahead of rotation.
+  No further byte encodings if both tests fail.
+  Prefix `zwd`. No dev or test. 2026-12-26 Pacific.
