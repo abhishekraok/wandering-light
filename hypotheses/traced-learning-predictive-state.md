@@ -2316,3 +2316,72 @@ retry. Use no teacher cache in any arm here.
   the identities save 5% on both clocks or
   prevent a loss. No dev or test. Prefix
   `wrh`. 2026-12-27 Pacific.
+
+## Repair preserves the speedup on stack and text
+
+**For stack, replay the pivot grid. For text,
+check both state identities. For these numeric
+Python routines, use the full table when time
+matters.** The recommended checks preserved
+the full table's recovery while saving over
+20% on both clocks on stack and text.
+
+| Teacher | Check before retry | Recovery | Questions saved | CPU saved | Elapsed saved |
+|---|---|---:|---:|---:|---:|
+| Stack | None | 53.23% | 66.36% | 22.82% | 23.43% |
+| Stack | Grid | 53.23% | 63.12% | 20.99% | 20.72% |
+| Stack | Identities | 53.23% | 63.12% | 21.20% | 20.95% |
+| Python numbers | None | 37.30% | 63.34% | 1.72% | 2.05% |
+| Python numbers | Grid | 38.10% | 50.60% | −3.08% | −1.86% |
+| Python numbers | Identities | 38.10% | 60.40% | 0.24% | 0.57% |
+| Python text | None | 78.12% | 80.99% | 28.33% | 28.55% |
+| Python text | Grid | 78.12% | 65.03% | 12.91% | 13.43% |
+| Python text | Identities | 78.12% | 80.99% | 27.56% | 27.48% |
+
+Savings use full acquisition with the same
+transition planner. As before, the stack times
+include validation and process startup. Python
+times cover acquisition only. These comparisons
+use the original contexts and default seed.
+No teacher cache. Use the [fresh draws](#checking-what-the-coordinates-mean-is-much-cheaper-in-symbol-steps)
+to judge recovery across contexts.
+
+* Testing the identities saved 0.26% CPU
+  and 0.29% elapsed compared to grid replay
+  on stack. Both installed exactly the earlier
+  [audited sparse rules](#sparse-discovery-is-faster-even-after-validation-on-stack).
+  No new service audit was needed.
+* On text the corresponding savings were
+  16.81% and 16.22%. The identity checks
+  requested no retries in this draw, while
+  replay requested retries on 14.06%. Both
+  recovered all the same procedures. The
+  retry rates were much closer in other draws.
+  The identity check uses rational algebra on
+  continuations. It does not require every
+  intermediate state in a continuation to
+  be integral. The interpreter does.
+* On Python numbers, both checks recovered the
+  length rule. The identity check's time advantage
+  over full acquisition changed sign across
+  repetitions, while grid replay always cost
+  more. The timing threshold failed.
+
+See `launch/wrhjob.py`, `launch/wrhgrid.py`,
+`wrh-results.json` and `wrh-live.log`.
+2026-12-27 Pacific.
+
+### Before exposing the two consistency checks
+
+Reproduce [both checks](#checking-what-the-coordinates-mean-is-much-cheaper-in-symbol-steps)
+through the public methods on each prior draw
+and the earlier failures. Recompute recovery
+using their decisions and the saved outcomes.
+Check the original Python timing inputs too.
+Expect identical decisions. Where grid replay
+alone fails, record whether the result is
+missing or is an incorrect integer. Separately
+test a fractional intermediate state and an
+order-sensitive continuation. No new timing
+claim, dev or test. Prefix `wri`.
+2026-12-27 Pacific.
