@@ -532,3 +532,72 @@ exact sketch repetitions from a secondary analysis.
 If the covered result is positive in all orders with
 the interval above zero, try new teachers. Prefix
 `cll`, 2026-12-27 Pacific.
+
+## A familiar function can help inside a different caller
+
+The 25k repeat reproduced all programs and decisions.
+It saved 15.33% CPU and 15.22% elapsed against
+independent search. The gain was **2.12 points**
+[0.60, 3.79]. Restricting to callers with a new
+operation sequence for a familiar missing function,
+it was **4.35 points** [1.31, 7.61]. The intervals
+resample function names, keeping all requests
+and presentations of a name together.
+
+| Per-request limit | Remember | Wrong | CPU | Elapsed | Independent | Wrong | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 15k | | | | | 66.27% | 23.81% | 2.792 | 2.886 |
+| 20k | | | | | 66.27% | 23.81% | 3.228 | 3.338 |
+| 25k | 69.18% | 22.09% | 2.947 | 3.051 | 67.06% | 23.81% | 3.480 | 3.599 |
+| 31.25k | 69.97% | 22.35% | 3.011 | 3.107 | 67.86% | 24.21% | 3.604 | 3.728 |
+| 37.5k | 70.37% | 22.35% | 3.230 | 3.339 | 68.25% | 24.21% | 3.838 | 3.957 |
+| 43.75k | 70.77% | 22.35% | 3.479 | 3.570 | | | | |
+| 50k | 70.77% | 22.35% | 3.850 | 3.961 | | | | |
+
+* At 25k reuse the first covering control is
+  20k. The gain is 2.91 points [1.12, 4.83].
+  Even 37.5k independent trails 25k reuse by
+  0.93 [−1.39, 3.03], an uncertain difference.
+* At the other budget, 43.75k reuse leads 25k
+  independent by 3.70 [1.67, 5.92]. Coverage at
+  the medians is fragile (0.03% CPU, 0.82% elapsed
+  saved) and fails by order. **Use 37.5k** for
+  that comparison, which met both limits per
+  order and improved the average by 3.31 points.
+  Times are seconds from fresh processes with
+  native binaries warmed. The launch scripts set
+  `CXX` to `launch/nativev2.py`. Copying binaries
+  into each job and loading them is charged.
+
+See `launch/cllgrid.py`, `launch/cllcheck.py`,
+`launch/higher-caps.sh`, `cll-frozen.json`,
+`cll-report.json`, `higher-caps.log` and
+`cll-check.log`. 2026-12-27 Pacific.
+
+### Before testing new instructors and stronger separation
+
+Repeat the repair comparison with the remaining
+practice orders, each on its own set of partial
+programs. Keep selection, order seeds and grading.
+Compare independent 25k, reuse at 25k and 37.5k,
+and scrambled names at 25k. Use 25k reuse as
+primary. Require savings on both clocks in each
+order, at least one point on each instructor's
+mean with positive changes in each order. Check
+37.5k separately under the same per-order rule.
+Report intervals by name, including the result
+for 37.5k on the first instructor. The streams can
+overlap and must not be pooled as independent
+replications. Prefixes `cln`, `clo`.
+
+Separately, a possible overlap needs a stronger
+audit. The earlier exclusion removed everything
+the **teacher** passed as arguments. A proposed
+answer at one invocation may change the arguments
+at a later one in the same program. Remove those
+too, taking the union across candidates before
+regrading the earlier local and caller-only
+assessments. If any outcomes change, update the
+previous conclusions. This check does not affect
+the new stream of single invocations. Prefix
+`clm`, 2026-12-27 Pacific.
