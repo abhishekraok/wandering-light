@@ -337,3 +337,44 @@ matched controls staying wrong. With extra search
 this rose to 8.33%. There is no simultaneous-removal
 test. See `launch/nek.py`, `nek-check.log` and
 `nek-effects.json`. 2026-12-27 Pacific.
+
+### Does learning shorten the search even when both solvers find the same computation?
+
+Most used inventions proved replaceable at 125k.
+They might still reduce the work it takes to
+rediscover an answer. Compare descriptions and
+computation separately.
+
+* Reuse the 125k single-removal records on
+  held-out training sources. Keep other prices
+  fixed. Compare **keeping** a used function
+  (deleting the matched unused one) to deleting
+  it. Start with originally correct submissions.
+  Keep cases where both interventions solve.
+  The primary subset must also reproduce the same
+  expanded expression in both interventions and
+  the original, after inlining every learned
+  function. Compare base actions and input indices
+  exactly. Check how often the result is a shorter
+  description before inlining, counting copies.
+* Sum proposal counts and VM executions on each
+  side. Report the percentage saved by keeping the
+  learned function and paired intervals from
+  resampling generating programs across practice
+  orders. Predict at least 20% fewer proposals
+  and executions on the identical expressions,
+  with both lower bounds positive. Also report
+  per-case direction, and repeat on exact price
+  matches, with direct answers excluded and where
+  a different expression solved instead. Check
+  the effect of weighting each request equally
+  when it invokes multiple distinct functions.
+* A use is selected after observing the original
+  answer. Compare a call to another way to find
+  that answer. This cannot estimate the savings
+  from deploying an entire library. Do not equate
+  calls with time. If the savings appear to be
+  substantial, look for the same pattern in the
+  unselected comparison with prices alone. No
+  new search, dev or test. Prefix `nel`.
+  2026-12-27 Pacific.

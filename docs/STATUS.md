@@ -153,6 +153,10 @@ prices alone remain outside direct reuse. On excluded training
 sources the [verified pass](../hypotheses/traced-refining-examples.md#the-verified-pass-gets-cheaper-too)
 also saves 12.33% CPU and 11.28% elapsed at 400k.
 Extending to 500k there did not buy more solves.
+[Combining both scheduling changes](../hypotheses/traced-refining-examples.md#both-scheduling-changes-pay-for-the-verified-learner)
+preserves 77.30% at 400k with 17.34% CPU and
+15.98% elapsed saved. At 600k, the difference
+is uncertain and 4+ is flat.
 
 A [further delay based on learned prices](../hypotheses/traced-refining-examples.md#longer-search-still-fits-with-the-original-stopping-rule)
 saves 10.81% CPU and 8.34% elapsed at 125k on

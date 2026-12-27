@@ -1358,6 +1358,7 @@ for a historical replay.
 | [First use on dev](../hypotheses/traced-refining-examples.md#type-delays-transfer-to-dev-but-more-search-barely-changes-solves) | `tle-frozen.json`, `tle-verified.json` | `tlegrid.py` |
 | [Removing calls from new combinations](../hypotheses/traced-need-for-an-invention.md#the-same-new-combinations-can-also-cause-errors) | `nek-effects.json` | `nek.py` |
 | [Savings by price policy](../hypotheses/traced-refining-examples.md#request-specific-prices-make-more-work-avoidable) | `tlm-report.json` | `tlmgrid.py` |
+| [Verified learner with both scheduling changes](../hypotheses/traced-refining-examples.md#both-scheduling-changes-pay-for-the-verified-learner) | `tlv-report.json` | `tlvgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

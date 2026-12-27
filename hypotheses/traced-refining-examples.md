@@ -1300,3 +1300,79 @@ at 100k and 400k.
   limits is useful independently if decisions
   agree and both savings clear 5%. No locked
   test. Prefix `tlv`. 2026-12-27 Pacific.
+
+## Both scheduling changes pay for the verified learner
+
+![Cost of the verified learner at the same and larger budgets](../reports/learning-value-20261221/verified-scheduling.png)
+
+**Keep 400k.** At the same deployment limit the
+full job cost fell by 17.34% CPU and 15.98%
+elapsed on excluded training sources. Adding
+type delays to refinement saved a further
+6.24% and 5.60% relative to refinement alone.
+Practice and fitting reproduced the earlier
+decisions, definitions and prices. At 400k all
+deployment answers, attempts and grades agree.
+
+| Schedule and deployment | Solved | 4+ | Wrong | CPU s | Elapsed s |
+|---|---:|---:|---:|---:|---:|
+| Original 400k | 77.30% | 64.04% | 18.07% | 403.91 | 66.16 |
+| Refine 400k | 77.30% | 64.04% | 18.07% | 356.11 | 58.89 |
+| Both 400k | 77.30% | 64.04% | 18.07% | 333.89 | 55.59 |
+| Both 500k | 77.25% | 64.04% | 18.22% | 361.29 | 59.40 |
+| Both 600k | 77.40% | 64.04% | 18.36% | 386.36 | 62.79 |
+| Both 700k | 77.50% | 64.33% | 18.36% | 410.15 | 65.91 |
+
+Against the original, practice alone saved
+8.82% CPU and 6.58% elapsed. Deployment alone
+saved 24.56% and 26.58%. The original full
+budget covered 600k in every repetition. Going
+to 700k exceeded CPU by 1.54%. The cheaper
+refinement-only budget covered just 400k.
+
+At 600k the overall gain of 0.10 points [−0.14,
+0.34] is uncertain, 4+ is flat and errors rise
+0.29 points [0.10, 0.54]. No reason to transfer
+the larger limit to dev. See `launch/tlvgrid.py`,
+`verification-and-delay.log`, `tlv-frozen.json`,
+`tlv-report.json` and `launch/plot-verified-scheduling.py`.
+2026-12-27 Pacific.
+
+### Before checking the price of the original verified dev answers
+
+Repeat the single verified 100k practice pass and
+400k deployment on traced dev. Compare the original
+lazy evaluator with backward refinement alone and
+with both scheduling options. Use the same fixed
+backward menu. Check for exact agreement on first
+submissions, attempts and grades, and compare fitted
+prices and definitions. Predict at least 5% job
+savings on both clocks over refinement alone without
+changing the answers. Use three rotated timing
+repetitions and compare the medians, with coverage
+in each repetition reported separately. Count all
+practice, fitting, deployment and grading. Keep
+independent replay and native compilation separate.
+
+Keep the verified learner at 400k. Its predictions
+are already known. This checks the cost of getting
+those answers and whether the original comparisons
+still hold with the same improvement on both sides.
+
+Give the improved schedule to controls as well.
+Fit prices alone to the same first solutions,
+charging full practice to each learner. Also try
+the fixed menu with its original prices and no
+practice. Start at 400k. For prices alone take
+100k steps to 800k. For fixed search include 600k
+and 800k. Then use 1M, 1.25M, 1.5M, 2M, 2.5M,
+3M, 4M as needed. Freeze the first cap covering
+both medians and the first also covering all
+timing repetitions before comparing solves.
+Report overall, 4+ and wrong answers at covered
+cost with 95% intervals paired by source. Predict
+a positive lower bound against fixed search. The
+earlier comparison against prices alone left a
+gain uncertain. No change to the corrected
+learner or long-budget comparisons. No locked
+test. Prefix `tlu`. 2026-12-27 Pacific.

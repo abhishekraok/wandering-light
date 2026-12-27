@@ -471,3 +471,40 @@ useful. Here the learner has already observed demand.
   the cheap rule if both pass. Only then consider
   a full cost test on excluded groups. No dev or
   locked test. Prefix `wpb`. 2026-12-27 Pacific.
+
+## The single-call gain disappears on the other orders
+
+**Stop here.** Neither way of choosing exercises
+beat the existing learner at 100k. The cheaper
+method tied or lost on each practice order.
+The exploratory gain from using just the first
+call of a surprising pair did not repeat.
+
+| Training | 10k | 10k 4+ | 100k | 100k 4+ | Wrong at 100k |
+|---|---:|---:|---:|---:|---:|
+| Original | 68.04% | 52.21% | **72.68%** | **62.39%** | 19.76% |
+| Direct | 67.87% | 51.77% | 72.51% | 61.95% | 19.93% |
+| First of pair | **68.21%** | **53.10%** | 72.34% | **62.39%** | 20.27% |
+| Shrinkage | 68.04% | 51.77% | 72.16% | 61.50% | 20.10% |
+| Permuted direct | 68.04% | 51.77% | 71.99% | 61.06% | 20.27% |
+
+These are tune averages over the remaining orders.
+The 100k changes were −0.34 and 0.00 points
+for direct practice and −0.69 and 0.00 for
+the first of a pair. Sampling and building the
+features for direct practice took 1.16–1.21 CPU s
+versus 6.03–6.29 for pair selection, before fitting
+and deployment. Generated exercises passed independent
+replay. No further cost test or dev use.
+
+The second generation stopped before completing
+because the search compiler cache omitted the
+probe. Resumed with the combined cache and
+unchanged code. See `practising-single-calls.log`,
+`wpb2-generate.log`, `wpb2-restart.log`,
+`single-calls-second-order.log`, `launch/play_direct.py`,
+`launch/wpbfit.py`, `launch/wpbcheck.py`,
+`launch/wpbgrid.py`, `wpb1-learning.json`,
+`wpb2-learning.json`, `wpb1-replay.json`,
+`wpb2-replay.json`, `wpb1-results.json` and
+`wpb2-results.json`. 2026-12-27 Pacific.
