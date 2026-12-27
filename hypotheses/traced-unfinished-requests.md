@@ -851,3 +851,42 @@ the batch gain disappeared without related requests.
   score or uncertain net benefit should qualify
   any recommendation. No dev or test. Prefix
   `us`. 2026-12-26 Pacific.
+
+## No clear gain from delaying unrelated work
+
+![Practising on misses and applying the result later](../reports/learning-value-20261221/timing-a-retry.png)
+
+**Keep one pass as the default.** With one practice
+request per generator, the current batch gain fell
+to 0.46 points [−0.12, 1.05], below the threshold.
+By order the differences were +0.82, +1.05 and
+−0.48. The shorter stream changes both relatedness
+and how much there is to learn from. This comparison
+cannot isolate either effect.
+
+| Work scored | One 35k pass | 10k then 25k | Change in points | 4+ change | Wrong change | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Practice batch | 70.86% | 71.32% | +0.46 [−0.12, 1.05] | +0.61 | −0.02 | −8.31% | −4.14% |
+| Future 10k | 69.54% | 69.70% | +0.16 [−0.32, 0.66] | −0.70 | −0.23 | −4.25% | −1.92% |
+| Future 100k | 74.54% | 75.03% | +0.49 [−0.05, 1.03] | +0.51 | −0.57 | −4.26% | −3.08% |
+
+* Against 30k (70.57% solved), retry used 0.82%
+  less CPU and 0.65% more elapsed on the batch.
+  The next scheduled control covered both clocks
+  on every workload in each order.
+* At equal reward and penalty the gain on the batch
+  was 0.49 points [−0.49, 1.46]. Mean future solves
+  improved by 0.32 [−0.09, 0.76] and net value by
+  0.72 [−0.03, 1.50]. At 100k alone net value rose
+  1.06 [0.11, 2.02]. This secondary signal is worth
+  remembering if the error cost changes the goal.
+* Stopping after the first 10k was worse on future
+  requests by 0.98 [0.61, 1.37]. Some learning
+  transfers. The question was whether another pass
+  was a better way to spend that time. Stop before
+  the additional policy swap.
+
+Every practice update and deployment was checked.
+No visible replay failed. See `launch/usfilter.py`,
+`launch/usgrid.py`, `us-paid.log`, `us-results.json`
+and `launch/plot-timing-a-retry.py`. 2026-12-26 Pacific.
