@@ -71,3 +71,47 @@ of two functions are visible.
   or dev. Files under
   `checkpoints/learning-value-20261221/`,
   prefix `anx`. 2026-12-27 Pacific.
+
+## All the confirmed rules are the same
+
+**The learner discovered b + c − a.** This was its
+only confirmed rule. It reads the third answer, then
+the second and first, subtracts and adds. All three
+inputs affect the answer. The explicit additive
+rule confirmed exactly the same functions. A
+further 0.48% fit the simple ratio b × c / a on
+nonzero anchors throughout, which search missed.
+
+| Inputs | Contradiction in practice | Fits practice | Confirmed | Beyond addition |
+|---|---:|---:|---:|---:|
+| All | 63.96% | 33.41% | 32.46% | 0.00% |
+| First argument vs remaining | 64.04% | 35.62% | 34.25% | 0.00% |
+| Two parts of a list | 63.78% | 28.35% | 28.35% | 0.00% |
+
+Contradiction means the **same three answers**
+required different fourth answers. Even perfect
+search with this information alone could not
+have found five additional points beyond the sum.
+See `launch/anx.py`, `anx-rectangles.log`,
+`anx-results.json`. 2026-12-27 Pacific.
+
+### Before shifting a primitive on Python procedures
+
+Use the same discovery-only Python behaviors and
+all splits in [the prior comparison](traced-learning-to-merge-answers.md#ways-of-joining-chunks-transfer-with-a-simple-explanation).
+For each primitive or read G with integer outputs,
+use its first result and the corresponding label
+as anchors for the frozen fourth-answer program.
+Keep a direct fit before any adjusted one. Among
+ties in either group use the same order as the
+direct baseline. Replay the **expanded** stack
+solution with the anchors pushed as constants.
+Require it to fit practice and then agree on both
+fresh panels. Compare to the exact arithmetic
+shift and to a direct primitive plus the original
+frozen library. Measure gains due to offsets
+outside what the frozen library covered. I expect
+at least the earlier 32.11% recovery and no
+advantage of the learned rule over explicitly
+adding the difference. Prefix `any`.
+2026-12-27 Pacific.
