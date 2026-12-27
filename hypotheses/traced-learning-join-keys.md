@@ -358,3 +358,100 @@ still needs an exact forward check.
 
 Private prefix `kna` in the same directory.
 2026-12-27 Pacific.
+
+## Challenging uniqueness identifies useful exceptions
+
+**The extra coverage misses the bar for live search.**
+The challenges led to new directions, especially
+for minimum and maximum. When asked to undo a
+maximum, the solver proposes the target. It
+learned to try decrementing it. If that smaller
+value also works, it leaves this example open.
+On minimum it tried negation and squaring. They
+can both miss an ambiguity, for instance at
+zero. These are learned tests for a counterexample
+to uniqueness, with no proof in the other direction.
+
+| Method | Any new root | A computed argument | Computed unknown | Computed unknown, 4+ |
+|---|---:|---:|---:|---:|
+| Requiring every example constrained with learned challenges | — | — | 0.17% | 0.00% |
+| Permute learned rules | 1.59% | 0.80% | 0.51% | 0.77% |
+| Discover without challenges | 0.40% | 0.17% | 0.17% | 0.39% |
+| Remove challenges after discovery | 2.39% | 1.65% | 0.57% | 0.58% |
+| Learn and challenge | **5.34%** | **3.30%** | **1.65%** | **1.73%** |
+
+Across all verified mining solutions, 1.59%
+still matched a computed unknown and eliminated
+every nonzero cyclic shift of that operand.
+After an earlier error the coverage of a computed
+unknown reached 5.88%, from 1.96% with challenges
+removed. This population was selected by a
+correction and is smaller. There is no evidence
+that either operand would already be available
+at a lower cost.
+
+On fresh exploration inputs the chosen rules
+with challenges recovered 78.76% and reached
+99.97% precision among their predictions. Removing
+the challenges but keeping the same proposals
+gave 80.21% recovery and 88.84% precision.
+Discovering without challenges kept a different,
+easier set of directions, with 88.46% recovery
+and 99.93% precision. These pooled percentages
+include already known ways to invert an operation.
+They check the original argument even when
+another choice might also work.
+
+Discovery used a square grid with side length
+12 per signature and pool. It broke ties in
+favor of fewer errors and shorter tests. For
+pairs of challenges it tried each with the one
+most efficient at eliminating wrong predictions.
+See `launch/kna.py`, `launch/keydiscovery.py`,
+`launch/kza.py`, `kna-rules.json` and
+`kna-report.json`. 2026-12-27 Pacific.
+
+### Before turning inverse predictions into votes
+
+A wrong inverse guess on an example can still
+leave several right guesses on the rest. A
+candidate argument is a program, so a vote for
+a particular result on one example supports
+**every** program that gives this result there.
+Look for a hypothesis supported independently on
+several examples, in the spirit of [voting for
+parameters in a Hough transform](https://www.sciencedirect.com/science/article/pii/0031320381900091).
+Require actual forward verification for any
+candidate used as an answer.
+
+* Select the one-call or identity proposal with
+  the most correct guesses of the missing operand
+  on a synthetic exploration grid. Ties favor
+  shorter expressions. Keep at least 10% recovery
+  on both pools and varied correct values. Require
+  a forward check on each guessed value to let
+  it vote. Also try voting with the old challenged
+  and unchallenged proposals. No need to infer
+  uniqueness to vote. On fresh inputs check the
+  new rule on the same cases with and without
+  the check.
+* On the same verified training paths, count a
+  previously unavailable root as covered when
+  the missing argument is computed and receives
+  votes on at least a third of the examples, with
+  at least two distinct correct values. Give
+  it the strongest test available without a real
+  search chart. Require strictly higher support
+  than every cyclic shift of itself. Compare to
+  requiring agreement with every active vote and
+  to the earlier challenges. Shuffle the learned
+  proposals across actions with compatible input
+  types, and compare against just proposing the
+  target. Track the contribution of different
+  operators and vary the quorum to one half.
+* Try retrieval on real charts at 2% overall or
+  4% on 4+ for this strict readout, with at least
+  a point over both target and shuffled at
+  the qualifying threshold. Otherwise do not pay
+  for an index. No task-driven fit. No dev or
+  locked test. Prefix `knb`. 2026-12-27 Pacific.
