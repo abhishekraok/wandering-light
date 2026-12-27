@@ -192,3 +192,59 @@ course too. Predict no advantage over the latter.
   Distinguish an efficiency gain on average from
   one present for all orders. No dev or test.
   Prefix `xcc`, 2026-12-27 Pacific.
+
+## A course pays for itself on one translation job
+
+![Fresh recovery and costs of translating new chains](../reports/learning-value-20261221/teaching-between-machines.png)
+
+The stack solver reconstructed a Python operation
+that doubles and decrements by adding its input to
+itself, then subtracting one. When given examples
+of decrementing **before** doubling, it used the
+earlier lesson and subtracted one again. On a new
+request it combined that with a learned maximum
+and a sign change. If `m` is the maximum, the
+Python chain computed `2 × (−(m − 1))`. The pupil
+computed `−((m + m − 1) − 1)`. It used the last
+item of a sorted list for the maximum, with the
+same empty-list behavior on demonstrations.
+See the first order in `xcc0-call-0-25000.json`.
+
+| Course | Limit on first → second, reverse | Correct | Wrong | CPU saved by full course | Elapsed saved |
+|---|---|---:|---:|---:|---:|
+| None | 25k, 25k | 16.74% | 1.92% | 20.02% | 18.66% |
+| Original actions | 25k, 25k | 34.90% | 8.91% | 18.41% | 17.48% |
+| Counts alone | 25k, 25k | 34.90% | 3.85% | 23.12% | 21.96% |
+| Full course | 25k, 25k | **55.55%** | **10.13%** | reference | reference |
+| Matched recurring sequences | 25k, 40k | 60.26% | 12.98% | 8.35% | 8.60% |
+
+Correct and wrong average the direction means.
+Savings compare sums of the two median costs.
+The figure instead shows each job's cost change
+relative to direct translation. Every order in
+both directions saves time on both clocks and
+solves more with the full course than with no
+lessons, original actions or counting alone.
+Against no course, even the smallest paired
+differences were +36.59 points, 8.98% CPU saved
+and 7.42% elapsed saved. The same educational
+benefit comes with more erroneous translations.
+
+The matched recurring sequences also work well.
+At 25k they cost 5.52% more CPU and 6.20% more
+elapsed in the first direction, 1.46% less CPU
+and 3.27% less elapsed in the other. The 40k
+extension in the second direction reflects the
+discrete cost rule. Every 25k repeat reproduced
+the pilot programs. No special claim for the
+selection heuristic. These are small workloads
+derived from successful searches, with few
+compatible signatures. Reaching 55.55% here
+does not establish a benefit on traced requests.
+
+Raw evidence under `checkpoints/learning-value-20261221/` includes
+`launch/pricing-the-course.sh`, `launch/xccjob.py`,
+`launch/xccgrid.py`, `launch/xccverify.py`,
+`launch/plot-teaching-between-machines.py`,
+`xcc-bills.json`, `xcc-check.json` and
+`pricing-the-course.log`. 2026-12-27 Pacific.

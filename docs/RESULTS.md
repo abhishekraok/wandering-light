@@ -10,6 +10,19 @@ The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16
 
 [Record](../hypotheses/program-embeddings.md) · [Paired timing and coverage](../reports/program-embeddings-20261024/README.md)
 
+## Learning stack programs from Python demonstrations
+
+A stack learner translated 55.55% of new compatible
+Python chains after studying anonymous demonstrations,
+versus 16.74% without lessons. CPU fell 20.02% and
+elapsed fell 18.66% including the course. Errors rose
+from 1.92% to 10.13%. The learner benefited about as
+much from a matched sample of recurring sequences.
+Only 4.88% to 7.19% of candidate chains used compatible
+types throughout. This measures translation on training
+workloads. [Costs and controls](../hypotheses/traced-teaching-between-machines.md#a-course-pays-for-itself-on-one-translation-job)
+and [an example](../reports/learning-value-20261221/teaching-between-machines.png).
+
 ## Predicting the next answers as a form of memory
 
 On list procedures collected from ungraded search,

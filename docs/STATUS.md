@@ -214,6 +214,13 @@ Extending to 500k there did not buy more solves.
    reproduces the [gains in acquisition](../hypotheses/traced-teaching-by-example.md#the-ordinary-solver-learns-the-same-functions-and-saves-work)
    and saves both CPU and elapsed. Test which
    lessons deserve another check.
+   [Teaching across languages](../hypotheses/traced-teaching-between-machines.md#a-course-pays-for-itself-on-one-translation-job)
+   raised translation of compatible Python
+   chains from 16.74% to 55.55% with 20.02% less
+   CPU including lessons. Errors rose from 1.92%
+   to 10.13%. Matched recurring sequences worked
+   as well. Test whether a course helps outside
+   questions derived from the source language.
 3. **Can new descriptions of familiar problems teach
    more than new problems?** [An earlier invention
    appears in the origin of 18.75% of new functions](../hypotheses/traced-inventing-small-functions.md#earlier-inventions-change-how-the-solver-expresses-an-answer).
