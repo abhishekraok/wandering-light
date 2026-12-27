@@ -458,3 +458,109 @@ See `launch/xmg.py`, `xmg-count.log` and
   whether the decision changes. No new deployment
   needed for identical models. Prefix `xmu` in the
   same folder. 2026-12-27 Pacific.
+
+## Shared search saves CPU but teaches at the same pace
+
+| Median cost across orders | Independent | Shared | Change |
+|---|---:|---:|---:|
+| CPU in proposal calls | 4.82 s | 1.99 s | −58.67% |
+| Elapsed in interactive loop | 1.35 s | 1.32 s | −2.14% |
+| CPU for complete teaching | 10.80 s | 5.58 s | −48.31% |
+| Elapsed for complete teaching | 4.12 s | 4.07 s | −1.09% |
+| Whole-job CPU | 185.42 s | 180.25 s | −2.79% |
+| Whole-job elapsed | 31.98 s | 31.96 s | −0.06% |
+
+All attempts matched the projection. All original
+lesson transcripts and exported models reproduced,
+including programs, prices and weights. The shared
+search uses one enumeration per input group. Each
+evaluation eliminates incompatible targets until it
+establishes a complete match or no target remains.
+A hit for one target can still be an operand in
+another solution. Each question keeps its own limit.
+
+The timing comparison includes a change in scheduling.
+Independent workers receive whole lessons and check
+proposals. With sharing the parent checks them and
+dispatches only current examples to workers. Startup,
+example construction, communication and export still
+matter. Elapsed time in one order rose by 0.19%.
+Keep the technique for CPU savings. Treat the elapsed
+difference as negligible. Both methods still require
+the 200k control, so the earlier decision stands.
+The whole-job rows reuse the original deployments.
+
+See `launch/multicall.py`, `launch/multi-src/traced_fragments/search.cpp`,
+`launch/xmufit.py`, `launch/xmugrid.py`,
+`multigoal-handoff.log` and `xmu-results.json`.
+2026-12-27 Pacific.
+
+## Can one learner teach another that lacks its operations?
+
+The [reduced language](traced-recovering-operations.md#rebuilding-familiar-operations-leaves-a-large-gap)
+lost 20.59% of its choices. Independent practice
+recovered only part of their behavior. What if it
+could consult an experienced solver that still had
+access to them? A strong form of transfer would
+recover behavior that **uses** a lesson to learn
+a later lesson, then use that new knowledge on
+unseen requests.
+
+* Use the archived learners in that comparison.
+  Both started from uniform prices and practised
+  at 25k on the same visible requests with anonymous
+  relation features, no joins and no grades. The
+  donor has the original choices. The receiver gets
+  the reduced menu and the fitted policy for the
+  common actions. It receives **no practice requests
+  or trajectories**, implementation of missing
+  choices, saved reconstructions or source code for
+  inventions. It still has the same underlying VM.
+  The removed operations were chosen for apparent
+  recoverability, a favorable setting for teaching.
+* The donor can demonstrate each additional choice
+  and send its input signature and learned price
+  parameters. Teach the missing original operations
+  first, then the donor's learned library. Use
+  interactive lessons as above, the same generated
+  arguments and 25k limit. Preserve the teacher's
+  ordering within each kind of lesson. Use a common
+  price of 11 in synthesis, even for a recovered
+  call. No commutativity metadata for a new call.
+  Expand each reconstruction to actual code before
+  deployment. Keep the checks on separate fresh
+  arguments out of all learning and selection.
+* Compare transferring common prices alone, also
+  teaching missing operations, teaching both kinds
+  in isolation and **teaching in sequence** with
+  the recovered operations available when learning
+  the inventions. Also measure independent practice
+  by the reduced and the full learner. Normalize the
+  transferred log priors over the available choices
+  without changing the fitted weights. Measure lesson
+  acceptance, agreement on fresh valid inputs, use
+  in new correct programs and calls that actually
+  depend on an earlier lesson. Confirm anonymous
+  lesson replay, availability and full grading.
+* Predict a gain of two points over independent
+  reduced practice at 100k on tune and at least half
+  the gap to the full teacher closed. Require both,
+  positive 4+, a gain over common prices and actual
+  use of the new calls before trying excluded groups.
+  Check 10k too. To claim that the earlier lessons
+  enable later ones require more correct recoveries
+  of inventions, including some dependent on the
+  new calls, than when teaching in isolation. To
+  claim a solve gain from the sequence itself require
+  at least half a point over isolation averaged over
+  both limits. Prefer the simpler parallel version
+  without that gain.
+* Charge the **full** original practice bill to the
+  transfer plus handoff and actual deployment. Match
+  CPU and elapsed against independent practice by
+  increasing the latter by 10%, 25%, 50%, 100% and
+  doubling until both cover. Keep creation of the
+  two test languages outside both bills. Continue
+  only with positive gains at covered cost. No dev
+  or locked test. Prefix `xbc` in the same directory.
+  2026-12-27 Pacific.
