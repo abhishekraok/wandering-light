@@ -222,6 +222,10 @@ Extending to 500k there did not buy more solves.
    reached 74.87% against 74.33% with the same
    prices alone. The gain is uncertain and too
    small to justify the cost of reconstruction.
+   [Reusing implementations inside supplied partial programs](../hypotheses/traced-learning-from-callers.md#reusing-functions-saved-time-across-teachers)
+   saved time on every stream. The solve gains
+   were smaller with the later teachers and
+   their intervals include zero. [Try the repair API](GUIDE.md#learn-a-missing-function-from-its-callers).
    [Teaching across languages](../hypotheses/traced-teaching-between-machines.md#a-course-pays-for-itself-on-one-translation-job)
    raised translation of compatible Python
    chains from 16.74% to 55.55% with 20.02% less

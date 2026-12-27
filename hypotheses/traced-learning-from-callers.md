@@ -241,8 +241,10 @@ given the surrounding programs.
 * The local assessment pool was disjoint from
   the direct teaching pool. Some inputs also
   occurred inside the larger programs. Remove
-  **all** observed calls from each assessment,
-  including those in other callers. This removed
+  all arguments observed with the teacher's
+  implementation, including in other callers.
+  Candidate-dependent arguments at later calls
+  are [audited below](#reusing-functions-saved-time-across-teachers). This removed
   0.77% of the panel on average and affected
   47.92% of the inventions. Check whether this
   changes the earlier comparison.
@@ -601,3 +603,70 @@ assessments. If any outcomes change, update the
 previous conclusions. This check does not affect
 the new stream of single invocations. Prefix
 `clm`, 2026-12-27 Pacific.
+
+## Reusing functions saved time across teachers
+
+![Repair and independent search by practice order](../reports/learning-value-20261221/repairing-a-stream.png)
+
+Remembering implementations and checking the new
+caller's examples first saved CPU and elapsed time
+in every presentation order. **The primary solve
+criterion failed.** At 25k the second teacher
+improved by 0.72 points on average and tied in
+one order. Its interval and the third teacher's
+include zero. Their independent solve rates were
+70.69% and 68.44%. Scrambling names gave 71.12%
+and 68.74%, with only 9.05% and 9.48% reuse,
+against 45.26% and 46.52% with stable names.
+
+| Teacher | Coverage of training | 25k change in points | 37.5k change in points | 37.5k on new callers for familiar names |
+|---|---:|---:|---:|---:|
+| First | 12.27% | +2.12 [0.60, 3.79] | +3.31 [1.39, 5.43] | +5.22 [1.89, 8.84] |
+| Second | 11.30% | +0.72 [−1.19, 2.47] | +1.15 [−0.92, 3.13] | +1.56 [−2.70, 5.05] |
+| Third | 10.96% | +1.04 [−0.80, 3.16] | +1.48 [−0.50, 3.76] | +2.20 [−1.70, 6.36] |
+
+Spending some savings at 37.5k passed the separate
+test against independent 25k. Both clocks fit
+in every order. Wrong submissions went from
+23.81%, 21.98% and 23.11% to 22.35%, 21.26% and
+22.52%. Each teacher gives a selected subset
+of training with a supplied partial program.
+Intervals resample names. Treat the workloads
+separately because requests overlap. This gives
+evidence for saving work on recurring components.
+The size of the solve gain is less certain.
+
+For the earlier component recovery comparisons,
+the additional exclusions at later invocations
+removed 0.007%, 0.015% and 0.000% of assessment
+inputs, bringing the total excluded to 0.781%,
+0.998% and 0.913%. **0.00% of grades changed**,
+including both the local reranking and the
+searches using whole answers alone.
+
+The research implementation uses the native
+interface at `971dce6`. See `launch/clngrid.py`,
+`launch/clncheck.py`, `launch/clm.py`,
+`cll-transfer.json`, `cln-transfer.json`,
+`clo-transfer.json`, `cln-frozen.json`,
+`clo-frozen.json`, `cll-strict.log`, `cln-check.log`,
+`clo-check.log`, `clm-assessment.json` and
+`clm-verify.log`. Figure from
+`launch/plot-repairing-a-stream.py`.
+2026-12-27 Pacific.
+
+### Before testing the public interface
+
+Repeat independent 25k and reuse at 25k and 37.5k
+on the same streams with the [public solver](../docs/GUIDE.md#learn-a-missing-function-from-its-callers).
+Let the solver compute the inputs to the missing
+function from the whole request. Include that work,
+typed validation, full replay, saving the result
+and loading the warmed native binaries in the clocks.
+Start a fresh process per cell. Check exact agreement
+on attempts, reuse decisions, components and filled
+programs before grading. Require savings on both
+clocks per presentation order and teacher to carry
+over a compute claim for that budget. No new
+selection on the grades. Prefixes `clp`, `clq`,
+`clr`. 2026-12-27 Pacific.

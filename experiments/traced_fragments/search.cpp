@@ -29,6 +29,15 @@ struct Retained {
 struct Spec {
     unsigned start, count, left, right, commutes;
 };
+// Nullable array in fragment_search_v9, in the same order as the wire pairs.
+// left is the deepest argument; right is zero for unary sites.
+struct CallSite {
+    const std::uint8_t* before;
+    unsigned before_length;
+    const std::uint8_t* after;
+    unsigned after_length;
+    unsigned left, right;
+};
 struct InverseSpec {
     unsigned word, argument, left, right, cost, start, count;
 };
@@ -124,22 +133,34 @@ public:
           pending(lazy ? std::make_unique<PendingLayers>() : nullptr), refine_joins(refine), memo(state.memo) {}
 
     int solve(WireReader<FragmentVM>& reader, unsigned nw, const Spec* specs,
-              Action data, const unsigned* costs, unsigned* out, bool early_joins, const unsigned* ids) {
+              Action data, const unsigned* costs, unsigned* out, bool early_joins, const unsigned* ids,
+              const CallSite* sites) {
         std::array<Column, max_stack_height> inputs{};
         unsigned height = 0;
+        if (sites) callers.reserve(n);
         for (unsigned i = 0; i < n; ++i) {
             Id stack = reader.stack();
-            if (!i) height = vm.stacks[stack].height;
-            if (!height || vm.stacks[stack].height != height) throw UnsupportedExamples{};
-            for (unsigned j = 0; j < height; ++j) {
-                inputs[j][i] = vm.stacks[stack].value;
-                stack = vm.stacks[stack].rest;
+            if (sites) {
+                const auto& site = sites[i];
+                if (!site.left || site.left > 2 || site.right > 2 ||
+                    site.left != sites[0].left || site.right != sites[0].right)
+                    throw UnsupportedExamples{};
+                height = site.right ? 2 : 1;
+                enter(site, stack, i, inputs);
+            } else {
+                if (!i) height = vm.stacks[stack].height;
+                if (!height || vm.stacks[stack].height != height) throw UnsupportedExamples{};
+                for (unsigned j = 0; j < height; ++j) {
+                    inputs[j][i] = vm.stacks[stack].value;
+                    stack = vm.stacks[stack].rest;
+                }
             }
             Id goal = reader.stack();
             if (vm.stacks[goal].height != 1) throw UnsupportedExamples{};
             target[i] = vm.stacks[goal].value;
         }
         if (!reader.finished()) throw std::invalid_argument("extra examples");
+        if (sites && !limit) return -6;  // Validate a cached invocation only.
         for (unsigned i = 0; i < nw; ++i) {
             const auto& s = specs[i];
             if (s.start > data.size() || !s.count || s.count > data.size()-s.start ||
@@ -670,10 +691,93 @@ private:
         return stats.joined;
     }
 
+    struct Caller {
+        std::vector<Id> lower;
+        PackedAction after;
+        IdTable accepts;
+    };
+
+    PackedAction caller_part(const std::uint8_t* code, unsigned length) {
+        if (!length) return {};
+        if (!code) throw std::invalid_argument("null caller body");
+        if (length > max_expanded_tokens) throw UnsupportedExamples{};
+        const Action body(code, length);
+        for (auto op : body) if (op >= words.size()) throw UnsupportedExamples{};
+        auto packed = run.prepare(body);
+        // The hole is an invocation, not a token inside a quotation. Valid
+        // literal quotations are packed into a single captured step.
+        for (const auto& step : packed) {
+            if (step.captured == bad && (step.op == open_mark || step.op == close_mark))
+                throw UnsupportedExamples{};
+        }
+        return packed;
+    }
+
+    void enter(const CallSite& site, Id stack, unsigned i, std::span<Column> inputs) {
+        auto before = caller_part(site.before, site.before_length);
+        if (!before.empty()) {
+            ++stats.executions;
+            stack = run.run(before, stack);
+        }
+        if (stack == bad || vm.stacks[stack].marked) throw UnsupportedExamples{};
+        auto take = [&](unsigned type) {
+            if (!stack) throw UnsupportedExamples{};
+            const auto cell = vm.stacks[stack];
+            if (vm.values[cell.value].kind != (type == 1 ? Kind::integer : Kind::list))
+                throw UnsupportedExamples{};
+            stack = cell.rest;
+            return cell.value;
+        };
+        // Input copies count from the top, opposite the order in a signature.
+        if (site.right) inputs[0][i] = take(site.right);
+        inputs[site.right != 0][i] = take(site.left);
+
+        auto& c = callers.emplace_back();
+        c.lower.resize(vm.stacks[stack].height);
+        while (stack) {
+            const auto& cell = vm.stacks[stack];
+            c.lower[cell.height-1] = cell.value;
+            stack = cell.rest;
+        }
+        c.after = caller_part(site.after, site.after_length);
+        vm.stacks.reset();  // Keep interned values, never scratch stack IDs.
+    }
+
+    bool resume(const Caller& c, Id value, Id goal) {
+        // Only the caller's final output must be an integer or a list.
+        // A suffix may, for example, consume a predicate result directly.
+        if (c.after.empty()) return c.lower.empty() && value == goal;
+        vm.stacks.reset();
+        Id stack = 0;
+        for (auto id : c.lower) stack = vm.stacks.push(stack, id);
+        stack = vm.stacks.push(stack, value);
+        ++stats.executions;
+        stack = run.run(c.after, stack);
+        return stack != bad && vm.stacks[stack].height == 1 && vm.stacks[stack].value == goal;
+    }
+
+    // Each part gets its own bounded VM invocation. Replay the full, expanded
+    // program before submission to enforce the shared fuel and stack limits.
+    bool matches(const Column& values) {
+        if (callers.empty()) return values == target;
+        for (unsigned i = 0; i < n; ++i) {
+            auto& c = callers[i];
+            const Id value = values[i];
+            if (const auto* hit = c.accepts.find(value)) {
+                if (!hit->second) return false;
+            } else {
+                const bool ok = resume(c, value, target[i]);
+                c.accepts.emplace(value, ok);
+                if (!ok) return false;
+            }
+        }
+        return true;
+    }
+
     bool record(const Column& values, const Fragment* a, const Fragment* b, unsigned w,
                 bool terminal = false) {
         auto fragment = make_fragment(values, a, b, w, current);
-        if (values == target) {
+        if (matches(values)) {
             if (!terminal && !fits.empty()) {
                 if (fragment.length > path_limit) return false;
                 auto& fit = fits[stats.fits++];
@@ -883,6 +987,7 @@ private:
     std::array<Layer, max_cost+1> layers;
     IdTable seen;
     IdTable& memo;
+    std::vector<Caller> callers;
 };
 }  // namespace
 
@@ -902,7 +1007,7 @@ extern "C" void fragment_memory_info(const Retained* p, std::uint64_t* result) n
     result[2] = p->vm.values.storage_bytes() + p->memo.storage_bytes();
 }
 
-extern "C" int fragment_search_v8(const std::int64_t* wire, std::size_t length, unsigned n,
+extern "C" int fragment_search_v9(const std::int64_t* wire, std::size_t length, unsigned n,
         unsigned nw, const Spec* specs, const std::uint8_t* data, std::size_t size,
         const unsigned* costs, std::uint64_t budget, std::uint64_t reserved, std::int64_t timeout_ns,
         unsigned* program, Stats* stats, Fit* fits, unsigned fit_capacity,
@@ -911,7 +1016,11 @@ extern "C" int fragment_search_v8(const std::int64_t* wire, std::size_t length, 
         const std::uint8_t* inverse_data, std::size_t inverse_size,
         Retained* state, const unsigned* ids,
         unsigned early_joins, unsigned refine_joins, std::int64_t join_after_ns, const std::uint8_t* blocked,
-        std::uint64_t* work) {
+        std::uint64_t* work, const CallSite* sites, unsigned site_count) {
+    if (site_count != (sites ? n : 0)) return -2;
+    if (sites && (lazy || reserved || early_joins || refine_joins || join_after_ns >= 0 ||
+                  synthesized || inverse_count || inverse_size || effect || contrasts || state || ids))
+        return -2;
     if (!wire || !n || n > max_examples || !nw || nw > max_actions ||
         !specs || !data || !program || !stats || !costs || reserved > budget ||
         inverse_count > max_actions || inverse_size > max_actions * max_action_tokens ||
@@ -939,7 +1048,7 @@ extern "C" int fragment_search_v8(const std::int64_t* wire, std::size_t length, 
         Search search(*state, deadline, n, budget, reserved, *stats, {fits, fit_capacity},
                       effect, contrasts, join_after, lazy, cache_calls, refine_joins, blocked, work,
                       synthesized, {inverses, inverse_count}, {inverse_data, inverse_size});
-        return search.solve(reader, nw, specs, Action(data, size), costs, program, early_joins, ids);
+        return search.solve(reader, nw, specs, Action(data, size), costs, program, early_joins, ids, sites);
     } catch (const DeadlineReached&) { return -3; }
       catch (const UnsupportedExamples&) { return -4; }
       catch (const ArenaFull&) { return -5; }

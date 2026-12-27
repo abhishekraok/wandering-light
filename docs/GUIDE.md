@@ -887,6 +887,60 @@ fragment_run compare "$out/control.json" "$out/refit.json" "$out/delta.json" \
   --mine "$out/mine1.rows.jsonl" "$out/mine2.rows.jsonl" --audit "$out/audit.json"
 ```
 
+#### Learn a missing function from its callers
+
+The [repair experiment](../hypotheses/traced-learning-from-callers.md#reusing-functions-saved-time-across-teachers)
+gives the solver a partial program. Here the first
+caller computes `sum(xs) - sum(f(xs))`. Only its final
+answers are given. Another caller then asks for
+`sum(f(xs))`. Run from the `wandering-light` root.
+
+```bash
+systemd-run --user --scope -p MemoryMax=12G -p MemorySwapMax=0 -- uv run python - <<'PY'
+from experiments.traced_fragments.callers import CallSite, RepairMemory
+from experiments.traced_fragments.search import Solver
+from experiments.traced_fragments.words import vocabulary
+from wandering_light.macro_actions import expand_program
+
+def ops(source):
+    return tuple(expand_program(source.split()))
+
+words = [w._replace(cost=11) for w in vocabulary(lift=True)]
+solver = Solver(words, cache_calls=True)
+memory = RepairMemory(solver)
+diff = CallSite("l", before=ops("dup sum swap"), after=ops("sum sub"))
+xs = ["(3 6 8 10)", "(7 14 21 28 35)", "(1 2 4 5)",
+      "(3 6 9 12 15)", "(-3 -6 12 18)", "(11 15 -29 -26)"]
+ys = ["9", "21", "0", "45", "21", "15"]
+a = memory.repair("f", diff, xs, ys, attempts=25000)
+total = CallSite("l", after=ops("sum"))
+b = memory.repair("f", total, ["(3 5 7)", "(6 4 9)"], ["12", "4"], attempts=25000)
+assert a.component and b.reused and a.component == b.component
+assert b.program == total.fill(a.component)
+print(solver.solve(xs, ys, callers=[diff] * len(xs), attempts=25000)["actions"])
+PY
+```
+
+Here the component removes multiples of three. A
+`CallSite` consumes one or two stack values, deepest
+first (`i` for integer, `l` for list), and produces
+one. Place the hole outside quotations. Use expanded
+mark-28 instructions on either side. Supply a stable
+name and signature to share implementations. Memory
+tries the most recently successful first, then searches
+on a miss. Every returned program passes the current
+examples with one shared fuel limit. A later request
+can still expose a wrong implementation.
+
+For joint constraints, pass one site per example to
+`solver.solve`. Sites may differ in code and initial
+stack height. The returned `program` implements the
+missing function. `repair` returns both
+`component` and the complete `program`. Caller search
+uses plain forward expansion. When requesting multiple
+fits, whole-program replay may discard proposals after
+the search reaches its limit.
+
 #### Teach functions from examples
 
 The [teaching experiment](../hypotheses/traced-teaching-by-example.md#more-inventions-recovered-with-every-new-teacher)
@@ -1260,6 +1314,7 @@ for a historical replay.
 | [Choosing an exam from the pupil’s own programs](../hypotheses/traced-choosing-demonstrations.md#the-exam-helps-inventions-on-average-but-loses-on-missing-basics) | `exh-report.json`, `exi-report.json`, `exi-frozen.json` | `exhdesign.py`, `exigrid.py`, `exicheck.py` |
 | [Learning a hidden function through the programs that call it](../hypotheses/traced-learning-from-callers.md#matching-average-recovery-without-intermediate-answers) | `clf-report.json`, `clg-report.json`, `clh-report.json`, `cli-disjoint.json` | `clasketch.py`, `cle.py`, `clfnative.cpp`, `clfgoal.py`, `clfcheck.py`, `cli.py` |
 | [Trying the reconstructed functions on ordinary requests](../hypotheses/traced-learning-from-callers.md#the-recovered-library-retains-less-than-half-the-gain-on-ordinary-synthesis) | `clj-frozen.json`, `clj-report.json` | `cljprep.py`, `cljstudent.py`, `cljgrid.py`, `cljread.py` |
+| [Repair from whole-program answers](../hypotheses/traced-learning-from-callers.md#reusing-functions-saved-time-across-teachers) | `cll-transfer.json`, `cln-transfer.json`, `clo-transfer.json`, `clm-assessment.json` | `clkjob.py`, `cllgrid.py`, `clngrid.py`, `clncheck.py`, `clm.py` at `971dce6` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

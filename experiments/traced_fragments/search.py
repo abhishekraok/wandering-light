@@ -18,6 +18,7 @@ import numpy as np
 from experiments.learned_words.beam import compile_native, encode_examples
 from wandering_light.stack_machine import MARK_OPS
 
+from .callers import CallSite, _check_fits, _encode, _Site
 from .words import expand_path, vocabulary
 
 UINT = ct.c_uint
@@ -52,7 +53,7 @@ def engine():
     opcode.argtypes = (UINT,)
     opcode.restype = ct.c_char_p
     opcodes = {opcode(i).decode("ascii"): i for i in range(len(MARK_OPS))}
-    search = library.fragment_search_v8
+    search = library.fragment_search_v9
     search.argtypes = (
         ct.POINTER(ct.c_int64),
         ct.c_size_t,
@@ -85,6 +86,8 @@ def engine():
         ct.c_int64,
         ct.POINTER(ct.c_uint8),
         ct.POINTER(ct.c_uint64),
+        ct.POINTER(_Site),
+        UINT,
     )
     search.restype = ct.c_int
     library.fragment_memory_new.argtypes = ()
@@ -301,12 +304,22 @@ class Solver:
         trace=False,
         effect=None,
         memory: SearchMemory | None = None,
+        callers: list[CallSite] | None = None,
     ):
-        """Find a fit, optionally using SearchMemory for a retry on the same examples."""
+        """Find a fit, optionally using SearchMemory for a retry on the same examples.
+
+        With callers, inputs and outputs describe whole programs. The result
+        implements the missing operation. Use site.fill(program) to insert it.
+        The fits limit counts proposals before whole-program replay.
+        With callers, attempts=0 validates the invocation without proposing a body.
+        """
         start_ns = time.monotonic_ns()
         if not 1 <= len(inputs) <= 16 or len(inputs) != len(outputs):
             raise ValueError("expected 1-16 matched examples")
-        if not 0 < attempts < 2**64 or not 0 < seconds < 2**32 / 1000:
+        if (
+            not (1 if callers is None else 0) <= attempts < 2**64
+            or not 0 < seconds < 2**32 / 1000
+        ):
             raise ValueError("bad budget")
         if not isinstance(fits, int) or not 1 <= fits <= MAX_FITS:
             raise ValueError(f"fits must be an integer in [1, {MAX_FITS}]")
@@ -316,6 +329,18 @@ class Solver:
             raise ValueError(
                 "lazy search requires first-fit search without effects or trace"
             )
+        sites = None
+        if callers is not None:
+            if (
+                self.lazy
+                or joins
+                or forward_fraction is not None
+                or trace
+                or effect is not None
+                or memory is not None
+            ):
+                raise ValueError("callers require plain forward search")
+            sites = _encode(callers, len(inputs), self.opcodes)
         if memory is not None:
             request = tuple(inputs), tuple(outputs)
         if self.lazy:
@@ -404,6 +429,8 @@ class Solver:
                     else int(remaining_ns * forward_fraction),
                     self._blocked,
                     self._work,
+                    sites,
+                    0 if sites is None else len(sites),
                 )
         finally:
             if memory is not None:
@@ -418,8 +445,11 @@ class Solver:
         }.get(length, "found")
         program = actions = None
         cost = stats[2]
+        height = (
+            len(callers[0].args) if callers is not None else (wire[0] if wire else 0)
+        )
         if length >= 0 and not stats[6]:
-            program, actions = expand_path(path[:length], self.words, wire[0])
+            program, actions = expand_path(path[:length], self.words, height)
         result = {
             "program": program,
             "actions": actions,
@@ -442,7 +472,7 @@ class Solver:
             candidates = []
             for fit in slots[: stats[6]]:
                 program, actions = expand_path(
-                    fit.path[: fit.length], self.words, wire[0]
+                    fit.path[: fit.length], self.words, height
                 )
                 candidates.append(
                     {
@@ -473,6 +503,8 @@ class Solver:
             result["candidates"] = candidates
         if contrasts is not None:
             result["contrasts"] = [[list(a), list(b)] for a, b in contrasts[: stats[7]]]
+        if callers is not None:
+            _check_fits(result, inputs, outputs, callers)
         if memory is not None:
             result["memory"] = memory.info()
         return result
