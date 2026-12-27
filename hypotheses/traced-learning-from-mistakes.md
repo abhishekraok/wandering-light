@@ -585,3 +585,70 @@ the same rule. Use the original one point and
 4+ screen against the covering uniform solver
 for any fixed cost claim. Prefix `fv` in the
 same evidence folder. 2026-12-26 Pacific.
+
+## A narrower budget interval favors useful programs
+
+The result for the typed failure learner remains
+inconclusive. Collecting only counts technically
+passes the median cost screen. That claim rests on
+**less than 1% elapsed** and fails with a slightly
+larger allowance. Successful programs give a much
+clearer advantage.
+
+| Learner at 1024 | Solve | First covering limit | Gain in points, paired 95% | 4+ gain | Gain one step higher |
+|---|---:|---:|---:|---:|---:|
+| Refuted programs | 45.57% | 1344 | +0.78 [−0.43, 1.99] | +1.89 | +0.46 [−0.78, 1.67] |
+| Refuted action counts | 45.53% | 1280 | +1.38 [0.18, 2.62] | +2.06 | +0.74 [−0.43, 1.91] |
+| Successful programs | 48.19% | 1280 | +4.04 [2.62, 5.53] | +6.23 | +3.40 [2.06, 4.79] |
+
+The original learner saved 5.48% CPU and 3.67%
+elapsed against 1344, within both budgets in every
+order. At 1280 it still cost 0.72% more elapsed.
+The counts model saved 1.88% CPU and 0.83% elapsed
+on the medians, but in the worst order needed
+8.15% more elapsed. Successes still win at 1536
+by 1.91 points [0.71, 3.16]. Order, practice,
+learned arrays, actions, attempts and grades
+reproduced exactly wherever the runs overlapped.
+Evidence in `launch/fugrid.py`, `launch/fucheck.py`,
+`narrower-typed.log`, `fu-timing.json` and
+`fu-results.json`. 2026-12-26 Pacific.
+
+## Relabeling does not travel to the typed machine
+
+![Achieved outputs compared on both machines](../reports/learning-value-20261221/correct-the-target.png)
+
+Predicting the operations from the **achieved**
+typed output scored 45.53%. The change was
+−0.04 points [−0.53, 0.50] vs the original output
+and 0.00 [−0.67, 0.71] vs counts. The respective
+4+ changes were +0.11 and +0.63. Neither machine
+clearly gained overall from conditioning on what
+a failure did compared with counting operations.
+
+* Single entry training, where 35.04% supplied a
+  refutation instead of 8.83%, reached 45.18%.
+  This gains 0.14 [−0.43, 0.71] over original
+  labels and 0.14 [−1.06, 1.38] over counts.
+  The 4+ rates are more interesting. The relabeled
+  learner reached 15.67%, 3.09 points above counts
+  but just 0.40 above the original labels.
+* Pooling with successes reached 48.48%, gaining
+  0.28 [−0.28, 0.89] on successes and 0.46 on 4+.
+  The combination beats a longer uniform search
+  at 1344 by 3.69 [2.38, 5.07]. Only the successes
+  have a convincing case for inclusion.
+* By the cost rule the half-mask learner gains
+  1.38 [0.18, 2.62] at 1280 with 1.21% less CPU
+  and 0.37% less elapsed. The advantage is fragile.
+  One order took 1.76% longer, and the gain against
+  1344 is 0.74 [−0.43, 1.95]. The single-entry
+  version gained 0.39 [−1.31, 2.09] at 1344.
+
+Used the retimed controls. Independent replay
+reconstructed the models and checked decisions, including
+the original prior under each relabeling.
+See `launch/fvlive.py`, `launch/fvgrid.py`,
+`launch/fvcheck.py`, `discovery-relabel.log`,
+`fv-results.json` and `launch/plot-correct-the-target.py`.
+2026-12-26 Pacific.

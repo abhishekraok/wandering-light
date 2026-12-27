@@ -700,3 +700,58 @@ counted. See `launch/{filter-dev.sh,aggregate.py,plot-work.py}`,
 `mf*-*.json`, `mf-summary.json`, `mfhi-summary.json`,
 `audit-{mf,mfhi,active-replay}.json` and `nw-active.npz`
 under the same checkpoint directory.
+
+## Can a single bit per composition make context affordable?
+
+The earlier smooth prices helped the primitive
+search, but the cost of ordering combinations
+absorbed the benefit once we introduced learned
+functions. [Permanently skipping work](traced-learning-redundant-compositions.md#filtering-rarely-changes-which-requests-get-solved)
+can miss promising paths. Try a middle ground.
+Learn a **single bit per parent, operand position
+and child operation**. During forward enumeration
+charge one price if either child has the bit and
+another otherwise. Revisit a layer twice at most,
+without sorting combinations. This also works
+for typed operators with no special algebra.
+
+* Count edges in the compressed trees from the
+  [one verified pass](traced-counterexample-teacher.md#reinvesting-practice-savings-on-traced-dev)
+  using the first repetition, on mine only. Pool
+  symmetric slots. Use the child frequency given
+  the slot type with add-one smoothing, then shrink
+  each slot toward it with eight pseudo-observations.
+  Include copies in the estimates but leave reading
+  inputs unadjusted. Discount the parent by three
+  units, down to three, on at least twofold
+  enrichment. Compare a three-unit delay on at
+  least twofold depletion, and a discount for
+  any observed pair. Shuffle child identities
+  within the output types observed at operand
+  slots for the enrichment and delay
+  controls, retaining commutative symmetry.
+* No permanent exclusions, new calls, terminal
+  discounts or additional training tasks. Leave
+  prices of joining operations unchanged. The
+  first representative of a result still wins,
+  so the cheapest expression in context need not
+  be reached. Check a zero adjustment against
+  stock programs, attempts and grades. Regrade
+  returns. Use lazy promotion, cached calls, lifted
+  operations, a 10% join reserve and the learned
+  library throughout.
+* On traced train tune, run 10k and 50k. Compare
+  fresh warm-build processes, at the same limit
+  and with 1.25×, 1.5×, 2× or more search to cover
+  CPU and elapsed. Use deployment cost for this
+  screen. Predict the small discount helps on new
+  requests. Require a point overall at covered
+  cost with 4+ ahead and an advantage over the
+  corresponding shuffle. If only the observed
+  discount wins, check its shuffle before proceeding.
+  Also pursue a tie or better with 15% savings on
+  both clocks. Check on excluded training groups
+  including the full cost of fitting before any
+  dev comparison. No dev or test in this pilot.
+  Artifacts under `checkpoints/learning-value-20261221/`,
+  prefix `pm`. 2026-12-26 Pacific.
