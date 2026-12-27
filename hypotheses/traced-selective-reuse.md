@@ -712,3 +712,35 @@ earlier searches if they share this representation?
   questions predicted to have similar solutions.
   Prefix `chs` in `checkpoints/learning-value-20261221/`.
   2026-12-26 Pacific.
+
+## Shared value identities recover calls more easily than time
+
+Keeping the same representation **does** remove the
+large penalty for translating values. It still misses
+the 5% end-to-end screen. Leave separate searches
+independent. The larger dictionary is already warm
+at 96.56% of requests at 10k and 90.38% at 100k,
+so rapid clearing does not explain the result.
+
+| Cap | Clear at | Executions | Search CPU | Job CPU | Elapsed | Peak retained MiB |
+|---|---|---:|---:|---:|---:|---:|
+| 10k | Every request | 0.00% | +0.08% | −0.93% | −2.19% | 5.56 |
+| 10k | 4 MiB | −16.26% | −6.33% | −2.88% | −0.03% | 9.12 |
+| 10k | 16 MiB | −28.46% | −7.92% | −3.55% | −6.05% | 18.50 |
+| 100k | Every request | 0.00% | +0.20% | +0.33% | +1.03% | 44.12 |
+| 100k | 4 MiB | −3.99% | −2.66% | −1.68% | −0.22% | 44.12 |
+| 100k | 16 MiB | −10.80% | −3.45% | −2.19% | +0.46% | 44.50 |
+
+Training tune. Changes against production, separate
+medians of three deployments per setting. Capacity
+is the maximum retained by any worker at a question
+boundary, before clearing. A long search can exceed
+the threshold on its own. Worker assignment can
+vary. Verified handoff within each process. All
+programs, attempts, other discrete decisions and
+grades matched production. Solve rates **67.70%**
+and **72.16%**. Independent grading agreed.
+
+See `launch/chs-src/`, `launch/chsentry.py`,
+`launch/chsgrid.py`, `stable-value-ids.log`,
+`chs-tune.json` and `audit-chs*.json`. 2026-12-26 Pacific.
