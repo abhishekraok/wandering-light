@@ -1379,3 +1379,56 @@ See `launch/wsfjob.py`, `launch/wsfgrid.py`,
 `whole-collection.log`, `time-all-edits.log`,
 `wsf-results.json`, `was2-results.json`
 and `umz-results.json`. 2026-12-27 Pacific.
+
+## Can the earlier advantage survive compiling both learners?
+
+The [service comparison](#the-cost-of-answering-at-every-step)
+gave the predictive learner a specialized native
+loop. Its rival kept the previous answer and used
+a learned program to combine it with the answer on
+the new symbol. That program ran through the full
+stack interpreter after Python gathered the symbol
+answers. The original difference includes these costs.
+
+* Repeat discovery on the original set of varying
+  list-to-integer programs. Compile the learned
+  scalar updates to straight-line integer operations
+  by tracking stack values symbolically. Leave their
+  learned algorithms, validation and symbol tables
+  unchanged. Use the same batched native interface,
+  input lookup, integer checks and output conversion
+  as the predictive learner. Charge for generating
+  the per-program instructions. Compare against
+  the original interpreter and direct execution.
+  Check the two new kernels against the earlier
+  implementations, including repeated and alternating
+  inputs. Reject missing or changed answers.
+* Use the earlier workload with new stream seeds.
+  Start with a pilot, then rotate order across three
+  runs. Keep all routines that did not get an update
+  rule on direct execution. Include discovery,
+  fitting failures, validation, setup, output
+  consumption and process costs. Exclude warm native
+  builds and independent replay. On just the routines
+  covered by both learners, compare recurring service
+  costs with the same routine order, streams and
+  output checks.
+* Predict that direct compilation recovers at
+  least half the earlier **service** difference
+  between learners and that scalar state is at
+  least as fast as predictive state on the common
+  routines. Still expect predictive updates to
+  win the full job because they cover more routines.
+  Also measure running both learners and preferring
+  the scalar rule wherever it works. Require 5%
+  savings over the faster individual learner on
+  both paid clocks for a recommendation. Report
+  the reuse needed to pay for the additional
+  learner if the recurring cost is lower.
+* This tests the earlier job, where the teacher
+  can be queried on a known alphabet. We have
+  inspected the learned programs to choose the
+  supported instructions. Generalization to
+  arbitrary programs is open. No new synthesis
+  benchmark, dev or test. Prefix `wat`.
+  2026-12-27 Pacific.
