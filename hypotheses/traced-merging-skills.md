@@ -652,3 +652,53 @@ and spend the remaining budget on present needs.
   choosing between methods that pass on solves.
   No training grades, dev or locked test. Prefix
   `bi`. 2026-12-26 Pacific.
+
+## Pool practice when possible
+
+![Comparing sharing with enough search for both clocks](../reports/learning-value-20261221/sharing-during-practice.png)
+
+**For partners that must learn separately there is
+a small, timing-sensitive gain.** Against the first
+independent learner to cover both median costs, full
+exchange passes the screen. The gains were +0.39,
++1.00 and +0.41 points by order, +0.72 on lists and
++0.51 on other outputs. Pooling requests costs much
+less at the same attempt limit and does better when
+the savings buy more search.
+
+| During practice | Solved | Change vs independent 26.25k, points | 4+ | Wrong | CPU s | Elapsed s | Compressed MB |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Independent 26.25k | 67.91% | — | 48.53% | 18.17% | 84.71 | 16.28 | — |
+| Exchange every update | 68.51% | +0.60 [0.14, 1.07] | 49.65% | 17.75% | 81.71 | 16.22 | 2.39 |
+| Primitive statistics | 68.36% | +0.45 [0.03, 0.87] | 49.44% | 17.91% | 80.91 | 16.03 | 1.90 |
+| Exchange once | 68.18% | +0.28 [−0.09, 0.65] | 49.06% | 17.80% | 81.74 | 15.93 | 0.52 |
+| Together 37.5k | 70.07% | — | 51.80% | 18.29% | 94.18 | 16.55 | — |
+
+* Full exchange saved 3.55% CPU but only 0.34%
+  elapsed. The independent control was slightly
+  faster on one order. At 27.5k it covers each
+  order, reaching 68.08%. The gain falls to +0.43
+  points [−0.03, 0.89]. At the same 25k, independent
+  reached 67.80% and pooled 68.57%. The full exchange
+  advantage over independent was +0.71 [0.25, 1.20].
+* A single exchange cut compressed bytes by 78.12%
+  but trailed the full version by 0.32 points
+  [−0.01, 0.66] in favor of full. Sharing primitive
+  statistics cut traffic by 20.71% and trailed by
+  0.15 [−0.08, 0.39]. Neither met the joint rule.
+  MB are averages per pair of partners over their
+  entire interaction. No network wait or final export.
+* Pooling at 31.25k already reaches 69.66% but takes
+  only 15.42s. At 37.5k both clocks cover the full
+  exchange, and pooling leads by 1.56 [1.00, 2.14]
+  with 0.54 points more wrong. Pooling also changes
+  the order of requests and worker utilization.
+
+This is a comparison on the requests **being learned
+from**, with no grades during practice. Reproduced
+decisions at the common cap, checked the snapshots
+against independent reconstructions and replayed
+submissions before scoring. See `launch/bilive.py`,
+`launch/bigrid.py`, `launch/bicheck.py`, `bi-first.log`,
+`bi-paid.json`, `bi-check.log`, `bi-results.json` and
+`launch/plot-sharing-during-practice.py`. 2026-12-26 Pacific.

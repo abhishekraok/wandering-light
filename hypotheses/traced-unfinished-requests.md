@@ -890,3 +890,41 @@ Every practice update and deployment was checked.
 No visible replay failed. See `launch/usfilter.py`,
 `launch/usgrid.py`, `us-paid.log`, `us-results.json`
 and `launch/plot-timing-a-retry.py`. 2026-12-26 Pacific.
+
+## Before keeping the work of the first search
+
+A retry can exploit a better policy. It may also
+repeat expensive work. **Would it help to keep the
+results of executing functions, without preserving
+the old search order?** This would allow the search
+policy to change between attempts, including the
+definitions of invented functions.
+
+* First measure the opportunity under favorable
+  conditions. Replay the earlier unrelated 10k then
+  25k training job, first shuffle across the same
+  folds, only on deferred requests. Recover each
+  original policy by learning from the exact earlier
+  submissions. Prepare both policies in advance.
+  Search the same request twice back to back, once
+  with a new interpreter each time and once carrying
+  the values and call results across the boundary.
+  Discard the enumeration state. Require parity of
+  all answers, attempt counts and terminations with
+  the archived run. No new grades or tuning.
+* Use fresh processes with warmed native code,
+  reverse the ordering for a repeat, record direct
+  search CPU and elapsed, and include creating and
+  releasing the retained state in the pair. Count
+  the reduction in interpreter executions separately.
+  Estimate how much memory retaining many requests
+  would require. This deliberately leaves out the
+  cost of keeping a real queue alive.
+* Predict a clear reduction in repeated execution
+  but a smaller time saving. Require at least 10%
+  less combined search CPU on the deferred requests
+  on average with lower elapsed, or at least 5%
+  projected savings for the whole job on both clocks,
+  before testing an actual queue. Otherwise leave
+  this as a diagnostic and revisit the learning
+  question. Prefix `uw`. 2026-12-26 Pacific.
