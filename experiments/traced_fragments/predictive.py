@@ -98,6 +98,20 @@ class Basis:
         ]
         return _query(query, inputs, len(alphabet))
 
+    def reproduced_by(self, machine):
+        """Check the pivot grid by running the machine, without calling the teacher.
+
+        A discrepancy refutes the fit. Agreement does not cover other inputs.
+        """
+        if machine is None:
+            return False
+        for prefix, row in zip(self.prefixes, self.matrix, strict=True):
+            for suffix, target in zip(self.suffixes, row, strict=True):
+                answers = machine.run(prefix + suffix)
+                if answers is None or answers[-1] != target:
+                    return False
+        return True
+
     def compile(self, alphabet, responses):
         """Accept measured or predicted response columns. Missing values fail."""
         alphabet = _alphabet(alphabet)

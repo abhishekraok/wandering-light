@@ -100,3 +100,23 @@ def test_short_contexts_can_fit_and_still_fail_on_longer_inputs():
     machine = basis.compile("a", basis.responses(teacher, "a"))
     assert machine.run("aaaa") == (1, 1, 1, 1)
     assert teacher([tuple("aaaa")]) == [0]
+
+
+def test_replay_distinguishes_fitting_the_table_from_running_the_learned_rule():
+    def quarters(xs):
+        return [len(x) // 4 for x in xs]
+
+    def fit(rows, columns):
+        basis = identify(quarters, ["a" * i for i in rows], ["a" * j for j in columns])
+        return basis, basis.compile("a", basis.responses(quarters, "a"))
+
+    # An incomplete table suggests the count increases again at seven.
+    small, early = fit([5, 1, 2, 3], [0, 4, 2, 1])
+    assert early.run("a" * 7)[-1] == 2
+    assert not small.reproduced_by(early)
+    full, machine = fit(range(1, 6), range(6))
+    assert machine.run("a" * 7)[-1] == 1
+    assert small.reproduced_by(machine)
+    assert full.reproduced_by(machine)
+    assert not full.reproduced_by(None)
+    assert not full.reproduced_by(full.compile("b", full.responses(quarters, "b")))

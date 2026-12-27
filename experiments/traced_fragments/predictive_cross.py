@@ -3,7 +3,8 @@
 from itertools import chain, islice, product
 from random import Random
 
-from .predictive import Basis, _contexts, _query
+from .predictive import Basis, Machine, _contexts, _query
+from .predictive_shared import _apply
 
 
 def _matchings(height, width, seed):
@@ -107,3 +108,46 @@ def identify_sparse(query, prefixes, suffixes, *, seed=0, limit=6):
         tuple(suffixes[j] for j in right),
         tuple(tuple(answers[i, j] for j in right) for i in left),
     )
+
+
+def consistent_coordinates(basis: Basis, machine: Machine | None):
+    """Check the claimed meanings of a predictive machine's coordinates.
+
+    Each selected prefix must produce its observed row. Each continuation
+    must recover its own coordinate as the answer for any starting state.
+    The latter is a rational identity. Use basis.reproduced_by(machine)
+    to check that the interpreter can run the grid with integer states.
+    Neither check guarantees correct answers on new sequences.
+    """
+    if machine is None:
+        return False
+    for prefix, row in zip(basis.prefixes, basis.matrix, strict=True):
+        state = None
+        for symbol in prefix:
+            if symbol not in machine.rules:
+                return False
+            initial, transition = machine.rules[symbol]
+            state = initial if state is None else _apply(state, transition)
+            if state is None:
+                return False
+        if state != row:
+            return False
+
+    # For suffix s in position j, T_s e_0 = e_j. Start with the readout
+    # column and multiply from the last symbol back to the first.
+    n = len(basis.matrix)
+    for j, suffix in enumerate(basis.suffixes):
+        readout = (1,) + (0,) * (n - 1)
+        scale = 1
+        for symbol in reversed(suffix):
+            if symbol not in machine.rules:
+                return False
+            columns, d = machine.rules[symbol][1]
+            readout = tuple(
+                sum(a * b for a, b in zip(row, readout, strict=True))
+                for row in zip(*columns, strict=True)
+            )
+            scale *= d
+        if any(x != (scale if i == j else 0) for i, x in enumerate(readout)):
+            return False
+    return True

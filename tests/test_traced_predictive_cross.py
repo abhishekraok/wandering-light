@@ -1,7 +1,10 @@
 import pytest
 
-from experiments.traced_fragments.predictive import identify
-from experiments.traced_fragments.predictive_cross import identify_sparse
+from experiments.traced_fragments.predictive import Basis, Machine, identify
+from experiments.traced_fragments.predictive_cross import (
+    consistent_coordinates,
+    identify_sparse,
+)
 
 
 def test_interaction_finds_a_rare_pair_absent_from_both_matchings():
@@ -55,3 +58,33 @@ def test_only_empty_suffix_and_incomplete_data():
         identify_sparse(partial, [""], [""])
     with pytest.raises(ValueError, match="suffix"):
         identify_sparse(partial, ["a"], ["b"])
+
+
+def test_history_and_readout_checks_use_the_correct_order():
+    identity = ((1, 0), (0, 1))
+    basis = Basis((("a",), ("b",)), ((), ("a", "b")), identity)
+    # T_a scales the second coordinate by two. T_b halves it into the first.
+    a = ((1, 0), ((identity[0], (0, 2)), 1))
+    b = ((0, 1), (((0, 1), (0, 0)), 2))
+    machine = Machine({"a": a, "b": b})
+    assert consistent_coordinates(basis, machine)
+    assert basis.reproduced_by(machine)
+    reversed_test = Basis(basis.prefixes, ((), ("b", "a")), identity)
+    assert not consistent_coordinates(reversed_test, machine)
+    # Same first answer, wrong second prediction for the singleton.
+    altered = Machine({"a": ((1, 1), a[1]), "b": b})
+    assert not consistent_coordinates(basis, altered)
+    assert not consistent_coordinates(basis, Machine({"a": a}))
+    assert not consistent_coordinates(basis, None)
+
+
+def test_rational_readout_does_not_guarantee_integer_execution():
+    identity = ((1, 0), (0, 1))
+    basis = Basis((("a",), ("b",)), ((), ("c", "c")), identity)
+    rules = {"a": (identity[0], (identity, 1)), "b": (identity[1], (identity, 1))}
+    assert not consistent_coordinates(basis, Machine(rules))
+    # Squaring this matrix gives first column (0, 1), but "ac" needs 1/2.
+    machine = Machine({**rules, "c": ((1, 0), (((2, 4), (-1, 2)), 4))})
+    assert consistent_coordinates(basis, machine)
+    assert machine.run("ac") is None
+    assert not basis.reproduced_by(machine)
