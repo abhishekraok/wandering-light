@@ -583,3 +583,109 @@ still acquiring experience.
   these policies. Ignore review cost for this
   opportunity screen. No dev or test. Prefix `jos`.
   2026-12-26 Pacific.
+
+## Another learner catches early mistakes
+
+![Recoveries, regressions and two distinguishing examples](../reports/learning-value-20261221/second-opinion.png)
+
+**The opportunity clears the screen.** With the cost
+of review left out, accepting only earlier discoveries
+raised whole-batch solve from 71.32% to 72.75%, a gain
+of **1.43 points [0.86, 2.00]**. Wrong answers fell
+by the same amount. The changes by order were +1.15,
++1.32 and +1.80. On 4+ the gain was 1.70 [0.68, 2.75].
+No task received a new answer if it was unanswered
+before review.
+
+| Second answer accepted | Programs changed | Corrected | Spoiled | Solve change in points |
+|---|---:|---:|---:|---:|
+| Whenever found | 32.51% | 2.83% | 1.45% | +1.38 [0.69, 2.08] |
+| Fewer proposals | 24.37% | 2.25% | 0.83% | +1.43 [0.86, 2.00] |
+| At most a quarter as many | 12.78% | 1.31% | 0.25% | +1.06 [0.67, 1.47] |
+| Fewer, first half only | 14.48% | 1.56% | 0.48% | +1.09 [0.67, 1.52] |
+| Perfect choice | 2.83% | 2.83% | 0% | +2.83 [2.26, 3.43] |
+
+* Every percentage uses the complete batch.
+  Changing the program need not change the behavior.
+  Another 10k search already sufficed. At 100k
+  the faster-answer gain stayed at 1.43 points.
+  Allowing the reviewer to learn from its own retries
+  too gave +1.74 at 10k and +1.72 at 100k.
+* For the illustration, select the shortest combined
+  action sequences in each direction from the first
+  order and replay both on their actual distinguishing
+  examples. A later policy found that putting an
+  integer into a list explains an observation just
+  as well as decomposing it into digits, and extends
+  to negative inputs. On another request the new
+  program sorted a list. That works for permutations
+  but fails when the original counting program has
+  to supply missing elements.
+* This used a different learner, trained on other
+  requests in the same training collection. Its fit
+  excluded the generating program of each reviewed
+  answer. Reviews did not affect future learning.
+  Sharing some of the rest of the experience is
+  possible. No evidence yet for a gain in a single
+  self-taught system at the same cost.
+
+Checked held-out routing, model identity and archived
+grade files. See `launch/jos.py`, `jos-review.log`,
+`jos-results.json`, `launch/joswitness.py`,
+`jos-examples.json` and `launch/plot-second-opinion.py`.
+2026-12-26 Pacific.
+
+## Before charging a learner for revising its own answers
+
+Does learning from other requests improve the answer
+to this one even when the learner also trained on
+its original attempt? The concern is self-reinforcement.
+Related work studies [iterative refinement](https://arxiv.org/abs/2303.17651),
+[when self-correction fails](https://arxiv.org/abs/2310.01798)
+and [learning to correct with rewards](https://arxiv.org/abs/2409.12917).
+Here the new information is experience acquired while
+answering other questions. There are no grading labels
+during learning or review.
+
+* Use the [live queue](traced-unfinished-requests.md#before-isolating-what-learning-adds-with-a-live-queue)
+  with dynamic worker assignment, the same unrelated
+  requests, three orders and folds. Train once on
+  ungraded first submissions at 10k. Return pending
+  work to its owner with the fitted policy. Retain
+  function evaluations across both searches. Use
+  25k for unanswered questions. Leave their final
+  answers unchanged across review rules. Revisit
+  first submissions at **10k** with the same learned
+  policy and keep a proposed replacement only if
+  found in strictly fewer attempts. No reviews as
+  training data. Preserve original and proposed paths
+  and verify the unchanged training digest, exported
+  arrays and grades.
+* Primary reviews first submissions in the first
+  **half** of arrivals. This captured most of the
+  improvement with another reviewer. Also test all
+  arrivals. Compare to the same run without reviews.
+  Report changed programs, new mistakes and recoveries,
+  4+, CPU, elapsed and peak memory. Report the effect
+  of using another learner descriptively. It never
+  saw the problem but it saw different other problems
+  as well.
+* Require a half point gain and a positive paired
+  95% lower bound over no review with 4+ ahead before
+  extending controls. For the same-cost test give
+  the cheaper retry without reviews a higher retry
+  limit and also compare to the original and dynamic
+  one-pass solvers. Give each control 25k, 27.5k,
+  30k, 35k, 40k, 50k, 65k, 80k, 100k then doubling
+  until **both** median clocks cover. Count the full
+  job including training and final model export. Check
+  the next step for margins below 1%. Require the
+  same solve thresholds and a gain in solves minus
+  errors over each covering control. Pair on generating
+  programs across folds and orders as before.
+* Predict the early rule will beat the unrevised
+  retry on both solves and errors. If only the
+  other learner passes the first test, consider
+  separate teachers before trying more review rules.
+  All training requests, no dev or test. Prefix
+  `jrr`. 2026-12-26 Pacific.
