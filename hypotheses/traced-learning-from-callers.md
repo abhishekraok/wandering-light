@@ -202,3 +202,85 @@ without any example of the hidden function itself?
   a partial program makes this a different task
   from ordinary synthesis.
   Prefixes `cle`, `clf`, 2026-12-27 Pacific.
+
+## The search can follow a call through to the answer
+
+With no observations of the function itself,
+search recovered **53.12%** of all inventions.
+Using the actual internal answers on the same
+arguments recovered 57.29%. The teacher supplies
+the location, signature and uses of the missing
+component. The pupil has the same basic operations
+as the teacher. This is a test of credit assignment
+given the surrounding programs.
+
+| Check during search | Before other checks | Wrong | After checking all callers | Wrong |
+|---|---:|---:|---:|---:|
+| First caller | 48.96% | 25.00% | 58.33% | 15.62% |
+| Spread across callers | 53.12% | 13.54% | 57.29% | 9.38% |
+| Reveal intermediate answers on spread inputs | 57.29% | 11.46% | 59.38% | 9.38% |
+
+* For a caller with one marked invocation, split
+  execution into a prefix, a call and a continuation.
+  Run the prefix once. Test each candidate value
+  by resuming the continuation and comparing the
+  result with the shown answer. Cache that yes/no
+  decision per example and proposed value. Still
+  check the whole program, since running the parts
+  separately changes the fuel budget.
+* Spreading the same example allowance over
+  callers added 4.17 points and avoided many
+  wrong submissions. Checking all remaining callers
+  erased the advantage. The restored program must
+  fit the selected examples to be eligible. Later
+  checks only choose between eligible programs.
+  The first two choices were saved before reading
+  the reference implementation. The independent
+  interpreter checked the selected programs,
+  filtering choices and fresh grades.
+* The local assessment pool was disjoint from
+  the direct teaching pool. Some inputs also
+  occurred inside the larger programs. Remove
+  **all** observed calls from each assessment,
+  including those in other callers. This removed
+  0.77% of the panel on average and affected
+  47.92% of the inventions. Check whether this
+  changes the earlier comparison.
+
+### Including every caller reduces the earlier advantage
+
+In the two-demonstration study, drop the initial
+requirement that reconstructed callers pass with
+the teacher's own program. The result goes from
+57.64% to **55.21%**, against 46.18% locally.
+Recovery by order becomes 53.12%, 52.08% and
+60.42%. Across the original exclusions, every
+failure involved a missing output. Of those
+failures the original submission already failed
+whole-program execution in 100.00%, 65.62% and
+96.97% by order. The remainder failed after
+rewriting. See [the difference in fuel charges](../AGENTS.md#measurement-traps).
+
+Evidence in `launch/cle.py`, `launch/clecheck.py`,
+`clea-only.json`, `cleb-only.json`, `clec-only.json`,
+`cle-build.log`, `cle-check.log`, `launch/clfnative.cpp`,
+`launch/clfnative.py`, `launch/clfgoal.py`,
+`launch/clfcheck.py`, `clf-blind.json`,
+`clf-frozen.json`, `clf-report.json`,
+`clf-build.log` and `clf-check.log`.
+2026-12-27 Pacific.
+
+### Before evaluating the other two libraries
+
+Repeat without local answers on both other orders
+using the same first and mixed rule, cap and
+assessment as above. Require the original absolute
+40% recovery and 15 point gap to direct supervision
+in each order. Compare against the first caller
+before and after checking all callers. If the
+information transfers, test whether the resulting
+programs help new, independently sourced callers.
+Before that, recompute both earlier comparisons
+with the observed internal arguments excluded
+from their fresh assessments. Prefixes `clg`,
+`clh` and `cli`, 2026-12-27 Pacific.
