@@ -151,21 +151,26 @@ reproduced the archived programs and grades.
    from independently trained learners. Compare
    full memory with just their exported functions
    and test both against interleaving.
-3. **What should the learner remember?** The
-   [mean built from an earlier function](../hypotheses/traced-inventing-small-functions.md#a-learner-builds-an-integer-mean-and-uses-it-on-a-new-question)
-   is a real example of composed reuse. The incremental
-   gain is uncertain after giving smaller functions
-   extra search. Compare keeping the descendants
-   with keeping unrelated functions matched by use
-   and definition length. [Retrieving old answers](../hypotheses/traced-episodic-memory.md#memory-finds-old-answers-but-struggles-to-tell-when-they-apply)
-   fell short even when free.
-4. **Can mistakes become less expensive?** At the short
-   dev budget the gain comes with more wrong answers.
-   [Even a good judge](../hypotheses/traced-agreement-across-searches.md#even-a-good-judge-would-struggle-to-buy-half-a-point)
-   has limited leverage if a second candidate requires
-   a fresh search. Look for disagreement among programs
-   already computed in one search before training a
-   new selector. Count displaced solutions and misses.
+3. **Can new descriptions of familiar problems teach
+   more than new problems?** [An earlier invention
+   appears in the origin of 18.75% of new functions](../hypotheses/traced-inventing-small-functions.md#earlier-inventions-change-how-the-solver-expresses-an-answer).
+   The comparison learner answered most of those
+   requests too. The suggested removal experiment
+   [lacked matched controls](../hypotheses/traced-inventing-small-functions.md#do-new-inventions-actually-descend-from-earlier-ones).
+   Try teaching with alternative encodings found in
+   the same computation. Compare with recoding the
+   original program and with more ordinary search.
+   Check the [earlier label test](../hypotheses/traced-recoding-solutions.md#changing-labels-does-not-pay-2026-12-25-pacific)
+   before fitting.
+4. **When should the learner ignore mistakes?**
+   [Substituting alternatives from the same search](../hypotheses/traced-alternative-fragments.md#equal-columns-hide-some-better-programs)
+   and [judging two searches](../hypotheses/traced-agreement-across-searches.md#even-a-good-judge-would-struggle-to-buy-half-a-point)
+   leave little room for gains. Separate the harm of
+   submitting a wrong program from the effect of
+   training on it. Compare [the same errors as evidence
+   for new functions and primitive prices](../hypotheses/traced-learning-from-mistakes.md).
+   Include how the decision changes when incorrect
+   answers have a cost.
 
 Use training-only tune for screening. For claims, pair
 by generating program across orders, give the cheaper

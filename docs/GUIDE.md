@@ -827,7 +827,7 @@ for a historical replay.
 | [Which submissions teach useful functions](../hypotheses/traced-learning-from-mistakes.md) | `mf-results.json` | `mistakefit.py`, `mfgrid.py` |
 | [Choosing between answers](../hypotheses/traced-agreement-across-searches.md#even-a-good-judge-would-struggle-to-buy-half-a-point) | `alt-headroom.json`, `alt-selection.json` | `affordable_choice.py`, `choose_first.py` |
 | [Conditional counts on two machines](../hypotheses/traced-counting-similar-requests.md) | `cx-results.json`, `cxt-pooled.json` | `cxtest.py`, `ctxtr.py` |
-| [Building functions from functions](../hypotheses/traced-inventing-small-functions.md) | `des-results.json` | `descstudy.py`, `desc_replay.py` |
+| [Building functions from functions](../hypotheses/traced-inventing-small-functions.md) | `des-results.json`, `family-results.json`, `family-matches.json` | `descstudy.py`, `desc_replay.py`, `family_tree.py`, `family_match.py` |
 | [Retrieving whole programs](../hypotheses/traced-episodic-memory.md#memory-finds-old-answers-but-struggles-to-tell-when-they-apply) | `mm.json`, `ma-results.json` | `menu_ceiling.py`, `near_answers.py` |
 | [Returning to unanswered requests](../hypotheses/traced-unfinished-requests.md) | `ub-results.json`, `ua-results.json` | `unfinished.py`, `arrival_retry.py` |
 | [Public command reproduction](../hypotheses/traced-practice-horizon.md#guide-commands-reproduce-the-short-dev-results) | `pub-verified.json` | `pubcheck.py` |

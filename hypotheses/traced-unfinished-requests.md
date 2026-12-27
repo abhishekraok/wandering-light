@@ -766,3 +766,88 @@ first try. Compare these uses of training compute.
   each workload while costing at most 10% extra on
   both clocks versus the final retry. Evidence
   prefix `ur`. 2026-12-26 Pacific.
+
+## Spending the budget later helps the current batch
+
+**A 10k pass and one final retry are useful when
+the practice answers matter.** With CPU and elapsed
+covered in every order, the gain on the current batch
+was 1.19 points [0.59, 1.81]. On future work the
+change was −0.12 [−0.54, 0.30]. The earlier gain on
+tune did not hold up on excluded generators.
+
+| Work scored | One 27.5k pass | 10k then 25k | Change in points | 4+ change | Wrong change | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Practice batch | 69.18% | 70.38% | +1.19 [0.59, 1.81] | +2.67 | +0.84 | −1.78% | −0.81% |
+| Future 10k | 70.34% | 70.30% | −0.03 [−0.54, 0.47] | +0.19 | +0.23 | −1.46% | −0.77% |
+| Future 100k | 75.08% | 74.87% | −0.21 [−0.69, 0.26] | −0.56 | +0.28 | −2.54% | −1.77% |
+
+* Batch gains by order were 0.83, 1.24 and 1.51
+  points. On 4+ the solve rate rose from 50.37%
+  to 53.04%. Overall wrong answers rose from
+  18.00% to 18.84%. If an error costs as much as
+  a solve is worth, and declining costs nothing,
+  the net gain is 0.35 points [−0.62, 1.31].
+  The evidence supports a solve gain. With that
+  penalty it leaves the net benefit uncertain.
+* Against stopping after 10k the final retry taught
+  something. It added 0.54 points [0.16, 0.92] on
+  later work and 1.47 [0.74, 2.23] on 4+. Against
+  the paid control the pooled future scores were
+  72.58% vs 72.71%, with an extra 0.25 points
+  [−0.11, 0.62] of wrong answers.
+* Limiting the delay scored 69.97% on the batch
+  and 72.54% on future work. That is −0.41
+  [−0.75, −0.07] and −0.05 [−0.39, 0.30] versus
+  waiting to the end. It meets the point thresholds
+  for earlier service, with 2.68% extra CPU and
+  7.19% extra elapsed for the batch. The interval
+  permits a batch loss over half a point. At 30k
+  a single pass still took less elapsed time on
+  all three jobs. Against the covering 35k control
+  the limited delay changed the batch by +0.06
+  [−0.49, 0.62] and future work by −0.27
+  [−0.70, 0.16]. Keep the simpler final retry
+  where waiting is possible.
+
+Replayed all updates and 25k practice, verified model
+arrays and independently checked both phases. No
+visible replay failed. Times include the training
+complement and, on future rows, one deployment.
+Source intervals keep all repetitions together. See
+`launch/urgrid.py`, `launch/limited_delay.py`,
+`ur-paid.log`, `ur-results.json`,
+`launch/retry_net.py` and `ur-net.json`.
+2026-12-26 Pacific.
+
+## Before testing the shorter start without relatives
+
+Repeat only the promising 10k plus 25k final retry.
+In the older [25k first-pass comparison](#transfer-survives-removing-relatives-the-scheduling-win-does-not)
+the batch gain disappeared without related requests.
+
+* Start with that same one-per-generator stream.
+  Within each of the same training folds retain
+  only the selected IDs which belong to its practice
+  complement. Charge selection and slicing, rule
+  discovery, learning and search. No generating
+  programs or grades in the updates. Regrade this
+  new batch on its own. For deployment keep exactly
+  the same excluded generators and **all** their
+  variants, frozen at 10k and 100k. No requests
+  within a deployment can teach each other.
+* Retain the paid control grid and the combined
+  CPU and elapsed criterion, and measure the 35k
+  single pass even if an earlier setting covers.
+  Use the same orders, score and audit rules.
+  Include net benefit when an error and a success
+  have opposite, equal value.
+* Predict a smaller batch gain. Require at least
+  half a point on this batch, a positive paired
+  lower bound and 4+ gain, with mean future score
+  declining by at most half a point. If it passes,
+  compare the same retry with the policy available
+  at arrival to isolate learning. A worse future
+  score or uncertain net benefit should qualify
+  any recommendation. No dev or test. Prefix
+  `us`. 2026-12-26 Pacific.

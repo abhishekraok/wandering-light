@@ -851,3 +851,59 @@ was first found**.
   keeping the controls and a gain on 4+ to try
   promoting these inventions. No claim about cost,
   dev or test. Prefix `family` in the same archive.
+
+## Earlier inventions change how the solver expresses an answer
+
+![Finding the minimum with a maximum finder](../reports/learning-value-20261221/discovery-history.png)
+
+**18.75% of the exported functions first appeared as
+extensions of an earlier invention.** The learner that
+could only call primitive operations in practice never
+saw 62.96% of those extensions, even among candidates
+it later discarded. Yet it returned a program fitting
+the shown examples on 97.53% of the requests that
+first supplied them. Much of the difference is in
+**how** an answer is expressed. A submitted answer
+could still be wrong.
+
+For example, a learner figured out how to locate the
+maximum of a list. Calling that function on the
+elementwise negative gave it a pattern for locating
+the minimum. In order 2, fold 0, it deployed this
+as `learn-51` directly on the input. On those requests
+the learner without calls in practice found the minimum
+and looked up its position. Both passed grading. The
+invented version used 67.81% to 97.35% fewer attempts
+in these examples. This is illustrative. The policies
+also learned different prices.
+
+| Condition on the exported function | Share of functions | Correct answers using one | Also seen in practice without calls | Also exported there |
+|---|---:|---:|---:|---:|
+| First sight extends a whole call | 18.75% | 3.46% | 37.04% | 11.11% |
+| Ever extends a whole call | 31.83% | 7.15% | 61.09% | 31.27% |
+| First sight crosses a call boundary | 22.92% | 4.30% | 42.93% | 15.15% |
+| Ever crosses a call boundary | 54.17% | 16.53% | 75.21% | 50.21% |
+
+* The whole-call extensions never seen in the other
+  history account for 11.81% of exported functions
+  and occur in 1.64% of correct answers. Treating
+  repeated copies of an inlined call as a single
+  site changes the first row's first two figures to
+  18.52% and 3.44%. An extension may add a primitive
+  in an argument or outside the return value.
+* **Stop before comparing removals.** Matching on
+  argument types, primitive length and support within
+  a factor of two covered only 35.19% of the strict
+  set, or 33.84% under the looser rule. Those subsets
+  appear in 1.49% and 1.97% of correct answers,
+  respectively. Even a maximum-cardinality matching
+  does not reach the required 50% coverage. There
+  is no causal solve estimate here.
+* Verified both ungraded histories, canonical primitive
+  paths, all votes and final arrays. Per-definition
+  evidence, usage, definitions of the overlap tests
+  and example checks are in `launch/family_tree.py`,
+  `family-results.json`, `launch/family_match.py`,
+  `family-matches.json` and
+  `launch/plot-discovery-history.py`.
+  2026-12-26 Pacific.
