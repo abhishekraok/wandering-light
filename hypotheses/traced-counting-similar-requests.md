@@ -61,3 +61,49 @@ parent. Use the same estimator on two different machines.
   transfer. This tests the same rule learning separately
   in each domain. No dev or locked test. Private
   evidence `cx`, `cxt` in `checkpoints/learning-value-20261221/`.
+
+## Before asking why the groups hurt
+
+The running comparison shows a large loss from conditioning.
+A plausible explanation is that an operation often needs
+to be tried on an unfamiliar kind of request. An operation
+absent from the most specific table gets discounted at
+**every** level where it is missing. The tables may be
+useful on repeats and cause a bigger loss on new arrivals.
+Check this mechanism before another solver comparison,
+2026-12-26 Pacific.
+
+* Predict the next batch of primitive actions on the
+  **same** ridge histories. Use all submitted paths on
+  stack mining and both typed discovery streams, all
+  orders at their original caps. Expand learned calls
+  back into the original instructions on the stack and
+  leave out input copies. Score conditional on a
+  primitive. Preserve repeated actions. Skip the first
+  batch, when all policies have the same forecast.
+  Neither longer solutions nor the currently observed
+  path get to influence the current forecast.
+* Compare the four count models to the original ridge
+  readout. Measure log loss per action and the probability
+  of ranking above a uniformly drawn competitor, splitting
+  ties equally. Split the loss difference into contributions
+  from actions absent at the deepest available group but
+  previously seen globally, and everything else. Expect
+  such events to explain more than the net loss.
+* Try one way of deciding when to specialize. Related to
+  [context tree mixtures](https://arxiv.org/abs/1111.3182),
+  keep one log likelihood ratio at each node, initially
+  zero. Compare the local interpolated forecast to its
+  parent. Mix the two with odds given by that ratio and
+  pass the result down the tree. At a batch boundary add
+  the log probability difference of observed events to
+  each ratio before incorporating the observations into
+  the counts. Use no validation grades or extra model
+  of a request. This is a local rule on batched action
+  predictions. No guarantee about search cost follows.
+* Expect adaptive mixing to improve on flat counts.
+  Try a live comparison only if it lowers loss by at
+  least 2% over flat on all streams, is within 2% of
+  ridge on the stack and ranks above flat on all three.
+  Otherwise stop. These predictions are conditional on
+  the earlier learner's paths. No dev or locked test.
