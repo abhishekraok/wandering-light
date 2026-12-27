@@ -858,6 +858,51 @@ fragment_run compare "$out/control.json" "$out/refit.json" "$out/delta.json" \
   --mine "$out/mine1.rows.jsonl" "$out/mine2.rows.jsonl" --audit "$out/audit.json"
 ```
 
+#### Teach functions from examples
+
+The [teaching experiment](../hypotheses/traced-teaching-by-example.md#more-inventions-recovered-with-every-new-teacher)
+uses successful programs in two ways. It counts the operations
+they use to decide what to try next. It also makes each learned
+function available in later rounds. Try it from the
+`wandering-light` root.
+
+```bash
+systemd-run --user --scope -p MemoryMax=12G -p MemorySwapMax=0 -- uv run python - <<'PY'
+from wandering_light.stack_machine import Int
+from experiments.traced_fragments.words import vocabulary
+from experiments.traced_fragments.teach import Lesson, teach
+from experiments.traced_fragments.probe import Probe
+
+words = [w for w in vocabulary() if w.name in {"pack2", "sum"}]
+
+def examples(k):
+    return [((Int(x),), Int(k * x)) for x in (-3, 1, 5, 8)]
+
+lessons = [Lesson("fourfold", "i", examples(4)), Lesson("double", "i", examples(2))]
+four, two = teach(words, lessons, limits=(4, 16))
+print(two.actions, four.actions)
+assert Probe()(four.word.body, [(Int(17),)]) == [Int(68)]
+PY
+```
+
+The pupil first discovers `pack2` followed by `sum` on two
+copies of the input. In the next round `four.actions` is
+`('copy-0', 'double', 'double')`. The returned `word.body` is
+expanded and runs without the learned names.
+
+Pass ordered pairs of argument stacks and expected values to
+[`Lesson`](../experiments/traced_fragments/teach.py). The signature
+lists the arguments from deepest to top, with `i` for integer and
+`l` for list. `teach` returns outcomes in lesson order. `shown` gives
+the indices disclosed to search, starting with the first example
+and the first different output if available. A failing example
+joins the next attempt, up to 12 shown. The search limits are
+cumulative per lesson including retries. Check `word is not None`
+before use. Check on fresh arguments too. Success means agreement
+on the supplied examples. Set `count=False` to keep the initial
+prices or `reuse=False` to withhold new calls. The routine keeps
+no state between invocations.
+
 #### Resume the traced learning experiments
 
 The [future work list](STATUS.md#future-work) links the predictions
