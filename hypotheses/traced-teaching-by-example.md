@@ -262,3 +262,40 @@ only. Use the original teaching inputs for every
 order. Replay lessons independently and compare the
 outcomes with the earlier teaching test on order zero.
 Prefix `xfu`. No dev or locked test.
+
+## Which advice is missing?
+
+Before changing what the teacher sends, 2026-12-27
+Pacific. Teaching a function by example while inheriting
+prices changes **two** things compared to the successful
+rule. All invented calls start with the same prior,
+and the response to the question is inherited from
+constituent operations. Which, if either, explains
+the loss?
+
+* Cross these choices on the same accepted pupil
+  programs. Use the uniform prior or the original
+  observed counts, crossed with inherited or original
+  request weights. The two corners already have
+  [tune results](#giving-advice-about-when-to-use-an-invention-changes-the-result).
+  Check exact reproduction. Knowing counts needs
+  only a scalar per function since the receiver
+  knows the base counts. Check an even smaller
+  message that just spreads the **total** probability
+  of all admitted functions equally. Also try
+  counts without any question dependence on new
+  calls. Keep the primitive weights in every case.
+* Measure solving and invoking a new function on
+  a correct answer. Average tune at 10k and 100k.
+  Predict counts plus inheritance recover at least
+  half the solve gap and beat giving the contextual
+  weights alone. To advance as a substitute for
+  the whole message require at least half a point
+  gain over primitive prices overall, positive 4+
+  and no loss above half a point against transmitting
+  both estimates. Compare the pooled-mass control
+  and no added context the same way. No further live
+  trials if even the full message fails to improve
+  solves at covered cost and the simpler rule trails
+  transferring both on tune. No dev or test. Prefix
+  `xfv` in the same directory.
