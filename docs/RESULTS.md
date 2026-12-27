@@ -448,6 +448,18 @@ raised **75.13% to 75.45%**, +0.32 points [0.16,
 Both sides used learned inverses.
 [Figure](../reports/learning-value-20261221/paying-for-backward-requests.png)
 
+On [traced dev](../hypotheses/traced-refining-examples.md#cheaper-backward-requests-also-transfer-to-dev),
+the same change preserved **64.50%** and saved
+15.51% CPU and 13.92% elapsed at 100k. Spending
+part of that saving on 125k raised solves to
+**64.94%** (+0.44 points [0.11, 0.81]) with 6.15%
+less CPU and 6.03% less elapsed. Errors rose
+from 19.06% to 20.11%. At covering median budgets,
+learning functions beats learning prices alone
+by 1.89 points [0.51, 3.32]. The gain over handcrafted
+search is uncertain (+1.44 [−1.05, 3.94]).
+[Figure](../reports/learning-value-20261221/backward-requests-dev.png)
+
 ### Learning from submissions during use
 
 On traced training streams excluded from initial practice,

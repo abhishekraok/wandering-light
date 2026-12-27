@@ -684,3 +684,65 @@ was frozen. Comparing across rows would leave
 out practice cost. See `launch/kmqgrid.py`,
 `broader-prefix-search.log` and `kmq-report.json`.
 2026-12-27 Pacific.
+
+## Cheaper backward requests also transfer to dev
+
+![Solve rates on traced dev including learning](../reports/learning-value-20261221/backward-requests-dev.png)
+
+**Use 100k to preserve decisions or 125k to gain
+0.44 points [0.11, 0.81] in solve rate.** With
+ungraded practice on visible examples, the 125k
+version saves 6.15% CPU and 6.03% elapsed against
+the old 100k job. It fits every practice order.
+The extra guesses are costly if a wrong answer
+matters. Errors rise **1.06 points [0.48, 1.72]**.
+If abstention is free, the measured break-even
+error cost is 42.11% of the reward for a solve.
+
+| Method and deployment limit | Solved | 4+ | Wrong | Gain with refined 125k (points) |
+|---|---:|---:|---:|---:|
+| Original 100k | 64.50% | 40.44% | 19.06% | +0.44 [0.11, 0.81] |
+| Refined 100k | 64.50% | 40.44% | 19.06% | +0.44 [0.11, 0.81] |
+| Refined 125k | **64.94%** | **40.89%** | 20.11% | — |
+| Learn prices alone 125k | 63.06% | 38.44% | 22.06% | +1.89 [0.51, 3.32] |
+| Handcrafted 400k | 63.50% | 39.00% | 22.83% | +1.44 [−1.05, 3.94] |
+| Equal prices with learned inverses 250k | 59.00% | 35.33% | 24.17% | +5.94 [3.36, 8.64] |
+
+Refining at **100k saves 15.51% CPU and 13.92%
+elapsed** with identical decisions. No differences
+in programs, billed attempts or grades wherever
+the archived runs overlap. Spending part of that
+saving on 125k improves 4+ by 0.44 points [0.00,
+1.03] with the lower endpoint touching zero. The
+overall changes across orders are +0.50, +1.00
+and −0.17 points. These are paired 95% intervals
+over source programs, keeping orders together.
+They exclude timing variability.
+
+**Learning reusable functions alongside prices
+helps.** Against prices alone, the 125k learner
+improves in every order and on 4+ by 2.44 points
+[0.36, 4.69]. Errors fall by 1.94 points [0.64,
+3.31]. It saves 5.18% CPU and 3.94% elapsed at the
+median. Against handcrafted search, a solve benefit
+remains uncertain. Errors fall by 2.72 points [0.56,
+4.87]. All controls also use the new index.
+
+The table uses the first control budget covering
+both median clocks. Requiring coverage within each
+order gives prices alone 150k (63.11%, gain +1.83
+[0.46, 3.25]) and handcrafted search 500k (63.33%,
++1.61 [−0.85, 4.10]). Equal prices stay at 250k.
+Timing includes preparing the visible data and
+discovering the backward rules where applicable,
+25k practice where used and one deployment.
+The verified solver has a different budget and
+feedback. There is no comparison with it here.
+
+See `launch/kmrgrid.py`, `transferring-the-index.log`,
+`kmr-frozen.json` for the cost choices and
+`kmr-verified.json` for rates and archive checks.
+`audit-kmr0.json`, `audit-kmr1.json` and
+`audit-kmr2.json` independently replay dev.
+Training excludes dev by source program.
+Locked test unused. 2026-12-27 Pacific.

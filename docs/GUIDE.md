@@ -612,6 +612,16 @@ fragment_run run "$dev" "$out/requests-dev.json" --slice all --attempts 100000 \
 fragment_run audit "$dev" "$out/requests-audit.json" "$out/requests-dev.json"
 ```
 
+For the [cheaper replay and the longer dev run](../hypotheses/traced-refining-examples.md#cheaper-backward-requests-also-transfer-to-dev),
+use a fresh output directory with the same explored
+rules. Add `--refine-joins` to **both** run commands
+above. Keep the training limit at 25k. Retain 100k
+on dev to reproduce the original answers, or change
+only its `--attempts` to `125000` for the higher
+solve rate. Use separate output names for the dev
+files and audit each. The longer run also returns
+more wrong answers.
+
 `--stream-by-id` reads just the request fields below. It
 numbers source IDs in order of first appearance, keeps
 variants of an ID together, excludes tuning and shuffles
@@ -1239,6 +1249,7 @@ for a historical replay.
 | [Removing the training square](../hypotheses/traced-learning-local-changes.md#learning-from-the-axes-misses-both-targets) | `wxz-results.json`, `wya-frozen.json`, `wya-results.json` | `wxz.py`, `wxzcheck.py`, `wya.py`, `wyacheck.py` |
 | [Asking for an argument](../hypotheses/traced-refining-examples.md#deferred-work-pays-for-a-longer-search) | `kmj-report.json`, `kmk-frozen.json`, `kmk-report.json` | `kmjvariant.py`, `kmjbuild.py`, `kmjentry.py`, `kmjgrid.py`, `kmkgrid.py` |
 | [Public replay of the index](../hypotheses/traced-refining-examples.md#the-public-command-also-pays-for-125k) | `kmp-frozen.json`, `kmp-report.json` | `kmpgrid.py` |
+| [Index on traced dev](../hypotheses/traced-refining-examples.md#cheaper-backward-requests-also-transfer-to-dev) | `kmr-frozen.json`, `kmr-verified.json` | `kmrgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

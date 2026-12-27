@@ -130,7 +130,9 @@ reaches 67.50% at the short reference budget. For repeated
 use or long searches compare to the [corrected learner](../hypotheses/traced-counterexample-teacher.md#what-changes-with-a-long-deployment-budget)
 at 69.50%. For learning from visible requests alone use
 [25k practice and 100k deployment](../hypotheses/traced-practice-horizon.md#functions-help-a-learner-trained-from-requests-alone-on-dev)
-at 64.50%. [Cutting that practice further](../hypotheses/traced-practice-horizon.md#the-savings-were-real-but-the-shorter-practice-lost)
+at 64.50% with the cheaper index, or [extend to 125k](../hypotheses/traced-refining-examples.md#cheaper-backward-requests-also-transfer-to-dev)
+for 64.94% if the extra errors are acceptable
+(19.06% to 20.11%). [Cutting that practice further](../hypotheses/traced-practice-horizon.md#the-savings-were-real-but-the-shorter-practice-lost)
 lost even with extra deployment search on excluded
 training groups. The budgets differ. See the [run guide and evidence index](GUIDE.md#resume-the-traced-learning-experiments).
 
@@ -143,7 +145,9 @@ every program on excluded training sources at the
 original limit. At 125k it raised 75.13% to 75.45%
 with both clocks covered. The [public repeat](../hypotheses/traced-refining-examples.md#the-public-command-also-pays-for-125k)
 saved 14.42% CPU and 12.28% elapsed at equal
-attempts, 8.83% and 7.47% at 125k.
+attempts, 8.83% and 7.47% at 125k. On dev the
+corresponding savings were 15.51% and 13.92% at
+100k, 6.15% and 6.03% at 125k.
 
 1. **How long should a problem wait?**
    [Keep the evaluations of functions on old inputs](../hypotheses/traced-unfinished-requests.md#public-retry-reproduces-the-decisions-and-pays-its-way)
