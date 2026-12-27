@@ -402,3 +402,72 @@ lacked both learned functions and real starting states.
   on excluded training sources would follow a
   reliable screen. No dev or locked test.
   Prefix `wpa`. 2026-12-27 Pacific.
+
+## An individual demonstration beats an unexpected combination on tune
+
+**The proposed selection rule missed.** Unexpected
+pairs gained 0.69 points at 100k but trailed
+the original at 10k. Random pairs tied shrinkage
+at 100k. The best result came from teaching only
+the first function of the selected combination.
+That comparison is exploratory.
+
+| Conditional prices on training tune | 10k | 4+ | 100k | 4+ | Wrong at 100k |
+|---|---:|---:|---:|---:|---:|
+| Original | 67.70% | 51.33% | 72.16% | 61.95% | 20.96% |
+| Unexpected pair | 67.35% | 50.44% | 72.85% | 62.83% | 19.59% |
+| Random pair | 67.35% | 51.33% | 72.51% | 62.83% | 20.27% |
+| First function alone | **68.38%** | **52.21%** | **73.20%** | **63.72%** | 19.93% |
+| Shuffled pair labels | 66.67% | 50.44% | 72.51% | 62.83% | 19.93% |
+| Shrinkage alone | 66.67% | 50.44% | 72.51% | 62.83% | 19.93% |
+
+An exercise was available for 98.88% of practice
+requests. 62.78% of draws produced a distinct valid
+pair. The selected exercise differed from random on
+68.72% of eligible requests. Selection did exploit
+the model. Mean logit adjustment for the intended
+actions fell from 0.97 to 0.11. All selected
+programs replayed independently, including the
+intermediate results. First-call training saved
+only 0.38% of search CPU at 100k before paying
+for the exercises. No cost claim.
+
+See `launch/play_pairs.py`, `launch/wpafit.py`,
+`launch/wpacheck.py`, `launch/wpagrid.py`,
+`practising-compositions.log`, `wpa-learning.json`,
+`wpa-problems.jsonl`, `wpa-replay.json` and
+`wpa-results.json` under
+`checkpoints/learning-value-20261221/`.
+2026-12-27 Pacific.
+
+### Can the learner just try a function on an old input?
+
+The first-call result still used the second
+function to choose what to practise. Avoid that
+work. The [similarity test](traced-first-prices.md#similarity-misleads-the-search)
+looked at functions before seeing when they were
+useful. Here the learner has already observed demand.
+
+* Use the other practice orders, with new generator
+  seeds one and two respectively. For each practice
+  request sample a compatible invention, bind its
+  arguments to input columns, run it, and accept
+  the first varying output distinct from the inputs.
+  Stop after six draws. No combinations or scoring
+  of potential exercises for this arm.
+* Retain the earlier weight, centering and duplication
+  of the single action. Compare to the original,
+  shrinkage alone, permuting these direct labels,
+  and the first-call control above with its original
+  selection. Preserve the learned vocabulary and
+  replay generated programs as before. Do not repeat
+  the two-call training rules that failed the screen.
+* Predict that direct training improves 100k by
+  0.50 points on average, with gains in both
+  orders, higher average 4+ and no mean loss at
+  10k. Require an average advantage over shrinkage
+  and shuffling at 100k. Apply the same criteria
+  to the exploratory first-call control and prefer
+  the cheap rule if both pass. Only then consider
+  a full cost test on excluded groups. No dev or
+  locked test. Prefix `wpb`. 2026-12-27 Pacific.
