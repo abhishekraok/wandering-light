@@ -1432,3 +1432,60 @@ answers. The original difference includes these costs.
   arbitrary programs is open. No new synthesis
   benchmark, dev or test. Prefix `wat`.
   2026-12-27 Pacific.
+
+## Can the learner predict its own answers about a new symbol?
+
+The [history basis](#predicting-future-answers-recovers-updates-that-a-single-answer-cannot)
+selects questions about what might come next. A
+second kind of sharing is possible. To process a
+new symbol x, the learner normally asks the
+teacher about many short sequences containing x.
+If two such answers differ by **twice** a third
+one on familiar symbols, try asking only for the
+independent answers.
+
+* Keep the original histories, continuations,
+  training alphabet and eligibility from `wax`.
+  Within each procedure take the table with
+  familiar symbols as rows and response functions
+  as columns. Start with the constant and the
+  symbol itself. In order of increasing surrounding
+  context length, retain each column linearly
+  independent of its predecessors. Fit exact
+  rational equations for all other columns.
+  Ask the teacher only for the retained entries
+  for new symbols. Require integer predictions
+  and reconstruct the **whole** machine before
+  evaluating any new sequences. No access to
+  fresh answers for learning which probes to use.
+* Compare to requesting the complete table, to
+  centering and sharing only identical variations,
+  to omitting the free symbol column, and to
+  sharing the basis across procedures. Also try
+  filling missing entries of the earlier
+  [centered unary program learner](#sharing-differences-improves-recovery-with-less-search)
+  from its successes, without consulting a
+  teacher on any new symbol. For that comparison
+  keep every previously fitted entry and all
+  synthesis work. Report within-procedure and
+  cross-procedure results separately.
+* Count individual new teacher queries per
+  symbol relative to acquiring every context,
+  including unsuccessful requests. Exclude the
+  common prior discovery costs. Report agreement
+  with the full responses wherever available
+  after freezing predictions. Require every
+  prefix on the original familiar, wider and
+  stress panels used in `way`. Include all
+  original varying scalar procedures in recovery
+  rates, including failures of initial discovery.
+  Do not equate query savings with time.
+* Predict at least 50% fewer new queries and
+  unchanged recovery through the wider panel
+  within procedures. Require agreement on the
+  stress recovery as well before pursuing a
+  public implementation. Expect less reliable
+  sharing across procedures and at least three
+  more points on wide without queries by filling
+  in missing programs. No dev or test. Prefix
+  `wav`. 2026-12-27 Pacific.
