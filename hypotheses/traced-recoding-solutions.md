@@ -158,3 +158,89 @@ the actual actions the current search selected.
   with search extended to cover both costs. Do
   not claim gains from tune alone. Prefix `res`.
   No dev or test. 2026-12-26 Pacific.
+
+## Masking internals loses to random thinning
+
+**The chosen-action rule fails.** On stack training
+tune its change averaged +0.11 points. Giving
+credit to the same number of randomly selected
+primitive occurrences did better. A simpler rule,
+one vote per distinct primitive in the expanded
+program, tied that random control at both caps
+while spending less. It fails the requirement to
+beat thinning.
+
+| Primitive credit | Lessons changed | Credit kept | 10k | 50k | 50k 4+ | Wrong 50k | CPU 50k | Elapsed 50k |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Expanded | 0% | 100% | 67.93% | 71.59% | 59.88% | 19.59% | — | — |
+| Chosen | 28.08% | 71.47% | 68.27% | 71.48% | 59.29% | 19.59% | +2.30% | +1.14% |
+| Random thinning | 28.31% | 71.58% | 68.50% | 72.51% | 61.95% | 19.13% | +1.73% | +1.51% |
+| One per primitive | 15.88% | 90.15% | 68.50% | 72.51% | 61.65% | 18.67% | −1.76% | −2.06% |
+| Coin | 13.92% | 85.85% | 68.38% | 71.94% | 60.77% | 19.47% | +1.19% | +0.43% |
+
+Each learner changes its own subsequent search.
+Shares are relative to expansion of **its own**
+submissions. Means over orders at equal attempts,
+time relative to the median whole job with expansion.
+By order the chosen rule changed solves by +1.37,
+−1.72 and +0.69 points averaging both caps. The
+one-vote rule changed them by +1.03, +0.52 and
++0.69. Its 10k changes in CPU and elapsed were
+−1.38% and −1.86%. No credit rule wins this screen.
+
+Verified every model and checked deployments by
+independent replay. See `launch/reslive.py`,
+`launch/resgrid.py`, `pay-for-decisions.log` and
+`res-stack.json`. 2026-12-26 Pacific.
+
+## Before counting solutions instead of uses
+
+A different question follows from the tie. **Should
+the teacher predict whether an operation is needed
+at all?** A single answer can use the same operation
+more than once. The search can usually reuse the
+result it found, and the function learner already
+counts programs containing a pattern. This suggests
+using the same rule for primitive operations.
+Related work in text classification distinguishes
+[event presence from frequency](https://cdn.aaai.org/Workshops/1998/WS-98-05/WS98-05-007.pdf).
+Here the events are decisions made by search.
+We selected this question after seeing tune.
+
+* Use one vote per primitive after expanding calls.
+  Keep the entire search and candidate process,
+  including the learned calls. Compare with the
+  ordinary frequency learner and a **new matched
+  control**. For each lesson draw as many primitive
+  occurrences as it has distinct primitive names,
+  uniformly without replacement, seeded by order.
+  The earlier random control matched the chosen
+  count, often removing a different amount. A
+  primitive can still receive multiple votes in the
+  new control. Compare on the same underlying training
+  streams. Decisions may diverge during practice.
+* Use fresh independent ungraded practice on the
+  complement of each generating-program fold,
+  the usual three orders, 25k and deployment on
+  the excluded generators at **100k**. Include
+  all costs and repeat checks above. Give the
+  frequency and sampled controls 105k, 110k, 125k,
+  150k then doubling as necessary to cover both
+  median costs. Check one more rung at margins
+  under 1%. Compare solves, 4+, errors, CPU and
+  elapsed and report by order. The registered
+  threshold here is half a point above frequency
+  with a positive lower paired bound by source,
+  4+ ahead and a positive change against matched
+  sampling. No dev without a separate decision.
+* For a test independent of the stack selection,
+  use the same credit choices on the successful
+  practice chains of the [typed list comparison](traced-compressing-requests.md#sharing-symbols-helps-on-typed-lists).
+  Keep its earlier split, orders, 1024 calls,
+  parsed relationships and estimator. Relearn all
+  three policies. Check how often the rule changes
+  a lesson. Require the same solve and interval
+  thresholds and positive direction against sampling
+  for evidence of transfer. Check errors where there
+  are separate grading examples. Prefix `dpc`.
+  2026-12-26 Pacific.
