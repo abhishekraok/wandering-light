@@ -436,3 +436,93 @@ again among pairs that both solve.
   [practice comparison](traced-practice-horizon.md).
 * No new search, dev or test. Use audited
   `arr` deployments. Prefix `nem`. 2026-12-27 Pacific.
+
+## Calls save search where they appear and cost search elsewhere
+
+![Proposals and executions saved when the same computation wins](../reports/learning-value-20261221/where-shortcuts-pay.png)
+
+**The aggregate prediction failed.** Both learners
+found exactly the same correct computation on
+60.24% of held-out training requests. The library
+shortened these descriptions by 9.34% [8.40%,
+10.30%] but the savings in executions were only
+1.25% [−5.60%, 8.03%]. Proposals increased by
+1.21% [−5.79%, 8.36%]. Both estimates changed
+sign across orders.
+
+| Correct expanded program | Request share | Proposals saved | Executions saved | Search CPU saved |
+|---|---:|---:|---:|---:|
+| Same, uses a call | 16.06% | 45.17% | 47.78% | 46.35% |
+| Same, no call | 44.18% | −30.86% | −27.18% | −25.67% |
+| Same, pooled | 60.24% | −1.21% | 1.25% | 0.86% |
+| All requests including failures | 100.00% | 1.27% | −0.50% | 2.59% |
+
+For the first two rows the execution effects
+kept their signs in every order. The intervals
+are [38.69%, 56.83%] and [−34.46%, −21.28%].
+Even if a submitted program never mentions a
+new function, the search had to consider them.
+The two learners also fit different prices.
+Neither row isolates the cost of adding functions
+at fixed prices. The [single removal](#a-replaceable-call-can-still-avoid-substantial-work)
+comes closer, but selects a call that was used.
+
+### Where the overall difference came from
+
+Each entry measures savings relative to **all**
+work under prices alone. Columns add up to the
+last row above, up to rounding.
+
+| Outcome | Request share | Proposals | Executions | Search CPU |
+|---|---:|---:|---:|---:|
+| Same, uses a call | 16.06% | 3.62% | 3.19% | 3.16% |
+| Same, no call | 44.18% | −3.87% | −2.97% | −3.00% |
+| Both solve differently | 11.84% | 1.62% | 0.98% | 1.19% |
+| Only with functions | 3.05% | 2.19% | 2.00% | 2.06% |
+| Only with prices alone | 1.72% | −0.62% | −1.89% | −1.26% |
+| Neither solves | 23.15% | −1.67% | −1.81% | 0.44% |
+
+Overall execution savings have interval [−3.34%,
+2.43%], search CPU [−0.20%, 5.46%]. The
+[whole-job comparison](traced-practice-horizon.md#practice-without-any-solution-metadata-beats-longer-search)
+supports the library for solves. There is no
+clear overall execution saving. See `launch/nem.py`,
+`nem-stream.log`, `nem-report.json` and
+`launch/plot-where-shortcuts-pay.py`. 2026-12-27 Pacific.
+
+### Can the learner foresee the cost of offering its inventions?
+
+Before deciding whether to change the search,
+ask how much choosing between the two archived
+policies could buy. Use the same held-out training
+records. Keep both at 100k. This is a diagnostic
+with the price-only model supplied for free.
+It does not fund training both policies.
+
+* Use the fitted library policy to estimate the
+  probability mass on invented actions for this
+  request. Compare to the mass without seeing
+  examples. Use the library if the mass rises or
+  stays flat. Also check the same rule on the
+  most probable invention and a milder rule that
+  keeps the library above half its prior mass.
+  No tuning from these records. Compare each to
+  always using the library and to a random choice
+  at the same rate in each practice order and fold.
+* Predict higher call use in the selected requests,
+  **and** a greater solve advantage of the library.
+  Report paired changes on all requests including
+  solve, 4+, wrong, search CPU and executions.
+  Check an unavailable rule that sees whether the
+  eventual answer uses a call, and an optimistic
+  bound that chooses a correct learner if available
+  and otherwise breaks ties on search CPU.
+* Consider a one-policy experiment on tune only
+  if a feasible rule saves at least 3% search CPU
+  with less than 0.25 points lost overall and at
+  4+, or improves solves by 0.25 points with no
+  4+ loss and no extra search CPU. Require better
+  solves than random mixing as well. Retain a
+  separate test of using a call versus gaining
+  from one even if the screen fails. No new
+  search, dev or test. Prefix `nen`. 2026-12-27 Pacific.

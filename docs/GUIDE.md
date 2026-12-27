@@ -1359,6 +1359,8 @@ for a historical replay.
 | [Removing calls from new combinations](../hypotheses/traced-need-for-an-invention.md#the-same-new-combinations-can-also-cause-errors) | `nek-effects.json` | `nek.py` |
 | [Savings by price policy](../hypotheses/traced-refining-examples.md#request-specific-prices-make-more-work-avoidable) | `tlm-report.json` | `tlmgrid.py` |
 | [Verified learner with both scheduling changes](../hypotheses/traced-refining-examples.md#both-scheduling-changes-pay-for-the-verified-learner) | `tlv-report.json` | `tlvgrid.py` |
+| [Invented exercises](../hypotheses/traced-practising-on-new-inputs.md#the-single-call-gain-disappears-on-the-other-orders) | `wpa-results.json`, `wpb1-results.json`, `wpb2-results.json` | `play_pairs.py`, `wpagrid.py`, `play_direct.py`, `wpbgrid.py` |
+| [Work saved on identical programs](../hypotheses/traced-need-for-an-invention.md#calls-save-search-where-they-appear-and-cost-search-elsewhere) | `nel-report.json`, `nem-report.json` | `nel.py`, `nem.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
