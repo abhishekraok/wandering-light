@@ -1259,6 +1259,7 @@ for a historical replay.
 | [Forecasting losses after withdrawal](../hypotheses/traced-need-for-an-invention.md#predicting-the-loss-from-practice-alone) | `nep-ranks.json`, `nep-effects.json` | `nep.py` |
 | [Choosing an exam from the pupil’s own programs](../hypotheses/traced-choosing-demonstrations.md#the-exam-helps-inventions-on-average-but-loses-on-missing-basics) | `exh-report.json`, `exi-report.json`, `exi-frozen.json` | `exhdesign.py`, `exigrid.py`, `exicheck.py` |
 | [Learning a hidden function through the programs that call it](../hypotheses/traced-learning-from-callers.md#matching-average-recovery-without-intermediate-answers) | `clf-report.json`, `clg-report.json`, `clh-report.json`, `cli-disjoint.json` | `clasketch.py`, `cle.py`, `clfnative.cpp`, `clfgoal.py`, `clfcheck.py`, `cli.py` |
+| [Trying the reconstructed functions on ordinary requests](../hypotheses/traced-learning-from-callers.md#the-recovered-library-retains-less-than-half-the-gain-on-ordinary-synthesis) | `clj-frozen.json`, `clj-report.json` | `cljprep.py`, `cljstudent.py`, `cljgrid.py`, `cljread.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

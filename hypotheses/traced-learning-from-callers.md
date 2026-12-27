@@ -364,3 +364,106 @@ request. Use the normal evaluator after submission.
   to pursue the comparison at covered cost and on
   different orders. No dev or locked test.
   Prefix `clj`, 2026-12-27 Pacific.
+
+## The recovered library retains less than half the gain on ordinary synthesis
+
+When the pupil must write the whole program,
+the reconstructed functions retain **42.31%**
+of the gain over transferring prices alone. The
+point estimate is positive and uncertain. Stop
+before extra orders or a cost-matched deployment.
+The comparison is on excluded training sources
+with equal 125k proposal limits. The pupil saw
+no sketch at deployment.
+
+| Library with the same prices | Solved | 4+ | Wrong | Change over prices, points |
+|---|---:|---:|---:|---:|
+| None | 74.33% | 59.41% | 19.19% | — |
+| Reconstructed | 74.87% | 59.83% | 18.41% | +0.54 [−0.14, 1.22] |
+| Original definitions of reconstructed names | 75.45% | 60.96% | 17.92% | +1.12 [0.35, 1.92] |
+| Full original set | 75.60% | 61.38% | 18.02% | +1.27 [0.40, 2.15] |
+
+* The pupil submitted implementations for
+  68.75% of the names. A correct implementation of
+  those names could preserve much of the teacher's
+  advantage. The pupil used its own versions in
+  32.64% of answers relative to all requests.
+  Among wins over prices alone, 89.66% combined
+  a learned function with another operation.
+  Source-paired 95% intervals combine the folds
+  within the first presentation order.
+* In CPU and elapsed seconds summed over the folds,
+  deployment took 98.18 and 13.69 for the pupil,
+  103.22 and 14.33 for prices only. Preparing the
+  transfer took 0.95 and 1.05, and reconstructing
+  functions took another 19.71 and 20.35 in serial
+  jobs. Common practice cost 63.15 and 10.22.
+  The small deployment saving cannot pay for
+  one transfer here.
+* An import error stopped the first coordinator
+  before launch. The first comparison of the full
+  original library expected a field absent on
+  abstentions. Matched its presence and value when
+  present, then continued from the completed jobs.
+  The full library reproduced every original
+  program, action path, charge and grade. The
+  independent grader agreed for every arm.
+
+See `launch/cljprep.py`, `launch/cljstudent.py`,
+`launch/cljgrid.py`, `launch/cljread.py`,
+`return-to-synthesis.log`, `back-to-synthesis.log`,
+`transfer-on-new-requests.log`, `clj-frozen.json`,
+`clj-report.json` and `clj-results.log`.
+2026-12-27 Pacific.
+
+## Before repairing a stream of incomplete programs
+
+A different application gives the pupil a familiar
+component with an unknown implementation in each
+new program. Can learning from earlier **whole
+programs** pay for itself in this setting? A name
+can recur. A program that worked in one context
+can also be wrong in another. The pupil never sees
+the correct implementation or a local example.
+
+* Start from the first order of the same frozen
+  125k excluded-source searches. Use only returned
+  programs with exactly one learned invocation,
+  below a further operation. Hide that component,
+  retain the rest, supply an opaque name within
+  its library, the signature and the original
+  visible examples. No selection by grades. Keep
+  one deterministic request per generating source.
+  Record coverage over all the training requests.
+  The solver receives no source IDs. Freeze one
+  collection, shuffle in orders 71 through 73.
+* Compare independent synthesis, reuse of previously
+  submitted components most recent first, and
+  reuse with extra constraints. Try an old answer
+  only for the same name and only adopt it if the
+  completed program fits every visible example.
+  In the last arm, if no answer works, require the
+  new search to fit past calls too, current examples
+  first and recent examples until the capacity of
+  16. Also try reuse after shuffling names within
+  fold and signature, preserving frequencies.
+* Use ordinary initial operations at common prices
+  with 25k proposals per request and the first
+  passing result. No tests from the grader in the
+  learner. Count only whole programs matching
+  the visible pairs as submissions. Independently
+  grade on the original held-out examples. Compare
+  medians including loading, learning, inference,
+  screening and saving in fresh jobs with warm
+  libraries. The supplied incomplete programs are
+  external inputs. The experiment cannot show a
+  gain on ordinary solve rate.
+* Expect reuse to save at least 10% on both CPU
+  and elapsed and gain two points, with a positive
+  change over independent synthesis in each order
+  and better mean recovery than the shuffled-name
+  control. If either reuse rule clears these tests,
+  compare to spending those savings on independent
+  search. Record the accuracy of the original
+  programs on this subset for context. Prefix
+  `clk`, 2026-12-27 Pacific.

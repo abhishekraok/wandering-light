@@ -218,8 +218,10 @@ Extending to 500k there did not buy more solves.
    teachers, 75.12% versus 75.85%. [Learning a hidden function from its callers](../hypotheses/traced-learning-from-callers.md#matching-average-recovery-without-intermediate-answers)
    recovered 55.90% with final answers alone,
    matching the average with internal answers
-   revealed. Check transfer to ordinary synthesis
-   without providing partial programs on new tasks.
+   revealed. [Using the recovered library on new questions](../hypotheses/traced-learning-from-callers.md#the-recovered-library-retains-less-than-half-the-gain-on-ordinary-synthesis)
+   reached 74.87% against 74.33% with the same
+   prices alone. The gain is uncertain and too
+   small to justify the cost of reconstruction.
    [Teaching across languages](../hypotheses/traced-teaching-between-machines.md#a-course-pays-for-itself-on-one-translation-job)
    raised translation of compatible Python
    chains from 16.74% to 55.55% with 20.02% less
