@@ -300,3 +300,38 @@ its new decisions are just as bad.
   paying scheduler and compare against simply retrying
   more questions. No dev or test. Prefix `ug` under
   the same evidence directory.
+
+## How many updates is it worth waiting?
+
+Before measuring delay, 2026-12-26 Pacific. The final
+batch need not be available when an answer is wanted.
+When experience doubles, the solver can reconsider
+earlier misses. It might also have learned a useful
+idea halfway through and lost it by the final update.
+
+* Reconstruct each intermediate snapshot on the same
+  25k trajectories, first for the full batch, then
+  one request per generating group. At each checkpoint,
+  retry every deferred question seen to date at 25k,
+  using only original submissions for subsequent updates.
+  Check native attempts and decisions against the
+  previous final retry and the recorded arrival control.
+  Freeze selections before independent grading.
+* Compare one retry at the next, second or third update
+  with waiting for the end. Clamp to the final update
+  including the last partial batch. Also measure taking
+  the first fit when trying again at **every** update.
+  Report total work in attempts, the share of misses
+  ever solved, incorrect early fits, and which solves
+  disappear by the end. Report 4+ and early vs late
+  requests. Pair by source and keep orders together.
+* Predict the next update retains half the gain and
+  the second at least 75%. To try a live schedule with
+  limited delay require at least 75% retained and a
+  positive paired lower bound vs no retry on both
+  workloads. For trying every update require an extra
+  half a point overall against waiting to the end
+  and at most 10% extra whole-job attempts on both
+  workloads. Before recommending a method measure both
+  clocks against the other live learners. Evidence
+  prefix `aging` in the same directory. No dev or test.
