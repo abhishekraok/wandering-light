@@ -123,3 +123,71 @@ Use the same archived predictions, training and folds.
   If this passes try the actual extra inputs on tune.
   No solve claim. See `lms` under the same directory.
   2026-12-26 Pacific.
+
+## Expensive steps are harder to identify
+
+**The candidate menu contains useful work. Choosing
+it is difficult.** For late answers, substituting the
+right calculations from the menu could save 20.70%
+of the price of the recorded expression. The learned
+predictions save 4.81%. No rule reached the cutoffs.
+Stop predicting the extra inputs from the question alone.
+
+| Correct programs | Frequency | Cheapest | Learned | Frequency × savings | Learned × savings | Whole menu |
+|---|---:|---:|---:|---:|---:|---:|
+| All | 4.78% | 6.87% | 6.85% | 3.63% | 6.53% | 18.48% |
+| Absent | 5.77% | 7.80% | 7.52% | 4.36% | 6.86% | 21.36% |
+| 4+ | 3.69% | 6.10% | 7.29% | 3.22% | 7.74% | 23.84% |
+| Late | 4.55% | 3.97% | 4.81% | 3.77% | 4.56% | 20.70% |
+| Late and absent | 4.52% | 3.96% | 4.78% | 3.73% | 4.52% | 20.63% |
+
+Mean fraction of expression price saved. Whole menu
+gives credit to every eligible recipe regardless of
+the limit of four. No checks on the values the recipes
+return yet. See `launch/lms.py`, `lms-analysis.log`
+and `lms-results.json` in the same directory.
+2026-12-26 Pacific.
+
+## Before letting each computation show its results
+
+Can running a calculation help it identify when to
+offer its output? An [earlier predictor](traced-learning-input-dependencies.md#comparing-cheap-prices-inside-search)
+adjusted priorities across the entire chart. Here
+we select a small collection of calculations before
+search, and learn from competing proposals on the same
+problem. The program is one source of evidence and
+the values it returns are another.
+
+* Freeze the same practice data, predictions and
+  price diagnostic as above. Shortlist up to 16
+  grounded calculations by learned probability after
+  the type check. Compute their results on shown
+  examples. Remove failures, inconsistent types,
+  constants, replays of existing inputs and exact
+  target columns. A direct match is a different
+  mechanism. Check the batched evaluator against
+  individual calls, including failures.
+* Fit one binary classifier shared across recipes to
+  predict membership in the practice expression, using
+  only each proposal's values and the displayed goals.
+  Compare variation, equality patterns and the same
+  relations as the existing solver. Include deviations
+  from the average proposal. Use ridge logistic
+  regression with penalty 16. No recipe identity or
+  position. Teach from every practice submission with
+  surviving proposals, including no matches.
+* Reorder at test time by adding these log odds to
+  the recipe score. Compare using the value scores
+  alone, permuting them within each request and just
+  filtering invalid proposals. Also compare to the
+  first four under the old rankings. Hold out the
+  generating programs as before. Prefer combined
+  predictions, then values alone. Advance to a live
+  test only for at least 5% savings on both absent
+  and late answers, with at least 20% relative gains
+  over filtering and the better earlier signal on
+  both, and above shuffled values. This is a test
+  of prediction only. Charge for learning and for
+  the extra calculations before making any efficiency
+  claim. Prefix `lmp`. No fresh dev or test searches.
+  2026-12-26 Pacific.
