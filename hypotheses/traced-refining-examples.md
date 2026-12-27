@@ -746,3 +746,40 @@ See `launch/kmrgrid.py`, `transferring-the-index.log`,
 `audit-kmr2.json` independently replay dev.
 Training excludes dev by source program.
 Locked test unused. 2026-12-27 Pacific.
+
+### Does the same change help a verified solver?
+
+A learner that uses feedback can afford a longer
+deployment by making [one practice pass](traced-counterexample-teacher.md#repeated-timings-confirm-the-single-pass-at-50k).
+It uses a different backward procedure, written
+by hand. Does it also benefit from learning which
+executions can be deferred? Here the index is
+built online during each search. The trained
+word prices and functions are unchanged.
+
+* Start with that exact learner on excluded
+  training sources. Refit on each complement,
+  **100k practice**, 10% backward steps, lifted
+  vocabulary, cache and delay. Use the original
+  first verified programs, with and without
+  `--refine-joins` throughout. Check practice,
+  fitted weights, first submissions and attempts
+  against the archive at the original deployment
+  limit **400k**. Audit independently.
+* Measure the cost of learning and deploying once
+  with warm native code. Repeat in rotating order,
+  sum across folds, take medians of complete bills
+  on both CPU and elapsed. Try spending the
+  savings on 500k, then 600k, 700k and 800k until
+  the first exceeding either clock. If 500k costs
+  too much try 450k. Choose by cost before grades.
+  Report coverage by repetition as well. The
+  reference here is the single verified pass itself,
+  a tighter budget than corrected practice.
+* Predict smaller savings than with learned
+  backward steps. For a dev transfer require at
+  least 0.20 points overall, positive 4+, and
+  a positive lower paired 95% bound on excluded
+  sources. A tie in solves with lower costs at
+  equal limits still measures an efficiency gain.
+  No locked test. Prefix `kvs`. 2026-12-27 Pacific.

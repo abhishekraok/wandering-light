@@ -531,3 +531,36 @@ See `launch/knb.py`, `knb-rules.json` and
   controls, before implementing a paid version.
   No dev or locked test. Prefix `knc`.
   2026-12-27 Pacific.
+
+## Votes on a known answer overstate what search can gain
+
+**Stop here.** Even allowing the solver to pick a
+correct answer whenever it had one, votes for a missing
+argument recovered only 0.34% of all tune requests at
+10k, and 0.00% at 100k. Selecting the cheapest answer
+did just as well. Simply proposing the target tied
+both. Shuffling the rules recovered 0.00% throughout.
+
+| Original limit | Original solve | Extra solves, votes | Extra solves, 4+ | Extra wrong | Additional VM executions |
+|---|---:|---:|---:|---:|---:|
+| 10k | 67.70% | 0.34% | 0.88% | 1.72% | 398.73% |
+| 100k | 72.16% | 0.00% | 0.00% | 0.34% | 320.49% |
+
+The program bank left after failure is a different
+population from the arguments of known solutions.
+Exposing every deferred column was expensive even
+as a diagnostic. Every alternative matched all shown
+examples, so the extra errors are generalization
+failures. No answer list saturated. The target control
+used the same eligible argument slots as the learner,
+a narrower comparison than on the stored proofs.
+
+Froze each menu on visible examples before scoring.
+Independently checked original programs, work and
+grades against `kmf` on every request. See
+`launch/kncnative.py`, `launch/kncbuild.py`,
+`launch/knc.py`, `launch/knccheck.py`,
+`knc-votes.json`, `knc-target.json`,
+`knc-shuffle.json`, `knc-report.json` and
+`voting-on-actual-searches.log`. No deployment
+speed claim. Training only, 2026-12-27 Pacific.
