@@ -136,20 +136,21 @@ reproduced the archived programs and grades.
 
 1. **When is another try useful?** A later learner
    [solves earlier misses](../hypotheses/traced-unfinished-requests.md#transfer-survives-removing-relatives-the-scheduling-win-does-not)
-   more often on a batch of unrelated requests, yet
-   the extra search erases the fixed-cost win. Compare
-   [delay to the next update](../hypotheses/traced-unfinished-requests.md#how-many-updates-is-it-worth-waiting)
-   and [using these answers for more learning](../hypotheses/traced-unfinished-requests.md#can-the-work-that-finishes-one-batch-also-teach-the-next).
-   Keep changing the model separate from spending
-   another budget. On [typed lists](../hypotheses/traced-unfinished-requests.md#does-delaying-hard-requests-transfer-to-another-machine)
-   every submission can be checked completely.
-2. **What transfers between skills?** The same solver
-   [improves on non-list outputs after list practice](../hypotheses/traced-remembering-skills.md#practising-the-other-subject-helps-on-return).
-   Use [the two-way intervention](../hypotheses/traced-remembering-skills.md#before-separating-prices-from-inventions)
-   to localize this. Then compare the same amount
-   of additional practice on the original subject.
-   Hold update timing fixed to separate the effects
-   of novel skills, additional training and order.
+   more often on unrelated requests, yet the extra
+   search erases the fixed-cost win. [Two updates](../hypotheses/traced-unfinished-requests.md#waiting-two-updates-retains-most-of-the-improvement)
+   retain about 85% of the improvement. Compare
+   [learning from the harder answers](../hypotheses/traced-unfinished-requests.md#before-paying-for-the-second-pass-on-fresh-generators)
+   with spending the same amount on one pass. Include
+   the cost and accuracy of later deployments.
+2. **Can two learners share what they learned?** The
+   [effect of a new subject](../hypotheses/traced-remembering-skills.md#a-new-subject-helps-through-both-prices-and-functions)
+   involves both primitive prices and functions. With
+   [equal amounts of practice](../hypotheses/traced-remembering-skills.md#switching-subjects-helps-but-so-does-staying)
+   neither switch clearly beats staying. Try
+   [combining statistics](../hypotheses/traced-merging-skills.md)
+   from independently trained learners. Compare
+   full memory with just their exported functions
+   and test both against interleaving.
 3. **What should the learner remember?** The
    [mean built from an earlier function](../hypotheses/traced-inventing-small-functions.md#a-learner-builds-an-integer-mean-and-uses-it-on-a-new-question)
    is a real example of composed reuse. The incremental

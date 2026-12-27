@@ -232,3 +232,48 @@ when the required answer has a different type.
   covering both clocks before a fixed-cost claim.
   No dev or test. Evidence prefix `bd` in the same
   directory. 2026-12-26 Pacific.
+
+## Switching subjects helps but so does staying
+
+![Transfer after equal blocks of practice](../reports/learning-value-20261221/return-to-practice.png)
+
+**Both switches help on the original subject. Neither
+clearly beats adding as much fresh practice on that
+subject.** Practising lists (A) had the higher point
+estimate both times. Both intervals for switching
+versus staying include zero. Keep a mixture for a
+general workload. This experiment gives no reason
+to switch subjects deliberately.
+
+| Test | Compare after a common start | Reference | New | Change in points | 4+ change | Wrong change |
+|---|---|---:|---:|---:|---:|---:|
+| Other outputs | BA vs B | 72.94% | 74.46% | +1.51 [0.73, 2.31] | +1.88 | −0.99 |
+| Other outputs | BB vs B | 72.94% | 73.73% | +0.78 [0.03, 1.61] | +0.89 | −0.52 |
+| Other outputs | BA vs BB | 73.73% | 74.46% | +0.73 [−0.08, 1.54] | +0.99 | −0.46 |
+| Lists | AB vs A | 69.79% | 70.68% | +0.88 [0.07, 1.74] | +0.53 | +0.48 |
+| Lists | AA vs A | 69.79% | 71.38% | +1.58 [0.56, 2.66] | +2.31 | −0.07 |
+| Lists | AB vs AA | 71.38% | 70.68% | −0.70 [−1.73, 0.33] | −1.78 | +0.55 |
+
+* BA minus BB was +0.61, +0.61 and +0.96 points
+  in the three orders. AB minus AA was −0.55,
+  −0.66 and −0.88. Each order uses the same held-out
+  generators, which limits what that agreement says.
+  Whole-job CPU and elapsed rose 10.03% and 6.84%
+  for BA relative to BB. AB used 8.49% less CPU and
+  6.84% less elapsed than AA. A sizeable part of the
+  cost difference occurs at deployment.
+* Across subjects, interleaving scored 73.02%, BA
+  72.80% and AB 72.58%. The changes from BA and AB
+  to interleaving were +0.21 [−0.34, 0.77] and +0.44
+  [−0.10, 0.99]. On lists alone AB minus BA was
+  −0.04 [−0.94, 0.86] and on other outputs −0.38
+  [−1.09, 0.32]. The earlier order difference did
+  not repeat here. Exposure, block size and the
+  presence of related requests changed together.
+* Checked exclusion by generator, actual search order,
+  prefix state, updates, call prices, model arrays
+  and independent grades. No interrupted stages.
+  `launch/balanced.py`, `practice-quantity.log`,
+  `bd-results.json`, `launch/plot-return-to-practice.py`.
+  See the next question on [independent learners](traced-merging-skills.md).
+  2026-12-26 Pacific.
