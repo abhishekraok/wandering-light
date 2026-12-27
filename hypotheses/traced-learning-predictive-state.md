@@ -824,3 +824,80 @@ Interpolation by itself gives poor evidence.
   operations, test whether a nonlinear readout
   learned by program search can do more.
   Prefix `wsz`. 2026-12-27 Pacific.
+
+## Most transferred Python answers appear to use length
+
+**40.00% of the Python procedures passed all fresh
+checks with a linear readout of stack computations.**
+The same procedures passed with just the current
+answers. Every improvement over a single affine
+coordinate involved a transformation of length.
+The cross-language advantage of the extra
+predictions is 0.00 points.
+
+| Information available | Numeric inputs | Text or bytes | Python combined | Stack procedure splits |
+|---|---:|---:|---:|---:|
+| Copy a current answer | 8.73% | 14.06% | 10.53% | 0.00% |
+| Linear function of length and sum | 17.46% | 17.19% | 17.37% | 9.68% |
+| One quantity with scale and offset | 23.81% | 25.00% | 24.21% | 17.20% |
+| Combine current answers | 35.71% | 48.44% | 40.00% | 27.96% |
+| Also use predictions | 35.71% | 48.44% | 40.00% | 28.49% |
+| All state on random histories | 35.71% | 48.44% | 40.00% | 28.76% |
+
+* Each rate requires passing the extra checks and
+  every fresh prefix including the stress panels.
+  The Python target pool includes intermediate
+  steps of chains. Related expressions such as
+  length, double length and the square of double
+  length each receive credit. The query subset
+  for the current answers used 77.08% of the
+  Python fitting queries and achieved the same
+  rates. Random histories are competitive.
+* Checking helped greatly on the independent
+  histories chosen to span the state. On Python,
+  100.00% interpolated the lesson, of which only
+  40.00% passed all tests. After the extra checks,
+  41.58% were accepted with 96.20% confirmation.
+  On stack, acceptance fell from 95.16% to 29.03%
+  and confirmation rose from 29.94% to 98.15%.
+  Neither lost any correct predictions. With
+  double the random histories on Python, fits
+  alone reached 98.70% confirmation.
+* By domain, 100.00% of accepted numeric Python
+  readouts passed, against 91.18% on text and
+  bytes. A rare suffix and trimming spaces were
+  missed. No claim of reliable equivalence on
+  untested inputs.
+
+See `launch/wszt.py`, `launch/wszcheck.py`,
+`wsz-learn.log`, `wsz-frozen.json`,
+`wsz-grade.log` and `wsz-results.json`.
+2026-12-27 Pacific.
+
+### Before testing what remains after simple statistics
+
+This is a **post hoc explanation** picked after
+seeing the successes. Can a small fixed menu
+account for the whole effect on Python? Compare
+a constant, length, its square and its parity,
+then add the sum, its square and its parity.
+Use the archived spanning histories, extra
+checks and grading streams. Include length and
+sum alone as an exact replay control. Compare
+with a combination of the original answers and
+with all predictions on both machines. Predict
+at most two points unique to the learned state
+on Python but at least five on the stack.
+
+Separately, change only the contents of the
+inputs, keeping their lengths fixed. Look for
+variation within a length among outputs on
+the fresh test sequences. Report solutions
+with observed variation as percentages of
+all procedures, and also conditional on such
+variation. Restrict this diagnostic to teachers
+defined everywhere on the panel. Check results
+on a second fresh panel as well. An absence of
+observed variation is no guarantee of invariance.
+No further learning from the programs inspected.
+Prefix `wsq`. 2026-12-27 Pacific.
