@@ -136,3 +136,29 @@ search. See `launch/kmesrc.py`, `launch/kmeentry.py`,
   the cheaper baseline longer search, then measure
   on held-out sources with practice included.
   Prefix `kmf`. 2026-12-27 Pacific.
+
+## Changing the order makes no difference to solves
+
+**Leave ties alone.** All ordering rules and the
+recording and plain controls solved 67.70% at
+10k and 72.16% at 100k on training tune. At 4+
+these were 51.33% and 61.95%. Preferring many
+routes changed the attempt charge on 9.97% and
+15.12% of requests but changed no submission.
+Even shuffling the counts within a layer changed
+programs on only 0.34% of questions. The sign of
+the earlier preference signal mattered little once
+we actually used it to choose what to expand.
+
+At 10k the primary ordering used 4.47% more
+deployment CPU and 3.15% more elapsed time.
+At 100k it used 1.60% and 1.53% less. Single
+timings. Neither reversing, shuffling nor tracking
+only the presence of another derivation saved
+10% on either clock. No timing repeats or held-out
+transfer. The recording control reproduced the
+plain solver's programs and work and every
+independent grade agreed. See `launch/kmfsrc.py`,
+`launch/kmfentry.py`, `launch/kmfgrid.py`,
+`support-for-a-computation.log` and
+`kmf-report.json`. 2026-12-27 Pacific.

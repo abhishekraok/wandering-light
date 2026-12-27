@@ -660,3 +660,27 @@ Keep the locked test closed.
   and a different compute allowance.
 
 Prefix `kmr`. 2026-12-27 Pacific.
+
+### Savings with different backward rules on tune
+
+**The same change saves work even without a
+learned policy.** At 100k on training tune the
+untrained solver with handwritten joins used 8.72%
+less CPU and 6.95% less elapsed time on deployment.
+Refining still helps with learned prices, and also
+when the backward search runs early. All programs,
+attempt charges and independently checked grades
+agreed at the same cap.
+
+| Menu | Solved | Calls saved | Search CPU saved | CPU saved | Elapsed saved |
+|---|---:|---:|---:|---:|---:|
+| Handwritten with fixed prices | 69.07% | 16.33% | 12.38% | 8.72% | 6.95% |
+| Handwritten with learned prices and functions | 72.16% | 19.01% | 14.98% | 10.81% | 10.37% |
+| Learned, with an early check | 70.79% | 18.57% | 19.30% | 12.58% | 13.68% |
+
+These are deployment medians over three rotated
+orders, including startup. The learned policy
+was frozen. Comparing across rows would leave
+out practice cost. See `launch/kmqgrid.py`,
+`broader-prefix-search.log` and `kmq-report.json`.
+2026-12-27 Pacific.

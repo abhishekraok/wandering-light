@@ -294,3 +294,67 @@ a crossed pair had incorrectly invalidated the
 other pairs. Propagating errors per pair restored
 the original answers on every diagonal. No tune
 or dev calls. 2026-12-27 Pacific.
+
+## Before learning when a backward step should say nothing
+
+An operation can be invertible on **part** of a
+request. Knowing the smaller of two numbers and
+one operand sometimes determines the other. When
+it does not, an equality check on that example can
+reject the very operand we want. Can the solver
+learn to leave a hole there? This draws on [witness
+functions in FlashMeta](https://www.microsoft.com/en-us/research/wp-content/uploads/2018/01/oopsla2015-flashmeta.pdf)
+and [forward and backward abstract interpretation](https://arxiv.org/abs/2304.10768).
+Here all the rules come from probing a machine.
+They can miss real solutions. A proposed match
+still needs an exact forward check.
+
+* On the [earlier self-generated inputs](traced-learning-without-requests.md),
+  choose a single operation or the identity to
+  propose the unknown argument of a binary action,
+  given the known one and the target. Use both
+  directions. If its proposal fails to produce the
+  target, ask for no match on this example. On a
+  success try to **refute uniqueness**. Learn a
+  cheap change to the proposed argument that
+  sometimes yields a different valid answer.
+  When this happens do not constrain this example
+  either. Use at most two unary operations as
+  independent challenges. No human choice of
+  challenge per operation.
+* Select on the first exploration pool. Require
+  at least 95% original-operand precision among
+  predictions with at least 10% correctly recovered
+  on both first and second pools. Check on a third
+  disjoint exploration. Include the weaker rule
+  using the proposal with a forward check but
+  no challenge. Track disagreements where a
+  different proposal was also valid. Leave the
+  old inverse menu in place.
+* On the earlier inlined verified mining paths
+  require a missing direction at the root in
+  the sense that no old direction was present.
+  Require the actual unknown column to satisfy
+  all active constraints with **at least two**
+  examples constrained. If there are different
+  directions, take the union of successes.
+  Compare requiring every example constrained,
+  removing the challenges, and permuting rules
+  between operations of the same signature.
+  Report coverage with a computed argument and
+  specifically a computed **unknown**. Also
+  report whether each observed operand can
+  be singled out among cyclic shifts of itself.
+* Pursue a real lookup test with at least two
+  points of new coverage overall or four on
+  4+ with a computed unknown, beating the
+  shuffled rules. A gain over all examples
+  constrained tests the value of missing
+  information. Check the role of challenging
+  uniqueness separately. Require 90% original
+  operand precision on fresh explorations across
+  predictions to proceed. No fitting on actual
+  tasks, no access to dev or the locked test.
+
+Private prefix `kna` in the same directory.
+2026-12-27 Pacific.
