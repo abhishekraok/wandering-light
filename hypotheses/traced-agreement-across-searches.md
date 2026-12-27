@@ -347,3 +347,54 @@ other requests or a model of the language.
   price decisions made on archived answers, including
   the earlier double-cost rule. No dev or test.
   Prefix `ri`. 2026-12-26 Pacific.
+
+## A visible measure of ambiguity improves the decision
+
+**The primary screen passed at equal cost.** With
+one 100k practice pass and 400k deployment, adding
+the permutation and compression measures raised
+net value by 1.02 points [0.10, 1.96] over using the
+search trace alone and by 1.80 [0.75, 2.89] over
+always submitting. It kept 75.69% solved with 14.66%
+wrong. The original corrected learner also solved
+75.69%, with 16.46% wrong. The solve difference
+interval spans −1.05 to +1.06 points.
+
+At half cost it kept 77.11% solved and 17.15% wrong,
+a 1.41-point solve advantage [0.45, 2.40] but still
+0.68 more points [−0.34, 1.70] of mistakes than
+corrected search. At double cost it gained 6.82
+net points [4.00, 9.75] over always submitting.
+The simplified rule without information about the
+program lost 1.41 [0.48, 2.36] at equal cost and
+1.07 [−0.91, 3.12] at double. It cannot replace
+the full predictor. Compared with giving corrected
+search the same option, the net gain intervals
+include zero at all penalties. See
+`launch/risk_info.py`, `launch/risk_sweep.py`,
+`ri-read.log` and `ri-results.json`.
+
+## Before charging for the decision
+
+* Price the search-only and augmented predictors
+  separately in fresh processes, including reading
+  search outputs and examples, fitting on the
+  learner's first pass, applying to the archived
+  deployment and saving decisions. Compute all
+  penalties in one model call. Check parity before
+  reading evaluation results. Keep this accounting
+  separate from a live end-to-end rerun. Repeat
+  in rotated orders. Charge median additional total
+  CPU and elapsed on top of the original search
+  timing for each curriculum.
+* Check both against the original corrected budget.
+  For the one-pass solver use the next archived
+  unfiltered search covering both clocks (800k if
+  sufficient) as an alternative use of that time.
+  Report the extra time it actually got. Check all
+  penalties. For a net value claim at equal or
+  double cost require at least half a point over
+  the covering control with a paired lower bound
+  above zero, still within the original corrected
+  budget. Do not change the unpenalized solver.
+  No dev or test. Prefix `rj`. 2026-12-26 Pacific.
