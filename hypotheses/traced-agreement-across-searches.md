@@ -398,3 +398,77 @@ include zero at all penalties. See
   above zero, still within the original corrected
   budget. Do not change the unpenalized solver.
   No dev or test. Prefix `rj`. 2026-12-26 Pacific.
+
+## A cheap decision pays at equal and higher penalties on training folds
+
+**The one-pass learner and the decision fit within
+the older solver's budget.** Even against spending
+more on unfiltered search, the augmented decision
+gains 1.95 points of net value [0.78, 3.13] when a
+wrong answer and a correct answer have opposite
+equal values. It gives up 1.90 points of solves
+and avoids 3.85 points of mistakes. Use the filter
+only if declining an unreliable answer has value.
+
+| Penalty | Solve | Wrong | Net | Unfiltered 800k net | Change in points | 4+ change in net |
+|---|---:|---:|---:|---:|---:|---:|
+| Half | 77.11% | 17.15% | 68.53% | 68.34% | +0.19 [−0.33, 0.72] | +0.28 |
+| Equal | 75.69% | 14.66% | 61.03% | 59.08% | +1.95 [0.78, 3.13] | +4.21 |
+| Double | 69.31% | 10.67% | 47.98% | 40.57% | +7.40 [4.49, 10.43] | +13.62 |
+
+* At 400k the augmented procedure added 0.87 CPU
+  seconds and 0.94 elapsed across the folds, leaving
+  17.60% CPU and 30.86% elapsed below the original
+  corrected total. At 800k the one-pass solver
+  answered 77.59% correctly and 18.51% incorrectly.
+  It got substantial slack. The filtered 400k
+  solver used 26.32% less CPU and 24.30% less elapsed.
+  Giving the original corrected solver the same
+  decision added 0.16% CPU and 0.92% elapsed to
+  that original budget.
+* With the trace alone the changes over 800k
+  were 0.00 [−0.47, 0.46], 0.93 [0.00, 1.88] and
+  4.68 [2.40, 7.04] points. The strict lower
+  bound requirement holds only at double cost.
+
+Every decision matched the diagnostic when rerun
+in a new process without deployment grades as
+features. Added timing is from separate processes
+on saved outputs. See `launch/trust_paid.py`,
+`launch/rjgrid.py`, `accept-prices.log` and
+`rj-results.json`. 2026-12-26 Pacific.
+
+## Before applying the frozen decision to archived dev submissions
+
+* Apply the full predictor with both ambiguity
+  measures, unchanged, to the archived [short
+  budget](traced-counterexample-teacher.md#reinvesting-practice-savings-on-traced-dev)
+  on traced dev. The unfiltered results have already
+  been reported. Fit only on each corresponding
+  learner's first training search. The predictor
+  sees the solution of the solver on the shown
+  question and the visible examples. It has no
+  access to dev grades as features, no calibration
+  on dev and no source or ID features.
+* Keep 100k practice with 400k deployment for the
+  one-pass learner. Compare to its full submissions,
+  corrected 50k search with and without the same
+  option, and the covering fixed search at 1.25M.
+  Apply the same previously frozen thresholds at half,
+  equal and double penalty, with equal the primary.
+  Record all decisions before comparing grades.
+  Add fresh decision costs to the corresponding
+  original timing repeats, verify the same decisions
+  and original audits, and pair by generating program.
+* Predict fewer errors with a solve cost. To
+  recommend this decision when errors matter require
+  net value up half a point with a positive lower
+  bound against both always submitting and the
+  unfiltered corrected learner at that penalty,
+  while covering both median times. Check the
+  corrected learner with the same option before
+  preferring one curriculum for this use. Report
+  solve, wrong, abstention and accuracy among submitted
+  answers. If the primary fails, report the limitation
+  and leave the rule fixed. No locked test. Prefix
+  `rvd`. 2026-12-26 Pacific.
