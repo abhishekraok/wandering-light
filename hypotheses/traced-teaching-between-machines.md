@@ -283,3 +283,56 @@ already exist in the lifted language.
   there before considering transfer to dev. This
   first screen is at equal proposals only.
   Prefix `xcd`, 2026-12-27 Pacific.
+
+## Transfer fades on requests from outside the source language
+
+| Initial lesson source | Solve | 4+ | Wrong | Uses new call |
+|---|---:|---:|---:|---:|
+| Uniform | 59.45% | 43.36% | 20.62% | 0.00% |
+| Hand priced | 64.95% | 46.02% | 17.87% | 0.00% |
+| Full first | 60.14% | 43.36% | 20.62% | 17.18% |
+| First prices | 57.39% | 40.71% | 23.71% | 0.00% |
+| First calls | 59.11% | 41.59% | 20.96% | 17.18% |
+| Full second | 59.79% | 40.71% | 20.27% | 17.87% |
+| Second prices | 58.76% | 41.59% | 23.02% | 0.00% |
+| Second calls | 59.11% | 41.59% | 20.96% | 16.49% |
+| Original operations | **61.51%** | **45.13%** | 21.31% | 9.28% |
+| Original prices | 60.14% | 44.25% | 21.31% | 0.00% |
+| Original calls | 61.51% | 43.36% | 19.59% | 10.65% |
+
+All rates are relative to requests in the respective
+group. Original operations are identical across
+workloads. They passed the screen with calls and
+prices together or with calls alone. Neither full
+course did, even though both were used often.
+Only the common operations go forward. See
+`launch/xcdgrid.py`, `teaching-before-traced.log`
+and `xcd-rates.json`. 2026-12-27 Pacific.
+
+### Before charging for teaching the original operations
+
+Run the shared course in the same seed-zero order,
+once per job, including example generation, fitting
+from demonstrations and writing the policy. Compare
+calls with and without price learning at deployment.
+No longer use any typed search trace or reference
+answer in preparing this course. All original actions
+come directly from the source language. Verify that
+the resulting course matches the frozen screen.
+
+* Deploy once on all remaining traced training
+  sources (`mine`). The pupil has seen no traced
+  requests so no complementary fitting is needed.
+  Charge the discovered inverses to everyone who
+  uses them. Repeat in three rotated blocks, one
+  fresh process per cell. From 25k, 35k, 50k, 75k,
+  100k and 150k take the first limit covering both
+  median clocks of each 25k student, separately
+  for uniform and hand priced controls. Include
+  equal-limit comparisons and wrong answers.
+* Require a positive paired lower 95% bound over
+  both controls by generating program, and no loss
+  on longer requests, to propose a dev run. Expect
+  a loss to hand pricing. Check all frozen solutions
+  by separate replay. Prefix `xce`, training only,
+  2026-12-27 Pacific.
