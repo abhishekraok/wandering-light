@@ -1577,3 +1577,140 @@ the equations and assembling a machine. See
   and at least 99% of available responses
   correctly predicted. Inspect any exception.
   No dev or test. Prefix `wqy`. 2026-12-27 Pacific.
+
+## The predictive learner covers more expensive routines
+
+![Timing different state choices with both updates compiled](../reports/learning-value-20261221/comparing-learned-state.png)
+
+**Keep the predictive learner for this workload.**
+It saved 32.58% CPU and 32.56% elapsed against
+recomputing and 17.56% and 17.46% against compiling
+the scalar updates. Even the smallest of the
+latter savings was over 16% across repetitions.
+This is repeated execution of previously
+submitted programs, including incorrect ones.
+It does not measure solve rate.
+
+| Implementation | Routines updated | Service CPU s | Service elapsed s | Paid CPU s | Paid elapsed s |
+|---|---:|---:|---:|---:|---:|
+| Original procedures | 0.00% | 52.25 | 53.79 | 52.25 | 53.79 |
+| Last answer, interpreter | 42.74% | 40.49 | 41.64 | 43.31 | 44.55 |
+| Last answer, compiled | 42.74% | 39.92 | 41.04 | 42.73 | 43.95 |
+| Future answers, compiled | 53.23% | 29.92 | 30.80 | **35.23** | **36.28** |
+| Learn both, prefer last answer | 61.29% | **28.52** | **29.35** | 36.63 | 37.75 |
+
+Compiling the scalar programs recovered just
+5.44% of the original CPU difference in this
+repeat and 5.50% of the elapsed difference.
+On the 34.68% of routines where both learners
+succeeded, scalar state was faster by 3.16%
+CPU and 3.83% elapsed. Both took under a
+second for service there. The difference on
+the full workload comes primarily from which
+other procedures still have to run directly.
+
+Installing both saved a further 4.71% CPU and
+4.70% elapsed in service but cost 3.99% and
+4.04% more after paying for discovery. At
+the measured rates it takes roughly twice
+this workload to recover that extra outlay.
+The combined learner paid for discovering
+both sets of rules independently.
+
+The scalar compiler replaces stack operations
+with integer registers. It supports the observed
+instructions, including conditional projections.
+Both learners use the same symbol lookup, batch
+loop and output conversion. All learned rules
+matched earlier discovery and all output traces
+matched direct execution, including unavailability.
+See `launch/watjob.py`, `launch/watgrid.py`,
+`launch/watexec.py`, `launch/wat-batch.cpp`,
+`wat-check.json`, `wat-live.log`, `wat-results.json`
+and `launch/plot-comparing-learned-state.py`.
+2026-12-27 Pacific.
+
+## The smaller query set transfers to numbers and text
+
+![Question savings, procedure accuracy and a failed extrapolation](../reports/learning-value-20261221/questions-about-symbols.png)
+
+**The public [query planner](../experiments/traced_fragments/predictive_queries.py)
+reproduced all selected contexts and table
+responses on the original stack routines.**
+All decisions agreed through stress. The
+following comparison used the separate
+Python population, with fresh contexts and
+a split of printable characters for text.
+No procedure changed its recovery status.
+
+| Python teacher | New queries saved | Total queries saved | Available entries matched | Familiar | Wider, all questions | Wider, selected |
+|---|---:|---:|---:|---:|---:|---:|
+| Integers | 98.20% | 33.21% | 99.89% | 39.68% | 38.10% | 38.10% |
+| Text | 97.86% | 5.00% | 100.00% | 78.12% | 78.12% | 78.12% |
+
+The initial tables cost much more on text.
+Total queries include those tables and the
+new symbols, excluding evaluation. The new
+query saving counts just the extension.
+Whole procedures must answer every tested
+prefix. Failed initial discovery stays in the
+denominator. The numerical value of a symbol
+was available only on the integer problems.
+
+The errors came from the clipped list minimum
+and its negation. For any familiar x between
+−6 and 6, putting 6 in front of x cannot
+change the minimum. At 7 the learner predicted
+7 instead of 6, and −7 instead of −6 after
+negation. The full acquisition system also
+failed to recover these procedures on the
+wider panel. Exact agreement on familiar inputs
+is insufficient to trust a compressed table.
+
+See the [worked example](../docs/GUIDE.md#predict-the-next-answer-with-fewer-queries),
+`launch/wqy.py`, `public-symbol-questions.log`,
+`wqy-results.json`, `umr-results.json`,
+`launch/wqyinspect.py` and `wqy-exceptions.json`.
+2026-12-27 Pacific.
+
+### Does predicting the table save time after paying for the equations?
+
+A teacher query and a rational solve can have
+very different costs. Time them together for
+the [repeated service job](#the-predictive-learner-covers-more-expensive-routines).
+The history matrix is identical for all symbols
+of a procedure. A single inverse with integer
+numerators can replace repeated elimination.
+Use the same arithmetic on both kinds of table.
+
+* Repeat discovery for every varying scalar
+  procedure in the service comparison. Compare
+  complete acquisition to asking for independent
+  entries outside the familiar integers −6 to 6.
+  Finish the alphabet −50 to 50. Cross with
+  solving separately and computing one inverse
+  per history matrix. Normalize each final
+  transition to its least denominator. Freeze
+  the public planner. Include the full cost of
+  generation, any failed fits, all validation
+  and process startup. Report separately time
+  for acquiring transition tables and compiling
+  them, with the cost of planning included.
+* Rotate fresh processes across three repetitions,
+  with common native builds warm. Check every
+  installed machine and original procedure against
+  the recent service job and retain the same
+  native validation. Count actual queries for
+  fitting, independent of their CPU price.
+  Require identical installations for timing
+  comparisons. Compare the service cost by
+  reusing its measured times only if all exported
+  rules agree, labeling any such sums as projections.
+* Expect 5% less CPU and elapsed on complete
+  discovery for the combination versus the
+  original implementation. Require at least
+  5% savings in both on discovery to change
+  the public compiler. Check whether the
+  question planner by itself earns its cost
+  against the same compiler with full acquisition.
+  No dev or test. Prefix `wqz`. 2026-12-27 Pacific.

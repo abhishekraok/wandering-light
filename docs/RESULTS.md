@@ -46,6 +46,23 @@ reduces its dimension by 69.62% while preserving
 the rational predictions on the known alphabet. It
 [slowed service in the same engine](../hypotheses/traced-learning-predictive-state.md#smaller-rational-state-costs-more-on-both-clocks).
 
+[Compiling both update rules](../hypotheses/traced-learning-predictive-state.md#the-predictive-learner-covers-more-expensive-routines)
+left predictive state **17.56% cheaper on CPU and
+17.46% on elapsed** than keeping only the last
+answer, including discovery. On routines both
+could accelerate, the last answer was slightly
+faster. [Comparison](../reports/learning-value-20261221/comparing-learned-state.png)
+
+[Predicting responses from independent questions](../hypotheses/traced-learning-predictive-state.md#the-smaller-query-set-transfers-to-numbers-and-text)
+cut requests about **new symbols** by 94.03% on
+stack integers, 98.20% on Python numbers and
+97.86% on Python text, preserving recovery.
+Including the initial tables, Python savings
+fell to 33.21% and 5.00%. The clipped minimum
+is a counterexample to exact extrapolation.
+[Figure](../reports/learning-value-20261221/questions-about-symbols.png)
+and [example](GUIDE.md#predict-the-next-answer-with-fewer-queries).
+
 ## Reusing computations after an edit
 
 [Undoing a replaced value](../hypotheses/traced-learning-predictive-state.md#undoing-helps-when-all-procedures-must-answer)

@@ -406,10 +406,16 @@ frequencies alone.
    missing outputs from the originals.
    [Paying for learning and all original routines](../hypotheses/traced-learning-predictive-state.md#the-cost-of-answering-at-every-step)
    saved 31.93% CPU and 31.70% elapsed against
-   direct execution on growing streams. Separate
-   the effect of the specialized executor from
-   the choice of state. Compare both learned
-   algorithms on the same routines.
+   direct execution on growing streams. [Compiling both](../hypotheses/traced-learning-predictive-state.md#the-predictive-learner-covers-more-expensive-routines)
+   leaves a 17.56% CPU and 17.46% elapsed advantage
+   for predictive state. The simpler update was
+   slightly faster where both worked.
+   [Choosing independent questions](../hypotheses/traced-learning-predictive-state.md#a-few-short-questions-suffice-on-new-integers)
+   saved 94.03% of new symbol calls without losing
+   any recovery. [The public planner](GUIDE.md#predict-the-next-answer-with-fewer-queries)
+   transfers to Python. Check integer extrapolations
+   even if they look exact. A clipped minimum failed
+   at the boundary.
    [Sharing across programs](../hypotheses/traced-learning-predictive-state.md#several-programs-can-share-one-smaller-state)
    removes 69.62% of the state coordinates without
    changing the rational predictions. [Learning just

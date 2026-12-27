@@ -1176,6 +1176,45 @@ The last line prints `(144, 121, 16)`.
   programs or reasons for failure. An incomplete
   prediction prevents compiling that machine.
 
+#### Predict the next answer with fewer queries
+
+Use the original procedure on short sequences with a new
+symbol, such as 12. The [planner](../experiments/traced_fragments/predictive_queries.py)
+uses the dependence between different answers on the
+familiar alphabet to decide which questions to ask.
+Run from the `wandering-light` root.
+
+```bash
+uv run python - <<'PY'
+from experiments.traced_fragments.predictive import identify
+from experiments.traced_fragments.predictive_queries import plan_queries
+
+def teacher(rows):
+    return [sum(row) ** 2 for row in rows]
+
+known = [0, 1, -1, 2, -2]
+prefixes = [(x,) for x in known]
+basis = identify(teacher, prefixes, [(), *prefixes])
+table = basis.responses(teacher, known)
+plan = plan_queries(basis, known, table, numeric=True)
+assert plan.contexts == (((), ()),)
+new = [12, -23, 7]
+estimates = plan.responses(teacher, new)
+machine = basis.compile(new, estimates)
+assert machine.run(new) == (144, 121, 16)
+PY
+```
+
+Here the selected context has an empty prefix and
+suffix. The only question is what the teacher would
+answer on the symbol alone. For text, omit `numeric=True`
+so the learner cannot use the value of a symbol in its
+equations. A plan with no contexts needs no teacher
+calls after fitting. A missing response or fractional
+reconstruction returns `None`. Even an integer prediction
+can be wrong. [Check independent sequences](../hypotheses/traced-learning-predictive-state.md#the-smaller-query-set-transfers-to-numbers-and-text)
+before relying on a new table.
+
 #### Share a state across programs
 
 [One state can support multiple answers](../hypotheses/traced-learning-predictive-state.md#several-programs-can-share-one-smaller-state).
@@ -1401,6 +1440,8 @@ for a historical replay.
 | [Predicting the advantage of a library](../hypotheses/traced-need-for-an-invention.md#earlier-work-predicts-gains-even-when-it-predicts-little-about-use) | `nen-results.json`, `neo-results.json`, `ner-results.json` | `nen.py`, `neo.py`, `ner.py` |
 | [Verified dev timing](../hypotheses/traced-refining-examples.md#the-verified-learner-keeps-6750-on-dev-at-lower-cost) and [waiting for a consumer](../hypotheses/traced-refining-examples.md#a-finer-schedule-saves-little-over-the-price-bound) | `tlu-frozen.json`, `tlu-verified.json`, `tma-report.json` | `tlugrid.py`, `tmavariant.py`, `tmagrid.py` |
 | [Same scheduler for corrected practice](../hypotheses/traced-refining-examples.md#one-pass-still-wins-the-short-job-with-the-same-scheduler) | `tlw-verified.json` | `tlwgrid.py` |
+| [Compiling both learners](../hypotheses/traced-learning-predictive-state.md#the-predictive-learner-covers-more-expensive-routines) | `wat-results.json`, `wat-check.json` | `watjob.py`, `watgrid.py`, `watexec.py`, `wat-batch.cpp` |
+| [Selecting questions for new inputs](../hypotheses/traced-learning-predictive-state.md#the-smaller-query-set-transfers-to-numbers-and-text) | `wav-results.json`, `wqy-results.json`, `wqy-exceptions.json` | `wav.py`, `wqy.py`, `wqyinspect.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
