@@ -378,3 +378,61 @@ computation separately.
   unselected comparison with prices alone. No
   new search, dev or test. Prefix `nel`.
   2026-12-27 Pacific.
+
+## A replaceable call can still avoid substantial work
+
+**Keeping the used invention saved 38.44% of proposals
+and 39.31% of executions** when both removal tests and
+the original solution produced exactly the same base
+actions on the same inputs. Both tests solved on 91.78%
+of originally correct cases, and 67.72% of these met
+the identity test. This comparison selects on observed
+use. It measures a local benefit of a call.
+
+| Both solve at 125k | Proposals saved | Executions saved | Actions saved before expansion |
+|---|---:|---:|---:|
+| Same computation | 38.44% [31.48%, 46.02%] | 39.31% [32.13%, 46.85%] | 21.84% [20.48%, 23.22%] |
+| Same, exact price match | 33.71% | 33.09% | 23.33% |
+| Same, excluding direct answers | 38.14% | 38.81% | 16.49% |
+| Same, 4+ | 35.52% | 37.31% | 19.62% |
+| Same, forward search | 63.62% | 61.90% | 22.85% |
+| Same, equal weight per request and order | 39.24% | 40.43% | 22.33% |
+| Computation changed | 26.21% | 24.09% | 13.30% |
+| All where both solve | 31.73% | 30.95% | 18.83% |
+
+Among identical computations the matched removal
+preserved the used call throughout. Proposals fell
+in 95.56% of cases and rose in 2.10%. Executions fell
+in 96.61% and rose in 3.15%. Descriptions got shorter
+in 85.65%. Exact price matches covered 38.79%.
+Savings held across practice orders. Intervals
+resample the generating program. See `launch/nel.py`,
+`nel-effort.log` and `nel-report.json`. 2026-12-27 Pacific.
+
+### Do the savings survive paying for the rest of the vocabulary?
+
+Compare the existing 25k request-only learners on
+held-out training sources at 100k deployment. Use
+the same original scheduler for both. Each learner
+sets its own prices. One can also invent functions.
+Include the entire stream, regardless of call use,
+and do the exact expanded computation comparison
+again among pairs that both solve.
+
+* Predict fewer proposals and executions on the
+  identical solutions with positive lower bounds
+  after resampling generating programs. Report
+  savings separately when a call appears and when
+  one does not. Count copies in description length.
+* Report the same work measures over the **entire**
+  stream, including failures. Split the total work
+  difference into identical solutions with or
+  without calls, different solutions, unilateral
+  solves, and neither solves. Expect most savings
+  from the identical computations with calls to be
+  offset by the cost of searching the larger menu
+  elsewhere. Compare search CPU as a diagnostic.
+  Whole-job cost and solves remain in the
+  [practice comparison](traced-practice-horizon.md).
+* No new search, dev or test. Use audited
+  `arr` deployments. Prefix `nem`. 2026-12-27 Pacific.
