@@ -830,6 +830,8 @@ for a historical replay.
 | [Building functions from functions](../hypotheses/traced-inventing-small-functions.md) | `des-results.json` | `descstudy.py`, `desc_replay.py` |
 | [Retrieving whole programs](../hypotheses/traced-episodic-memory.md#memory-finds-old-answers-but-struggles-to-tell-when-they-apply) | `mm.json`, `ma-results.json` | `menu_ceiling.py`, `near_answers.py` |
 | [Returning to unanswered requests](../hypotheses/traced-unfinished-requests.md) | `ub-results.json`, `ua-results.json` | `unfinished.py`, `arrival_retry.py` |
+| [Public command reproduction](../hypotheses/traced-practice-horizon.md#guide-commands-reproduce-the-short-dev-results) | `pub-verified.json` | `pubcheck.py` |
+| [Learning the next subject](../hypotheses/traced-remembering-skills.md) | `bt-results.json` | `backward_transfer.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

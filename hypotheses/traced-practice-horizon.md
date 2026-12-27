@@ -1188,3 +1188,34 @@ mismatch as a reproducibility problem. No search over
 settings, new score selection, timing comparison or
 locked test. Prefix `pub` in the same directory.
 2026-12-26 Pacific.
+
+## Guide commands reproduce the short dev results
+
+**All programs, decisions, attempt counts and grades
+matched.** With the public ID shuffle the ungraded
+learner reproduced **64.50%** and 40.44% on 4+, across
+the original training orders. Discovery reproduced the
+same backward rules. The verified learner gave **67.50%**
+and 43.67% on 4+. The fixed search at its covering
+limit gave 64.17% and 40.00% on 4+. The two learners
+use different budgets.
+
+The check read command arguments from the
+[guide](../docs/GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
+after the opt-ins landed at `efda2ef`. It compared
+the learned arrays and complete ordered searches
+to the earlier archives, ignoring timing. The first
+verification incorrectly expected each training slice
+to contain the entire training payload. Corrected it
+to require exactly the opposite slice in the audit's
+missing list, checked membership, then continued with
+the existing completed outputs. The dev audits require
+full coverage. Independent regrading agreed throughout.
+
+The checkout was marked dirty during the reproduction
+while editing a separate figure. The driver recorded
+the guide digest. Evidence in
+`checkpoints/learning-value-20261221/` under `pub/`,
+`pub-verified.json`, `launch/pubcheck.py`,
+`documented-commands.log` and `documented-split.log`.
+No new timing or accuracy comparison. 2026-12-26 Pacific.

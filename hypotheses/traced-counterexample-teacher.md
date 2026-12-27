@@ -2205,3 +2205,11 @@ against the archived outputs. See the
 This checks the existing measurements after integrating
 the optional stream controls. No new selection.
 2026-12-26 Pacific.
+
+## Shared commands reproduce the short comparison
+
+The verified pass reproduced **67.50%** and the covering
+fixed search reproduced 64.17% on traced dev, including
+every returned program and independent grade. See the
+[combined check and evidence](traced-practice-horizon.md#guide-commands-reproduce-the-short-dev-results)
+for the training-slice checker correction. 2026-12-26 Pacific.

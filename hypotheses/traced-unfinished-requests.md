@@ -335,3 +335,57 @@ idea halfway through and lost it by the final update.
   workloads. Before recommending a method measure both
   clocks against the other live learners. Evidence
   prefix `aging` in the same directory. No dev or test.
+
+## Can the work that finishes one batch also teach the next?
+
+Before using the delayed answers for learning, 2026-12-26
+Pacific. A solver could do a cheap first pass, reserving
+most of its effort for the moment when it is better
+prepared. It could then **learn from the answers it found
+only on the second try**. The [earlier curriculum](traced-self-paced-search.md#does-the-restart-saving-replicate)
+learned once per pass. The [first delay test](#early-arrivals-benefit-most-from-the-rest-of-the-batch)
+learned during the first pass and did not teach the
+learner the resulting answers. Here each submission is
+both a final answer and a training example for later use.
+
+* Use the same ID shuffle, orders, candidate budget,
+  doubling updates, visible practice, discovered backward
+  rules and 96 functions as above. Try 2.5k first and
+  25k on any unanswered request, once. Freeze the
+  intermediate policy while doing the retries. Use
+  their submissions in order, then export the final fit.
+  One process pays for the whole job. Also try 10k or
+  25k first instead. Check the last against the earlier
+  completed batch. Keep ordinary one-pass learners at
+  2.5k, 25k and 50k. In all cases **every** fitting
+  program teaches, including mistakes. No hidden
+  grades or source programs in the updates.
+* Screen on the mine workload with post hoc grading,
+  and on tune as a separate future workload with 10k
+  and 100k deployments given equal weight. Compare to
+  25k practice. Verify deployment independently and
+  check the model at each update. Track practice solves,
+  wrong answers, long programs, incoming and deferred
+  work, CPU and elapsed. Keep the caps and orders
+  together in source-paired intervals. Report the time
+  of both phases together, plus deployment. Compare
+  the 2.5k first pass alone to see the effect of
+  teaching with the harder answers.
+* Predict an improvement in batch solve rate, and
+  a small loss on future work. For a useful dual
+  purpose learner require a gain of half a point
+  on either workload, no loss above half a point
+  on the other, better 4+ on the improved workload,
+  and whole-job CPU and elapsed each at most 10%
+  over the reference. For a cheaper learner require
+  a 10% saving on both with neither rate declining
+  more than half a point. Consider the shortest
+  first pass first. To look for pure practice value,
+  also advance a schedule that gains at least one
+  point on future requests with both caps nonnegative
+  at any practice cost. Require a separate paid test
+  on excluded training groups for any promoted
+  schedule. Give the cheaper policy more attempts
+  to cover both clocks including training before
+  claiming a gain. No dev or test. Prefix `uf` in
+  the same directory.
