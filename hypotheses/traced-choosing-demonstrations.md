@@ -119,3 +119,67 @@ for representative selection.
   in each order for any rule to proceed to new
   teachers. No repeated tuning of the geometry.
   Prefix `exb`, 2026-12-27 Pacific.
+
+## Covering input space helps a little
+
+| Rule | At 4 | At 8 | Wrong at 8 |
+|---|---:|---:|---:|
+| Shuffled | 71.98% | 80.92% | 9.18% |
+| Representative | 73.91% | 83.33% | 7.49% |
+| Farthest | 63.04% | 80.19% | 9.42% |
+| First separation only | 64.73% | 84.78% | 8.94% |
+| Both outcomes | 51.93% | 71.50% | 17.87% |
+
+The representative set gained 2.42 points with
+eight teacher calls, below the requested three.
+First separation covered the most lessons on
+average there. The changes by order were +12.32,
+0.00 and −0.72 points. No rule cleared both
+requirements. Stop before a new teacher. All
+rates include the original missing operations and
+the new inventions. See `launch/exb.py`,
+`launch/exbcheck.py`, `exb-choices.json`,
+`exb-frozen.json`, `exb-report.json`,
+`exb-fit.log` and `exb-check.log`.
+2026-12-27 Pacific.
+
+## Before asking a question about this particular lesson
+
+The first exam asks the same questions for any
+lesson with the right argument types. A more
+expensive option is to run a search on the first
+few replies and ask where the resulting programs
+disagree, as in [active disambiguation](https://www.cs.jhu.edu/~jason/papers/zhong%2Bal.arxiv22.pdf).
+Can feedback help the student design an exam
+specific to a lesson?
+
+* Reuse the original orders, alternatives available
+  to the pupil, pools and scoring. Use the first
+  four shuffled queries. If the teacher supplied
+  at least two different outputs, enumerate up to
+  64 programs fitting the valid answers using the
+  untrained pupil with 2k or 25k extra proposals.
+  This auxiliary search sees no future lessons.
+  Predict on the remaining unlabelled pool and
+  remove duplicate prediction vectors. Choose the
+  next input by the number of pairs of distinct
+  predictions separated. Compare allowing missing
+  results as a distinct prediction or counting
+  only pairs of defined outcomes. On receiving a
+  valid reply remove inconsistent hypotheses.
+  If no distinguishing input is available, ask
+  the next shuffled question. No answer to a
+  question still spends a query.
+* Supply the eight resulting examples to the same
+  ordinary count-and-call learner as before. Do
+  not train on the proposals used to design the
+  exam. Independently recheck the answers and
+  compare recovery, wrong outcomes and extra work
+  to eight shuffled queries. Predict a gain of
+  three points for the 25k auxiliary search with
+  all distinctions. Require that margin and an
+  advantage on each order, favoring cheaper search
+  if it qualifies, to try another teacher.
+  This is a label efficiency experiment. The extra
+  selection work cannot support a compute claim.
+  Training only, prefix `exc`, 2026-12-27 Pacific.
