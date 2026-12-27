@@ -286,3 +286,61 @@ being answered will be new.
    on a different machine or at the start of a
    stream without successes. No tune, dev or locked
    test. Evidence prefix `ff`. 2026-12-26 Pacific.
+
+## Before carrying the failure rule to typed lists
+
+On the [typed machine](search-learning-across-machines.md#transfer-at-the-middle-budget)
+each operation maps over a list. A partially correct
+chain matches some entries of the goal and fails
+on others. Can these chains teach useful operations?
+This machine makes an informative comparison even
+if the stack experiment fails. There is a single
+ordinary target, and an exact match finishes the job.
+There are no withheld grading examples.
+
+* Work only on the original discovery stream of
+  deep-corpus-v2, using the same one request per
+  root, prepared without solution information. Put
+  it into a fixed random practice half and a fixed
+  evaluation half by shuffling sorted IDs with
+  seed 0, then halving. Check that roots do not
+  overlap after the run. Keep distances and root
+  identities outside the learner.
+* Start at equal prices with the usual type bound.
+  On each practice task select a seeded random
+  half of the aligned input and output entries
+  (round up). Find a first fit using 128 calls,
+  then execute on the complete input. Keep only
+  nonempty chains giving a concrete disagreement
+  outside the selected entries and passing the
+  selected entries. Never treat exceptions as
+  negative labels. Use the existing type and
+  anonymous relation features on the complete
+  request. Freeze the [same estimator](../experiments/search_prices.py)
+  and solve the other half at 1024 calls. The
+  main comparison is to type-bound uniform search
+  without practice. Repeat with seeds 0, 1 and 2
+  for the mask and request order.
+* Also try learning only frequencies from those
+  failures, conditioning on requests after shuffling
+  chains within each input and output type, and
+  learning from only the successful chains of the
+  same search. Try choosing a single random entry
+  in practice as a sensitivity check. The choice
+  of one entry tests whether many weakly grounded
+  labels help. Keep either mask fixed between
+  teachers. Compare prices, labels and full outputs
+  by independent replay. Count processing, fitting,
+  full checks and solving from cold processes in
+  rotated order. Give the uniform solver 1280, 1536,
+  2048 or double again until its median total CPU
+  and elapsed cover the main comparison. Pair by
+  input root with repeats together.
+* Predict some information survives but the learner
+  struggles to pay for practice. For a transfer claim
+  require a point overall over the covering control,
+  a positive paired 95% lower bound and an improvement
+  for distance four or more. For a pairing claim
+  use the same half-point thresholds as above.
+  No held-out corpus split. Prefix `ft`.
+  2026-12-26 Pacific.
