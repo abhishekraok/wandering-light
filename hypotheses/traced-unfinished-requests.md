@@ -1651,3 +1651,149 @@ both the public and private retained jobs.
 This is a reproducibility test on training.
 No new benchmark claim. Prefix `cqpub`.
 2026-12-26 Pacific.
+
+## Accounting for the cost of keeping a search open
+
+![Live typed search at equal calls and covered cost](../reports/learning-value-20261221/cost-of-open-search.png)
+
+**Use an uninterrupted search on typed lists for now.**
+The same changes in call order still give a better answer
+at equal call limits. Keeping open work, assigning it back
+to its owner and changing the queue cost more than the
+extra work a single pass needs to catch up.
+
+| Goals and limits | Extra CPU at equal calls | Extra elapsed | Reprice | One pass covering both clocks | Change in points [95%] | Change on 4+ |
+|---|---:|---:|---:|---:|---:|---:|
+| Original, 512 + 512 | +39.00% | +33.02% | 46.28% | 48.92% | −2.64 [−3.33, −1.97] | −3.36 |
+| Changed, 512 + 512 | +40.27% | +30.81% | 45.41% | 48.37% | −2.96 [−3.65, −2.29] | −3.99 |
+| Original, 256 + 1024 | +22.15% | +16.01% | 47.46% | 49.38% | −1.91 [−2.61, −1.24] | −2.57 |
+| Changed, 256 + 1024 | +20.23% | +6.51% | 46.74% | 48.81% | −2.07 [−2.75, −1.42] | −2.77 |
+
+The first covering caps were 1,664 and 1,792 respectively,
+also covering each order. The conclusion holds inside the
+budget. At 1,344 calls the uninterrupted learner solves
+47.22% and 46.72%, using less CPU and elapsed than the
+512 pause. At 1,408 it solves 47.62% and 46.93%, using
+less of both than the 256 pause.
+
+For 512 on original goals, peak memory grew from 236
+to 824 MiB. Even reopening without changing the order
+took 62.00 CPU seconds, against 63.84 for new prices
+and 45.93 for one pass. Almost all the overhead was
+already present before using the new policy.
+
+All paths, calls, pending work, policies and grades
+matched the earlier reconstruction where comparable.
+Replayed first submissions and completions, checked
+updates, model arrays and timing receipts. See
+`launch/tqlive.py`, `launch/tlgrid.py`,
+`launch/tlcheck.py`, `tql-results.json`, `tql-replay.log`
+and `launch/plot-cost-of-open-search.py` in
+`checkpoints/learning-value-20261221/`. 2026-12-26 Pacific.
+
+## Earlier requests benefit most from waiting
+
+![Select by arrival or recent policy change](../reports/learning-value-20261221/which-requests-can-wait.png)
+
+**Use arrival order.** Allowing the earliest half of
+unanswered stack requests to use the final policy retains
+77.53% of the benefit of updating on every miss. The
+proposed measure of recent change does worse in every
+comparison. Even knowing how far the policy will move
+by the end of the queue buys only 0.03 points on stack
+[−0.09, 0.16] over picking the earliest.
+
+| Machine | Never wait | Random half | Earliest half | Recent change | Always wait | Change vs earliest in points [95%] |
+|---|---:|---:|---:|---:|---:|---:|
+| Stack | 69.30% | 70.31% | 70.87% | 70.26% | 71.32% | −0.61 [−0.92, −0.32] |
+| Original, 512 | 45.21% | 45.74% | 46.29% | 45.87% | 46.28% | −0.43 [−0.80, −0.05] |
+| Changed, 512 | 44.34% | 44.88% | 45.35% | 45.20% | 45.41% | −0.16 [−0.50, 0.20] |
+| Original, 256 | 46.31% | 46.89% | 47.36% | 47.00% | 47.46% | −0.35 [−0.69, −0.04] |
+| Changed, 256 | 45.55% | 46.14% | 46.47% | 46.37% | 46.74% | −0.11 [−0.46, 0.25] |
+
+* Stack errors are 16.38% if none wait, 16.46% for
+  earliest, 16.59% with recent change and 16.58% for
+  all. Selecting by change **within** a batch shifts
+  solves −0.12 points [−0.31, 0.07] vs random on stack.
+  On typed lists these shifts range from +0.08 to +0.24.
+  Each interval includes zero.
+* At 512 both typed streams keep at least 95% of the
+  gain with earliest first. At 256 retention is 90.77%
+  and 77.61%. So try the earlier requests live at 512
+  first. Stack falls just below the 80% retention goal.
+* Every unanswered request still gets a second search.
+  Waiting only determines which policy that search can use.
+  Holding first submissions and training fixed gives an
+  estimate of the information gained, with no claim about
+  memory, latency, or the performance of learning from
+  longer initial searches on later requests. The halfway
+  point of the unanswered queue is known only in hindsight.
+
+Rebuilt all policy fits from ungraded first submissions.
+The endpoints match the original comparisons. The random
+column is an expectation. Intervals pair orders by generating
+program or input root. See `launch/tlp.py`, `tlp-results.json`,
+`tlp-analysis.log` and `launch/plot-which-requests-can-wait.py`.
+2026-12-26 Pacific.
+
+## Recomputing through the public command
+
+**Use `--recompute-retries` when memory is scarce.**
+The [public retry command](../docs/GUIDE.md#resume-the-traced-learning-experiments)
+with `--review-answers all` and recomputation solved
+72.19% with 15.70% wrong and 54.41% solved on 4+.
+All first, candidate and final decisions, final grades
+and model arrays matched the earlier jobs with saved
+work. The public command carried no native evaluations
+between passes.
+
+| Full review on the training queues | Median peak MiB | CPU seconds | Elapsed seconds |
+|---|---:|---:|---:|
+| Public, retained | 1,007 | 54.00 | 12.92 |
+| Public, recomputed | 258 | 62.27 | 14.34 |
+| Pilot, retained | 1,038 | 56.45 | 13.37 |
+| Pilot, recomputed | 269 | 65.41 | 14.84 |
+
+Recomputation cut peak memory by 74.34% vs the public
+original and 75.11% vs the retained pilot. It took
+15.32% more CPU and 11.02% more elapsed than the
+public original. These are separate reproduced jobs,
+not rotated timing trials. Peak is the median across
+jobs. Time includes input preparation and combines
+the fold jobs before taking the median across orders.
+
+See `launch/cqpubgrid.py`, `launch/cqpubcheck.py`,
+`cqpub-results.json`, `cqpub-replay.log`,
+`cqpub-tests.log` and the [implementation](../experiments/traced_fragments/deferred.py).
+2026-12-26 Pacific.
+
+## Before reserving continuations for early arrivals
+
+Can earlier requests afford to wait if we keep a compact
+representation of unfinished work? Fix **512 first calls
+and 512 more** for the first half of the input stream.
+Here the cutoff is known from queue length, independent
+of the outcomes. Give later requests the entire budget
+on arrival. They teach with the full answer. Check
+256 + 1024 separately. Also keep the earlier all-wait
+schedule with the same implementation.
+
+* Each state's attempted moves form a prefix in the
+  original priority order. Store its length and use it
+  to schedule just the remaining moves after the update.
+  Use the same queue implementation on uninterrupted
+  controls. Check path, calls and policies against
+  the previous live jobs where they should coincide.
+* On the same training streams and orders compare with
+  a single pass under this implementation and the earlier
+  single pass. Start at the equal total limit, advance in
+  steps of 64 through 1,536, then 1,664, 1,792, 2,048
+  and doubling if needed. Cover median CPU and elapsed
+  and check order by order. Report memory and later
+  scores separately. Pair by input root.
+* Predict a smaller timing gap. Require at least half a
+  point gain, positive paired 95% lower bound, and 4+
+  ahead on both goals at the primary schedule against
+  both covering comparisons. Stop optimizing this
+  representation if neither schedule pays for itself.
+  Prefix `tll`. 2026-12-26 Pacific.

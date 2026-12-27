@@ -145,12 +145,13 @@ reproduced the archived programs and grades.
    [Settling early](../hypotheses/traced-unfinished-requests.md#closing-the-queue-early-loses-much-of-the-gain)
    cuts peak memory and latency but loses 1.36
    points. [Recomputing the same work](../hypotheses/traced-unfinished-requests.md#retaining-the-question-is-sometimes-enough)
-   cuts memory 74.07% and preserves all decisions,
-   with 11.04% more elapsed time. If latency matters,
-   test which requests still benefit from future
-   experience and settle the others immediately. Prior attempts at
-   [predicting search progress](../hypotheses/traced-compute-allocation.md#visible-progress-did-not-identify-profitable-continuations)
-   missed useful continuations.
+   preserves all decisions. The [public switch](../hypotheses/traced-unfinished-requests.md#recomputing-through-the-public-command)
+   saves 74.34% peak memory for 11.02% more elapsed
+   time. [Wait on the earliest unanswered requests](../hypotheses/traced-unfinished-requests.md#earlier-requests-benefit-most-from-waiting)
+   if only some can wait. On typed lists, [keeping
+   the search open](../hypotheses/traced-unfinished-requests.md#accounting-for-the-cost-of-keeping-a-search-open)
+   improves solves per call but loses at covered cost.
+   Test retaining less work for early arrivals only.
 2. **What makes shared knowledge useful?**
    [Combining independently trained solvers](../hypotheses/traced-merging-skills.md#sharing-beats-live-routing-at-covered-cost)
    beats routing to a specialist with more search.
