@@ -321,8 +321,11 @@ reproduced the archived programs and grades.
    restarting them. [When every program has to answer](../hypotheses/traced-learning-predictive-state.md#undoing-helps-when-all-procedures-must-answer),
    the saving shrinks to 4.44% CPU and 4.53% elapsed
    over restarting. The full method saves 33.18%
-   on both clocks against the originals. Test reuse
-   across programs that need nonlinear summaries.
+   on both clocks against the originals. [One arithmetic operation](../hypotheses/traced-learning-to-read-answers.md#an-extra-arithmetic-instruction-helps-but-early-acceptance-fails)
+   on old answers recovered 36.02% of withheld
+   procedures, against 28.23% with fixed features.
+   Active questions helped identify a fit cheaply.
+   Check it separately before accepting it.
    [Edit example](GUIDE.md#update-an-answer-after-a-replacement).
    [Runnable example](GUIDE.md#learn-to-predict-continuations).
 

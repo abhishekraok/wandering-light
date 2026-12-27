@@ -121,3 +121,142 @@ one procedure at a time.
   `wna-results.json` and `asking-donors.log`
   for the first implementation. Prefix `wnb`
   for the replacement. 2026-12-27 Pacific.
+
+## An extra arithmetic instruction helps but early acceptance fails
+
+**An instruction on the old state recovered 36.02%**
+of targets on the full panel and fresh checks. Direct
+copying gave 7.26%. The stronger fixed features
+reached 28.23%, and led on the subset missed by
+both earlier methods. Building the singleton updates
+without any target confirmed **100.00%** agreement
+with the old donor functions. The split check leaves
+the original numbers unchanged.
+
+| Available quantities | Fit the panel | Also pass fresh tests | Previously unrecovered subgroup |
+|---|---:|---:|---:|
+| Length, sum, squares and parities | 12.10% | 12.10% | 4.17% |
+| Also endpoints, extrema, sum of item squares and counts | 28.23% | 28.23% | 18.75% |
+| Current predictions | 28.23% | 26.34% | 3.47% |
+| Also future predictions | 30.65% | 27.69% | 3.47% |
+| Current and singleton answers | 36.83% | 34.41% | 11.81% |
+| All learned quantities | 39.78% | 36.02% | 12.50% |
+| Copy a learned quantity | 7.80% | 7.26% | 0.00% |
+
+The stronger fixed set includes the sum of squares
+and counts of even or positive items. Learned quantities
+alone recovered 15.05% of the full collection the fixed
+ones missed, and vice versa for 7.26%. In the previously
+unrecovered subgroup, these dropped to 1.39% and
+7.64%. Much of the extra value goes to rediscovering
+computations that the earlier learners could already
+recover with more questions. This subgroup uses the
+historical fits as a descriptive label.
+
+![How earlier answers taught integer mean](../reports/learning-value-20261221/asking-where-programs-disagree.png)
+
+For example, in one split the learner could ask old
+programs for the sum and length. Floor division of
+the former by the latter was the sole fit after
+questions that included negative totals. In another
+split both donors were absent and no fit survived.
+
+### Identifying an answer and checking it are different jobs
+
+**Reject the rule of accepting the first unique answer.**
+Once only one behavior remained, a third of the active
+proposals could be refuted on the very panel used to
+choose questions. Among those passing the whole panel,
+9.46% failed later because the original procedure could
+not always return an answer on the long checks. Every
+defined answer still matched on those cases.
+
+| Order | Early proposal | Contradicted by unasked labels among proposals | Confirmed among proposals | Questions relative to random | Questions on confirmed recoveries |
+|---|---:|---:|---:|---:|---:|
+| Random | 57.26% | 30.52% | 62.91% | — | — |
+| Fixed by initial disagreement | 53.23% | 25.25% | 67.68% | +33.10% | +55.84% |
+| Adapt to earlier answers | 60.22% | 33.93% | 59.82% | −57.95% | −71.83% |
+
+* The final column uses only teachers whose correct
+  representative passed every panel and fresh check.
+  Among all others, active selection reduced questions
+  by 36.18%. The savings survive removing rejections.
+  All three methods identified the same confirmed
+  functions. The reported confirmation requires
+  both panel and fresh agreement. In this run
+  using fresh checks alone gave identical rates.
+* The experiment **simulated** requests against
+  prerecorded labels. These savings stop when one
+  behavior or none survives. They exclude subsequent
+  checks, preparing the candidates, and the time to
+  score questions. All teacher labels were collected
+  for verification. This is no speed measurement.
+* The short question panel used integers from −50
+  to 50. No donor had to be excluded for unavailable
+  values, magnitude at least 2⁶⁰ or the conservative
+  product bound of 2⁶². Disallowed division and
+  remainder with any zero divisor. Tests included
+  fresh ordinary, constant and alternating sequences
+  with every prefix checked. Procedures share a common
+  stack practice history. These are simulation results
+  for learning to execute them, separate from dev.
+
+See `launch/wnbase.py`, `launch/wnb.py`,
+`launch/wnbcheck.py`, `wnb-frozen.json`,
+`wnb-results.json`, `wnb-freeze.log` and
+`wnb-validate.log`. 2026-12-27 Pacific.
+
+### Before testing a proposed readout against other failures
+
+A test that distinguishes plausible programs has no
+reason to show that **all** are wrong. Can the system
+learn to challenge its answer? Keep the earlier
+stopping rule rejected. Evaluate a new two-stage
+scheme with an additional cost for validation.
+
+* Freeze the split by procedure and use the clean
+  per-fold donor state. Change all input seeds.
+  Use all learned quantities and the same arithmetic.
+  Ask for an identifying example actively or in
+  random order. As before, simulate on a table of
+  labels with access only to the requested entries.
+* Make a separate menu of short random, long random,
+  constant and alternating sequences. Give it an
+  independent random order. To learn a common order
+  for checking answers, simulate short interviews
+  on the **donor side**. Include old procedures that
+  have no direct state. Each past proposal and its
+  teacher gives a pair to distinguish. Pick the
+  check that reveals the most disagreements, then
+  repeat on those left. Use panel order to break
+  ties. Give target procedures no part in ranking.
+  For accounting report the discovery queries
+  separately. Also try random checks, the longest
+  sequences first and an order cycling through the
+  four kinds of checks, starting with a long
+  constant. Stop at the first contradiction, counting
+  an unavailable value as grounds for rejection.
+* Freeze decisions and bills before generating new
+  test histories. Compare up to one, two and four
+  extra checks, with **two** primary. For final
+  confirmation require full agreement on the original
+  short panel and all fresh checks as before. Report
+  remaining contradictions elsewhere in the check
+  menu too. Include all questions up to rejection
+  or acceptance, including failed interviews. Count
+  savings against random identification followed
+  by the same checks.
+* Predict two checks will restore at least 95%
+  confirmation with less than a point of lost
+  recovery. Expect simple long tests to explain
+  most of the improvement. Require five points of
+  extra confirmation or 10% fewer total questions
+  over the best simple check to prefer the learned
+  order, with at most one point lost on either
+  quality measure. For identification require
+  20% savings over random after these checks with
+  at most one point lost on either measure. Check
+  transfer on a different task family before
+  interpreting a small difference.
+
+Prefix `wnc`. 2026-12-27 Pacific.
