@@ -1080,3 +1080,86 @@ about useful pieces of other computations?
   at either limit. Check elapsed and CPU including
   the teacher, the transfer and deployment. No dev
   or locked test. Prefix `xbp`. 2026-12-27 Pacific.
+
+## The pupil learns more by counting what worked
+
+**Counting the actions in successful lessons raised
+recovery of inventions from 71.88% to 85.42%.**
+It reached **90.62%** when the pupil could call
+earlier solutions as well. The teacher supplied only
+examples, argument signatures and counterexamples
+during these lessons. Using its prices to learn the
+lessons gave up too many original operations.
+
+| During instruction | At 2k | At 7k | At 25k | Original operations at 25k |
+|---|---:|---:|---:|---:|
+| Restarts only | 28.12% | 48.96% | 69.79% | 95.24% |
+| Add earlier calls | 28.12% | 44.79% | 71.88% | 92.86% |
+| Count uses | 28.12% | 63.54% | 85.42% | 95.24% |
+| Count and add calls | 28.12% | 65.62% | 90.62% | 95.24% |
+| Shuffle counts | 28.12% | 48.96% | 65.62% | 90.48% |
+| Shuffle counts and add calls | 28.12% | 46.88% | 73.96% | 90.48% |
+| Teacher prices | 65.62% | 72.92% | 84.38% | 85.71% |
+| Teacher prices and add calls | 65.62% | 81.25% | 89.58% | 80.95% |
+| Shuffle teacher prices | 18.75% | 43.75% | 62.50% | 83.33% |
+| Shuffle teacher prices and add calls | 18.75% | 36.46% | 71.88% | 85.71% |
+
+The first three columns measure recovery on fresh
+arguments of the teacher's inventions. Counts and
+calls gained 5.21 points over counts alone. Of
+all inventions, 20.83% passed using a new computation
+that called an earlier invention. 99.22% of accepted
+functions passed on fresh arguments. Direct continuous
+teaching at 25k recovered 71.88% of inventions,
+95.24% of original operations. Counting with reuse
+needed 21.42% fewer attempts summed over lessons.
+With sharing, extra rounds and pool startup it cost
+5.87% more CPU and 6.02% more elapsed to teach.
+
+**The extra skills did not pay on tune.** At 10k,
+direct teaching, counting and counting with reuse
+achieved 58.76%, 58.08% and 57.39%. At 100k those
+were 68.38%, 67.35% and 67.35%, with 58.41%, 57.52%
+and 57.52% at 4+. For counting with reuse the whole
+100k job used 0.78% less CPU and 0.66% more elapsed.
+On inspection, 80.00% of the lost correct answers
+at 100k had used the old pupil's reconstruction
+of `take`. The new pupil missed it. Average recovery
+can hide losing a useful tool. This is an association.
+No deployment on excluded groups for this rule.
+
+Replayed ordinary search at every step and regraded
+the deployments. See `launch/xbpfit.py`,
+`launch/xbpgrid.py`, `xbp-live.log`,
+`learning-during-lessons.log` and `xbp-tune.json`.
+2026-12-27 Pacific.
+
+### Before checking acquisition across teachers
+
+Does the result repeat for different demonstrations
+and **different inventions**? This tests learning
+functions alone. No deployment, no held-out task
+search. Use fresh teaching and assessment panels
+for seeds 41, 42 and 43 for the same teacher, plus
+the 25k ungraded teachers trained with backward
+steps on mine in orders zero through two respectively.
+These use the same underlying machine and primitive
+actions. The different instructors can invent some
+of the same functions.
+
+Repeat direct continuous learning, restarts only,
+restarts with new calls, counting alone and counting
+with new calls. Same cumulative budget. Verify with
+the ordinary solver. Compare recovery on fresh
+arguments, actual reuse of previous inventions,
+logical attempts and both clocks. Check agreement
+with the direct learner from the first teacher on
+the original panel. Expect the counting and reuse
+advantage over direct teaching to exceed five points
+in both teacher groups on average, with at most a
+two-point loss on original operations and at least
+98% agreement among accepted lessons. Credit new
+calls separately for a further two points over
+counting alone in both groups. Do not treat related
+lessons or overlapping libraries as independent.
+Prefix `xbr`. 2026-12-27 Pacific.
