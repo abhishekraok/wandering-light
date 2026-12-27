@@ -600,3 +600,89 @@ from discovery. See `launch/was2job.py`,
 `was2-live.log`, `was2-results.json` and
 `launch/plot-paying-for-predictions.py`.
 2026-12-27 Pacific.
+
+## Can independent discoveries share the same memory?
+
+[Learning a state per submitted program](#the-cost-of-answering-at-every-step)
+already saves work. A state might include answers
+that another program predicts too. If one predicts
+both the sum and its square, should another still
+maintain a separate sum? [Rabusseau, Balle and
+Pineau](https://proceedings.neurips.cc/paper/2017/hash/e655c7716a4b3ea67f48c6322fc42ed6-Abstract.html)
+model multiple outputs by a common weighted automaton.
+Try exact reduction on programs learned independently,
+then try transferring to an unknown program.
+
+### Before identifying shared quantities
+
+* Use the individually validated machines from
+  `was2-learn-predict.json`, including every
+  symbol from −50 to 50. Start with all possible
+  first states side by side. Repeatedly extend
+  independent state rows by every symbol, keeping
+  a row only when it increases the rational span.
+  Check closure under all transitions. Determine
+  which **coordinates** suffice to recover every
+  other prediction linearly. Use original answers
+  first, then auxiliary predictions. Report the
+  dimension of current answers, of all independent
+  states before and after sharing, and the number
+  of nonzero terms in the new update and readout.
+  Fit no new teacher. Verify exact initialization,
+  intertwining of transitions and agreement on
+  new streams. This certifies agreement with the
+  linear systems in rational arithmetic, subject to
+  the same alphabet. The original procedures are
+  still learned approximately, and checks that
+  reject fractional or overflowing states can differ.
+* Separate exact duplicate coordinates, duplicates
+  up to scale and general linear dependence.
+  Expect 25% fewer coordinates after sharing and
+  at least another 10% of the original dimension
+  saved after removing scalar duplicates. An
+  increase in update and readout terms could make
+  this a poor time trade even if space falls.
+
+### Before transferring to another question
+
+* Use all the varying integer procedures again,
+  including the ones the first method failed to
+  learn. Split **procedures** at random in thirds
+  with three shuffles. For each third build the
+  shared state only from other procedures that
+  passed the original checks. The procedures
+  came from the same search archive. This tests
+  transfer of computations, with no exclusion of
+  related origins in the archive. No target
+  procedure or responses in choosing donor states,
+  histories or the coordinate basis.
+* Can a new procedure be taught **only by a readout**
+  of the donor state? Choose short histories whose
+  states span the donors' reachable space, with a
+  constant coordinate. Query the new procedure on
+  each one. Compute the unique linear readout on
+  that space. Score predictions on every prefix
+  of independent length 16 streams at magnitudes
+  up to 50, including every procedure. Count
+  incomplete teachers and any mismatch as failures.
+  Require all predictions correct, and report
+  constant and alternating inputs separately.
+* Compare using the last answer of each independent
+  donor alone, with a constant, on the **same**
+  queries. Also allow that learner to choose its
+  own minimal subset from the shared histories.
+  Check whether one donor coordinate with an
+  affine rescaling would suffice. Compare with
+  random histories at the shared rank and twice
+  that rank. Use exact fitting, setting free
+  coefficients to zero when needed.
+* Predict at least 10% exact transfer on ordinary
+  streams and at least five percentage points
+  over the current answers on average. Report
+  performance after extreme inputs too. If the
+  hidden predictions themselves add little, trace
+  where successful readouts really come from.
+  If transfer looks substantial, test a second
+  environment and the need for teacher access.
+  No timing or new solve claim from this test.
+  Prefixes `wsx` and `wsy`. 2026-12-27 Pacific.
