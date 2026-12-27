@@ -732,3 +732,63 @@ extra generation pays on **the same practice history**.
   equally many matched calls only with a positive
   lower bound on that difference. No dev or locked
   test. Prefix `des` in the same evidence directory.
+
+## A learner builds an integer mean and uses it on a new question
+
+![A second generation and the effect of disabling it](../reports/learning-value-20261221/second-generation.png)
+
+**Larger inventions help when used on their own. Their
+extra benefit alongside smaller functions is uncertain.**
+For instance, the learner made a function dividing a sum
+by a supplied divisor. Later solutions called it with
+the length of that same list. The next update included
+the integer mean. On a request from a different source,
+the solver removed negative values and then called the
+mean. The smaller menu missed even at 5% more attempts.
+This happened in two orders. In the third, both missed.
+The names in the diagram describe the operations for
+the reader. Each is learned from ungraded submissions.
+
+| Functions enabled | Solve | 4+ | Wrong |
+| --- | ---: | ---: | ---: |
+| None | 73.84% | 58.47% | 18.96% |
+| More than two primitives only | 74.65% | 59.36% | 18.33% |
+| Smaller only | 75.00% | 59.64% | 17.84% |
+| Remove matched smaller calls | 75.19% | 60.11% | 17.80% |
+| All | 75.26% | 60.16% | 17.73% |
+| Smaller only, 5% more attempts | 75.04% | 59.69% | 17.89% |
+
+* Larger calls comprise 18.44% of the definitions.
+  Enabling them with no smaller calls gains 0.81
+  points [0.36, 1.30]. With smaller calls present, the
+  gain drops to 0.26 [0.00, 0.54]. The 4+ change is
+  +0.51 [0.05, 1.05]. At equal attempts full uses
+  0.96% more CPU and 0.49% more elapsed. Giving
+  small 105k covers both in every order. The advantage
+  shrinks to +0.21 [−0.06, 0.50] and +0.47 [−0.05,
+  1.02] on 4+. **The primary cost test misses.**
+* At 100k, wins where no unchanged practice program or
+  direct single learned call sufficed contributed 0.41
+  points and losses cost 0.15. All these wins composed
+  a larger invention with other operations. This gives
+  a net +0.26 [0.02, 0.52], or +0.51 [0.05, 1.04] on
+  4+, measured against the full respective workloads.
+  The other categories cancel in net effect. Every
+  replay was definite. Intervals are marginal. This
+  conditional breakdown cannot rescue the cost result.
+* All matched removals agree on argument types, 57.05%
+  on rounded prior price and 96.15% within a factor of
+  two on support. Keeping the larger calls in place of
+  those matched calls changes solves by +0.19 [−0.09,
+  0.51]. This leaves their relative value open.
+
+All comparisons hold practice and the normalization of
+the price model fixed. Preserving training histories does
+not measure what would have been learned without the
+earlier inventions. Replayed the original training and
+deployment, checked the returned calls and independently
+graded every policy. See `launch/{descstudy.py,desc_replay.py,desc_replay_test.py}`,
+`des-results.json`, `des-direct.json` and
+`launch/plot-second-generation.py`. The figure also
+checks the example against the practice updates and
+deployment rows. No dev or locked test. 2026-12-26 Pacific.
