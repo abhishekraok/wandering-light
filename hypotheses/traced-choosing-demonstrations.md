@@ -253,3 +253,59 @@ to learning from the competition among later fits.
   proposals. A new teacher still requires a
   consistent gain. Same training-only original
   courses, prefix `exd`. 2026-12-27 Pacific.
+
+## One search can teach many questions to ask
+
+Sharing the first search removed **91.15%** of
+the attempts needed to choose the next questions.
+All candidate programs, proposal positions, chosen
+questions and final decisions for the unchanged
+learner matched the separate searches. Full replay
+of the assessment with the independent interpreter
+agreed.
+
+| Questions | Admit matching answers through | Directly admitted | Recovery | Wrong | Total proposals vs shuffled |
+|---|---:|---:|---:|---:|---:|
+| Shuffled | None | 0.00% | 80.92% | 9.18% | 100.00% |
+| Shuffled | 2k | 37.20% | 81.16% | 9.42% | 130.22% |
+| Shuffled | 25k | 73.91% | 80.43% | 9.18% | 87.79% |
+| Adaptive | None | 0.00% | **84.30%** | **5.80%** | 140.87% |
+| Adaptive | 2k | 35.02% | 83.82% | 6.52% | 133.86% |
+| Adaptive | 25k | 73.19% | 83.09% | 6.76% | 88.54% |
+
+Reusing the entire shared search improved on
+shuffled questions without direct admission in
+every order (+4.35, +1.45 and +0.72 points).
+The average gain of 2.17 points missed the
+registered three. Only the original active
+student with a shared search and **no** direct
+admissions clears the combined screen. Time
+that strategy. See `launch/exdbank.cpp`,
+`launch/exdbank.py`, `launch/exd.py`,
+`launch/exdcheck.py`, `exd-frozen.json`,
+`exd-report.json`, `shared-question-choice.log`,
+`exd-pool.log` and `exd-check.log`.
+2026-12-27 Pacific.
+
+### Before timing the shared questions
+
+Keep the original teacher and eight teacher
+queries per lesson. Compare shuffled, auxiliary
+25k per lesson and auxiliary 25k shared, all with
+the ordinary learner and no direct admissions.
+Supply the same unlabelled pool to every method.
+Charge for loading the pool and the teacher,
+asking for demonstrations, searching for competing
+programs, choosing questions, fitting the lessons
+and recording the student. Exclude fresh validation.
+Measure in rotated order, one fresh process per
+job, with native libraries warm. Require the exact
+earlier query choices, actions and answers.
+
+I expect shared enumeration to save CPU against
+individual enumeration but still lose to shuffled
+because of the cost of predicting answers to all
+potential questions. Time that phase separately.
+If it dominates, test whether fewer predictions
+could retain the improvement. No further teachers
+on these criteria. Prefix `exe`, 2026-12-27 Pacific.
