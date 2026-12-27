@@ -385,3 +385,45 @@ orders. See `launch/orx.py`, `launch/orcheck.py`,
 `orx-10000-1.json`, `orx-100000-0.json`,
 `orx-100000-1.json`, `orx-check.log` and
 `orx-report.json`. 2026-12-27 Pacific.
+
+## Before answering only the questions backward search asks
+
+The learner [discovers backward steps](traced-synthesizing-inverses.md).
+When a step asks for a missing argument, the solver
+often needs to complete only a tiny part of the
+[deferred search](traced-open-search.md#recovering-deferred-complements).
+But asking for one result currently finishes many
+programs agreeing on its first example alone. Can
+the questions themselves organize an index of the
+programs, refining classes only as they are used?
+
+* After a forward miss, split the pending list for
+  the first value by the answer to the next example
+  **when requested**. Stop after splitting on that
+  example, or continue on demand until the entire
+  value is known. Use the new partitions on future
+  requests. Still materialize entire known arguments
+  when needed and check real answers on every shown
+  pair. Unlike the earlier change to forward search,
+  expect no loss of distinct results or reordering
+  of proposals. Keep an eye on any differences due
+  to when a duplicate enters the completed chart.
+* Compare the current solver, an unmodified private
+  copy and these two methods on training tune. Use
+  the 25k ungraded practice model, lifted vocabulary,
+  call caching and 10% synthesized joins. Use 10k
+  and 100k attempts, three fresh executions in
+  rotated order, warm binaries. Check programs,
+  attempt charges, join decisions and independent
+  grades. The amount of completed work can change.
+  Record median execution counts, solver CPU,
+  deployment CPU and elapsed, and peak memory.
+* Primary split to full depth. Predict 10% lower
+  solver CPU and 5% lower CPU and elapsed across
+  deployment at 100k, no regression above 2% in
+  either clock at 10k and unchanged solutions.
+  Consider either if the comparison holds against
+  both controls. Then try source-disjoint training
+  groups including practice, and reinvest the
+  savings. No dev or test. Prefix `kmj` in the
+  previous directory. 2026-12-27 Pacific.
