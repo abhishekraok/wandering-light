@@ -1058,3 +1058,57 @@ uses `min2` followed by `learn-6`. In
 files `tt00b100000-neither.rows.jsonl` and
 `ard00b125000-prices.rows.jsonl`.
 2026-12-26 Pacific.
+
+## How well does ungraded practice scale with more computation?
+
+Before comparing stronger solvers, 2026-12-26 Pacific.
+The [25k ungraded solver](#practice-without-any-solution-metadata-beats-longer-search)
+is competitive with manual search and price learning
+at short budgets. Ask whether it can replace a system
+that can test programs on extra examples during practice.
+
+* Use the same already trained 25k learner and all
+  excluded training sources with the three practice
+  orders. Start at **400k** deployment. Compare to
+  the best verified [single pass](traced-counterexample-teacher.md#repeated-timings-confirm-the-single-pass-at-50k)
+  with 100k practice and 400k deployment. Compare
+  separately against the original corrected student,
+  with 50k deployment after multiple rounds. Replay
+  the frozen deployments in rotated order. Repeat
+  each verified solver's timings across the same
+  orders, using the identical frozen weights as in
+  the timing comparison. Check program and work
+  parity and audit the grades again. The verified
+  solvers retain their original handwritten joins.
+  This compares whole systems. A difference cannot
+  be ascribed to access to grades alone.
+* Include the measured learning bill for each order
+  or repetition. Recheck the saved models, preparation,
+  search, discovery and training charges at their
+  original order and stage boundaries. Sum across
+  folds, then take medians as before. For the **primary**
+  comparison spend up to the cost of verified single
+  pass. Choose the largest deployment fitting both
+  median clocks. Try 400k, 500k, 600k, 700k, 800k,
+  1M then doubling. If 400k does not fit, also try
+  300k, 200k, 100k and halving as needed. Stop after
+  the first covering cap for both comparison systems.
+  Report the first covering and last affordable for
+  each. Check coverage by order as a sensitivity.
+* Predict the ungraded solver can recover the accuracy
+  of the verified single pass to within half a point
+  at the same total cost. Require a paired 95% lower
+  bound over generating programs above −0.50 points
+  to say so. To claim improved accuracy require a
+  positive lower bound, gain on 4+ and no order with
+  lower accuracy. Check wrong answers separately.
+  Continue to dev for a match against the verified
+  single pass and a solve improvement against the
+  corrected learner, or for a clear advantage over
+  the single pass on accuracy. Also continue for a
+  match at equal 400k with both clocks down 15%.
+  Check prices alone and manual search at covered
+  cost on the folds before any new dev comparison.
+  Only the short comparison in this study. No
+  indexed search. No locked test. Prefix `chp`
+  under `checkpoints/learning-value-20261221/`.
