@@ -1489,3 +1489,91 @@ independent answers.
   more points on wide without queries by filling
   in missing programs. No dev or test. Prefix
   `wav`. 2026-12-27 Pacific.
+
+## A few short questions suffice on new integers
+
+**The learner asked 94.03% fewer questions about
+new symbols and matched every available response
+through the stress panel.** Whole-procedure
+recovery stayed at 53.23% through the wider
+panel and 48.39% through stress. The learner
+chose its questions separately for each procedure.
+Giving it no access to the numeric value of
+the symbol still saved 91.13%.
+
+For example, for the square of a running sum,
+the answers after adding x to different histories
+have the form (x + a)². Once the learner knows
+the constant and x, it can ask for x², then
+predict all the other answers. It fits those
+relations on familiar symbols. It never needs
+to know the formula for the function.
+
+| How to get response entries | New queries used | Familiar | Wide | Stress | Available entries matched on stress |
+|---|---:|---:|---:|---:|---:|
+| Ask about every context | 100.00% | 53.23% | 53.23% | 48.39% | 100.00% |
+| Share constant differences | 13.48% | 53.23% | 53.23% | 48.39% | 100.00% |
+| Linear, starting with a constant | 8.87% | 53.23% | 53.23% | 48.39% | 100.00% |
+| Linear, starting with constant and x | **5.97%** | 53.23% | 53.23% | 48.39% | 100.00% |
+| One basis across all procedures | 1.88% | 53.23% | 44.35% | 40.32% | 81.91% |
+| Earlier centered programs | 0.00% | 45.16% | 40.32% | 36.29% | 81.45% |
+| Fill within a procedure | 0.00% | 45.16% | 40.32% | 36.29% | 81.79% |
+| Fill across procedures | 0.00% | 53.23% | 41.94% | 37.90% | 85.98% |
+
+The local plan needed no new question for 53.03%
+of procedures with a complete training table.
+Coverage includes the original failures. Missing
+predictions count against agreement when a teacher
+answer is available. Filling gaps in the program
+learner helped less than predicted. A common
+basis across procedures had enough degrees of
+freedom to explain every familiar response and
+then made many errors outside that range.
+
+These savings concern new teacher calls only.
+They exclude learning the original state, fitting
+the equations and assembling a machine. See
+`launch/wav.py`, `symbol-questions.log`,
+`wav-results.json`, `wax-results.json`,
+`way-results.json` and `umx-results.json`.
+2026-12-27 Pacific.
+
+### Does the same rule work on a different set of procedures?
+
+* Expose the within-procedure planner in the
+  public predictive state API. Keep exhaustive
+  response tables available as before. Check
+  that the public implementation reproduces all
+  selected questions, response entries, and
+  complete-procedure decisions on the earlier
+  study. Verify independent integer and text
+  examples, including fractional and missing
+  reconstructions. Keep the known limitation
+  visible with a case that fits and extrapolates
+  incorrectly.
+* Then use the separate Python procedures
+  from `umr-results.json`. Fit fresh histories
+  and suffixes with the same sampler as the
+  stack study. For integers use the earlier
+  training alphabet and extend to −50 through
+  50. For text, shuffle the earlier printable
+  characters with seed 9191, reserve the last
+  third, and give the learner no numeric
+  representation. Use all known singletons as
+  possible contexts as in the stack experiment.
+  Keep undefined teachers and failed initial
+  fits in the denominator.
+* Compare extension with every new context to
+  extension with the local planner. Test every
+  prefix on fresh streams of length 8 and 16
+  over familiar symbols and length 16 over the
+  full alphabet. Also report the change in
+  queries **including** learning the initial
+  state and familiar responses. Count teacher
+  requests as issued, with repeated sequences.
+  Hold back evaluation queries. Expect at least
+  50% savings on new contexts in each domain,
+  no lost recovery against full acquisition,
+  and at least 99% of available responses
+  correctly predicted. Inspect any exception.
+  No dev or test. Prefix `wqy`. 2026-12-27 Pacific.
