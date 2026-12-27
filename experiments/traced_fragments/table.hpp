@@ -18,6 +18,7 @@ public:
     };
 
     std::size_t size() const { return count; }
+    std::size_t storage_bytes() const { return slots.capacity() * sizeof(Entry); }
     static const Entry* end() { return nullptr; }
 
     // A column fingerprint is a hint only. The caller must also check all

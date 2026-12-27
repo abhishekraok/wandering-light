@@ -12,6 +12,7 @@ import sys
 import time
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
+from contextlib import nullcontext
 from pathlib import Path
 from time import process_time
 
@@ -333,8 +334,28 @@ def _batch_results(pool, tasks):
     return rows
 
 
-def solve_batches(batches, meta, *, moments=None):
-    """Each pool inherits one immutable policy, trained on earlier batches only."""
+def solve_batches(batches, meta, *, moments=None, journal=None):
+    """Each update learns only from first answers to earlier batches."""
+    if not getattr(CONFIG, "retry_attempts", None):
+        yield from _learn(batches, meta, moments)
+        return
+
+    from .deferred import DeferredSearch
+
+    batches = list(batches)
+    ids = [t.behaviour for _, batch in batches for t in batch]
+    if len(ids) != len(set(ids)):
+        raise ValueError("deferred requests need distinct IDs")
+    early = getattr(CONFIG, "review_answers", None) == "early"
+    eligible = frozenset(ids[: len(ids) // 2]) if early else None
+    with DeferredSearch(
+        CONFIG, meta.get("inverse_rules"), eligible=eligible
+    ) as deferred:
+        yield from _learn(batches, meta, moments, deferred, journal)
+
+
+def _learn(batches, meta, moments, deferred=None, journal=None):
+    pending = []
     global SOLVER, POLICY  # noqa: PLW0603 - inherited by the next forked pool
     config = CONFIG
     base = SOLVER.words
@@ -396,11 +417,26 @@ def solve_batches(batches, meta, *, moments=None):
             update_cpu = 0.0
         if not batch:
             continue
-        with ProcessPoolExecutor(8, mp_context=mp.get_context("fork")) as pool:
-            for task, row in zip(batch, _batch_results(pool, batch), strict=True):
+        executor = (
+            nullcontext()
+            if deferred is not None
+            else ProcessPoolExecutor(8, mp_context=mp.get_context("fork"))
+        )
+        with executor as pool:
+            results = (
+                deferred.practice(batch, SOLVER.words, POLICY)
+                if deferred is not None
+                else _batch_results(pool, batch)
+            )
+            for task, row in zip(batch, results, strict=True):
                 if online:
                     row["stream_stage"] = fixed.get(task.behaviour, stage)
-                yield row
+                if deferred is None:
+                    yield row
+                else:
+                    pending.append(row)
+                    if journal is not None:
+                        print(json.dumps(row), file=journal, flush=True)
                 if (
                     online
                     and config.feedback != "fixed"
@@ -419,7 +455,7 @@ def solve_batches(batches, meta, *, moments=None):
                         else:
                             history.append((task, row["actions"]))
     if final and moments.ready:
-        # Export only. A post-stream estimate cannot affect any submitted answer.
+        # Deferred decisions use this fit, but never supply new training data.
         start = process_time()
         model, record = moments.estimate()
         meta["final_update"] = dict(
@@ -432,6 +468,12 @@ def solve_batches(batches, meta, *, moments=None):
         with config.save_stream.open("xb") as handle:
             np.savez(handle, **model, metadata=json.dumps(meta | record, default=str))
         meta["stream_model_sha256"] = sha256(config.save_stream)
+    if deferred is not None:
+        words = base if model is None else base + learned_words(record["extra"])
+        policy = Policy(
+            words, model, strength=config.strength, condition=config.condition
+        )
+        yield from deferred.finish(pending, words, policy, meta)
 
 
 def practice_summary(rows):
@@ -604,12 +646,42 @@ def main():
         action="store_true",
         help="include the last batch in the saved ridge estimate after all submissions",
     )
+    parser.add_argument(
+        "--retry-attempts",
+        type=int,
+        default=argparse.SUPPRESS,
+        help=(
+            "keep evaluations for unanswered requests and retry once with the final "
+            "ungraded policy at this limit, without learning from retries"
+        ),
+    )
+    parser.add_argument(
+        "--review-answers",
+        choices=("none", "early", "all"),
+        default=argparse.SUPPRESS,
+        help=(
+            "also revisit submissions from the first half or all arrivals at the "
+            "original limit, accepting only answers found in fewer attempts"
+        ),
+    )
     args = parser.parse_args()
     ungraded = args.feedback == "ungraded"
     by_id = getattr(args, "stream_by_id", False)
     if by_id and not ungraded:
         parser.error("--stream-by-id requires --feedback ungraded")
     online = by_id or args.stream is not None
+    retry = getattr(args, "retry_attempts", None)
+    if retry is not None:
+        if not 0 < retry < 2**64:
+            parser.error("--retry-attempts requires a positive 64-bit attempt limit")
+        if not (online and ungraded and args.stream_ridge) or args.record_work:
+            parser.error(
+                "--retry-attempts needs an ungraded ridge stream "
+                "(--feedback ungraded --stream-ridge) without work profiling"
+            )
+        args.stream_final = True
+    elif getattr(args, "review_answers", "none") != "none":
+        parser.error("--review-answers needs --retry-attempts")
     limit = getattr(args, "stream_batches", None)
     if limit is not None and (limit < 1 or not args.stream_final):
         parser.error("--stream-batches requires a positive count and --stream-final")
@@ -660,10 +732,10 @@ def main():
         if args.stream_doubling and not args.stream_ridge:
             parser.error("--stream-doubling requires --stream-ridge")
         if args.stream_final and not (
-            args.stream_ridge and (args.save_stream or state)
+            args.stream_ridge and (args.save_stream or state or retry)
         ):
             parser.error(
-                "--stream-final requires --stream-ridge and --save-stream or --save-stream-state"
+                "--stream-final requires --stream-ridge and a model, state or retry destination"
             )
     elif (
         args.feedback
@@ -793,7 +865,7 @@ def main():
     if online:
         group_start, group_cpu = time.monotonic(), process_time()
         served = 0
-        ends = {} if resume or state else None
+        ends = {} if resume or state or (retry and args.stream_doubling) else None
         if resume:
             learner = stream.Moments(
                 SOLVER.words, relational=args.stream_relations, grow=args.stream_grow
@@ -889,11 +961,21 @@ def main():
     if not online:
         batches = [(0, tasks)]
     with files["partial"].open("x") as handle:
+        if retry:
+            resume_options["journal"] = handle
         for row in solve_batches(batches, meta, **resume_options):
+            if retry and not rows:
+                # The first pass stays recoverable until all retries have completed.
+                handle.seek(0)
+                handle.truncate()
             rows.append(row)
             print(json.dumps(row), file=handle, flush=True)
     summary = practice_summary(rows) if ungraded else summarize(rows, bands=bands)
-    summary["total_wall_clock_seconds"] = sum(r.get("search_seconds", 0) for r in rows)
+    summary["total_wall_clock_seconds"] = (
+        meta["deferred"]["total_work"]["search_seconds"]
+        if "deferred" in meta
+        else sum(r.get("search_seconds", 0) for r in rows)
+    )
     if online and args.counterexamples:
         submissions = [
             (row.get("first") or {"termination": "no_submission", "solved": None})

@@ -6,6 +6,7 @@
 
 #include <deque>
 #include <memory>
+#include <optional>
 #include <ranges>
 
 namespace {
@@ -14,9 +15,16 @@ constexpr unsigned path_limit = 128;
 constexpr unsigned max_fits = 64;
 constexpr unsigned max_contrasts = 128;
 constexpr unsigned value_bits = std::bit_width(arena_capacity - 1);
-static_assert(2 * value_bits + std::bit_width(max_actions - 1) <= 64);
 
 using FragmentVM = StackVM<true, ValueArena<IdTable, IdTable, 1024>>;
+// Second-pass words may all be new. Key space must fit two entire disjoint menus.
+static_assert(2 * value_bits + std::bit_width(2 * max_actions - 1) <= 64);
+
+struct Retained {
+    FragmentVM vm;
+    IdTable memo;
+    unsigned runs = 0;
+};
 
 struct Spec {
     unsigned start, count, left, right, commutes;
@@ -30,6 +38,7 @@ struct Move {
     PackedAction body;
     unsigned left, right, commutes;
     Inverse inverse;
+    unsigned code;  // Menu-independent identity for the retained transition table.
 };
 
 Inverse inverse_for(Action body, const Spec& s) {
@@ -103,19 +112,19 @@ struct Fit {
 
 class Search {
 public:
-    Search(FragmentVM& vm, Deadline& deadline, unsigned n, std::uint64_t budget,
+    Search(Retained& state, Deadline& deadline, unsigned n, std::uint64_t budget,
            std::uint64_t reserved, Stats& stats, std::span<Fit> fits,
            const double* effect, Contrast* contrasts, Clock::time_point join_after,
            bool lazy, bool cache_calls, const std::uint8_t* blocked, std::uint64_t* work,
            bool synthesized, std::span<const InverseSpec> inverses, Action inverse_data)
-        : vm(vm), deadline(deadline), run(vm, deadline, cache_calls), n(n), limit(budget-reserved),
+        : vm(state.vm), deadline(deadline), run(vm, deadline, cache_calls), n(n), limit(budget-reserved),
           reserved(reserved), stats(stats), fits(fits), effect(effect), contrasts(contrasts),
           join_after(join_after), blocked(blocked), work(work),
           synthesized(synthesized), inverses(inverses), inverse_data(inverse_data),
-          pending(lazy ? std::make_unique<PendingLayers>() : nullptr) {}
+          pending(lazy ? std::make_unique<PendingLayers>() : nullptr), memo(state.memo) {}
 
     int solve(WireReader<FragmentVM>& reader, unsigned nw, const Spec* specs,
-              Action data, const unsigned* costs, unsigned* out, bool early_joins) {
+              Action data, const unsigned* costs, unsigned* out, bool early_joins, const unsigned* ids) {
         std::array<Column, max_stack_height> inputs{};
         unsigned height = 0;
         for (unsigned i = 0; i < n; ++i) {
@@ -137,8 +146,11 @@ public:
                 s.left > 2 || s.right > 2 || (!s.left && s.right) ||
                 !costs[i] || costs[i] > max_cost) return -2;
             const auto body = data.subspan(s.start, s.count);
+            const auto code = ids ? ids[i] : i;
+            if (code >= 2 * max_actions) return -2;
             moves.push_back({run.prepare(body), s.left, s.right, s.commutes,
-                             reserved && !synthesized ? inverse_for(body, s) : Inverse::none});
+                             reserved && !synthesized ? inverse_for(body, s) : Inverse::none,
+                             code});
             if (pending && s.left) promote_after = std::min(promote_after, costs[i]);
         }
         for (const auto& spec : inverses) if (!valid_inverse(spec)) return -2;
@@ -662,7 +674,7 @@ private:
 
     Id evaluate(unsigned w, const Fragment* a, const Fragment* b, unsigned i,
                 unsigned* fuel = nullptr) {
-        return evaluate_call(memo, w, moves[w].body, a, b, i, fuel);
+        return evaluate_call(memo, moves[w].code, moves[w].body, a, b, i, fuel);
     }
 
     // A proposal is charged once at screening. Every VM miss is charged
@@ -785,7 +797,8 @@ private:
     std::vector<Move> moves;
     std::deque<Fragment> bank;
     std::array<Layer, max_cost+1> layers;
-    IdTable seen, memo;
+    IdTable seen;
+    IdTable& memo;
 };
 }  // namespace
 
@@ -793,13 +806,26 @@ extern "C" const char* fragment_opcode(unsigned index) {
     return index < words.size() ? words[index] : nullptr;
 }
 
-extern "C" int fragment_search_v6(const std::int64_t* wire, std::size_t length, unsigned n,
+extern "C" Retained* fragment_memory_new() noexcept {
+    try { return new Retained{}; } catch (...) { return nullptr; }
+}
+
+extern "C" void fragment_memory_delete(Retained* p) noexcept { delete p; }
+
+extern "C" void fragment_memory_info(const Retained* p, std::uint64_t* result) noexcept {
+    result[0] = p->vm.values.size();
+    result[1] = p->memo.size();
+    result[2] = p->vm.values.storage_bytes() + p->memo.storage_bytes();
+}
+
+extern "C" int fragment_search_v7(const std::int64_t* wire, std::size_t length, unsigned n,
         unsigned nw, const Spec* specs, const std::uint8_t* data, std::size_t size,
         const unsigned* costs, std::uint64_t budget, std::uint64_t reserved, std::int64_t timeout_ns,
         unsigned* program, Stats* stats, Fit* fits, unsigned fit_capacity,
         const double* effect, Contrast* contrasts, unsigned lazy, unsigned cache_calls,
         unsigned synthesized, const InverseSpec* inverses, std::size_t inverse_count,
         const std::uint8_t* inverse_data, std::size_t inverse_size,
+        Retained* state, const unsigned* ids,
         unsigned early_joins, std::int64_t join_after_ns, const std::uint8_t* blocked,
         std::uint64_t* work) {
     if (!wire || !n || n > max_examples || !nw || nw > max_actions ||
@@ -816,12 +842,20 @@ extern "C" int fragment_search_v6(const std::int64_t* wire, std::size_t length, 
         const auto join_after = reserved && join_after_ns >= 0
             ? start + std::chrono::nanoseconds(join_after_ns) : Clock::time_point::max();
         for (std::size_t i=0; i<size; ++i) if (data[i] >= words.size()) return -2;
-        FragmentVM vm;
-        WireReader reader(wire, length, vm, deadline);
-        Search search(vm, deadline, n, budget, reserved, *stats, {fits, fit_capacity},
+        // Only immutable value IDs and word/value transitions cross the boundary.
+        // Search, inverse probes, packed actions, chart and inner call cache are fresh.
+        std::optional<Retained> cold;
+        if (!state) {
+            state = &cold.emplace();
+        } else {
+            if (state->runs >= 2 || (state->runs && !ids)) return -2;
+            if (state->runs++) state->vm.stacks.reset();
+        }
+        WireReader reader(wire, length, state->vm, deadline);
+        Search search(*state, deadline, n, budget, reserved, *stats, {fits, fit_capacity},
                       effect, contrasts, join_after, lazy, cache_calls, blocked, work,
                       synthesized, {inverses, inverse_count}, {inverse_data, inverse_size});
-        return search.solve(reader, nw, specs, Action(data, size), costs, program, early_joins);
+        return search.solve(reader, nw, specs, Action(data, size), costs, program, early_joins, ids);
     } catch (const DeadlineReached&) { return -3; }
       catch (const UnsupportedExamples&) { return -4; }
       catch (const ArenaFull&) { return -5; }

@@ -114,6 +114,10 @@ public:
     static Id boolean(bool value) { return value ? 2 : 1; }
 
     const Value& operator[](Id id) const { return values_[id]; }
+    std::size_t size() const { return values_.size(); }
+    std::size_t storage_bytes() const {
+        return values_.capacity() * sizeof(Value) + ints_.storage_bytes() + lists_.storage_bytes();
+    }
 
     Id integer(std::int64_t value) {
         if (const auto found = ints_.find(value); found != ints_.end()) {

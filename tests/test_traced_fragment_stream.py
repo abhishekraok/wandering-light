@@ -781,3 +781,86 @@ def test_state_flag_requirements(monkeypatch, capsys, args, flag):
     with pytest.raises(SystemExit):
         run.main()
     assert flag in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "flags",
+    [
+        "--review-answers all",
+        "--retry-attempts 0",
+        "--retry-attempts 5 --feedback verified",
+        "--retry-attempts 5 --record-work work",
+    ],
+)
+def test_reject_incompatible_retries(monkeypatch, capsys, flags):
+    command = "run in out --slice mine --attempts 1 --stream route --feedback ungraded --stream-ridge"
+    monkeypatch.setattr(run.sys, "argv", command.split() + flags.split())
+    with pytest.raises(SystemExit):
+        run.main()
+    assert "--retry-attempts" in capsys.readouterr().err
+
+
+def test_retry_command_exports_only_the_first_pass(tmp_path, monkeypatch):
+    from experiments.traced_fragments import deferred
+
+    for name in ("CONFIG", "SOLVER", "POLICY", "RANKER", "EFFECT"):
+        monkeypatch.setattr(run, name, None)
+    monkeypatch.setattr(run, "load", lambda *_: pytest.fail("loaded grades"))
+    monkeypatch.setattr(run, "grade", lambda *a, **kw: pytest.fail("graded"))
+    monkeypatch.setattr(run, "provenance", lambda _: {})
+    monkeypatch.setattr(stream, "tuning", lambda _: False)
+    words = [w for w in vocabulary() if w.name in {"neg", "sq"}]
+    monkeypatch.setattr(run, "vocabulary", lambda **kw: words)
+    payload = tmp_path / "shown"
+    payload.write_text(
+        "".join(
+            json.dumps(vars(task(name, targets))) + "\n"
+            for name, targets in (("a@0", ("2", "3")), ("a@1", ("4", "9")))
+        )
+    )
+    flags = "--slice mine --attempts 1 --lazy --stream-by-id --feedback ungraded --stream-ridge --stream-doubling"
+
+    def invoke(name, *extra):
+        out = tmp_path / (name + ".json")
+        args = ["run", str(payload), str(out), *flags.split(), *extra]
+        monkeypatch.setattr(run.sys, "argv", args)
+        run.main()
+        rows = run.companions(out)["rows"].read_text().splitlines()
+        return json.loads(out.read_text()), list(map(json.loads, rows))
+
+    original = tmp_path / "stock.npz"
+    updated = tmp_path / "retry.npz"
+    plain, rows = invoke("plain", "--stream-final", "--save-stream", str(original))
+    retry = ("--retry-attempts", "30", "--review-answers", "all")
+    result, final = invoke("retry", *retry, "--save-stream", str(updated))
+    assert [r["submitted"] for r in rows] == [True, False]
+    assert [r["behaviour"] for r in final] == [r["behaviour"] for r in rows]
+    assert all(r["submitted"] and r["solved"] is None for r in final)
+    for row, old in zip(final, rows, strict=True):
+        assert row["first_pass"]["actions"] == old["actions"]
+    assert (
+        result["final_update"]["training_sha256"]
+        == plain["final_update"]["training_sha256"]
+    )
+    with np.load(original) as left, np.load(updated) as right:
+        for k in left.files:
+            if k != "metadata":
+                np.testing.assert_array_equal(left[k], right[k])
+    work = result["deferred"]
+    assert work["reviewed"] == work["retried"] == 1
+    assert (
+        result["summary"]["total_wall_clock_seconds"]
+        == work["total_work"]["search_seconds"]
+    )
+    assert final[-1]["menu_stage"] == result["stream_groups"] == 1
+
+    def interrupt(*args):
+        raise RuntimeError("interrupted")
+
+    monkeypatch.setattr(deferred.DeferredSearch, "finish", interrupt)
+    with pytest.raises(RuntimeError, match="interrupted"):
+        invoke("interrupted", *retry)
+    paths = run.companions(tmp_path / "interrupted.json")
+    assert not paths["rows"].exists() and not paths["summary"].exists()
+    partial = paths["partial"].read_text().splitlines()
+    assert [json.loads(r)["actions"] for r in partial] == [r["actions"] for r in rows]

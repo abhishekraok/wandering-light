@@ -6,9 +6,12 @@ import ctypes as ct
 import math
 import time
 from collections.abc import Mapping
-from functools import cache
+from functools import cache, lru_cache
 from operator import index
+from os import getpid
 from pathlib import Path
+from threading import get_ident
+from weakref import finalize
 
 import numpy as np
 
@@ -49,7 +52,7 @@ def engine():
     opcode.argtypes = (UINT,)
     opcode.restype = ct.c_char_p
     opcodes = {opcode(i).decode("ascii"): i for i in range(len(MARK_OPS))}
-    search = library.fragment_search_v6
+    search = library.fragment_search_v7
     search.argtypes = (
         ct.POINTER(ct.c_int64),
         ct.c_size_t,
@@ -75,12 +78,21 @@ def engine():
         ct.c_size_t,
         ct.POINTER(ct.c_uint8),
         ct.c_size_t,
+        ct.c_void_p,
+        PTR,
         UINT,
         ct.c_int64,
         ct.POINTER(ct.c_uint8),
         ct.POINTER(ct.c_uint64),
     )
     search.restype = ct.c_int
+    library.fragment_memory_new.argtypes = ()
+    library.fragment_memory_new.restype = ct.c_void_p
+    library.fragment_memory_delete.argtypes = (ct.c_void_p,)
+    library.fragment_memory_delete.restype = None
+    library.fragment_memory_info.argtypes = (ct.c_void_p, ct.POINTER(ct.c_uint64))
+    library.fragment_memory_info.restype = None
+    search.library = library
     return search, opcodes
 
 
@@ -90,6 +102,96 @@ def accumulate_early_joins(total, row):
         total.setdefault("early_join_attempts", 0)
         total["early_join_attempts"] += row["early_join_attempts"]
         total["early_joined"] = total.get("early_joined", False) or row["early_joined"]
+
+
+class _Menu:
+    """Match exact operations, never a recycled learn-N name or mutable price."""
+
+    def __init__(self, words):
+        counts = {}
+        self.keys = []
+        for w in words:
+            body = w.args, tuple(w.body)
+            instance = counts.get(body, 0)
+            self.keys.append((body, instance))
+            counts[body] = instance + 1
+
+
+@lru_cache(maxsize=4)
+def _align(first, second):
+    # Duplicate operations retain separate slots. Cache only menu translations,
+    # never request data, native states or transitions.
+    ids = {key: i for i, key in enumerate(first.keys)}
+    slots = [ids.get(key, len(ids) + j) for j, key in enumerate(second.keys)]
+    return (UINT * len(slots))(*slots)
+
+
+class SearchMemory:
+    """Retain native word evaluations for one retry on identical ordered examples.
+
+    Use `with SearchMemory() as memo:` or call close() to discard a pending
+    request. Pass memory=memo to at most two solves within one worker thread.
+    Costs and menus may change. Each solve rebuilds its chart, inverse rules
+    and nested-call cache. Attempts still count proposals, while executions
+    and work profiles count actual misses. Timeouts, clock-based joins and
+    arena limits can therefore give different results from a cold search.
+    """
+
+    def __init__(self):
+        self._api = engine()[0].library
+        self._owner = id(self), getpid(), get_ident()
+        self._first = self._request = None
+        self._entered = self._busy = False
+        self._ptr = self._api.fragment_memory_new()
+        if not self._ptr:
+            raise MemoryError("could not allocate search memory")
+        self._release = finalize(self, self._api.fragment_memory_delete, self._ptr)
+
+    def _check(self):
+        if not self._release.alive or self._owner != (id(self), getpid(), get_ident()):
+            raise RuntimeError("search memory closed or used outside its owner")
+        if self._busy:
+            raise RuntimeError("search memory in use")
+
+    def _bind(self, solver, request):
+        self._check()
+        if solver.search.library is not self._api:
+            raise RuntimeError("different native engine")
+        if self._first is None:
+            self._first, self._request = solver._menu, request
+            return None
+        if self._request is None:
+            raise RuntimeError("search memory allows at most two solves")
+        if self._request != request:
+            raise ValueError(
+                "expected the same ordered inputs and outputs for both solves"
+            )
+        self._request = None
+        return _align(self._first, solver._menu)
+
+    def info(self):
+        """Capacity of values and all retained indexes, excluding scratch and allocator overhead."""
+        self._check()
+        counters = (ct.c_uint64 * 3)()
+        self._api.fragment_memory_info(self._ptr, counters)
+        return dict(zip(("values", "entries", "bytes"), counters, strict=True))
+
+    def close(self):
+        """Release this pair, including a first pass that will never be retried."""
+        if self._release.alive:
+            self._check()
+            self._release()
+            self._first = self._request = None
+
+    def __enter__(self):
+        self._check()
+        if self._entered:
+            raise RuntimeError("search memory already entered")
+        self._entered = True
+        return self
+
+    def __exit__(self, *unused):
+        self.close()
 
 
 class Solver:
@@ -118,6 +220,7 @@ class Solver:
         self.cache_calls = cache_calls
         self.search, self.opcodes = engine()
         self.words = vocabulary() if words is None else words
+        self._menu = _Menu(self.words)
         shape = (len(self.words), 2, len(self.words))
         if profile and not lazy:
             raise ValueError("work profiles require lazy screening")
@@ -192,8 +295,9 @@ class Solver:
         fits=1,
         trace=False,
         effect=None,
+        memory: SearchMemory | None = None,
     ):
-        """Find a fit, optionally deferring execution beyond the cheapest example."""
+        """Find a fit, optionally using SearchMemory for a retry on the same examples."""
         start_ns = time.monotonic_ns()
         if not 1 <= len(inputs) <= 16 or len(inputs) != len(outputs):
             raise ValueError("expected 1-16 matched examples")
@@ -207,6 +311,8 @@ class Solver:
             raise ValueError(
                 "lazy search requires first-fit search without effects or trace"
             )
+        if memory is not None:
+            request = tuple(inputs), tuple(outputs)
         if self.lazy:
             order = sorted(
                 range(len(inputs)), key=lambda i: len(inputs[i]) + len(outputs[i])
@@ -245,44 +351,55 @@ class Solver:
         # Charge validation and encoding before dividing the *same* remaining
         # clock between forward expansion and inverse lookups. Rounding just
         # one of two cutoffs to milliseconds distorted short solve windows.
-        remaining_ns = int(seconds * 1_000_000_000) - (time.monotonic_ns() - start_ns)
-        if wire is None:
-            length = -4
-        elif remaining_ns <= 0:
-            length = -3
-        else:
-            length = self.search(
-                wire,
-                len(wire),
-                len(inputs),
-                len(costs),
-                self.specs,
-                self.data,
-                len(self.data),
-                prices,
-                attempts,
-                reserved,
-                remaining_ns,
-                path,
-                stats,
-                slots,
-                fits if slots is not None else 0,
-                effect,
-                contrasts,
-                self.lazy,
-                self.cache_calls,
-                synthesized,
-                inverse_specs,
-                len(inverse_specs) if synthesized else 0,
-                inverse_data,
-                len(inverse_data) if synthesized else 0,
-                self.early_joins,
-                -1
-                if forward_fraction is None
-                else int(remaining_ns * forward_fraction),
-                self._blocked,
-                self._work,
+        remap = memory._bind(self, request) if memory is not None else None
+        try:
+            if memory is not None:
+                memory._busy = True  # ctypes releases the GIL during search.
+            remaining_ns = int(seconds * 1_000_000_000) - (
+                time.monotonic_ns() - start_ns
             )
+            if wire is None:
+                length = -4
+            elif remaining_ns <= 0:
+                length = -3
+            else:
+                length = self.search(
+                    wire,
+                    len(wire),
+                    len(inputs),
+                    len(costs),
+                    self.specs,
+                    self.data,
+                    len(self.data),
+                    prices,
+                    attempts,
+                    reserved,
+                    remaining_ns,
+                    path,
+                    stats,
+                    slots,
+                    fits if slots is not None else 0,
+                    effect,
+                    contrasts,
+                    self.lazy,
+                    self.cache_calls,
+                    synthesized,
+                    inverse_specs,
+                    len(inverse_specs) if synthesized else 0,
+                    inverse_data,
+                    len(inverse_data) if synthesized else 0,
+                    memory._ptr if memory is not None else None,
+                    remap,
+                    self.early_joins,
+                    -1
+                    if forward_fraction is None
+                    else int(remaining_ns * forward_fraction),
+                    self._blocked,
+                    self._work,
+                )
+        finally:
+            if memory is not None:
+                memory._busy = False
         term = {
             -1: "exhausted",
             -2: "error",
@@ -348,4 +465,6 @@ class Solver:
             result["candidates"] = candidates
         if contrasts is not None:
             result["contrasts"] = [[list(a), list(b)] for a, b in contrasts[: stats[7]]]
+        if memory is not None:
+            result["memory"] = memory.info()
         return result

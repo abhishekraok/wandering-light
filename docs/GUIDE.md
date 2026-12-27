@@ -693,6 +693,43 @@ to export. For frozen use pass the separate prices file to
 `--model`. A saved state can resume a stream or contribute
 to a new combined policy.
 
+**Retry after learning from other requests.** If
+answers can wait until the end of the file, add
+`--retry-attempts` to an ungraded ridge stream. For
+example, use the later requests above in a fresh run.
+
+```bash
+fragment_run run "$out/later.jsonl" "$out/retry.json" --slice mine \
+  --attempts 10000 --retry-attempts 25000 --lift --uniform --lazy \
+  --cache-calls --joins .1 --inverses "$out/explored.json" \
+  --feedback ungraded --stream-by-id --stream-seed 0 \
+  --stream-ridge --stream-doubling --stream-grow 96 1536 \
+  --save-stream "$out/retry-prices.npz"
+```
+
+First submissions train the model. After the final fit, each
+unanswered request gets a fresh 25k budget with the new model.
+Workers reuse evaluations of unchanged functions on the same
+inputs. Add `--review-answers early` or `--review-answers all`
+to also revisit submissions in the first half or throughout
+the queue at 10k. Keep the new answer only when found in
+strictly fewer attempts. The model remains frozen throughout
+retries and reviews. Export is optional. Input IDs must be
+unique. Keep queues small enough for the memory cap, since
+workers hold evaluations for each pending request.
+
+The output is ordered by arrival after grouping and shuffling.
+Look for `first_pass` on retried rows, `review_candidate` on
+reviewed rows and `menu_stage` to interpret dynamic names.
+Stage zero uses the base vocabulary. The final stage is
+`deferred.retry_stage` when there is a final fit. Intermediate
+menus are in `updates`. Use `deferred.total_work` for all
+searches and `deferred.pending_bytes` for native capacity
+held between passes. Measure whole-job time and peak memory
+separately. Until reviews finish the partial file contains
+first attempts. Only complete runs can be scored. See the
+[queue comparison](../hypotheses/traced-unfinished-requests.md#updating-the-retry-policy-beats-working-longer-with-the-old-one).
+
 **Combining independent learners.** Start with disjoint
 histories. Using the files above, train on the second part
 from scratch. Do not combine `start-state.npz` with
