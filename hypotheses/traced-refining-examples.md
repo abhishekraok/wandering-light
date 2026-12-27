@@ -349,3 +349,39 @@ of the rest or the policy's inputs.
   longer search before claiming an improvement.
   Otherwise leave the first example alone.
   Prefix `orx`. 2026-12-27 Pacific.
+
+## Choosing a different first example preserves every answer
+
+Every choice made the same submissions and the
+same solves. CPU fell by at most 9.93% overall
+under the optimistic rule. This just misses the
+screen at both limits. The 4+ subset had more
+room on CPU, but no accuracy upside. Leave the
+ordering alone.
+
+| Search cap | Reference | Solve for every choice | CPU saved using timings | CPU saved minimizing calls | CPU saved by shortest input |
+|---|---|---:|---:|---:|---:|
+| 10k | All | 67.70% | 9.92% | 8.41% | 0.13% |
+| 10k | 4+ | 51.33% | 11.48% | 10.67% | 0.22% |
+| 100k | All | 72.16% | 9.93% | 8.13% | 0.08% |
+| 100k | 4+ | 61.95% | 13.08% | 11.19% | 0.14% |
+
+Timings select the cheapest example on one
+repeat and charge its CPU on the other, pooling
+both directions. Execution counts require trying
+the options too. Minimizing calls saves 11.71%
+of calls overall at 10k and 9.90% at 100k.
+These are diagnostics on training tune. The
+small difference from 10% could reflect timing
+noise. Even these savings exclude fitting and
+running any predictor. They apply only to the
+solver, before adding shared costs.
+
+The baseline matched the archived programs,
+attempts and executions, and every choice
+reproduced its decisions and work across
+orders. See `launch/orx.py`, `launch/orcheck.py`,
+`first-veto.log`, `orx-10000-0.json`,
+`orx-10000-1.json`, `orx-100000-0.json`,
+`orx-100000-1.json`, `orx-check.log` and
+`orx-report.json`. 2026-12-27 Pacific.
