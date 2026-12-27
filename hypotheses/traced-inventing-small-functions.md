@@ -674,3 +674,61 @@ No locked test. See `launch/{smallrun.py,smallclock.py,smdgrid.py,smdverify.py,l
 `compact-dev.log`, `smd-verified.json`,
 `audit-smd*.json` and `launch/plot-smaller-invention-dev.py`
 in the same directory. 2026-12-26 Pacific.
+
+## Does another generation of invention improve the answer?
+
+Before the deployment intervention, 2026-12-26 Pacific.
+The learner that pairs operations [as written](#pairing-earlier-inventions-matches-full-induction-within-half-a-point)
+uses larger calls in 4.79% of correct answers. An
+operation may be convenient to call yet make no
+difference to finding an answer. Test whether this
+extra generation pays on **the same practice history**.
+
+* Use the original three orders and folds of the
+  as-written learner. Reconstruct the 25k ungraded
+  practice runs, with no access to grades. A function
+  with **more than two primitive operations** in the
+  stored expression can only be formed by building on
+  earlier inventions under this rule. Count repeated
+  occurrences. Call this set large. Some smaller
+  functions may have used a previous invention too.
+* At deployment, leave all the prices and their
+  normalization intact, remove just the large calls,
+  remove just the small calls, remove both sets, or
+  allow all of them. Preserve the names and the
+  relative order of the survivors. Dropping a call
+  leaves the same constituent operations available
+  by other means. Check the full arm against its
+  original replay. Compare also to removing as many
+  **small** functions as large ones, aiming to match
+  argument signature, support and rounded log-prior
+  price. Use greedy matching without replacement,
+  scarce signatures first. Report match quality.
+* Measure 100k deployment on all excluded sources
+  with the same learned backward steps, rotating jobs
+  and independently grading. The primary contrast is
+  full vs small alone. Include the reverse comparison
+  with all small calls missing, and account for errors
+  and 4+. For a cost check give the small-only solver
+  5%, 10%, 25%, 50%, 100% then doubled extra attempts
+  as needed to cover full on median CPU and elapsed.
+  Hold practice fixed and count deployment including
+  loading and grading. Price-only and matched removal
+  are causal controls at equal attempts.
+* On disagreements in solve status, test direct
+  replay of any unchanged training program and any
+  individual learned call on the inputs, including
+  previous generations and pooling orders on the
+  training complement. Use [the same replay diagnostic](traced-practice-horizon.md#a-gain-remains-beyond-direct-reuse).
+  Count unexplained changes separately. Pair by
+  generating program across orders. Distinguish a
+  direct benefit from changing the way other answers
+  are discovered.
+* Predict at least a quarter point from large calls
+  with all smaller calls available. Require a positive
+  lower 95% bound and improved 4+ at covered cost
+  for a solve benefit. Test for a positive lower
+  bound beyond replay. Call them more valuable than
+  equally many matched calls only with a positive
+  lower bound on that difference. No dev or locked
+  test. Prefix `des` in the same evidence directory.
