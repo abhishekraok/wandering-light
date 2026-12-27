@@ -1896,3 +1896,85 @@ resulting machine is still a proposal.
   should favor covering each axis. No timing
   claim. No dev or test. Prefix `wrb`.
   2026-12-27 Pacific.
+
+## Crossing through mistakes misses rare interactions
+
+**The main comparison reached the numeric targets
+for recovery but missed on text.** Extending a
+table along mistakes kept 53.23% on stack using
+33.59% of all questions. A fixed half of each
+axis came within a point and cost nearly the
+same. On Python numbers that fixed choice cost
+less. On Python text, even four matchings failed
+to expose all the distinctions.
+
+| How to choose entries | Stack recovery | Questions | Python numbers | Questions | Python text | Questions |
+|---|---:|---:|---:|---:|---:|---:|
+| Full | 53.23% | 100.00% | 38.10% | 100.00% | 78.12% | 100.00% |
+| 25% of each axis | 45.43% | 33.78% | 25.40% | 31.30% | 60.42% | 14.45% |
+| 50% of each axis | 52.42% | 34.25% | 37.30% | 34.47% | 67.19% | 32.85% |
+| 75% of each axis | 53.23% | 61.80% | 38.10% | 62.07% | 67.71% | 61.14% |
+| One matching | 52.69% | 37.76% | 37.04% | 42.84% | 67.71% | 14.60% |
+| Two matchings | 53.23% | 33.59% | 37.57% | 38.24% | 70.31% | 17.06% |
+| Four matchings | 53.23% | 36.84% | 38.10% | 41.75% | 70.83% | 19.64% |
+
+Queries include transitions. The main comparison
+used 28.41%, 33.81% and 21.27% of the input
+symbols respectively. There were no extra
+recoveries over full acquisition in this arm.
+Details in `launch/wrb.py`, `probing-pivots.log`
+and `wrb-results.json`. 2026-12-27 Pacific.
+
+**Why visiting every row and column can still
+fail.** For a count of the letter a plus one,
+texts containing a are rare. With an initial
+pivot that never contains a, the model predicts
+the product of the two separate answers. It
+gets the sum plus one right whenever either
+side has no a. Only joining two strings that
+both contain a reveals the error. Other misses
+involved length transformations and vowel counts.
+
+### Can the learner test interactions between distinct behaviors?
+
+After the random probes agree, group histories
+by their answers on every chosen continuation.
+Likewise group continuations by their answers
+on the chosen histories. Try one representative
+from each pair of groups to look for a new
+mistake. Recompute the groups after gaining a
+pivot. The aim is to spend questions on rare
+interactions. A [related strategy for changes to individual items](traced-learning-local-changes.md#learning-from-the-axes-misses-both-targets)
+still missed some cases.
+
+* Freeze the rule before changing inputs. Keep
+  the two initial matchings. Use the first member
+  of each group. If testing all the remaining
+  pairs of representatives would take more
+  questions than two further matchings, stop.
+  Keep that limit across all extra rounds. Also
+  compare with the same rule using uniformly
+  sampled missing cells as its extra questions,
+  matching the request size at each decision
+  before any divergence. Retain the ordinary
+  two and four matching rules and full acquisition.
+* Check the preceding example separately. For the
+  main comparison regenerate all random histories,
+  continuations and probe matchings in each of
+  three draws, with seeds starting at 94100 in
+  steps of 100. Keep the familiar symbols, then
+  separately shuffle which text symbols are
+  familiar. Use fresh test sequences each time.
+  Reuse the procedures. Keep transition queries
+  and failed attempts in the cost. Check for new
+  mistakes even where total recovery is unchanged.
+* Predict an improvement of at least three points
+  over four matchings on text at no greater
+  question cost, with recovery within one point
+  of full acquisition in every population and
+  at most half the questions. Check that new
+  gains also beat spending the same amount on
+  random pairs. Treat this as the case for a
+  public option. Evaluate speed separately if
+  warranted. No dev or test. Prefix `wrc`.
+  2026-12-27 Pacific.
