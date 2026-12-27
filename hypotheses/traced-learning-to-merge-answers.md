@@ -172,3 +172,81 @@ teacher is not free. Prefix `umy`.
   use for solutions discovered in search. The
   benchmark solver itself is unchanged. Prefix
   `umz`. 2026-12-27 Pacific.
+
+### Applying the old procedure to one new item improves learning
+
+**Keeping the previous result fixed, replace the new
+item x with the answer on [x].** This increases
+confirmed recovery from 25.00% to 42.74% for the
+counting learner. None of its previous successes
+were lost. The simpler learner gains 18.55 points
+too. No extra examples or attempts per lesson.
+
+| How the new item is represented | Direct | Count calls | Count and require both inputs |
+|---|---:|---:|---:|
+| The item itself | 22.58% | 25.00% | 13.71% |
+| The program's answer on the singleton | 41.13% | 42.74% | 30.65% |
+
+The frequency of contradictions was unchanged at
+48.39%. The learner could often express the step
+more easily after the transformation. For summing
+the even terms it just adds the answer on the new
+item. The earlier chunk rules reached 41.94% when
+used the same way. They gained 17.74 points and lost
+0.81 relative to counting with the raw item.
+
+These are the original varying scalar behaviors.
+The agreement requirement covers all complete
+reference streams with a minimum coverage check.
+No teacher failed on a required singleton in the
+tested proposals. Additional calls to run the
+original program on singletons are a real cost.
+This is a test of what the learner can express, with
+no speed claim. See `launch/umy.py`, `umy-compare.log`
+and `umy-results.json`. 2026-12-27 Pacific.
+
+### Before taking these questions to another language
+
+If a representation is doing useful work, can the
+same learner discover how to update **a function
+in another language**? The earlier
+[typed searches](search-learning-across-machines.md)
+supply Python procedures. The learner will still
+express its rules on the stack machine. No names,
+reference solutions or teacher code for the learner.
+
+* Take all submitted chains from the 1024 limit
+  in both discovery streams and all three orders in
+  `ut`. Include each prefix returning an integer
+  from a list, tuple, string or bytes. Use the
+  original executor. Leave out operations that hash
+  the input. Require results representable by the
+  same signed integers as before. Group by observed
+  practice behavior within numeric sequences (lists
+  and tuples) and text (strings and bytes). Keep
+  varying, consistently evaluable behaviors, using
+  the same minimum complete streams as before.
+  Separate results on numeric sequences and text.
+* Use comparable ±6 and ±50 inputs for lists
+  and tuples. Use random upper and lower case
+  letters, spaces, digits and punctuation for
+  text, encoded identically as ASCII bytes when
+  applicable. Compare representing the new item by
+  its integer or character code with representing
+  it by the Python procedure on that singleton.
+  Use the same append lessons, limits and two
+  fresh panels. Look for a five point gain with
+  counting and check the direct learner too.
+* Separately check arbitrary chunks. Compare the
+  already discovered, validated stack combiners in
+  order of frequency, a direct primitive or read,
+  their union preferring the primitive, and learning
+  the merge from the typed examples by counting.
+  Choose on practice alone and test every split
+  of every interval on both new panels. Ask for
+  five additional points beyond a primitive to
+  attribute a gain to previously learned programs.
+  Separate earlier behavior on the same numeric
+  streams from genuinely different behavior when
+  possible. These are visible discovery trajectories
+  only. Prefix `umr`. 2026-12-27 Pacific.
