@@ -295,3 +295,75 @@ successful retries can then only tie the control. This
 bounds this particular pair of searches and the rule of
 never revisiting an answer. See `retry10.json` and
 `retry10-test.log`.
+
+## Monitor progress before committing to more search
+
+The previous stopping rules saw only the request.
+With the first forward results already computed we
+can ask which goals have begun to look achievable.
+[Online prediction of solver runtime](https://arxiv.org/abs/0903.0695)
+and [monitoring anytime algorithms](https://ijcai.org/proceedings/2018/208)
+motivate using what search actually did. Our question
+is whether this can preserve accuracy at lower cost,
+including the value of a cheap backward pass on a
+partial chart.
+
+**One decision, no restart.** At the point where
+ordinary forward search would stop at a fifth of
+the limit, choose whether to continue or finish
+now. In either case give 10% of the chosen limit
+to backward operations. No new answer selection,
+early join or discarded computation. A finished
+solution stays finished.
+
+* Instrument the first 100k verified practice pass
+  of the [brief learner](traced-counterexample-teacher.md#reinvesting-practice-savings-on-traced-dev)
+  restricted to mine. Reach the decision without
+  actually stopping. Reproduce the archived answers
+  and attempts. From searches that reach it collect
+  the price layer, retained and pending candidates,
+  executed calls, and the number and fraction of
+  visible examples matched by partially successful
+  computations already in the chart. Compare match
+  statistics against a cyclically shifted target.
+  Include the size and diversity of visible inputs
+  and outputs. Exclude timing from the primary
+  features.
+* Predict the probability of a correct submission
+  by the end with ridge logistic regression. Divide
+  by the estimated price per unit of further search,
+  fitting log CPU per attempt on the same observations.
+  Stop on the bottom third of the practice score
+  distribution. Also screen the bottom half and
+  two thirds. Compare dropping the cost denominator,
+  dropping goal matches, using only request features,
+  predicting cost alone and continuing at random
+  in expectation. Check the effect of using a
+  submission as reward without its grade, and
+  of predicting successful forward solutions alone.
+  As a diagnostic only, use paired 20k and 100k
+  practice outcomes to predict **incremental**
+  benefit. That signal costs another practice job.
+* First use the ordinary frozen policy on train
+  tune at 20k, 50k and 100k. Simulate each decision
+  with its exact two outcomes, counting CPU and wall
+  summed over solves. Check a forced short vs the
+  ordinary short and a monitored full vs ordinary
+  full. Verify all grades. Also measure an oracle
+  using grades to bound the available gain. The
+  simulation measures promise only.
+* Predict that the progress signal makes it possible
+  to preserve the 100k rate while saving 20% of
+  search. Advance if within a quarter point of the
+  100k reference with at least 20% saved on both
+  clocks or at least half a point better than 50k
+  within both costs, with at most half a point lost
+  on 4+. Take the primary first, otherwise the
+  simplest passing rule. Require at least half a
+  point over the request control at matched cost
+  for a claim about progress. Time the live rule
+  with practice charged on excluded training groups
+  before drawing a conclusion. Keep dev and locked
+  test closed. Evidence under
+  `checkpoints/learning-value-20261221/`, prefix
+  `pg`. 2026-12-26 Pacific.
