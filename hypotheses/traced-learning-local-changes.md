@@ -550,3 +550,86 @@ the previous test.
   a more general speed advantage.
 
 Prefix `wxx`. 2026-12-27 Pacific.
+
+## Predicting values pays with independent stack calls
+
+**Saved 32.67% CPU and 32.53% elapsed on the stack
+machine. Direct execution was faster on Python.**
+All materialized outputs agreed with direct execution,
+including unavailable results. This is a timing result
+for fresh draws and the specific execution interface.
+The [earlier errors](#requiring-novel-answers-reduces-the-python-advantage)
+still rule out unconditional substitution.
+
+| Machine and method | CPU seconds | Elapsed seconds | Fewer questions | CPU vs direct | Elapsed vs direct |
+|---|---:|---:|---:|---:|---:|
+| Stack direct | 20.02 | 20.58 | — | — | — |
+| Stack single change | 13.48 | 13.88 | 29.20% | −32.67% | −32.53% |
+| Python direct | 0.93 | 0.96 | — | — | — |
+| Python single change | 1.14 | 1.17 | 23.37% | +22.71% | +22.73% |
+| Python learned classes with novelty | 1.41 | 1.44 | 27.24% | +51.11% | +51.10% |
+
+* The stack medians include module imports, program loading
+  and input preparation. Clocks start at entry to
+  the Python script, after interpreter startup. Individual CPU savings ranged from
+  32.67% to 33.45%, elapsed from 32.53% to 33.33%.
+  Median peak memory through materialization fell
+  26.50%. Python stopped at the registered slowdown
+  limit after the first comparison for both methods.
+  Completing an entire batch in the typed executor
+  costs very little relative to managing that grid.
+* Each program received its own invocation and could
+  reuse exact inputs. Evidence hashing, serialization
+  and replay followed the measured job. The audit
+  independently rebuilt each proposal on typed
+  observations. Selection, distinct input bills and
+  ordered answer digests matched for every table.
+  All timings refer to the preparation and delivery
+  of these answers, separate from discovering the
+  historical programs.
+
+See `launch/wxxjob.py`, `launch/wxxgrid.py`,
+`launch/wxxcheck.py`, `wxx-timed.json`,
+`wxx-verified.json`, `wxx-verify.log` and
+`paying-for-table-completion.log`. 2026-12-27 Pacific.
+
+### Before sharing the calls across teachers
+
+Some of the gain could come from repeatedly
+encoding the same inputs. Within a workload, every
+stack teacher with the same signature gets the
+same inputs. Can a direct evaluator simply evaluate
+them together? Are the question savings still useful
+after exploiting this?
+
+* Reuse the earlier native batch executor,
+  `launch/lmpbatch.py`. Pack queries once per group
+  of programs taking the same inputs. Compare direct
+  execution of the whole grid and the simple learned
+  change. Share paid work across the initial batches,
+  put rejections with the same outstanding calls
+  together and still challenge each learned procedure
+  independently. Reuse genuine results, including on
+  fallback. Charge all stages. No changes to any
+  request, program, decision or answer allowed.
+* On the same grids as the previous timed test,
+  include a separate baseline using the same batch
+  API but evaluating one teacher at a time with
+  input objects reused. Distinguish savings from
+  sharing objects, encoding and native execution,
+  to the extent the backends permit. A different
+  encoder can change costs on its own. Use fresh
+  processes with warmed native code, rotate the
+  order, compare first to the direct batched method.
+  Reconcile all bills and outputs with the earlier
+  audit. Same thresholds, lower both clocks in
+  every draw and at least 5% saved at the median.
+  Expect the advantage over direct to shrink.
+* Keep this a timing sensitivity test on fixed
+  workloads, with **no** general guarantee that
+  unobserved cells will be correct. If the timing
+  advantage holds, seek targeted tests for the
+  rare errors on new grids before offering a
+  runnable learner.
+
+Prefix `wxy`. 2026-12-27 Pacific.
