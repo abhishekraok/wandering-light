@@ -980,6 +980,7 @@ for a historical replay.
 | [Learning to update an answer](../hypotheses/traced-learning-updates.md#choosing-by-cost-preserves-answers-and-pays-for-discovery) | `ufx-results.json`, `ufc-results.json`, `ufg-results.json`, `ufg-check.json` | `ufx.py`, `ufcgrid.py`, `ufcjob.py`, `ufggrid.py`, `ufgjob.py`, `ufgcheck.py` |
 | [Reusing an update and finding hidden state](../hypotheses/traced-learning-updates.md#changing-what-the-learner-remembers) | `ufp-offers.json`, `ufp-grade.json`, `ufm-results.json`, `ufm-checked.json` | `ufp.py`, `ufpcheck.py`, `ufm.py`, `ufmcheck.py` |
 | [Choosing which compositions to keep](../hypotheses/traced-learning-redundant-compositions.md#different-filters-offer-little-beyond-one-global-profile) | `cra-results.json` | `cra2.py` |
+| [Competing with earlier solutions](../hypotheses/traced-learning-updates.md#ordinary-search-preferred-too-many-wrong-folds) and [sharing hidden state](../hypotheses/traced-learning-updates.md#what-happens-when-the-execution-engine-sees-the-computation) | `ufl-results.json`, `ufs-results.json`, `uft-results.json` | `ufl.py`, `ufsjob.py`, `ufsgrid.py`, `tick.py`, `tick-src/probe.cpp`, `uftjob.py`, `uftgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

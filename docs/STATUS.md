@@ -248,10 +248,13 @@ reproduced the archived programs and grades.
    recovered 36.67% of the contradictory integer
    functions with primitive updates. The learner
    rediscovered how to use a sum and a length for
-   an integer mean. Check the cost of sharing that
-   state among several routines. [Turning updates
-   into new programs](../hypotheses/traced-learning-updates.md#the-additional-solutions-would-all-replace-submitted-programs)
-   would require displacing earlier guesses.
+   an integer mean. [Sharing state](../hypotheses/traced-learning-updates.md#what-happens-when-the-execution-engine-sees-the-computation)
+   on a common native execution graph saved
+   29.24% CPU and 28.98% elapsed on the recovered
+   routines, including learning. Check whether
+   that holds for the full set. [Adding the new
+   loops to synthesis](../hypotheses/traced-learning-updates.md#ordinary-search-preferred-too-many-wrong-folds)
+   reduced solve rate on tune.
    [Routing pair filters](../hypotheses/traced-learning-redundant-compositions.md#different-filters-offer-little-beyond-one-global-profile)
    by request features missed the work target.
 

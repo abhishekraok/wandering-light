@@ -584,3 +584,79 @@ algorithm reads it. No access to future items.
   the next power of two batches, up to 2048.
   Do this only if the first complete job falls
   short. Prefix `uft`. 2026-12-27 Pacific.
+
+### What happens when the execution engine sees the computation
+
+**Updating shared state saved 29.24% CPU and 28.98%
+elapsed, including discovery.** Every primary answer
+matched on fresh inputs. Grouping calls matters to
+the conclusion. The same learned routines were slower
+in the previous experiment.
+
+![Running mean example and measured times including discovery](../reports/learning-value-20261221/learning-what-to-remember.png)
+
+| Same call graph engine | CPU in use | Elapsed in use | CPU with learning | Elapsed with learning |
+|---|---:|---:|---:|---:|
+| Original programs | 13.00 s | 13.32 s | 13.00 s | 13.32 s |
+| Recompute summaries | 2.88 s | 2.96 s | 9.88 s | 10.16 s |
+| Update summaries | 2.19 s | 2.26 s | 9.20 s | 9.46 s |
+
+The original programs also got faster on the
+common executor. Most of the gain comes from
+computing shared quantities once and calling short
+readouts. Updating the summaries additionally
+saved 23.68% CPU and 23.58% elapsed **in service**
+over recomputing them. Relative to the original
+programs the reductions in service were 83.11% and
+83.00%. The projected crossover including discovery
+is around 167 batches.
+
+This comparison holds the discovered algorithms
+fixed. It charges the original learning run and
+uses the same previously installed interpreter
+for each new job. One call per item runs the
+dependency graph with one fuel budget per node,
+including for the original programs. This can
+change the total fuel available. Every output
+trace matched on 100% reference coverage in the
+full job. Reproduced the saved pilot and stress
+digests for every method before starting the timed
+comparisons. Only routines with validated readouts
+are included. The original programs may themselves
+contain common expressions that a compiler could
+optimize. No claim of optimality.
+
+See `launch/tick.py`, `launch/tick-src/probe.cpp`,
+`launch/uftjob.py`, `launch/uftgrid.py`,
+`uft-results.json` and
+`launch/plot-learning-what-to-remember.py`.
+2026-12-27 Pacific.
+
+### Before including all the programs
+
+What if service has to run all the original
+contradictory scalar programs? The user cannot
+choose to request only the ones we learned. Keep
+the entire original set fixed. Leave the others
+as originally written. Compare these jobs on new
+streams, still at length 16 and the same reuse
+level with the common native engine.
+
+* Run the originals, learned updates with a
+  private copy of each summary per answer, and
+  learned updates with shared summaries. Include
+  every returned value in the comparison, marking
+  an unavailable value explicitly instead of
+  discarding the whole stream. Require identical
+  output including unavailable positions on all
+  three rotating orders. Charge full discovery to
+  each learned job once. Report the share of
+  reference outputs available. Verify receipt
+  with a digest per routine and batch.
+* Require 5% lower total CPU and elapsed to say
+  the gain survives the broader workload. Report
+  any incremental gain over private summaries.
+  I expect the unchanged programs to dilute
+  the advantage sharply. Still a service that
+  requests all functions after each new item.
+  Prefix `ufu`. 2026-12-27 Pacific.
