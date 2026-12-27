@@ -344,3 +344,59 @@ There are no withheld grading examples.
   use the same half-point thresholds as above.
   No held-out corpus split. Prefix `ft`.
   2026-12-26 Pacific.
+
+## Before changing what a failure is an example of
+
+The first complete, audited 100k deployments of
+the cold stack learner are in. Its operation counts
+on refuted programs reach 66.88%. Pairing those
+programs with the original question gives 66.86%.
+Putting them together with the visible successes
+scores 70.64%, below 72.12% using those successes
+alone. The fixed-price cost controls are still
+running. This follow-up concerns what to learn
+from the **same** demonstrations.
+
+A failed answer may describe a different problem
+precisely. [Earlier relabeling](traced-learning-from-discarded-work.md)
+used intermediate values whether or not they
+answered part of the question. Here every path
+under study solves a known part of a real request.
+Try the [hindsight idea](https://arxiv.org/abs/1707.01495)
+where the evidence is strongest.
+
+* From the cold, refuted programs, keep the labels,
+  occurrence counts, order and folds fixed. First
+  change their inputs to the predictor. On the
+  **achieved** question, pair every input with
+  the output that the program really produced.
+  Omit refused executions, check serialization
+  and require a concrete mismatch. Also try the
+  **matched** question, including only examples
+  that worked. As a control take an equally large
+  seeded random subset of the original question,
+  regardless of whether they matched. Never use
+  a grade, deployment examples, successful programs
+  or a solution key in these three fits.
+* Repeat achieved and matched with the successes
+  added back unchanged, preserving training order.
+  Compare to the original pool and training only
+  on successes. No hidden feedback in any update.
+  Verify equality of priors for equal label sets.
+  Use a fresh process per 100k deployment, audit
+  the answers and pair by excluded generator
+  across orders. Charge all additional replays
+  and fits. Compare against the same paid controls
+  as above where available.
+* Predict the achieved question improves the original
+  pairing and counts by a point. Require at least
+  half a point with positive paired lower bounds
+  over both and a 4+ gain to conclude that the
+  association is useful. For the matched alternative
+  also require an advantage over random selection.
+  For combining errors with successes require half
+  a point and a positive paired lower bound over
+  using successes alone, with 4+ ahead, before
+  investigating a paid replacement. Report it
+  separately if more work buys those gains.
+  No dev or locked test. Prefix `fh`. 2026-12-26 Pacific.
