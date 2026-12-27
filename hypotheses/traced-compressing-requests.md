@@ -166,3 +166,53 @@ per-action state without consulting the parser?
   paired lower bound over size, ahead of rotation.
   No further byte encodings if both tests fail.
   Prefix `zwd`. No dev or test. 2026-12-26 Pacific.
+
+## Sharing symbols helps on typed lists
+
+![Which features help on typed lists](../reports/learning-value-20261221/shared-symbols.png)
+
+**The smaller learner passes the typed screen only.**
+Comparing token sets adds 0.53 points [0.04, 1.10]
+over size on typed lists and 0.57 [0.14, 1.03] over
+rotating the outputs. The latter gains are +0.64,
++0.64 and +0.43 across orders. The representation
+needs 20.59% of the numerical training state of the
+parsed model. The difference from parsing is +0.21
+[−0.57, 0.99]. This does not establish equivalence.
+
+| Features | Stack 10k | Stack 50k | State vs ordinary stack | Typed 1024 | Typed 4+ |
+|---|---:|---:|---:|---:|---:|
+| Size | 65.98% | 70.45% | 6.18% | 47.87% | 16.41% |
+| Shared tokens | 66.67% | 70.45% | 10.14% | 48.40% | 17.15% |
+| Rotated | 67.35% | 71.13% | 10.14% | 47.84% | 16.41% |
+| Also adjacent pairs | 65.98% | 71.13% | 13.76% | 48.72% | 17.72% |
+| Rotated with pairs | 66.32% | 70.79% | 13.44% | 48.48% | 17.44% |
+| Parsed relations | 67.70% | 70.79% | 55.15% | 48.19% | 16.87% |
+| Ordinary stack | 67.70% | 71.13% | 100% | — | — |
+
+* The adjacent version on typed lists improves on
+  size by 0.85 [0.28, 1.49] but on its rotated
+  control by just 0.25 [−0.21, 0.74]. Prefer
+  the simpler token test for a replication. Both
+  variants use the same search limits as their
+  controls. The type, size and parsed references
+  are the verified earlier jobs. Treat their
+  similar timings as descriptive.
+* Stack tune gains over size average only 0.34
+  points for each variant. Neither beats rotation
+  on average. Neither is within half a point of
+  ordinary at 10k. Stop here on the stack. Rotating
+  retains substantial information, including the
+  sets of tokens in each column. The comparison
+  tests alignment, not all symbolic information.
+
+Rebuilt the fits, checked example reversal, replayed
+the decisions and rechecked grading. One stack order,
+three typed orders, the same discovery split and
+paired intervals by root. See `launch/zw.py`,
+`launch/zwlive.py`, `launch/zwgrid.py`,
+`launch/zwtyped.py`, `launch/zwtest.py`,
+`launch/zwtgrid.py`, `launch/zwtcheck.py`,
+`zwd-stack.json`, `zwd-timing.json`, `zwd-typed.json`,
+`zwd-audit.log` and `launch/plot-shared-symbols.py`.
+2026-12-26 Pacific.

@@ -137,22 +137,29 @@ reproduced the archived programs and grades.
 1. **Can a learned search rule save work reliably?**
    [Retrying after learning from later requests](../hypotheses/traced-unfinished-requests.md#no-clear-gain-from-delaying-unrelated-work)
    improves an individual retry, yet a single longer
-   pass is competitive on unrelated work. Reuse the
-   same difficulty and cost controls for proposals
-   that can retain a search in progress cheaply. Count
-   peak memory and both times, and test whether the
-   extra correct answers outweigh extra errors.
+   pass is competitive on unrelated work. [Monitoring
+   the partial results](../hypotheses/traced-compute-allocation.md#visible-progress-did-not-identify-profitable-continuations)
+   at one point in a search did not identify which
+   tasks to pursue. Test whether the search itself
+   can survive a change of policy. Count the cost
+   of updating saved work and its peak memory. Check
+   whether extra solves outweigh extra errors.
 2. **What makes shared knowledge useful?**
    [Combining independently trained solvers](../hypotheses/traced-merging-skills.md#sharing-beats-live-routing-at-covered-cost)
    beats routing to a specialist with more search.
    The [public merger](../experiments/traced_fragments/merge.py)
    reproduces the experimental policies. [Counts
    with request context](../hypotheses/traced-merging-skills.md#context-crosses-between-learners-that-keep-their-own-functions)
-   helped even across separate libraries. Counts
-   alone did little. Test whether an exchange during
-   practice changes what the solvers can discover.
-   Keep histories disjoint, count communication and
-   compare to practising together from the outset.
+   helped even across separate libraries. [Earlier
+   exchanges](../hypotheses/traced-merging-skills.md#early-sharing-helps-with-current-requests)
+   helped the requests arriving during practice
+   at the same limit. The benefit disappeared on
+   later deployments. [Pooling the requests](../hypotheses/traced-merging-skills.md#pool-practice-when-possible)
+   wins at covered cost. The advantage of exchanging
+   both statistics and functions over
+   independent learners depends on small differences
+   in timing. Look at networks with genuinely
+   different histories or limits on communication.
 3. **Can new descriptions of familiar problems teach
    more than new problems?** [An earlier invention
    appears in the origin of 18.75% of new functions](../hypotheses/traced-inventing-small-functions.md#earlier-inventions-change-how-the-solver-expresses-an-answer).
@@ -169,8 +176,12 @@ reproduced the archived programs and grades.
    and [judging two searches](../hypotheses/traced-agreement-across-searches.md#even-a-good-judge-would-struggle-to-buy-half-a-point)
    leave little room for gains. [Learning from
    visible failures alone](../hypotheses/traced-learning-from-mistakes.md#a-refuted-program-teaches-frequencies-but-fails-to-pay-for-practice)
-   barely ties extra search. Check the relabeling
-   and typed-list follow-ups before revisiting this.
+   barely ties extra search. [Teaching what a
+   rejected program actually did](../hypotheses/traced-learning-from-mistakes.md#relabeling-does-not-travel-to-the-typed-machine)
+   failed to establish gains over counts across
+   machines. A useful next test would preserve the
+   learner trained on successes and choose what
+   evidence could change its mind about an answer.
    Separately, [learning when to decline](../hypotheses/traced-agreement-across-searches.md#a-cheap-decision-pays-at-equal-and-higher-penalties-on-training-folds)
    can help when errors have a cost. Keep maximizing
    solves for the ordinary task.
