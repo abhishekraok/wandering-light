@@ -99,3 +99,27 @@ check on the meaning of a callable operation. It
 does not change the eventual grading of submissions.
 Keep the process memory and wall limits. Record
 disagreements including rejections. Prefix `xfr`.
+
+## The Python check counted unfinished quotation tokens as values
+
+The bounded repeat finished, but the replay adapter
+was too strict. Some **identical** teacher and pupil
+bodies returning the same answer failed its check.
+Replaying the first such disagreement per affected
+teacher in the first fold showed that the adapter
+applied the evaluation stack height while Python was
+still reading a quotation. The ordinary grader accepted
+the replay. The native [word interpreter](../experiments/learned_words/vm.hpp)
+packs a well-formed quotation into one value before
+execution. See `launch/xfr.py`, `xfr-diagnostic.json`,
+`xfr-teaching.log`, `launch/xfrdbg.py`, `xfr-debug.log`
+and `xfr-trace.json`. Discard those recovery scores.
+
+Repeat unchanged with the height bound checked
+after closing the quotation, keeping the other
+limits. Check the actual full-program interpreter
+independently on each successful native assessment
+pair as well. Require the same decisions on the
+lessons and the same outcomes from native evaluation.
+Use only the corrected checks for the original
+decision. Prefix `xfs`.
