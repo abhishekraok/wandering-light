@@ -736,3 +736,85 @@ and audit its earlier occurrence after inference.
   the interval is descriptive for these fixed
   histories. No dev or test. Prefixes `cls`,
   `clt`, `clu`. 2026-12-27 Pacific.
+
+## Reuse survives hiding the names
+
+![Reuse without function names](../reports/learning-value-20261221/repair-without-names.png)
+
+**The student can often identify a useful component
+just by running it in its new context.** It received
+a partial program, argument types and visible examples.
+It used one memory per signature, tried the most recent
+success first and searched only after all failed.
+The missing function's identity was removed from the
+input file. The surrounding code is still given.
+
+| Teacher | Independent | Same surrounding code | Same name | Any name | Reused | Reused body previously seen for this name |
+|---|---:|---:|---:|---:|---:|---:|
+| First | 67.06% | 67.06% | 69.18% | 69.05% | 62.17% | 72.34% |
+| Second | 70.69% | 70.69% | 71.41% | 72.41% | 62.64% | 73.62% |
+| Third | 68.44% | 68.44% | 69.48% | 70.81% | 65.04% | 70.62% |
+
+* At 25k the pooled memory passed the screen on
+  every stream. It saved 18.08%, 24.96% and 21.15%
+  CPU and 18.02%, 24.13% and 20.99% elapsed against
+  independent search. With exact surrounding code
+  the reuse rates were 5.16%, 3.88% and 4.00%.
+  Restricting to new surrounding operations for
+  a familiar missing function, pooling gained
+  4.06, 2.80 and 4.09 points over independent.
+* At 37.5k the pooled memory still saved time
+  in every order on both clocks. Gains over 25k
+  independent were 3.04 [1.03, 5.30], 2.16 [−0.14,
+  4.42] and 2.81 [0.16, 5.64] points. Wrong
+  submissions fell from 23.81%, 21.98% and 23.11%
+  to 22.75%, 20.26% and 21.19%. Replaying each
+  selected implementation in the full program,
+  including the grading examples, reproduced the
+  grades. Intervals resample hidden functions
+  within the fixed histories. The streams overlap.
+* This uses a problem set selected for calls to
+  learned functions. Many short implementations can
+  satisfy different callers. A correct filled program
+  need not have recovered the intended function.
+
+See `launch/clsjob.py`, `launch/clsgrid.py`,
+`launch/clscheck.py`, `launch/anonymous-callers.sh`,
+`anonymous-callers.log`, the anonymized inputs
+`clk-nameless.json`, `cln-nameless.json`,
+`clo-nameless.json`, and `cls-transfer.json`,
+`clt-transfer.json`, `clu-transfer.json`.
+Figure from `launch/plot-repair-without-names.py`.
+2026-12-27 Pacific.
+
+### Before hiding parts chosen without a learned library
+
+The selection above favors recurrent functions.
+Try a teacher that learned prices alone, excluded
+training sources, order zero at 100k. Use the same
+path from the search whether graded correct or
+wrong. Hide a random proper expression with one
+or two typed arguments and at least two operations
+inside it. Enumerate the same typed patterns as
+library induction, require that some argument
+depends on a caller input, and sample without
+consulting frequency or a library. Keep one problem
+per source. Seed 70, presentation orders 71–73.
+
+Compare independent 25k with reuse by signature
+at 25k and 37.5k. Compare also to the full
+information of a stable name per identical pattern
+and the restricted memory by surrounding code.
+Count prior sightings of the same hidden expression
+and direct reuse across different ones. Audit
+the visible program supplied by the teacher and
+grade students independently. Report selection losses.
+
+Expect lower hit rates. To recommend broad reuse
+on this workload require at least one point over
+independent search on average, improvement in
+each order, no increase in errors and per-order
+savings on both clocks at 25k. Check 37.5k separately
+at the same cost ceiling. If both fail, stop before
+lengthening search. Still a repair task. No dev
+or test. Prefix `clv`. 2026-12-27 Pacific.

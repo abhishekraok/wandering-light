@@ -926,7 +926,10 @@ Here the component removes multiples of three. A
 first (`i` for integer, `l` for list), and produces
 one. Place the hole outside quotations. Use expanded
 mark-28 instructions on either side. Supply a stable
-name and signature to share implementations. Memory
+name and signature to share implementations. If names
+are unavailable, pass `None` as the name throughout
+to try [every known function of that input type](../hypotheses/traced-learning-from-callers.md#reuse-survives-hiding-the-names).
+Memory
 tries the most recently successful first, then searches
 on a miss. Every returned program passes the current
 examples with one shared fuel limit. A later request
@@ -1316,6 +1319,7 @@ for a historical replay.
 | [Trying the reconstructed functions on ordinary requests](../hypotheses/traced-learning-from-callers.md#the-recovered-library-retains-less-than-half-the-gain-on-ordinary-synthesis) | `clj-frozen.json`, `clj-report.json` | `cljprep.py`, `cljstudent.py`, `cljgrid.py`, `cljread.py` |
 | [Repair from whole-program answers](../hypotheses/traced-learning-from-callers.md#reusing-functions-saved-time-across-teachers) | `cll-transfer.json`, `cln-transfer.json`, `clo-transfer.json`, `clm-assessment.json` | `clkjob.py`, `cllgrid.py`, `clngrid.py`, `clncheck.py`, `clm.py` at `971dce6` |
 | [Public repair solver](../hypotheses/traced-learning-from-callers.md#the-public-implementation-preserved-every-decision) | `clp-transfer.json`, `clq-transfer.json`, `clr-transfer.json` | `public-callers.sh`, `clpjob.py`, `clpgrid.py`, `clncheck.py` |
+| [Hiding function names](../hypotheses/traced-learning-from-callers.md#reuse-survives-hiding-the-names) | `cls-transfer.json`, `clt-transfer.json`, `clu-transfer.json` | `anonymous-callers.sh`, `clsjob.py`, `clsgrid.py`, `clscheck.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

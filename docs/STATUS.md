@@ -225,7 +225,12 @@ Extending to 500k there did not buy more solves.
    [Reusing implementations inside supplied partial programs](../hypotheses/traced-learning-from-callers.md#reusing-functions-saved-time-across-teachers)
    saved time on every stream. The solve gains
    were smaller with the later teachers and
-   their intervals include zero. [Try the repair API](GUIDE.md#learn-a-missing-function-from-its-callers).
+   their intervals include zero. [Removing names](../hypotheses/traced-learning-from-callers.md#reuse-survives-hiding-the-names)
+   and trying every previously successful
+   implementation of the right type saved
+   18.08–24.96% CPU against starting fresh. The
+   partial programs favor recurring functions.
+   [Try the repair API](GUIDE.md#learn-a-missing-function-from-its-callers).
    [Teaching across languages](../hypotheses/traced-teaching-between-machines.md#a-course-pays-for-itself-on-one-translation-job)
    raised translation of compatible Python
    chains from 16.74% to 55.55% with 20.02% less
