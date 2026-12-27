@@ -100,3 +100,63 @@ test. See `launch/mistakefit.py`, `launch/mfgrid.py`,
 `parts-of-mistakes.log`, `mf-results.json`, `mf??.json`
 and `audit-mf*.json` under `checkpoints/learning-value-20261221/`.
 2026-12-26 Pacific.
+
+## Can a rejected answer still teach a useful search strategy?
+
+Before changing the evidence for **primitive prices**,
+2026-12-26 Pacific. A program can compute the wrong
+answer and still have identified relevant operations.
+Recognizing the kind of computation required is easier
+than learning a reusable function. If the ability to
+price operations can benefit even from mistakes, the
+value of filtering self-generated data may depend on
+what it is used to learn.
+
+1. Use exactly the practice histories above. Regrade
+   all submitted programs, including failures, on the
+   training complements after the original searches.
+   Keep the shown request and primitive path for
+   learning. The new fits see their assigned subset
+   but no hidden examples or solutions. All models
+   start empty. Keep the order in every subset.
+2. First turn off the library. Compare a predictor
+   trained **only on incorrect submissions** to
+   starting all prices equal, training on the same
+   volume of correct submissions as in the previous
+   experiment, training on all correct submissions,
+   and using everything. Keep the same independent
+   backward rules in every deployment. Measure whether
+   a **global frequency prior** on errors suffices
+   without predicting prices from the request. Include
+   that control on matched correct submissions too.
+3. For the marginal question, filter out the mistakes
+   only for prices, only for inventions, for both or
+   for neither. Use the same learner on the actual
+   observations for each component, including the
+   usual normalization and smoothing. For primitive
+   prices this changes the normalization used by
+   learned functions as well. Compare filtering both
+   with a uniform random subset of the same size,
+   shuffled independently of grades.
+4. Deploy at 100k on the same excluded generators with
+   the same three orders, independently regrade, pair
+   by source and verify the unchanged decisions and
+   work against the previous trials. Report wrong
+   answers, 4+, paired 95% intervals and both clocks
+   for deployment. Using grades to split the answers
+   is a diagnostic. No efficiency claim follows from
+   these fits alone.
+
+Predict the mistakes alone teach at least one point
+of solve over uniform and benefit 4+, even though
+they contributed little to the library. Require a
+positive paired lower bound. Check for a specific
+contribution from conditioning on the request only
+if it beats the frequency control by half a point
+with the same interval and 4+ checks. For a filtering
+benefit require a gain of at least half a point over
+all and random, a positive lower bound over all, and
+positive 4+. In that case ask whether the learner can
+identify bad training data on its own. Otherwise
+keep the simpler unfiltered update. No tune, dev or
+locked test. Evidence prefix `mp` in the same directory.
