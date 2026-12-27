@@ -299,3 +299,44 @@ the loss?
   solves at covered cost and the simpler rule trails
   transferring both on tune. No dev or test. Prefix
   `xfv` in the same directory.
+
+## Before asking several questions of one search
+
+The pupil spent **61.06%** of its attempts on
+interactive lessons it never accepted in the first
+teaching diagnostic. Can those attempts help with
+a different question? When we get to choose the
+examples, different functions can often be demonstrated
+on the same inputs. Even their first point of
+disagreement can coincide. A single search of reachable
+values could teach several functions at once.
+
+* Use the **actual** interactive lesson transcripts
+  from all orders in the covered comparison. At each
+  turn, group pending requests with identical inputs
+  within a learner. All use equal costs. For each
+  group charge the maximum attempts by any participant,
+  instead of their sum. Try both preserving the
+  existing internal example order (shortest serialized
+  input and output first, stable) and grouping by
+  inputs alone. Explicitly check how the implementation
+  measures length. Check for a group size limit of
+  64. Compare doing the same for the static lessons
+  of the initial diagnostic.
+* Compute an optimistic CPU opportunity ignoring
+  lookup and the need to check multiple targets.
+  Also check the effect on elapsed time estimated
+  by greedily scheduling groups in descending order
+  of size onto eight workers. A long tail of unique
+  expensive lessons might prevent sharing from helping
+  the entire job. This is a model of the proposal
+  work only. No live timing or solve claim.
+* Predict 25% fewer total attempts and 10% less
+  parallel work for the interactive episodes with
+  input-only grouping, averaging over archived
+  teachers. Require both before testing live. If
+  so, retain the original per-question limits,
+  verify full execution on every example, and
+  compare against individual search including
+  lesson creation and repeated rounds. Prefix
+  `xmg` in the same directory. 2026-12-27 Pacific.
