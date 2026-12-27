@@ -461,3 +461,111 @@ the predictor. Rebuilt the update histories and compared
 the final arrays exactly before replaying selections.
 `launch/ugscore.py`, `ug-ub.json`, `ug-uq.json`.
 2026-12-26 Pacific.
+
+## Learning helps on the second machine but the restart costs too much
+
+![Typed-list opportunity and cost](../reports/learning-value-20261221/another-machine-retries.png)
+
+**Use one pass on typed lists.** Later prices improved
+the same retry on both streams, even without any new
+functions. But giving the one-pass learner the same
+total allowance solved more on both streams and cost
+less. Each result below scores the whole discovery
+stream. Intervals pair by input root, keeping the
+orders together.
+
+| Typed list goals | Retry with original prices | Retry with final prices | Improvement, points (95%) | One 1280-call pass | First covering pass, 1536 calls |
+|---|---:|---:|---:|---:|---:|
+| Original | 44.91% | 45.96% | +1.05 [0.44, 1.65] | 46.67% | 48.21% |
+| Changed | 43.83% | 45.30% | +1.47 [0.89, 2.07] | 46.22% | 47.62% |
+
+* After 256 calls, 64.89% and 65.46% of requests went
+  to the 1024-call retry. Among those, the new prices
+  improved 15.11% to 16.72% and 14.19% to 16.44%.
+  The first halves of the full workloads gained 2.06
+  and 2.27 points, the last halves 0.04 and 0.67.
+  The gains on 4+ were 1.74 and 2.49 points.
+* Against the 1280-call learner the two passes cost
+  8.12% more CPU and 0.57% more elapsed on original
+  goals, 6.42% and 0.22% more on changed goals. Against
+  the first covering learner they lost 2.25 points
+  [−2.98, −1.56] and 2.32 [−3.03, −1.65].
+* With 512 calls each way, retrying with unchanged
+  prices reproduced every initial miss. Using new
+  prices improved whole-job solve rate by 2.73 and
+  2.06 points, to 42.80% and 41.68%. A single 1024-call
+  pass still solved 45.20% and 44.38%.
+* Identical first passes, update digests, work limits
+  and independent witness replay checked. These are
+  two choices of goal on the same distribution of
+  roots. See `launch/utlive.py`, `launch/utgrid.py`,
+  `launch/utcheck.py`, `list-retry.log`,
+  `ut-results.json` and
+  `launch/plot-another-machine-retries.py`.
+  2026-12-26 Pacific.
+
+## Can an unsuccessful search tell us what to try less often?
+
+Before changing the second search, 2026-12-26 Pacific.
+The learner knows both how it approached a problem it
+could not solve and what it would do now. A [change in
+the whole distribution](#oldest-first-captures-most-of-the-benefit-of-measuring-change)
+was of limited use for ranking the queue. Can we use
+the change **within** a request to choose where to
+search? This draws on [contrastive decoding](https://arxiv.org/abs/2210.15097)
+and [classifier-free guidance](https://arxiv.org/abs/2207.12598).
+Here the negative reference is the solver's own
+earlier distribution on a failed request.
+
+* Write p for the price model's action probabilities
+  at arrival and q for those after the batch. For each
+  deferred request, multiply each q by **2q/(p+q)**
+  and normalize. The factor is one if the predictions
+  agree. If an operation is new it gets a bounded factor
+  of two. If it was more probable on the earlier search
+  its price increases. Use probabilities before rounding
+  and align functions by definition. Use the original
+  equal distribution before any update.
+* Hold the first pass and final menu fixed. On each
+  workload above retry with the usual 25k and 50k limits,
+  both equally weighted for the primary result. Verify
+  ordinary parity. Also compare to a uniform reference
+  on the final vocabulary, doubling only newly available
+  functions, and raising the factor to 0.5 or 2. Compare
+  solve rate, 4+ and wrong submissions, on both the
+  deferred subset and the whole job. Pair by source,
+  keeping orders and budgets together.
+* Predict that highlighting new computations will help
+  most at the short limit. Require an improvement in
+  whole-job score averaging 0.20 points over ordinary
+  prices on both workloads, 4+ improvement and an
+  advantage over both controls before testing paid
+  learning and generalization on both typed streams.
+  Favor the simpler rule if doubling only new functions
+  meets the same criteria against stock and uniform and
+  the primary method does not. If no rule qualifies
+  leave prices alone. This is an offline comparison.
+  No dev or test. Evidence prefix `uc`.
+
+### Which new computations are used in the first place?
+
+Before classifying retry answers, 2026-12-26 Pacific.
+On the original 25k trajectories and the final 25k
+and 50k retries, count how much of the gain **uses
+a function unavailable on arrival**. The definitions
+can change at every update. Classify shown fits as
+using no learned function, using only old ones,
+directly applying one new function to inputs, or
+using at least one new function in a composition.
+Measure the share of solves with a new function at
+the root, as well as the share with only one or two
+non-copy operations in the whole answer. Compare
+both workloads and use post hoc grades.
+
+If at least 25% of deferred solves on both workloads
+use a new function in a program with at most two
+operations, try an inexpensive search that tests new
+functions on pending requests. Otherwise favor ordinary
+composition. This estimates the opportunity among
+programs the solver found. It cannot rule out shorter
+answers or prove a function was essential. Prefix `uh`.
