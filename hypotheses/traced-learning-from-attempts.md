@@ -293,3 +293,42 @@ needs new statistics or an altered search engine.
   so expect a smaller benefit on frozen models. No
   retuning, dev or locked test. Evidence prefixes
   `pw`, `pwt`, `pws`.
+
+### The frequency adjustment depends on the stream
+
+**Keep the ordinary learner.** Increasing the weight on
+frequent primitives helps on the stack orders that
+suggested it. Both typed streams show a loss even at
+equal attempts. On new stack sources after practice
+the same adjustment has essentially no effect.
+
+![Effect of extra frequency weight across streams](../reports/learning-value-20261221/frequency-transfer.png)
+
+| Setting and ordinary cap | Ordinary | Boosted | Change, points with paired 95% interval | 4+ ordinary → boosted |
+|---|---:|---:|---:|---:|
+| Stack online, 50k | 64.49% | 64.91% | +0.42 [+0.05, +0.80] | 44.43% → 45.08% |
+| Stack online, 55k | 64.88% | 64.91% | +0.03 [−0.34, +0.41] | 45.13% → 45.08% |
+| Typed stream A, 1076 calls | 45.35% | 44.40% | −0.96 [−1.33, −0.59] | 14.89% → 14.02% |
+| Typed stream B, 1076 calls | 44.66% | 43.74% | −0.92 [−1.29, −0.59] | 14.65% → 13.79% |
+| Stack frozen, 100k | 75.13% | 75.11% | −0.02 [−0.34, +0.31] | 60.11% → 60.16% |
+
+The boosted learner always has the original attempt
+limit (50k, 1024 or 100k). Ordinary stack search at
+50k covers median cost, saving the boosted learner
+1.53% CPU and 2.01% elapsed. At 52.5k ordinary solves
+64.70%. Covering every order takes 55k. On typed lists
+ordinary at 1024 solves 44.95% and 44.13%. Reducing
+the frequency weight instead gives 45.02% and 44.43%,
+against 64.20% online and 74.88% frozen on the stack.
+All comparisons use training data. No dev or test.
+
+Checked the nominal deployments, changes to the
+smoothed prior, order and separate grading. The first
+stack analysis read a missing budget key after timing
+and auditing. Reused those measurements with the
+budget recorded. Under `checkpoints/learning-value-20261221/`
+see `launch/pwmodel.py`, `launch/pwtest-initial.py`,
+`launch/pwtest.py`, `launch/{pwtr,pwtlive,pwtcheck}.py`,
+`frequency-pw.log`, `frequency-pw-again.log`, `pw-results.json`,
+`pwt-pooled.json`, `pwt1-recheck.json`, `pwt2-recheck.json`
+and `pws-results.json`. 2026-12-26 Pacific.
