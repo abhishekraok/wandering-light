@@ -1254,6 +1254,7 @@ for a historical replay.
 | [Dev composition audit](../hypotheses/traced-practice-horizon.md#the-longer-search-gains-beyond-direct-reuse-on-dev) | `kmrreuse-effects.json`, `kmrreuse-audit.json` | `kmrreuse.py`, `directreuse.py` |
 | [Remembering a predicted answer](../hypotheses/traced-learning-nonlinear-state.md#what-the-predictions-remember) | `wns-frozen.json`, `wns-report.json`, `wnt-diagnosis.json` | `wns.py`, `wnscheck.py`, `wnt.py` |
 | [Python examples for a stack learner](../hypotheses/traced-teaching-between-machines.md#a-course-pays-for-itself-on-one-translation-job) | `xca-opportunity.json`, `xcb-frozen.json`, `xcb-report.json`, `xcc-bills.json`, `xcc-check.json` | `xca.py`, `xcb.py`, `xcbcheck.py`, `pricing-the-course.sh` |
+| [Python lessons on traced training](../hypotheses/traced-teaching-between-machines.md#the-original-operations-help-at-equal-attempts-but-fail-to-repay-the-course) | `xcd-rates.json`, `xce-bills.json`, `xce-rates.json` | `xcdgrid.py`, `first-job-with-python.sh` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

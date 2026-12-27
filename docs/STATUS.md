@@ -219,8 +219,11 @@ Extending to 500k there did not buy more solves.
    chains from 16.74% to 55.55% with 20.02% less
    CPU including lessons. Errors rose from 1.92%
    to 10.13%. Matched recurring sequences worked
-   as well. Test whether a course helps outside
-   questions derived from the source language.
+   as well. On [traced questions](../hypotheses/traced-teaching-between-machines.md#the-original-operations-help-at-equal-attempts-but-fail-to-repay-the-course)
+   only the original Python operations transferred
+   at equal attempts and they failed to repay the
+   course. Seek lessons that teach skills missing
+   from the pupil in its own environment.
 3. **Can new descriptions of familiar problems teach
    more than new problems?** [An earlier invention
    appears in the origin of 18.75% of new functions](../hypotheses/traced-inventing-small-functions.md#earlier-inventions-change-how-the-solver-expresses-an-answer).

@@ -336,3 +336,40 @@ the resulting course matches the frozen screen.
   a loss to hand pricing. Check all frozen solutions
   by separate replay. Prefix `xce`, training only,
   2026-12-27 Pacific.
+
+## The original operations help at equal attempts but fail to repay the course
+
+![Translation and transfer at covered cost](../reports/learning-value-20261221/where-lessons-transfer.png)
+
+| Solver | Attempts | Solve | 4+ | Wrong |
+|---|---:|---:|---:|---:|
+| Uniform | 25k | 61.18% | 39.47% | 19.82% |
+| Taught calls | 25k | 61.81% | 39.04% | 19.39% |
+| Taught calls and prices | 25k | **62.25%** | **40.03%** | **19.34%** |
+| Uniform | 35k | 62.59% | 41.99% | 20.51% |
+| Hand priced | 25k | 64.98% | 43.54% | 16.61% |
+| Hand priced | 100k | 69.80% | 51.83% | 18.36% |
+
+Teaching the originals and using learned prices
+helped by **1.07 points [0.15, 2.01]** at equal
+attempts. The first uniform solver covering both
+clocks turns the difference into **−0.34 points
+[−1.30, 0.63]**. Teaching saved 8.43% CPU and
+3.28% elapsed relative to this control. At the
+first covering hand priced limit, the difference
+is −7.55 [−9.14, −5.97]. Calls alone also missed
+both comparisons. Replay matched. Intervals group
+the frozen outcomes by generating program. Timing
+repetitions use the same order and are not new
+training draws. No dev run.
+
+One lesson from translation survives here. Recovered
+operations can be useful on new requests. Their
+value relative to further search depends strongly
+on how closely the questions resemble the lessons.
+See `launch/first-job-with-python.sh`,
+`launch/xcecourse.py`, `launch/xcegrid.py`,
+`launch/plot-where-lessons-transfer.py`,
+`xce-bills.json`, `xce-rates.json`,
+`audit-xce-both25000.json` and
+`first-job-with-python.log`. 2026-12-27 Pacific.
