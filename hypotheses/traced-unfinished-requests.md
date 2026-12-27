@@ -1531,3 +1531,53 @@ Also run the unchanged-price continuation live.
   deferring only early requests, where the price
   change helped. Keep the two goal sets distinct.
   Prefix `tql`. 2026-12-26 Pacific.
+
+## Before trying to predict the value of waiting
+
+There is little reason to delay a decision if the
+learner will reach the same one later. Can the
+change between its most recent policies forecast
+which requests benefit from waiting? The earlier
+[progress experiment](traced-learning-progress.md)
+weighted training examples by improved search cost.
+Here only the decision to wait changes. Do updates
+provide evidence beyond how early a request arrived?
+
+* Use the [live queue policy swap](#updating-the-retry-policy-beats-working-longer-with-the-old-one)
+  at the same limits, plus both goal streams and
+  budgets in the [typed continuation](#the-pending-moves-can-be-worth-more-than-a-restart).
+  Focus on unanswered first attempts. Their eventual
+  answers under the arrival and final policies are
+  known. These alternatives cannot alter practice
+  because only first submissions teach. Compare whole
+  stream solve rates under different assignments
+  of the later policy. On stack also report errors.
+* Consider room to wait on **half** of the outstanding
+  requests. For each, compute the variation distance
+  between action probabilities on that same input
+  under the two latest fits, from actual rounded search
+  prices. Align invented functions by signature and
+  body, using zero for an unavailable action. Give
+  requests before the first fit maximum priority.
+  Give the top half the later policy, breaking ties
+  by a fixed shuffle. Compare with taking the first
+  half in arrival order, delaying half at random
+  in expectation, waiting on every problem and
+  waiting on none.
+* Also rank within each arrival batch, and
+  compare with the same share at random there.
+  As a diagnostic only, try the actual change
+  from the arrival policy to the final one. It
+  uses future information. This is a ranking
+  test. Choosing a cutoff from the whole queue
+  does too. No claim on latency or elapsed time.
+* Expect early arrival to account for most of
+  the gain. Require an improvement of 0.25 points
+  over earliest first and positive lift within
+  batches before testing live adaptive selection,
+  with a positive paired lower bound on stack
+  or on both typed goal sets for one schedule.
+  If early selection preserves at least 80% of
+  the full gain on a machine, prefer testing it
+  first. Resample by source or root. Training
+  streams only. Prefix `tlp`. 2026-12-26 Pacific.
