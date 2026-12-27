@@ -248,3 +248,38 @@ Raw evidence under `checkpoints/learning-value-20261221/` includes
 `launch/plot-teaching-between-machines.py`,
 `xcc-bills.json`, `xcc-check.json` and
 `pricing-the-course.log`. 2026-12-27 Pacific.
+
+## Can an unrelated machine prepare a pupil for its first traced request?
+
+The [translation gain](#a-course-pays-for-itself-on-one-translation-job)
+was on exercises built using the original vocabulary.
+The real test of broader transfer is on requests
+that come from elsewhere. I expect limited help,
+because the common operations are unary and many
+already exist in the lifted language.
+
+* Use traced **training tune only**, with no prior
+  practice on traced requests. Give everyone the
+  ordinary lifted operations, lazy calls with
+  caching, 10% backward search and the faster index.
+  Use the previously discovered inverse rules with
+  uniform starting prices. Include the ordinary
+  hand priced solver with its built-in rules for
+  scale. One 25k first-fit search per request.
+* Freeze the full lessons and their accepted
+  programs for the first order of each Python
+  workload. Do not select on validation, including
+  the fresh translation checks. Compare repricing
+  with calls available, repricing with them removed,
+  and enabling calls alone at the initial cost.
+  Check the same deployment with the original
+  Python operations as the only lessons.
+* Report solve and wrong rates, longer requests
+  and whether a learned call is used. Above one
+  point over uniform on both workloads and no
+  loss on the longer group, check a covered budget
+  with full course charges on excluded training
+  groups. Require beating the hand priced baseline
+  there before considering transfer to dev. This
+  first screen is at equal proposals only.
+  Prefix `xcd`, 2026-12-27 Pacific.
