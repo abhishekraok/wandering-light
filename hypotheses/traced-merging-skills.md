@@ -253,3 +253,37 @@ or combine what they have learned first?
   follow-up on the same practice histories and
   requests. No dev or test. Prefix `br`,
   2026-12-26 Pacific.
+
+## Send counts first and request details for the winners
+
+![Relative cost of exchanging memories](../reports/learning-value-20261221/smaller-exchange.png)
+
+**Two rounds saved 27.75% of compressed traffic with
+exactly the same model as sending everything.** The
+specialists send all primitive statistics once, and
+candidate definitions, votes and counts. These are
+enough to select the combined language. Only then
+does the coordinator request context sums from both
+learners for each chosen definition.
+
+| Message protocol | Uncompressed savings | Compressed savings | Excluded-source solve |
+|---|---:|---:|---:|
+| Send every record | reference | reference | 74.90% |
+| Send only locally selected records | 63.59% | 28.33% | 74.75% |
+| Select jointly, then request evidence | 62.67% | 27.75% | 74.90% |
+
+Two rounds saved 28.86%, 27.63% and 26.74% compressed
+in the individual folds. They cost just 0.80% more
+compressed traffic than sending only the local
+finalists. The fitted arrays were byte-identical
+to each protocol's original model. Function names,
+order and definitions matched. Scores above reuse
+those deployments.
+
+The measurement includes each request and reply,
+with the same serialization and zlib level per
+packet. Extra network round trips could dominate
+on a high-latency link. This experiment says
+nothing about speed or privacy. See `launch/short_exchange.py`,
+`bx-results.json` and `launch/plot-smaller-exchange.py`.
+2026-12-26 Pacific.
