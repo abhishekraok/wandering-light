@@ -23,6 +23,7 @@ def _worker(link, parent, config, rules, eligible):
                     lazy=config.lazy,
                     cache_calls=config.cache_calls,
                     early_joins=getattr(config, "early_joins", False),
+                    refine_joins=getattr(config, "refine_joins", False),
                     inverses=inverses.align(rules, words)
                     if rules is not None
                     else None,

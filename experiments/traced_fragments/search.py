@@ -52,7 +52,7 @@ def engine():
     opcode.argtypes = (UINT,)
     opcode.restype = ct.c_char_p
     opcodes = {opcode(i).decode("ascii"): i for i in range(len(MARK_OPS))}
-    search = library.fragment_search_v7
+    search = library.fragment_search_v8
     search.argtypes = (
         ct.POINTER(ct.c_int64),
         ct.c_size_t,
@@ -80,6 +80,7 @@ def engine():
         ct.c_size_t,
         ct.c_void_p,
         PTR,
+        UINT,
         UINT,
         ct.c_int64,
         ct.POINTER(ct.c_uint8),
@@ -205,6 +206,7 @@ class Solver:
         cache_calls=False,
         inverses=None,
         early_joins=False,
+        refine_joins=False,
     ):
         """Use handwritten joins for None and the supplied inverse menu otherwise.
 
@@ -215,6 +217,9 @@ class Solver:
         """
         if early_joins and not lazy:
             raise ValueError("early joins require lazy search")
+        if refine_joins and not lazy:
+            raise ValueError("refining joins requires lazy search")
+        self.refine_joins = refine_joins
         self.early_joins = early_joins
         self.lazy = lazy
         self.cache_calls = cache_calls
@@ -332,6 +337,8 @@ class Solver:
             raise ValueError("joins must be a fraction in [0, 1]")
         if self.early_joins and (not joins or forward_fraction is not None):
             raise ValueError("early joins need an attempt-based join reserve")
+        if self.refine_joins and (not joins or forward_fraction is not None):
+            raise ValueError("refining joins requires an attempt-based join reserve")
         reserved = min(attempts, int(attempts * joins))
         if reserved < 2:
             reserved = 0  # An inverse probe and its VM check need two attempts.
@@ -391,6 +398,7 @@ class Solver:
                     memory._ptr if memory is not None else None,
                     remap,
                     self.early_joins,
+                    self.refine_joins,
                     -1
                     if forward_fraction is None
                     else int(remaining_ns * forward_fraction),

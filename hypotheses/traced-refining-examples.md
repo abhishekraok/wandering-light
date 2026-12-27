@@ -497,3 +497,79 @@ Pacific.
   any advantage of learning. Handwritten inverses
   can benefit from this organization too.
   Prefix `kmk`. 2026-12-27 Pacific.
+
+## Deferred work pays for a longer search
+
+![Same decisions with less work and the reinvestment](../reports/learning-value-20261221/paying-for-backward-requests.png)
+
+**Spend the savings on 125k attempts.** On excluded
+training sources the learner reaches **75.45%**
+against **75.13%** when the original learner uses
+100k. The gain is +0.32 points [0.16, 0.51] with
+5.16% less CPU and 4.57% less elapsed time, including
+learning. It is small but positive in every order.
+The 4+ improvement is +0.42 [0.13, 0.78]. Wrong
+answers also rise +0.16 [−0.02, 0.35]. The index
+makes asking questions cheaper. The additional
+solves require using the time it saves.
+
+| Deployment | Solved | 4+ | Wrong | CPU saved | Elapsed saved |
+|---|---:|---:|---:|---:|---:|
+| Original 100k | 75.13% | 60.11% | 17.65% | — | — |
+| Refine 100k | 75.13% | 60.11% | 17.65% | 13.35% | 11.60% |
+| Refine 110k | 75.24% | 60.25% | 17.70% | 9.39% | 7.91% |
+| Refine 120k | 75.40% | 60.49% | 17.76% | 3.82% | 3.45% |
+| Refine 125k | **75.45%** | **60.53%** | 17.81% | 5.16% | 4.57% |
+| Refine 135k, over budget | 75.56% | 60.67% | 17.89% | −0.22% | 0.33% |
+
+At 100k, **no change to any decision** in practice or
+deployment. Keeping 25k practice saved 14.89% CPU
+and 11.29% elapsed including discovery and preparing
+the examples. Deployment alone saved 12.56% and
+12.41% at equal limits. At 125k deployment alone
+cost 1.89% more CPU and 1.72% more elapsed, so the
+additional work draws on both savings.
+
+All three orders fit at 125k. The 135k CPU miss was
+close and the 120k job cost slightly more than 125k.
+Treat these timings as measurements on one machine.
+95% intervals resample source programs, keeping
+orders together. They do not include timing error.
+The baseline already had the learned functions
+and backward steps. This comparison measures how
+to execute those steps.
+
+See `launch/kmkgrid.py`, `consuming-prefixes.log`,
+`kmk-frozen.json` for the cost choice and
+`kmk-report.json` for grades after independent replay.
+Original submissions and decisions also agreed with
+the earlier `arr` archive. 2026-12-27 Pacific.
+
+### Before replay with the public option
+
+Repeat the whole comparison with `--refine-joins`.
+Freeze the 25k practice, 100k reference and
+**125k** reinvestment from the cost rule above.
+Check every decision, including on the larger
+budget. Rebuild the models in each order and
+exclude each generator group from practice in turn.
+Compare actual CPU and elapsed again in rotation.
+No selecting a new cap from the outcomes. If the
+larger cap no longer fits, report it even if close.
+The indexed variant and its private implementation
+should also agree on work, including executions and
+chart size, at identical limits. Reproduce evidence
+of saved time on both clocks, and keep a positive
+paired lower bound for a fixed-compute solve claim.
+
+Separately check transfer to the handcrafted inverse
+menu on tune. Use the same price predictor and words
+as the earlier 100k tune check. Include the version
+with no model at all and default prices, and with
+learned inverses and the extra early check. Measure
+ordinary and refined for each in alternating order
+over three runs. Predict that savings depend on
+backward lookup traffic. A change in attempted
+proposals or returned programs at equal caps would
+challenge the mechanism even if solves improve.
+Prefixes `kmp`, `kmq`. 2026-12-27 Pacific.

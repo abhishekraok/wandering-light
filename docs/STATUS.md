@@ -137,6 +137,13 @@ training groups. The budgets differ. See the [run guide and evidence index](GUID
 The [public commands](../hypotheses/traced-practice-horizon.md#guide-commands-reproduce-the-short-dev-results)
 reproduced the archived programs and grades.
 
+[Refine pending arguments on demand](../hypotheses/traced-refining-examples.md#deferred-work-pays-for-a-longer-search)
+when reproducing a new measurement. It preserved
+every program on excluded training sources at the
+original limit. At 125k it raised 75.13% to 75.45%
+with both clocks covered. Check the public timing
+repeat before transferring the cap to dev.
+
 1. **How long should a problem wait?**
    [Keep the evaluations of functions on old inputs](../hypotheses/traced-unfinished-requests.md#public-retry-reproduces-the-decisions-and-pays-its-way)
    when learning from a queue. Retrying with the

@@ -115,13 +115,13 @@ public:
     Search(Retained& state, Deadline& deadline, unsigned n, std::uint64_t budget,
            std::uint64_t reserved, Stats& stats, std::span<Fit> fits,
            const double* effect, Contrast* contrasts, Clock::time_point join_after,
-           bool lazy, bool cache_calls, const std::uint8_t* blocked, std::uint64_t* work,
+           bool lazy, bool cache_calls, bool refine, const std::uint8_t* blocked, std::uint64_t* work,
            bool synthesized, std::span<const InverseSpec> inverses, Action inverse_data)
         : vm(state.vm), deadline(deadline), run(vm, deadline, cache_calls), n(n), limit(budget-reserved),
           reserved(reserved), stats(stats), fits(fits), effect(effect), contrasts(contrasts),
           join_after(join_after), blocked(blocked), work(work),
           synthesized(synthesized), inverses(inverses), inverse_data(inverse_data),
-          pending(lazy ? std::make_unique<PendingLayers>() : nullptr), memo(state.memo) {}
+          pending(lazy ? std::make_unique<PendingLayers>() : nullptr), refine_joins(refine), memo(state.memo) {}
 
     int solve(WireReader<FragmentVM>& reader, unsigned nw, const Spec* specs,
               Action data, const unsigned* costs, unsigned* out, bool early_joins, const unsigned* ids) {
@@ -203,6 +203,8 @@ private:
         if (stats.early_joined) return true;  // Keep the winner's operands alive.
 
         buckets.clear();
+        branches.clear();
+        edges = IdTable{};
         pending.swap(saved_pending);
         seen = std::move(saved_seen);
         while (bank.size() > boundary) bank.pop_back();
@@ -329,6 +331,80 @@ private:
         return pending && join_after == Clock::time_point::max();
     }
 
+    // A split stores only proposals that disagreed with a previous query
+    // here. Earlier proposals may have moved deeper into this same branch.
+    // Append at the tail so each queue stays in original proposal order.
+    struct Queue {
+        Pending* head = nullptr;
+        Pending* tail = nullptr;
+        void push(Pending& p) {
+            p.next = nullptr;
+            if (head) tail->next = &p;
+            else head = &p;
+            tail = &p;
+        }
+    };
+
+    Id split(Id parent, Id value) {
+        const auto edge = key(parent, value);
+        if (auto found = edges.find(edge)) return found->second;
+        // First-level queues already use VM value IDs.
+        if (branches.size() >= bad - arena_capacity) throw ArenaFull{};
+        Id id = arena_capacity + static_cast<Id>(branches.size());
+        branches.emplace_back();
+        edges.emplace(edge, id);
+        return id;
+    }
+
+    const Fragment* refine(const Column& values) {
+        // path[k] names the queue matching the first k results. Keep IDs,
+        // not references into branches, since split() can move the vector.
+        std::array<Id, max_examples + 1> path;
+        path[1] = values[0];
+        unsigned known = 1;
+        while (known < n) {
+            auto link = edges.find(key(path[known], values[known]));
+            if (!link) break;
+            path[++known] = link->second;
+        }
+        // Visit older proposals first. A known operand may already have
+        // been completed separately. lookup() has checked those results.
+        for (unsigned k = known; k; --k) {
+            auto head = [&]() -> Pending*& {
+                return k == 1 ? buckets[path[k]] : branches[path[k] - arena_capacity].head;
+            };
+            while (auto* proposal = head()) {
+                deadline.tick();
+                auto& p = *proposal;
+                head() = p.next;
+                if (p.completed) continue;
+                unsigned i = k;
+                for (; i < n; ++i) {
+                    Id v = evaluate(p.word, p.prefix, p.suffix, i);
+                    if (v == bad) {
+                        p.completed = true;
+                        break;
+                    }
+                    if (v != values[i]) {
+                        const Id child = split(path[i], v);
+                        branches[child - arena_capacity].push(p);
+                        break;
+                    }
+                    if (i == known && i + 1 < n) {
+                        path[i + 1] = split(path[i], v);
+                        ++known;
+                    }
+                }
+                if (i == n) {
+                    // Every position matched a real execution.
+                    p.completed = true;
+                    if (auto hit = keep(p, values, true)) return hit;
+                }
+            }
+        }
+        return nullptr;
+    }
+
     // A missing complement may have been screened but never needed by
     // forward search. Group these proposals by their first result once,
     // preserving cost and proposal order inside each bucket.
@@ -347,6 +423,7 @@ private:
             }
         }
         if (values[0] >= buckets.size()) return nullptr;
+        if (refine_joins) return refine(values);
         auto& head = buckets[values[0]];
         while (head) {
             deadline.tick();
@@ -707,6 +784,10 @@ private:
             values[i] = evaluate(p.word, p.prefix, p.suffix, i);
             if (values[i] == bad) return nullptr;
         }
+        return keep(p, values, join_only);
+    }
+
+    const Fragment* keep(Pending& p, const Column& values, bool join_only) {
         auto fragment = make_fragment(values, p.prefix, p.suffix, p.word, p.cost);
         p.retained = retain(fragment, join_only);
         return p.retained;
@@ -788,6 +869,9 @@ private:
     Action inverse_data;
     std::unique_ptr<PendingLayers> pending;
     std::vector<Pending*> buckets;
+    bool refine_joins;
+    std::vector<Queue> branches;
+    IdTable edges;
     std::uint64_t checkpoint = 0;
     const unsigned* prices = nullptr;
     unsigned promote_after = max_cost;
@@ -818,7 +902,7 @@ extern "C" void fragment_memory_info(const Retained* p, std::uint64_t* result) n
     result[2] = p->vm.values.storage_bytes() + p->memo.storage_bytes();
 }
 
-extern "C" int fragment_search_v7(const std::int64_t* wire, std::size_t length, unsigned n,
+extern "C" int fragment_search_v8(const std::int64_t* wire, std::size_t length, unsigned n,
         unsigned nw, const Spec* specs, const std::uint8_t* data, std::size_t size,
         const unsigned* costs, std::uint64_t budget, std::uint64_t reserved, std::int64_t timeout_ns,
         unsigned* program, Stats* stats, Fit* fits, unsigned fit_capacity,
@@ -826,14 +910,14 @@ extern "C" int fragment_search_v7(const std::int64_t* wire, std::size_t length, 
         unsigned synthesized, const InverseSpec* inverses, std::size_t inverse_count,
         const std::uint8_t* inverse_data, std::size_t inverse_size,
         Retained* state, const unsigned* ids,
-        unsigned early_joins, std::int64_t join_after_ns, const std::uint8_t* blocked,
+        unsigned early_joins, unsigned refine_joins, std::int64_t join_after_ns, const std::uint8_t* blocked,
         std::uint64_t* work) {
     if (!wire || !n || n > max_examples || !nw || nw > max_actions ||
         !specs || !data || !program || !stats || !costs || reserved > budget ||
         inverse_count > max_actions || inverse_size > max_actions * max_action_tokens ||
         (inverse_count && (!synthesized || !inverses || !inverse_data)) ||
         (inverse_size && !inverse_data) ||
-        (early_joins && (!lazy || join_after_ns >= 0)) ||
+        ((early_joins || refine_joins) && (!lazy || join_after_ns >= 0)) ||
         fit_capacity > max_fits || (fit_capacity && (!fits || contrasts)) ||
         (lazy && (fit_capacity || effect || contrasts))) return -2;
     try {
@@ -853,7 +937,7 @@ extern "C" int fragment_search_v7(const std::int64_t* wire, std::size_t length, 
         }
         WireReader reader(wire, length, state->vm, deadline);
         Search search(*state, deadline, n, budget, reserved, *stats, {fits, fit_capacity},
-                      effect, contrasts, join_after, lazy, cache_calls, blocked, work,
+                      effect, contrasts, join_after, lazy, cache_calls, refine_joins, blocked, work,
                       synthesized, {inverses, inverse_count}, {inverse_data, inverse_size});
         return search.solve(reader, nw, specs, Action(data, size), costs, program, early_joins, ids);
     } catch (const DeadlineReached&) { return -3; }

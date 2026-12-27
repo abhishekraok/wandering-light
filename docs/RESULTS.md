@@ -436,6 +436,18 @@ and **53.45%** of final numerical state. It reaches
 possible. Lowering capacity alone saves as much peak
 state. [Figure](../reports/learning-value-20261221/smaller-invention-dev.png)
 
+### Evaluating only the arguments a backward step needs
+
+On [excluded training programs](../hypotheses/traced-refining-examples.md#deferred-work-pays-for-a-longer-search),
+finishing partial computations only as far as
+requested preserved every decision while saving
+13.35% CPU and 11.60% elapsed, including training.
+Spending part of the savings on 125k attempts
+raised **75.13% to 75.45%**, +0.32 points [0.16,
+0.51]. Wrong answers rose from 17.65% to 17.81%.
+Both sides used learned inverses.
+[Figure](../reports/learning-value-20261221/paying-for-backward-requests.png)
+
 ### Learning from submissions during use
 
 On traced training streams excluded from initial practice,

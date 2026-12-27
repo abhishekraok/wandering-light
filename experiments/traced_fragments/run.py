@@ -393,6 +393,8 @@ def _learn(batches, meta, moments, deferred=None, journal=None):
             options = {}
             if getattr(config, "early_joins", False):
                 options["early_joins"] = True
+            if getattr(config, "refine_joins", False):
+                options["refine_joins"] = True
             if "inverse_rules" in meta:
                 options["inverses"] = inverses.align(meta["inverse_rules"], words)
             SOLVER = Solver(
@@ -520,6 +522,12 @@ def main():
         action="store_true",
         default=argparse.SUPPRESS,
         help="after a fifth of forward attempts, try joins with a fifth of their reserve",
+    )
+    parser.add_argument(
+        "--refine-joins",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help="test deferred arguments only as far as a backward lookup requires",
     )
     parser.add_argument(
         "--inverses",
@@ -787,6 +795,12 @@ def main():
         parser.error(
             "--early-joins requires --lazy and positive --joins without --solve-ms"
         )
+    if getattr(args, "refine_joins", False) and (
+        not args.lazy or not args.joins or args.timed_joins
+    ):
+        parser.error(
+            "--refine-joins requires --lazy and positive --joins without --timed-joins"
+        )
     if args.inverses and not args.joins:
         parser.error("--inverses needs a positive --joins reserve")
     if args.timed_joins and not (args.solve_ms and args.joins):
@@ -837,6 +851,8 @@ def main():
             "early_join_attempts are included in join_attempts. early_joined means any native "
             "early hit, including subcalls superseded by indexed replay or correction."
         )
+    if getattr(args, "refine_joins", False):
+        options["refine_joins"] = True
     solver = Solver(words, lazy=args.lazy, **options)
     policy = Policy(
         solver.words,

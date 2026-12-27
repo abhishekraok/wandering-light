@@ -521,6 +521,25 @@ the returned program. Discovery excludes tune, non-training rows and
 the world-v3 dev manifest. Pass only the training side of each fold
 to the discovery command when testing transfer.
 
+To [defer work on candidate arguments](../hypotheses/traced-refining-examples.md#deferred-work-pays-for-a-longer-search),
+add `--refine-joins` alongside `--lazy --joins .1`
+for practice and deployment. In Python use
+`Solver(words, lazy=True, refine_joins=True)`
+and set `joins=.1` on `solve`. This works with
+either join menu and with `--early-joins`. Use
+an attempt reserve. `--timed-joins` restricts
+lookups to columns that are already complete.
+
+When a backward step asks for an argument, run
+each pending candidate only until its first
+disagreement. Keep the group sharing that answer
+in order for a later request. Only a match on
+every example qualifies. Compare programs and
+attempt charges at a fixed attempt limit.
+`executions` and `retained` can fall. Deadlines
+and memory limits can also change which search
+finishes.
+
 For [one early check](../hypotheses/traced-synthesizing-inverses.md#the-cost-and-accuracy-of-checking-before-the-end)
 add `--early-joins` alongside `--lazy --joins .1`. Use an attempt
 budget without `--solve-ms`. This works with either join menu.
@@ -1218,6 +1237,7 @@ for a historical replay.
 | [Changes to list and text answers](../hypotheses/traced-learning-local-changes.md) | `wxs-results.json`, `wxt-results.json`, `wxt-bills.json`, `wxt-example.json`, `wxu-results.json`, `wxv-results.json` | `wxsbase.py`, `wxs.py`, `wxscheck.py`, `wxtbase.py`, `wxt.py`, `wxtcheck.py`, `wxtbill.py`, `wxtdemo.py`, `wxu.py`, `wxuverify.py`, `wxv.py`, `wxvcheck.py` |
 | [Costs to produce all the answers](../hypotheses/traced-learning-local-changes.md#the-learned-change-saves-more-time-after-sharing-the-inputs) | `wxw-results.json`, `wxx-timed.json`, `wxx-verified.json`, `wxy-results.json` | `wxw.py`, `wxwcheck.py`, `wxxjob.py`, `wxxgrid.py`, `wxxcheck.py`, `wxybank.py`, `wxyjob.py`, `wxygrid.py` |
 | [Removing the training square](../hypotheses/traced-learning-local-changes.md#learning-from-the-axes-misses-both-targets) | `wxz-results.json`, `wya-frozen.json`, `wya-results.json` | `wxz.py`, `wxzcheck.py`, `wya.py`, `wyacheck.py` |
+| [Asking for an argument](../hypotheses/traced-refining-examples.md#deferred-work-pays-for-a-longer-search) | `kmj-report.json`, `kmk-frozen.json`, `kmk-report.json` | `kmjvariant.py`, `kmjbuild.py`, `kmjentry.py`, `kmjgrid.py`, `kmkgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
