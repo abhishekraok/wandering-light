@@ -187,8 +187,13 @@ reproduced the archived programs and grades.
    sometimes blocked later learning. [Rebuilding the
    whole course](../hypotheses/traced-teaching-by-example.md#losing-doubling-changes-what-the-pupil-can-invent)
    exposed a dependency that the test missed while
-   holding helper functions fixed. Test how to
-   recognize which lessons to teach first.
+   holding helper functions fixed. [Counting the
+   operations that worked](../hypotheses/traced-teaching-by-example.md#more-inventions-recovered-with-every-new-teacher)
+   and calling earlier solutions together raised
+   50.69% recovery to 76.74% for new teachers.
+   The [original deployment](../hypotheses/traced-teaching-by-example.md#the-pupil-learns-more-by-counting-what-worked)
+   still lost a useful operation and solved less.
+   Test which lessons deserve another check.
 3. **Can new descriptions of familiar problems teach
    more than new problems?** [An earlier invention
    appears in the origin of 18.75% of new functions](../hypotheses/traced-inventing-small-functions.md#earlier-inventions-change-how-the-solver-expresses-an-answer).

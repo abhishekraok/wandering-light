@@ -1163,3 +1163,95 @@ calls separately for a further two points over
 counting alone in both groups. Do not treat related
 lessons or overlapping libraries as independent.
 Prefix `xbr`. 2026-12-27 Pacific.
+
+## More inventions recovered with every new teacher
+
+![Recovery on fresh arguments by source of feedback and actions](../reports/learning-value-20261221/how-lessons-help.png)
+
+**The recovery advantage repeated. The reliability
+threshold did not always hold.** The same teacher
+with new examples gave 72.22% with direct teaching,
+86.81% counting uses and 90.62% counting and calling
+earlier solutions. Different teachers gave 50.69%,
+71.53% and 76.74%. Counting with calls came out ahead
+in every comparison to counting alone and to direct
+teaching. Calls added 3.82 and 5.21 points by the
+two averages. All groups use the same VM. Lessons and
+examples overlap between comparisons.
+
+* Recovery of original actions with direct teaching
+  and with counts plus calls was 92.86% in both
+  groups. Of all inventions, 21.53% and 28.82%
+  passed with a new use of an earlier invention.
+  Among all accepted functions, confirmation was
+  97.95% and 98.56% for counting with reuse, compared
+  to 98.19% and 98.15% for direct teaching. The
+  original group's 97.95% misses 98% by a narrow
+  margin. Counting alone passed at 98.15% and 98.21%.
+* Attempts summed across lessons fell 26.82% and
+  24.39%. Sharing one search between lessons with
+  identical examples on the input side left just
+  6.59% and 0.36% less work by attempts actually
+  executed. In that implementation, counting and
+  adding calls cost 9.74% and 5.55% more median CPU,
+  4.74% and 5.21% more elapsed compared with direct.
+  These are teaching costs. This study used
+  generated arguments only.
+
+The direct control matched the original teaching
+record. Replayed every lesson independently.
+See `launch/xbrfit.py`, `launch/xbrgrid.py`,
+`xbr-live.log`, `acquisition-with-new-teachers.log`
+and `xbr-results.json`. 2026-12-27 Pacific.
+
+An additional Python execution check reproduced
+the valid **and** invalid outcomes on fresh
+arguments. Every accepted function for direct
+teaching, counting and counting with calls had
+enough fresh tests. The failures above are actual
+contradictions. Also, in 3.89% and 1.76% of accepted
+functions with counting and reuse the pupil returned
+a value where the teacher did not on at least one
+test. That behavior is outside the success criterion.
+See `launch/xbrcheck.py`, `xbr-check.json`
+and `xbr-grades.log`. The outer launcher reported
+a termination signal. The capped worker exited
+successfully, with a complete record and all input
+digests checked.
+
+### Before reproducing the course with the ordinary solver
+
+Is this useful without a special search engine?
+Expose a small Python interface accepting ordered
+examples plus a name and argument signature per
+lesson. Initial demonstrations and answers to
+counterexamples come from these examples. The
+solver gets no other information about the target.
+
+* Repeat direct, counts alone and counts with new
+  calls on the same instructors and panels with
+  the ordinary serial solver. Require equality of
+  earlier programs, actions, attempt charges, examples
+  revealed and grades. Test a fresh call to the
+  returned code. Preserve the 25k total allowance.
+* Measure fresh processes including startup, donor
+  loading, demonstration generation and all teaching.
+  The teachers already exist in every comparison.
+  Keep scoring out of the learning clock. Within
+  each group, if the direct 25k baseline costs less
+  than either learner on either median clock, also
+  try 30k, 40k, 50k, 75k, 100k then double it until
+  direct covers both medians. Use the first covering
+  control for each comparison. Similarly give the
+  counts-only learner extra work in the last round
+  if needed to cover the learner with calls.
+* I expect the serial solver to show the savings
+  from fewer attempts. The acquisition goals are
+  five points over direct and two over counting
+  alone on inventions, with no more than two lost
+  on original actions at covered cost in each group.
+  Report confirmation among accepted functions
+  separately including the earlier miss against
+  98%. No claim of improving deployed solves or
+  cutting the cost of the shared search. No dev,
+  test or deployment. Prefix `xbs`, 2026-12-27 Pacific.

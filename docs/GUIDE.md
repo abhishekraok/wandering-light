@@ -930,6 +930,7 @@ for a historical replay.
 | [Making practice problems](../hypotheses/traced-practising-from-scratch.md) | `ipt-tune.json`, `ipw-tune.json` | `iptlearn.py`, `iptgrid.py`, `iptverify.py`, `ipwlearn.py`, `ipwgrid.py`, `ipwverify.py` |
 | [Different uses of a function library](../hypotheses/traced-diverse-inventions.md) | `dvi-tune.json`, `dvf-results.json` | `dvigrid.py`, `dvfgrid.py` |
 | [Same behavior, different code](../hypotheses/traced-same-function.md) | `als-results.json`, `alf-tune.json` | `alsdiag.py`, `lmpbatch.py`, `alfgrid.py` |
+| [Learning which steps to try while learning functions](../hypotheses/traced-teaching-by-example.md#more-inventions-recovered-with-every-new-teacher) | `xbp-tune.json`, `xbr-results.json`, `xbr-check.json` | `xbpfit.py`, `xbpgrid.py`, `xbrfit.py`, `xbrgrid.py`, `xbrcheck.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
