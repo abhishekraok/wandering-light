@@ -212,8 +212,11 @@ Extending to 500k there did not buy more solves.
    still lost a useful operation and solved less.
    The [serial example](GUIDE.md#teach-functions-from-examples)
    reproduces the [gains in acquisition](../hypotheses/traced-teaching-by-example.md#the-ordinary-solver-learns-the-same-functions-and-saves-work)
-   and saves both CPU and elapsed. Test which
-   lessons deserve another check.
+   and saves both CPU and elapsed. [Choosing questions by simulation](../hypotheses/traced-choosing-demonstrations.md#the-exam-helps-inventions-on-average-but-loses-on-missing-basics)
+   helped with the first teacher but lost to
+   shuffled questions with more search on new
+   teachers, 75.12% versus 75.85%. A cheap test of
+   a shared function might come from its callers.
    [Teaching across languages](../hypotheses/traced-teaching-between-machines.md#a-course-pays-for-itself-on-one-translation-job)
    raised translation of compatible Python
    chains from 16.74% to 55.55% with 20.02% less

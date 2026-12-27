@@ -1257,6 +1257,7 @@ for a historical replay.
 | [Python lessons on traced training](../hypotheses/traced-teaching-between-machines.md#the-original-operations-help-at-equal-attempts-but-fail-to-repay-the-course) | `xcd-rates.json`, `xce-bills.json`, `xce-rates.json` | `xcdgrid.py`, `first-job-with-python.sh` |
 | [When a learned call is needed](../hypotheses/traced-need-for-an-invention.md#most-used-functions-are-replaceable-with-a-larger-cost-inside-a-composition) | `nei-fold0.json`, `nei-fold1.json`, `nei-fold2.json`, `nei-effects.json` | `nei.py`, `neieffects.py` |
 | [Forecasting losses after withdrawal](../hypotheses/traced-need-for-an-invention.md#predicting-the-loss-from-practice-alone) | `nep-ranks.json`, `nep-effects.json` | `nep.py` |
+| [Choosing an exam from the pupil’s own programs](../hypotheses/traced-choosing-demonstrations.md#the-exam-helps-inventions-on-average-but-loses-on-missing-basics) | `exh-report.json`, `exi-report.json`, `exi-frozen.json` | `exhdesign.py`, `exigrid.py`, `exicheck.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

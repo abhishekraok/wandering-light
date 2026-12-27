@@ -520,3 +520,41 @@ own. If these conditions hold, try a new language.
 Otherwise keep the result as evidence about the
 limits of exam design. Prefix `exi`,
 2026-12-27 Pacific.
+
+## The exam helps inventions on average but loses on missing basics
+
+![Recovery from a simulated exam across instructors](../reports/learning-value-20261221/designing-an-exam.png)
+
+**Use shuffled questions as the default.** With
+new instructors and questions, the pupil’s
+exam gives up 0.72 points of recovery versus
+ordinary questions with a longer search. Recovery on
+inventions improved by 2.08 points on average, but
+the loss on missing original operations was 7.14
+points. The earlier comparison on the original
+teacher gained 4.51 points on inventions and
+tied on original operations. No new language.
+
+| New teachers | Overall | Wrong | Inventions | Original operations | CPU seconds | Elapsed seconds |
+|---|---:|---:|---:|---:|---:|---:|
+| Shuffled 25k | 75.36% | 9.18% | 74.31% | 77.78% | 2.042 | 2.110 |
+| Simulated exam 25k | 75.12% | 7.97% | 77.08% | 70.63% | 2.286 | 2.372 |
+| Shuffled 37.5k | 75.85% | 9.42% | 75.00% | 77.78% | 2.315 | 2.412 |
+
+Against that last control the gains by order were
++1.45, +2.17 and −5.80 points. The simulated exam
+saved 1.27% CPU and 1.65% elapsed at the medians.
+Teacher, order and pool vary together. The exam
+hurt recovery on the missing operations in every
+order. Even on inventions, it lost in the last.
+It could still help to keep poor answers out of
+the library, but the coverage loss matters for
+building on the earlier lessons.
+
+The independent interpreter agreed with the native
+one when assessing all submitted programs on fresh inputs. Evidence in
+`launch/exijob.py`, `launch/exigrid.py`,
+`launch/exicheck.py`, `exi-frozen.json`,
+`exi-report.json`, `reusing-an-exam.log`,
+`exi-check.log` and `launch/plot-designing-an-exam.py`.
+2026-12-27 Pacific.
