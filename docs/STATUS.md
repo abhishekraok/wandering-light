@@ -291,7 +291,12 @@ reproduced the archived programs and grades.
    perfect selection and short probes. [Expanding
    from counterexamples](../hypotheses/traced-learning-predictive-state.md#smaller-fixed-tables-compete-on-numbers-less-on-text)
    helped most for text on the Python machine.
-   Check actual selection and include training costs. [Runnable example](GUIDE.md#learn-to-predict-continuations).
+   [Paying for learning and all original routines](../hypotheses/traced-learning-predictive-state.md#the-cost-of-answering-at-every-step)
+   saved 31.93% CPU and 31.70% elapsed against
+   direct execution on growing streams. Separate
+   the effect of the specialized executor from
+   the choice of state. Compare both learned
+   algorithms on the same routines. [Runnable example](GUIDE.md#learn-to-predict-continuations).
 
 Use training-only tune for screening. For claims, pair
 by generating program across orders, give the cheaper

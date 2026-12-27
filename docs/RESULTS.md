@@ -22,7 +22,12 @@ learning how the answers change improved recovery
 from 32.26% to 40.32% with 68.79% fewer search
 attempts. [How the state was learned](../hypotheses/traced-learning-predictive-state.md)
 and [an example](GUIDE.md#learn-to-predict-continuations).
-These measure learning a running computation separately
+[On growing streams](../hypotheses/traced-learning-predictive-state.md#the-cost-of-answering-at-every-step)
+the learned system matched every output, saving
+31.93% CPU and 31.70% elapsed including learning.
+That includes a specialized executor, with access
+to the original programs on the known alphabet
+before deployment. These measure learning a running computation separately
 from solving a new task on dev.
 
 ## Reusing computations after an edit

@@ -539,3 +539,64 @@ suffix and failed before the comparison. See
 `launch/wad.py`, `wad-fixed.log`, then
 `launch/wadfix.py`, `wad-queries.log`,
 `wad-results.json`. 2026-12-27 Pacific.
+
+## The cost of answering at every step
+
+**Predicting short continuations saved 31.93% CPU
+and 31.70% elapsed time**, paying for discovery,
+validation, building the tables and running the
+service. It saved 19.31% CPU and 19.19% elapsed
+against the learned singleton updates. Every trace
+matched, including unavailable answers. The original
+programs returned values on 99.57% to 99.58% of
+prefixes across the three orders.
+
+![Elapsed time for computing all answers as each input arrives](../reports/learning-value-20261221/paying-for-predictions.png)
+
+| Entire job | Learning CPU seconds | Serving CPU seconds | Total CPU seconds | Total elapsed seconds |
+|---|---:|---:|---:|---:|
+| Execute each program on the growing list | 0.00 | 51.64 | 51.64 | 52.92 |
+| Last answer, with the answer for the new symbol alone | 2.89 | 40.68 | 43.57 | 44.74 |
+| Answers to selected continuations | 5.38 | 29.77 | 35.15 | 36.15 |
+
+One fit plus median fresh process times. With
+learning charged in each order the savings over
+direct execution ranged from 31.33% to 36.37%
+CPU and 31.21% to 36.41% elapsed. Relative to
+the singleton system even the smallest savings
+were 18.43% CPU and 18.30% elapsed.
+
+We used the varying list-to-integer procedures
+from previously submitted programs, including
+incorrect guesses. No grading was available
+for choosing procedures. The methods switched
+34.68% of procedures in common, 18.55% only
+with predictive states and 8.06% only with
+singletons. They still paid for original
+execution wherever they had no rule. Checking
+and installing a replacement requires access
+to the teacher on the known alphabet. These
+measurements combine differences in coverage,
+algorithm and implementation. The predictive
+system runs specialized native transitions.
+The singleton system combines Python lookups
+and a general native interpreter. The effect
+of state representation alone remains open.
+This measures repeated service after search,
+separately from solving new requests.
+
+The initial fit stopped at the Python to native
+agreement check. The public machine keeps columns,
+while the timing adapter expected rows. No service
+score from that run. See `launch/wasjob.py`,
+`launch/wasgrid.py`, `was-learn-predict.fit.log`,
+`launch/wascheck.py` and `was-boundary.log`.
+Transposed once at export, checked random,
+constant and alternating inputs and reran
+from discovery. See `launch/was2job.py`,
+`launch/was2grid.py`, `launch/response_fast.py`,
+`launch/response-fast-src/batch.cpp`,
+`launch/tick.py`, `launch/tick-src/probe.cpp`,
+`was2-live.log`, `was2-results.json` and
+`launch/plot-paying-for-predictions.py`.
+2026-12-27 Pacific.

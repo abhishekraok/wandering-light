@@ -1113,6 +1113,7 @@ for a historical replay.
 | [Sharing responses and testing overlap](../hypotheses/traced-learning-predictive-state.md#predicting-a-continuation-and-borrowing-a-summary-help-different-routines) | `way-results.json`, `waz-results.json`, `wap-results.json` | `wayretry.py`, `wazfix.py`, `wapverify.py`, `plot-sharing-the-response.py` |
 | [Edits with all procedures requested](../hypotheses/traced-learning-to-merge-answers.md#tree-updates-still-pay-when-every-answer-is-requested) | `umw-results.json` | `umwjob.py`, `umwgrid.py` |
 | [Choosing continuation tests](../hypotheses/traced-learning-predictive-state.md#smaller-fixed-tables-compete-on-numbers-less-on-text) | `wac-results.json`, `wad-results.json` | `wac.py`, `wadfix.py`, `plot-choosing-a-continuation.py` |
+| [Timing learned predictions](../hypotheses/traced-learning-predictive-state.md#the-cost-of-answering-at-every-step) | `was2-results.json`, `was2-live.log` | `was2job.py`, `was2grid.py`, `response_fast.py`, `tick.py`, `plot-paying-for-predictions.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
