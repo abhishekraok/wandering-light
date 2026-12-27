@@ -170,6 +170,12 @@ reproduced the archived programs and grades.
    independent learners depends on small differences
    in timing. Look at networks with genuinely
    different histories or limits on communication.
+   [Examples plus usage advice](../hypotheses/traced-teaching-by-example.md#the-pupil-nearly-preserves-solves-but-teaching-takes-time)
+   transferred nearly all the utility of a subset
+   of the library on the same machine. The time to
+   teach it erased the clear solve advantage. Test
+   whether a learner with *different primitives*
+   can recover it.
 3. **Can new descriptions of familiar problems teach
    more than new problems?** [An earlier invention
    appears in the origin of 18.75% of new functions](../hypotheses/traced-inventing-small-functions.md#earlier-inventions-change-how-the-solver-expresses-an-answer).

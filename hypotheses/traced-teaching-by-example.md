@@ -263,6 +263,54 @@ order. Replay lessons independently and compare the
 outcomes with the earlier teaching test on order zero.
 Prefix `xfu`. No dev or locked test.
 
+## The pupil nearly preserves solves but teaching takes time
+
+![Solves and whole job costs for a learned library passed through demonstrations](../reports/learning-value-20261221/learning-from-a-demonstration.png)
+
+The pupil solved **74.83%** of excluded training
+requests. Replacing its programs by the teacher's
+original implementations of the *same functions*
+solved **74.87%**. Expanded programs changed on
+6.10% of requests. Only 0.05% changed the sequence
+of named actions. The paired difference in solves
+was −0.03 points [−0.08, 0.00]. The whole original
+library solved 75.01% with less CPU and elapsed time.
+
+Against primitive prices at 100k, the pupil gained
+1.04 points [0.45, 1.65] and 1.26 on 4+. But
+teaching cost 11.04 CPU seconds and 4.19 elapsed.
+Charging everything reverses the decision.
+
+| Primitive control | Solved | 4+ | Pupil CPU change | Pupil elapsed change |
+|---|---:|---:|---:|---:|
+| 100k | 73.79% | 58.29% | +3.81% | +12.67% |
+| 110k | 73.88% | 58.33% | +0.95% | +10.00% |
+| 125k | 74.04% | 58.66% | −3.10% | +6.47% |
+| 150k | 74.22% | 59.18% | −8.48% | +0.91% |
+| 200k | 74.53% | 59.83% | −17.17% | −7.61% |
+
+The first covering control covered every order.
+Against it, **+0.31 points [−0.37, 0.98]** with
+−0.28 on 4+ missed the screen. Wrong submissions
+did fall from 19.56% to 17.99% (−1.57 points
+[−2.29, −0.86]). The pupil gained answers on
+1.87% of requests and lost them on 1.56%. It
+called a new function on wins accounting for
+1.75% of all requests. Intervals pair by generating
+program across orders. Deltas use unrounded scores.
+
+The anonymous transcripts reproduced independently,
+including the earlier order. The ordinary learners
+reproduced their original programs and grades. Both
+solvers already shared language, primitive training
+and machine. Passing coefficients as well as examples
+is substantial advice. Prefer copying the whole
+library where possible. No dev run.
+
+See `launch/xfugrid.py`, `launch/xftfit.py`,
+`launch/xftverify.py`, `xfu00.json`, `xfu-live.log`
+and `xfu-results.json`. 2026-12-27 Pacific.
+
 ## Which advice is missing?
 
 Before changing what the teacher sends, 2026-12-27
@@ -299,6 +347,34 @@ the loss?
   solves at covered cost and the simpler rule trails
   transferring both on tune. No dev or test. Prefix
   `xfv` in the same directory.
+
+## Both frequency and context matter on tune
+
+| Advice for reconstructed functions | 10k solved | 100k solved | Mean solved | Mean 4+ |
+|---|---:|---:|---:|---:|
+| No new functions | 68.04% | 71.82% | 69.93% | 57.52% |
+| Uniform prior and inherited context | 66.32% | 71.13% | 68.73% | 53.98% |
+| Match total mass and inherit context | 67.01% | 71.13% | 69.07% | 54.42% |
+| Counts without context | 65.64% | 70.45% | 68.04% | 53.98% |
+| Counts and inherited context | 67.01% | 71.82% | 69.42% | 55.31% |
+| Uniform prior and teacher context | 66.67% | 71.48% | 69.07% | 55.31% |
+| Counts and teacher context | 68.73% | 72.51% | 70.62% | 58.41% |
+
+The uniform prior gave the extra actions 9.40% of
+the mass before seeing a question. The teacher gave
+them 17.95%. Matching the total alone recovered
+little. Sending a count for each function with
+inherited context recovered less than half of the
+1.89 point gap. It did increase use in correct
+answers at 100k from 16.15% to 26.46% of all
+requests, still below 29.90% with both kinds of
+advice. Neither simple message met the screen.
+Choosing *when* to call the new operation remains
+an important part of transfer in this experiment.
+Both prior comparisons reproduced exactly.
+
+See `launch/xfvgrid.py`, `advice-for-a-function.log`
+and `xfv-tune.json`. 2026-12-27 Pacific.
 
 ## Before asking several questions of one search
 
@@ -340,3 +416,45 @@ values could teach several functions at once.
   compare against individual search including
   lesson creation and repeated rounds. Prefix
   `xmg` in the same directory. 2026-12-27 Pacific.
+
+## Most proposal attempts can serve more than one lesson
+
+| Lesson | Ordering | Attempts saved | Scheduled work saved |
+|---|---|---:|---:|
+| Interactive | Current | 51.10% | 26.25% |
+| Interactive | Input only | 57.98% | 34.50% |
+| Static | Current | 19.62% | 18.89% |
+| Static | Input only | 69.81% | 59.10% |
+
+These are **projected** savings from the original
+transcripts. The current order sorts by the sum of
+the lengths of the two serialized strings. Sorting
+by input length and breaking ties lexically makes
+more inputs identical. Charging for separate groups
+beyond width 64 made no difference. Both interactive
+versions pass. Absolute work still differs between
+interactive and static lessons.
+
+See `launch/xmg.py`, `xmg-count.log` and
+`xmg-results.json`. 2026-12-27 Pacific.
+
+### Before measuring shared search
+
+* Recreate the interactive handoff from scratch for
+  every training fold and order, with the same budget
+  per lesson. Compare the original implementation
+  to a shared enumeration. Group by inputs alone
+  at each turn. Check that every transcript, including
+  the attempt of each hit, every learned expression
+  and every fitted coefficient matches. Charge
+  generation, teaching and export. Alternate timing
+  order. Include startup with the native build warm.
+* Check both total CPU and elapsed and instrument
+  proposal time separately. Predict at least 10%
+  less CPU for teaching. Prefer this method if CPU
+  drops at least 10% and elapsed does not increase.
+  If it wins, substitute only the new teaching time
+  in the previous whole-job comparison and see
+  whether the decision changes. No new deployment
+  needed for identical models. Prefix `xmu` in the
+  same folder. 2026-12-27 Pacific.

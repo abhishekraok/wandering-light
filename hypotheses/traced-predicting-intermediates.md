@@ -270,3 +270,36 @@ match `lmp-reference.json` exactly. See
 `launch/lmp.py`, `launch/lmpbatch.py`,
 `launch/lmp-src/probe.cpp` and `lmp-analysis.log`.
 No live scoring on tune yet.
+
+## The new inputs displace more solutions than they add
+
+| Extra inputs | Ranking | 10k solved | 10k 4+ | 100k solved | 100k 4+ |
+|---|---|---:|---:|---:|---:|
+| None | Original | 69.42% | 55.75% | 72.51% | 62.83% |
+| Up to four | Filter only | 64.60% | 46.90% | 71.13% | 58.41% |
+| Up to four | Shuffle values | 63.57% | 46.02% | 70.45% | 60.18% |
+| Up to four | Combined | 65.98% | 50.44% | 71.13% | 60.18% |
+| Up to four | Values | 66.67% | 50.44% | 71.13% | 60.18% |
+| Up to one | Filter only | 69.76% | 56.64% | 71.82% | 61.06% |
+| Up to one | Shuffle values | 69.42% | 55.75% | 72.51% | 61.06% |
+| Up to one | Combined | 69.76% | 57.52% | 71.82% | 61.95% |
+| Up to one | Values | 70.10% | 58.41% | 71.82% | 61.95% |
+
+The learner frequently used its proposed intermediate
+computations. With four combined predictions at 10k,
+52.23% of tune requests returned an answer that used
+one. It gained correct answers on 2.41% of requests
+and lost them on 5.84%. Even the promising single
+value at 10k gained 2.41% and lost 1.72%, then
+reversed at 100k. None passed, even before charging
+7.71 CPU seconds and 2.27 elapsed to fit the
+predictor. Stop here. The retrospective price of a
+known solution omits all the other derivations that
+would become cheap too.
+
+The unmodified and zero-width paths reproduced the
+original decisions. Independent checks covered
+selection, substitution and grades. See
+`launch/lmlfit.py`, `launch/lmlive.py`,
+`launch/lmlgrid.py`, `lml-live.log` and
+`lml-tune.json`. 2026-12-27 Pacific.
