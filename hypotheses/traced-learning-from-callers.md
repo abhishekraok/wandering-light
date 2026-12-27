@@ -63,3 +63,65 @@ original definition to set up the experiment.
 All paths below are under
 `checkpoints/learning-value-20261221/` in the
 main checkout. Prefix `cla`, 2026-12-27 Pacific.
+
+## A final answer can correct an internal function
+
+On the first instructor, checking callers raised
+recovery from **43.75% to 55.21%** of all inventions.
+Wrong submissions fell from 27.08% to 15.62%.
+The best possible choice among the same proposals
+would give 56.25%. Every changed answer went from
+wrong to correct in this run.
+
+The local demonstrations `[4, 33] → [4]` and
+`[129] → []` fit dropping the last item. One caller
+computed `sum(xs) − sum(f(xs))`. It required 9 on
+`[3, 6, 8, 10]`. Dropping the last item would
+give 10. The selected function removed multiples
+of three. It worked on fresh lists.
+
+* At least one usable caller existed for 93.75%
+  of inventions. Recovery on those rose from
+  46.67% to 58.89%. Conditioning further on
+  finding some local candidate gives 62.69% to
+  79.10%. The student could only rerank the
+  candidates it had. It found none for 29.17%
+  of the inventions. On 13.54% none of the
+  available candidates passed every caller, so
+  the student kept the original local answer.
+* We excluded 0.63% of proposed caller sketches
+  because the teacher's own restored program failed
+  replay. This is a controlled study with teacher
+  structure. The pupil gets a partial program and
+  input types. It never sees graded outputs or the
+  internal values of the teacher. Fresh assessments,
+  first passing choices, ceiling witnesses and
+  restored callers were checked in the independent
+  interpreter. See `launch/clasketch.py`,
+  `launch/clacheck.py`, `cla-frozen.json`,
+  `cla-report.json`, `cla-build.log` and
+  `cla-check.log`. 2026-12-27 Pacific.
+
+### Before repeating with different teachers
+
+Repeat exactly with the next two instructors,
+`cpr1-25000` and `cpr2-25000`, and new local
+examples and assessments (seeds 62, 63). Keep
+the earlier two and five point thresholds for
+each order separately. Compare the result to
+the best choice among the actual candidates. The
+same inventions can occur in different libraries.
+Do not treat these as independent trials.
+
+For all orders compare with the first usable
+caller in the original stream alone. Report how
+often it already rules out the wrong alternatives.
+Isolate the cases where no individual caller selects
+a correct function on its own but the intersection
+does. Count a caller with no survivors as selecting
+the local default. Test joint necessity only on
+the frozen candidates, using fresh outcomes after
+each choice. I expect a single caller to recover
+most of the gain, with a nonzero contribution
+from combinations. Prefixes `clb`, `clc` and
+`cld`, 2026-12-27 Pacific.
