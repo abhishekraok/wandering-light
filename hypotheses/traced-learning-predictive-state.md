@@ -1714,3 +1714,99 @@ Use the same arithmetic on both kinds of table.
   question planner by itself earns its cost
   against the same compiler with full acquisition.
   No dev or test. Prefix `wqz`. 2026-12-27 Pacific.
+
+## Choosing questions also reduces learning time
+
+**Use the public planner with the ordinary compiler.**
+The learner spent 10.21% less CPU and 10.34% less
+elapsed on discovery and validation. The complete
+set of learned rules, including every initial value
+and transition, matched the original in every repeat.
+Selecting questions alone saved at least 9% on
+both clocks in every rotation.
+
+| How to learn | Table CPU s | Table elapsed s | Discovery CPU s | Discovery elapsed s |
+|---|---:|---:|---:|---:|
+| Ask every question | 0.925 | 0.953 | 5.169 | 5.336 |
+| Select questions | 0.416 | 0.428 | 4.641 | 4.784 |
+| Ask all, invert once | 0.644 | 0.663 | 4.912 | 5.059 |
+| Select, invert once | 0.199 | 0.204 | 4.491 | 4.652 |
+
+* The [planner](../experiments/traced_fragments/predictive_queries.py)
+  removed 82.18% of queries to get the transitions
+  and initial values, or 25.39% including the
+  first tables used to choose the state. This
+  workload includes the familiar symbols and
+  failed fits. The [94.03% saving](#a-few-short-questions-suffice-on-new-integers)
+  was for unfamiliar symbols on admitted procedures.
+* Inverting once and selecting questions together
+  cleared the 5% target with 13.12% CPU and 12.81%
+  elapsed savings. The compiler change alone saved
+  4.98% and 5.17% with all questions, 3.24% and
+  2.75% with selected questions. Neither cleared
+  the threshold on both clocks. Keep this change
+  experimental.
+* Adding the common [measured service cost](#the-predictive-learner-covers-more-expensive-routines)
+  projects 1.50% less CPU and 1.53% less elapsed
+  for selection alone, 1.93% and 1.89% for both.
+  These are projections for a fixed workload of
+  repeated execution. No deployment was retimed.
+
+Medians of fresh processes. The table columns
+include question planning, teacher execution
+for the transitions and compilation. Discovery
+includes those steps. See `launch/wqzjob.py`,
+`launch/wqzgrid.py`, `wat-learn-predict.json`,
+`wqz-results.json`, `wqz-live.log` and
+`pay-for-symbol-questions.log`. 2026-12-27 Pacific.
+
+### Can earlier programs teach us which histories to try first?
+
+A continuation that distinguishes similar histories
+for one program may be useful on another. Learn
+a short list of tests from previous programs.
+Try to share the questions even when the answers
+and rules differ. The [active learner](#smaller-fixed-tables-compete-on-numbers-less-on-text)
+needed to find its own counterexamples. Here
+choose the starting table before observing any
+answers from the new teacher.
+
+* Use the [same stack programs and Python tasks](#the-smaller-query-set-transfers-to-numbers-and-text).
+  For each population, split into five parts. Shuffle
+  stack procedures with seed 91927. Keep Python
+  programs with the same first operation together,
+  balancing by group size. Rotate which part
+  supplies experience. Charge a full discovery
+  table on that part. Each other procedure receives
+  a smaller table. Keep the public question planner
+  for transitions in every arm.
+* On complete training tables, choose prefixes and
+  suffixes separately. Add the context that increases
+  rank for the most training procedures, up to rank
+  seven, preferring shorter contexts on ties. Always
+  include the empty suffix. Take seven per axis so
+  the learner can still detect excess rank. Compare
+  to the original order and shuffled contexts at
+  equal size with identical experience costs. Also
+  compare to a larger shuffled square on every
+  procedure, spending the same total budget on
+  initial tables without learning. Round side
+  length down. Include full tables as reference.
+* Score recovery of every prefix on the familiar
+  and wider panel jointly. Use the Python setup
+  above on all populations with fresh random streams
+  (seeds 93250 through 93252). Keep the same
+  familiar alphabets and context pools. Average
+  outcomes over rotations and track gross wins
+  and losses on the later procedures alone. Count
+  all teacher queries during fitting, including
+  failed fits and transition learning. Also count
+  symbols in those queries. This measures data
+  efficiency, separate from time or dev solve rate.
+* Expect most benefit on text. Look for at least
+  two points over equally small shuffled tables
+  on later tasks, and a gain over the larger
+  allocation on the whole stream at no greater
+  total query cost. Require both in at least two
+  populations to recommend general use. No dev
+  or test. Prefix `wra`. 2026-12-27 Pacific.
