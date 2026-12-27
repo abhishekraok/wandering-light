@@ -241,3 +241,44 @@ See `launch/choose_first.py`, `alt-selection.json` and
 `launch/plot-choice-budget.py`. Every model fit converged.
 Each uses the other training groups only. No dev or
 locked test.
+
+## Can the same knowledge reduce errors without giving up the solve gain?
+
+[The shorter curriculum](traced-counterexample-teacher.md#reinvesting-practice-savings-on-traced-dev)
+trades extra mistakes for extra solves. If a learner
+can recognize when to decline, can it beat the older
+one on **both** metrics? This would also tell us whether
+there is useful information about correctness left over
+after the initial search, without buying more candidates.
+
+* Use the audited excluded training sources from the
+  single 100k practice pass with 400k deployment and
+  the corrected learner at 50k. The first practice
+  search (100k and 50k respectively) already includes
+  externally checked answers. Train a separate predictor
+  on each history with the same features and objective
+  as [above](#before-learning-confidence-from-the-original-practice).
+  Try log attempts alone as a simpler competing rule.
+  Never use a deployment outcome as a training label.
+* Give a correct submission unit value and a decline
+  zero. For an error costing half as much, decline
+  below predicted odds of 1 to 2. Repeat with equal
+  reward and penalty and for double the penalty with
+  thresholds of even and 2 to 1 odds. Show the costs
+  of errors separately from solve rate. Include
+  submission accuracy. Compare with always submitting,
+  giving the older learner the same options, and
+  with simply terminating earlier (50k, 62.5k, 75k,
+  100k and 200k). Pair by source.
+* Predict more total value than always submitting for
+  equal costs. To improve on the original practical
+  choice at half cost require at least half a point
+  more solves with a positive paired lower bound and
+  fewer mistakes than unfiltered corrected search.
+  To recommend a learned decision for net value
+  require at least half a point with a positive
+  lower bound over both unfiltered search and the
+  strongest simple rule at that penalty on the same
+  curriculum. These are screens with decision costs
+  omitted. Check the cost before making a recommendation.
+  Prefix `rk`. No dev or test. 2026-12-26 Pacific.
