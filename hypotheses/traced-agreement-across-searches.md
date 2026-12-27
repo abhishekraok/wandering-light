@@ -282,3 +282,68 @@ after the initial search, without buying more candidates.
   curriculum. These are screens with decision costs
   omitted. Check the cost before making a recommendation.
   Prefix `rk`. No dev or test. 2026-12-26 Pacific.
+
+## Confidence helps when a mistake costs twice the reward
+
+**The predictor cannot keep the solve gain while
+eliminating the extra mistakes at half cost.** On
+excluded training generators it still gains 1.56
+solve points [0.63, 2.54] over the corrected learner
+but adds 1.36 points [0.34, 2.37] of errors.
+
+| Search | Error cost | Solve | Wrong | Correct among submissions | Net gain over unfiltered, points |
+|---|---:|---:|---:|---:|---:|
+| Single pass | Submit all | 77.30% | 18.07% | 81.05% | — |
+| Single pass | Half | 77.25% | 17.83% | 81.25% | +0.07 [−0.07, 0.22] |
+| Single pass | Equal | 76.04% | 16.03% | 82.59% | +0.78 [−0.05, 1.61] |
+| Single pass | Double | 71.75% | 13.25% | 84.41% | +4.09 [1.92, 6.35] |
+| Corrected | Submit all | 75.69% | 16.46% | 82.14% | — |
+| Corrected | Double | 74.04% | 14.76% | 83.38% | +1.75 [0.45, 3.18] |
+
+At double cost the single pass gains 4.09 points
+[1.79, 6.42] over the best earlier stopping limit
+(100k). The margin over corrected search with the
+same option is 0.73 [−2.36, 3.86]. The rule using
+only attempts never declined a fit. It assigned
+at least 68.4% predicted correctness. At equal
+cost, filtering adds 0.73 points [−1.07, 2.53] over
+the corrected learner with its own filter.
+
+Use these as screens. The narrower objective of
+maximizing solves gives no credit for declining
+a wrong submission. Rechecked audit hashes and
+trained only on each solver's own first practice
+search. See `launch/trust_filter.py`, `rk-read.log`
+and `rk-results.json`. 2026-12-26 Pacific.
+
+## Does the information in a question predict an accidental fit?
+
+An output that repeats is easier to match by accident.
+A more expensive program had more chances to do so.
+Try two quantities computable without examples from
+other requests or a model of the language.
+
+* Start with log attempts and add log of the number
+  of distinct permutations of the visible output list.
+  This gives the surprise of recovering the original
+  order under random assignment. Then also try the
+  number of bytes needed to compress the outputs
+  after the inputs, relative to the compressed inputs
+  alone. Use zlib on JSON with fixed separators. Treat
+  both as predictors. Neither is a calibrated test
+  under adaptive search. Try both together with
+  the original predictors too.
+* Use the same logistic objective, folds, search
+  limits and penalties as above. The primary contrast
+  adds both features to the full predictor at equal
+  penalty. Require a gain in net value of one point
+  over always submitting and half a point over the
+  full predictor, with both lower bounds positive.
+  Check the original half-cost solve and error rule.
+  Predict the gain is clearest at higher penalties.
+  For a simpler replacement require both features
+  with log attempts alone to be within half a point
+  of full plus both at each penalty. If useful,
+  price decisions made on archived answers, including
+  the earlier double-cost rule. No dev or test.
+  Prefix `ri`. 2026-12-26 Pacific.
