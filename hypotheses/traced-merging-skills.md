@@ -526,3 +526,129 @@ for synchronization.
   reference. Report joint and distributed options
   separately. Training folds only. Prefix `bh`.
   2026-12-26 Pacific.
+
+## Early sharing helps with current requests
+
+![Sharing during practice and after practice](../reports/learning-value-20261221/when-to-share.png)
+
+**The current work benefits even though the final
+model shows no clear advantage.** At the same
+practice limit, early exchanges improved solves
+on every order. Training on a single mixed stream
+gave 68.57%. Separate learners sharing at each
+doubling reached 68.51%, a difference of −0.06
+points [−0.57, 0.45] from training together.
+
+| Current requests at 25k | Wait until the end | Share during practice | Change in points, paired 95% | 4+ change | Error change |
+|---|---:|---:|---:|---:|---:|
+| All | 67.80% | 68.51% | +0.71 [0.25, 1.20] | +1.36 | −0.28 |
+| After first exchange | 68.19% | 68.98% | +0.79 [0.28, 1.32] | +1.50 | −0.31 |
+| Lists after exchange | 66.00% | 67.09% | +1.09 [0.31, 1.91] | +0.99 | −0.19 |
+| Other outputs after exchange | 69.89% | 70.45% | +0.56 [−0.15, 1.26] | +2.06 | −0.40 |
+
+* After the first exchange the answers changed
+  on 21.07% of requests, counting abstentions.
+  This fixed 2.53% and broke 1.74%. Of newly
+  correct answers 42.20% used a learned function,
+  only 7.80% a function in the peer's candidate
+  table and absent from the learner's before that
+  update. Sharing can change the price of familiar
+  actions too. This breakdown is descriptive.
+* Per training job early sharing sent 14.91 MB
+  (3.26 MB compressed), late 4.53 MB (0.86 MB).
+  Encoding, decoding and testing compression took
+  3.60% of early practice elapsed and 1.02% of late.
+  With the final merge and export included, the
+  whole practice stage cost 82.48 vs 82.08 CPU
+  seconds and 16.61 vs 16.15 elapsed. The gain on
+  current requests still needs a paid control.
+
+### After practice
+
+At the same 100k limit early and late sharing
+scored 74.77% and 74.90% on excluded generators.
+The difference was −0.13 points [−0.61, 0.34],
+with +0.37 on 4+. Errors rose by 0.23 points.
+
+| Alternative to early sharing | Limit | Solve | Early minus alternative in points, paired 95% | 4+ change |
+|---|---:|---:|---:|---:|
+| Late exchange | 110k | 74.98% | −0.21 [−0.69, 0.25] | +0.23 |
+| Practice together | 100k | 75.13% | −0.36 [−0.94, 0.21] | −0.56 |
+| Practice together | 150k | 75.68% | −0.91 [−1.50, −0.35] | −1.36 |
+
+Early sharing used 3.03% less total CPU and 1.49%
+less elapsed than late at 110k, staying inside both
+in every order. Joint 150k left 7.65% CPU and
+1.26% elapsed on the medians, though early sharing
+used 0.41% more elapsed on one order. All paths
+include preparation, inverse discovery, training
+and evaluation.
+
+Reproduced local and joint control decisions and
+the pooled arrays. Reconstructed each prefix, its
+function definitions, the moments from local paths,
+the fit used at the next stage and all grades.
+Only the offline audit used additional examples
+for practice. Repeated appearances stayed together
+by source. See `launch/bhlive.py`, `launch/bhgrid.py`,
+`launch/bhcheck.py`, `cooperation.log`,
+`bh-validation.log`, `bh-paid.json`, `bh-results.json`
+and `launch/plot-when-to-share.py`. 2026-12-26 Pacific.
+
+## Before charging for the advantage during practice
+
+**If the requests themselves matter, when should
+the learners communicate?** The gain after the
+first exchange passed the discovery screen at the
+same attempt limit. Its timing included a final
+exchange and export that helped none of the
+current requests. Drop the export for both options
+and spend the remaining budget on present needs.
+
+* Preserve the split, orders, independent first
+  stages, and chart search above. A fresh worker
+  pool per learner per stage. Keep every local
+  observation. Exchange the full local summaries
+  at every doubling boundary or never. Reproduce
+  the earlier decisions. Report total solve, 4+,
+  error and results by subject. Count preparation,
+  discovery, processing, packet encoding, decoding
+  and trial compression as in the previous study.
+  Run on the same machine without network delays,
+  with CPU and elapsed summed over the practice
+  folds then the median over orders. Evaluate only
+  by replay after learning.
+* Compare two smaller transfers. **Statistics**
+  communicates only the primitive operation counts,
+  feature sums and second moments at the same
+  boundaries, preserving local definitions and
+  their local coefficients as in the
+  [earlier policy](#context-crosses-between-learners-that-keep-their-own-functions).
+  **Once** exchanges full snapshots at the second
+  update (102 ID groups per side). Subsequent
+  decisions combine the growing local history with
+  the same frozen peer snapshot. This tests whether
+  later discoveries are needed often.
+* Compare also to the original shuffled joint
+  practice, without learning a final model. Exempt
+  this option from the subject split. Give the
+  independent and joint solvers 25k, 26.25k, 27.5k,
+  31.25k, 37.5k, 50k then double if necessary to
+  cover both median costs of each policy. Check the
+  next step as a sensitivity for a change of decision
+  at a margin below 1%. Keep the sharing policies at
+  25k and report paid differences separately for
+  distributed and joint controls.
+* Predict the full exchange buys half a point over
+  independent learners, but training together wins
+  where possible. Require half a point with a
+  positive paired lower bound, a gain on 4+ and
+  neither subject down a point, on **all** current
+  work including the initial stage. Pair by source
+  across orders and folds. Prefer a shorter exchange
+  if it also passes, cuts compressed traffic by
+  50% or more and stays within a quarter point of
+  full sharing. Use the traffic comparison only for
+  choosing between methods that pass on solves.
+  No training grades, dev or locked test. Prefix
+  `bi`. 2026-12-26 Pacific.

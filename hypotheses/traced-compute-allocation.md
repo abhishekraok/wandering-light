@@ -367,3 +367,46 @@ solution stays finished.
   test closed. Evidence under
   `checkpoints/learning-value-20261221/`, prefix
   `pg`. 2026-12-26 Pacific.
+
+## Visible progress did not identify profitable continuations
+
+**Keep a uniform limit.** The primary rule paid for
+more work on the wrong problems. In the simulation
+it cost 10.27% less solver CPU and 10.20% less
+summed wall than 50k. It lost 1.37 points overall
+and 3.54 on 4+. No fitted rule passed either screen,
+even before charging for fitting and measurement.
+
+| Train tune rule | Solve | 4+ | CPU vs 100k | Wall vs 100k |
+|---|---:|---:|---:|---:|
+| Stop at 20k | 72.85% | 61.95% | −67.72% | −67.27% |
+| Uniform 50k | 74.57% | 66.37% | −41.08% | −41.01% |
+| Uniform 100k | 74.91% | 67.26% | — | — |
+| Progress and cost | 73.20% | 62.83% | −47.14% | −47.03% |
+| Work and request, no matches | 73.54% | 63.72% | −35.40% | −35.32% |
+| Request only | 73.88% | 64.60% | −30.63% | −30.62% |
+| Predict incremental benefit | 73.54% | 63.72% | −45.19% | −45.12% |
+| Random third in expectation | 74.23% | 65.49% | −22.71% | −22.68% |
+| Choose with both grades known | 75.26% | 68.14% | −65.44% | −65.32% |
+
+Each learned rule above uses its lower practice
+tertile. The evolving search is a distribution shift.
+36.24% of practice reached the checkpoint,
+but only 19.24% of tune using the resulting fit.
+The primary rule stopped 48.21% of the latter,
+well above the 33.33% target and different from
+the random control. Forecasting the improvement
+itself required another 20k practice search and
+still lost to 50k. The oracle picks the shorter
+route on a tie and pays only for the route selected.
+
+The monitor preserved the original 100k practice
+decisions and both stock endings on tune, including
+attempts. The snapshots agreed before either
+decision. Every grade replayed. Timings are
+estimated from the two ordinary solver histories
+on one practice order. See `launch/monitor.py`,
+`launch/monitor-src/`, `launch/pglive.py`,
+`launch/pgcore.py`, `launch/pggrid.py`,
+`monitoring-compute.log` and `pg-results.json`.
+2026-12-26 Pacific.
