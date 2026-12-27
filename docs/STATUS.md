@@ -230,6 +230,11 @@ Extending to 500k there did not buy more solves.
    implementation of the right type saved
    18.08–24.96% CPU against starting fresh. The
    partial programs favor recurring functions.
+   With [randomly hidden code](../hypotheses/traced-learning-from-callers.md#the-public-repair-solver-saves-both-time-and-errors),
+   reuse by type gave 63.99% against 62.69%
+   starting fresh, saving 4.13% CPU. Explicit
+   names gave 63.81% and saved 12.94% CPU.
+   The learner still needs the surrounding code.
    [Try the repair API](GUIDE.md#learn-a-missing-function-from-its-callers).
    [Teaching across languages](../hypotheses/traced-teaching-between-machines.md#a-course-pays-for-itself-on-one-translation-job)
    raised translation of compatible Python

@@ -939,3 +939,32 @@ decision checks and per-order clock rule. Preserve
 the old full-replay policy as a comparator. Stop
 before trying longer searches. Prefix `clx`.
 2026-12-27 Pacific.
+
+## The public repair solver saves both time and errors
+
+![Full replay versus rejecting an old component on one example first](../reports/learning-value-20261221/checking-remembered-code.png)
+
+All returned programs, work counts, grades and reuse
+decisions matched the [random-hole comparison](#testing-one-example-first-makes-broad-reuse-pay).
+Stable names saved **12.94% CPU and 13.02% elapsed**
+over starting fresh. Without names, checking one
+cheap example first saved **4.13% CPU and 4.16%
+elapsed**, with savings in each presentation. It
+also saved 6.20% CPU and 6.28% elapsed against
+running every old candidate on every example.
+
+The anonymous learner solved 63.99% against 62.69%
+starting fresh, with 25.00% wrong against 26.12%.
+Solves differ by 1.31 points [0.32, 2.31] before
+rounding. When a name is available the 63.81%
+result is competitive and cheaper. This result
+requires partial programs. Ordinary synthesis has
+to discover the surrounding computation too.
+
+Use [the worked example](../docs/GUIDE.md#learn-a-missing-function-from-its-callers)
+at `c8048ef`. See `launch/clxgrid.py`,
+`launch/clxjob.py`, `launch/clxcheck.py`,
+`public-anonymous-repair.log`, `clx-frozen.json`,
+`clx-transfer.json` and
+`launch/plot-checking-remembered-code.py`.
+2026-12-27 Pacific.
