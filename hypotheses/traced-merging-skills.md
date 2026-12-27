@@ -468,3 +468,61 @@ See `launch/share_counts.py`, `launch/bsgrid.py`,
 `single-packet.log`, `bs-results.json` and
 `launch/plot-knowledge-in-context.py`.
 2026-12-26 Pacific.
+
+## Does an exchange during practice speed up discovery?
+
+If the main benefit of sharing is knowing how to
+**use** actions the other learner already has,
+sharing early should change the answers obtained
+during practice. It need not improve the final
+learner if most practice requests are easy for
+both. This separates two possible reasons to pay
+for synchronization.
+
+* Reuse the disjoint list and other subjects, visible
+  pairs only, 25k first attempts, folds, orders and
+  doubling schedule of the independent learners.
+  Compare exchange after each equal-sized prefix
+  (**early**) with exchange only at the end
+  (**late**). Each side sees the same local tasks
+  in the same order. Both complete a stage before
+  another exchange. Keep an exhausted peer's final
+  memory available. Each learner records only its own
+  observations. At each exchange add the local
+  statistics anew and merge bounded candidate tables
+  by expanded definition as above. Expand calls back
+  to primitive operations before local updates.
+  Include the same final exchange in both.
+* First measure the effect on discovery. Regrade
+  practice submissions after freezing the learner,
+  leaving feedback out of both histories. Compare
+  all practice, the first shared stage onward, both
+  subjects, errors and calls to functions contributed
+  by the other side. Compare also to shuffled joint
+  practice with the original doubling schedule. Pair
+  by source program across orders and holdouts.
+  Expect a point gained on practice after the first
+  exchange. Require half a point with positive
+  paired lower bound and neither subject losing a
+  point there. Separate a gain on today's work
+  from gains on future problems.
+* Then deploy the final frozen models on the same
+  excluded generators at 100k. Verify late exactly
+  reproduces the two independent trajectories and
+  full pooled model. Verify intermediate fits and
+  grade deployments independently. Compare at the
+  same cap and give late and joint practice the
+  first limit covering early on both median clocks
+  from 100k, 105k, 110k, 125k, 150k, 200k, 300k
+  and doubling if necessary. Include preparation,
+  discovery of backward rules, serial practice,
+  communication within the machine, fitting and
+  deployment. Count bytes and encoding costs.
+  No network latency or parallelism assumed.
+  Expect less than half a point between early and
+  late at the same limit. For a paid improvement
+  require half a point with positive lower bound
+  and 4+ ahead vs the corresponding covering
+  reference. Report joint and distributed options
+  separately. Training folds only. Prefix `bh`.
+  2026-12-26 Pacific.

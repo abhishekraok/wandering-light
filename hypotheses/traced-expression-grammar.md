@@ -755,3 +755,40 @@ for typed operators with no special algebra.
   dev comparison. No dev or test in this pilot.
   Artifacts under `checkpoints/learning-value-20261221/`,
   prefix `pm`. 2026-12-26 Pacific.
+
+## One bit is cheap and adds little on tune
+
+The best delay gained 0.69 points at covered cost.
+**None passed the screen.** The new implementation
+makes revisiting a layer inexpensive. With the
+library in place it is hard to show enough value
+from a single tree edge.
+
+| Forward pricing | 10k solve | 10k 4+ | 50k solve | 50k 4+ |
+|---|---:|---:|---:|---:|
+| Ordinary | 71.82% | 61.06% | 74.57% | 66.37% |
+| Ordinary with 25% more search | 72.16% | 61.06% | 74.57% | 66.37% |
+| Discount enriched | 71.13% | 60.18% | 73.54% | 64.60% |
+| Discount seen | 70.79% | 60.18% | 73.54% | 64.60% |
+| Delay depleted | 72.16% | 59.29% | 75.26% | 67.26% |
+| Delay shuffled | 70.79% | 55.75% | 74.91% | 65.49% |
+
+The 50k delay changed 10.65% of submissions
+including abstentions. It cost 6.22% more CPU
+and 5.47% more elapsed than ordinary 50k.
+Delaying shuffled pairs already gave part of the
+improvement. The ordinary solver covered all
+unshuffled methods with 25% more search. Changing
+the order can also modify when lazy search completes
+partial results.
+
+The first zero-shift wrapper named the wrong shell
+file and stopped before starting that solver.
+Reused the completed stock run. The corrected
+zero-shift version reproduced programs, attempts
+and grades on 10k. Independent grading agreed.
+See `launch/pmfit.py`, `launch/priorities.py`,
+`launch/priority-src/`, `launch/pmlive.py`,
+`launch/pmgrid.py`, `bit-priority.log`,
+`bit-adjust.log` and `pm-results.json`.
+2026-12-26 Pacific.
