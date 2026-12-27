@@ -65,3 +65,79 @@ items in a program the learner already has.
   separately before searching training tune. No
   dev or test. Prefix `ufx` under
   `checkpoints/learning-value-20261221/`.
+
+## Different answers can use the same update
+
+**Adding one to a sum of absolute values changes
+the starting answer. It leaves the learned update
+unchanged.** In both cases the discovered program
+combines the previous answer `s` and new item `x`
+as `s + abs(x)`. Another program filters a list
+before summing the positive terms. Its update
+is `max(s, s + x)`. No filter is needed.
+
+Across distinct behaviors on the practice panel,
+88.12% were defined on enough complete streams and
+87.50% also varied. Among the latter, 32.86% had
+a contradiction. For example, different prefixes
+can have the same result, yet behave differently
+on adding the same item. 8.93% had a direct
+primitive transition. The submitted programs
+included all first fits, good or bad.
+
+| Pupil | Fit | Fresh streams | Uses both arguments | Also beyond a single operation |
+|---|---:|---:|---:|---:|
+| Direct | 18.21% | 17.86% | 9.29% | 6.79% |
+| Count calls | 20.71% | 20.36% | 11.79% | 9.29% |
+| Count and call | 18.93% | 18.57% | 10.00% | 7.50% |
+
+All columns use the same varying behaviors as
+denominator. The last columns require passing both
+fresh panels and witnessing different results when
+only the state or only the item changes. The best
+9.29% falls short of the 10% prediction. The loss
+from fitting to fresh testing in that comparison
+was an original computation with no complete
+long test stream. The new computation is only
+checked against the old program on its valid
+domain. No implication about the intended answer
+to a request. See `launch/ufx.py`, `learn-to-update.log`
+and `ufx-results.json`. 2026-12-27 Pacific.
+
+### Before paying for incremental computation
+
+Test a use case where the caller needs the entire
+sequence of answers. Use counting without new calls.
+Rebuild all candidates and lessons, and validate the
+nontrivial updates on the earlier panels as above.
+Time the entire discovery and validation process.
+The original answers from 25k practice are available
+to both methods. Give both the same previously
+installed compiler and warm native code, with fresh
+processes including startup and delivery of results.
+
+* Freeze the successful subset. For **each** of
+  these routines, start independent streams of length
+  16, now uniform on −50 to 50. Call the original
+  program on every new prefix, or use it for the
+  first item and then only the proposed update. Use
+  the same ordinary native probe interface on each
+  arrival. Compare every result. Check separately
+  on longer, constant and alternating streams.
+  Require all outputs on streams where the original
+  succeeds throughout. Check agreement with the
+  bounded Python implementation on the first batch.
+* Report how much repetition it would take to cover
+  the full discovery bill on **both** CPU and elapsed.
+  Start with a batch of 64 independent streams per
+  routine. If both clocks show operating savings,
+  measure a complete job at the next power of two
+  batches above 1.5 times projected break-even, capped
+  at 256. Use fresh streams, rotating the order of
+  execution for median costs. Report failures even
+  if a route is fast. I expect a win for scalar results
+  and less for lists. Require 10% net savings on both
+  clocks for the collection to claim a clear gain at
+  that reuse level. This cannot show that it pays
+  to learn if the caller needs just the final value.
+  Prefix `ufc`. 2026-12-27 Pacific.
