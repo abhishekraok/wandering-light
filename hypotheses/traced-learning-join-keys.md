@@ -208,3 +208,52 @@ See `launch/keytest.py`, `launch/keytest-src/`,
 `key-tests-kt.log`, `kt10-proof.json`, `kt50-proof.json`
 and `audit-kt{10,50}.json` in the same directory.
 No dev or test. 2026-12-26 Pacific.
+
+## Before learning to join using the effects of two changes
+
+[Edits to one answer](traced-learning-local-changes.md#learning-from-the-axes-misses-both-targets)
+predict parts of a table. **If an answer is given, can
+the same idea find the operands?** Learn an outer
+computation C from an earlier solution by replacing
+two subtrees with arguments. Compute a row and a
+column through anchor arguments u, v. For a target t,
+look up b by matching
+
+    change(C(a,v), t) = change(C(u,v), C(u,b))
+
+and verify C(a,b) with a real execution. This costs
+roughly the sum of the chart widths when the keys
+are selective. Unlike an inverse for a single action,
+a comparison could work across a sequence of actions
+that individually discard information. The risk is
+that the old direct inverses already cover most uses.
+
+* Screen on the inlined verified mining solutions
+  from `key-heads.json`. For each pair of distinct
+  proper subexpressions abstract every occurrence
+  leaving no other free inputs. Keep only two live
+  operands with changing values. Require the same
+  context on a different source program, considering
+  either assignment to the holes. Measure matching
+  on each path's shown operands crossed with one
+  another. Look for keys that recover every diagonal
+  match with the first pair as anchor, admit at most
+  a quarter of crossed pairs, and see both axes vary.
+  Require every crossed answer to agree with the
+  proposed change for a stricter readout. Diagnose
+  with and without the repeat requirement.
+* Try integer difference and edits at either end of
+  a tuple. Also try ratios of nonzero integers as a
+  diagnostic. For the primary measure exclude paths
+  with a compatible existing final inverse. Report
+  separately contexts with a computed operand,
+  multiple outer operations and 4+ paths. Predict
+  that more than 2% overall or 4% of 4+ paths
+  have new strict coverage from repeated contexts
+  with a computed operand. Only then try searching
+  with the rules and measuring costs against direct
+  calls and a permutation control. Showing coverage
+  in an already solved tree is optimistic about the
+  availability of inputs in a real chart.
+
+Private prefix `kza`. 2026-12-27 Pacific.
