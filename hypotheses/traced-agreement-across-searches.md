@@ -137,3 +137,75 @@ that fails to find an alternative, and any extra fit.
   This is a screen, with no access to dev or locked test.
   Data from `sfr50-read.json` and `apc-proof.json` as
   [described earlier](traced-counterexample-teacher.md#one-pass-teaches-more-than-operation-prices).
+
+## Even a good judge would struggle to buy half a point
+
+At 400k, fixed search offers the largest repair menu as
+predicted. Even though it proposes different code for
+50.94% of the learner's wrong answers, it actually
+repairs only 9.43% of them. Trusting it on disagreement
+costs 2.48 points net. Submitting only when the two
+programs are identical brings mistakes from 18.07% to
+6.38% but cuts solves from 77.30% to 36.78%. The rest
+are abstentions.
+
+| Main and alternative attempts | Repair ceiling, points [95%] | At 4+ | Would break | Need for +0.50 | CPU used | Elapsed used |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 400k + earlier 50k | 0.10 [0.00, 0.25] | 0.14 | 0.63% | impossible | 96.3% | 78.1% |
+| 400k + prices 50k | 1.17 [0.73, 1.67] | 0.70 | 3.07% | 84.21% | 98.6% | 90.1% |
+| 400k + fixed 50k | 1.70 [1.13, 2.33] | 0.84 | 4.19% | 79.56% | 95.4% | 77.9% |
+| 400k + fixed 75k | 1.80 [1.22, 2.44] | 1.26 | 4.24% | 78.44% | 99.0% | 80.4% |
+| 200k + prices 200k | 1.75 [1.17, 2.41] | 1.69 | 3.07% | 74.01% | 96.2% | 87.8% |
+| 200k + fixed 200k | 2.39 [1.72, 3.10] | 1.97 | 4.09% | 70.88% | 91.5% | 74.3% |
+
+The ceiling counts wrong answers the second policy gets
+right. "Would break" counts the opposite. Only these
+disagreements change the grade. The required accuracy
+is on this subset, holding submissions fixed. Costs are
+percentages of the corrected 50k job on the same excluded
+training groups. Pay once for the common practice and
+separately for the extra fit and a full second deployment.
+The earlier-stop comparison pays for a separate run too.
+Every job is complete and the prior audits agree. The
+first analysis passed Boolean arrays to a subtraction,
+fixed by converting to numbers. See
+`launch/affordable_choice.py`, `alt-reading.log` and
+`alt-headroom.json`.
+
+## Before learning confidence from the original practice
+
+Only shorter main searches pass the screen. Going to
+200k costs 0.93 points in the first answer alone. Taking
+the 200k fixed answer whenever the learner is silent adds
+0.29. Choosing correctly on 75% of decisive disagreements
+would add 0.77, barely ahead of 400k and still behind
+at 4+. Test a cheap rule before spending any more on
+finding alternatives.
+
+1. From the verified 100k practice pass on each complement,
+   learn how often a first answer is right. Use logistic
+   regression on standardized log work (attempts,
+   executions, retained states and joined flag), log
+   lengths of the path and emitted code, log counts of
+   distinct actions and code tokens, and normalized token
+   counts in the emitted code. No family, depth, source
+   or examples as features. Optimize summed logistic loss
+   plus 16 times squared weights, leaving the intercept
+   free. Apply the same model to both answers, trained
+   from fixed search alone. Count this as transfer from
+   one search method to another.
+2. Compare **200k learned and 200k fixed**. Use the
+   higher predicted accuracy, main on ties or absence
+   of an alternative. Check requiring odds twice or four
+   times as high to switch. Compare to shorter code,
+   lower effort, always taking the learner when present
+   and 400k alone. Also check 200k prices as the other
+   policy and 400k with fixed 50k. Predict more reliable
+   choices than relative effort alone but doubt a win
+   over spending everything on a single search.
+3. Report repairs, losses and fresh answers separately.
+   Require at least half a point over the 400k answer
+   overall with 4+ ahead, a positive source-paired lower
+   bound overall and room to pay for the classifier
+   before a timed trial. Otherwise stop here. No dev
+   or locked test.
