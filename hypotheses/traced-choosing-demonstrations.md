@@ -183,3 +183,73 @@ specific to a lesson?
   This is a label efficiency experiment. The extra
   selection work cannot support a compute claim.
   Training only, prefix `exc`, 2026-12-27 Pacific.
+
+## Searching for alternatives buys fewer errors with much more work
+
+| Selection before teaching | Reordered lessons | Correct | Wrong | Search work vs shuffled |
+|---|---:|---:|---:|---:|
+| Shuffled | 0.00% | 80.92% | 9.18% | 100.00% |
+| 2k, include missing | 6.28% | 81.40% | 9.18% | 135.84% |
+| 2k, defined only | 5.31% | 81.40% | 9.18% | 135.84% |
+| 25k, include missing | 30.19% | 84.30% | 5.80% | 556.06% |
+| 25k, defined only | 26.57% | 84.06% | 6.52% | 555.84% |
+
+Reordered means some query in a lesson differed
+from the initial order, including choices that
+turned out to be permutations. Work is total
+proposals across both searches. Every method
+uses the same teacher allowance. For the primary
+25k test the differences are +5.07, +5.07 and
+0.00 points. That misses the requirement for
+consistent gains. No new teacher. The separate
+Python interpreter agreed on the assessment
+outputs for the teacher and pupil. See
+`launch/exc.py`, `launch/exccheck.py`,
+`exc-frozen.json`, `exc-report.json`,
+`exc-fit.log` and `exc-check.log`.
+2026-12-27 Pacific.
+
+### Before sharing the search for competing explanations
+
+The first examples for every lesson with the same
+input types are identical, except when an operation
+does not return a result. A single search can keep
+the first several answers for **every** requested
+output vector at once. Keep the current behavior
+of retaining the first representative of a value
+during enumeration. This extends [sharing a first
+fit](traced-teaching-by-example.md#shared-search-saves-cpu-but-teaches-at-the-same-pace)
+to learning from the competition among later fits.
+
+* Group by the valid input tuples after the first
+  four probes. Build a shared search for the
+  untrained pupil with a 25k cap per group.
+  Collect up to 64 matching paths per target.
+  Compare every path and attempt with independent
+  runs. Use the same adaptive rule including
+  missing predictions and the same count-and-call
+  learner. Require the exact earlier query choices,
+  outcomes, actions and grades.
+* Count actual proposals after sharing. Also test
+  **using** the work already done. If a program
+  among the proposals in the first 2k fits all
+  valid answers after the questions, accept the
+  earliest such program as a first-round answer.
+  Run the ordinary course on the rest, still
+  updating counts and calls after a round. Try
+  accepting the first match from the entire 25k
+  bank as a second variant. Use the same policy
+  on eight shuffled questions as a control.
+  Keep the requirement of varying shown answers.
+  Rerun without a bank for comparison.
+* I expect sharing to remove at least 75% of the
+  proposal cost of active question selection. To
+  time a combined course require a three-point
+  advantage over shuffled without a bank, lower
+  error, no order losing more than a point, and
+  combined proposals within 150% of the unassisted
+  course. Favor lower work if several qualify.
+  Do not infer a time gain from the number of
+  proposals. A new teacher still requires a
+  consistent gain. Same training-only original
+  courses, prefix `exd`. 2026-12-27 Pacific.
