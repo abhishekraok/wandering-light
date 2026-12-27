@@ -1264,3 +1264,52 @@ at `e1e98be`. See `launch/uzgrid.py`, `launch/uzcheck.py`,
 `uz-paid.json`, `uz-results.json`, `uz-replay.log`,
 `repeating-live-requests.log` and `launch/plot-public-live-queue.py`.
 2026-12-26 Pacific.
+
+## Before putting a limit on how long a request can wait
+
+The [public](#public-retry-reproduces-the-decisions-and-pays-its-way)
+command holds evaluations across the queue. This
+improves decisions but the memory and delay grow
+with the workload. Can a solver with a **fixed
+working set of open questions** get most of that
+benefit? The earlier [wait comparison](#waiting-two-updates-retains-most-of-the-improvement)
+counted updates whose size grew during learning.
+The [limited delay](#spending-the-budget-later-helps-the-current-batch)
+also trained on retries and ran without persistent
+workers or memoized evaluations between passes.
+
+* Use the same training workload with one request per
+  generator, orders and folds. Start at 10k and learn
+  only from ungraded first answers. Keep the early
+  doubling updates. After a base vocabulary's worth
+  of requests, stop growing the interval. Use four
+  times the first batch, 204 groups, a width fixed
+  without looking at later arrivals. At each multiple
+  of this width and at the end, retry declines at
+  25k and review all first submissions at 10k with
+  the latest learner. Accept a review only if found
+  sooner. Use persistent workers and the same reuse
+  of evaluations between passes. Compare to deferring
+  through the whole queue with **the same updates**.
+* Include a single pass with this update schedule
+  and the ordinary doubling single pass. Try 25k,
+  27.5k, 30k, 35k, 40k, 50k, 65k, 80k, 100k and
+  double until both median clocks are covered for
+  each. Also check coverage in each order. Charge
+  the entire job through model export, as above.
+  Verify the first attempts, fits, selection, menus
+  and final submissions independently.
+* Measure memory in the waiting queue and peak
+  memory of each job. Also report when decisions
+  become final, from the start of service with all
+  requests available at time zero. This is a batch
+  latency measure. Files, input buffers and logs
+  can still grow with the workload.
+* Predict a loss of at most half a point versus
+  waiting for the whole queue, with at least 30%
+  lower median peak memory and 20% less time to
+  the median final decision. Seek at least 0.50
+  points on solves with positive paired 95% lower
+  bound, positive 4+ and positive net gain against
+  both covering one-pass controls. No dev or locked
+  test. Prefix `bq`. 2026-12-26 Pacific.
