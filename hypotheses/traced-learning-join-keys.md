@@ -455,3 +455,79 @@ candidate used as an answer.
   the qualifying threshold. Otherwise do not pay
   for an index. No task-driven fit. No dev or
   locked test. Prefix `knb`. 2026-12-27 Pacific.
+
+## Allowing wrong votes reaches more of the old solutions
+
+**Try retrieval.** On 6.19% of all verified mining
+paths a computed unknown got support on at least a
+third of the examples at a previously unavailable
+binary root. At least two correct values were
+distinct. Support beat every nonzero cyclic shift
+of that column. On 4+ the same procedure passed
+on 8.09% of paths. Shifts are a weak proxy for
+the other values available in a search.
+
+| Source of votes | Strict match | 4+ | At least half support | Require every active vote correct |
+|---|---:|---:|---:|---:|
+| Challenge uniqueness | 1.59% | 1.35% | 1.31% | 1.48% |
+| Shuffled | 2.05% | 2.50% | 1.19% | 0.34% |
+| Propose the target | 4.20% | 5.78% | 3.12% | 0.68% |
+| Learn the most frequent correct guess | **6.19%** | **8.09%** | **5.40%** | 1.19% |
+
+For integer division, given the divisor and
+the result, the learner guessed their product.
+The approach succeeds when the remainder is
+zero on **some** examples even if the prediction
+is wrong on others. Division accounted for
+1.88 points of the 6.19%. Other common cases
+were minimum, taking a prefix and rounding up
+after division. On paths recovered after an
+earlier error the learned rule tied the target
+control at 11.11%.
+
+On the fresh exploration the chosen rules
+recovered the original input on 63.95% of trials.
+Among predictions of the right type, requiring
+the forward answer to match raised precision
+from 64.95% to 68.39%. This is a study of
+recall in solutions already known to be correct.
+See `launch/knb.py`, `knb-rules.json` and
+`knb-report.json`. 2026-12-27 Pacific.
+
+### Before trying votes on real search results
+
+* Start with the unchanged ungraded 25k policy,
+  its discovered backward rules, lifted vocabulary
+  and the new deferred index. Use 10k and 100k on
+  training tune, with 10% for backward steps.
+  Only examine requests with **no** submission
+  after ordinary search. Check every original
+  program, work charge and grade against the
+  existing public implementation.
+* For this opportunity test, expose all remaining
+  deferred columns and index by example and result.
+  Take the first 128 known operands per kind by
+  cost and discovery order. Try learned directions
+  for binary operations with no full binary inverse.
+  Each query asks what program could be the missing
+  operand. A vote must reproduce the target through
+  a real forward call on that example. A program
+  needs support on at least a third of all examples
+  and two distinct results. Run the full program
+  on all shown examples for any proposed answer.
+  Rank by program cost, then rule and discovery
+  order. Keep up to 64 successful paths and track
+  saturation. Compare shuffled proposals with the
+  same input types and just proposing the target.
+  Record extra executions. The added work lies
+  outside the original cap.
+* Freeze before reading grades. Measure gain from
+  the first new answer and possible gain with a
+  perfect choice among stored answers. Include
+  costs of errors and 4+ results. Do not count
+  incomplete replays as failures. Require at least
+  a point of possible improvement overall or two
+  points on 4+, with more headroom than both
+  controls, before implementing a paid version.
+  No dev or locked test. Prefix `knc`.
+  2026-12-27 Pacific.
