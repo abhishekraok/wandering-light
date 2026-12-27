@@ -1293,3 +1293,37 @@ these rounds. No new deployment comparison.
 See `launch/xbsone.py`, `launch/xbsgrid.py`,
 `xbs-live.log`, `public-lesson-replay.log` and
 `xbs-results.json`. 2026-12-27 Pacific.
+
+## When should a learner return to its original actions?
+
+An operation that helps in one lesson competes for
+search time in another. Can a pupil get the benefit
+of adding functions **and** the benefit of a small
+starting language by switching only when the enlarged
+language fails? This uses no annotation of which
+lesson teaches a basic skill.
+
+* On the [ordinary serial courses](#the-ordinary-solver-learns-the-same-functions-and-saves-work)
+  compare the accepted functions of counting with calls,
+  counting without calls and direct search. Look at
+  lessons still open after the 25k budget with counting
+  and calls. How often did the other learners succeed?
+  Use the first answers to the same demonstrations
+  and compare confirmation on the disjoint arguments.
+  Include wrong answers too. Do not replace an existing
+  answer in this estimate.
+* Count possible **additional** recoveries as a share
+  of all lessons in each class. Estimate the effort to
+  replay direct search on just the remaining questions.
+  Use archived attempts for all lessons including failures,
+  with a common prefix limit for the additional search.
+  Use the deepest limit among 2k, 5k, 10k, 15k, 20k
+  and 25k that keeps the **total** within the direct
+  course, separately for each group of teachers.
+  This replay starts the lesson from its initial examples.
+  Ignore extra memory and startup here.
+* Try a live transfer for a possible two points on the
+  missing original operations or five on inventions at
+  a covered limit in either group. Otherwise keep the
+  existing course. No task deployment, dev or test.
+  Prefix `xta`. 2026-12-27 Pacific.
