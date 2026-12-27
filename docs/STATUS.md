@@ -475,15 +475,19 @@ frequencies alone.
    with grid replay, 27.56% and 27.48% on text
    with the two identities. Use full discovery
    on the numeric Python workload when time
-   matters. Next, test whether discrepancies
-   can supply enough new observations for a
-   **local repair**. Keep the old measurements
-   and add only splits of the earliest failed
-   input. Compare with both a full retry and
-   extra random pairs on new teachers, paying
-   for checks and verifying all outputs. The
-   [earlier mistakes](../hypotheses/traced-learning-predictive-state.md#replaying-the-paid-inputs-can-expose-a-missing-state)
-   can serve as debugging examples.
+   matters. [Growing only the missing part](../hypotheses/traced-learning-predictive-state.md#matching-the-length-of-a-failure-was-enough-here)
+   matched full recovery in the query study.
+   Adding all splits of a failed input saved
+   16.14% of distinct questions on Python numbers
+   and 52.56% on text versus a full retry. A
+   random sequence of the same length worked
+   about as well. Next, hold lengths fixed and
+   vary content on teachers where rare pairs
+   change the answer. Compare targeted discovery,
+   all splits and random splits with the same
+   check, charging for teacher calls, compilation
+   and validation. The earlier numeric misses
+   are useful debugging examples.
    [Sharing across programs](../hypotheses/traced-learning-predictive-state.md#several-programs-can-share-one-smaller-state)
    removes 69.62% of the state coordinates without
    changing the rational predictions. [Learning just

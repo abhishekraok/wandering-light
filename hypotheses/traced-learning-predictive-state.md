@@ -2456,3 +2456,53 @@ may miss distinctions outside the chosen tests.
   calls separately. This is a query diagnostic,
   no time claim, dev or test. Prefix `wrj`.
   2026-12-27 Pacific.
+
+## Matching the length of a failure was enough here
+
+![Recovery and question costs for full and local repairs](../reports/learning-value-20261221/repairing-a-state.png)
+
+**Try all splits before implementing the targeted
+rank update.** Adding a history and continuation
+at the first disagreement recovered every earlier
+miss and matched the full learner's decisions on
+fresh draws. So did splitting the whole failed
+input, and so did splitting an unrelated sequence
+of the same length. All three used the learner's
+own error to decide when to repair.
+
+| Source | Sparse recovery | After any repair | Distinct questions saved, one pair | All splits | Random splits |
+|---|---:|---:|---:|---:|---:|
+| Stack | 53.23% | 53.23% | 1.78% | 1.93% | 1.86% |
+| Other stack orders | 31.06% | 31.82% | 2.97% | 2.89% | 2.87% |
+| Python numbers | 37.83% | 38.10% | 14.74% | 16.14% | 15.65% |
+| Python text | 72.92% | 72.92% | 47.79% | 52.56% | 52.32% |
+
+Savings above are against retrying the full
+table on a discrepancy, pooling question costs
+across draws. In the figure the reference is
+dense discovery from the start. The largest
+savings occurred on text, where there was no
+recovery loss to fix.
+
+| Calls including repeats, relative to dense | Full retry | One pair | All splits | Random splits |
+|---|---:|---:|---:|---:|
+| Stack | 33.75% | 33.15% | 32.85% | 32.86% |
+| Other stack orders | 35.68% | 34.30% | 34.33% | 34.33% |
+| Python numbers | 50.20% | 43.24% | 39.60% | 39.74% |
+| Python text | 38.50% | 24.67% | 19.03% | 19.08% |
+
+For example, on a prior missed tuple routine,
+the learner predicted zero where the teacher
+gave one. It added the history `[4, -1]` and
+the continuation `[-5, 3]`. The new row and
+column increased rank, as did every completed
+targeted update. The extra work of finding that
+specific pair did not earn a general advantage
+over adding all the splits. Means in this second
+table use the within-draw ratios. These are
+teacher questions and finite recovery tests.
+There is no new timing or dev claim.
+
+See `launch/wrj.py`, `repair-by-splitting.log`,
+`wrj-results.json` and `launch/plot-repairing-a-state.py`.
+2026-12-27 Pacific.

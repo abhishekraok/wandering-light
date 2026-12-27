@@ -1527,6 +1527,7 @@ for a historical replay.
 | [Choosing histories and finding missed interactions](../hypotheses/traced-learning-predictive-state.md#tests-between-distinct-behaviors-recover-the-missed-text-rules) | `wra-results.json`, `wrb-results.json`, `wrc-results.json` | `wra.py`, `wrb.py`, `wrc.py` |
 | [Public sparse discovery and timing](../hypotheses/traced-learning-predictive-state.md#sparse-discovery-is-faster-even-after-validation-on-stack) | `wrd-results.json`, `wre-results.json`, `wre-traces.json` | `wrd.py`, `wrejob.py`, `wregrid.py` |
 | [Repair by replay or by checking coordinates](../hypotheses/traced-learning-predictive-state.md#repair-preserves-the-speedup-on-stack-and-text) | `wrf-results.json`, `wrg-results.json`, `wrh-results.json`, `wri-results.json` | `wrf.py`, `wrg.py`, `wrhjob.py`, `wrhgrid.py`, `wri.py` |
+| [Local repair and a length-matched control](../hypotheses/traced-learning-predictive-state.md#matching-the-length-of-a-failure-was-enough-here) | `wrj-results.json` | `wrj.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
