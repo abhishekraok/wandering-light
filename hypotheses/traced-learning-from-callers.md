@@ -125,3 +125,80 @@ each choice. I expect a single caller to recover
 most of the gain, with a nonzero contribution
 from combinations. Prefixes `clb`, `clc` and
 `cld`, 2026-12-27 Pacific.
+
+## Much of the information comes from the first caller
+
+| Practice order | Local only | First caller | All callers | Best candidate with hindsight | Gain on inventions with callers |
+|---|---:|---:|---:|---:|---:|
+| First | 43.75% | 55.21% | 55.21% | 56.25% | +12.22 points |
+| Second | 40.62% | 55.21% | 55.21% | 56.25% | +16.28 points |
+| Third | 54.17% | 62.50% | 62.50% | 63.54% | +9.30 points |
+
+The advantage replicated. Across orders local
+alone gave 46.18%, caller feedback **57.64%**.
+Wrong submissions fell from 28.12% to 16.67%.
+Every changed grade was a repair. The first caller
+ruled out the first local choice for 25.00%, 30.21%
+and 20.83% of inventions, including some that
+had no surviving candidate. Keeping all callers
+changed which program was chosen on 1.04% in each
+order and never changed the final assessment. No
+repair needed the combination. This is for the
+existing proposals after local supervision.
+
+On the new orders the teacher failed its own
+reconstructed callers 5.11% and 5.40% of the
+time. The earlier filter therefore matters as
+a potential source of information. Check this
+before interpreting a test without local labels.
+
+See `clb-frozen.json`, `clc-frozen.json`,
+`clb-report.json`, `clc-report.json`,
+`learning-from-callers.log`, `launch/cld.py`,
+`cld-calls.json` and `cld-check.log`.
+2026-12-27 Pacific.
+
+### Before searching without local answers
+
+The previous bank misses some solutions entirely.
+Can a learner use the caller as its search goal
+without any example of the hidden function itself?
+
+* Use the first teacher, first-order local test
+  inputs and scoring as before. Supply every
+  structurally matching sketch **without** filtering
+  by teacher replay. Diagnose the earlier exclusions
+  on all orders and check that reranking without
+  the filter still helps. No hidden answers in the
+  new search except in the explicit local control.
+* Use a caller with a single marked invocation.
+  Execute the known prefix to obtain the arguments
+  of the missing function. For each proposed value,
+  run the rest of the program on it and check the
+  final answer. Search can cache this test by
+  value. Verify the completed program end to end.
+  Use the first such caller with at most eight
+  of its examples. Also spread the same allowance
+  across distinct callers in round-robin order.
+  For a stronger control, replace the checks on
+  final answers with the actual intermediate
+  answers on the same arguments.
+* Keep the 25k and 64 candidate limits. Report the
+  first valid submission for each rule. Also test
+  using all the other available callers as filters
+  on those candidates, still without exposing the
+  intermediate answers. Fall back to the first
+  submission if none passes all. Measure recovery
+  over all inventions, including omissions. Verify
+  the recorded programs and grade on disjoint
+  inputs in Python.
+* I expect at least 40% recovery with mixed callers
+  before the extra filtering, within 15 points of
+  the matched intermediate labels. To check a
+  second teacher require both. Give credit to the
+  mix only if it adds at least two points over
+  the first caller. The information being compared
+  is supervision of internal operations. Providing
+  a partial program makes this a different task
+  from ordinary synthesis.
+  Prefixes `cle`, `clf`, 2026-12-27 Pacific.
