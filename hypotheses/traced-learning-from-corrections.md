@@ -538,3 +538,43 @@ short-search correction method earns a dev trial.
 See `launch/{repair-paid-rc10.sh,cost-and-orders-retry.sh,rcgrid.py,rcread.py,lottery.py,plot-short-search.py}`,
 `rc10.json`, `rc10-proof.json`, `rc10-lottery.json` and
 `repair-paid-rc10-retry.log`.
+
+## Before learning from self-correction
+
+An [ungraded second look](traced-agreement-across-searches.md#the-learner-can-also-correct-its-own-earlier-answers)
+improves past answers. Does learning those answers
+help a third request? Easy-to-find programs may be
+cleaner labels, or just reinforce what this learner
+already knows. [Recoding verified solutions](traced-recoding-solutions.md)
+tested other descriptions without changing which
+answers were accepted.
+
+* On each archived training queue with a single
+  request per generator, flatten actions under
+  the exact menu active at the time. No external
+  labels. Train on initial submissions in order,
+  followed by successes on previously unanswered
+  requests. This must reproduce the earlier
+  [two-stage student](traced-unfinished-requests.md#no-clear-gain-from-delaying-unrelated-work)
+  including model arrays and the training digest.
+* For each successful review that took fewer attempts,
+  **replace** the original lesson at its original
+  place in that sequence. Keep all other observations
+  and the estimator fixed. Also test preserving both
+  versions by appending each revised lesson with
+  changed primitive actions. Report how much the
+  operation counts and learned functions change.
+* Freeze and evaluate on the excluded generators
+  from all three training folds and orders at 10k
+  and 100k. Audit final submissions. Primary is
+  the equal-weight mean of these budgets. Use
+  the same source-paired intervals and report 4+
+  and errors separately. Reuse checked deployments
+  for matching controls. This is an opportunity
+  test before paying for replay.
+* Expect little transfer despite better answers.
+  Continue to whole-job timing if replacement buys
+  at least 0.50 points with positive 95% lower
+  bound and 4+ ahead. Require the same of keeping
+  both before separately testing that route.
+  Training only. Prefix `jrf`. 2026-12-26 Pacific.
