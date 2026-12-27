@@ -1361,3 +1361,95 @@ without redoing any completed edge.
   streams, with a positive lower bound versus
   unchanged continuation. Prefix `tq`.
   2026-12-26 Pacific.
+
+## Closing the queue early loses much of the gain
+
+![The cost of finishing before the final policy](../reports/learning-value-20261221/bounding-the-wait.png)
+
+**Wait for later evidence when possible.** Holding
+the learning schedule and first attempts fixed,
+settling blocks early lowered solve rate from
+72.10% to 70.74%, **−1.36 points [−1.73, −1.01]**.
+Wrong answers rose from 15.67% to 15.92%. The final
+learner was identical. On 4+ the loss is 2.38 points,
+and at equal penalties net value fell 1.61 points
+[−2.19, −1.04].
+
+| Schedule | Solved | 4+ | Wrong | CPU s | Elapsed s | Peak MiB |
+|---|---:|---:|---:|---:|---:|---:|
+| Close each block | 70.74% | 51.80% | 15.92% | 54.89 | 13.95 | 433 |
+| Wait until end | 72.10% | 54.18% | 15.67% | 56.61 | 13.65 | 1,034 |
+| One pass 30k, same updates | 70.82% | 52.24% | 16.16% | 64.06 | 13.87 | 215 |
+| One pass 35k, same updates | 70.99% | 52.65% | 16.53% | 69.47 | 14.73 | 238 |
+| One pass 30k, doubling | 70.57% | 51.87% | 16.30% | 64.40 | 13.86 | 222 |
+| One pass 35k, doubling | 70.86% | 52.55% | 16.60% | 68.92 | 14.42 | 231 |
+
+* Releasing after each block did save 58.12% of
+  peak memory. Median retained capacity at the
+  busiest boundary went from 897 to 216 MiB.
+  Median decisions became final 28.95% earlier,
+  at 2.16 s instead of 3.04 s. The last decisions
+  took 3.58% longer. These are medians over
+  individual jobs, with the entire batch available
+  at entry. They include solver setup and grouping,
+  and exclude earlier preparation and later writing.
+  Both passes still wrote the complete answer file
+  at the end.
+* The early schedule needed the 35k comparison on
+  both median and individual order costs. Differences
+  were −0.25 points [−0.75, 0.25] against the same
+  updates and −0.11 [−0.62, 0.40] against doubling.
+  The full queue beats the same controls by 1.11
+  [0.55, 1.68] and 1.25 [0.68, 1.82]. It also wins
+  by 1.28 and 1.53 at its first median matches, 30k.
+  Both clocks include preparation and export.
+* A block was 204 groups, about 20.8% of a stream.
+  Early decisions and delayed decisions use the
+  same selection rule. Verified the first passes,
+  action expansions, models and final grades.
+  See `launch/bounded_queue.py`, `launch/bqentry.py`,
+  `launch/bqgrid.py`, `launch/bqcheck.py`,
+  `bq-paid.json`, `bq-results.json`,
+  `bq-replay.log`, `learning-with-bounded-delay.log`
+  and `launch/plot-bounding-the-wait.py`.
+  2026-12-26 Pacific.
+
+## Before separating the memory of the request from the work done on it
+
+A cheap solution could be returned immediately. For a
+harder question, can the learner discard the execution
+cache and still wait for enough useful experience?
+
+* Use the original doubling schedule and the same
+  training folds and orders with one request per
+  generator. Keep first attempts at 10k, retries
+  for unanswered questions at 25k. No review as
+  training data. Compare the public retained queue
+  reviewing all submissions to **no retention of
+  native evaluations**. Keep the request and first
+  path for evidence. Recompute the second search
+  from scratch with the final model.
+* The primary schedule also makes a submission final
+  immediately if it was found within **10% of the
+  initial search budget**. All other submissions
+  receive the same 10k review as in the public full
+  queue. Keep only strictly earlier answers. Compare
+  to full review with no retention to measure what
+  the immediate decisions lose. Require identical
+  decisions between full reviews, and for every
+  shared first or second attempt, ignoring cache
+  hits and worker assignments. Measure the time to
+  final decisions as in the block experiment.
+* Compare to the ordinary single pass at 25k, 27.5k,
+  30k, 35k, 40k, 50k, 65k, 80k, 100k then doubling
+  until both whole-job clocks cover at the median
+  and in each order. Look for at least 0.50 points
+  better than the covering comparison with a positive
+  paired 95% lower bound, 4+ and net ahead. Require
+  at least 50% less peak memory and 20% earlier
+  median decisions than the retained queue for
+  the primary rule. Predict memory savings and a
+  loss under half a point relative to full review.
+  This bounds memory devoted to execution. Inputs
+  and outputs still scale with work. No dev or test.
+  Prefix `bcq`. 2026-12-26 Pacific.
