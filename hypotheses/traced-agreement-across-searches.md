@@ -535,3 +535,51 @@ See `launch/trust_dev.py`, `launch/rvdgrid2.py`,
 `dev-acceptance.log`, `rvd-results.json`,
 `rvd0-coarse.fit.log` for the stopped attempt and
 `launch/plot-deciding-on-dev.py`. 2026-12-26 Pacific.
+
+## Before seeking a second opinion on an early success
+
+[Returning to unanswered requests](traced-unfinished-requests.md#reusing-executions-pays-for-the-retry)
+allows a learner to benefit from other work it did
+after a request arrived. Could an early *answer*
+also improve? In the absence of external feedback,
+a short explanation that a second learner quickly
+finds might be evidence that the first overlooked
+a regularity. Prior voting compared policies trained
+ahead of deployment. Here the first learner is
+still acquiring experience.
+
+* Work entirely from the [unrelated training batch](traced-unfinished-requests.md#no-clear-gain-from-delaying-unrelated-work)
+  archives. For each original practice request in
+  each order and fold compare the original submission
+  to the answer given to the same request by the
+  solver trained on the **other fold assignment**
+  that excluded its generating program. That solver
+  can share other training data with the first.
+  No program in the comparison is trained on a
+  held-out grade. Do not use a result for the
+  request as input to its own reviewer.
+* Change only answers submitted during the first
+  10k. Keep the 25k retry of unanswered requests
+  as is. A reviewer that declines leaves the answer
+  unchanged. Use the reviewer after ungraded first
+  attempts on its own stream, with **10k** search
+  on the excluded requests. Primary rule substitutes
+  the new program only if found in strictly fewer
+  proposals. Compare accepting any second answer,
+  requiring at most a quarter as many attempts, and selecting
+  the right answer with perfect information. Also
+  check 100k reviews and reviewers that learned
+  from retries. Include the primary rule restricted
+  to first-half arrivals.
+* Measure the change in solve and wrong-answer rate
+  over the whole batch, changed programs, recoveries
+  and regressions, preserving order and source
+  pairing. Predict a positive effect on earlier
+  answers. Require a half point gain on the whole
+  batch with a positive paired lower bound and
+  a gain on 4+ before measuring real cost. Treat
+  a gain under a point even for a perfect judge
+  as evidence against further selection work with
+  these policies. Ignore review cost for this
+  opportunity screen. No dev or test. Prefix `jos`.
+  2026-12-26 Pacific.
