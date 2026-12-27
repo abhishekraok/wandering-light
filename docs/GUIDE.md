@@ -1238,6 +1238,7 @@ for a historical replay.
 | [Costs to produce all the answers](../hypotheses/traced-learning-local-changes.md#the-learned-change-saves-more-time-after-sharing-the-inputs) | `wxw-results.json`, `wxx-timed.json`, `wxx-verified.json`, `wxy-results.json` | `wxw.py`, `wxwcheck.py`, `wxxjob.py`, `wxxgrid.py`, `wxxcheck.py`, `wxybank.py`, `wxyjob.py`, `wxygrid.py` |
 | [Removing the training square](../hypotheses/traced-learning-local-changes.md#learning-from-the-axes-misses-both-targets) | `wxz-results.json`, `wya-frozen.json`, `wya-results.json` | `wxz.py`, `wxzcheck.py`, `wya.py`, `wyacheck.py` |
 | [Asking for an argument](../hypotheses/traced-refining-examples.md#deferred-work-pays-for-a-longer-search) | `kmj-report.json`, `kmk-frozen.json`, `kmk-report.json` | `kmjvariant.py`, `kmjbuild.py`, `kmjentry.py`, `kmjgrid.py`, `kmkgrid.py` |
+| [Public replay of the index](../hypotheses/traced-refining-examples.md#the-public-command-also-pays-for-125k) | `kmp-frozen.json`, `kmp-report.json` | `kmpgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

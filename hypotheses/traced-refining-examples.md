@@ -573,3 +573,90 @@ backward lookup traffic. A change in attempted
 proposals or returned programs at equal caps would
 challenge the mechanism even if solves improve.
 Prefixes `kmp`, `kmq`. 2026-12-27 Pacific.
+
+## The public command also pays for 125k
+
+Use `--refine-joins` in both phases. It reproduced
+every private program, attempt charge, execution
+count and chart size. The default still follows
+the original ordering and execution strategy.
+The [guide](../docs/GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
+documents both the flag and its interaction
+with the other options. Native entry point
+`fragment_search_v8`.
+
+At 100k the repeat saved 14.42% CPU and 12.28%
+elapsed across the whole job. At **125k** the
+full saving was **8.83% CPU and 7.47% elapsed**.
+Even deployment on its own now saved 3.46% CPU
+and 3.31% elapsed at 125k. Unlike the primary
+run, this repeat could pay for the extra search
+using deployment savings alone. Count on savings
+for the whole job. They held in every order in
+both measurements. Effect and intervals are
+unchanged on the same requests.
+
+The index keeps the answers already computed for
+a candidate as a path through queues. A mismatch
+stops work on that candidate and records its
+result on that example. A later demand for that
+prefix can continue from the next example. Visit
+older, more deeply partitioned candidates first
+to keep the original representative of an answer.
+If the solver needs an argument independently,
+it still computes the whole result. The [focused
+tests](../tests/test_traced_fragment_refinement.py)
+exercise exactly these interactions including a
+failed early join. Caps and deadlines can still
+affect parity.
+
+See `launch/kmpgrid.py`, `public-prefix-search.log`,
+`kmp-frozen.json` and `kmp-report.json`.
+2026-12-27 Pacific.
+
+### Frozen transfer to traced dev
+
+Take the ungraded deployment with the original
+**25k practice and 100k deployment** as the reference.
+Try the public implementation, with 25k practice
+and **125k deployment** fixed from the training
+comparison. No changes on dev. Include the same
+budget 100k to verify that refining has not changed
+the original decisions. Repeat all three practice
+orders for each, check the exclusion of dev by
+generating program, reproduce the models from
+submissions and audit grading separately. Check
+the original programs and attempts at shared limits.
+Keep the locked test closed.
+
+* Primary is the change from the original to
+  125k under the original complete job budget.
+  Expect a small positive change with savings
+  on CPU and elapsed time as above. Require
+  both medians covered, 4+ improvement and
+  the paired 95% interval by source above zero
+  to claim a solve improvement. Show whether
+  it fits every order and report wrong answers.
+  If over budget, report the result at its cost.
+  Time includes the common charges for preparing
+  visible requests and discovering the backward
+  steps wherever used.
+* For interpretation give all comparison solvers
+  the new index too. Give handcrafted search,
+  equal prices with discovered inverses and
+  learning prices alone sufficient work to cover
+  125k refined search plus learning. First covering
+  limit on **both** median clocks, plus sensitivity
+  to covering each order. Use 125k, 150k, 175k,
+  200k, 250k, 300k, 400k, 500k, 600k, 800k, 1M,
+  1.5M and 2M as needed. Choose limits by cost
+  before scoring the comparison. Use the same
+  interval and 4+ rule for claims about each
+  control. The comparison to prices alone
+  concerns the contribution of learned functions.
+* Compare accuracy at these budgets only.
+  The earlier [verified learner](traced-counterexample-teacher.md#reinvesting-practice-savings-on-traced-dev)
+  is a separate system with access to grades
+  and a different compute allowance.
+
+Prefix `kmr`. 2026-12-27 Pacific.

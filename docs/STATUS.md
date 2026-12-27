@@ -141,8 +141,9 @@ reproduced the archived programs and grades.
 when reproducing a new measurement. It preserved
 every program on excluded training sources at the
 original limit. At 125k it raised 75.13% to 75.45%
-with both clocks covered. Check the public timing
-repeat before transferring the cap to dev.
+with both clocks covered. The [public repeat](../hypotheses/traced-refining-examples.md#the-public-command-also-pays-for-125k)
+saved 14.42% CPU and 12.28% elapsed at equal
+attempts, 8.83% and 7.47% at 125k.
 
 1. **How long should a problem wait?**
    [Keep the evaluations of functions on old inputs](../hypotheses/traced-unfinished-requests.md#public-retry-reproduces-the-decisions-and-pays-its-way)
