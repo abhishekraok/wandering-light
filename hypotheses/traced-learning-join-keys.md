@@ -181,3 +181,30 @@ from the same trained last-operation predictions in all arms.
   tests before any dev registration. Treat forward rules
   that merely lose fewer answers than shuffling as insufficient.
   Stop if a direct test works as well.
+
+## Direct execution is cheaper on unary operations
+
+**Stop at tune.** For every matched width, extra
+allowance and key menu, a direct check of the proposed
+last operation solves as much or more. The extra search
+with keys executes 20.78% to 51.02% more operations and
+takes 15.85% to 55.15% more CPU in that phase. A
+selective relation learned from data can still be more
+expensive to evaluate than the original operation.
+
+| On a miss | 10k | 4+ | Search CPU | 50k | 4+ | Search CPU |
+|---|---:|---:|---:|---:|---:|---:|
+| Stop | 71.48% | 59.29% | — | 73.88% | 64.60% | — |
+| Direct check | 72.16% | 61.06% | +10.2% | 74.57% | 66.37% | +13.1% |
+| Learned key | 72.16% | 61.06% | +15.4% | 74.57% | 66.37% | +19.8% |
+| Permuted key | 72.16% | 61.06% | +21.3% | 74.57% | 66.37% | +21.4% |
+
+Table uses width 16, 25% extra attempts and the stricter
+10% menu. Full job CPU and elapsed also rise with keys
+over direct checks here, even before discovery and fitting.
+Single timings. The disabled adapter reproduces the original
+programs and attempts exactly. Independent grades agree.
+See `launch/keytest.py`, `launch/keytest-src/`,
+`key-tests-kt.log`, `kt10-proof.json`, `kt50-proof.json`
+and `audit-kt{10,50}.json` in the same directory.
+No dev or test. 2026-12-26 Pacific.
