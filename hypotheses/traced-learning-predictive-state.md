@@ -80,3 +80,119 @@ on those two coordinates add any fixed number.
   or changes to the solver. Prefix `wax` under
   `checkpoints/learning-value-20261221/`.
   2026-12-27 Pacific.
+
+## Predicting future answers recovers updates that a single answer cannot
+
+**The learned state for the square of a sum keeps
+the current answer and the answers after appending
+1 and −1.** A running sum of 2 or −2 produces 4.
+Appending 1 would give 9 or 1. The extra
+predictions distinguish histories that otherwise
+look identical. The learner chose these suffixes
+and found how to update the state. It even learned
+the entries needed for new integers using small
+programs that increment or decrement and square.
+
+![Predicting continuations](../reports/learning-value-20261221/predicting-continuations.png)
+
+| Approach | Familiar symbols | Also require new symbols |
+|---|---:|---:|
+| Append raw item | 25.00% | 25.00% |
+| Append singleton answer | 42.74% | 42.74% |
+| Merge chunks by appending | 41.94% | 41.94% |
+| Any of these earlier methods | 42.74% | 42.74% |
+| Predict answers to continuations | 53.23% | 53.23% with short probes |
+| Same states with learned unary programs | — | 32.26% without probes |
+
+A success predicts **every prefix** on both new
+panels at the original scale. The right column
+also requires the wider test. Baseline learners
+are the earlier counting models. They start from a
+correct singleton answer and, except for the raw
+append, can still use the teacher on singletons.
+All panels require complete answers. Allowing
+the earlier coverage rule at the original scale
+changed no rate. On 94.35% of functions the
+original teacher was defined on every test prefix.
+
+* The new approach adds 18.55 points and loses
+  8.06 relative to the union. It reaches 31.67%
+  on the earlier contradictory cases. The
+  [other approach to hidden state](traced-learning-updates.md#changing-what-the-learner-remembers)
+  already recovered 36.67% on different panels.
+  How much the two overlap remains to be checked.
+* Each axis of the initial table uses all the
+  practice integers as singletons and 20 random
+  lists of length two to five. An incomplete
+  response ruled out 4.84%, too large a rank
+  41.13% and a failed practice rollout 0.81%.
+  All remaining models passed at the original
+  scale and with short probes on the larger
+  alphabet. They required a different amount
+  of information from the earlier methods.
+  Total work has yet to be compared.
+* To dispense with probes on new integers, the
+  learner recovered 62.81% of distinct unary
+  response functions in practice. All required
+  functions were available for 33.87% of the
+  original procedures. Confirmed recovery was
+  32.26%, including 13.71% beyond the union of
+  the earlier approaches. Among equal practice
+  columns checked on the wider inputs none
+  diverged from one another. Programs fitting
+  them could still be wrong. For instance the
+  learner used a power of two followed by its
+  logarithm for the positive part of an input.
+  This trick has limited range on the machine.
+
+The construction deals with exact integers and
+small finite tables. It has no correctness proof
+for further lengths or symbols. See
+`launch/response_basis.py`, `launch/wax.py`,
+`wax-windows.log`, `wax-results.json` and
+`launch/plot-predicting-continuations.py`.
+2026-12-27 Pacific.
+
+### Before sharing transition programs
+
+One entry in a transition table can be x for
+an even x and zero otherwise. Another might
+require adding two to that. The first fit was
+found in practice while the second was missing.
+Use [the rule learned from grids](traced-learning-analogies.md#all-the-confirmed-rules-are-the-same)
+to make these the **same lesson**.
+
+* Hold the extracted states fixed. Compare the
+  original unary search with sharing a previously
+  successful fit for any otherwise missing column
+  differing only by a constant. Prefer earlier
+  successful fits. Then center every column at
+  its first value (the input 0) before learning
+  and share across equal centered vectors. Restore
+  its constant when computing an entry. Compare
+  also normalizing by the signed greatest common
+  divisor of differences, positive at the first
+  nonzero training coordinate. Use this fixed
+  sign convention without searching over signs.
+* Count the actual work for all entry searches.
+  Use the earlier settings for each distinct lesson.
+  Require the old search to reproduce its original
+  fits. For centered and scaled learners also
+  keep the full earlier attempt allowance per
+  entry **before** merging by pooling the sum of
+  their limits within each group. This gives
+  larger groups more opportunities. The primary
+  comparison keeps the same limit for a group as
+  for a single lesson. Never choose on the test
+  inputs. Report any loss of distinct behaviors
+  when merged.
+* Check new length 16 streams over −50 to 50,
+  new streams on the original alphabet and a
+  stress test over −100 to 100 of length 24.
+  Require every prefix correct. Predict at least
+  five more points on the wide test and fewer
+  attempts than the original by centering without
+  reinvestment. Check the stress test separately
+  in case the reference programs fail there.
+  These remain comparisons of learning, with
+  no speed claim. Prefix `way`. 2026-12-27 Pacific.

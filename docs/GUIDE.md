@@ -1047,6 +1047,7 @@ for a historical replay.
 | [Edits with a tree](../hypotheses/traced-learning-to-merge-answers.md#what-to-recompute-after-an-edit) | `umz-results.json`, `umz-independent.json`, `umz-verified.json` | `umzjob.py`, `umzgrid.py`, `umzcheck.py`, `umzcompare.py`, `plot-repair-after-an-edit.py` |
 | [Filling in a fourth answer](../hypotheses/traced-learning-analogies.md#all-the-confirmed-rules-are-the-same) | `anx-results.json`, `any-results.json` | `anx.py`, `any.py`, `plot-filling-the-fourth-answer.py` |
 | [Adjusting a proposal](../hypotheses/traced-learning-analogies.md#adjustment-missed-every-unanswered-request) | `anz-offers.json`, `anz-grade.json` | `analogy.py`, `analogy-src/experiments/traced_fragments/search.cpp`, `anz.py`, `anzcheck.py` |
+| [Predicting continuations](../hypotheses/traced-learning-predictive-state.md#predicting-future-answers-recovers-updates-that-a-single-answer-cannot) | `wax-results.json` | `response_basis.py`, `wax.py`, `plot-predicting-continuations.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

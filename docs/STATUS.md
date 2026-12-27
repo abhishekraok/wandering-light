@@ -276,6 +276,17 @@ reproduced the archived programs and grades.
    Check how much reuse pays on the unselected set.
    [Runnable example](GUIDE.md#learn-to-combine-two-answers).
 
+7. **Can the answer to a future question serve as
+   memory?** [Learning which continuations to predict](../hypotheses/traced-learning-predictive-state.md#predicting-future-answers-recovers-updates-that-a-single-answer-cannot)
+   raised recovery from 42.74% to 53.23% on new
+   sequences over familiar integers. With new
+   integers, short teacher queries preserved 53.23%.
+   [Learning unary programs](../hypotheses/traced-learning-predictive-state.md#before-sharing-transition-programs)
+   reached 32.26% with no more queries. Try sharing
+   these programs across different states. Test
+   overlap with the earlier hidden summaries and
+   transfer to another language.
+
 Use training-only tune for screening. For claims, pair
 by generating program across orders, give the cheaper
 control enough search to cover CPU and elapsed, and
