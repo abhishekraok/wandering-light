@@ -442,3 +442,68 @@ before paying for learning. Full costs must include
 the time to find and validate the updates if the
 screen passes. I expect too little benefit given
 the short original answers. Prefix `ufl`.
+
+### Ordinary search preferred too many wrong folds
+
+| Available additions | 10k solved | 100k solved | 100k wrong | 100k solved at 4+ |
+|---|---:|---:|---:|---:|
+| None | 67.70% | 72.16% | 20.96% | 61.95% |
+| Single calls to updates | 67.70% | 71.48% | 20.96% | 60.18% |
+| Folds of learned updates | 67.35% | 70.79% | 21.99% | 59.29% |
+| Folds of existing operations | 66.67% | 69.76% | 21.65% | 56.64% |
+| Both sources of folds | 67.01% | 70.10% | 21.31% | 57.52% |
+
+At 10k the learned folds gained 0.34 points of
+new answers but lost 0.69. At 100k they appeared
+in correct submissions on 1.03% of requests.
+The original solver had answered **all** of these
+correctly already. Of the lost answers at 100k,
+75% were replaced by a wrong call to a learned
+fold. The remainder went unanswered. Stop before paying to discover
+the updates. Keep them for the streaming use case.
+One practice order on training tune, every grade
+independently replayed. See `launch/ufl.py`,
+`ufl-results.json`, `audit-ufl-10000.json` and
+`audit-ufl-100000.json`. 2026-12-27 Pacific.
+
+### Before sharing state among different requests
+
+Does hidden state pay when many routines observe
+one stream? The same length and sum suffice for
+several answers. Rebuild the primitive subset of
+the previous state study from ungraded answers.
+Charge discovery of states, conflicts, readouts
+and validation. Keep the entire recovered set
+that passed the original, fresh and wider checks.
+Use only the simple transitions. Since their code
+is already identified by direct operation matching,
+omit teaching the transitions by search if that
+reproduces the original choices and behavior.
+Keep the search for readouts and check against the
+earlier inclusion decisions.
+
+* Evaluate new streams of length 16, range −50
+  to 50. After each item report **every** output.
+  Compare the original functions, shared summaries
+  recalculated from each prefix, and summaries
+  maintained by the update rules. Batch routines
+  with common arguments for all methods. Include
+  preparation, execution, receipt and delivery of
+  every result. Verify all defined streams, then
+  check longer, alternating and constant inputs.
+* Use one pilot batch of 64 streams for discovery
+  costing. If the incremental implementation saves
+  on both clocks in service, compare complete jobs
+  at the next power of two above 1.5 times the
+  projected break-even point capped at 256
+  batches, with fresh seeds for three rotating
+  process orders. Charge all learning to each
+  learned alternative once. I expect sharing
+  to help, but state maintenance and readout
+  dispatch may cost most of the gain. Require 10%
+  net on both clocks versus the originals and a
+  separate operating gain over shared recomputation
+  to credit the incremental part. This uses the
+  programming tasks to obtain an initial collection
+  of functions. No new search on tune or dev.
+  Prefix `ufs`. 2026-12-27 Pacific.
