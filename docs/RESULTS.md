@@ -28,7 +28,9 @@ the learned system matched every output, saving
 That includes a specialized executor, with access
 to the original programs on the known alphabet
 before deployment. These measure learning a running computation separately
-from solving a new task on dev.
+from solving a new task on dev. [Sharing the learned state](../hypotheses/traced-learning-predictive-state.md#several-programs-can-share-one-smaller-state)
+reduces its dimension by 69.62% while preserving
+the rational predictions on the known alphabet.
 
 ## Reusing computations after an edit
 

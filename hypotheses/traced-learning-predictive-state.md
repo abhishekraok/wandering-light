@@ -686,3 +686,141 @@ then try transferring to an unknown program.
   environment and the need for teacher access.
   No timing or new solve claim from this test.
   Prefixes `wsx` and `wsy`. 2026-12-27 Pacific.
+
+## Several programs can share one smaller state
+
+**69.62% fewer coordinates with exactly the same
+linear predictions.** Merely removing duplicates
+and rescalings saved 17.72%. Sharing general linear
+combinations saved a further 51.90 percentage
+points. This measures persistent state per stream,
+excluding the model used for updates.
+
+![Space saved and transfer of shared predictions](../reports/learning-value-20261221/sharing-predictions.png)
+
+* Starting from the first response to each possible
+  symbol, keep an independent set of reachable states
+  and try every symbol on each state added. Use row
+  reduction on that span to pick coordinates,
+  preferring the current answers. Those occupy
+  77.08% of the reduced state. Retain enough of
+  the auxiliary predictions to reconstruct the rest.
+* Checked that decoding the reduced initial states
+  gives all original coordinates. For every symbol,
+  updating and then decoding equals decoding and
+  then updating as rational matrices. Induction
+  gives equality at every length on this alphabet.
+  This holds for the learned linear systems. It
+  does not prove that an inferred system always
+  represents its teacher or that a finite precision
+  executor handles all its intermediate values.
+  On new random, constant and alternating streams
+  every step matched the independent machines.
+* Averaging nonzero terms over symbols, the smaller
+  transition needs 61.02% fewer terms. Including
+  reconstruction of current answers outside the
+  basis, it needs 38.05% fewer. Reconstructing
+  **all** auxiliary quantities as well would
+  instead cost 57.09% more terms, counting a term
+  for copying a basis element in that last estimate.
+  No timing claim.
+
+See `launch/wsbasis.py`, `launch/wsx.py`,
+`wsx-shared.log` and `wsx-results.json`.
+
+## An unseen procedure can use the old state directly
+
+**32.53% of procedures could be learned as a
+readout of the others.** Only 1.61 points needed
+the extra predictions, below the five points
+expected. Choosing which questions to ask gave
+no advantage over random here.
+
+| Readout and teaching method | Relative queries | Fits the lesson | New streams | Also pass both stress tests |
+|---|---:|---:|---:|---:|
+| All state, spanning histories | 100.00% | 95.16% | 32.53% | 28.49% |
+| Current answers, same histories | 100.00% | 41.40% | 30.91% | 27.96% |
+| Current answers, their own subset | 78.45% | 95.16% | 30.91% | 27.96% |
+| All state, random | 100.00% | 58.87% | 32.80% | 28.49% |
+| All state, more random | 200.00% | 33.87% | 32.80% | 28.49% |
+
+* Each learner predicts an exact linear combination
+  plus a constant. Independent histories make
+  interpolation possible for **any** labels when
+  the teacher answers. Even doubled random queries
+  can miss a direction. They span 98.21% of the
+  state on average, and the extra constraints reject
+  many accidental fits.
+* One donor quantity with a scale and shift could
+  account for 19.62% on ordinary streams and 17.20%
+  after stress tests. Another 12.90 and 11.29 points
+  needed combinations. A simple case computes the
+  sum of even entries as the total minus the sum of
+  odd entries. In another split let n be the number
+  of even entries. A donor tracks n(n−1) and the
+  answer after appending zero, n(n+1). Half the
+  difference plus one gives n+1, a new requested
+  computation. See procedure keys `29` in order
+  zero and `157` in order one, and the suffixes
+  in `wax-results.json`.
+* All the successes came from procedures that
+  could also learn a state by themselves. Transfer
+  recovered 61.11% of that subset and 0.00% of the
+  rest. The related procedures arose in the same
+  search archive. This is a different question
+  from [finishing an unsolved search](traced-mixing-computations.md#combining-partial-answers-only-offered-repairs).
+* Averages over shuffled procedure splits, with
+  equal weight for each procedure in each split.
+  Ordinary inputs have length 16. Constant and
+  alternating inputs have length 32. Require
+  every prefix, including the first. Freeze each
+  donor set and readouts before fresh checks.
+
+See `launch/wsy.py`, `launch/wsycheck.py`,
+`wsy-fit.log`, `wsy-teach.json`,
+`wsy-heldout.log`, `wsy-results.json` and
+`launch/plot-sharing-predictions.py`.
+2026-12-27 Pacific.
+
+### Before transferring to a different language
+
+Can the same state teach readouts of programs
+discovered by the [independent Python solver](traced-learning-to-merge-answers.md#the-old-program-helps-on-python-procedures-too)?
+How can we tell whether a lesson was good?
+Interpolation by itself gives poor evidence.
+
+* Freeze the stack donors from the state study.
+  Use the same Python chains as before. Include
+  lists, tuples, text and bytes, with the same
+  numeric inputs as before and the printable
+  alphabet from the [active probe study](#smaller-fixed-tables-compete-on-numbers-less-on-text).
+  Assign sorted character codes to consecutive
+  integers centered at zero, preserving order.
+  This keeps every symbol within the original
+  alphabet with no more questions to stack donors.
+  Restrict reachability to the alphabet in use.
+  No task names or target implementations for
+  the learner.
+* Fit the joint state, current answers, random
+  histories and affine single-coordinate controls
+  as above. Compare also copying an answer and
+  fitting a combination of length and sum. Ask
+  the same questions. Remove any readout failing
+  an optional check on fresh teaching sequences
+  (eight random, plus eight constant or alternating
+  at lengths 8 through 32). Measure acceptance,
+  confirmation among accepted readouts, and the
+  proportion of all procedures recovered. Freeze
+  the selection before grading on independent
+  random streams and long constant and alternating
+  streams. Recheck the same validation rule on
+  the earlier stack splits.
+* Expect at least 10% complete transfer to Python
+  and at least 95% confirmation after checking.
+  To pursue learning readouts over this state in
+  preference to simple features require five
+  points over both the length and sum model and a
+  single coordinate. If it mostly recovers familiar
+  operations, test whether a nonlinear readout
+  learned by program search can do more.
+  Prefix `wsz`. 2026-12-27 Pacific.

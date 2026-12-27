@@ -296,7 +296,15 @@ reproduced the archived programs and grades.
    direct execution on growing streams. Separate
    the effect of the specialized executor from
    the choice of state. Compare both learned
-   algorithms on the same routines. [Runnable example](GUIDE.md#learn-to-predict-continuations).
+   algorithms on the same routines.
+   [Sharing across programs](../hypotheses/traced-learning-predictive-state.md#several-programs-can-share-one-smaller-state)
+   removes 69.62% of the state coordinates without
+   changing the rational predictions. [Learning just
+   how to read the answer](../hypotheses/traced-learning-predictive-state.md#an-unseen-procedure-can-use-the-old-state-directly)
+   recovers 32.53% of excluded procedures, with
+   only 1.61 points beyond combining current answers.
+   Check sharing in a timed service.
+   [Runnable example](GUIDE.md#learn-to-predict-continuations).
 
 Use training-only tune for screening. For claims, pair
 by generating program across orders, give the cheaper
