@@ -130,7 +130,9 @@ reaches 67.50% at the short reference budget. For repeated
 use or long searches compare to the [corrected learner](../hypotheses/traced-counterexample-teacher.md#what-changes-with-a-long-deployment-budget)
 at 69.50%. For learning from visible requests alone use
 [25k practice and 100k deployment](../hypotheses/traced-practice-horizon.md#functions-help-a-learner-trained-from-requests-alone-on-dev)
-at 64.50%. The budgets differ. See the [run guide and evidence index](GUIDE.md#resume-the-traced-learning-experiments).
+at 64.50%. [Cutting that practice further](../hypotheses/traced-practice-horizon.md#the-savings-were-real-but-the-shorter-practice-lost)
+lost even with extra deployment search on excluded
+training groups. The budgets differ. See the [run guide and evidence index](GUIDE.md#resume-the-traced-learning-experiments).
 
 The [public commands](../hypotheses/traced-practice-horizon.md#guide-commands-reproduce-the-short-dev-results)
 reproduced the archived programs and grades.
@@ -178,8 +180,12 @@ reproduced the archived programs and grades.
    teaching closed 80.99% of the gap to the original
    at equal limits. After giving independent practice
    enough search to pay for that handoff, the gain
-   was uncertain. Test whether pupils can discover
-   a useful order for lessons on their own.
+   was uncertain. [A pupil can find an order](../hypotheses/traced-teaching-by-example.md#the-order-arises-on-its-own-with-a-cost-in-competition)
+   that helps it learn particular functions, but this
+   failed to improve total recovery. [Removing earlier
+   functions](../hypotheses/traced-teaching-by-example.md#some-lessons-depend-on-the-earlier-function)
+   sometimes blocked later learning. Test how to
+   recognize which lessons to teach first.
 3. **Can new descriptions of familiar problems teach
    more than new problems?** [An earlier invention
    appears in the origin of 18.75% of new functions](../hypotheses/traced-inventing-small-functions.md#earlier-inventions-change-how-the-solver-expresses-an-answer).

@@ -885,3 +885,49 @@ could still learn to multiply by eight.
   at a particular budget** among chosen successes.
   No net solve or time claim. No new external tasks,
   dev or test. Prefix `xbf` in the same directory.
+
+## Some lessons depend on the earlier function
+
+![Replaying the construction of quadrupling and later lessons](../reports/learning-value-20261221/withdrawing-a-lesson.png)
+
+**Taking away a function sometimes stops the pupil
+learning the next one.** Among direct calls from
+one successful invention to another, the later
+lesson failed 35.71% of the time when the earlier
+choice was removed. Removing another available
+invention of the same argument types from the same
+round lost 0.00%. Every tested link had a match.
+With a new 25k search on the final reduced menu,
+14.29% remained lost, against 0.00% in the controls.
+Withdrawing all directly used **inventions** together
+for each such lesson lost 38.46% of those lessons,
+or 15.38% after the fresh search.
+
+* Removing quadrupling stopped the pupil from learning
+  `4 × (x + 1)` even on the retry. Both tripling and
+  multiplying by eight depended on quadrupling at
+  the original budget, but the retry recovered them.
+* Removing doubling seemed to leave quadrupling
+  unaffected. The teacher had two separate descriptions
+  for doubling, `2 × x` and `x + x`. The pupil had
+  implemented both with the **same** program. It called
+  the other name twice.
+
+This tests direct access with other definitions frozen.
+It selects lessons that had already succeeded and used
+the operation. It says little about the average payoff
+from a larger vocabulary. See `launch/xbf.py`,
+`xbf-lesson.log` and `xbf-results.json` alongside the
+teaching runs. 2026-12-27 Pacific.
+
+### Before removing both names
+
+Recheck quadrupling alone, removing both first-round
+doubling names simultaneously. Remove the first name
+and each other unused unary invention of the same
+signature from that round in turn as a control.
+I expect removing both names to prevent success in
+the second round. Report whether a longer search in
+the third round or the 25k retry can recover it.
+This is a diagnostic prompted by inspecting the actual
+alternative solution. Prefix `xbg`, 2026-12-27 Pacific.

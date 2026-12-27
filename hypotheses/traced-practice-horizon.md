@@ -1337,3 +1337,45 @@ This projects the case of comparable demand.
   Check the archived trajectories, the schedule, the
   complete learned policies and grades. No locked test.
   Prefix `cph` in the same directory. 2026-12-27 Pacific.
+
+## The savings were real but the shorter practice lost
+
+![Solve rates and paired changes after reinvesting in deployment](../reports/learning-value-20261221/keeping-enough-practice.png)
+
+**Keep 25k for this job.** The rule aiming to submit
+60% to 75% of the time saved 61.61% of practice CPU
+and 40.81% of practice elapsed. Fixed 4k saved 60.94%
+and 40.88%. The cost of discovering the backward
+rules and preparing the visible stream is included.
+Neither recovered the lost accuracy with the extra
+search. The losses were largest on longer programs.
+
+| Practice | Deploy | Solved | 4+ | Wrong | Total CPU change | Elapsed change | Solve change in points [95%] |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 25k | 100k | 75.13% | 60.11% | 17.65% | — | — | — |
+| Adaptive | 100k | 73.06% | 56.46% | 18.40% | −24.17% | −18.79% | −2.06 [−2.72, −1.42] |
+| 4k | 100k | 73.27% | 56.74% | 18.43% | −24.66% | −19.56% | −1.85 [−2.51, −1.21] |
+| Adaptive | 175k | 74.22% | 58.01% | 18.46% | −3.61% | −1.17% | −0.91 [−1.53, −0.30] |
+| 4k | 175k | 74.33% | 58.43% | 18.53% | −4.39% | −2.94% | −0.80 [−1.43, −0.16] |
+
+The adaptive rule lost 0.11 points [−0.51, 0.28]
+to 4k at 175k. Only 150k fit every order for the
+adaptive rule. Both lost in **every** order against
+25k practice even at 200k, which costs more on both
+clocks. At five projected uses each could afford 110k
+by the medians. The adaptive rule solved 73.27% and
+4k solved 73.49% against the same 75.13%. Requiring
+every order to fit left only 100k for the adaptive
+rule. At 125k both exceeded both median budgets,
+still losing over a point.
+
+Each policy learned only from first submissions
+outside the excluded generating programs and tune.
+Rebuilt each policy, checked every limit and replayed
+all grades. The 25k control reproduced the [earlier
+trajectories](#practice-without-any-solution-metadata-beats-longer-search).
+Intervals pair by generating program across shuffles.
+The early tune screen underestimated the losses.
+No dev follow-up. See `launch/cphgrid.py`,
+`decide-practice-by-return.log` and `cph-results.json`
+alongside the earlier screen. 2026-12-27 Pacific.

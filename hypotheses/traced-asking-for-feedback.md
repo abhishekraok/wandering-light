@@ -107,3 +107,36 @@ spending its one question.
   consider a direct test of the efficiency of teaching
   the current requests. Prefix `qal` in the same
   directory. 2026-12-27 Pacific.
+
+## One check catches most errors and still misses many
+
+On the existing practice traces the learner submitted
+an answer for 87.82% of requests. Of the submitted
+answers 19.87% were wrong. All passed the shown
+examples on replay. Only 4.09% of mistakes were
+visible without labels as execution failures on any
+of the extra training inputs. Asking for one label
+per submission would use 3.01% of the additional
+training labels.
+
+| Selection | Errors caught | Range over orders |
+|---|---:|---:|
+| First in file | 36.74% | 36.16% to 37.64% |
+| Uniform expectation | 60.22% | 59.65% to 60.78% |
+| Longest input | 63.09% | 62.36% to 64.16% |
+| Novel input | 65.21% | 64.84% to 65.48% |
+| Novel prediction | 43.83% | 42.74% to 44.80% |
+| Input and prediction | 65.86% | 65.38% to 66.30% |
+| Any extra check | 100.00% | 100.00% to 100.00% |
+
+The gain for input novelty alone was 4.992 points.
+Only the combined rule passed the five point threshold
+over random. Its gain over the longest input was
+2.77 points. That rule has to execute the proposal
+on the pool, which might easily cost more than the
+benefit. Take it and the random choice to live
+practice. No single check was close enough to
+substitute for checking every pair. This is an error
+detection diagnostic on training, with no use of
+future requests. See `launch/qax.py`, `qax-audit.log`
+and `qax-check.json`. 2026-12-27 Pacific.
