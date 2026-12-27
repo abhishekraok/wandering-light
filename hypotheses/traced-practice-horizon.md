@@ -1270,3 +1270,70 @@ The learner can't tell if a submission was correct.
   Prefix `cpr` under
   `checkpoints/learning-value-20261221/` in the main
   checkout. 2026-12-27 Pacific.
+
+## Aiming for a submission most of the time passes the screen
+
+**The feedback rule gives a much cheaper practice run.**
+So does a small fixed limit. The difference between
+the two on training tune is tiny next to the spread
+across orders. Keep both for comparison. The learner
+still needs to pay for finding backward operations and
+preparing visible inputs. Both costs are included.
+
+| Practice rule | Practice CPU saved | Practice elapsed saved | Solved at 100k | 4+ | Wrong |
+|---|---:|---:|---:|---:|---:|
+| Fixed 25k | — | — | 72.51% | 62.24% | 20.16% |
+| Fixed 1k | 76.48% | 51.95% | 70.10% | 56.64% | 20.96% |
+| Fixed 4k | 62.37% | 41.40% | 71.59% | 60.18% | 20.16% |
+| Fixed 10k | 41.64% | 27.64% | 71.48% | 60.77% | 20.85% |
+| Target 60% to 75% | 63.30% | 43.33% | 71.71% | 60.47% | 20.05% |
+| Target 75% to 90% | 25.33% | 19.02% | 72.28% | 62.83% | 20.16% |
+
+The lower target started at 4k, rose to 8k in
+some orders and always ended at 2k. The learner
+submitted programs for 72.77% to 74.62% of practice
+requests overall. The upper target always ended at
+16k. At 150k deployment the 4k and 10k learners
+both solved 72.05%, the 1k learner 70.56%. None
+reached the control. Only the lower target passed
+both screens at 100k. Its change against fixed
+25k ranged from −2.41 to +0.34 points.
+
+The first attempts for fixed 25k and learned arrays
+matched the earlier histories. Reconstructed each
+budget from the completed previous batch. All
+deployments passed independent grading checks.
+See `launch/cprlearn.py`, `launch/cprgrid.py`,
+`calibrate-depth.log` and `cpr-tune.json`.
+2026-12-27 Pacific.
+
+### Before testing shorter practice on excluded training groups
+
+Keep the 25k control, the 60% to 75% submission
+rule and fixed 4k. Train from scratch,
+repeating all shuffles on all folds. Compare 100k
+deployment at equal limits, then buy the last affordable
+amount of extra deployment with each cheaper learner.
+Use 110k, 125k, 150k, 175k, 200k, 250k, 300k, 400k
+then doubling, stopping at the first cap covering both
+median clocks. Report the result there too. Repeat the
+accounting for five uses of the frozen model, charging
+five times the deployment bill on the same requests.
+This projects the case of comparable demand.
+
+* Predict a saving of 25% in practice CPU and 15% in
+  elapsed. Require it in practice, and either half a
+  point gained overall at affordable cost with positive
+  source-paired 95% lower bound and positive 4+, or at
+  least 10% less total CPU **and** elapsed at 100k
+  with the lower bound above −0.50 points. One use
+  is primary. Check each order. Report wrong answers.
+* The simpler fixed 4k start is a necessary control
+  even if it misses the pilot by a small margin.
+  Require at least half a point advantage over it
+  with positive lower bound and 4+ gain at matched
+  cost before recommending feedback. A tie favors the fixed limit.
+  Nothing trains on tune or dev.
+  Check the archived trajectories, the schedule, the
+  complete learned policies and grades. No locked test.
+  Prefix `cph` in the same directory. 2026-12-27 Pacific.
