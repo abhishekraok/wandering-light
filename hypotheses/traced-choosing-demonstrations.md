@@ -309,3 +309,52 @@ potential questions. Time that phase separately.
 If it dominates, test whether fewer predictions
 could retain the improvement. No further teachers
 on these criteria. Prefix `exe`, 2026-12-27 Pacific.
+
+## Most time went to questions nobody asked
+
+Median seconds per course, including startup, all
+student search, teaching and output. The shared
+search saved 59.09% CPU and 58.61% elapsed versus
+a separate search for each lesson, reproducing every
+choice, admission and proposal count from both
+experiments. It still spent **266.48% more CPU**
+than shuffled questions.
+
+| Questions | CPU | Elapsed | CPU choosing questions after shared search |
+|---|---:|---:|---:|
+| Shuffled | 1.438 | 1.492 | 0.015 |
+| Adaptive, separate | 12.879 | 13.239 | Included with search |
+| Adaptive, shared | 5.269 | 5.480 | 3.509 |
+
+At the medians, shared enumeration itself took
+0.383 CPU seconds. Predicting outcomes across the
+whole pool costs far more than finding the candidate
+programs. See `launch/exejob.py`, `launch/exegrid.py`,
+`exe-report.json` and `paying-for-alternatives.log`.
+2026-12-27 Pacific.
+
+### Before limiting the choices
+
+After the same first four answers, let the pupil
+choose four more questions from just the next 12
+or 28 inputs. Cache the predictions on this short
+list and reuse the first candidate fitting all
+observed answers as before. Include a longer list
+using the entire pool to check exact reproduction,
+and an equally shared student admitting candidates
+after shuffled questions. Use the ordinary shuffled
+student without a shared search as the primary
+baseline. Keep search limits, original teacher and
+orders fixed. Compare medians from fresh processes,
+rotating order. Check each answer independently on
+the same disjoint inputs after recording the choices.
+
+I predict the short list retains a two point gain
+in recovery over ordinary shuffled questions and
+reduces mistakes. To try a method on new teachers
+require both, with gains in every order and median
+CPU and elapsed times each within 20% of shuffled.
+Prefer the cheaper short list meeting those criteria.
+Check whether it also beats shuffled with reuse.
+If close on time, look at the phase costs before
+choosing the next step. Prefix `exf`, 2026-12-27 Pacific.
