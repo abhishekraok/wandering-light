@@ -469,3 +469,54 @@ one exam to use with any teacher of the right type.
   Require improvement over both simpler rules to
   credit their combination. Prefix `exh`,
   2026-12-27 Pacific.
+
+## Simulation helped most with simple programs
+
+| Exam | Recovery | Wrong | CPU change | Elapsed change |
+|---|---:|---:|---:|---:|
+| Shuffled | 80.92% | 9.18% | — | — |
+| Simulate single operations | **84.06%** | **6.52%** | +19.72% | +18.27% |
+| Separate pairs with compositions | 80.43% | 8.45% | +33.84% | +32.05% |
+| Simulate with compositions | 82.85% | 8.70% | +67.52% | +64.13% |
+
+Only single operations cleared the screen. The
+gain of 3.14 points was uneven (+6.52, +0.72,
++2.17). The median exam took 0.202 CPU seconds
+to prepare. The resulting search spent 16.44% more
+attempts. The comparison does not establish a gain
+at covered cost. Checks included the ordinary solver
+control, fresh replay by the independent interpreter
+and a direct implementation of the exam objective
+on random answer matrices. See `launch/exhdesign.py`,
+`launch/exhjob.py`, `launch/exhgrid.py`,
+`launch/exhcheck.py`, `launch/exhverify.py`,
+`exh-frozen.json`, `exh-report.json`,
+`exh-verified.json`, `simulating-the-pupil.log` and
+`exh-check.log`. 2026-12-27 Pacific.
+
+### Before giving longer search to the shuffled student
+
+Freeze the winner. Vary the instructors as in the
+[earlier replication](traced-teaching-by-example.md#more-inventions-recovered-with-every-new-teacher)
+and use new pools, orders and assessments (seeds
+51 through 53). The new instructors learned by
+search with no correctness labels. Their inventions
+can overlap. The original missing operations are
+unchanged. Recompute the exam for the new supplied
+inputs using just the same pupil actions and reads.
+No prior teacher answers carry over. Use the same
+eight teacher calls per lesson for every learner.
+
+Compare the same 25k limit and the first shuffled
+limit covering both median clocks. Include 37.5k,
+50k then double the final cumulative limit until
+coverage, keeping the first two limits unchanged.
+Report every intervening result. If the new learner
+is cheaper, report the advantage at the original
+cap. Predict at least two points gain in recovery
+at covered cost, with fewer errors and positive
+changes in every order. Check inventions on their
+own. If these conditions hold, try a new language.
+Otherwise keep the result as evidence about the
+limits of exam design. Prefix `exi`,
+2026-12-27 Pacific.
