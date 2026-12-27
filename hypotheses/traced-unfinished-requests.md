@@ -1113,3 +1113,65 @@ of each request?**
   are changes caused by the policy and sensitivity
   to timing. No dev or test. Prefix `uy`.
   2026-12-26 Pacific.
+
+## Updating the retry policy beats working longer with the old one
+
+![Learning during a wait versus continuing the same policy](../reports/learning-value-20261221/learning-while-waiting.png)
+
+**The benefit comes from learning as well as reuse.**
+Give the old policy enough extra search to cover
+both clocks in each order. Updating still buys
+**1.57 points [1.10, 2.06]** and 2.82 on 4+.
+Both solvers keep the same function evaluations,
+learn from the same first submissions and export
+the same model. They differ in whether the retry
+uses what was learned since that request first
+arrived. Neither sees a grade.
+
+| Policy and schedule | Solved | 4+ | Wrong | CPU s | Elapsed s |
+|---|---:|---:|---:|---:|---:|
+| Old retry 25k | 69.30% | 49.59% | 16.38% | 50.50 | 12.21 |
+| Old retry 27.5k | 69.53% | 49.86% | 16.62% | 52.50 | 12.85 |
+| Old retry 30k | 69.75% | 50.34% | 16.77% | 55.29 | 13.16 |
+| Updated retry 25k | 71.32% | 53.16% | 16.58% | 51.39 | 12.45 |
+| Updated, no retention | 71.32% | 53.16% | 16.58% | 58.57 | 13.57 |
+| One pass 25k, original | 69.85% | 50.58% | 16.11% | 56.71 | 12.66 |
+| One pass 25k, dynamic | 69.85% | 50.58% | 16.11% | 53.89 | 12.48 |
+| One pass 27.5k, dynamic | 70.34% | 51.26% | 16.12% | 57.48 | 12.99 |
+
+* At equal attempts the updated policy gains 2.02
+  points [1.53, 2.52] with 1.77% more CPU and
+  1.97% more elapsed. At the first median cost
+  comparison, 27.5k, it gains 1.79 [1.31, 2.30].
+  At 30k the savings are 7.04% CPU and 5.38%
+  elapsed with 0.19 points fewer wrong. Net value
+  with equal penalties gains 1.77 [1.15, 2.39].
+* Against one pass the median comparison gains 1.47
+  [0.89, 2.05], with 0.46 more wrong. The dynamic
+  one-pass worker costs only 0.24% more elapsed.
+  Requiring both clocks in each order raises that
+  control to 27.5k. The gain is 0.99 [0.40, 1.56],
+  with 10.59% less CPU and 4.16% less elapsed.
+  Its net change of +0.53 [−0.38, 1.45] is less
+  certain. For the original worker pools 25k already
+  covers every order.
+* With the policy held fixed, retaining evaluations
+  saves 12.25% CPU and 8.22% elapsed on the updated
+  retry. Median peak memory rises from 244 to 622 MiB.
+  Estimate time spent waiting within a batch by adding
+  the longest worker's time at each update, then
+  comparing the average worker to that sum. On
+  retained retries this imbalance fell from 22.79%
+  with fixed assignments to 12.65% with dynamic
+  first attempts. This omits dispatch and update
+  time. The earlier schedule also trained on retries,
+  so the difference in whole jobs cannot be attributed
+  to scheduling alone.
+
+Checked original and changed menu identities, reproduced
+first-pass fits, compared cached and ordinary decisions
+and replayed all submissions. See `launch/balanced_work.py`,
+`launch/uyentry.py`, `launch/uygrid.py`, `launch/uycheck.py`,
+`uy-paid.json`, `uy-results.json`, `uy-replay.log`,
+`updating-the-menu.log` and `launch/plot-learning-while-waiting.py`.
+2026-12-26 Pacific.
