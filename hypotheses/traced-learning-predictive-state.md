@@ -2244,3 +2244,75 @@ sequence.
   number of symbol steps needed for each
   decision. No dev or test. Prefix `wrg`.
   2026-12-27 Pacific.
+
+## Checking what the coordinates mean is much cheaper in symbol steps
+
+**Use both directions.** The history check alone
+missed a fresh case. The continuation check alone
+missed the earlier stack failure. Together they
+found every earlier repairable miss. On the fresh
+draws the resulting learner agreed with full
+discovery on all recovery decisions, using
+0.37% to 1.02% as many symbol steps for the
+check as replaying all the paid inputs.
+
+| Population | Sparse | Check histories | Check continuations | Both and retry | Distinct inputs vs full | Check steps vs replay |
+|---|---:|---:|---:|---:|---:|---:|
+| Stack | 53.23% | 53.23% | 53.23% | 53.23% | 32.10% | 0.63% |
+| Other stack orders | 30.30% | 31.06% | 31.82% | 31.82% | 34.71% | 0.61% |
+| Python numbers | 37.83% | 38.10% | 38.10% | 38.10% | 44.27% | 1.02% |
+| Python text | 73.44% | 73.44% | 73.44% | 73.44% | 29.84% | 0.37% |
+
+* Checking only the pivot grid also caught
+  all these losses. Testing the two identities
+  took 26.40% to 39.60% as many steps as
+  that smaller replay. A step is one symbol
+  applied to a state or backwards to a column.
+  These steps can have different time costs.
+* The combined rule requested fewer dense
+  retries than full replay on the original
+  stack procedures (1.34% vs 2.69%), Python
+  numbers (10.32% vs 13.23%) and Python text
+  (16.67% vs 18.75%). The rate was the same
+  on other stack orders (2.27%). Most text
+  retries were unproductive. The check only
+  tests specific identities and does not
+  establish that full discovery would succeed.
+
+See `launch/wrg.py`, `do-coordinates-predict.log`
+and `wrg-results.json`. 2026-12-27 Pacific.
+
+### Before timing consistency and repair
+
+Does the extra work erase the advantage over
+a full table? Compare dense, sparse, sparse with
+a retry on either failed identity and sparse
+with a retry on failed pivot grid replay. Repeat
+the [public timing protocol](#sparse-discovery-is-faster-even-after-validation-on-stack),
+including validation on stack, fresh processes,
+the original contexts, default seed and common
+transition planner. Rotate the order over three
+repetitions. Charge every requested entry even on
+retry. Use no teacher cache in any arm here.
+
+* On Python test the checks on the familiar
+  machine before adding the wider symbols.
+  On stack test on the compiled machine with
+  the full alphabet before final validation.
+  Its familiar transitions have the same values.
+  Refit on the full starting table after a
+  failed check, once. Keep a failed refit as
+  a failure. Report accuracy and admission on
+  each population. Check learned stack rules
+  against the two earlier implementations.
+  Repeat the trace audit only for new sets
+  of installed rules.
+* Require the full learner's decisions and
+  5% less CPU and elapsed for a recommendation
+  on each population. Expect stack and text
+  to pass. Expect the numeric Python result
+  to recover the lost rule but to cost time.
+  Prefer the simpler pivot grid check unless
+  the identities save 5% on both clocks or
+  prevent a loss. No dev or test. Prefix
+  `wrh`. 2026-12-27 Pacific.
