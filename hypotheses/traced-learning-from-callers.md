@@ -284,3 +284,83 @@ Before that, recompute both earlier comparisons
 with the observed internal arguments excluded
 from their fresh assessments. Prefixes `clg`,
 `clh` and `cli`, 2026-12-27 Pacific.
+
+## Matching average recovery without intermediate answers
+
+![What the final answer teaches an internal function](../reports/learning-value-20261221/learning-from-callers.png)
+
+**With only final answers, the first caller
+followed by checking all the available callers
+recovered 55.90% of inventions on fresh inputs.**
+The control with direct answers and the same final
+checks also reached 55.90%. These policies can
+choose different functions. This comparison assumes
+given program structure. There is no observed timing
+advantage in these results.
+
+| Check during search | Recovery | Wrong | After all checks | Wrong |
+|---|---:|---:|---:|---:|
+| First caller | 48.61% | 22.57% | 55.90% | 15.28% |
+| Spread across callers | 50.00% | 18.75% | 54.51% | 14.24% |
+| Intermediate answers on spread inputs | 52.08% | 17.36% | 55.90% | 13.54% |
+
+* The new orders gave 46.88% and 50.00% when
+  spreading examples across callers, against
+  48.96% and 50.00% with the internal answers
+  revealed. Both cleared the thresholds. Spreading
+  did not improve on the first caller in either
+  new order before other checks. The first caller
+  with other checks will be the transfer rule.
+* There was a caller with a single marked invocation
+  for 90.28% of inventions. The average fraction of
+  the fresh panel excluded for overlap with actual
+  calls was 0.89%. Recomputing the earlier local,
+  first caller, all callers with and without the
+  replay filter, and best-candidate assessments
+  changed 0.00% of grades.
+* See `clg-blind.json`, `clh-blind.json`,
+  `clg-frozen.json`, `clh-frozen.json`,
+  `clg-report.json`, `clh-report.json`,
+  `new-libraries-hidden-functions.log`,
+  `launch/cli.py`, `cli-disjoint.json`,
+  `cli-check.log` and `launch/plot-learning-from-callers.py`.
+  2026-12-27 Pacific.
+
+## Before solving new requests with no program provided
+
+Does a recovered function help someone synthesize
+a new solution from scratch? Use the first order
+of the [ungraded practice learners](traced-refining-examples.md#the-public-command-also-pays-for-125k)
+with a separate teacher on the complement of each
+training fold. Use exactly the same 25k practice,
+price advice, action names, types, base operations
+and 125k deployment. The pupil sees no partial
+program, hidden answer or internal call on a new
+request. Use the normal evaluator after submission.
+
+* Transfer price advice alone. Restore each named
+  function independently from the first single-use
+  caller on its practice fold, use the remaining
+  callers as checks and fall back to the first
+  candidate as before. Do not test an answer against
+  the real function. The teacher strips definitions
+  from the price model before transfer. Give the
+  pupil the names, signatures, caller sketches and
+  visible pairs, including failed sketches.
+* Also transfer the true definitions of just the
+  recovered names, and repeat the full original
+  teacher to check exact parity. Recheck all
+  programs against the ordinary grader. Report
+  solves and errors on **all** excluded questions
+  and solves on 4+. Pair by generating source.
+  Record use of the new calls in larger programs.
+  Compare equal attempts first. Time preparation,
+  learning, and deployment separately. No
+  recommendation on fixed compute from this screen.
+* Predict half a point improvement on prices
+  alone and at least half the full transfer gain
+  when it is positive. Require both, a positive
+  gain on 4+ and no increase in wrong submissions
+  to pursue the comparison at covered cost and on
+  different orders. No dev or locked test.
+  Prefix `clj`, 2026-12-27 Pacific.
