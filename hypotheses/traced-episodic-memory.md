@@ -147,3 +147,80 @@ no disagreement between the search policies.
   No training on the excluded fold, no dev or locked
   test. Private prefix `mm` under
   `checkpoints/learning-value-20261221/`.
+
+## Almost every opportunity requires overruling a submitted answer
+
+**The oracle can match the measured gain.** On excluded
+training sources, prices alone score 73.79%. A free
+perfect choice between that answer and every unchanged
+program from the same practice run raises the ceiling
+to 75.21%. Search with learned functions reaches 75.01%,
+a difference of −0.19 points [−0.94, 0.54]. On 4+ it
+leads the oracle by 0.98 [−0.28, 2.26]. Neither gap is
+resolved.
+
+| New calls during practice | Prices only | Also allow any past answer | Also pool memories across orders | Search with new calls | 4+ oracle, same order | 4+ search with calls |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| No | 73.79% | 75.21% | 75.42% | 75.01% | 58.99% | 59.97% |
+| Yes | 73.96% | 75.39% | 75.68% | 75.13% | 59.27% | 60.11% |
+
+* Without calls in practice the oracle fixes 7.29%
+  of wrong submissions but just 0.23% of unanswered
+  questions. These contribute 1.40 and 0.02 points,
+  respectively, to a 1.41 point gain [0.95, 1.93].
+  Rates round independently. **98.85% of the possible
+  gain needs an override.** With calls in practice
+  that share is 97.73%. Even letting the oracle pick
+  among the original price answers across all orders
+  in addition to the pooled memory only reaches 77.84%
+  and 78.23%, respectively.
+* This does not contradict the
+  [transfer beyond reuse](traced-practice-horizon.md#a-gain-remains-beyond-direct-reuse).
+  Some opportunities appear on questions both solvers
+  miss. Even perfect memory cannot replicate every gain
+  of the library on the same requests. Every check
+  completed. The original price-only runs without
+  induction also agree on programs, attempts and grades.
+
+See `launch/menu_ceiling.py`, `launch/menu_ceiling_test.py`,
+`mm-replay.log` and `mm.json`. Pooling combines histories
+from different orders on **the same practice groups**.
+The frozen price answer is still order-specific unless
+explicitly pooled. This diagnostic assigns no cost to
+storage, retrieval, program execution or selection.
+
+## Before testing a usable memory, 2026-12-26 Pacific
+
+The upper bound was high enough to justify a test of
+selection. Focus on the primary pair without calls during
+practice. Take every submitted answer from the same 25k
+run and order, including errors. Use request features
+standardized by the same price fit. Order the distinct
+programs by squared distance to their closest supporting
+request with ties in training order. Try the nearest
+**four**, also one, sixteen and thirty-two. Include global
+frequency and shuffling the link between observation and
+program while retaining the frequencies.
+
+* Execute old programs unchanged on **all shown pairs**
+  in the bounded native probe. The first complete fit
+  wins. Otherwise take the recorded 100k price answer.
+  Check every selected program with the grader only
+  after selection. Also try the library's answer as
+  fallback. This is an offline comparison using the
+  same archives as above. It gives memory extra search
+  and free computation.
+* Report the share of replacements, fixes and newly
+  introduced mistakes, and 4+. Check newly correct
+  programs against the same-order ceiling. Pair by
+  source across orders. Predict more repairs than errors
+  from proximity but less than half of the oracle gain.
+* Try live accounting on the primary memory if it gains
+  half a point over prices with improved 4+ or comes
+  within half a point of the library, and beats frequency
+  and shuffled memory. Also check for a computational
+  shortcut if it bypasses search on at least 20% of
+  questions with no loss against prices. Require a gain
+  on excluded groups against a control covering both
+  clocks before considering dev. No dev or locked test.
+  Prefix `ma` in the same evidence directory.
