@@ -228,3 +228,40 @@ information for a different rule.
   and no penalty on new combinations in any stream. Otherwise
   keep this as a diagnostic. No dev or locked test.
   Prefix `cxa` in the same evidence directory.
+
+## A better estimator fixes the penalty on new combinations
+
+**Share the effect of each observation across contexts.**
+A linear fit on the individual categorical answers fixed
+the excess surprise on newly combined actions and contexts.
+But the same observations still left most of the useful
+stack signal behind. They go much further on the two
+typed list streams.
+
+| Reduction in log loss vs global counts | Stack | Lists, original goals | Lists, changed goals |
+|---|---:|---:|---:|
+| Fit a coefficient for each whole combination | 5.14% | 12.04% | 12.00% |
+| Fit a coefficient for every prefix | 1.69% | 10.78% | 9.43% |
+| Separate bits for input and output types only | 5.05% | 15.80% | 16.42% |
+| Separate bits for all the questions | 7.71% | 17.36% | 17.78% |
+| Full feature model | 20.30% | 20.40% | 20.69% |
+| Share of full reduction recovered by all the bits | 37.97% | 85.11% | 85.94% |
+
+Fitting whole combinations on the stack still **adds**
+3.44% of global loss on newly combined events. Prefixes add
+8.06% and nested counting adds 29.09%. Separate bits save
+1.08% [0.84%, 1.34%], with the remaining savings on other
+events. The same slice saves 2.36% and 2.55% on lists.
+For 4+ the bits recover 41.30%, 80.71% and 81.52% of the
+full model's advantage. Stop before live search.
+
+The compiled predictors with separate bits use 87.39%
+less numeric storage on the stack and 76.45% less on
+lists, including the level keys, excluding allocator
+overhead and the training counts. Every fit from the table
+matched direct updates exactly. Checked earlier forecasts
+again. The first reader passed a string for the stream
+index, selected the wrong input for the changed goals and failed
+a digest lookup. Corrected the index type and reran all
+streams. See `launch/cxaxes.py`, `cxa-read.log`,
+`cxa-check.log` and `cxa-results.json`.

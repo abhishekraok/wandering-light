@@ -59,3 +59,81 @@ solution used for learning here earns its own credit.
   total teaching costs on excluded training groups.
   Private evidence prefix `ub` in
   `checkpoints/learning-value-20261221/`.
+
+## Early arrivals benefit most from the rest of the batch
+
+![Deferring unanswered requests](../reports/learning-value-20261221/teach-the-batch.png)
+
+**For a batch that can wait, a second chance pays for itself.**
+The short pass solved 70.37% and deferred 12.18%. With the
+final policy, retrying at the same limit solved 19.07% of
+the deferred requests and got 8.80% wrong. Across the whole
+batch this produced **72.69%**, ahead of **72.04%** with a
+single longer pass, using **11.54% less CPU and 6.81% less
+elapsed**. This compares two learning schedules on the same
+ungraded training workload. The only extra information at
+retry was what the solver had learned by answering the
+other requests, including possible relatives of the misses.
+
+| Attempts on the first pass and on misses | Solve | Wrong | 4+ | Covering pass | Solve on that pass | Change in points, paired 95% |
+|---|---:|---:|---:|---:|---:|---:|
+| 25k then 25k | 72.69% | 18.53% | 56.51% | 50k | 72.04% | +0.65 [0.06, 1.24] |
+| 25k then 50k | 73.44% | 18.92% | 57.58% | 62.5k | 72.58% | +0.86 [0.21, 1.54] |
+
+* Both gains held in every order with both clocks covered.
+  The longer retry saved 5.48% CPU and 2.79% elapsed, with
+  as little as 0.10% elapsed margin in one order. Against
+  75k it gained 0.54 points [−0.10, 1.20]. For the short
+  retry, 4+ gained 0.84 [−0.36, 2.10]. Wrong answers
+  increased from 18.40% to 18.53% [−0.35, 0.62 points].
+* Early arrivals gained 1.95 points [1.10, 2.83] against
+  50k. The second half lost 0.65 [−1.37, 0.06]. They had
+  already benefited from most of the learning by the time
+  they reached the solver. The split is by arrival in each
+  shuffle, keeping source groups together for uncertainty.
+* Of the new solves at the short retry, 64.34% used
+  learned functions. Removing the functions still got
+  72.40%. **Usage overstates necessity.** Their marginal
+  +0.29 points [−0.02, 0.62] missed the requirement.
+* This result differs from the earlier
+  [cheap fixed first pass](traced-self-paced-search.md#does-the-restart-saving-replicate).
+  Here the solver learns during the first pass too, and
+  the comparison matches whole-job cost. The client waits
+  until the end for some answers. These rates imply
+  neither better immediate service nor better transfer.
+
+Used the first passes from `ard00-short.json`,
+`ard10-short.json` and `ard20-short.json`. The fresh 50k
+passes reproduced the earlier longer passes. All returned
+programs passed visible replay. The frozen ungraded logger
+does not grade or count the retries in its score summary.
+The separate audits checked every missing ID and submission
+in the row files. See `launch/unfinished.py`, `ub-grid.json`,
+`ub-audit0.json`, `ub-audit1.json`, `ub-audit2.json`,
+`ub-results.json` and `launch/plot-teach-the-batch.py`.
+No dev or test.
+
+## Before isolating the benefit of later experience
+
+Keep the **same** first pass and queue. Some questions
+may simply need more search. For each deferred request,
+reconstruct the exact policy available at its arrival from
+the visible trajectory. Retry under that policy at 25k
+to verify deterministic failure, then at 50k and 75k.
+Compare to retrying at 25k and 50k with the final policy.
+The extra 25k for the old policy tests whether one could
+instead continue the first search for the total allowance.
+A fresh longer run has a different join reserve and search
+order, so it only approximates continuation.
+
+Predict a gain of at least half a point on the whole
+batch for final vs original at a 50k retry with a positive
+paired lower bound and a larger gain on early requests.
+Report the difference conditional on deferral too, as
+well as wrong submissions, 4+, learned calls and the
+sensitivity to extra work. If the original policy can
+recover the gain at the same attempts, prefer investigating
+how to allocate work over developing another learner.
+This is a mechanism test on the same mining streams,
+with no use of grades in search. No clock claim. Private
+prefix `ua` in the same directory.
