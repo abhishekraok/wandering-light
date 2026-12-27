@@ -59,3 +59,67 @@ different places, even more than once.
   execution and assembly. Register details before
   advancing. No dev or locked test. Prefix `lmx` in
   `checkpoints/learning-value-20261221/`.
+
+## Operations already predict many of the useful calculations
+
+**Keep the operation prices as the baseline.** Among
+novel correct programs the learned ranking hits 26.84%
+with four choices vs 28.45% for the existing prices.
+The ranking does better on longer tasks but missed both
+criteria. Skip the planned live test of hit prediction.
+
+| Correct programs | Available | Learned, first | Learned, four | By frequency, four | Cheapest, four |
+|---|---:|---:|---:|---:|---:|
+| All | 60.84% | 12.14% | 27.49% | 13.77% | 28.14% |
+| Absent in practice | 66.68% | 10.45% | 26.84% | 15.80% | 28.45% |
+| 4+ | 74.40% | 14.75% | 32.86% | 16.55% | 28.57% |
+| Found after 10k | 75.79% | 11.42% | 27.10% | 16.92% | 26.55% |
+| Both late and absent | 75.60% | 11.64% | 27.07% | 16.69% | 26.51% |
+
+Available means the learner's table includes a proper
+subtree with a computation and an input. For novelty
+expand local calls and put commutative children in a
+fixed order. Different expressions can still have the
+same meaning. The comparison can credit a prediction
+already buried inside a single cheap call. Checked
+independent expansion, no shared generating programs,
+all archived models and grading audits. See
+`launch/lmx.py`, `lmx-analysis.log` and
+`lmx-results.json`. 2026-12-26 Pacific.
+
+## Before measuring the price of the work predicted
+
+The best possible shortcut for an expensive computation
+may be worth more than several common cheap ones.
+Distinguish operations a new input could actually
+replace from ones already hidden inside an invention.
+Use the same archived predictions, training and folds.
+
+* Walk each correct answer **as searched**. At every
+  proper subtree boundary, expand definitions to match
+  each recipe. A matching subtree can cost just a
+  single read (3) instead of the sum of its original
+  operation prices and reads. Count every occurrence
+  but never add the savings from nested occurrences.
+  Divide total savings by that expression's total price,
+  reconstructed from the policy. This measures a change
+  in description length. Enumeration, discovery order,
+  backward steps and generalization could all change
+  in a live search.
+* Filter each ranking to type-compatible reads using
+  the direct parent of each input. Compare the same
+  rankings and a fourth, estimated savings. Multiply
+  the predicted probability by the price of the
+  standalone primitive expression less a read. This
+  ignores existing macro discounts. Use a fifth,
+  frequency times savings, as a control. Require
+  eligible recipes to involve an input, no access to
+  the answer at selection. Measure best four and the
+  possible savings with any recipes in the library.
+* For novel and for late answers require at least 5%
+  mean price savings and 20% **relative** improvement
+  over every control for the same learned rule.
+  Test estimated savings first, then learned probability.
+  If this passes try the actual extra inputs on tune.
+  No solve claim. See `lms` under the same directory.
+  2026-12-26 Pacific.
