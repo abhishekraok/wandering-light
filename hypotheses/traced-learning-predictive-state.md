@@ -359,3 +359,63 @@ well. See `launch/wap.py`, `wap-audit.log`,
 `launch/wapverify.py`, `wap-replay.log`,
 `wap-results.json` and `predictive-tests.log`.
 2026-12-27 Pacific.
+
+### Before choosing the continuation tests actively
+
+Can a learner decide which histories matter by
+finding examples that contradict its current
+model? The idea of expanding a table with evidence
+from a failed hypothesis comes from
+[Angluin on queries and counterexamples](https://www.sciencedirect.com/science/article/pii/0890540187900526).
+Here the hypothesis is a linear dynamical system
+with integer answers, and our checks are finite.
+
+* Use the earlier ungraded stack functions
+  and the [Python procedures](traced-learning-to-merge-answers.md#the-old-program-helps-on-python-procedures-too)
+  including lists, tuples, strings and bytes.
+  Freeze the populations before fitting. Use
+  the same symbol set and practice streams as
+  before, with the full set of possible ASCII
+  codes in the text generator. Keep the numeric
+  practice alphabet at −6 to 6. Use the same
+  rank limit and the public extraction code.
+* Compare the original full table with starting
+  small. For the full table use all singleton
+  symbols and the same sampling procedure for
+  the additional contexts. Start small with the
+  first two distinct symbols encountered in
+  practice, on both axes, plus the empty suffix.
+  Compare keeping that table fixed, adding all
+  prefixes and suffixes of each first failed
+  example, and adding those of a random practice
+  example of the same length instead. Limit
+  refinements to six. Skip duplicates. A zero
+  first column can be challenged as a constant
+  zero predictor. Stop on excess rank, missing
+  answers or an unchanged set of contexts.
+* Use identical checks on practice. Freeze any
+  model passing every prefix. On failure to
+  express a transition the prediction fails.
+  Count distinct sequence queries throughout
+  training including failed functions and
+  validation, with a fresh cache per teacher.
+  Charge the same full practice streams to each
+  method even if it can stop checking early.
+  Do not count test queries. On fresh streams
+  of length eight and 16 compare every answer
+  at the original scale and with integers up to
+  magnitude 50. Allow short probes for each
+  unfamiliar symbol. Compare the earlier learned
+  singleton updates on these same sequences.
+  Require complete reference coverage throughout
+  for each success.
+* I expect active corrections to save at least
+  25% of queries vs the full table with at most
+  a two point loss in each language. Look for
+  three points beyond adding random examples
+  on at least one language. If the small fixed
+  table suffices, prefer it. Measure extraction
+  separately from the ability to choose which
+  procedure to trust, and report any attrition
+  after passing practice. Prefix `wac`.
+  2026-12-27 Pacific.
