@@ -210,6 +210,10 @@ locked test closed.
    for price learning with more search. CPU falls 10.10%
    and elapsed 8.73%. Against handcrafted search at
    63.17%, the solve difference is uncertain.
+   [At the verified learner's cost](../hypotheses/traced-practice-horizon.md#more-search-narrows-the-gap-but-does-not-establish-a-match)
+   the ungraded solver reaches 76.59% vs 77.30% on
+   excluded training sources. The interval permits
+   a loss greater than half a point.
 3. [Extra examples](../hypotheses/traced-practising-on-new-inputs.md#disagreement-does-not-transfer-as-a-selection-rule)
    help a neural learner on excluded sources, but random
    examples work about as well. The original policy wins

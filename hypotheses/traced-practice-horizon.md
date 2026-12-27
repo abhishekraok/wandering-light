@@ -1112,3 +1112,54 @@ that can test programs on extra examples during practice.
   Only the short comparison in this study. No
   indexed search. No locked test. Prefix `chp`
   under `checkpoints/learning-value-20261221/`.
+
+## More search narrows the gap but does not establish a match
+
+![Ungraded learning against two teachers at their respective budgets](../reports/learning-value-20261221/cost-of-feedback.png)
+
+**Keep the single verified pass as the stronger short-budget
+reference when checks are available.** On excluded training
+sources the 25k ungraded learner can afford 600k against
+400k after a verified pass. It solves 76.59% vs 77.30%,
+−0.71 points [−1.72, +0.29]. This misses the lower bound
+of −0.50 required for a match. The interval includes zero.
+The systems differ in practice depth, optimizer, update
+schedule, initial prices, saved statistics and backward
+rules, so this does not isolate the value of grades.
+
+| Practice | Deployment | Solve | 4+ | Wrong | CPU s | Elapsed s |
+|---|---:|---:|---:|---:|---:|---:|
+| Verified once | 400k | 77.30% | 64.04% | 18.07% | 396.72 | 64.82 |
+| With corrections | 50k | 75.69% | 60.96% | 16.46% | 488.93 | 95.87 |
+| Ungraded | 400k | 76.42% | 62.22% | 18.48% | 298.22 | 45.44 |
+| Ungraded | 500k | 76.55% | 62.36% | 18.56% | 342.45 | 52.04 |
+| Ungraded | 600k | 76.59% | 62.41% | 18.72% | 379.83 | 57.63 |
+| Ungraded | 700k | 76.70% | 62.50% | 18.69% | 416.68 | 63.29 |
+| Ungraded | 800k | 76.73% | 62.50% | 18.77% | 452.99 | 68.46 |
+| Ungraded | 1M | 76.83% | 62.78% | 18.90% | 514.10 | 78.00 |
+| Ungraded | 2M | 77.07% | 63.25% | 19.11% | 878.31 | 131.73 |
+
+* At equal 400k the ungraded solver saves 24.83% CPU
+  and 29.91% elapsed, losing 0.88 points [−1.90, +0.15].
+  At 600k the savings are 4.26% and 11.10%. All orders
+  trail on solves. At 700k CPU exceeds the budget.
+  The first cap covering both clocks is 800k.
+* Against the corrected learner, 800k is affordable
+  and gains 1.04 points [0.00, 2.11]. The lower bound
+  is **exactly zero**. Wrong answers increase by 2.31
+  points [1.29, 3.33]. At 1M CPU exceeds the budget,
+  and 2M covers both clocks. The gain at 2M comes at
+  79.64% more CPU and 37.40% more elapsed.
+* Training and discovery charges come from the original
+  runs. Rechecked stage costs, model arrays, source
+  separation and all new grades. Deployments ran in
+  fresh processes, rotating the order. Timing repeats
+  use identical weights in each verified arm and
+  different practice shuffles for the ungraded learner.
+  Median and every-order rules select the same caps.
+  Intervals pair by generating program across orders.
+
+No follow-up on dev or locked test. Evidence under
+`checkpoints/learning-value-20261221/` in `launch/champ.py`,
+`chp-prepare.log`, `strong-baselines.log`, `chp-verified.json`
+and `audit-chpt*.json`. 2026-12-26 Pacific.

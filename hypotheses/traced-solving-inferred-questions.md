@@ -209,3 +209,41 @@ and grades. See `launch/{elemloops.py,elemloops_test.py,elemlive.py,elemgrid.py}
 `inferred-loops.log`, `elemt-results.json` and
 `audit-elemt.json` in the same directory. No dev or
 test. 2026-12-26 Pacific.
+
+## Changing the question loses to continuing the original search
+
+**Keep the original goal.** Asking a fresh question on
+a miss looked useful at the initial limit on tune.
+Giving the same solver twice the original attempts
+directly already matches or beats the best result,
+including 4+, with lower CPU and elapsed than those
+restarts. Even the shuffled choices match the best
+four-goal rate. No reason here to fit a goal selector.
+
+| Use of extra attempts | 10k | 4+ | Job CPU / elapsed | 50k | 4+ | Job CPU / elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| Stop | 71.82% | 59.29% | — | 74.91% | 66.37% | — |
+| One goal, new prices | 72.85% | 60.18% | +19.5% / +23.2% | 75.60% | 66.37% | +34.7% / +32.1% |
+| One goal, old prices | 72.51% | 59.29% | +15.1% / +17.2% | 75.60% | 66.37% | +31.2% / +29.3% |
+| Four goals, new prices | 72.51% | 59.29% | +21.6% / +22.6% | 75.95% | 67.26% | +34.9% / +33.6% |
+| Four shuffled goals | 72.51% | 59.29% | +39.6% / +32.5% | 75.95% | 67.26% | +39.4% / +35.1% |
+| Direct, double | 73.54% | 62.83% | +14.8% / +11.9% | 75.95% | 69.03% | +30.0% / +26.8% |
+| Direct, triple | 74.57% | 65.49% | +34.7% / +24.1% | 76.29% | 69.91% | +65.4% / +55.0% |
+
+The goal rows share one additional full allowance.
+The triple cap first covers both clocks for the two
+new-price candidates passing the initial solve screen.
+At 25% extra, or splitting across sixteen goals,
+none passes the initial screen. These are single
+timings with a shared trained policy and inverse menu.
+Disabled search reproduced the programs and attempts.
+Independent grades agree.
+
+The direct comparison stopped after the 10k audit when
+a missing newline joined the log reader and analysis
+commands. Reused the timed cells and completed the
+analysis and 50k comparison. See `launch/subsolve.py`,
+`new-goal-ss.log`, `ordinary-extensions.log`,
+`ordinary-remaining.log`, `ss{10,50}-proof.json`,
+`sse{10,50}-proof.json` and the corresponding audits
+in the same directory. No dev or test. 2026-12-26 Pacific.
