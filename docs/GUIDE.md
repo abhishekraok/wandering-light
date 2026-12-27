@@ -521,6 +521,8 @@ the returned program. Discovery excludes tune, non-training rows and
 the world-v3 dev manifest. Pass only the training side of each fold
 to the discovery command when testing transfer.
 
+#### Scheduling forward and backward work
+
 For [delays based on the first possible use](../hypotheses/traced-refining-examples.md#the-price-of-using-a-value-predicts-when-to-finish-evaluating-it),
 add `--delay-by-type` with `--lazy` during practice
 and deployment, or use
@@ -1344,6 +1346,8 @@ for a historical replay.
 | [Public solver with unnamed components](../hypotheses/traced-learning-from-callers.md#the-public-repair-solver-saves-both-time-and-errors) | `clx-frozen.json`, `clx-transfer.json` | `clxgrid.py`, `clxjob.py`, `clxcheck.py` |
 | [Pricing from shorter explanations](../hypotheses/traced-recoding-solutions.md#shorter-lessons-do-not-improve-the-next-search) | `eqb-report.json` | `paying-for-short-expressions.sh`, `eqbentry.py`, `eqbgrid.py` |
 | [One change to a previous solution](../hypotheses/traced-recombining-solutions.md#even-arbitrary-input-reassignment-leaves-new-combinations) | `rpa-report.json`, `rpb-report.json` | `rpaanalyze.py`, `rpbanalyze.py` |
+| [First-use scheduling](../hypotheses/traced-refining-examples.md#longer-search-still-fits-with-the-original-stopping-rule) | `tla-report.json`, `tlb-report.json`, `tld-report.json`, `tlq-report.json` | `tlagrid.py`, `tlbgrid.py`, `tldgrid.py`, `tlqgrid.py` |
+| [Depending on two learned functions](../hypotheses/traced-need-for-an-invention.md#a-solution-needed-two-functions-learned-from-different-sources) | `nej-pairs.json` | `nej.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

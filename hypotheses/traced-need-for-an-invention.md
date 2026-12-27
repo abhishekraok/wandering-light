@@ -229,3 +229,82 @@ practice provided no example of their joint use.
   co-use from frequent substitution. No training,
   timing, dev or locked test. Prefix `nej`.
   2026-12-27 Pacific.
+
+## A solution needed two functions learned from different sources
+
+![The two calls together lead to a different answer on fresh input](../reports/learning-value-20261221/two-separate-skills.png)
+
+**Yes, occasionally.** A new request needed the
+remainder when the sum of a list is divided by
+one less than its length. One learned function
+computed `length(xs) − 1`, another `sum(xs) mod n`.
+No training source provided both patterns in any
+submitted practice solutions, even pooling the
+three orders.
+
+Removing either function separately changed the
+first answer to `length(xs) − 3`. Both explanations
+fit every visible example. They agree on
+`[1, 2, 3, 4]` but the latter returns 1 instead of
+0 on a new list of the same length whose sum is
+divisible by three. The same wrong solution also
+arrived first with 25% extra proposals. Both
+matched removals preserved the original actions.
+See `kodcode-Taco_34787_C@7`, first order,
+`kmp02-split.json` and `nei-fold2.json`.
+
+| Requirement on a correct answer using multiple inventions | 125k | 25% more after removal |
+|---|---:|---:|
+| Removing either member of a pair separately loses the solve | 5.47% [2.21%, 9.45%] | 3.98% [1.06%, 7.65%] |
+| Also learned from disjoint sources in that order | 3.98% [1.32%, 7.32%] | 2.99% [0.55%, 6.02%] |
+| Still disjoint when pooling every order | **3.48% [0.99%, 6.70%]** | **2.49% [0.46%, 5.36%]** |
+
+Only 4.33% of correct answers used multiple
+distinct learned calls. Within these, 40.80%
+combined patterns from disjoint sources under
+the pooled definition. Needing both was much
+rarer. The strictest row covers **0.11% [0.03%,
+0.22%] of all requests**, or 0.08% [0.02%, 0.18%]
+with extra search. All orders contribute. For
+the single-order definition the corresponding
+rates are 0.13% and 0.10%.
+
+Each answer counts once, even with multiple
+qualifying pairs. Both matched deletions must
+preserve success. Intervals resample source
+programs with all orders together. The patterns
+use the learner's typed operations after expanding
+earlier inventions. Other programs could express
+the same functions. This is evidence that search
+can combine separately acquired skills. Conditioning
+on original success leaves open how often such
+combinations cause mistakes. See `launch/nej.py`,
+`nej-evidence.log`, `nej-pairs.json` and
+`launch/plot-two-separate-skills.py`.
+2026-12-27 Pacific.
+
+### Do useful combinations outweigh the mistakes?
+
+Include initially wrong answers. Keep the full
+solver fixed and select every submission using
+a pair with disjoint sources even after pooling
+orders. Count each distinct member of these pairs
+once in the answer. Compare success after removing
+that member versus its matched unused function,
+averaging first within each answer. Reuse the
+archived interventions, including the extra-search
+condition. Report coverage, error and missing answer
+rates, and how often deleting either part of a pair
+separately repairs an initially wrong submission
+while both matched removals leave it wrong.
+
+Predict positive average benefit to the used
+functions, but substantial uncertainty after
+grouping by source. If the 125k effect has a
+positive lower 95% bound, test both deletions at
+once. Otherwise limit the claim to individual
+examples and report the uncertainty. This is
+conditional on the choice made by the original
+solver. It does not measure a rule for deleting
+functions before search. Training only. Prefix
+`nek`. 2026-12-27 Pacific.

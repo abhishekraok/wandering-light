@@ -1073,3 +1073,107 @@ along with the same savings and accuracy criteria.
 Use the smaller of the two public caps if both
 extend the previous limit. Prefix `tlq`.
 2026-12-27 Pacific.
+
+## Longer search still fits with the original stopping rule
+
+![Price of first use and solve rate under the full job budget](../reports/learning-value-20261221/price-of-first-use.png)
+
+**Keep 125k attempts for the same answers at
+10.81% less CPU and 8.34% less elapsed.** For a
+longer search, 150k fits in both public comparisons
+and the pilot. Here it saves 6.15% CPU and 4.39%
+elapsed. Every practice order fits. In contrast
+175k missed the elapsed limit by 0.29% here.
+
+| Public search | Solved | 4+ | Wrong | CPU s | Elapsed s |
+|---|---:|---:|---:|---:|---:|
+| Common delay 125k | 75.45% | 60.53% | 17.81% | 163.35 | 26.33 |
+| By type 125k | 75.45% | 60.53% | 17.81% | 145.69 | 24.14 |
+| By type 150k | 75.68% | 60.91% | 17.91% | 153.30 | 25.18 |
+| By type 175k, over | 75.81% | 61.19% | 17.96% | 161.78 | 26.41 |
+
+The service completed the audit after the terminal
+disconnected. The decisions reproduce at the same limits,
+including comparisons with the initial public
+code. The gained 0.23 points [0.10, 0.37] are
+on the same held-out training sources as before.
+Repeating the timings does not give additional
+independent evidence about the solve rate.
+
+See [the option](../docs/GUIDE.md#scheduling-forward-and-backward-work),
+`launch/tlqgrid.py`, `checking-budget-stops.log`,
+`tlq-frozen.json`, `tlq-report.json` and
+`launch/plot-price-of-first-use.py`.
+2026-12-27 Pacific.
+
+### Before transferring the chosen deployment limit
+
+Keep ungraded practice at 25k. Use the same
+three orders on the complete practice split and
+a fresh process per deployment on traced dev.
+Use the public schedule in both phases. Retain
+the 10% backward reserve and refinement, call
+caching and lifted vocabulary. Reproduce common
+delay at 125k and compare the chosen schedule at
+125k and **150k**. Check that the 125k decision
+and grade records match the archive. Audit every
+submission. Keep the locked test closed.
+
+* Primary comparison with 125k common delay.
+  Predict identical answers for the same attempts,
+  then higher solve at 150k with both clocks covered
+  for the full job. Require a positive lower bound
+  for an accuracy claim. Report order sensitivity,
+  4+, and changes to incorrect submissions even
+  if the budgets fail.
+* Give the same improvement to all controls.
+  Compare with learning prices without functions,
+  fixed handwritten search, and uniform prices
+  with learned backward rules. Start with 125k and
+  150k, then use successive larger limits among
+  150k, 175k, 200k, 250k, 300k, 400k, 500k, 600k,
+  800k, 1M, 1.5M, 2M. Record the first limit
+  covering both medians and the first covering
+  both medians and every order before examining
+  grades. Predict higher solves than prices alone,
+  with a positive lower bound. Pair by source
+  across orders. This is a frozen follow-up on
+  familiar dev data. Prefix `tle`.
+  2026-12-27 Pacific.
+
+### Why do the learned prices save execution?
+
+Does the speedup need prices that depend on the
+particular request? A fixed price for every basic
+operation makes the cheapest integer and list
+consumers tie. The ordinary schedule is then
+already tight. With a learned policy a single
+cheap command might cause the ordinary schedule
+to evaluate many values it cannot use.
+
+* Freeze the ungraded fit `cpr0-25000.npz`, including
+  the learned functions. Test four price policies
+  on training tune at 100k. Use equal basic prices,
+  the original manual basic prices, learned global
+  frequencies, and full request-dependent pricing.
+  Keep the learned word defaults in both fixed
+  menus. In every case use the same lifted operations,
+  inverse rules, 10% joins, refinement and call cache.
+  Rotate paired schedules over three repetitions and
+  audit answers. Compare attempts, decisions and VM
+  executions within each policy. Report solver CPU
+  and full deployment clocks separately. The same
+  training is sunk for all.
+* Predict no change to executions for equal basic
+  prices. Expect at least 5 percentage points more
+  execution savings with the full model than with
+  either manual or global prices. Reconstruct the
+  earliest permitted use of each type per request.
+  Check that when neither delay increases, execution
+  counts are unchanged. Group requests by the
+  increase, weighting by the work of the original
+  schedule. Policies also change which programs
+  get tried. Compare savings within each policy,
+  with no inference that a wider spread of prices
+  is itself a good learning objective. Training
+  only. Prefix `tlm`. 2026-12-27 Pacific.

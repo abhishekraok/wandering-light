@@ -154,6 +154,12 @@ sources the [verified pass](../hypotheses/traced-refining-examples.md#the-verifi
 also saves 12.33% CPU and 11.28% elapsed at 400k.
 Extending to 500k there did not buy more solves.
 
+A [further delay based on learned prices](../hypotheses/traced-refining-examples.md#longer-search-still-fits-with-the-original-stopping-rule)
+saves 10.81% CPU and 8.34% elapsed at 125k on
+excluded training groups. It pays for 150k there,
+raising 75.45% to 75.68%. At 175k the timing
+margin changes sign across repeats.
+
 1. **How long should a problem wait?**
    [Keep the evaluations of functions on old inputs](../hypotheses/traced-unfinished-requests.md#public-retry-reproduces-the-decisions-and-pays-its-way)
    when learning from a queue. Retrying with the
@@ -256,7 +262,12 @@ Extending to 500k there did not buy more solves.
    cost a solve in 8.22% of tests on correct
    answers, compared to 0.00% for a similar
    unused function. Most lost solves involved
-   composition. [Counting parent operations](../hypotheses/traced-need-for-an-invention.md#predicting-the-loss-from-practice-alone)
+   composition. [Two separately acquired functions](../hypotheses/traced-need-for-an-invention.md#a-solution-needed-two-functions-learned-from-different-sources)
+   were each needed on the same request in 0.11%
+   of all cases. Removing either one changed a
+   correct solution to a wrong one even though
+   removing either matched alternative preserved it.
+   [Counting parent operations](../hypotheses/traced-need-for-an-invention.md#predicting-the-loss-from-practice-alone)
    during practice did not reliably improve on
    compression as a way to anticipate those losses.
    [Teaching the shortest explanation discovered in the same search](../hypotheses/traced-recoding-solutions.md#shorter-lessons-do-not-improve-the-next-search)
