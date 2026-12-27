@@ -59,3 +59,51 @@ Neither measures information gain directly.
   error detector still needs a test on later requests.
   Prefix `qax` in `checkpoints/learning-value-20261221/`
   in the main checkout. 2026-12-27 Pacific.
+
+### Before trying a single answer during practice
+
+If a single question passes the detection test above,
+teach on the training mining split and check subsequent
+performance on training tune. Start at 25k per practice
+request, growing functions and learning prices. Keep
+the original visible pairs for estimating the policy
+context. Apply the intervention while solving each
+request. Never send a solution program or the
+correctness of a new fit back to the pupil after
+spending its one question.
+
+* Compare no teacher, asking a uniformly random
+  question **after** finding a program, asking it
+  **before** starting, using it only to discard wrong
+  answers, and accepting corrections until the answer
+  passes every additional check. For the last method,
+  count distinct labels actually consulted, including
+  labels of correct proposals. For every correction,
+  restart with the extra pair and only the remaining
+  attempts. Stop if those run out. Keep the original
+  policy for this task. The random choice is seeded by
+  order and request. If novelty passes, add the best
+  qualifying chooser to the after-fit comparison.
+* Measure the cost of asking, including loading
+  the private training pool in the arms that use it.
+  Audit each request and all the replies separately
+  after the practice runs. Verify every learned policy.
+  Read the fraction of available training labels
+  requested, the share of practice with a correct
+  example to learn from, and solves on training tune
+  at 100k (primary) and 10k. Measure wrong answers
+  too. Fresh timing in each cell. No GPU or network
+  query.
+* I expect asking after finding a program to save
+  over 75% of labels compared with full checking,
+  to gain at least five points of correct practice
+  answers over no teacher and to retain at least 75%
+  of the increase in correct answers from full
+  checking. Consider an excluded-source comparison
+  for transfer if it also gains 0.50 points or more
+  over no teacher at 100k, with a gain on 4+ and a
+  positive change at 10k. Compare against the controls
+  before crediting interaction. If it fails on transfer,
+  consider a direct test of the efficiency of teaching
+  the current requests. Prefix `qal` in the same
+  directory. 2026-12-27 Pacific.
