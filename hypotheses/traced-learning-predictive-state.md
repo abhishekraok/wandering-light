@@ -1316,3 +1316,17 @@ from undoing as uncertain on this mix. Compare
 the strongest control honestly, even one that
 also paid for learning. Prefix `wsf`.
 2026-12-27 Pacific.
+
+### Public edit interface matches the learned transitions
+
+The [editor](../experiments/traced_fragments/predictive_edits.py)
+made the same eligibility decisions, found the same
+common starting rows and gave the same inverses
+entry by entry as rational numbers. Every replacement
+on new synchronized and independently positioned
+edits agreed with restarting, including the full
+internal state. Answers matched the original
+procedures. Also checked singleton replacement and
+the [example](../docs/GUIDE.md#update-an-answer-after-a-replacement).
+See `launch/wepub.py`, `wepub-check.log` and
+`wepub-results.json`. 2026-12-27 Pacific.

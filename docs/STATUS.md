@@ -308,7 +308,11 @@ reproduced the archived programs and grades.
    [cost time](../hypotheses/traced-learning-predictive-state.md#smaller-rational-state-costs-more-on-both-clocks)
    in the same engine. [Integer coordinates](../hypotheses/traced-learning-predictive-state.md#integer-coordinates-avoid-division-with-more-terms)
    narrowed the gap. Use independent states for
-   speed on this workload.
+   speed on this workload. The learner can
+   [undo an old input](../hypotheses/traced-learning-predictive-state.md#some-edits-need-no-history)
+   in 44.35% of routines. [Updating only those](../hypotheses/traced-learning-predictive-state.md#undoing-the-old-item-is-cheaper-than-a-restart)
+   saves 24.73% CPU and 24.55% elapsed against
+   restarting them. [Edit example](GUIDE.md#update-an-answer-after-a-replacement).
    [Runnable example](GUIDE.md#learn-to-predict-continuations).
 
 Use training-only tune for screening. For claims, pair

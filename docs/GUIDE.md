@@ -1072,6 +1072,49 @@ outputs. It can still succeed where an original
 machine rejects a fractional auxiliary coordinate
 that was dropped during sharing.
 
+#### Update an answer after a replacement
+
+[Some learned machines can undo earlier items](../hypotheses/traced-learning-predictive-state.md#some-edits-need-no-history).
+This example infers updates from the answers of
+an existing procedure and checks whether these
+updates have a common start, commute and can be
+inverted. Run from the `wandering-light` root.
+
+```bash
+uv run python - <<'PY'
+from experiments.traced_fragments.predictive import identify
+from experiments.traced_fragments.predictive_edits import reversible
+
+def answers(rows):
+    return [sum(row) ** 2 for row in rows]
+
+alphabet = [0, 1, -1, 2, -2]
+tests = [(x,) for x in alphabet]
+basis = identify(answers, tests, [(), *tests])
+machine = basis.compile(alphabet, basis.responses(answers, alphabet))
+editor = reversible(machine)
+assert editor is not None
+left = editor.start([2, 0])
+right = editor.start([-2, 0])
+assert left[0] == right[0] == 4
+print(editor.replace(left, 0, 1)[0], editor.replace(right, 0, 1)[0])
+PY
+```
+
+This prints `9 1`. Keep the returned state for
+the next edit. Its first coordinate is the
+answer. You must supply the actual old value.
+The machine keeps no positions and cannot check
+that the value is present. `reversible` returns
+`None` if the algebraic test fails. An unavailable
+symbol or a nonintegral final state fails the edit.
+
+The certificate concerns the linear model in
+rational arithmetic. A separate comparison to
+the original procedure still matters. A successful
+edit does not check integrality at intermediate
+positions of the edited input.
+
 #### Resume the traced learning experiments
 
 The [future work list](STATUS.md#future-work) links the predictions
@@ -1165,6 +1208,7 @@ for a historical replay.
 | [Checking transfer to Python and fixed statistics](../hypotheses/traced-learning-predictive-state.md#simple-statistics-explain-the-entire-python-transfer) | `wsz-frozen.json`, `wsz-results.json`, `wsq-results.json`, `wsp-results.json` | `wszt.py`, `wszcheck.py`, `wsq.py`, `wsp.py` |
 | [Timing shared states](../hypotheses/traced-learning-predictive-state.md#smaller-rational-state-costs-more-on-both-clocks) | `wsb-results.json`, `time-shared-state.log` | `wsbjob.py`, `wsbgrid.py`, `shared_fast.py` |
 | [Replacing fractions with integer coordinates](../hypotheses/traced-learning-predictive-state.md#integer-coordinates-avoid-division-with-more-terms) | `wsi-results.json`, `wsj-results.json` | `wshull.py`, `wsi.py`, `wsjjob.py`, `wsjgrid.py` |
+| [Discovering and checking reversible edits](../hypotheses/traced-learning-predictive-state.md#some-edits-need-no-history) | `wse-results.json`, `wst-results.json`, `wepub-results.json` | `wsedit.py`, `wse.py`, `wstjob.py`, `wstgrid.py`, `edit_fast.py`, `wepub.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
