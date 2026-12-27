@@ -443,3 +443,58 @@ by writing down extra arithmetic summaries?
   computing the summaries.
 
 Prefix `wne`. 2026-12-27 Pacific.
+
+## Simple arithmetic accounts for all transfer to Python
+
+![Comparing recovery with the same number of summaries](../reports/learning-value-20261221/which-summaries-travel.png)
+
+**Learned summaries add something on stack, with
+no clear case for them across machines.** With the
+same number of summaries, fixed plus learned beat
+the extra arithmetic by 7.26 points on the stack
+procedures. Extra arithmetic alone covered every
+Python procedure the combined bank could recover.
+It found additional ones in both domains.
+
+| Source of quantities | Stack | Python numbers | Python text |
+|---|---:|---:|---:|
+| Fixed | 28.23% | 30.16% | 25.00% |
+| Learned | 35.75% | 47.62% | 43.75% |
+| Fixed plus learned | 45.16% | 47.62% | 46.88% |
+| Same size, arithmetic on fixed summaries | 37.90% | 55.56% | 51.56% |
+| Same size, random fixed compositions | 32.80% | 40.21% | 38.54% |
+| All the fixed transformations | 40.32% | 55.56% | 51.56% |
+
+| Distinct arithmetic candidates vs fixed plus learned | Stack | Python numbers | Python text |
+|---|---:|---:|---:|
+| Same size, arithmetic | 75.09% | 79.69% | 80.39% |
+| Same size, random | 85.25% | 83.95% | 84.15% |
+| All the fixed transformations | 379.03% | 198.49% | 199.93% |
+
+* On stack, fixed plus learned exclusively recovered
+  12.10% of teachers against 4.84% exclusive to the
+  same size arithmetic control. Even uncapped, the
+  corresponding figures were 10.48% and 5.65%.
+  The joint bank recovered 0.27 percentage points
+  less than before with the same proposals on new
+  test streams. Agreement on short examples does
+  not imply the computation will always work.
+* The fixed transformations include rounding, shifts,
+  small multiples and divisors, squaring, absolute
+  value and remainders. Random selection draws from
+  one-step compositions of the original fixed features.
+  Every bank can use a final arithmetic operation.
+  Questions and raw features for arithmetic composition
+  come from the same panels as the previous test.
+  The original fitted expressions matched exactly.
+* These banks take different amounts of time and
+  memory to prepare. No claim of equal compute.
+  Future comparisons should include arithmetic
+  expansion as a minimum control. A useful learned
+  library would have to earn its cost in the new
+  environment.
+
+See `launch/wne.py`, `launch/wnecheck.py`,
+`wne-frozen.json`, `wne-results.json`,
+`wne-freeze.log` and `wne-validate.log`.
+2026-12-27 Pacific.

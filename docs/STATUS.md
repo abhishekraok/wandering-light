@@ -324,8 +324,12 @@ reproduced the archived programs and grades.
    on both clocks against the originals. [One arithmetic operation](../hypotheses/traced-learning-to-read-answers.md#an-extra-arithmetic-instruction-helps-but-early-acceptance-fails)
    on old answers recovered 36.02% of withheld
    procedures, against 28.23% with fixed features.
-   Active questions helped identify a fit cheaply.
-   Check it separately before accepting it.
+   [Active questioning](../hypotheses/traced-learning-to-read-answers.md#extra-checks-help-but-random-identification-remains-safer)
+   saved queries but also accepted more errors.
+   [Matching feature counts](../hypotheses/traced-learning-to-read-answers.md#simple-arithmetic-accounts-for-all-transfer-to-python)
+   left a gain on stack, 37.90% to 45.16%, but fixed
+   arithmetic covered every Python recovery.
+   Test the cost of building a library in the new domain.
    [Edit example](GUIDE.md#update-an-answer-after-a-replacement).
    [Runnable example](GUIDE.md#learn-to-predict-continuations).
 
