@@ -264,3 +264,38 @@ so far. Remember it from then on.
   considering integration. No dev or locked test.
   Prefix `ond` in `checkpoints/learning-value-20261221/`.
   2026-12-26 Pacific.
+
+## Demand saves calls, coarse equality loses answers
+
+At 100k, starting with three examples saved **8.51%
+of actual executions**, 4.86% of CPU and 3.50% of
+elapsed time. Every submitted program and grade
+matched the original at both limits. Attempts changed
+on 28.18% of requests at 100k. A delayed failure can
+let an expression generate work before its invalid
+operand is discovered. **Stop** before the excluded
+groups. No option saved 8% on both clocks.
+
+| Initial examples | Solve at 10k | Solve at 100k | 4+ at 100k | Executions | Job CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| Original | 67.70% | 72.16% | 61.95% | — | — | — |
+| All, new implementation | 67.70% | 72.16% | 61.95% | 0.00% | +0.42% | +2.12% |
+| Two | 67.70% | 72.16% | 61.95% | −10.42% | +4.85% | +2.46% |
+| Three | 67.70% | 72.16% | 61.95% | −8.51% | −4.86% | −3.50% |
+| Four | 67.70% | 72.16% | 61.95% | −6.52% | −4.12% | −2.36% |
+| Merge on first two | 55.67% | 62.20% | 47.79% | +31.50% | +8.40% | +1.96% |
+
+Costs at 100k relative to original, median across
+three rotations of the full deployment on training
+tune. Starting with fewer examples increases the need
+for recursive calls and collision checks. In the
+three-example case, 0.52% of newly demanded values
+failed. Merging on two examples loses nearly ten points
+despite verifying final answers on every example.
+
+The all-example control matched the original decisions,
+search paths, attempts and executions. Independent
+grades agree. See `launch/ond-src/`,
+`launch/ondentry.py`, `launch/ondgrid.py`,
+`demand-more-values.log`, `ond-tune.json` and
+`audit-ond*.json`. 2026-12-26 Pacific.

@@ -671,3 +671,44 @@ grades independently. See `launch/constituents-src/`,
 `memo-results.json`, `memoprofileb*.json` and
 `audit-memo*.json` under `checkpoints/learning-value-20261221/`.
 2026-12-26 Pacific.
+
+## Before keeping one identity for a value across successive requests
+
+The [earlier cross-request cache](#executing-fewer-instructions-costs-more-cpu-2026-12-25-pacific)
+paid to translate values in and out of each search.
+The [queue](traced-unfinished-requests.md#public-retry-reproduces-the-decisions-and-pays-its-way)
+now lets us keep a single dictionary of values and
+evaluations. Can even **unrelated** calls benefit from
+earlier searches if they share this representation?
+
+* As a pilot on training tune, use the ungraded 25k
+  solver with its own inverse rules, lazy evaluation,
+  the usual inner cache and 10% joins. Keep the
+  policy frozen. For each worker, carry across requests
+  only the interned values and results of pure functions
+  of those values keyed by operation and operands.
+  Discard the chart, nested cache, pending expressions,
+  inverse calls and costs after each question. No
+  access to previous answers or grades.
+* Start a new dictionary after 4 MiB or 16 MiB
+  of retained state between questions. This is a
+  soft cap and can be exceeded within a question.
+  Keep the existing entry limit. Compare with fresh
+  memory every time, freeing or clearing all tables,
+  and with production search. Measure reuse, peak
+  memory per worker, CPU and elapsed at 10k and 100k.
+  Verify every attempted solution and exact equality
+  of answers, paths, attempts, charges for proposals
+  and grades. Execution counts can change.
+* Expect cheaper queries without key translation
+  to help at 10k. Interleave three rotations at each
+  budget, new processes, no change to task dispatch.
+  Require 5% lower median CPU and elapsed than ordinary
+  search at a budget and no slowdown above 3% on
+  either clock at the other budget to proceed to
+  independent groups. Prefer smaller memory if both
+  qualify. If the dictionary turns over too quickly
+  to see repeated work, look at sharing between
+  questions predicted to have similar solutions.
+  Prefix `chs` in `checkpoints/learning-value-20261221/`.
+  2026-12-26 Pacific.

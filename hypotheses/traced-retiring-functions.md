@@ -211,3 +211,23 @@ Otherwise investigate the cost of changing probabilities
 before trying to learn what to remove. Inspect returned
 paths only. Another expression could still compute
 the same function.
+
+## Every lost answer used a removed action
+
+At 100k, **100% of regressions** in every comparison
+had a removed operation in the earlier correct answer.
+For swap vs addition, the selected programs invoked
+an unused primitive directly on 2.41% of requests.
+They solved 2.06% of all requests with one and lost
+1.37% after the operation was removed. No new solves
+compensated. The shorter search lost just 0.34% and
+those losses also involved a removed action.
+
+An operation can be absent from every submitted
+practice program and still useful for composing
+something new. Avoid treating nonuse as evidence
+that the solver has learned a substitute.
+This checks paths on training tune, without ruling out
+a different or more expensive equivalent program.
+See `launch/swd.py`, `swd-analysis.log` and
+`swd-results.json` in the same directory.
