@@ -235,8 +235,12 @@ the difference becomes uncertain.
 
 **On traced dev, one practice pass and a longer search
 raise 65.00% to 67.50%**, +2.50 points [0.49, 4.66] by
-source. This saves 5.40% CPU and 21.71% elapsed including
+source. With [both scheduling options on each side](../hypotheses/traced-refining-examples.md#one-pass-still-wins-the-short-job-with-the-same-scheduler)
+this saves **7.69% CPU and 25.36% elapsed** including
 training, compared to the corrected student at 50k.
+The savings cover one such deployment. A second at
+the same limits would exceed the CPU budget.
+[Figure](../reports/learning-value-20261221/same-scheduler-dev.png)
 With both learners at 50k the single pass scores 63.50%.
 Spending the savings on 400k deployment raises solves on
 4+ steps from 39.33% to 43.67% relative to the corrected

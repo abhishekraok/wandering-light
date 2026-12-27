@@ -127,10 +127,14 @@ The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16
 **Start from the cost of a complete job.** For a single
 traced dev deployment the [verified pass](../hypotheses/traced-counterexample-teacher.md#reinvesting-practice-savings-on-traced-dev)
 reaches 67.50% at the short reference budget.
+[At the same scheduler settings](../hypotheses/traced-refining-examples.md#one-pass-still-wins-the-short-job-with-the-same-scheduler)
+it beats corrected practice at 65.00% with
+7.69% less CPU and 25.36% less elapsed. Wrong
+answers rise from 17.17% to 22.33%. A second
+similar deployment would use up the CPU saving.
 [Using both scheduling options](../hypotheses/traced-refining-examples.md#the-verified-learner-keeps-6750-on-dev-at-lower-cost)
 saves 18.17% CPU and 15.41% elapsed with the
-same decisions. For repeated
-use or long searches compare to the [corrected learner](../hypotheses/traced-counterexample-teacher.md#what-changes-with-a-long-deployment-budget)
+same decisions. For repeated use or long searches compare to the [corrected learner](../hypotheses/traced-counterexample-teacher.md#what-changes-with-a-long-deployment-budget)
 at 69.50%. For learning from visible requests alone use
 [25k practice and 100k deployment](../hypotheses/traced-practice-horizon.md#functions-help-a-learner-trained-from-requests-alone-on-dev)
 at 64.50% with the cheaper index, or [extend to 125k](../hypotheses/traced-refining-examples.md#cheaper-backward-requests-also-transfer-to-dev)

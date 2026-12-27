@@ -66,13 +66,12 @@ what the new actions buy.
 When training must pay for itself on a short workload,
 [a single practice pass](hypotheses/traced-counterexample-teacher.md#reinvesting-practice-savings-on-traced-dev)
 leaves more time for new problems. At a smaller budget this
-raises solves from **65.00% to 67.50%** while saving 5.40%
-CPU and 21.71% elapsed time. The solver attempts more answers
-and also makes more mistakes. With a longer search, the
-corrected learner remains the best measured at **69.50%**.
-[Waiting until a result is needed](hypotheses/traced-refining-examples.md#the-verified-learner-keeps-6750-on-dev-at-lower-cost)
-saves 18.17% CPU and 15.41% elapsed on the single-pass
-job, preserving every answer.
+raises solves from **65.00% to 67.50%**. With [the same
+scheduler on both sides](hypotheses/traced-refining-examples.md#one-pass-still-wins-the-short-job-with-the-same-scheduler),
+it saves 7.69% CPU and 25.36% elapsed time. Wrong answers
+rise from 17.17% to 22.33% as fewer requests go unanswered.
+With a longer search, the corrected learner remains the
+best measured at **69.50%**.
 
 A solver can also learn from [visible examples
 alone](hypotheses/traced-refining-examples.md#cheaper-backward-requests-also-transfer-to-dev).

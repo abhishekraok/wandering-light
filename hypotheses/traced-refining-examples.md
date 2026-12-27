@@ -1529,3 +1529,52 @@ new deployment limits or accuracy selection.
   no longer fits, say so. No extrapolation
   to a different deployment cap. No locked
   test. Prefix `tlw`. 2026-12-27 Pacific.
+
+## One pass still wins the short job with the same scheduler
+
+![Full job times and outcomes for both learners on dev](../reports/learning-value-20261221/same-scheduler-dev.png)
+
+**For one short deployment use a single verified
+pass.** Solve rate rose by 2.50 points [0.49,
+4.66] with 7.69% less CPU and 25.36% less elapsed
+than the corrected learner. On 4+ the improvement
+was 4.33 points [1.37, 7.64]. These reproduce the
+[original comparison](traced-counterexample-teacher.md#reinvesting-practice-savings-on-traced-dev)
+with the new scheduling options on both sides.
+Every fitted policy, practice decision, deployment
+program, attempt total and grade agreed.
+
+| Practice and deployment | Solved | 4+ | Wrong | No answer | CPU s | Elapsed s |
+|---|---:|---:|---:|---:|---:|---:|
+| Corrected, 50k | 65.00% | 39.33% | 17.17% | 17.83% | 198.63 | 38.30 |
+| One pass, 400k | 67.50% | 43.67% | 22.33% | 10.17% | 183.35 | 28.58 |
+
+**This trade is for solve rate.** Wrong answers
+rose by 5.17 points [2.60, 7.79], or 9.67 points
+[5.32, 14.06] on 4+. When wrong answers carry a
+penalty, see the [decision study](traced-agreement-across-searches.md#a-frozen-rule-avoids-errors-on-dev-at-a-cost-in-solves).
+Intervals are paired by source. Each learner paid
+for its own search, fitting, corrections and
+grading. Savings ranged from 7.17% to 7.69% CPU
+and 24.79% to 25.40% elapsed across repetitions.
+
+| Time component | Corrected CPU s | One pass CPU s | Corrected elapsed s | One pass elapsed s |
+|---|---:|---:|---:|---:|
+| Practice with fitting | 173.23 | 81.74 | 34.71 | 14.99 |
+| Deployment | 25.09 | 101.61 | 3.59 | 13.65 |
+
+Each entry is a median. The medians of the jobs
+can differ from sums of component medians. The
+practice saving covers about **1.20 deployments**
+of extra search on CPU and **1.96** on elapsed.
+With these limits, even a second comparable
+deployment would exceed the corrected learner's
+CPU budget at the observed rates. Shorten the
+search again or compare to longer practice before
+reusing the fit. This is a projection. The
+[longer indexed search](traced-counterexample-teacher.md#what-changes-with-a-long-deployment-budget)
+is a different comparison.
+
+See `launch/tlwgrid.py`, `same-scheduler-short-practice.log`,
+`tlw-verified.json` and `launch/plot-same-scheduler-dev.py`.
+2026-12-27 Pacific.

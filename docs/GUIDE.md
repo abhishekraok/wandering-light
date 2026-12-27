@@ -260,6 +260,33 @@ The first price-only limit covering both clocks was
 500k. Fixed search needed 1.25M. Keep the learner
 with functions at 400k.
 
+For the [short comparison with identical scheduling](../hypotheses/traced-refining-examples.md#one-pass-still-wins-the-short-job-with-the-same-scheduler),
+run the one-pass recipe with both options as above. Use
+the following corrected control with the same variables
+from the wandering-light root. The first two stages use
+forward search. Only the last stage asks for corrections.
+
+```bash
+fast=(--lazy --cache-calls --delay-by-type)
+backward=(--lift --joins .1 --refine-joins)
+fragment_run run "$train" "$out/first.json" --slice mine --attempts 50000 "${fast[@]}"
+fragment_run policy "$train" "$out/first.npz" "$out/first.rows.jsonl"
+fragment_run run "$train" "$out/second.json" --slice mine --attempts 100000 \
+  "${fast[@]}" --model "$out/first.npz" --skip-solved "$out/first.rows.jsonl"
+harvest=("$out/first.rows.jsonl" "$out/second.rows.jsonl")
+fragment_run policy "$train" "$out/learned-calls.npz" "${harvest[@]}" --library-size 96
+fragment_run run "$train" "$out/third.json" --slice mine --attempts 100000 \
+  "${fast[@]}" "${backward[@]}" --counterexamples --model "$out/learned-calls.npz" \
+  --skip-solved "${harvest[@]}"
+fragment_run policy "$train" "$out/corrected.npz" "${harvest[@]}" --library-size 96 \
+  --lift --extend "$out/third.rows.jsonl"
+fragment_run run "$dev" "$out/corrected-dev.json" --slice all --attempts 50000 \
+  "${fast[@]}" "${backward[@]}" --model "$out/corrected.npz"
+fragment_run audit "$train" "$out/practice-check.json" \
+  "$out/first.json" "$out/second.json" "$out/third.json"
+fragment_run audit "$dev" "$out/corrected-check.json" "$out/corrected-dev.json"
+```
+
 For the [long-budget comparison](../hypotheses/traced-counterexample-teacher.md#what-changes-with-a-long-deployment-budget)
 add `--indexed` at deployment for every model. Use 1M for
 the corrected learner, 1.5M for one pass and 3M for fixed
@@ -1373,6 +1400,7 @@ for a historical replay.
 | [Work saved on identical programs](../hypotheses/traced-need-for-an-invention.md#calls-save-search-where-they-appear-and-cost-search-elsewhere) | `nel-report.json`, `nem-report.json` | `nel.py`, `nem.py` |
 | [Predicting the advantage of a library](../hypotheses/traced-need-for-an-invention.md#earlier-work-predicts-gains-even-when-it-predicts-little-about-use) | `nen-results.json`, `neo-results.json`, `ner-results.json` | `nen.py`, `neo.py`, `ner.py` |
 | [Verified dev timing](../hypotheses/traced-refining-examples.md#the-verified-learner-keeps-6750-on-dev-at-lower-cost) and [waiting for a consumer](../hypotheses/traced-refining-examples.md#a-finer-schedule-saves-little-over-the-price-bound) | `tlu-frozen.json`, `tlu-verified.json`, `tma-report.json` | `tlugrid.py`, `tmavariant.py`, `tmagrid.py` |
+| [Same scheduler for corrected practice](../hypotheses/traced-refining-examples.md#one-pass-still-wins-the-short-job-with-the-same-scheduler) | `tlw-verified.json` | `tlwgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
