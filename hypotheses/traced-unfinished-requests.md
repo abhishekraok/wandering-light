@@ -928,3 +928,85 @@ definitions of invented functions.
   before testing an actual queue. Otherwise leave
   this as a diagnostic and revisit the learning
   question. Prefix `uw`. 2026-12-26 Pacific.
+
+## A changed policy repeats substantial execution
+
+**Keeping the results of function calls saved 21.63%
+of search CPU on deferred requests.** The gain came
+almost entirely from the second search. Its interpreter
+executions fell by 32.09% and CPU fell by 32.96%.
+The CPU saving for the pair in the two run orders
+was 21.71% and 21.55%. This clears the diagnostic.
+
+| Direct search on deferred work | New VM CPU s | Retain CPU s | New elapsed s | Retain elapsed s |
+|---|---:|---:|---:|---:|
+| First attempt | 9.74 | 9.77 | 9.97 | 10.00 |
+| Retry | 18.81 | 12.61 | 19.25 | 12.91 |
+| Combined | 28.55 | 22.38 | 29.22 | 22.90 |
+
+Each attempt reconstructs its own search order,
+columns and joins. The second search inherits the
+interned values and memoized forward transitions.
+Match calls by exact argument signature, instruction
+body and occurrence among identical entries. The same
+local name may refer to a different invention after
+learning. Inverse calls and nested evaluations have
+their own fresh caches. Both searches share the same
+arena limit.
+
+* Every program, action sequence, stopping reason,
+  attempted count and retained column count matched
+  the original job under both schedules. No grades
+  were used. Warm rows also track retained capacity.
+  Summed over pending requests in each fold these
+  arrays alone would use 374.77, 391.67 and 444.83 MiB.
+  A real queue will also need allocators, scratch
+  space and the process serving the request.
+* Serial, one CPU, mean of reversed orders. The two
+  policies were already prepared and memory needed
+  to survive only an immediate retry. See
+  `launch/warmcache.py`, `launch/retained-src/`,
+  `launch/uwbench.py`, `uw0-fresh.json`, `uw1-keep.json`,
+  `uw2-keep.json`, `uw3-fresh.json`. 2026-12-26 Pacific.
+
+## Before paying for retained work during learning
+
+The learner should be free to reorganize its search
+when new knowledge arrives. Can an answer that was
+out of reach earlier become affordable by keeping
+only the reusable executions?
+
+* Replay the unrelated workload above, one question
+  per generator, all three orders and folds. Learn
+  on ungraded submissions. Spend 10k on first arrival
+  and 25k on unanswered questions after learning
+  from the intervening requests. Keep workers alive
+  across updates, returning pending requests to the
+  same workers. Compare retaining VM values and
+  call results, rebuilding both in the same persistent
+  workers and the original fresh pools. Repeat the
+  original learner in this timing window. Expect
+  program and price model parity with the archive.
+* Charge the complete job through final model export,
+  including preparation, discovery, training, search,
+  memory handling and cleanup. Compare both persistent
+  and original single-pass workers, giving each 25k,
+  27.5k, 30k, 32.5k, 35k, 40k, 50k then doubling if
+  needed. Take the first cap covering both medians
+  of the sums across folds **for each implementation**.
+  Check the next rung if the margin on either clock
+  is below 1%. Report timing by order and memory.
+  Exclude offline replay from the cost for all arms.
+* Predict at least 5% less total CPU for retention
+  than **both** fresh retry implementations with
+  lower elapsed. Require exact answers, and report
+  any implementation overhead separately from the
+  retention effect. For a scheduling improvement
+  require a half point solved over each covering
+  single pass, positive paired lower bounds by source
+  and 4+ ahead. Report errors and the effect on
+  solves minus errors. The answer differences on
+  this training batch at several of the caps are
+  already known. The new test concerns **cost**.
+  Stop before larger runs if retention itself
+  fails. No dev or test. Prefix `ux`. 2026-12-26 Pacific.
