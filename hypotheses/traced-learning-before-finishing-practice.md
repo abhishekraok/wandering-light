@@ -155,3 +155,69 @@ criterion. Neither improvement reaches half a point.
   absorbed by the extra fit. Evidence in
   `checkpoints/learning-value-20261221/` under
   `d28em`. 2026-12-29 Pacific.
+
+## An intermediate fit saves attempts but takes longer
+
+![Practice and deployment costs](../reports/learning-value-20261221/midway-cost.png)
+
+**Fit at the end.** The single fit solved 75.74%
+on excluded sources. Rebuilding the functions
+scored 75.69%, a difference of −0.05 percentage
+points [−0.89, 0.80]. Keeping the early functions
+scored 75.26%, down 0.49 points [−1.40, 0.43].
+Neither plan saved time on both clocks or reached
+the solve threshold. Stop at the first timing
+screen. The intervals resample sources, with
+training and order held fixed.
+
+| Fit | Solved | 4+ | Wrong | Total CPU change | Elapsed change |
+|---|---:|---:|---:|---:|---:|
+| Once at the end | 75.74% | 61.52% | 17.29% | — | — |
+| Rebuild functions | 75.69% | 62.08% | 17.34% | +1.15% | +7.67% |
+| Keep early functions | 75.26% | 60.67% | 17.83% | −1.21% | +5.45% |
+
+**Why the attempt saving disappeared.** With
+one update, practice solves rose from 69.80% to
+71.12%. Total practice attempts fell 11.15%.
+The last 33.46% of practice went from 69.14% to
+73.07% solved. In that part alone, rebuilding
+saved 34.20% of attempts, 24.07% of executions,
+7.10% of retained states and 9.16% of search CPU.
+Each attempt cost 38.05% more CPU on average,
+including policy inference. Search CPU omits
+grading. The two fits used 13.22% of elapsed
+time versus 8.42% for the single fit.
+
+On questions taking over 1k attempts originally,
+the early learner moved practice from 61.37% to
+67.97%. It recovered 26.42% of the final part's
+previous failures. These are diagnostic groups.
+Better performance during practice did not make
+the final policy more successful on average.
+
+* Every question received one 100k practice
+  search. The single-fit control shared startup
+  and loading with its fit as well. Added a fresh
+  graded 100k deployment for each learner.
+  The observed bills were already unfavorable with
+  shared startup. Did not time separate commands.
+* All active parameters and answers matched the
+  historical control. The first check also expected
+  the unused failure diagnostic. The new course
+  omits it in every arm and risk pricing was off.
+  Verified the same practice sources without
+  overlap, every submission and each PCG fit.
+  The first audit expected both practice blocks
+  to cover the same questions. Replayed each
+  block separately, then checked their union.
+  Compared expansion trees after canonicalizing
+  commutative arguments and regraded changed
+  expansions. No scoring or training change.
+* See `d28em-cost0.json`, `d28em-screen.json`,
+  `d28em-where.json`, `launch/d28emteach.py`,
+  `launch/d28emcell.sh`, `launch/d28emfix.py`,
+  `launch/d28emverify.py` and `launch/d28emwhy.py`
+  in `checkpoints/learning-value-20261221/`.
+  Earlier check logs are `d28em.log`,
+  `d28emscore.log` and `d28emaudit.log`.
+  2026-12-29 Pacific.
