@@ -592,3 +592,118 @@ practice, before fitting prices or adding functions.
   learning and scheduling and avoid using
   information from future requests. No dev
   or test. Prefix `d28bx`. 2026-12-29 Pacific.
+
+## A threshold from a cheaper policy survives the change in workload
+
+**Take the lower quartile of final execution
+counts into live timing.** Its threshold extends
+33.44% of unfinished searches. It gets 76.38%
+against 76.01% with the best mix of uniform
+allocations, a gain of 0.36 points [0.02, 0.75]
+before rounding. At 4+ the comparison is
+62.36% against 62.11%. A random extension
+at the same fraction gets 76.27% and uses
+more CPU. No second pass over training requests
+is needed to learn the threshold.
+
+| Earlier practice statistic | Extend | Solve | 4+ | Wrong | CPU vs 400k | Matched solve | Difference, points |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Prefix executions, 25% | 9.97% | 75.99% | 61.80% | 17.34% | 36.58% | 75.78% | +0.20 |
+| Prefix executions, 50% | 17.36% | 76.08% | 62.08% | 17.34% | 39.31% | 75.86% | +0.23 |
+| Prefix executions, 75% | 36.01% | 76.38% | 62.36% | 17.34% | 46.54% | 76.05% | +0.33 |
+| Final executions, 25% | 33.44% | 76.38% | 62.36% | 17.29% | 45.25% | 76.01% | +0.36 |
+| Final executions, 50% | 64.95% | 76.81% | 63.34% | 17.63% | 63.87% | 76.48% | +0.33 |
+| Final executions, 75% | 84.24% | 77.16% | 64.04% | 17.83% | 79.35% | 76.83% | +0.32 |
+| Prefix CPU, 25% | 10.72% | 75.84% | 61.56% | 17.32% | 37.46% | 75.80% | +0.04 |
+| Prefix CPU, 50% | 22.19% | 76.07% | 61.94% | 17.37% | 41.23% | 75.91% | +0.16 |
+| Prefix CPU, 75% | 45.87% | 76.46% | 62.45% | 17.57% | 51.49% | 76.18% | +0.28 |
+| One execution per attempt | 91.00% | 77.16% | 64.04% | 18.02% | 87.72% | 77.02% | +0.13 |
+
+* The original 25% threshold on forward
+  calls extends only 9.97% after learning.
+  Its unrounded gain of 0.203 points barely
+  passes the screen. Including backward work
+  in the practice statistic raises the
+  threshold. It now spans 44.8–45.8% of
+  one execution per forward attempt across
+  the fits. The scoring decision still uses
+  only the prefix of the current request.
+* Registration, replay and selection all
+  use the same excluded-source comparisons
+  as the previous screen. Intervals condition
+  on these choices. The fixed rule trails
+  the upper quartile of final counts on cost
+  with the same solves. A simple fixed
+  fraction closer to the learned policy is
+  an important control. It would now be
+  informed by these results.
+* Replaying the common practice prefix agreed
+  with every earlier answer at that point.
+  Every remaining request spent its forward
+  allowance. Verified the separate training
+  archives and independent grades.
+
+[Figure](../reports/learning-value-20261221/practice-cutoff.png).
+See `launch/d28bxpractice.py`, `launch/d28bxcompare.py`,
+`d28bx-practice.json` and `d28bx-results.json`.
+2026-12-29 Pacific.
+
+## Before paying for the live allocation
+
+Use a single live search. If the forward pass
+would stop at 90k attempts, compare its actual
+executions with the lower quartile of final
+executions in practice, restricted to searches
+that used the full forward allowance. Use the
+lower empirical quantile. If at or under this
+threshold, keep the search open to 360k and
+raise the backward reserve to 40k. Otherwise
+keep the 10k reserve and end as usual. A
+success before the decision is final. Pay for
+all search including unused results, with
+verification and grading unchanged.
+
+* Reuse the [identical one-pass training jobs](traced-fitting-search-prices.md#the-public-fit-preserves-submissions-and-cuts-elapsed-time)
+  for practice and the full PCG fit, charging
+  both to every solver. Include deriving the
+  cutoff and every input read needed by the
+  scheduler in the job. Compare against fixed
+  per-request limits of 100k, 125k, 150k, 175k
+  and 200k. Include a simple half-execution per
+  attempt threshold chosen after seeing the
+  range of the practice thresholds. The simpler
+  control does not need to read a history.
+  Check extension on every request that reaches
+  the threshold against its original submission,
+  attempt count, work and grade. Verify the
+  no-extension and always-extend extremes and
+  independently grade each return.
+* Use separate warm-build processes for the
+  three excluded folds in rotated orders.
+  Aggregate CPU and elapsed over folds, take the
+  medians separately over orders and inspect
+  every paired rotation. Keep practice and fit
+  in each total. Report peak per-request attempt
+  caps. This is a comparison of total costs.
+  A request can individually cost more.
+* Predict better solve rate than ordinary 150k
+  at lower cost. Report the strongest fixed
+  search within the measured bill, the first
+  fixed budget covering both clocks and the
+  best mix of any two uniform caps affordable
+  on both median clocks. If the first covering
+  budget is over 200k try 250k then 400k. Give
+  intervals by source against both the covering
+  control and the mixture. Resample with fixed
+  allocation and mixture weights. Do not claim
+  timing uncertainty is in these intervals.
+* Proceed to a frozen public comparison if
+  the median bill fits at 150k with higher
+  solve rate and no 4+ loss there, or for
+  a positive 95% lower bound versus the mix
+  with no 4+ loss. If the half rule works
+  as well at covered cost, keep the simpler
+  scheduler. Credit earlier experience only
+  for gains over fixed rules. Keep dev and
+  locked test closed for now. Prefix `d28by`.
+  2026-12-29 Pacific.

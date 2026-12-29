@@ -1629,6 +1629,7 @@ for a historical replay.
 | [Choosing among ambiguous steps](../hypotheses/traced-resolving-ambiguity.md#context-helps-identify-the-original-step-but-switching-loses-ground) | `d28bu-results.json` | `d28bugrid.py`, `d28bucore.py` |
 | [End or reuse](../hypotheses/traced-learning-when-to-finish.md#a-cheaper-route-to-shared-successes-saves-little-overall) | `d28bv-results.json` | `d28bvgrid.py`, `d28bvsrc2.py`, `d28bvfit.py`, `d28bvlive.py`, `d28bvcell.sh` |
 | [Choosing searches to extend](../hypotheses/traced-compute-allocation.md#cheap-executions-identify-better-extensions-than-the-next-price) | `d28bw-results.json`, `d28bw-prefix.json` | `d28bwprefix2.py`, `d28bwcompare.py` |
+| [Allocating from practice counts](../hypotheses/traced-compute-allocation.md#a-threshold-from-a-cheaper-policy-survives-the-change-in-workload) | `d28bx-results.json`, `d28bx-practice.json` | `d28bxpractice.py`, `d28bxcompare.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
