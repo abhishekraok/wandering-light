@@ -1862,6 +1862,7 @@ for a historical replay.
 | [Paying for executable replacements](../hypotheses/traced-learning-positions.md#faster-emitted-programs-do-not-pay-for-discovery) | `d28ga-results.json`, `d28ga.log` | `d28gagrid.py`, `d28gacell.py`, `d28gabank.py`, `d28gasrc.cpp` |
 | [Scoring both sides of an intermediate value](../hypotheses/traced-explaining-intermediates.md#scoring-each-part-separately-changes-the-answer-more-often-than-the-outcome) | `d28gc-results.json` | `d28gcgrid.py`, `d28gcscore.py` |
 | [How chosen examples expose likely mistakes](../hypotheses/traced-teaching-intent.md#original-examples-rarely-look-more-deliberate-than-their-neighbors) | `d28gd-results.json` | `d28gdgrid.py`, `d28gdscore.py` |
+| [Inferring a teacher’s intended program](../hypotheses/traced-teaching-intent.md#some-teaching-intent-transfers-without-sharing-the-same-mistakes) | `d28ge-results.json` | `d28gegrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

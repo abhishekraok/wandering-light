@@ -180,3 +180,52 @@ Isolate the second question.
   test using the learner's solutions, not a
   score on the original problems. No dev or
   test. Prefix `d28ge`. 2026-12-29 Pacific.
+
+## Some teaching intent transfers without sharing the same mistakes
+
+![Which pupils can read a deliberate choice of example](../reports/learning-value-20261221/teaching-game.png)
+
+**Giving the pupil all the other substitutions
+worked best among the independent models.**
+It inferred the target 55.15% of the time
+[53.94%, 56.39%] and 53.20% on tune
+[50.93%, 55.41%]. The primary learner gave
+53.97% and 49.81%, missing its target. Its
+lead over the uniform menu of equal size
+was +1.02 points [0.10, 1.97] on excluded
+sources and −3.60 [−6.21, −1.01] on tune.
+Do not credit the frequency model.
+
+| What the pupil knows | Excluded training | Tune |
+|---|---:|---:|
+| Random example | 50.00% | 50.00% |
+| Input reads and bypasses | 51.55% | 51.84% |
+| Independent uniform substitutions | 52.95% | 53.41% |
+| Independent likely substitutions | 53.97% | 49.81% |
+| All independent substitutions | 55.15% | 53.20% |
+| Same substitutions as teacher | 62.14% | 59.89% |
+| Exact probabilities of teaching each example | 68.54% | 67.55% |
+
+* A distinguishable pair with identical
+  displayed responses was available on
+  26.94% of excluded requests and 27.84%
+  of tune. The candidate programs implied
+  different probabilities of choosing each
+  example in 60.40% and 58.02% of the
+  respective games. Failure on a new input
+  alone never qualified a pair.
+* Both programs took turns as the target.
+  Calculated the expectation over all teaching
+  ties and both halves of the vocabulary,
+  averaging per request before resampling
+  by source. Checked the random-example
+  result and the optimal probability bound
+  on every case. The split separates names of
+  replacement operations. Distinct replacements
+  can still behave identically.
+* This result requires an explicit teacher and
+  knowledge of which examples it could have
+  picked. The original tasks provide neither.
+  No added solves or deployment test. Registration
+  `2ebf9050`, `d28ge-cases.json`, `d28ge-results.json`
+  and `launch/d28gegrid.py`. 2026-12-29 Pacific.
