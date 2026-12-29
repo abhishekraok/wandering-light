@@ -198,3 +198,63 @@ make a cheaper update and keep the solves?
   and separate practice cost from incremental service.
   Keep dev, tune and test closed. Prefix `d28az`.
   2026-12-29 Pacific.
+
+## Before asking how the approximation ages
+
+Recovering the old gradient assumes the last fit was
+right about the past. With a sequence of updates the
+model starts teaching its own approximations. And
+when related questions arrive together, predicting
+on the incoming batch can overlook directions that
+matter only for earlier questions. How quickly does
+that happen? This is a test of the memory mechanism
+independent of how the solver collects its examples.
+
+* Same primitive labels from the `d28aw` verified
+  archive and the same exclusion by source. In each
+  training complement shuffle the source groups
+  with seeds 0, 1 and 2. Learn from an initial
+  20%, then take eight incoming batches of equal
+  numbers of groups up to rounding. Assign groups
+  before looking at successes. Keep the initial
+  standardization fixed. Compare two schedules,
+  one in the shuffled order and one that sorts
+  the remaining groups by similarity of requests.
+  For the latter, order by the leading principal
+  direction of the standardized **shown** features
+  of the remaining requests, averaged by group.
+  Orient the largest loading positively. This is
+  a controlled distribution shift, with no future
+  examples available to either learner.
+* At every boundary, evaluate on requests outside
+  that complement. Compare updating on new questions
+  using the current model with the following control.
+  Refresh the teacher by full replay immediately
+  before each update, then make the very same
+  approximation on just the incoming batch. This
+  separates inherited error from replacing old
+  questions **once**. Both use the old penalty
+  center and pooled counts. Keep full replay,
+  a running action-mass average of independent fits,
+  the unchanged initial policy with pooled counts,
+  and fixed-memory ridge as controls.
+* Keep the previous tolerance and price audit. Record
+  divergence and total variation from the optimal
+  joint policy, integer price disagreement and
+  changes to the leading action. Compare after the
+  same fractions of the stream. Test the common final fit for order
+  independence. Use no grade on evaluation requests.
+  Report which history is retained. Measure speed
+  separately.
+* Expect the last divergence with an approximate
+  teacher to more than double that with a refreshed
+  teacher. Expect at least 25% higher final divergence
+  under the shifted order than under random arrivals.
+  For either effect require the pooled threshold and
+  the same direction on most paired histories. If
+  either passes, test a small buffer of representative
+  questions against equally small ordinary replay
+  with labels. If both miss, retain the simpler
+  memory and check its timing only if the solve
+  comparison warrants it. No tune, dev or test.
+  Prefix `d28ba`. 2026-12-29 Pacific.
