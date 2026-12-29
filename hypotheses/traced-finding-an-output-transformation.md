@@ -1032,3 +1032,47 @@ other two takes the same kind of matching as
   consider learning to choose among them. No
   dev or locked test. Prefix `d28hb` in the same
   directory. 2026-12-29 Pacific.
+
+## A third feature mostly adds wrong answers
+
+![Additional correct and wrong submissions from three features](../reports/learning-value-20261221/guessing-one-term.png)
+
+**Keep the two-feature limit.** On excluded
+sources with 10% reserved for indexed search,
+solves rose from 76.86% to 76.91% and 4+
+from 63.62% to 63.76%. The primary solve
+gain was 0.05 points [0.00, 0.15] with
+0.24 points more wrong. Raw arguments as
+guesses gave the same rates as one, four or
+eight cheapest guesses. Random guesses added
+nothing. No evidence for credit to the price
+order over using an input.
+
+* With the reserve, additional correct and wrong
+  shares were 0.00% and 0.05% with the twice-price
+  ceiling, 0.19% and 0.73% at triple, 0.05%
+  and 0.19% requiring integer coefficients at
+  the primary price. Unrestricted price gave
+  77.20% solved, a gain of 0.34 [0.10, 0.66]
+  points alongside 2.00 points more wrong.
+  Even perfect choice among retained proposals
+  offered 0.44 points, including 0.10 from lists.
+  No live comparison or selector.
+* On ordinary excluded search the primary rule
+  added 0.05 points and 0.29 more wrong. On
+  training tune it made no change. Even without
+  a price ceiling, all retained additions failed
+  on tune.
+* Checked exact matching against exhaustive
+  determinant solutions before truncation.
+  Replayed signed coefficients, list and scalar
+  arguments and offsets. Kept up to eight proposals
+  per method, verified all shown examples,
+  froze and then independently graded. Reproduced
+  every baseline rate. This comparison uses the
+  earlier frozen charts and omits the bill for
+  matching. No dev or locked test. Registration
+  `b492d998`. See `d28hb-frozen.json`,
+  `d28hb-checked.json`, `d28hb-results.json`,
+  `launch/d28hbgrid.py`, `launch/d28hbfit.py`,
+  `launch/d28hbscore.py`. 2026-12-29 Pacific.

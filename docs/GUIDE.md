@@ -1921,6 +1921,7 @@ for a historical replay.
 | [Preset vs empirical length fee](../hypotheses/traced-training-with-extra-functions.md#the-length-fee-ties-a-preset-on-training-tune) | `d28gy-source-results.json`, `d28gy-groups.json` | `d28gygrid.py`, `d28gycorrect.py`, `d28gygroups.py` |
 | [Work on one argument](../hypotheses/traced-staging-calculations.md#a-repeated-argument-is-rarely-enough) | `d28gz-results.json` | `d28gzgrid.py`, `d28gzstage.hpp` |
 | [Matching the remaining calculation](../hypotheses/traced-staging-calculations.md#full-states-meet-too-late-to-save-much-work) | `d28ha-results.json` | `d28hagrid.py`, `d28hastage.hpp` |
+| [Three-feature matching](../hypotheses/traced-finding-an-output-transformation.md#a-third-feature-mostly-adds-wrong-answers) | `d28hb-results.json` | `d28hbgrid.py`, `d28hbfit.py`, `d28hbscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
