@@ -329,3 +329,91 @@ input constant.
   it need not beat choosing the earliest.
   No tune, dev or locked test. Prefix `d28dn`.
   2026-12-29 Pacific.
+
+## A lesson from two good programs fails on real disagreements
+
+![Choice accuracy](../reports/learning-value-20261221/mirrored-comparisons.png)
+
+**The judge learned to use the context but
+missed the actual decision.** It scored 82.97%
+on artificial choices between programs from
+excluded sources. On disagreements from a real
+search with an extra input supplied, it scored
+48.85% [44.14, 53.62]. Choosing the earliest
+answer scored 82.26% on that subset.
+
+| Accuracy on comparisons | Artificial | First errors | Archive | Archive, balanced by order |
+|---|---:|---:|---:|---:|
+| Both directions | 82.97% | 48.40% | 48.85% | 45.99% |
+| Difference of differences | 81.70% | 47.33% | 46.08% | 41.76% |
+| First eligible rival | 82.33% | 49.73% | 47.93% | 44.92% |
+| One direction | 80.50% | 50.00% | 50.69% | 48.64% |
+| Random signs | 56.17% | 47.33% | 51.15% | 53.50% |
+| Hide other examples | 50.00% | 50.00% | 50.00% | 50.00% |
+
+On real first errors the primary interval was
+43.20–53.66%. At 4+ it scored 52.53% there and
+54.05% on archived disagreements. When the
+first answer was right the judge scored 50.42%.
+When it was wrong it scored 41.56%. Giving the
+two cases equal weight yielded 45.99%
+[40.08, 51.93]. Intervals by generating source.
+No live comparison warranted.
+
+There was an eligible artificial pair for 99.44%
+of the verified programs considered on excluded
+sources. The most confusable rival matched
+26.40% of the displayed answers on average,
+vs 8.49% for the first eligible one. In the
+archive every competing program matches 100%.
+Both directions worked in the artificial test,
+82.09% and 83.85%. The context-free fit cancels
+exactly by construction. Competitors can recur
+across artificial questions. All used executions
+were checked by interpreter replay.
+See `launch/d28dnlearn.py`, `launch/d28dngrid.py`,
+`d28dn-results.json` and `d28dn.log`.
+2026-12-29 Pacific.
+
+## Before isolating the role of a distinguishing example
+
+Keep the fitted weights fixed. What happens if
+the judge sees exactly one example that still
+separates the two possible programs? This is
+a test of which information it can use. None
+of the following additional answers are available
+to a deployed solver.
+
+* From the artificial pairs with any remaining
+  agreement, display just one agreement, just
+  one difference, then all agreements, replacing
+  one with a difference. Choose in input order.
+  Hide the same query as before. Use both
+  directions. Agreement alone must score exactly
+  50% under this symmetry. Compare also to the
+  original context on that subset.
+* In the archive, keep the original real
+  disagreement as the query. Seek a second real
+  input with a defined disagreement on both
+  programs, different from the query and shown
+  inputs. Require ordinary replay and an exact
+  match to the teacher by the right candidate.
+  Replace the last visible example with this
+  example, using the true answer, and separately
+  the rival's answer. Compare one example alone
+  with equal-length contexts. Measure whether
+  the score moves toward the program supplying
+  the new evidence. Check the unmodified scores
+  on the same requests and keep folds separated.
+* Predict at least 10 points higher artificial
+  accuracy with a difference at matched lengths.
+  Expect one real distinguishing example to
+  raise accuracy at least 5 points, and the
+  true vs rival intervention to have a positive
+  lower 95% bound by source. Test 4+ too.
+  If only the first prediction holds, the
+  generated lessons may lack the diversity of
+  actual disagreements. Otherwise ask whether
+  the extra information is the limiting factor.
+  Do not use this as a solve estimate. Training
+  sources only. Prefix `d28do`, 2026-12-29 Pacific.
