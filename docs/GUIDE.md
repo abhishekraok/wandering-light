@@ -1829,6 +1829,7 @@ for a historical replay.
 | [Learning hidden boundaries](../hypotheses/traced-learning-from-totals.md#no-recovered-answer-needs-a-hidden-boundary) | `d28fh-results.json` | `d28fhcreate.py`, `d28fhemit.py`, `d28fhgrid.py`, `d28fhsum.py` |
 | [Recognizing operations by their effects](../hypotheses/traced-recognizing-computations.md#the-individual-operations-are-predictable) | `d28fi-results.json` | `d28figrid.py` |
 | [Learning from unnamed steps](../hypotheses/traced-recognizing-computations.md#simple-frequencies-transfer-more-of-the-search-order) | `d28fj-results.json` | `d28fjobserve.py`, `d28fjchecked.py` |
+| [Solving after observing changes](../hypotheses/traced-recognizing-computations.md#unnamed-demonstrations-can-teach-the-search-order) | `d28fk-results.json`, `d28fk-bills.json` | `d28fklesson.py`, `d28fkgrid.py`, `d28fksum.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

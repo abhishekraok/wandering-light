@@ -322,3 +322,144 @@ seeing the operations? What do they cost?
   no action names to share, the test of
   transfer matters independently of cost.
   Prefix `d28fk`. 2026-12-29 Pacific.
+
+## Unnamed demonstrations can teach the search order
+
+![Solves and costs after teaching by observation](../reports/learning-value-20261221/solving-after-observation.png)
+
+**With all examples, observing values recovers
+94.44% of the solve gain from seeing operation
+names.** At 100k this raises solves from
+69.80% to 73.94%, a change of 4.14 points
+[2.73, 5.56]. On 4+ the improvement is
+6.60 [4.18, 9.16]. The single-example
+prediction missed. It recovered just 64.44%
+of the overall gain and 43.75% on 4+.
+
+| Operation evidence at 100k | Solved | 4+ | Wrong | CPU s | Elapsed s |
+|---|---:|---:|---:|---:|---:|
+| Fixed prices without practice | 69.80% | 51.83% | 18.36% | 78.82 | 11.39 |
+| Operand types | 63.86% | 42.98% | 20.85% | 250.65 | 38.38 |
+| One example, first in random order | 69.90% | 50.84% | 21.48% | 246.76 | 43.26 |
+| One, equal votes | 72.53% | 53.93% | 19.82% | 225.36 | 40.51 |
+| One, frequencies | 72.63% | 54.78% | 19.87% | 216.49 | 39.28 |
+| All, first in random order | 74.14% | 57.44% | 19.05% | 228.47 | 50.25 |
+| All, frequencies | 73.94% | 58.43% | 19.19% | 223.72 | 49.29 |
+| Names | 74.18% | 58.57% | 18.85% | 202.46 | 31.58 |
+| Names plus learned library | 75.74% | 61.52% | 17.29% | 207.34 | 32.66 |
+
+* Frequency updates beat choosing the first
+  compatible operation in random order by
+  2.73 [1.55, 3.96] on a single example. The
+  difference vs equal votes was only 0.10
+  [−0.57, 0.76]. With all observations the
+  difference vs random order was −0.19
+  [−0.86, 0.45]. The information survives
+  randomizing vocabulary order. There is no
+  clear advantage to iterating the updates.
+* At 10k, fixed prices give 60.20%, names
+  70.24%, one observation 68.63%, and all
+  observations 69.85%. With one, 83.98% of
+  the solve gain survives, with all 96.12%.
+  These are different search budgets after
+  the same practice.
+* At 100k, full observations took 10.50%
+  more CPU and 56.11% more elapsed than
+  learning from names. Keep the latter when
+  actions are known. These are single timings
+  with equal search allowances, counting
+  practice, creating the demonstrations,
+  interpreting them, fitting and deployment
+  including ordinary verification. The
+  additional independent audits are outside
+  the bill. Practice and the library timing
+  come from the [previous run](traced-fitting-search-prices.md).
+  No efficiency gain or semantic equivalence
+  claim.
+* The anonymous learner got the full question
+  and local operands and results in shuffled
+  step order. It ran with no solution log or
+  operation labels as training data. The
+  scorer independently replayed every panel,
+  checked the paired single observation, the
+  source exclusions and final grades, and
+  reproduced the named fit with the public
+  learner. Generation uses seed 1 as recorded
+  in config. The shared summary wrapper
+  records bootstrap seed 0.
+* Evidence `d28fk-fit.json`, `d28fk-bills.json`,
+  `d28fk-results.json`, `launch/d28fklesson.py`,
+  `launch/d28fkgrid.py`, `launch/d28fksum.py`.
+  Registration `a6627d49`. 2026-12-29 Pacific.
+
+## Before treating other questions as anonymous demonstrations
+
+A teacher may be expensive or absent. The
+questions themselves sometimes reveal values
+in the same computation. Suppose two examples
+show the same inputs and one asks for the
+length of a list, the other for twice its
+length. A primitive can double a number.
+That relation suggests an action even if we
+cannot compute the length. Can the learner
+benefit without asking for a program first?
+
+* Use only the visible pairs of the training
+  requests allowed for practice in each
+  exclusion. Group questions with identical
+  ordered visible inputs. No source identifier,
+  step count, reference, hidden check or old
+  solution is available for inference. For a
+  given goal, try each primitive using original
+  argument columns and **other goals** on
+  that same input panel as its operands, also
+  allowing a constant. Permit arbitrary order
+  and repeated operands. Do not use the goal
+  itself as an operand. Exclude operands equal
+  to the requested result on all examples.
+  Keep the operation if the entire result
+  matches the question. Replay the matches
+  independently. No earned credit for solving
+  an intermediate problem.
+* Teach a preference for each operation that
+  can explain the observed transition. Give
+  one total vote to each explained goal.
+  Allocate it across distinct matching
+  operations with three frequency updates,
+  fitting the usual PCG conditional predictor
+  after the last update. Also try equal votes.
+  Test original inputs alone, the other goals
+  too, and other goals with a nonzero cyclic
+  shift of the examples to break the alignment.
+  In a separate control use the frequencies
+  alone at prediction. Compare with using
+  earlier verified [programs as arguments](traced-reusing-answers.md)
+  only as background. No new arguments are
+  available at deployment here.
+* Freeze without seeing the archived practice.
+  Score verified 100k practice on excluded
+  sources as in the preceding prediction test.
+  Compare to a named model limited to correct
+  answers within 128 and 512 attempts (forward
+  answers before the join, a diagnostic giving
+  them free verification). Measure action
+  prediction loss on the whole solution and
+  separately for the final action, with source
+  intervals, 4+ steps and coverage. Exclude
+  direct input reads as before. Do not claim
+  to match the cost of those shorter teachers.
+* Expect the additional observations to give at
+  least two more points of explained requests
+  and recover an additional two points of the
+  action prediction gain over using only raw
+  inputs. Require positive gains over shifted
+  observations and inputs alone on 4+, as well
+  as the overall retention criterion, for a
+  live test of using other goals. If one-step
+  observations alone recover at least half of
+  the named improvement and match a named
+  short teacher on 4+, test that cheap learner
+  separately. No grade or program on any
+  training problem enters either observation
+  model. Training only, no dev or test.
+  Prefix `d28fl`. 2026-12-29 Pacific.
