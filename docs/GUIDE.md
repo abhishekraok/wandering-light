@@ -1792,6 +1792,7 @@ for a historical replay.
 | [Start learning before practice ends](../hypotheses/traced-learning-before-finishing-practice.md#using-the-first-lessons-saves-attempts-on-the-remaining-questions) | `d28ee-frozen.json`, `d28ee-results.json` | `d28eegrid.py`, `d28eefit.py` |
 | [Which computations travel to unfamiliar trees](../hypotheses/traced-choosing-composable-functions.md#varied-arguments-predict-reuse-on-unfamiliar-programs) | `d28ef-results.json` | `d28eflib.py`, `d28efgrid.py` |
 | [Learn changes to previous answers](../hypotheses/traced-learning-to-read-answers.md#predicting-increments-recovers-more-text-routines) | `d28eh-frozen.json`, `d28eh-results.json` | `d28ehfix.py`, `d28ehexpr.py` |
+| [Deploy libraries that reward different arguments](../hypotheses/traced-choosing-composable-functions.md#extra-compression-mainly-helped-where-both-policies-succeeded) | `d28el-results.json`, `d28el-where.json` | `d28elgrid.py`, `d28elwhy.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

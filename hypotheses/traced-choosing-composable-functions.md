@@ -146,3 +146,48 @@ See `d28ef-results.json`, `launch/d28eflib.py` and
   No dev or locked test. Prefix `d28el` under
   `checkpoints/learning-value-20261221/`.
   2026-12-29 Pacific.
+
+## Extra compression mainly helped where both policies succeeded
+
+![Solves on excluded sources with the same libraries](../reports/learning-value-20261221/solves-with-varied-arguments.png)
+
+**Keep the original library.** With a bonus for
+different arguments, solved at 100k held at 75.74%
+and attempts fell 1.47%. At 400k, solved fell
+from 77.30% to 77.25% and attempts fell 0.54%.
+Neither result passed. The paired differences in
+points were 0.00 [−0.44, 0.44] and −0.05 [−0.49, 0.39].
+Both comparisons resample whole sources.
+
+| Bonus | Solved 100k | 4+ | Wrong | Solved 400k | 4+ | Wrong |
+|---|---:|---:|---:|---:|---:|---:|
+| None | 75.74% | 61.52% | 17.29% | 77.30% | 64.04% | 18.07% |
+| Different arguments | 75.74% | 61.10% | 17.49% | 77.25% | 63.48% | 18.22% |
+| Reverse | 75.94% | 61.94% | 17.19% | 77.35% | 64.33% | 17.97% |
+| Shuffle | 75.79% | 61.66% | 17.49% | 77.20% | 64.04% | 18.22% |
+| Different callers too | 75.50% | 61.10% | 17.44% | 77.20% | 63.62% | 18.17% |
+
+At 100k learned functions appeared in 43.92% of
+solutions with the bonus, up from 42.38%. Returned
+programs changed on 11.50% of questions. Where
+untrained practice missed, solved fell from 28.71%
+to 28.55%. The two controls did at least as well
+as the proposed rule at 100k.
+
+On unfamiliar solution trees only 4.61% became
+shorter. At 100k, 92.11% of the **net** extra
+compression was on questions both policies solved.
+Shorter reference programs accounted for 86.84%
+of the net gain. These groups overlap. Even on
+questions with shorter encodings, the old system
+already solved 91.18% and the new one solved
+97.06%. This descriptive breakdown uses the
+independent practice solutions, so it cannot say
+which functions would help where practice failed.
+
+The original fit reproduced the saved weights and
+both sets of control answers. Checked expansion,
+source separation and grades. No timing claim.
+See `d28el-frozen.json`, `d28el-results.json`,
+`d28el-where.json`, `launch/d28elgrid.py` and
+`launch/d28elwhy.py`. 2026-12-29 Pacific.
