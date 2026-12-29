@@ -2790,3 +2790,124 @@ the public learner gets the same rank limit.
   cost criterion against all splits from the
   last study. No timing, dev or locked test.
   Prefix `d28ck`. 2026-12-29 Pacific.
+
+## Repetition also teaches a switch but can create a third match
+
+**Repeating an error distinguished updates that
+agree on the first occurrence.** When the trigger
+fit in the coverage panel, the learner recovered
+every tested switch and saturating rule. Doubling
+was already the local learner's answer. On longer
+triggers the initial tests often missed the
+problem. Even after detection, a repeated input
+can fail to identify the update.
+
+| Exact recovery with triple coverage | Add | Double | Toggle | Stay at two |
+|---|---:|---:|---:|---:|
+| Local repair | 1.56% | 100.00% | 1.56% | 1.56% |
+| New random test | 1.56% | 100.00% | 1.56% | 1.56% |
+| Failure with random ending | 7.81% | 100.00% | 7.81% | 7.81% |
+| Repeat shuffled failure | 17.19% | 100.00% | 17.19% | 17.19% |
+| Split failure | 91.41% | 100.00% | 91.41% | 92.97% |
+| Repeat actual failure | 100.00% | 100.00% | 100.00% | 100.00% |
+| Questions saved vs splitting | 30.12% | 41.28% | 30.12% | 30.15% |
+| Symbols saved vs splitting | 44.75% | 54.98% | 44.75% | 44.11% |
+
+* Adding, toggling and saturating each gained
+  98.44 points [96.09, 100.00] over local
+  repair and 82.81 [75.78, 89.06] over
+  shuffled repetition. Uniform tests also
+  exposed 100.00% of the length-three cases
+  and the repeat policy recovered 100.00%
+  on every update. The conclusion here is
+  about **what to ask after an error**.
+* At length four the same coverage panels
+  exposed 55.47% of cases on each update.
+  Repetition recovered 100.00% conditional
+  on detection and 55.47% overall. The
+  remaining 44.53% passed validation falsely.
+  It saved 16.85% to 25.96% of questions
+  and 28.82% to 40.03% of symbols over
+  splitting. Random panels gave 59.38% overall
+  recovery for adding and saturation, 58.59%
+  for doubling and 57.81% for toggling.
+  Conditional recovery for the latter two
+  was 98.68% and 98.67%. On random panels
+  splitting reached 59.38% for doubling.
+  Repetition missed the no-loss criterion
+  there.
+* For example, a toggle teacher at seed 100140
+  watches for `4 2 0 4`. The failing sequence
+  begins with `0 4` and ends with `4 2`.
+  Joining copies introduces another match at
+  the boundary, so both tests should give two.
+  The fitted rule gave four for `4 2 0 4 4 2 0 4`,
+  where the answer should be one. A doubling
+  rule at seed 100123 learned to fire for
+  `1 1 1 2` as well as `0 1 1 2`. Shortening
+  a failure or varying its context would test
+  these other possible mistakes.
+* Answers came from direct counts of overlapping
+  substrings. The separate audit tracks the
+  longest suffix matching a proper pattern
+  prefix. Within each such state it checks a
+  spanning set of scaled joint teacher and
+  learner states against every learned suffix
+  prediction. It includes all nonempty sequences
+  for each sampled teacher. Paired draws reuse
+  patterns across updates. No timing or dev
+  conclusions.
+
+[Figure](../reports/learning-value-20261221/second-occurrence.png).
+See `launch/d28ckaux.py`, `launch/d28ckgrid.py`,
+`d28ck-results.json` and `d28ck.log`.
+2026-12-29 Pacific.
+
+## Before asking real programs about a repeated mistake
+
+Does a black-box learner need the large fixed
+table of histories and continuations? Use the
+[same programs and scoring](#matching-the-length-of-a-failure-was-enough-here)
+from stack and Python numbers and text. Include
+the other stack orders. Use fresh draws from
+101100, 101200 and 101300. The solver can query
+the discovered programs. It cannot read their
+implementations. Reuse the independent tests at
+lengths eight and sixteen on familiar symbols
+and at sixteen including unseen symbols.
+Require every prefix on all tests for success.
+Predicting a response on new symbols uses the
+same question planner throughout.
+
+* Compare full and sparse discovery with a retry
+  on the original grid discrepancy. Use a cheap
+  starting point for incremental discovery. Give
+  it just single-symbol histories and suffixes
+  including the empty suffix. Keep the same
+  rank limit. Include no repair, local repair,
+  splitting the error and local repair augmented
+  with a repetition, shuffle or random ending
+  on the first error. Validate on a fixed
+  coverage panel as in the last study. Include
+  the starting questions and new-symbol queries
+  in the bill. Also allow the small learner to
+  start with the first available nonzero answer
+  from validation if every singleton is zero.
+  Record separately what this changes. Missing
+  observations offer no positive evidence.
+* Compare held-out recovery and questions with
+  each family contributing separately. Report
+  false acceptance on the validation panel,
+  losses and gains against dense discovery. To
+  prefer the active method require no loss of
+  successful routines against the validated
+  sparse learner and at least 10% savings in
+  distinct questions on both stack and text.
+  To attribute the effect to repetition require
+  at least one percentage point more recovery
+  than local repair and the same-length controls
+  on two families. Expect greater benefit on
+  length-sensitive computations. Test end-to-end
+  timing only after a favorable query comparison.
+  No dev or locked test. Prefix `d28cm`.
+  2026-12-29 Pacific.

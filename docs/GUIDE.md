@@ -1676,6 +1676,7 @@ for a historical replay.
 | [Rare interaction repair](../hypotheses/traced-learning-predictive-state.md#a-rare-failure-teaches-more-than-a-sequence-of-the-same-length) | `d28ci-results.json` | `d28cifix.py`, `d28cirarefix.py` |
 | [Reusing a counterexample](../hypotheses/traced-learning-predictive-state.md#asking-about-the-same-error-twice-recovers-the-missing-state) | `d28cj-results.json` | `d28cjcover.py`, `d28cjgrid.py` |
 | [Reinvest practice savings](../hypotheses/traced-predicting-practice-value.md#cheaper-practice-pays-for-a-longer-deployment) | `d28cd-results.json`, `d28cd-bills.json` | `d28cdfix.py`, `d28cdscore.py`, `d28cdentry.py` |
+| [Transfer to other updates](../hypotheses/traced-learning-predictive-state.md#repetition-also-teaches-a-switch-but-can-create-a-third-match) | `d28ck-results.json` | `d28ckaux.py`, `d28ckgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
