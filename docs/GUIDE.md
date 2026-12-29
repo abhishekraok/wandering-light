@@ -321,9 +321,10 @@ the total. `repair_scans` includes filtered candidates,
 bounded by 32 times the ordinary budget.
 `repaired` marks a submitted repair, which can
 still fail hidden grading. Compare both time and
-attempts. The pilot gained solves at the cost of
-extra errors. Leave repair off for the longer
-reference budgets.
+attempts. [On traced dev](../hypotheses/traced-learning-from-partial-solutions.md#the-solve-gain-on-dev-is-uncertain),
+repair saved time at 12.5k but the solve gain
+was uncertain and errors increased. Leave repair
+off for the longer reference budgets.
 
 #### Give inexpensive searches more attempts
 
@@ -1739,6 +1740,7 @@ for a historical replay.
 | [Budgeted repair](../hypotheses/traced-learning-from-partial-solutions.md#strict-repair-wins-the-short-tune-screen) | `d28di-results.json` | `d28digrid.py`, `d28didriver.py`, `d28dinative.hpp`, `d28dilive.py` |
 | [Repair after excluding training sources](../hypotheses/traced-learning-from-partial-solutions.md#repair-transfers-to-excluded-sources-within-a-narrow-cost-margin) | `d28dj-frozen.json`, `d28dj-results.json`, `d28dj-diag.json` | `d28djgrid.py`, `d28djdiag.py` |
 | [Public repair](../hypotheses/traced-learning-from-partial-solutions.md#the-repair-command-reproduces-the-source-comparison) | `d28dk-results.json`, `d28dk-frozen.json` | `d28dkgrid.py` |
+| [Dev repair](../hypotheses/traced-learning-from-partial-solutions.md#the-solve-gain-on-dev-is-uncertain) | `d28dl-results.json`, `d28dl-frozen.json` | `d28dlgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

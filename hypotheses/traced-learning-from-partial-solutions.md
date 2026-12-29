@@ -657,3 +657,93 @@ at equal attempt limits. No further selection
 on dev. Leave the 100k and 400k recommendations
 alone. No locked test. Prefix `d28dl`.
 2026-12-29 Pacific.
+
+## The solve gain on dev is uncertain
+
+![Short repair comparison on dev](../reports/learning-value-20261221/dev-repair.png)
+
+**Keep repair optional.** At the same 12.5k
+attempt limit, repair solved 61.17% vs 60.67%.
+The difference was +0.50 points [−0.34, 1.39].
+It missed the lower bound required for a
+recommendation. At 4+ the difference was +1.00
+[−0.35, 2.59]. Wrong answers rose by 0.67
+[0.00, 1.53]. Paired by generating program.
+The 100k and 400k defaults stay unchanged.
+
+| Traced dev | Solve | 4+ | Wrong | Change in job CPU | Change in elapsed |
+|---|---:|---:|---:|---:|---:|
+| Ordinary 10k | 60.17% | 33.33% | 14.50% | — | — |
+| Ordinary 11k | 60.50% | 33.67% | 14.50% | +0.14% | +0.13% |
+| Ordinary 12.5k | 60.67% | 34.00% | 14.67% | +1.11% | +1.28% |
+| Ordinary 15k | 61.00% | 34.33% | 14.83% | +1.95% | +1.83% |
+| Ordinary 17.5k | 61.17% | 34.67% | 15.33% | +3.20% | +2.82% |
+| Repair 12.5k | 61.17% | 35.00% | 15.33% | +0.38% | +0.53% |
+
+The first extension covering both median clocks
+was 12.5k. Repair saved 0.72% CPU and 0.74%
+elapsed including learning. The savings in
+successive orders were 0.18%, 0.99%, 1.11% CPU
+and 0.06%, 1.04%, 0.74% elapsed. Deployment
+alone saved 5.27% and 5.95%. Against ordinary 10k
+the solve gain was 1.00 point [0.32, 1.87]
+at higher cost. Ordinary 17.5k matched solves
+and errors with 2.74% CPU and 2.23% elapsed
+saved by repair. That comparison is descriptive.
+
+All decisions repeated. Every earlier submission
+at 10k survived. Grades and limits checked. Warm
+builds, common archived practice and fits, one
+deployment on reused dev. No test access.
+See `launch/d28dlgrid.py`, `d28dl-frozen.json`,
+`d28dl-results.json`, `d28dl.log` and
+`audit-d28dl0-deploy.json`. 2026-12-29 Pacific.
+
+## Before learning from each failed edit
+
+The strict screen discards many available
+replacements. Flexible repair can reach more
+solutions but spends almost all its budget
+early. Can it learn which alternatives will
+fail from the ones it already tried?
+
+For a fixed occurrence in a fixed expression,
+all replacements giving the same value on an
+example give the same final value there. Learn
+an exclusion on the first failure. Example and
+value together are enough to reject many other
+replacements. Discard all such exclusions on
+moving the hole. This adapts [equivalence modulo
+conflict](https://arxiv.org/abs/1711.08029)
+to actual observations of a black box. The
+original memo already avoids repeating a VM
+call on exactly the same arguments.
+
+* Keep the 10k and 100k tune comparison and
+  the same extra 25% reserve, 32× scan cap,
+  partial answers and search order. Compare
+  strict and flexible with no exclusions,
+  the latest failure alone, and a bounded
+  table of exclusions. Include strict then
+  flexible with a table. All work stays on
+  both deployment clocks. After filtering,
+  one attempt per surviving substitution.
+  Also count exclusions as attempts in a
+  separate paired control to verify parity.
+  Check that all earlier successes survive,
+  every limit holds and all grades replay.
+* Measure excluded share, tested alternatives,
+  VM calls, correctness at 4+, wrong answers
+  and total time. Compare to ordinary +25%,
+  +50% and double until cost is covered.
+  Advance if the bounded table beats both
+  the corresponding no-exclusion policy and
+  the first covering ordinary extension by
+  at least 0.50 solve points with no 4+ loss.
+  Alternatively match or beat both in solve
+  and 4+ with 5% savings on both clocks.
+  Favor flexible then strict then combined if
+  several advance. Use only a single timing
+  for this screen. Any advance needs repeated
+  timing on excluded sources. No dev or locked
+  test. Prefix `d28dm`, 2026-12-29 Pacific.
