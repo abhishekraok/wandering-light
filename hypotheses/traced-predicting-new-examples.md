@@ -228,3 +228,48 @@ was wrong and to lose when the first was right.
   comparisons describe the mechanism only. No
   retuning, new deployment or dev. Prefix `d28ct`.
   2026-12-29 Pacific.
+
+## First errors teach a preference for later answers
+
+[Plot by order](../reports/learning-value-20261221/errors-and-order.png).
+The judge favored the **later** answer in 59.22%
+of the archived disagreements. It never saw the
+order, only the examples and proposed outputs.
+The first answer was correct in 82.26% of these
+comparisons. Accuracy on this selected subset
+is distinct from the solve rate on all requests.
+
+| Archived disagreements | Judge accuracy |
+|---|---:|
+| First right | 41.46% |
+| First wrong | 62.34% |
+| Equal weight for the two cases | 51.90% [45.91, 57.85] |
+| Observed mix | 45.16% |
+
+The 20.88 point difference [8.38, 32.69] and
+balanced accuracy meet the warning criteria.
+This is consistent with learning to discount
+outputs typical of early answers. Other differences
+between easy and hard cases could also explain it.
+
+Only 19.82% of the archived comparisons
+(22.99% of the first-error comparisons)
+appeared in both sets. Restricting to that
+overlap took first-error accuracy from 58.29%
+to 62.79% and archive accuracy from 45.16% to
+58.14%. The within-request change was −4.65
+points [−10.47, 0.00], much smaller than the
+unmatched −13.13 points. The new input stayed
+the same for 84.88% and the entire question
+for 77.91%. Identical questions gave identical
+margins within numerical tolerance. On the
+rest of the archive, the first solution was
+right 94.25% of the time.
+
+Keep the existing ordering. To teach a preference
+in future, collect alternatives even when the
+first answer succeeded and test the preference
+against the actual ordering before spending time
+on live probes. Frozen scores, intervals by
+source, training only. See `d28ct-results.json`
+and `launch/d28ctgrid.py`. 2026-12-29 Pacific.

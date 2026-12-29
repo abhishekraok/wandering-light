@@ -1686,6 +1686,7 @@ for a historical replay.
 | [Soft targets after errors](../hypotheses/traced-relative-feedback.md#training-on-the-mean-action-distribution-helps-on-tune) | `d28cq-results.json` | `d28cqgrid.py` |
 | [Smoothing on excluded sources](../hypotheses/traced-relative-feedback.md#the-smoothing-gain-disappears-on-excluded-sources) | `d28cr-results.json` | `d28crgrid.py`, `d28cncore.py` |
 | [Transductive output judge](../hypotheses/traced-predicting-new-examples.md#a-judge-trained-on-first-errors-fails-on-competing-solutions) | `d28cs-results.json` | `d28csgrid.py`, `d28csdata.py`, `d28csjudge.py` |
+| [Which errors enter the comparison](../hypotheses/traced-predicting-new-examples.md#first-errors-teach-a-preference-for-later-answers) | `d28ct-results.json`, `d28cs-results.json` | `d28ctgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
