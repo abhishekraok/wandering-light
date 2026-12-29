@@ -100,3 +100,29 @@ Also accept no solve loss with at least 5% faster deployment
 on both clocks at both limits. Confirm any gain at covered cost
 on excluded training sources before considering dev.
 Report wrong and paired intervals as well. Prefix `d28d`.
+
+## Predicting the actions better did not improve search
+
+![What transferred from the matched examples](../reports/learning-value-20261221/pairing-evidence.png)
+
+**Keep the original representation.** On tune the primary
+contrast reduced 10k solves from 71.82% to 71.48%, a change
+of −0.34 points [−1.10, 0.00]. It tied 100k at 74.91%,
+0.00 [−1.02, 1.00], with 5.14% more CPU and 3.81% more elapsed
+in deployment. Length 4+ stayed flat at both limits. Wrong
+rose from 15.81% to 16.15% at 10k and stayed at 17.87%
+at 100k. The mismatched block on its own had the best 100k
+point estimate, +0.69 [−0.66, 2.08], yet averaged less than
+half a point, and cost more. The primary fit took 5.33 CPU
+seconds and 5.64 elapsed vs 4.38 and 4.67 originally. No
+larger search or dev comparison warranted.
+
+Deployment and offline features agreed to rounding error.
+The original prices and weights reproduced exactly, all
+decisions repeated, and regrading agreed throughout.
+The intervals are paired 95% resampling source solutions.
+See `d28d-fit.json`, `d28d10-effects.json`,
+`d28d100-effects.json`, `d28d{10,100}-data.json`,
+`audit-d28d{10,100}{0,1,2}.json` and
+`launch/{d28dentry,d28dgrid,d28read,plot-pairing-evidence}.py`.
+2026-12-28 Pacific.
