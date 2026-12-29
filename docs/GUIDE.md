@@ -1738,6 +1738,7 @@ for a historical replay.
 | [Repair potential](../hypotheses/traced-learning-from-partial-solutions.md#the-chart-already-contains-useful-repairs) | `d28dh-frozen.json`, `d28dh-results.json` | `d28dhgrid.py`, `d28dhnative.hpp`, `d28dhdriver.py`, `d28dhaudit.py` |
 | [Budgeted repair](../hypotheses/traced-learning-from-partial-solutions.md#strict-repair-wins-the-short-tune-screen) | `d28di-results.json` | `d28digrid.py`, `d28didriver.py`, `d28dinative.hpp`, `d28dilive.py` |
 | [Repair after excluding training sources](../hypotheses/traced-learning-from-partial-solutions.md#repair-transfers-to-excluded-sources-within-a-narrow-cost-margin) | `d28dj-frozen.json`, `d28dj-results.json`, `d28dj-diag.json` | `d28djgrid.py`, `d28djdiag.py` |
+| [Public repair](../hypotheses/traced-learning-from-partial-solutions.md#the-repair-command-reproduces-the-source-comparison) | `d28dk-results.json`, `d28dk-frozen.json` | `d28dkgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

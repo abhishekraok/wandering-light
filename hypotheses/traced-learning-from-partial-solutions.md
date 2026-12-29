@@ -595,3 +595,65 @@ Report the comparison at equal attempt limits
 independently. Keep the same amount of practice
 throughout. No locked test. Prefix `d28dk`,
 2026-12-29 Pacific.
+
+## The repair command reproduces the source comparison
+
+[Public repair check](../reports/learning-value-20261221/public-repair.png).
+The [runnable option](../docs/GUIDE.md#repair-a-partial-answer-inside-the-same-attempt-limit)
+matched all prototype decisions, grades, attempts
+and scans. It passed the criterion for a frozen
+test on previously used dev.
+
+At equal 12.5k limits on excluded sources, repair
+solved **72.14% vs 71.55%**, a gain of 0.58 points
+[0.05, 1.15]. At 4+ it solved 55.90% vs 54.63%.
+Wrong answers rose from 15.88% to 16.27%. The
+same sources and models were used in both checks,
+so the repeat adds timing evidence only.
+
+* The equal limit was again the first extension
+  covering both median clocks. Repair saved 0.44%
+  CPU and 0.31% elapsed for a whole job including
+  practice. For deployment alone these were 2.19%
+  and 1.10%. Elapsed went up by 0.02% in one
+  rotation. At 15k ordinary search scored 72.19%.
+* Attempts include successful and unsuccessful
+  substitutions after the screen. All scanning,
+  evaluation and ordinary grading are on the
+  clocks. Every answer from ordinary 10k was
+  preserved. Fresh workers, warm builds.
+* See `launch/d28dkgrid.py`, `d28dk-frozen.json`,
+  `d28dk-results.json` and `d28dk.log`.
+  2026-12-29 Pacific.
+
+## Before testing short repair on traced dev
+
+Will a local change to a partial answer still
+beat extra search on traced dev? Freeze the
+runnable settings. Use the existing full 100k
+practice and PCG fits from [the optimizer
+comparison](traced-fitting-search-prices.md),
+with the identical archived cost of practice
+and fitting per rotation for each method. Pay
+for one warm deployment in fresh workers with
+grading, alternating order.
+
+Run repair at 12.5k total, ordinary at 10k, 11k,
+12.5k, 15k and 17.5k, then 20k and double if
+needed. Freeze the first ordinary extension
+covering both median whole-job clocks before
+reading solve differences. Report it and equal
+attempts, deployment costs, every rotation, errors
+and 4+. Check all grades, budgets, old answers
+and repeated decisions.
+
+Predict a small gain with more wrong answers.
+To recommend it on short jobs require at least
+0.50 points more solved with a positive lower
+95% paired bound by source, no loss at 4+ and
+at most 1.00 point more wrong against the first
+covering extension. Also require no solve loss
+at equal attempt limits. No further selection
+on dev. Leave the 100k and 400k recommendations
+alone. No locked test. Prefix `d28dl`.
+2026-12-29 Pacific.
