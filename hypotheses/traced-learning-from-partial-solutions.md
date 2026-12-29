@@ -243,3 +243,112 @@ the work that produced them?
   sources including all practice and fitting.
   No dev or locked test. Prefix `d28dg`,
   2026-12-29 Pacific.
+
+## In-place feedback changes few answers
+
+[Comparison](../reports/learning-value-20261221/partial-success-feedback.png).
+**Keep the initial priorities.** Crediting rare
+matches ties credit for the number of matches.
+At 100k the rare-match update brings operations
+forward on 21.99% of requests but changes the
+returned program on only 1.03%. It saves 2.01%
+of attempts on shared successes. The overall
+solve rate ties and the 4+ score falls.
+
+| Update on training tune | 10k | 4+ | 100k | 4+ | Wrong at 100k |
+|---|---:|---:|---:|---:|---:|
+| Original | 71.82% | 61.06% | 74.91% | 67.26% | 17.87% |
+| Rare matches | 72.16% | 61.06% | 74.91% | 66.37% | 17.87% |
+| Count | 72.16% | 61.06% | 74.91% | 66.37% | 17.87% |
+| Rare, no contrast | 72.16% | 61.06% | 74.91% | 66.37% | 17.87% |
+| Shifted only | 71.82% | 61.06% | 74.91% | 67.26% | 17.87% |
+| Later, rare | 71.82% | 61.06% | 74.23% | 65.49% | 18.90% |
+| Later, count | 71.82% | 61.06% | 74.57% | 66.37% | 18.56% |
+
+* The rare-match policy cost 5.11% more CPU
+  and 1.61% more elapsed at 10k. At 100k it
+  saved 2.28% and 1.18%. One timing per arm.
+  None reached the screen. Disabled reproduced
+  the original programs, counts and grades.
+  Independently graded every cell. Checked
+  enumeration of newly due price combinations
+  against an independent calculation.
+* The first synthetic check omitted the required
+  join reserve. The next assumed that an aligned
+  winner could not also be a winner after shifting.
+  Checked the promotion without the contrast, then
+  verified both cases separately. On the ambiguous
+  example the contrast correctly cancels the credit.
+* See `d28dg-results.json`, `d28dgverify-results.json`,
+  `d28dg.log`, `d28dgfix.log`, `d28dgsched.log`,
+  `audit-d28dg10000.json`, `audit-d28dg100000.json`
+  and `launch/d28dgdriver.py`, `launch/d28dgadapt.hpp`,
+  `launch/d28dglive.py`, `launch/d28dggrid.py`,
+  `launch/d28dgsched.py`, `launch/d28dgverify.py`.
+  2026-12-29 Pacific.
+
+## Before repairing the inside of a partial answer
+
+Take a partially successful program as a starting
+point. Ask for a replacement for one of its
+subtrees. **An internal value that agrees on
+the successes can change the failures without
+breaking the successes.** For example, if summing
+an input list almost works, look for a different
+list with identical contents where the sum
+already worked. Compare to changing the list
+while preserving only its sum.
+
+This borrows the idea of changing a subtree
+according to its behavior from [semantic
+backpropagation](https://www.cmap.polytechnique.fr/~nikolaus.hansen/proceedings/2013/GECCO/proceedings/p941.pdf).
+Here proposals and replacements come from the
+current search. They need no inverse to be known.
+The [earlier substitution experiment](traced-alternative-fragments.md)
+started from a complete solution and required
+agreement everywhere. [Branching](traced-combining-partial-solutions.md)
+synthesized a conditional. Here fix the internal
+computation on a failed request and use the
+surrounding program unchanged.
+
+* Use the unchanged policy and the same 10k and
+  100k tune comparison. Work only on questions
+  **unanswered** by the ordinary solver. Verify
+  parity on every request. Use the columns already
+  completed, including those kept during backward
+  search. Do not complete the unused proposals
+  for this test. Select up to 128 partial answers,
+  ordered by decreasing number of matching examples
+  then lower price and earlier arrival. Require
+  at least one match and a proper subtree.
+* For each internal position below the root,
+  including leaves, try substituting a known
+  expression of the same value type. Replace
+  a single occurrence. Require a change of
+  value on every failed example. That condition
+  is necessary by determinism. Separately try
+  requiring equal values on every success
+  (sufficient for preservation of successful
+  values under ordinary execution), and allowing
+  the outer computation to cancel the change.
+  Check the full context on the visible examples.
+  Keep up to 64 distinct solutions per mode and
+  task with the lowest expression price, breaking
+  ties deterministically. Also try the same
+  replacement search in the cheapest contexts
+  without selecting for partial success.
+* Keep the original answers. Freeze proposed
+  repairs before grading. Report the gain of the
+  first proposal and any proposed repair, plus
+  new errors and 4+ results. Check shown examples
+  and grades by independent replay. No extra
+  oracle at deployment. This diagnostic can exceed
+  the original work budget. Report extra work,
+  candidate truncation and execution failures.
+  Require at least one point of possible gain
+  overall or two points on 4+ at either cap with
+  at least half a point from first choice to try
+  a budgeted version. Compare the two preservation
+  rules and the cheaper context baseline before
+  crediting the information. No dev or locked
+  test. Prefix `d28dh`, 2026-12-29 Pacific.
