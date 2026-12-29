@@ -186,3 +186,56 @@ program or source identifiers as features.
   The cost of generating examples is outside
   this initial test. Prefix `d28bu`.
   2026-12-29 Pacific.
+
+## Context helps identify the original step but switching loses ground
+
+**Keep the first answer.** Under the balanced
+comparison, local evidence plus context identifies
+the chosen operation 58.27% of the time. The
+gain over local evidence is 4.88 points, with
+95% intervals [3.05, 6.71] across generating
+programs and [3.41, 6.36] across operation
+pairs. The rest of the task carries nearly
+all the predictive signal. Ordinary action
+prediction also works.
+
+| Training on verified solutions | Balanced | All contrasts | Solves | Tune solves |
+|---|---:|---:|---:|---:|
+| Keep the first answer | | | 75.69% | 73.88% |
+| Action frequency | 50.00% | 86.38% | 75.30% | 73.88% |
+| Fitted biases | 50.00% | 85.76% | 75.45% | 73.88% |
+| Local observation | 53.38% | 86.23% | 75.35% | 73.88% |
+| Outer context | 58.15% | 85.85% | 75.60% | 73.88% |
+| Both | 58.27% | 86.77% | 75.65% | 73.88% |
+| Shuffled context | 51.13% | 86.04% | 75.40% | 73.54% |
+| Full action prediction | 58.44% | 86.07% | 75.50% | 73.88% |
+
+* Against shuffling, the combined learner
+  gains 7.13 points [5.18, 9.04] by source
+  and [5.45, 8.82] by operation pair.
+  Against full prediction, the difference
+  is −0.17 [−1.77, 1.33] by source. On all
+  contrasts the improvement over frequency
+  alone is only 0.39 [−0.50, 1.20].
+* In replay, the combined learner switches
+  on 2.05% of requests. It repairs 0.15%
+  and spoils 0.19% for a net −0.05 points
+  [−0.34, 0.25], computed before rounding.
+  It holds 4+ at 60.96%. At odds above nine
+  it switches on 0.19% and changes no grades.
+  Tune holds at 73.88% overall and 64.60%
+  at 4+ under either threshold.
+* An operation in a correct program can have
+  substitutes that are also correct. Hiding
+  some examples creates many more forced
+  choices than the original problem does.
+  The new learner also competes against an
+  answer already chosen with context. This
+  test excludes even the cost of constructing
+  the choices. Stop before live deployment.
+
+[Figure](../reports/learning-value-20261221/ambiguity-choice.png).
+See `launch/d28bucore.py`, `launch/d28bugrid.py`,
+`d28bu-results.json` and `d28bu.log` in
+`checkpoints/learning-value-20261221/`.
+2026-12-29 Pacific.

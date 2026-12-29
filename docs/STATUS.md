@@ -342,9 +342,13 @@ removed the apparent value of earlier steps.
 arose on 91.70% of verified requests when
 examples distinguishing the operations were
 hidden. Actual one-step replacements can
-gain just 0.68 points. [Test recognition from
-context](../hypotheses/traced-resolving-ambiguity.md#before-teaching-the-learner-to-recognize-a-substitution)
-on pairs that occur in both directions.
+gain just 0.68 points. [Context predicts the
+original choice](../hypotheses/traced-resolving-ambiguity.md#context-helps-identify-the-original-step-but-switching-loses-ground)
+at 58.27% after balancing the two directions
+versus 53.38% from local features. Full
+prediction matches it. Switching answers in
+replay leaves 75.65% against 75.69%. Keep
+the original choice.
 
 **Keep the learned prices as the control.** On
 [training tune](../hypotheses/traced-pricing-by-intervention.md#the-original-prices-already-separate-useful-functions-on-tune),
