@@ -791,3 +791,84 @@ Its internal steps might each be cheap.
   learning where to keep results, which requires
   beating unconditional reuse with its cost paid.
   Prefix `d28cv`, training only, 2026-12-29 Pacific.
+
+## Whole loops transfer across actions more easily than time
+
+[Deployment timings](../reports/learning-value-20261221/reusing-whole-loops.png).
+**Reuse is real. Keep the current solver.** A fold
+aggregates a list by repeatedly updating an initial
+value. On tune at 100k, 49.16% of fold lookups hit.
+They accounted for 20.05% of all outer fuel charges,
+of which **65.48%** came from a different enclosing
+action. At 10k the corresponding figures are 56.37%,
+23.76% and 72.94%. With all loops eligible, 22.21%
+of outer fuel at 100k was served by hits. Much of
+that work could already use the cache of individual
+steps. Bypassed fuel remains charged.
+
+| Change vs stock | 10k CPU | 10k elapsed | 100k solver CPU | 100k CPU | 100k elapsed |
+|---|---:|---:|---:|---:|---:|
+| Same build, disabled | −0.70% | +0.19% | −4.73% | −3.52% | −2.73% |
+| Folds only | −2.76% | −1.99% | −7.12% | −5.85% | −4.12% |
+| Maps and filters | −2.54% | +1.05% | −9.30% | −6.87% | −4.65% |
+| All loops | −1.71% | +0.55% | −5.93% | −2.75% | −1.67% |
+
+None cleared 5% on both clocks at 100k. Comparing
+to the disabled switch leaves only 3.47% CPU and
+1.98% elapsed savings even for maps and filters.
+Code layout and timing variation can be large
+compared with the effects here. Medians, deployment
+including setup and grading, shared practice and
+fit excluded. Exact agreement on search paths, work
+and grades. Tune solve rates 71.82% and 74.91%.
+
+Recomputed every hit in separate builds with all
+loops and with folds alone. Checked outcomes,
+remaining stack and fuel, including a synthetic
+test for insufficient fuel and collisions. Independent
+regrading agreed. See `d28cv-results.json`,
+`d28cv.log`, `launch/d28cvgrid.py`,
+`launch/d28cvcreate.py`, `launch/d28cvloop.hpp`,
+`launch/d28cvcheck.cpp`, `launch/d28cv-src/`
+and `launch/d28cva-src/` under
+`checkpoints/learning-value-20261221/`.
+2026-12-29 Pacific.
+
+## Before combining two scopes of reuse on longer searches
+
+The [constant shortcut](traced-optimizing-inventions.md#remembering-constant-computations-preserves-the-solutions)
+removes some sequences including a mixture of
+ordinary and nested operations. The [loop shortcut](#whole-loops-transfer-across-actions-more-easily-than-time)
+can reuse a result even when it **does** depend
+on one of the inputs. Are they complementary at
+the longer 400k deployment limit, where execution
+occupies more of the job?
+
+* Test first-call specialization and whole maps
+  and filters separately and together. Keep the
+  earlier inner cache in every condition. Include
+  a disabled switch for both, stock and combining
+  with all loops to test overlap with folds.
+  Same frozen 100k practice policy and training
+  tune as before. Repeat each in a fresh process
+  with every condition in each timing position.
+  Use warm builds. Check programs, search counts,
+  independent replay, corner cases and recompute
+  hits in the combined version. No change to the
+  decisions or charges permitted.
+* Predict that at 400k on tune the combination
+  without folds saves at least 5% CPU and elapsed
+  over stock and 3% on both over disabled. Require
+  at least 1% more saving on both clocks against
+  both constituents before attributing a gain to
+  their combination. Compare medians and report
+  variation between paired jobs. If this fails
+  but a constituent alone or all loops with
+  specialization clears both the 5% and 3% tests,
+  prefer the simplest qualifying method, shortcut
+  on constants before loops. An improvement at
+  400k would justify retesting at that limit
+  on excluded sources, including practice and
+  fitting in the budget. The 100k findings stand.
+  No dev or locked test. Prefix `d28cw`.
+  2026-12-29 Pacific.

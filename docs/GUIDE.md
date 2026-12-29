@@ -1688,6 +1688,7 @@ for a historical replay.
 | [Transductive output judge](../hypotheses/traced-predicting-new-examples.md#a-judge-trained-on-first-errors-fails-on-competing-solutions) | `d28cs-results.json` | `d28csgrid.py`, `d28csdata.py`, `d28csjudge.py` |
 | [Which errors enter the comparison](../hypotheses/traced-predicting-new-examples.md#first-errors-teach-a-preference-for-later-answers) | `d28ct-results.json`, `d28cs-results.json` | `d28ctgrid.py` |
 | [Record constant computations online](../hypotheses/traced-optimizing-inventions.md#remembering-constant-computations-preserves-the-solutions) | `d28cu-results.json` | `d28cugrid.py`, `d28cucreate.py`, `d28cufold.hpp`, `d28cucheck.cpp` |
+| [Reuse whole loops across callers](../hypotheses/traced-selective-reuse.md#whole-loops-transfer-across-actions-more-easily-than-time) | `d28cv-results.json` | `d28cvgrid.py`, `d28cvcreate.py`, `d28cvloop.hpp`, `d28cvcheck.cpp` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
