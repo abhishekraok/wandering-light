@@ -514,3 +514,56 @@ was −0.73 points, below the −0.50 savings threshold.
 `d28z-frozen.json`, `d28z-results.json`,
 `d28zfix.log`, `launch/d28zfix.py` and
 `launch/d28ygrid.py`. 2026-12-28 Pacific.
+
+## Before dividing the same allowance among early checks
+
+The [first verified exit](#verification-rescued-every-displaced-practice-solution)
+spends up to a fifth of the finishing budget once.
+Search is accumulating evidence throughout. Can a
+learner obtain equally useful lessons sooner by
+occasionally asking whether what it has is enough?
+Use a geometric schedule, so the price of earlier
+questions stays small next to the last. This tests
+a procedure for collecting experience. The learned
+objects remain callable functions and the prices
+that guide search on other tasks.
+
+* Same 100k practice, forward solver, 10% finishing
+  allowance and verifier. Check after 1.25%, 5% and
+  20% of forward attempts. Divide the existing early
+  allowance in proportion to those milestones. Give
+  any rounding remainder to the last. Use leftover
+  attempts at the ordinary end only. Credit every
+  call, including failed or repeated proposals. On
+  rejection resume in the same forward chart. Run
+  the ordinary training verifier again on a repeated
+  proposal. Check all provisional grades independently
+  and check the forward, backward and overall limits.
+  No access to reference programs.
+* Compare a fresh single 20% check and the geometric
+  schedule on the separate training complements.
+  Verify exact single-check parity with the archived
+  runs, and all final answers with the independent
+  grader. For an attribution control try spending
+  the entire early allowance at 5% once. Quantify
+  which costs and successful lessons move. Fit the
+  same library and learned price model after each
+  schedule. Run end-only 200k search on the excluded
+  sources, identical across methods apart from the
+  fit. Rotate measurement order, warm builds, bill
+  all training, deployment and ordinary grading.
+* Predict the geometric rule saves at least 5% of
+  practice CPU over a single 20% check and retains
+  at least 99% of its successful lessons. For a
+  repeat require those thresholds, no increase on
+  either whole-job clock and losses of at most 0.25
+  points overall and 0.50 on 4+. The cheaper 5%
+  control may qualify separately. For a survivor
+  repeat across orders and reinvest on training
+  sources using the [earlier comparison](#more-search-after-verifying-early-answers).
+  Require a positive lower paired 95% solve bound
+  with nonnegative 4+ at covered cost or 5% total
+  CPU and elapsed savings, cheaper in every order
+  with lower bounds above −0.50 overall and −1.00
+  at 4+, before dev. No tune or test. Prefix
+  `d28ar`. 2026-12-29 Pacific.
