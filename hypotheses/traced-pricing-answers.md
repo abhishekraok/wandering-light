@@ -620,3 +620,100 @@ on the same problem.
   rule if it passes and the difference is uncertain.
   No new timing or transfer claim. No tuning, dev
   or test inputs. Prefix `d28ak`. 2026-12-29 Pacific.
+
+## Two numbers predict mistakes and miss some good exits
+
+The compact predictor learned the same signs on every
+training complement. Estimated risk rose with program
+size and fell with the information in the pairing. At
+200k it saved 19.95% of attempts and kept 76.38%
+solves. It narrowly passed the replay screen. At equal
+work its lead over the fixed formula was **0.05 points
+[0.00, 0.15]**. This does not establish that learning
+the tradeoff helps.
+
+| 200k replay | Error AUC | Accept | Solved | 4+ | Wrong | Work saved |
+|---|---:|---:|---:|---:|---:|---:|
+| Full predictor | 84.82% | 65.08% | 76.47% | 62.92% | 17.97% | 21.05% |
+| Only length and information | 82.10% | 62.43% | 76.38% | 62.50% | 18.07% | 19.95% |
+| Same, fit on ordinary answers | 81.90% | 68.78% | 76.28% | 62.22% | 18.17% | 22.31% |
+| Fixed balance | 77.14% | 54.50% | 76.42% | 62.64% | 18.02% | 16.18% |
+| Shorter programs | 73.57% | 46.56% | 76.38% | 62.64% | 18.07% | 12.96% |
+| More information | 72.95% | 75.66% | 76.23% | 62.22% | 18.22% | 24.97% |
+
+AUC is the probability of ranking an error above a
+correct proposal, with half credit for ties, averaged
+over folds. At the same expected saved attempts as the
+full rule, the compact one lost 0.10 points [−0.29,
+0.10] against it and beat matched random by 0.17
+[0.03, 0.33]. Against length it gained 0.05 [0.00,
+0.15], below prediction. The fixed balance missed
+the 150k matched-work margin. At 150k the compact
+rule with its own training cutoff saved 19.12% of
+attempts and solved 76.04% against 76.13% for waiting.
+At matched work, it lost 0.56 [−1.14, −0.14] at 4+
+to the full predictor.
+
+All 200k length and full predictions reproduced live
+choices and charges. At matched work the analysis uses
+the cost of both possible outcomes for each proposal.
+This is a diagnostic of the rankings, unsuitable as a
+live rule. No elapsed or CPU saving inferred from this
+replay. `d28ak-results.json`, `d28ak.log` and
+`launch/d28akgrid.py`. 2026-12-29 Pacific.
+
+## Before asking for help in a different language
+
+Does the compact predictor carry useful information
+across languages? Move its frozen slopes from a stack
+solver to Python function chains. Use a new decision
+with observable consequences. A learner can ask for
+more examples for only some provisional answers.
+The best error detector need not choose the most
+repairable errors.
+
+* Use valid novel teaching targets from the earlier
+  [Python chain study](traced-teaching-between-machines.md#before-testing-transfer-between-languages).
+  Pool the two workloads and keep the first target per
+  distinct input type and vector of outputs on the
+  common lesson panel. Use the first recorded chain
+  as teacher. No access to its path in the learner.
+  Generate questions independently in orders 0, 1
+  and 2. Shuffle the valid demonstrations and reveal
+  six pairs, with two more available on request.
+  Assess on **all** valid demonstrations and on
+  every defined result in the separate wider panel.
+  Require some assessment data beyond the lesson
+  panel and report any exclusions.
+* Search in the Python machine itself. Breadth-first
+  search over the common integer and list operations
+  in their original order, merging equal typed columns.
+  Cap each search at 4096 proposed extensions. A
+  request for extra pairs permits restarting with the
+  expanded evidence if either pair refutes the first
+  answer. Keep the original otherwise. No other second
+  chance. Directly replay all candidate and teacher
+  outputs. Measure proposals and primitive calls,
+  including checking the two new pairs.
+* With no Python labels or calibration, average the
+  compact predictions from the stack training folds.
+  Count a Python operation as one instruction. Among
+  initial submissions ask about the riskiest 30%.
+  Tie groups get equal fractional weight at the
+  boundary. Compare the fixed balance, length alone,
+  information alone, random requests and asking about
+  everything. Report error AUC, errors caught, solve
+  rate after repair and extra work. Pair by original
+  teaching behavior across orders. Check the cost
+  of giving the strongest simple rule enough requests
+  to also cover expected incremental primitive calls.
+* Expect an AUC above 65% and a gain over random of
+  at least 0.50 points after repair. Require positive
+  paired lower bounds over random and the fixed rule
+  at the same question allowance, with no loss to
+  length or information alone, before a timing test.
+  Check also the comparison at covering cost. This
+  is a transfer test of the ranking, with a teacher
+  present. It cannot improve an ordinary traced score
+  by asking for hidden examples. No tune, dev or
+  locked test. Prefix `d28al`. 2026-12-29 Pacific.
