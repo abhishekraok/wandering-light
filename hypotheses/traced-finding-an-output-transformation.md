@@ -604,3 +604,47 @@ collect alternatives.
   losing on tune. Require live timing before
   any compute claim. No dev or test.
   Prefix `d28gl`. 2026-12-29 Pacific.
+
+## Keep existing answers when a simple formula also fits
+
+![Which formulas repair or spoil an earlier answer](../reports/learning-value-20261221/can-a-formula-repair-an-answer.png)
+
+**Leave the fallback on blanks only.** Changing
+an existing answer when a formula was cheaper
+gained 0.05 points [−0.20, 0.30] on excluded
+sources and 0.00 on both 4+ and tune. With a
+margin of one operation the gain was still
+only 0.10 points [0.00, 0.25]. Switching
+whenever the cheapest proposal was available
+lost 0.93 points [−1.70, −0.15].
+
+| Alternative | Can repair on scalar goals | On lists | Overall | Can spoil overall | Can repair on tune |
+|---|---:|---:|---:|---:|---:|
+| Cheapest | 1.29% | 0.68% | 1.07% | 2.00% | 0.00% |
+| Single first | 1.21% | 0.68% | 1.02% | 2.00% | 0.00% |
+| Single alone | 0.53% | 0.41% | 0.49% | 0.83% | 0.00% |
+| Pair alone | 0.99% | 0.27% | 0.73% | 1.70% | 0.00% |
+| Cheapest without the cap | 1.44% | 0.82% | 1.22% | 4.48% | 0.00% |
+
+* Even choosing perfectly between the prior
+  answer, the single proposal and the pair
+  offered 1.12 points with the cap and 1.32
+  without. Neither gave any opportunity on
+  tune. Skip learning a selector. Tune used
+  ordinary search and exclusions used the 10%
+  reserve. These are different source groups
+  and policies. The contrast cannot establish
+  which difference matters.
+* Search replay reproduced the programs,
+  costs and work counters. Only fully computed
+  columns were eligible. Shown replay passed
+  for all offers. Proposals were frozen before
+  checking hidden results. The table counts
+  shares of all requests in the stated group
+  with no changes on blanks. These are
+  opportunities before computation costs.
+* Registration `24b4c1d3`, `d28gl-archive.json`,
+  `d28gl-frozen.json`, `d28gl-grades.json`,
+  `d28gl-results.json`, `launch/d28glcreate.py`,
+  `launch/d28glcollect.py`, `launch/d28glfreeze.py`,
+  `launch/d28glscore.py`. 2026-12-29 Pacific.

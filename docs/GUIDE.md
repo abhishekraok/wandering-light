@@ -1869,6 +1869,7 @@ for a historical replay.
 | [Distinguishing reliable combinations](../hypotheses/traced-finding-an-output-transformation.md#limiting-the-price-of-a-pair-works-as-well-as-refitting-without-each-example) | `d28gi-results.json` | `d28gigrid.py`, `d28giscore.py` |
 | [Charge for fitting final formulas](../hypotheses/traced-finding-an-output-transformation.md#a-cheap-final-formula-beats-longer-search-on-excluded-sources) | `d28gj-results.json`, `d28gjx2-results.json` | `d28gjgrid.py`, `d28gjx2diff.py` |
 | [Verify sparse formulas on reused dev](../hypotheses/traced-finding-an-output-transformation.md#the-formula-adds-half-a-point-on-reused-traced-dev-with-an-uncertain-gain) | `d28gk-results.json` | `d28gkgrid.py` |
+| [Check if a formula can repair an existing answer](../hypotheses/traced-finding-an-output-transformation.md#keep-existing-answers-when-a-simple-formula-also-fits) | `d28gl-results.json`, `d28gl-archive.json` | `d28glcollect.py`, `d28glrun.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
