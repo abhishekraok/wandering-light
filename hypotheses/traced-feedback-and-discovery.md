@@ -10,7 +10,7 @@ is motivated by [learning under changing data distributions](https://proceedings
 and [alternating search and imitation](https://arxiv.org/abs/1705.08439).
 Here a first answer always comes from the learner itself.
 
-[Correcting mistakes during practice](traced-learning-from-corrections.md#one-pass-corrections-on-excluded-sources)
+[Correcting mistakes during practice](traced-learning-from-corrections.md#one-pass-corrections-on-excluded-sources-2026-12-25-pacific)
 helped longer problems but cost extra time. [Filtering
 an unchanged set of submissions](traced-selective-verification.md#trajectories-alone-nearly-tie-the-filtered-learner)
 gave a small and uncertain change with a different learner.
@@ -61,3 +61,87 @@ online learner**?
   test. Evidence under `checkpoints/learning-value-20261221/`,
   using `ro` histories and prefix `d28s`.
   2026-12-28 Pacific.
+
+## Corrections changed the programs discovered later
+
+![Collecting and learning from corrections](../reports/learning-value-20261221/feedback-and-discovery.png)
+
+| Used to guide practice | Used in final update | Solved | 4+ steps | Wrong |
+|---|---|---:|---:|---:|
+| Correct first answers | Correct first answers | 74.12% | 57.91% | 17.10% |
+| Include corrections | Correct first answers | 74.51% | 58.99% | 17.00% |
+| Include corrections | Include corrections | 74.53% | 59.46% | 16.92% |
+| Every submission | Correct first answers | 74.20% | 58.90% | 17.00% |
+| Every submission | Every submission | 73.63% | 57.96% | 17.89% |
+| Correct first answers | Every submission | 73.88% | 58.29% | 17.67% |
+| Include corrections | Every first submission | 73.84% | 58.66% | 17.78% |
+
+The prediction failed. At 4+ steps, **changing the search
+history alone** gave +1.08 points [0.38, 1.81] on excluded
+training sources. Learning the corrected targets at the end
+added +0.47 [−0.23, 1.22]. Together they gave +1.54
+[0.58, 2.57] before rounding. Overall the corresponding
+effects were +0.39 [−0.02, 0.82], +0.02 [−0.34, 0.38]
+and +0.41 [−0.11, 0.94]. These are 95% intervals paired
+by source. They allow a useful contribution from corrected
+targets and do not establish that the effects differ.
+
+The history contrast cleared the 4+ threshold and improved
+in every practice order. The learner changed its first
+answer, compared as an expanded action path including
+absence, on 0.00% of the opening batch and 13.22% of the
+second half. Corrected answers can therefore affect the
+final policy even when it learns only from first answers.
+
+**There is a cheaper candidate.** Collecting with every
+submission and filtering only at the end also improved
+4+ solves over filtering throughout, +0.98 [0.14, 1.85].
+Overall the change was +0.08 [−0.31, 0.48]. Against using
+every submission throughout, final filtering gave +0.57
+[0.10, 1.06] overall and −0.89 [−1.36, −0.45] wrong.
+With identical final filtering, collecting with corrections
+instead of every submission gave only +0.09 [−0.67, 0.87]
+at 4+. The evidence supports separating exploration from
+what is kept for deployment. It leaves open whether an
+explicit correction step is worth paying for.
+
+All histories matched the original updates, model arrays
+and deployments. The comparison used 50k attempts for each
+search on excluded sources and did **not** price collection.
+The study reuses historical solution-group orderings, with
+training feedback only. Evidence in `d28s-fits.json`,
+`d28s-results.json`, `d28sfit.log` and `d28s.log` via
+`launch/d28sfit.py` and `launch/d28sgrid.py`.
+2026-12-28 Pacific.
+
+## Before paying for a separate final estimate
+
+* Repeat 50k practice on the same training complements
+  in the original orders. Let the policy used to explore
+  learn from every submission. In parallel keep a second set
+  of sufficient statistics, updated only from correct first
+  answers, using the definitions active when they arrived.
+  Use this second estimate for deployment. No extra search
+  for a correction and no replay of stored programs.
+* Compare with learning only from verified answers throughout
+  and with learning from every submission throughout. The
+  latter sees visible examples alone, given the same schedule.
+  Use selective verification only for training in the arms
+  requiring grades. Retime all practice and deployment with
+  both scheduler options. Verify weights against the replays
+  above and audit the training grades and all deployments.
+* Freeze the proposed solver at 50k deployment. Charge for
+  backward rule discovery, practice, updates and deployment.
+  For each control report the same limit and also the
+  first limit covering both median costs over orders.
+  Start at 50k and raise by 25k up to 150k then double.
+  Report repeat sensitivity, 4+, errors and 95% intervals
+  paired by source. The second estimate also uses memory.
+* Expect an advantage over ungraded learning at equal
+  attempts, but expect extra search to erase it. Require
+  at least +0.20 points with positive paired lower bound
+  against both controls at covering cost, no 4+ loss and
+  no rise in wrong answers for a solve-rate dev follow-up.
+  If the 4+ gain alone survives against both, check the
+  transfer mechanism on a different practice schedule.
+  No tune, dev or test. Prefix `d28u`. 2026-12-28 Pacific.

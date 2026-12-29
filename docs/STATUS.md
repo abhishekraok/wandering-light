@@ -354,6 +354,13 @@ frequencies alone.
    generators. [Merging apparent duplicates](../hypotheses/traced-same-function.md#some-pairs-differ-only-in-where-they-do-arithmetic)
    rarely freed a slot used in a correct answer.
 4. **When should the learner ignore mistakes?**
+   [Corrections changed later discoveries](../hypotheses/traced-feedback-and-discovery.md#corrections-changed-the-programs-discovered-later)
+   even after omitting the corrected targets from
+   the final update. At 4+ steps, 57.91% became
+   58.99%. Learning from all submissions during
+   practice and keeping verified first answers for
+   deployment reached 58.90%. Test whether this
+   simpler method still helps after paying for practice.
    [Substituting alternatives from the same search](../hypotheses/traced-alternative-fragments.md#equal-columns-hide-some-better-programs)
    and [judging two searches](../hypotheses/traced-agreement-across-searches.md#even-a-good-judge-would-struggle-to-buy-half-a-point)
    leave little room for gains. [Learning from
