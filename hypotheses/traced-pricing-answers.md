@@ -345,3 +345,37 @@ will not narrow the uncertainty in solves.
   caps. If elapsed is limiting, test fitting in the same
   pass as learning the policy. No dev or test yet.
   Prefix `d28ad`. 2026-12-28 Pacific.
+
+## Before sharing the representation between the two fits
+
+The solver learns which actions to try and the stopping
+rule learns whether to accept their result. Both use
+the same requests. In the pilot a separate read and fit
+for error prediction took 3.75% of whole-job elapsed
+time. Test the follow-up when elapsed is limiting.
+
+* Reuse the same training examples and unchanged fitting
+  procedures. In a fresh process load once, cache the
+  request encoding across estimators and fit the policy
+  and early decision together. Compare the error rule,
+  the length cutoff and the policy alone in rotated
+  order. Save all three components (prices, definitions
+  and, where relevant, the cutoff with its predictor).
+  Require exact array and vocabulary parity with the
+  separately learned models before reusing deployment
+  timings. Repeat also on each archived practice bill.
+  Give end-only and always-accept the same fresh fit
+  timings for the policy alone.
+* Pair with the actual recorded deployments from the
+  live comparison. Report CPU and elapsed for the whole
+  job and for deployment alone. Estimate the repeated
+  deployment break-even point on both clocks by holding
+  question mix and job size fixed. For the 200k end-only
+  job and the original 150k reference use the same grid,
+  controls, uncertainty and dev criteria. Keep 200k as
+  a separate reference for the cost and accuracy
+  margins. Predict a saving of at least 2% of complete
+  elapsed time over the separate fit at that cap.
+  Do not treat a different process start as scientific
+  evidence for better predictions. Prefix `d28ae`,
+  excluded training sources only. 2026-12-28 Pacific.
