@@ -487,3 +487,52 @@ Check opportunity before implementing a solver.
   or locked test. Prefix `d28fv` in
   `checkpoints/learning-value-20261221/`.
   2026-12-29 Pacific.
+
+## Moving items rarely explains another blank
+
+![Opportunity for transferring a learned layout to synthesis](../reports/learning-value-20261221/moving-items.png)
+
+**Stop before implementing this search.** Moving
+items before transforming them could explain
+an extra 0.24% of requests left blank by
+ordinary search and both independent item
+methods on excluded sources. On tune the
+corresponding share was 0.00%. This requires
+evidence for a varying rule across rows. If
+consistency alone suffices, shuffled answers
+offer more apparent opportunities on the
+excluded sources.
+
+| Displayed evidence on excluded sources | Eligible | Blank under ordinary search | Blank under all three | Answered but never correct | Blank under all three with shuffled items |
+|---|---:|---:|---:|---:|---:|
+| Direct with repetition | 4.19% | 0.49% | 0.34% | 0.49% | 0.00% |
+| Extra by moving, consistency only | 8.43% | 0.83% | 0.78% | 0.88% | 1.27% |
+| Extra by moving, with repetition | 4.19% | 0.34% | 0.24% | 0.78% | 0.00% |
+| Just the moved item, with repetition | 1.66% | 0.05% | 0.05% | 0.29% | 0.00% |
+| Only copying, with repetition | 0.88% | 0.05% | 0.05% | 0.10% | 0.00% |
+| Earlier learned layouts, with repetition | 1.07% | 0.00% | 0.00% | 0.10% | 0.00% |
+
+* All percentages use all requests. An
+  additional match excludes **every** direct
+  indexing variant meeting the same evidence
+  requirement. The last three rows can overlap.
+  Repetition requires at least half of output
+  items to have an identical argument in
+  another displayed row. Flexible layouts with
+  the position added cover all of the extra
+  0.24% on blanks. Adding a shared integer or
+  adjacent item covers none of it.
+* The blank and error categories describe the
+  actual submissions in the [previous comparison](traced-learning-a-recurrence.md#extra-answers-ignored-the-previous-state).
+  The union reproduces 77.45% on excluded
+  sources. A copied or transformed item can
+  still fit by coincidence. A matching layout
+  does not tell the solver how many items
+  to emit. Earlier learned layouts also saw
+  full practice, so that row is descriptive.
+* Checked reversals, repeated evidence, empty
+  inputs and contradictions. Froze all matches
+  before joining to the archived grades.
+  Registration `4c28bb9f`. See `d28fv-frozen.json`,
+  `d28fv-results.json` and `launch/d28fvgrid.py`.
+  2026-12-29 Pacific.
