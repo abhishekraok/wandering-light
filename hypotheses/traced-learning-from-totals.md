@@ -71,3 +71,50 @@ in [bottom-up synthesis](https://web.eecs.umich.edu/~xwangsd/pubs/popl24.pdf).
   test. Artifacts in the main checkout under
   `checkpoints/learning-value-20261221/`,
   prefix `d28fe`. 2026-12-29 Pacific.
+
+## A sum of squared differences is recoverable but rare
+
+![An inferred rule for aligned inputs and the coverage limit](../reports/learning-value-20261221/learning-from-totals.png)
+
+**The change in search space worked on a
+narrow set. Learning added nothing here.** The
+solver paired two lists by position, subtracted
+their items, squared the differences and summed.
+It saw only the lists and the total. The same
+local program won in every comparison, including
+the primitive menu at 10k.
+
+| Start from | Blank | Eligible | Added correct | Added wrong | Perfect choice |
+|---|---:|---:|---:|---:|---:|
+| Ordinary on tune | 7.22% | 0.34% | 0.00% | 0.00% | 0.00% |
+| Ordinary on excluded sources | 6.97% | 0.39% | 0.05% | 0.00% | 0.05% |
+| Reserve on excluded sources | 5.94% | 0.39% | 0.05% | 0.00% | 0.05% |
+
+* Eligible here requires varying displayed
+  totals, an input list with a nontrivial length
+  and at least two nonempty groups. The solver
+  keeps the item columns distinct through the
+  chart and compares the reductions with all
+  group labels. Only the goal test can read the
+  group identifiers and totals. The item rule
+  gets the scalar parameters, index and items
+  from lists with equal displayed lengths.
+* On 4+ after the reserve the gain was 0.14
+  points on 0.70% eligible. Going from 10k to
+  100k with the learned prices raised extra
+  attempts from 0.21% to 1.94% overall.
+  Every actual panel fit. The native trial
+  discards reductions overflowing a signed
+  64-bit intermediate. Verified emitted programs
+  separately with ordinary execution. The
+  timing and selection thresholds were missed.
+* Checked synthetic changes to group boundaries,
+  repeated items, empty and long lists, aligned
+  parameters and reducers. Recomputed every
+  returned candidate's aggregate from its item
+  outputs. Replayed frozen answers independently.
+  See `d28fetoy.log`, `d28fe-frozen.json`,
+  `d28fe-checked.json`, `d28fe-results.json`,
+  `launch/d28fecreate.py`, `launch/d28fetotals.py`,
+  `launch/d28fegrid.py` and `launch/d28fesum.py`.
+  Registration `4f01d4ac`. 2026-12-29 Pacific.
