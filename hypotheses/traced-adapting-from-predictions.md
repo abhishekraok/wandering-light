@@ -395,3 +395,60 @@ that represent the history it has to remember?
   for a mechanism that improves the underlying
   decisions. No grading or dev in this study.
   Prefix `d28bb`. 2026-12-29 Pacific.
+
+## Before charging the full cost of a small update
+
+Check how much of the fitting advantage survives
+when we actually receive requests and need to keep
+learning. Repeat the **small** search comparison.
+Start each learner with its saved state from the
+initial training batch. Use the same old model and
+cheap alternatives as before. Keep warm replay as
+the full-data competitor. Run a fresh 100k practice
+on just the chosen incoming groups using selective
+verification. Check its lessons against the archive.
+Hold that cost separate. Assume for the primary
+comparison that practice is work we already had to
+do. Also report how far an unchanged policy could
+search for the price of practising on purpose.
+
+* Charge reading the new requests and labels,
+  extracting features, reading old state, updating,
+  saving both the new state and the model to serve,
+  then deploying it. Fresh processes. Replay stores
+  double-precision features, 16-bit action indices
+  and 32-bit row offsets. Measure the saved state
+  itself. Preserve the optimizer tolerance and
+  check prices and submissions against the earlier
+  study. The no-update arm can directly use its
+  saved model.
+* At 100k repeat the update and deployment over
+  three rotations. Pool the orders and folds as
+  before and take the median job on each clock.
+  Check every submission independently. Compute
+  paired intervals over generating groups. Predict
+  at least 20% savings on both update clocks over
+  warm replay, and within 3% on **both** clocks
+  for the whole service. Expect less than 0.50
+  points accuracy difference at the same cap.
+* Use prediction matching at 100k as the reference
+  bill. For each alternative pick the largest
+  covered cap before reading solves. At 100k, try
+  110k next if covered, then 125k, 150k, 200k
+  and double to first miss. If over budget at 100k,
+  try 90k, 75k, 50k, then halve until covered.
+  Repeat the cap timings as above. Also compare
+  to the unchanged model including the incoming
+  search in the learner's bill. Inspect matched
+  limits to guard against credit for coarse steps.
+* Pursue for memory savings only with both cost
+  predictions met, 50% less saved state than replay
+  and at most 0.50 points lost overall or added
+  wrong and 1.00 lost at 4+ to each covered
+  alternative. For a solve claim require a lead
+  over every covered control with a positive
+  paired lower bound, no 4+ loss and no excess
+  wrong above 0.50 points. Otherwise keep as
+  evidence about what to retain between updates.
+  No dev, tune or test. Prefix `d28bc`.
+  2026-12-29 Pacific.
