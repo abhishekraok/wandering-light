@@ -205,3 +205,134 @@ where addition costs more.
   or locked test. Prefix `d28ei` in
   `checkpoints/learning-value-20261221/`.
   2026-12-29 Pacific.
+
+## Better late predictions did not buy solves
+
+![Changing operation prices during search](../reports/learning-value-20261221/live-late-prices.png)
+
+**Keep prices fixed.** The residual that predicted
+late operations better changed submissions on 0.68%
+of requests at 25k and 1.12% at 100k. Overall it
+lost 0.10 percentage points [−0.38, 0.19] at 25k
+and tied at 100k [−0.25, 0.28]. It saved only 0.19%
+and 0.65% of attempts. It passed neither screen.
+
+| Limit | Price rule | Solved | 4+ | Wrong | Late | Δ attempts | Δ common | Δ CPU | Δ elapsed |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 25k | Keep prices | 73.40% | 58.29% | 16.51% | 36.36% | 0.00% | 0.00% | 0.00% | 0.00% |
+| 25k | Late residual | 73.31% | 58.01% | 16.51% | 35.97% | −0.19% | −0.70% | +0.98% | +1.25% |
+| 25k | Shuffle timing | 73.40% | 58.15% | 16.61% | 36.36% | +0.03% | −0.15% | −1.34% | −0.86% |
+| 25k | Every answer | 73.36% | 58.15% | 16.46% | 36.17% | −0.15% | −0.39% | +0.46% | +0.77% |
+| 25k | Soften | 73.36% | 57.87% | 16.56% | 36.17% | +0.13% | +0.36% | +0.09% | +0.28% |
+| 25k | Sharpen | 73.60% | 58.57% | 16.32% | 37.15% | −0.41% | −0.72% | −2.10% | −1.18% |
+| 25k | Start with late prices | 73.26% | 57.02% | 16.61% | 35.77% | −0.71% | −1.53% | −0.33% | +0.56% |
+| 100k | Keep prices | 75.74% | 61.52% | 17.29% | 45.85% | 0.00% | 0.00% | 0.00% | 0.00% |
+| 100k | Late residual | 75.74% | 61.52% | 17.34% | 45.85% | −0.65% | −1.33% | +0.31% | +1.11% |
+| 100k | Shuffle timing | 75.69% | 61.24% | 17.39% | 45.65% | −0.71% | −1.71% | −1.87% | −1.23% |
+| 100k | Every answer | 75.69% | 61.52% | 17.39% | 45.65% | −0.37% | −0.37% | −0.11% | +0.28% |
+| 100k | Soften | 75.60% | 61.24% | 17.39% | 45.26% | +0.60% | +1.48% | +2.35% | +2.64% |
+| 100k | Sharpen | 75.79% | 61.52% | 17.34% | 46.05% | −0.88% | −1.59% | −1.75% | −1.20% |
+| 100k | Start with late prices | 75.45% | 60.53% | 17.49% | 44.66% | −0.96% | −2.33% | +0.80% | +1.27% |
+
+* The switch reached 24.65% of requests at both
+  limits. Late is the solve rate on that subset.
+  Common compares attempts on requests solved by
+  both the indicated rule and the original search.
+  Full deployment times include grading, exclude
+  training, and have only one timing per excluded
+  partition. Small differences may be noise.
+* At 4+ the changes were −0.28 points [−0.98, 0.41]
+  and 0.00 [−0.70, 0.70]. Starting with the late
+  rule changed over 5% of submissions, losing
+  ground at both caps. Sharpening helped a little
+  on both. This comparison does not establish
+  a gain from sharpening.
+* Disabled and identical prices reproduced all
+  original decisions. Checked the time at which
+  each combination becomes available across the
+  tested price range. No disagreement before the
+  switch. Rebuilt the corrections from practice
+  with the scoring sources excluded. Replayed
+  every submission and recovered the archived
+  control at 100k. Intervals group by source.
+
+See `d28ec-frozen.json`, `d28ec-results.json`,
+`launch/d28ecgrid.py`, `launch/d28ecfit.py`,
+`launch/d28ecdriver.py`, `launch/d28ecadapt.hpp`,
+`launch/d28eclive.py` and `launch/d28eccell.sh`.
+2026-12-29 Pacific.
+
+## Repricing old programs helps predict a different search
+
+![Predictions conditional on which programs could still fit the budget](../reports/learning-value-20261221/surviving-programs.png)
+
+**The gain depends on who solved the problem.**
+At the switch, 39.06% of old programs on average
+remained expensive enough to be eligible on questions
+later solved by forward search. Reweighting by these
+survivors raised forward action loss by 0.26%
+[−0.40%, 0.91%]. The 4+ change was +0.70%.
+Stop before a live trial. Half strength missed the
+criterion too.
+
+| Change in loss | Current forward | Forward 4+ | All current | Untrained solver |
+|---|---:|---:|---:|---:|
+| Reprice on the current problem | +0.26% | +0.70% | −0.48% | −2.47% |
+| Pool by price | +0.02% | −0.24% | −0.11% | −1.65% |
+| Shuffle the old programs | +0.22% | +0.34% | −0.24% | −1.67% |
+| Keep each old program's own prices | +3.64% | +4.32% | +2.15% | +0.18% |
+| Reprice at half strength | −0.13% | +0.07% | −0.50% | −1.48% |
+| Soften | −0.32% | −0.51% | −0.14% | −1.10% |
+| Previous late residual | −0.30% | −0.23% | −0.63% | −0.74% |
+
+The reduction on the untrained solver's programs was
+2.47% [1.96%, 2.97%]. It beat pooling by 0.82%
+[0.36%, 1.29%] of initial loss and shuffling by
+0.80% [0.52%, 1.07%]. Both solvers were evaluated
+on requests still open at the same switch in the
+deployed solver. Their **successful** subsets can
+differ, as can their solutions. These improvements
+are forecasts of verified paths, with no credit
+for solves.
+
+Included backward completions in the last two
+columns. Verified the cost of each forward solution
+and the disjoint training vocabulary induction.
+Intervals group requests by generating program.
+See `launch/d28eifit.py`, `launch/d28eigrid.py`
+and `d28ei-results.json`. 2026-12-29 Pacific.
+
+## Before explaining the difference between solvers
+
+Does the forecast favor the solutions of an untrained
+solver on exactly the same questions? Or does it help
+on questions that the trained solver never managed
+to answer?
+
+* Reassemble the last study by request. Partition late
+  successes by common solves and either solver alone.
+  On common solves check which have the same action
+  counts after compressing both solutions in the
+  deployed dictionary. For the remainder compare the
+  effect of repricing using the same request weights
+  on the two answers. Hold out generating sources
+  exactly as before. Group intervals by source.
+* For earlier solutions missing from the trained solver,
+  separate wrong submissions from unanswered requests,
+  and forward from backward discoveries. Measure the
+  potential extra solves as a share of **all** deployment
+  requests. Count only late forward solutions of the
+  other solver, with at least one predicted action.
+  Report what share of their programs the deployed
+  prices put below the switch. For any which look
+  cheaper, inspect whether their expression changed
+  or some action cannot be reached.
+* I expect different solutions on common requests to
+  explain most of the advantage. Reconsider live search
+  for the unanswered requests only if their attainable
+  gain exceeds 0.5 percentage points and the forecast
+  reduces loss there by at least 1% and beats both
+  shuffle and pooling. Use this diagnostic to locate
+  the effect. A solver cannot tell which answers the
+  teacher would have accepted. Prefix `d28ej` in the
+  same directory. 2026-12-29 Pacific.
