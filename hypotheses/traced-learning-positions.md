@@ -452,3 +452,167 @@ Ask what the learner actually computed.
   job and the timing comparison with singleton
   learning could still change a decision.
   Prefix `d28fx`. No dev or test. 2026-12-29 Pacific.
+
+## Singletons preserve the behavior on both collections
+
+![Cost and the difference between matching a refusal and computing an answer](../reports/learning-value-20261221/loops-and-singletons.png)
+
+**Keep the singleton learner for repeated stack
+prefixes.** It matched every response, saving
+29.86% CPU and 29.85% elapsed on earlier programs
+and 11.85% and 11.88% on later ones. Both clocks
+fell in every rotation. Singletons teach a response
+to each symbol. The learner tests composition by
+concatenation in either order, taking an end or
+selecting by simple order statistics. It also
+checks contrasts, repetitions and mixed inputs
+through length 32. This result applies to
+sequence outputs.
+
+| Collection and method | First batch CPU s | Discovery CPU s | Full CPU s | Full elapsed s | All responses agree | Exact replacements through 32 |
+|---|---:|---:|---:|---:|---|---:|
+| Earlier, original | 1.678 | 0.001 | 13.938 | 14.592 | Reference | — |
+| Singletons | 1.717 | 0.558 | 9.776 | 10.236 | Yes | 44.23% |
+| Loop | 1.743 | 0.463 | 10.589 | 11.098 | Yes | 28.21% |
+| Both | 1.847 | 0.749 | 9.541 | 9.988 | Yes | 50.00% |
+| Later, original | 0.654 | <0.001 | 5.224 | 5.468 | Reference | — |
+| Singletons | 0.694 | 0.155 | 4.605 | 4.818 | Yes | 19.30% |
+| Loop | 0.664 | 0.149 | 4.286 | 4.495 | No | 21.05% |
+| Both | 0.762 | 0.256 | 4.207 | 4.411 | No | 29.82% |
+
+* A loop after singleton rejection added 5.77
+  points of exact coverage on the earlier
+  programs and 10.53 on the later ones.
+  On the earlier job its additional savings
+  were only 2.40% CPU and 2.42% elapsed. It
+  lost to singletons alone in one rotation.
+  A replay diagnostic ran on other physical
+  cores during some rotations. Small timing
+  differences deserve caution.
+* On later programs both loop methods replaced
+  a refusal by an answer on 1.75% of programs.
+  This invalidates both timings as speedups.
+  There were no disagreements on defined
+  responses through 32. The first disagreement
+  in the timed runs occurred at length 15.
+  Spot checks motivated the separate replay
+  registered above.
+* Registration `a939ec25`. See `d28fw-timed.json`,
+  `d28fw-results.json`, `d28fw-later-checks.json`,
+  `d28fw-first-checks.json`,
+  `d28fw-later-diagnosis.json`,
+  `launch/d28fwcell.py`, `launch/d28fwgrid.py`,
+  `launch/d28fwdiagnose.py` and
+  `launch/d28fwverify.py`. 2026-12-29 Pacific.
+
+## The short learner can outlast its teacher
+
+**Every refused prediction agreed with the
+standard interpreter.** Every such replay
+needed more than the 2,048 fuel allowed by
+the fast teacher. Among native answers that
+were available, agreement was also 100%.
+The model had learned a behavior that took
+more work to compute by the original method.
+
+| Maximum length | Earlier loops with refusals | Later loops with refusals | Earlier missed by the length check | Later missed by the length check |
+|---|---:|---:|---:|---:|
+| 16 | 0.00% | 7.69% | 0.00% | 0.00% |
+| 32 | 0.00% | 7.69% | 0.00% | 0.00% |
+| 64 | 6.82% | 30.77% | 4.55% | 0.00% |
+
+* Percentages here are **among proposed loops**,
+  separately by collection. The short learner
+  always trained through length 8. The table
+  uses the timed, independent and fresh panels
+  respectively. Checking an alternating input
+  at the maximum length would have rejected no
+  usable loops on these panels. It missed some
+  failures at 64. There is no timing claim for
+  the check. Even on earlier programs through
+  16, where it would change no decisions, the
+  unguarded combination missed the margin
+  against singleton learning.
+* One loop reads the first three symbols
+  backwards for lengths of at least three.
+  Its teacher used between 2,101 and 6,525
+  fuel on the refused inputs in the longest
+  panel. Another reads the last symbol followed
+  by the first. The affected earlier loops
+  transform each item in original order. These
+  are finite checks with a fixed alphabet.
+  Whether the learner can produce **executable
+  programs** outside this alphabet is open.
+* Verified the reconstructions against the
+  recorded digests of every timed batch in
+  every rotation and the independent checks.
+  The first discrepancy was known before this
+  diagnostic. Registration `2156985b`.
+  See `d28fx-frozen.json`, `d28fx-later.json`,
+  `d28fx-first.json`, `d28fx-results.json`,
+  `d28fx-checked.json`, `launch/d28fxgrid.py`
+  and `launch/d28fxcheck.py`. 2026-12-29 Pacific.
+
+## Before compiling an algorithm from the short probes
+
+Can the learner discover a cheaper way to
+compute the answer **in the original language**?
+This would remove the lookup table's restriction
+to familiar symbols. Separate finding where to
+read from deciding what to do with the result.
+For example, given a transformation of the
+last few items, solve for the operation on a
+single item and also synthesize a program that
+takes those items without transforming them.
+Join the programs by a map.
+
+* Start from every stack sequence teacher in
+  both collections. Learn only from inputs
+  of lengths 1 to 8 with symbols −6 through 6.
+  Require the short probes to find one
+  consistent unary response across all read
+  positions with no constant insertions. Keep
+  the same test for a loop. Report eligibility
+  and losses outside that class. The solver
+  cannot inspect previous predictions or the
+  teacher body.
+* Give direct search two mixed pairs per
+  length, and verify candidates on all of the
+  short probes. For the factored method use
+  those inputs paired with the actual symbols
+  read according to the inferred layout. Solve
+  the unary problem first and transfer the
+  unused budget to solving for the layout.
+  Allow an identity on either side. Compile
+  an ordinary stack program. Use the same
+  lifted vocabulary and fixed prices, lazy
+  search, caching and 10% joins. Compare 25k
+  and 100k attempts per program. Also measure
+  taking the direct result first, using just
+  a scalar map with optional reversal and
+  where both parts require computation.
+* Freeze before testing fresh integer sequences.
+  Include small values, a disjoint alphabet
+  above and below the training range extending
+  past 50, constants, mixed signs and repeats
+  with lengths through 64. Replay with the
+  ordinary interpreter. Count a replacement
+  only if the original gives every answer and
+  the candidate matches them all. Separate
+  disagreements from execution failures.
+  Record instruction length and interpreter
+  fuel, including how often an answer can be
+  recovered below the short interpreter's
+  allowance. Report potential over **all**
+  teachers and the comparable subset. This
+  stage tests representation and equal search
+  caps. A timing claim requires paying for
+  queries, solving, checks and code generation.
+* Predict at least five points more exact
+  recovery within the eligible programs in
+  either collection, no net loss in the other,
+  and lower fuel on the recovered functions.
+  Require some gain outside simple maps or
+  copies to investigate a new decomposition.
+  No task grades, dev or test. Prefix `d28fy`.
+  2026-12-29 Pacific.

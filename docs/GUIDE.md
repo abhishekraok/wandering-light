@@ -1855,6 +1855,7 @@ for a historical replay.
 | [Learning the output loop](../hypotheses/traced-learning-positions.md#short-examples-can-teach-longer-layouts) | `d28ft-frozen.json`, `d28ft-results.json` | `d28ftloop.py`, `d28ftfit.py`, `d28ftscore.py` |
 | [Moving items on visible pairs](../hypotheses/traced-solving-inferred-questions.md#moving-items-rarely-explains-another-blank) | `d28fv-frozen.json`, `d28fv-results.json` | `d28fvgrid.py` |
 | [Paying for loop discovery](../hypotheses/traced-learning-positions.md#learning-the-loop-pays-on-repeated-stack-prefixes) | `d28fu-results.json`, `d28fu.log` | `d28fucell.py`, `d28fugrid.py` |
+| [Singleton vs loop and refusals](../hypotheses/traced-learning-positions.md#singletons-preserve-the-behavior-on-both-collections) | `d28fw-results.json`, `d28fx-results.json`, `d28fx-checked.json` | `d28fwgrid.py`, `d28fwverify.py`, `d28fxgrid.py`, `d28fxcheck.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
