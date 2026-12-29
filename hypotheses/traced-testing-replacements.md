@@ -675,3 +675,46 @@ directly for final answers at this workload.
   See `d28ev-results.json`, `d28ev.log`,
   `launch/d28evcell.py`, `launch/d28evgrid.py`
   and `launch/d28eplaw.py`. 2026-12-29 Pacific.
+
+## Before sharing inputs across the original programs
+
+Are the apparent gains mostly repeated work
+at the interface? [Prior comparisons](#the-saving-transfers-when-every-prefix-matters)
+called each original separately. Here allow
+all original programs to see a newly arrived
+batch at the same time.
+
+* Use the previously frozen new stack programs
+  and prefix requests. Keep the same batches,
+  rotations and observed teacher responses.
+  Compare running all programs by the existing
+  native bank with using it for only the programs
+  the learner could not replace. The bank builds
+  each batch of input stacks once, shares the
+  interned values across programs and decodes
+  repeated answers once. Return every value in
+  the original caller format. Check direct
+  results against independent calls and check
+  learning decisions against the frozen method.
+* Start with the same identification and
+  learned updates as before. Then have the bank
+  answer initial common singleton and pair
+  questions in one pass during discovery too.
+  Charge all grouping, identification, validation,
+  conversion and reordering. Keep the learned
+  recurrence in Python for this comparison. Do
+  not give the learner the teacher code. Time the
+  complete job in fresh workers, with the
+  interpreter already compiled, rotating all
+  orders. Report the short job too.
+* Expect a smaller advantage. Require the same
+  outputs and refusals and 10% less median CPU
+  and elapsed time for a cost result. Separate
+  the cost share of programs the learner can
+  replace by measuring their joint omission on
+  the same bank. This is a diagnostic bound with
+  missing answers. If the gap is too small,
+  the next question is coverage of expensive
+  programs. No solve claim, dev or test. Prefix
+  `d28ex` under the same checkpoint directory.
+  2026-12-29 Pacific.
