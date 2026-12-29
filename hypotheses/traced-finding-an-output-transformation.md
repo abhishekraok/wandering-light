@@ -748,3 +748,97 @@ attempts first.
   at a longer budget. Freeze this comparison
   independently of any later deployment.
   Prefix `d28gn`. 2026-12-29 Pacific.
+
+## Most early gains move into the search itself
+
+![The contribution of a final fit across search budgets](../reports/learning-value-20261221/where-formulas-help.png)
+
+**Keep the formula as a short-search option.**
+On excluded training sources its contribution
+to the full learner fell from 1.12 points
+[0.68, 1.62] at 10k to 0.49 [0.19, 0.85]
+at 100k and 0.24 [0.05, 0.49] at 400k. At
+400k it added 0.56 points on 4+ and 0.19
+wrong. This misses the 0.25 point screen for
+extending the fit to longer searches.
+
+| Allowance | Search | Before | With fit | Extra wrong | Added on common blanks¹ | CPU² | Elapsed² |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 10k | Fixed | 64.20% | 65.71% | 0.34% | 0.63% | 15.96% | 16.05% |
+| 10k | Prices | 71.46% | 72.67% | 0.34% | 1.02% | 81.23% | 81.91% |
+| 10k | Prices and functions | 72.14% | 73.26% | 0.39% | 0.93% | 81.91% | 84.91% |
+| 100k | Fixed | 72.33% | 72.97% | 0.29% | 0.24% | 38.44% | 35.14% |
+| 100k | Prices | 74.96% | 75.45% | 0.19% | 0.39% | 99.48% | 97.14% |
+| 100k | Prices and functions | 76.38% | 76.86% | 0.19% | 0.34% | 100.00% | 100.00% |
+| 400k | Fixed | 74.43% | 74.87% | 0.24% | 0.19% | 82.95% | 73.77% |
+| 400k | Prices | 76.08% | 76.47% | 0.24% | 0.19% | 138.20% | 131.06% |
+| 400k | Prices and functions | 77.69% | 77.93% | 0.19% | 0.15% | 138.82% | 134.02% |
+
+¹ Share of all requests solved by the fit
+when every search originally left them blank.
+² Cost with the fit relative to the full
+learner at 100k, including each exclusion's
+practice, training and deployment. Single
+timings, with the same verified practice for
+both learners. Fixed search has no practice cost.
+
+* **Who gets credit?** At 100k the solver
+  without learning already found 50.00% of the
+  full learner's extra successes through the
+  formula and 70.00% by any route. Prices alone
+  with the formula solved 80.00% of them.
+  Only 20.00% of the extra successes used a
+  learned function. Half of those were unique
+  to the full learner. On common blanks the
+  advantage over fixed was 0.10 points [0.00,
+  0.25], below the prediction. The gains
+  from learning show up chiefly in the
+  programs found **before** the formula.
+* **What survives?** Of the extra successes at
+  10k for the full learner, 82.61% were solved
+  at 400k without the extra step, 8.70% still
+  used it and 8.70% became mistakes. The
+  corresponding shares for fixed search were
+  77.42%, 6.45% and 16.13%. A longer search
+  can commit to a different answer first.
+* Registration `07653595`, `d28gn-frozen.json`,
+  `d28gn-verified.json`, `d28gn-results.json`,
+  `launch/d28gnlive.py`, `launch/d28gnscore.py`.
+  Original decisions and work counters matched,
+  and independent grading passed. No dev or test.
+  2026-12-29 Pacific.
+
+## Before charging for learning as well as search
+
+* Fix the full learner with the 10% reserve
+  and final fit at 100k. The previous experiment
+  gave fixed search as little time at deployment
+  as the learner. Now let each competitor spend
+  **the total cost**. Compare with prices alone
+  and with the original fixed menu, both with
+  the same reserve, fit and scheduling. This
+  tests learning with the fit available to all.
+  The preceding section tests the fit itself.
+* Use warm builds, fresh processes and three
+  rotations on the same training exclusions.
+  Include the previous practice and optimization
+  cost once per exclusion and the current
+  deployment with grading. Sum exclusions and
+  compare median CPU and elapsed. Start the
+  price learner at 100k and fixed at 400k,
+  both previously measured. Give price learning
+  105k, 110k, 125k, 150k, 175k, 200k and double.
+  Give fixed search 500k, 600k, 700k, 800k, 1M
+  and double. Stop at the first covering medians
+  based on clocks alone. Check agreement across
+  rotations and regrade. Report the preceding
+  budget and timing sensitivity.
+* Predict the full learner leads the stronger
+  covering control by at least 0.50 points with
+  a positive 95% lower bound paired by source,
+  gains on 4+ and at most 0.50 points more wrong
+  against each. Require this before a frozen
+  comparison of the **same** 100k learner on
+  reused dev with total costs matched to these
+  alternative learners. No dev or test now.
+  Prefix `d28go`. 2026-12-29 Pacific.
