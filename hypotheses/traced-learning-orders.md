@@ -558,3 +558,102 @@ cost more.
   before recommending a faster implementation.
   No dev or locked test. Prefix `d28db`.
   2026-12-29 Pacific.
+
+## A group question helps most where pairs cannot save work
+
+[Calls and input cost](../reports/learning-value-20261221/questions-in-groups.png).
+**On the Python text routines, a question of up
+to 16 symbols saves 87.36% of calls and 40.29% of
+input symbols over insertion.** This is the same
+workload on which every unlike pair was necessary.
+The strategy is costly on numbers. Proving that
+one item wins clears a group, but finding that
+it loses still leaves the winner to discover.
+
+| Relative to insertion, including singletons | Certificate, width 16 | Calls, width 16 | Symbols, width 16 | Calls, unrestricted |
+|---|---:|---:|---:|---:|
+| Stack | 30.87% | 214.94% | 1636.47% | 396.65% |
+| Python numbers | 28.31% | 169.90% | 1263.97% | 293.71% |
+| Python text | 11.79% | 12.64% | 59.71% | 7.82% |
+| Renamed blocks | 20.15% | 40.41% | 212.63% | 24.40% |
+| Alternating | 35.39% | 247.40% | 1788.98% | 316.30% |
+| Random labels | 34.95% | 191.98% | 1416.81% | 267.16% |
+
+* Every method recovered the same levels at all
+  widths. For text at width 4 the cost was
+  38.19% of calls and 69.31% of input symbols.
+  At width 32 it was 9.43% and 61.49%. The cost
+  of searching for winners matters. Even on the
+  renamed blocks at alphabet size 64, an apparent
+  win in calls loses if work scales with input
+  length. All synthetic rows here use that size.
+  We used a single shuffled arrival on each smaller
+  and larger synthetic instance, and the earlier
+  repeat set for the main comparison.
+* For real procedures we executed the adaptive
+  queries. Reused identical transcript entries
+  between simulated repetitions for the same
+  procedure, counting each policy's own distinct
+  calls. All observed group answers matched
+  the prior ordering, all teachers supplied
+  answers, and all wide pairs and longer test
+  prefixes agreed. Checked every required exchange
+  through width five and on the actual teachers.
+  This establishes question costs only.
+* The first comparison stopped because reproducing
+  the arrival seeds omitted a random draw for a
+  corrupt comparison between shuffles. Restoring
+  that draw reproduced the insertion bill of
+  every real procedure. See `d28db-actual.json`,
+  `d28db-results.json`, `d28db.log`, `d28dbfix.log`,
+  `launch/d28dbgrid.py`, `launch/d28dbprogram.py`
+  and `launch/d28dbstudies.py`.
+  2026-12-29 Pacific.
+
+## Before using early comparisons to choose what to ask
+
+Grouping wins on text and loses on alternating
+labels. **Both can have just two possible answers.**
+Ask whether the comparison structure observed so
+far can distinguish them. Use only responses and
+the cost of discovering the order. No teacher
+identity, code or final order as input.
+
+* Get all singleton answers. A candidate requiring
+  every unlike pair has at most two distinct
+  labels. With more than two, the lowest, middle
+  and highest distinct labels would include a
+  nonadjacent unlike pair. Stay with insertion.
+  With two labels, use insertion on an initial
+  sample of 16 in the arrival order. Count how
+  many of the unlike pairs are mandatory there.
+  If all are mandatory, including the case with
+  no unlike sample pairs, switch to finding
+  winning groups, width 16. Otherwise continue
+  insertion from that state. Count the cost
+  of the sample exactly once. Also test a smaller
+  sample of 8. A late distinction could still
+  invalidate the forecast.
+* Compare with always using insertion, always
+  using groups, and choosing groups whenever
+  the singleton response set has only two labels.
+  Use the identical procedures and shuffled
+  arrivals of the preceding study. Reuse the
+  checked transcripts for a cost analysis. Check
+  exact query counts including any duplicates,
+  total symbols, and identity of the learned
+  state. For the smaller and larger synthetic
+  sizes keep the same single shuffle per instance.
+  Also vary the number of switches between two
+  labels at fixed alphabet size and balanced
+  label frequencies. Test the transition from
+  a single divide to many switches.
+* Predict at least 70% fewer calls than insertion
+  on text with fewer symbols, no more than 5%
+  extra of either cost on both numerical workloads
+  and on the alternating synthetic orders at width
+  64. Require full recovery and a gain over label
+  count alone on alternating labels. Report losses
+  near the switching point. Check wall time and CPU
+  separately if these pass. No dev or locked test.
+  Prefix `d28dc`, 2026-12-29 Pacific.
