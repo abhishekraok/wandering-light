@@ -419,3 +419,81 @@ Also check the upgrade to the three-stage policy.
   most 0.25 points lost in solves and 0.5 at 4+.
   Confirm before any dev registration. Keep locked
   test closed. Evidence prefix `d28dz`. 2026-12-29 Pacific.
+
+## A second pass does not beat spending the time on new problems
+
+![Retry with a learned policy against one pass and deeper deployment](../reports/learning-value-20261221/one-pass-or-retry.png)
+
+**Keep one pass.** At 100k on excluded sources,
+revisiting mistakes after learning increased solves
+from 75.74% to 76.47%. But the one-pass solver could
+already afford 300k, reaching 76.91% with lower CPU
+and elapsed. At 400k the evidence for a difference
+in either direction is weak. Wrong answers were
+less frequent with the retry than with a longer
+one-pass deployment.
+
+| Retry with a failure | One pass | Change in solves, points | Change at 4+, points | Change in wrong, points |
+|---|---|---:|---:|---:|
+| 100k | 300k, cheaper | −0.44 [−1.16, 0.29] | −1.12 | −1.27 |
+| 100k | 400k, mixed cost | −0.83 [−1.62, −0.05] | −1.83 | −1.12 |
+| 100k | 600k, covers both | −0.93 [−1.75, −0.10] | −1.83 | −1.41 |
+| 400k | 600k, cheaper | +0.05 [−0.63, 0.73] | −0.42 | −0.49 |
+| 400k | 800k, mixed cost | −0.15 [−0.83, 0.54] | −0.98 | −0.63 |
+| 400k | 1.2M, covers both | −0.34 [−1.05, 0.35] | −1.69 | −0.58 |
+
+The covering one-pass runs spent 18.90% and 29.88%
+more CPU than the respective retries. The mixed
+comparisons are sensitivity checks. They used 1.02%
+and 4.82% more CPU but 8.19% and 2.73% less elapsed.
+Intervals pair by source. The gaps against the
+covering runs do not establish a loss at identical
+cost. Repeated feedback also fell behind the covering
+one-pass runs by 1.22 and 0.68 points respectively.
+
+**Explaining a mistake mainly helps the current
+problem.** During practice the retry solved 53.98%
+of earlier mistakes, versus 41.25% after a random
+extra pair and 23.34% with only a verdict. This raised
+verified practice from 69.80% in one pass to 84.56%.
+Repeated feedback reached 86.19%. After the extra fit
+the counterexample beat a verdict alone at equal
+deployment limits, by 0.68 [0.25, 1.14] and 0.63
+[0.19, 1.12] points. It trailed the random reply
+with more search by 0.05 points at both budgets.
+Neither attribution nor the performance test passed.
+
+**The simpler upgrade is worth repeating.** With
+selective verification and PCG, three stages reached
+the previous 76.38% and 77.25% on exactly the same
+questions. Whole-job CPU fell 18.66% and 15.50% and
+elapsed fell 34.74% and 30.68% respectively. All are
+first timings, including training. Every training
+membership, returned answer, saved failure and grade
+checked independently. No dev or locked test here.
+
+See `d28dz-frozen.json`, `d28dz-audited.json`,
+`d28dz-results.json`, `launch/d28dzgrid.py`,
+`launch/d28dzcore.py`, `launch/d28dytrain.py` and
+`launch/d28dzread.py`. 2026-12-29 Pacific.
+
+## Before repeating the comparison
+
+Repeat qualifying practice and deployment with two
+rotated timing orders, including every intermediate
+fit. Include the original timing and take separate
+medians of the whole jobs on CPU and elapsed. Compare
+each order too. Require exactly the same fitted
+weights, submitted answers and attempts between
+repetitions of the same job. Check all grades again.
+A timing repetition carries no extra statistical
+weight. Retain the same source pairing and decision
+rules. Use the registered order of preference for
+second passes, then repeat the three-stage upgrade
+at both caps if it met its threshold at either.
+Freeze comparisons by median bills before reading any
+new grades. Register a dev comparison only if a
+candidate still qualifies with the median costs.
+All comparisons use the current search options. The
+older 1M reference used indexed search, a separate
+comparison. Prefix `d28ea`. 2026-12-29 Pacific.

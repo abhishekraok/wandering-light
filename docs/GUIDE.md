@@ -1754,6 +1754,7 @@ for a historical replay.
 | [Reusing a counterexample](../hypotheses/traced-revising-practice.md#most-corrections-fit-in-two-calls-if-the-teacher-explains-an-error) | `d28dw-results.json` | `d28dwgrid.py` |
 | [Timing both participants](../hypotheses/traced-revising-practice.md#the-two-call-gain-survives-live-search) | `d28dx-results.json` | `d28dxgrid.py`, `d28dxlive.py` |
 | [Retry after learning](../hypotheses/traced-revising-practice.md#waiting-until-after-learning-clears-the-tune-screen) | `d28dy-results.json` | `d28dygrid.py`, `d28dytrain.py`, `d28dylive.py` |
+| [Pay for practice retries](../hypotheses/traced-revising-practice.md#a-second-pass-does-not-beat-spending-the-time-on-new-problems) | `d28dz-results.json`, `d28dz-frozen.json` | `d28dzgrid.py`, `d28dzcore.py`, `d28dzread.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
