@@ -278,3 +278,66 @@ observations and search decisions.
   rotated orders and giving cheaper alternatives
   extra search. Prefix `d28bh`. No tune, dev or
   locked test. 2026-12-29 Pacific.
+
+## Before transferring a basis to a different programming language
+
+Changing the set of output words leaves a lot
+of the original problem intact. Try a larger
+change. Can the features that help a stack search
+also describe the actions used in chains of typed
+Python calls, or vice versa? No alignment of
+operations or action weights between machines.
+Both can use [anonymous relations](../experiments/relational_features.py)
+among examples. The request features already
+have a lot of structure. Require a gain over
+using the inputs without any search decisions
+to explain a result by learning.
+
+* Use the [same ungraded practice streams and
+  primitive forecast](traced-counting-similar-requests.md#before-asking-why-the-groups-hurt)
+  as the earlier counting comparison, including
+  both typed discovery streams. Do not use tune,
+  dev, transfer evaluation problems or locked
+  test. Use anonymous relations on each machine
+  instead of numeric predicates, with the ordinary
+  input and output type indicators on typed lists.
+  Learn a basis on **one machine** from the
+  first order's entire discovery history. For the
+  reverse direction use the first typed stream.
+  Use each request as its own source. Preserve
+  the logged update boundaries on the recipient.
+  Do not use target action data until it arrives.
+* Project only anonymous relations. Standardize
+  them within the source when learning the
+  directions. On the target standardize by the
+  observed prefix only. Fit price weights on that
+  prefix with the same PCG solver and penalty 16
+  as before. Score primitive actions on subsequent
+  submissions before updating. Keep the type block
+  unprojected for every estimator that has one.
+  Use the same submissions across methods.
+* Compare agreement corrected for curvature at rank
+  16 with input PCA of the same source, the same
+  calculation after permuting the actions between
+  source requests, and a random basis (seed 0).
+  Include the full representation, dropping the
+  shared features entirely, learning the basis
+  directly from each recipient prefix and PCA
+  of that prefix. Repeat at rank 32 for scale.
+  Report log loss and top-action coverage on
+  both typed histories and on the stack, with
+  95% intervals by source or typed root, keeping
+  presentation orders together.
+* Predict the transferred rank 16 directions
+  improve log loss over PCA and the shuffled
+  control by at least 0.50% on the typed histories.
+  For live transfer require the gain on **both**
+  histories with positive lower bounds and within
+  1% of full loss. For reverse transfer apply the
+  same test independently to the stack. If the
+  recipient alone works better, check whether
+  search traces buy anything over PCA there.
+  This tests what the features predict. Full
+  accounting, live solves and a fresh stream
+  are needed before recommending a change.
+  Prefix `d28bi`. 2026-12-29 Pacific.
