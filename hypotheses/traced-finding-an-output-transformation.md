@@ -842,3 +842,81 @@ both learners. Fixed search has no practice cost.
   reused dev with total costs matched to these
   alternative learners. No dev or test now.
   Prefix `d28go`. 2026-12-29 Pacific.
+
+## Learning beats spending the training cost on search
+
+![Learning compared with the first search budgets to cover both clocks](../reports/learning-value-20261221/learning-or-more-search.png)
+
+**Advance the comparison to reused dev.**
+On excluded training sources the full learner
+at 100k solved 76.86%. Prices alone at 125k
+reached 75.60%, a gain of 1.27 points [0.20,
+2.33] for the full learner. Fixed search at
+700k reached 75.40%, a gain of 1.46 [0.15,
+2.76]. Each solver had the same extra route
+for lists and the same final fit. The price
+learner used the same practice solutions.
+Learning changes both the available operations
+and the prices assigned to them.
+
+| Full learner against | 4+ difference | Wrong difference | CPU | Elapsed |
+|---|---:|---:|---:|---:|
+| Prices at 125k | +2.67 [0.57, 4.70] | −1.51 [−2.59, −0.45] | −2.88% | −0.36% |
+| Fixed at 700k | +3.51 [1.00, 6.08] | −2.87 [−4.22, −1.55] | −16.29% | −5.03% |
+
+* Differences in percentage points with 95%
+  intervals paired by source. Wrong includes
+  all requests in the denominator. At the
+  preceding budgets the price learner reached
+  75.50% and fixed search reached 75.21%.
+  Both already used more CPU and less elapsed
+  time than the full learner. The conclusion
+  holds on either side of the time boundary.
+* Median CPU and elapsed include the original
+  practice and fit once per exclusion and the
+  current search and grading. We rotated the
+  deployments. The comparison with prices is
+  close on time. The full learner used between
+  0.41% less and 0.53% more elapsed time across
+  rotations. Every rotation favored the full
+  learner on CPU and against fixed on both clocks.
+* Independent regrade passed. Every rotation
+  reproduced the submissions. Registration
+  `1cfa3314`, `d28go-frozen.json`,
+  `d28go-results.json`, `launch/d28gogrid.py`,
+  `launch/d28gnlive.py`. No dev or locked test.
+  2026-12-29 Pacific.
+
+## Before asking what training pays for on reused dev
+
+* Replay the same public one-pass solver at
+  100k, with the 10% indexed reserve and
+  optional fit, and require the prior programs
+  and grades. Use the same original practice
+  and the full learner's previously measured
+  training cost. Train a prices-only learner
+  with the same PCG settings on those verified
+  solutions. Include its training charge.
+  The third solver uses the fixed menu and
+  pays no training. Give all the same search
+  settings and fit.
+* First covering CPU and elapsed medians,
+  including grading, with three rotations.
+  Give prices alone 100k, 105k, 110k, 125k,
+  150k, 175k, 200k, then double. Give fixed
+  search 150k, 200k, 250k, 300k, 350k, 400k,
+  500k, then double. Advance each on time
+  alone. Require replay and matching decisions
+  across repeats.
+* Predict at least +0.50 points against
+  both longer searches, an improvement on
+  4+ and at most +0.50 points wrong.
+  Use 95% intervals paired by source. Separate
+  the value of learning prices from the
+  incremental value of functions. Require a
+  positive lower bound against both controls
+  for a clear gain from the full procedure
+  at this budget. This tests a previously
+  evaluated configuration on previously used
+  dev sources. No tuning or locked test.
+  Prefix `d28gq`. 2026-12-29 Pacific.
