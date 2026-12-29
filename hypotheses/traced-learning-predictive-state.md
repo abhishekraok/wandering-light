@@ -2911,3 +2911,69 @@ same question planner throughout.
   timing only after a favorable query comparison.
   No dev or locked test. Prefix `d28cm`.
   2026-12-29 Pacific.
+
+## Repetition does not help the programs found by search
+
+**Keep sparse discovery with a retry.** Starting
+with single-symbol questions and adding a
+coordinate at each failure worked well on stack.
+It asked more questions than the existing sparse
+learner. Doubling the length of a question could
+also exceed the bounded teacher's resources.
+The advantage of repeating synthetic mistakes
+did not transfer.
+
+| Held-out recovery | Stack | Other stack orders | Python numbers | Python text |
+|---|---:|---:|---:|---:|
+| Full table | 53.23% | 31.82% | 38.10% | 71.88% |
+| Sparse with retry | 53.23% | 31.82% | 38.10% | 71.88% |
+| Single-symbol start, no repair | 29.84% | 15.91% | 8.73% | 18.75% |
+| Local repair | 53.23% | 31.82% | 35.71% | 69.79% |
+| Split the whole failure | 50.81% | 25.00% | 35.71% | 69.79% |
+| Repeat, shuffle or add a random ending | 49.19% | 22.73% | 35.71% | 69.79% |
+| Repeat without a nonzero start from validation | 44.35% | 22.73% | 26.19% | 58.85% |
+| Repeat, change in questions vs retry | +30.79% | +42.94% | −5.52% | +108.35% |
+| Repeat, change in symbols vs retry | +30.61% | +42.87% | −8.09% | +41.44% |
+
+* In the incremental learners, validation rejects
+  a missing answer. Where a working stack rule
+  failed this check after repetition, the
+  bounded teacher gave no answer 100.00% of
+  the time. Replaying those exact inputs with
+  the ordinary interpreter produced an integer
+  in 100.00% of cases. This also happened with
+  the shuffled and random-ending tests. Before
+  applying the admission rule, the fitted
+  machines with repetition recovered 53.23%
+  and 31.82%, the same as local repair.
+  An abstention can rule out useful work if
+  the learner has no second way to check.
+* Against the full table, repetition lost 4.03
+  and 9.09 points of successful stack rules
+  with no additions. It lost 2.38 points on
+  numbers and 3.13 on text, gaining 1.04 on
+  text. Among all trials with repetition,
+  the share passing validation then failing
+  the independent tests was 0.00% on both
+  stack groups, 4.76% on numbers and 7.81%
+  on text. Local repair alone gave 1.08%,
+  0.00%, 9.52% and 17.19%, respectively.
+* The initial coverage panels span pairs on
+  numbers and individual symbols on text.
+  When all singletons returned zero, a nonzero
+  validation answer could initialize the
+  learner. This mattered more than repeating
+  an error. Validation and extending to new
+  symbols count in query costs. Success on
+  finite independent tests requires agreement
+  at every prefix. It does not imply exact
+  equivalence on arbitrary inputs. As the
+  query screen failed, no timing trial followed.
+
+[Figure](../reports/learning-value-20261221/repeating-real-errors.png).
+See `launch/d28cmgrid.py`, `launch/d28cmaudit.py`,
+`d28cm-results.json`, `d28cm-audit.json`,
+`d28cm.log` and `d28cmaudit.log`. The launch
+terminal disconnected, and the service completed
+with a successful time receipt.
+2026-12-29 Pacific.

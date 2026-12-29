@@ -139,7 +139,7 @@ it solves 67.50%. These are different budgets on a reused dev set.
 | Can failures still teach useful operations? | [Training on what a wrong program actually produced](../hypotheses/traced-relative-feedback.md#relabeling-alone-beats-the-contrast-on-action-loss) cut action loss 1.69% on excluded training sources. Compare to keeping its original visible request before crediting the new output. |
 | Can a learned strategy travel? | [Live cost adjustment](../hypotheses/traced-compute-allocation.md#the-live-typed-learner-does-not-clear-both-controls) lost to a matched mixture on the original typed goals. On changed goals it tied a fixed limit using nearly identical CPU. [Transferring a feature basis](../hypotheses/traced-learning-a-basis.md#better-forecasts-did-not-transfer-to-live-search) improved forecasts while losing solves. Keep steady limits and test a learner that can change which solution is proposed. |
 | Can early stops teach when to continue? | [Counting the time actually spent](../hypotheses/traced-learning-from-stopped-searches.md#accounting-for-early-stops-helps-but-cuts-off-later-learning) beat treating each miss as a full search. [Calibration](../hypotheses/traced-learning-from-stopped-searches.md#recalibration-restores-exposure-but-does-not-beat-cost-alone) restored the evidence available for learning. Keep cost alone as the control. A stronger test needs a source of information about future success beyond the present request. |
-| Can a solver invent an efficient algorithm? | [Repeat a failed input](../hypotheses/traced-learning-predictive-state.md#repetition-also-teaches-a-switch-but-can-create-a-third-match) to distinguish updates that agree the first time. On synthetic switches recovery went from 1.56% to 100.00% with triples covered, falling to 55.47% for longer triggers. Test on [real routines](../hypotheses/traced-learning-predictive-state.md#repair-preserves-the-speedup-on-stack-and-text) and charge for the initial tests. |
+| Can a solver invent an efficient algorithm? | [Repeating a mistake helped synthetic switches](../hypotheses/traced-learning-predictive-state.md#repetition-also-teaches-a-switch-but-can-create-a-third-match). [On discovered programs](../hypotheses/traced-learning-predictive-state.md#repetition-does-not-help-the-programs-found-by-search) a longer question could exceed the teacher’s budget. Keep sparse discovery with a retry. Try shortening an error to a minimal distinguishing input before asking new questions. |
 
 Use training tune for screens, refit without the scoring
 sources and pair by generating program. A cheaper alternative
@@ -728,13 +728,14 @@ frequencies alone.
    16.14% of distinct questions on Python numbers
    and 52.56% on text versus a full retry. A
    random sequence of the same length worked
-   about as well. Next, hold lengths fixed and
-   vary content on teachers where rare pairs
-   change the answer. Compare targeted discovery,
-   all splits and random splits with the same
-   check, charging for teacher calls, compilation
-   and validation. The earlier numeric misses
-   are useful debugging examples.
+   about as well. [Holding lengths fixed](../hypotheses/traced-learning-predictive-state.md#a-rare-failure-teaches-more-than-a-sequence-of-the-same-length)
+   revealed a large difference for rare triggers.
+   [Repeating a failure](../hypotheses/traced-learning-predictive-state.md#repetition-also-teaches-a-switch-but-can-create-a-third-match)
+   helped synthetic counters and switches.
+   [On discovered programs](../hypotheses/traced-learning-predictive-state.md#repetition-does-not-help-the-programs-found-by-search)
+   it cost more questions than sparse discovery
+   on stack and text, sometimes exceeding the
+   teacher's resources. Keep the sparse learner.
    [Sharing across programs](../hypotheses/traced-learning-predictive-state.md#several-programs-can-share-one-smaller-state)
    removes 69.62% of the state coordinates without
    changing the rational predictions. [Learning just
