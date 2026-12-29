@@ -48,3 +48,55 @@ outcomes on an identical request.
   paid comparison before recommending a solver. Evidence directory
   `checkpoints/learning-value-20261221/` in the main checkout.
   Prefix `d28a`. 2026-12-28 Pacific.
+
+## Changing which functions wait changes solves. Predicting the change is harder
+
+| Compared on held-out practice | Returned program changes | Grade changes | Solve flips | Median execution change |
+|---|---:|---:|---:|---:|
+| Complementary assignments | 25.16% | 5.21% | 4.60% | 8.23% |
+| One assignment vs original | 14.15% | 2.86% | 2.50% | 10.71% |
+
+Grade distinguishes solve, wrong, and no submission. Program includes
+abstaining. Execution change divides the absolute difference by the
+larger amount. On length 4+ the complementary solve flip rate was
+6.46%. Pooled over assignments, delays **hurt** the original policy.
+Solve fell from 73.40% to 72.86%, wrong rose from 16.51% to 16.82%
+and executions grew 4.08%. This measures sensitivity, not improvement.
+
+With a different pair of coin draws on the same requests, correlations
+of predicted with realized change were 0.292 on log executions, 0.128
+on log CPU, 0.001 on solves and 0.001 on the combined reward. Holding
+out a whole source fold gave 0.280, 0.109, −0.030 and −0.035 respectively.
+Treat this last check as transfer of a pricing rule. The libraries on
+the other folds have seen the held-out sources during construction.
+Both comparisons exclude the separate tune split. An intervention can
+matter a lot even when it gives a poor label for credit assignment.
+
+Independent regrades agreed throughout. See `d28a-data.json`,
+`audit-d28a{0,1,2}.json`, `d28aeffects.json` and
+`launch/d28{aentry,agrid,feat,analysis}.py`. The search cells alone
+cost 244.56 CPU seconds and 37.90 elapsed seconds in total.
+
+## Before deploying the rule to training tune
+
+Freeze the effects and use the original full-mining `tlu0-split-library.npz`
+on tune. Keep the same settings at 50k attempts. Delay the half with
+the highest predicted reward from waiting. Compare choosing by predicted
+execution savings, CPU savings, low prior probability, low conditional
+probability or a fixed random ordering per request (seed 28122).
+Include the opposite execution ranking, a uniform delay of six
+and unchanged prices. Break ties by the same random order. Also try
+centering the execution and reward contrasts at the original prices
+(±3, minimum three). Give the ordinary solver a clean clock. Record
+decision cost in every intervention. Expect the execution contrast to
+beat random on work but a smaller difference against conditional prices.
+
+Rotate three repeats, pair on request, resample generator sources, record
+wrong and length 4+ separately. Continue a learned rule to a higher
+budget only with +0.5 solve points at no higher CPU and elapsed, or
+at least 5% savings on both clocks without a solve loss, against
+unchanged prices. Also require no loss beyond half a point on length
+4+, no more than half a point extra wrong, and an edge over a simpler
+price ranking (solve, or both clocks without solve loss). If nothing
+passes, move to a richer source of supervision before paying extra
+practice. Prefix `d28b`. 2026-12-28 Pacific.
