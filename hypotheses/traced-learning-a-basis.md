@@ -341,3 +341,40 @@ to explain a result by learning.
   accounting, live solves and a fresh stream
   are needed before recommending a change.
   Prefix `d28bi`. 2026-12-29 Pacific.
+
+## Before comparing to storing fewer bits
+
+A factorized model can save memory while learning
+and serving. If the goal is just a smaller saved
+solver, how much of that saving is available by
+rounding the dense parameters? The [half-precision
+replay check](traced-adapting-from-predictions.md#signed-changes-reproduce-refitting-when-all-requests-remain)
+suggests a strong control.
+
+* Starting with the same 100k one-pass PCG fits,
+  compare the dense weights and the rank 32
+  variants with and without source groups. Keep
+  only the projection and smaller fitted matrix
+  for each factored predictor. Store each matrix
+  as doubles, half precision, or signed 8-bit
+  integers with a separate 32-bit scale per column
+  from the largest absolute entry. Use nearest
+  rounding. Decode to double for computation.
+  Do not change the centering, scale, prior,
+  definitions or provenance across precisions
+  except to record how each is stored. Check
+  predictions after reloading. Compare file bytes
+  and numerical bytes, excluding unrelated logs.
+* First measure price disagreement and distribution
+  distance on the same excluded requests. Compare
+  to the same model at full precision **and** to
+  the dense original. No solve inference just from
+  this check. Expect half precision to preserve
+  at least 99.90% of its own prices, and the dense
+  8-bit fit to come within 5% of the double-precision
+  factored file size. If so, include precision
+  controls in any solve claim based on checkpoint
+  size. Separate fitting speed, saved bytes and
+  inference memory, since reducing precision only
+  at rest leaves the other two largely unchanged.
+  Prefix `d28bj`. 2026-12-29 Pacific.
