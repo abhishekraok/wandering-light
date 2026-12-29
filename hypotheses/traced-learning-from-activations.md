@@ -84,3 +84,94 @@ original observations.
   search. Evidence prefix `d28hc` under
   `checkpoints/learning-value-20261221/` in
   the main checkout. 2026-12-29 Pacific.
+
+## More accurate search at the longer limit despite worse action predictions
+
+![Changes in action loss on excluded training sources and solves on training tune](../reports/learning-value-20261221/forecasts-as-features.png)
+
+**The primary feature rule misses both
+screens.** Against 75.95% and 76.63% on
+training tune, solves reached 74.91% and
+78.01%. The changes were −1.03 points
+[−2.93, 0.68] at 25k and +1.37 [−0.36, 3.36]
+at 100k. The mean improvement of 0.17 points
+also trails repeating the projections linearly.
+The longer search gained on 4+ and made fewer
+mistakes, from 18.56% to 17.87%.
+
+* On excluded sources, action log loss
+  **rose 2.16%** [1.61%, 2.72%] on the
+  verified fixed solver programs. The mean
+  rounded price per operation rose 2.47%.
+  Including each request's own contribution
+  gave 2.26% more loss. Random directions
+  gave 3.11% more. The linear control
+  changed loss by +0.14% [−0.10%, 0.39%].
+  No strong evidence here for agreement.
+* A secondary variant keeps the same selected
+  features without subtracting their linear
+  predictions. Its solve gains averaged
+  **0.86 points** with improvements at both
+  budgets. Action loss still rose by 0.59%
+  [0.21%, 0.97%]. Investigate this simpler
+  representation separately. All intervals
+  resample source groups. They omit method
+  selection and refitting uncertainty.
+* Verified each original fit, the calculation
+  of agreement on small blocks and the equality
+  of folded and explicit logits on training
+  and excluded requests. Restored the earlier
+  full search at 100k. All submissions passed
+  independent grade replay. Registration
+  `4a9dda22`. See `d28hc-features.json`,
+  `d28hc-frozen.json`, `d28hc-results.json`,
+  `launch/d28hcgrid.py`, `launch/d28hcfit.py`,
+  `launch/d28hclayer.py`, `launch/d28hcscore.py`,
+  `launch/d28hcentry.py` and `launch/d28hc.sh`.
+  2026-12-29 Pacific.
+
+## Before testing the simpler representation on excluded sources
+
+Can the entire positive part help on new
+problems? The earlier linear control repeats
+a standardized direction. Keeping its positive
+part changes the scale as well as the shape.
+Test a linear replacement with the same
+least-squares projection onto the original
+inputs. This directly controls for the part
+of the learned feature that the earlier
+primary rule removed. Use the same ridge
+penalty 16 for that projection.
+
+* Freeze the positive features with their
+  linear parts as the new primary. Compare
+  the original, the standardized linear
+  directions, the projection alone, the
+  earlier primary residual and the positive
+  part from the random pool without removing
+  the linear part. Train the last two new
+  controls on the same practice sources as the
+  earlier models, holding the action labels
+  fixed. Keep the new features at the positive
+  part's original scale for projection alone.
+* Run 25k and 100k on the existing excluded
+  training groups with the same indexed
+  reserve, affine fit, search prices and
+  grade replay. Reproduce the original 100k
+  deployment. These sources have already
+  supplied the prediction readout. No training
+  on a scored source within its fold. No dev
+  or locked test.
+* Expect less than the earlier 0.86 points
+  on tune. For a comparison with actual
+  fitting costs require at least 0.25 points
+  of mean solve gain over the original,
+  improved 4+ on average, no loss at 100k,
+  at most 0.50 points extra wrong on average
+  and a lead in mean solves over the linear
+  and random controls for credit to learning
+  a nonlinear feature. If a linear alternative
+  passes the same absolute controls and ties
+  or beats the primary, prefer it for costing.
+  A failure of both ends this trial.
+  Prefix `d28hd`. 2026-12-29 Pacific.
