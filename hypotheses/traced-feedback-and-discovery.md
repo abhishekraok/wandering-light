@@ -194,3 +194,41 @@ while reading the grades and stopped in the initial batch.
 All timings use fresh runs in `d28u2`. See `d28u.log`,
 `d28u2.log`, `d28u2-frozen.json`, `d28u2-results.json`
 and `launch/d28u2grid.py`. 2026-12-28 Pacific.
+
+## Before testing what to do after a refuted shortcut
+
+[Resuming a search on rejection](traced-when-to-stop-practice.md#verification-rescued-every-displaced-practice-solution)
+recovers the old successful lessons. Almost half of
+those retries return the same refuted program. Does
+telling the learner **why** it was wrong supply better
+examples for later use?
+
+* Begin with the same 100k practice, including the early
+  check. When it finds a wrong early answer, restart
+  with the remaining attempts, ordinary end-only checking
+  and either the initial information alone, one randomly
+  selected extra training pair, or the first training pair
+  on which the answer failed. Stop after that retry.
+  Pay for interrupting the search, identifying the
+  counterexample and the retry. Use the same prices
+  and fit from the original visible features in all
+  cases. Only validated final answers become targets.
+* Time the full job once per complement. Confirm initial
+  decisions against the earlier audited practice including
+  the rejected program. Verify teacher messages, remaining
+  work and both grades on the original request. Across
+  excluded sources compare 150k deployment to using
+  no extra example, random feedback, resuming in place
+  and ordinary end-only practice. Regrade independently
+  and report paired intervals by source. Report the
+  fraction of refuted answers repaired and repeated.
+  The seed for the random control is fixed by request.
+* Expect the counterexample to improve practice coverage
+  by at least 0.40 points over random. Require that gain
+  and both whole-job clocks below end-only training for
+  repeats, with 150k solves at least as high as end-only
+  and no more than 0.25 points lower at 4+. Also require
+  at least as many solves as random feedback to prioritize
+  informed corrections. Otherwise record where the extra
+  lessons failed to transfer. No tune, dev or test.
+  Prefix `d28aa`. 2026-12-28 Pacific.

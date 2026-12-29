@@ -424,3 +424,61 @@ gets no verifier and no early stop.
   criteria as in the previous registration. Use the pilot as
   the first timing. No tune, dev or test. Prefix `d28z`.
   2026-12-28 Pacific.
+
+## Checking early in training buys more deployment search
+
+The early check solved **68.78%** during practice versus
+69.80% for waiting to the end and 64.98% with 25k. It
+used 72.82% of the end-only attempts and retained 80.77%
+of the new successes a longer search supplied. It missed
+the 90% prediction. Against 25k, it added 4.09% and lost
+0.29% of all requests. Against the full search, it added
+0.24% and lost 1.27%. Every loss came from stopping on an
+incorrect early proposal. Only 61.28% of proposals at the
+early check were correct.
+
+| Deployment | Solved | 4+ steps | Wrong | CPU change | Elapsed change |
+|---|---:|---:|---:|---:|---:|
+| Original 150k | 76.04% | 62.22% | 17.73% | Reference | Reference |
+| 150k | 75.99% | 61.52% | 18.02% | −8.45% | −5.39% |
+| 175k | 75.99% | 61.66% | 18.31% | −5.23% | −2.95% |
+| 200k | 76.08% | 61.80% | 18.36% | −1.80% | −0.45% |
+| 225k | 76.23% | 62.08% | 18.31% | +0.71% | +0.54% |
+
+**No dev follow-up for this rule.** Against both clocks
+and reference timings, 200k fit every repeat. The change
+was +0.05 points [−0.62, 0.70], with −0.42 [−1.54, 0.70]
+at 4+ and +0.63 [−0.09, 1.36] wrong. At 150k the interval
+for solves [−0.73, 0.60] crossed the acceptable loss.
+See `d28y-frozen.json`, `d28y-results.json`,
+`launch/d28ygrid.py` and `d28y.log`.
+
+## Verification rescued every displaced practice solution
+
+![Verified early exit and end-only practice](../reports/learning-value-20261221/verified-early-exit.png)
+
+In the pilot the learner **kept every practice success**
+and added 0.24% of all requests. It solved 70.04% using
+83.42% of the original attempts. In the same histories,
+restarting the end-only solver on the rejected proposals
+would have taken 87.23%. The provisional path and its
+label matched the earlier run everywhere, as did all
+unaffected requests. The resumed search returned the
+same failed program again on 45.67% of the rejections.
+
+At 150k on excluded sources the pilot reached 76.13%
+versus 76.04%, +0.10 points [−0.40, 0.60]. At 4+ the
+change was +0.14 [−0.73, 1.08]. Against accepting every
+early answer the overall change was +0.15 [−0.29, 0.58].
+Initial savings of 9.85% CPU and 8.44% elapsed versus
+the original solver qualified for repeats.
+
+The first analysis used the full source vector for
+the 4+ subset and failed on mismatched dimensions.
+`launch/d28zfix.py` applied the same mask to the source
+vector and reused all checked timings. See `d28z.log`,
+`d28z-pilot.json`, `launch/d28zentry.py` and
+`launch/nativez.py`. The private callback receives only
+the proposed action path. Training feedback stays in the
+Python worker and the search state remains live in the
+native solver. Deployment is unchanged. 2026-12-28 Pacific.

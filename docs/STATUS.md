@@ -175,8 +175,12 @@ attributes 1.76 of the 2.53 points at 4+ to better
 lessons for prices. Requests solved only with more
 search provided most of the gain in the original
 library. [Predicting returns before searching](../hypotheses/traced-predicting-practice-value.md#predicting-returns-from-the-request-missed-the-target)
-missed the recovery target. Check what the search
-already knows before deciding to spend more.
+missed the recovery target. [Checking a proposed
+early exit](../hypotheses/traced-when-to-stop-practice.md#verification-rescued-every-displaced-practice-solution)
+retained every practice solution on 83.42% of the
+attempts. Compare the complete job. On a refutation,
+test giving the learner a counterexample before it
+repeats the same mistake.
 
 **Keep the learned prices as the control.** On
 [training tune](../hypotheses/traced-pricing-by-intervention.md#the-original-prices-already-separate-useful-functions-on-tune),
