@@ -1826,6 +1826,7 @@ for a historical replay.
 | [Learning a loop from totals](../hypotheses/traced-learning-from-totals.md#a-sum-of-squared-differences-is-recoverable-but-rare) | `d28fe-results.json` | `d28fecreate.py`, `d28fetotals.py`, `d28fegrid.py`, `d28fesum.py` |
 | [Where more compute could change an answer](../hypotheses/traced-where-search-can-help.md#errors-arrive-early-and-blanks-cost-the-most-per-request) | `d28ff-results.json` | `d28ffgrid.py`, `d28ffsum.py` |
 | [An earlier answer from the original solver](../hypotheses/traced-where-search-can-help.md#most-available-repairs-arrive-too-late) | `d28fg-results.json` | `d28fgfix.py` |
+| [Learning hidden boundaries](../hypotheses/traced-learning-from-totals.md#no-recovered-answer-needs-a-hidden-boundary) | `d28fh-results.json` | `d28fhcreate.py`, `d28fhemit.py`, `d28fhgrid.py`, `d28fhsum.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

@@ -172,3 +172,47 @@ there were eligible questions about totals.
   menu. Compare the gain possible with perfect
   choice. No dev or test. Evidence prefix
   `d28fh`. 2026-12-29 Pacific.
+
+## No recovered answer needs a hidden boundary
+
+![Headroom from learning where one output ends](../reports/learning-value-20261221/inferring-boundaries.png)
+
+**Every recovered program emitted exactly one
+value per item on the displayed inputs.** Allowing
+empty and multiple emissions added 0.00 points
+to the achievable solve rate. On excluded sources
+after the 10% reserve, 100k search with learned
+prices recovered 0.05% of all requests, 0.14%
+within 4+, and added 0.00% wrong. It spent
+21.38% extra attempts. The other settings
+recovered nothing after the reserve.
+
+| Start | Eligible | Input lists | Integer ranges | Either |
+|---|---:|---:|---:|---:|
+| Ordinary on tune | 4.12% | 0.69% | 0.34% | 1.03% |
+| Ordinary on excluded | 3.65% | 0.19% | 0.05% | 0.24% |
+| Reserve on excluded | 2.83% | 0.05% | 0.00% | 0.05% |
+
+* Each gain is the share of the whole group
+  accessible with perfect selection across
+  menus and budgets. No overlap between the
+  two origins of positions on recovered requests.
+  With the reserve, the successful proposal
+  used the learned prices but no learned
+  function. No timing trial warranted.
+* Searched on varying flat outputs with at
+  least two nonempty input groups, no
+  incompatible empty group and a nontrivial
+  length. All searched groups fit in the panel.
+  Tested placement of boundaries, repetitions,
+  ranges and empty and multiple emissions,
+  rechecked each local prediction against
+  complete concatenations, then independently
+  replayed the frozen programs. A program that
+  emits one item on every observed input may
+  do something else elsewhere.
+* See `d28fhtoy.log`, `d28fh-frozen.json`,
+  `d28fh-checked.json`, `d28fh-results.json`,
+  `launch/d28fhcreate.py`, `launch/d28fhemit.py`,
+  `launch/d28fhgrid.py` and `launch/d28fhsum.py`.
+  Registration `c8be02e7`. 2026-12-29 Pacific.
