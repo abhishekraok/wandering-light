@@ -171,3 +171,48 @@ computed rank by exact rational elimination.
 Registration `76f6bb5e`, `d28gw-results.json`,
 `launch/d28gwbound.py`. No dev or locked test.
 2026-12-29 Pacific.
+
+## Before pricing each skipped call by the work it avoids
+
+Equal call costs gave a tight bound. If a
+long loop and a short expression imply one
+another, knowing which answer to ask for could
+matter much more than the number of calls.
+Use the frozen tables and rules above.
+
+* For each task measure the mean VM fuel of
+  direct calls on the original training panel.
+  Give each column in the equation matrix that
+  weight. The set of skipped columns must be
+  independent, by the same triangular argument.
+  Order columns by descending weight before
+  elimination. The pivot columns maximize the
+  weight of an independent set because each
+  prefix contains as many pivots as its rank.
+  This upper-bounds the fuel that any schedule
+  can avoid. It gives no credit for the cost of
+  learning or doing arithmetic.
+* Pay for the complementary set. Apply known
+  rules to exhaustion. If there is no way to
+  orient all the equations, pay for the cheapest
+  remaining column and continue. Also try simply
+  buying the cheapest missing answer after
+  applying the rules, starting with all answers
+  that have no rule. Compare to the previous
+  most-answers plan and the bank using only
+  earlier calls. Keep the supplied order for
+  ties. Freeze before measuring any costs on
+  fresh, wide and stress panels.
+* Evaluate exact agreement including failures
+  and how much of the fresh direct fuel would
+  have been avoided, charging fallback calls.
+  Recompute the bound using evaluation costs for
+  diagnosis only. Require 100% agreement and
+  3 points more fuel saved than the previous
+  plan for transfer. Expect at least one point
+  over cheapest first to justify using rank
+  for selection. This is a test of how much
+  original work one could avoid, with arithmetic,
+  compilation and learning excluded. No timing,
+  dev or test claim. Prefix `d28gx`.
+  2026-12-29 Pacific.
