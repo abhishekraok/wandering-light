@@ -746,3 +746,92 @@ make the cost of planning dominant.
   cost of using the answers as well as learning
   them. No dev or locked test. Prefix `d28dd`,
   2026-12-29 Pacific.
+
+## Choosing questions beats a batch on text
+
+[Live timing](../reports/learning-value-20261221/priority-discovery-time.png).
+**The pilot saved 58.29% of elapsed time over a
+batch on text.** Choosing by label count alone
+saved a further 25.60% there. On the numerical
+routines the longer pilot stayed within 1% of
+insertion and cost less than either full batch.
+There is no clear overall timing win over
+counting labels.
+
+| Teacher | Method | Calls | Symbols | CPU | Elapsed |
+|---|---|---:|---:|---:|---:|
+| Text | Batch | 100.00% | 100.00% | 26.36% | 26.36% |
+| | Label count | 12.64% | 59.71% | 8.19% | 8.18% |
+| | Pilot | 15.20% | 62.34% | 11.00% | 10.99% |
+| Numbers | Batch | 665.91% | 708.88% | 110.17% | 110.17% |
+| | Label count | 104.07% | 147.16% | 104.25% | 104.23% |
+| | Pilot | 100.00% | 100.00% | 99.13% | 99.12% |
+| Stack | Batch | 788.99% | 848.07% | 361.15% | 361.31% |
+| | Label count | 100.00% | 100.00% | 99.67% | 99.69% |
+| | Pilot | 100.00% | 100.00% | 100.20% | 100.22% |
+
+* Shares of pair insertion on the same workloads.
+  Time uses medians across rotated fresh workers
+  with warm teachers. Calls count individual
+  questions, including singletons even in batches.
+  Summing the three workload medians, the pilot
+  saved 47.51% CPU and 47.52% elapsed over the
+  batch but only 0.80% CPU and 0.78% elapsed
+  over label count.
+* Every worker returned the same levels and
+  labels as the independent full ordered table.
+  Checked those levels on all earlier long
+  prefixes. Every question and symbol bill
+  matched the prior cost analysis. The costs
+  here cover discovery once the class of
+  procedures is known. Detecting the class and
+  using the result are separate questions.
+* See `d28dd-results.json`, `d28dd.log`,
+  `launch/d28ddcell.py` and `launch/d28ddgrid.py`.
+  2026-12-29 Pacific.
+
+## Before paying to learn and use the order
+
+Does an invented summary pay for itself in a
+complete job? The earlier comparison assumed a
+priority exists. Keep that assumption and the
+same eligible teachers. This time charge the
+cost of choosing between learning an order,
+using familiar order and executing directly.
+
+* Each job receives streams of length 16 from
+  the wider alphabet and asks for every prefix.
+  Separately ask only for the final answer.
+  Use independent new streams. Test a short job
+  of 64 streams and a longer one with eight
+  such requests in sequence. A request can run
+  as one batch. Provide the same input tuples.
+  Include forming prefixes when needed, and
+  return the same flat answer list. No discovering
+  across teachers or sharing work across methods.
+* Compare the warm batched teacher with learning
+  by the longer pilot. Try a cheaper learner
+  that queries singleton responses and picks
+  natural minimum or maximum of the **inputs**,
+  returning the response to the winning item.
+  Finally try that simple learner first and ask
+  about hidden comparisons only if it fails.
+  Each learner also pays for a separate validation
+  batch of random pairs and longer strings, common
+  to both learning steps. Use the original teacher
+  when validation rejects every model. Report any
+  false acceptance, discarded answer or missing
+  response. Verify all outputs against direct
+  execution outside timing.
+* Use fresh workers, rotate order and include
+  all training and checking against the validation
+  batch once per job. Compare median CPU and
+  elapsed times with startup and steady execution
+  separated. Require exact answers and at least
+  15% savings against both direct and the natural
+  control on one long workload to credit learning
+  a hidden priority. Report losses on the short
+  and final-only jobs. If this passes, test which
+  teachers to try without the prior selection.
+  No dev or locked test. Prefix `d28de`,
+  2026-12-29 Pacific.
