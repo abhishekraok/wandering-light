@@ -1753,6 +1753,7 @@ for a historical replay.
 | [Continuing after rejection](../hypotheses/traced-revising-practice.md#continuing-through-an-error-solves-more-practice-problems) | `d28dv-results.json` | `d28dvsplit.py`, `d28dvdriver.py`, `d28dvlive.py` |
 | [Reusing a counterexample](../hypotheses/traced-revising-practice.md#most-corrections-fit-in-two-calls-if-the-teacher-explains-an-error) | `d28dw-results.json` | `d28dwgrid.py` |
 | [Timing both participants](../hypotheses/traced-revising-practice.md#the-two-call-gain-survives-live-search) | `d28dx-results.json` | `d28dxgrid.py`, `d28dxlive.py` |
+| [Retry after learning](../hypotheses/traced-revising-practice.md#waiting-until-after-learning-clears-the-tune-screen) | `d28dy-results.json` | `d28dygrid.py`, `d28dytrain.py`, `d28dylive.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

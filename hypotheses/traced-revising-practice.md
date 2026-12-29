@@ -327,3 +327,95 @@ learner at a given cost.
   if decisions agree or tune solves do not fall on
   average. Keep dev for a frozen comparison. No
   locked test. Prefix `d28dy`. 2026-12-29 Pacific.
+
+## Waiting until after learning clears the tune screen
+
+![Carry a failed example through a refit](../reports/learning-value-20261221/learn-before-retrying.png)
+
+**The learner that kept a counterexample did best on
+tune.** At 100k it solved 76.63% and at 400k it solved
+77.66%. The faster three-stage recipe reached 75.26% and
+75.95%. The two-stage job used 22.05% less CPU and
+20.74% less elapsed at 400k. The one-pass solver reached
+76.63% at 400k on a substantially smaller bill. Single
+timings on a screen. No comparison at matched cost yet.
+
+| Second stage | Earlier mistakes corrected | Earlier misses solved | Practice | Tune 100k | Tune 400k | 4+ at 400k |
+|---|---:|---:|---:|---:|---:|---:|
+| Verdict only | 23.61% | 41.56% | 79.06% | 75.95% | 76.63% | 70.80% |
+| Random extra pair | 41.64% | 41.56% | 82.37% | 75.95% | 77.32% | 71.68% |
+| A failed pair | 54.11% | 41.56% | 84.66% | 76.63% | 77.66% | 72.57% |
+| Repeated feedback | 62.60% | 44.44% | 86.56% | 75.95% | 76.98% | 71.68% |
+
+The first three retried the remaining requests with the
+new policy. Only a mistake could supply a reply from
+the first pass. The last allowed more feedback on
+the second pass without the earlier reply. It got
+the best practice coverage. The first fit is identical
+with or without recording the counterexamples.
+
+The faster three-stage practice reproduced the original
+programs and grades in every stage. The rounded prices
+changed some work. On tune 93.81% of attempt totals matched
+at 100k and 93.47% at 400k, with every proposed program
+unchanged at both budgets. A difference in priors after
+extending the fit was below 2 × 10⁻¹⁵ in absolute
+log probability. All exposed training examples and
+grades checked. See `d28dy-results.json`, `d28dy.log`,
+`launch/d28dygrid.py`, `launch/d28dytrain.py`,
+`launch/d28dylive.py` and `launch/d28dycell.sh`.
+2026-12-29 Pacific.
+
+## Before testing a learned retry on excluded sources
+
+All the two-stage options cleared the screen against the
+three-stage learner. Keep the registered preference for
+a saved counterexample. The important competition is
+now the **single pass with more deployment search**.
+Also check the upgrade to the three-stage policy.
+
+* Refit the same seven recipes on each source complement.
+  Compare the primary learner with one pass, faster
+  three-stage practice, a retry with just verdicts and
+  one with a random reveal. Evaluate repeated feedback
+  against one pass and faster three stages too. The
+  comparison within the two-call methods uses identical
+  first decisions. The primary comparison at 100k and
+  the longer check at 400k have no deployment feedback.
+  Include all grades, practice, communication and fits.
+  The complete comparison uses each complement's own
+  deployment. Pair by originating program, also for 4+.
+  Check each returned program, exposed failure, task
+  exclusion and prior stage ordering.
+* Compare total CPU and monotonic elapsed pooled over
+  complements. First run the common caps. For each
+  candidate and control pair extend the cheaper side
+  by 25%, 50%, 100%, 200%, then double total attempts
+  as needed to cover both clocks. If initial clocks
+  disagree, extend the control. Share measurements
+  of identical arms and limits. Freeze crossings before
+  comparing grades. Show the matched-limit comparison
+  as well, because the price grid can overshoot.
+* Prefer the 100k comparison then 400k. To pursue a
+  solve win require a positive paired 95% lower bound
+  over one pass at covered cost, no mean loss versus
+  three stages and no 4+ loss above half a point
+  against either. Also pursue saving at least 10% on
+  both clocks over three stages at the same limit if
+  the change in solves is nonnegative with a lower
+  bound above −0.5 points versus both it and one pass
+  at covered cost and the same 4+ condition. Allow at
+  most half a point more wrong than either reference.
+  Require a positive lower bound against both controls
+  for attribution to the specific example. Prefer the
+  primary learner, then repeated feedback. Do not
+  promote alternatives on small differences in
+  reused tune scores.
+* If a candidate qualifies, repeat the relevant bills
+  in rotated orders, using the median on each clock
+  and checking every order. Also repeat the faster
+  three-stage recipe against the previous one if it
+  saves 5% CPU and 10% elapsed at either cap with at
+  most 0.25 points lost in solves and 0.5 at 4+.
+  Confirm before any dev registration. Keep locked
+  test closed. Evidence prefix `d28dz`. 2026-12-29 Pacific.
