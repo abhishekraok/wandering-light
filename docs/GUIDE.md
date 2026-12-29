@@ -1578,6 +1578,7 @@ for a historical replay.
 | [Predicting and charging for execution on the current request](../hypotheses/traced-pricing-execution.md#a-better-estimate-of-cost-still-loses-longer-solutions) | `d28ap-results.json`, `d28aq-results.json` | `d28apgrid.py`, `d28aqgrid.py`, `d28aqentry.py` |
 | [When to verify during practice](../hypotheses/traced-when-to-stop-practice.md#earlier-checks-preserve-practice-solves-but-change-the-lessons) | `d28ar-results.json` | `d28argrid.py`, `d28arnative.py`, `d28arentry.py` |
 | [Discovering how constants vary together](../hypotheses/traced-learning-rewrites.md#varying-the-numbers-recovers-a-family-of-shortcuts) | `d28as-fit.json`, `d28as-results.json` | `d28asgrid.py` |
+| [Using counts to precondition the optimization](../hypotheses/traced-fitting-search-prices.md#counting-each-action-makes-a-difference-to-the-optimizer) | `d28au-results.json` | `d28augrid.py`, `d28auopt.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

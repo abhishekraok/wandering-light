@@ -247,6 +247,12 @@ recovered a family of arithmetic shortcuts. Tying
 or shifting constants explained all the transfers.
 [Test combining the parameters of successive calls](../hypotheses/traced-learning-rewrites.md#before-asking-which-parameterized-calls-can-collapse-into-one).
 
+**Try a cheaper fit of the same model.**
+[Using counts to set the size of an update](../hypotheses/traced-fitting-search-prices.md#counting-each-action-makes-a-difference-to-the-optimizer)
+matched 99.971% of converged prices at 40 steps
+and 100.00% at 80. Check cost and actual decisions
+before changing the recipe.
+
 **Keep the learned prices as the control.** On
 [training tune](../hypotheses/traced-pricing-by-intervention.md#the-original-prices-already-separate-useful-functions-on-tune),
 learning which individual functions to delay

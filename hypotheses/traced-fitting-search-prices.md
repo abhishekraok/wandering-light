@@ -73,3 +73,90 @@ target of optimization is unchanged.
   No tune, dev or test. Prefix `d28au` under
   `checkpoints/learning-value-20261221/`.
   2026-12-29 Pacific.
+
+## Counting each action makes a difference to the optimizer
+
+![Fitting the prices with action counts](../reports/learning-value-20261221/fitting-with-counts.png)
+
+At 40 steps using the **full initial curvature**
+reproduced **99.971%** of the converged integer
+prices. Shuffling the same counts gave 94.649%.
+The pricing error dropped on every excluded fold.
+Even so, 8.13% of requests had some price change.
+By 80 steps every price matched. The existing
+PyTorch fit also matched every converged price.
+
+| Scaling, 40 updates | Changed prices | Requests touched | Loss gap bound per action |
+|---|---:|---:|---:|
+| Existing accelerated stream update | 40.826% | 100.00% | 0.0571 |
+| Same bound, conjugate gradients | 7.853% | 100.00% | 0.00196 |
+| No scaling | 0.397% | 62.40% | 0.000152 |
+| Shuffled counts | 5.351% | 100.00% | 0.0128 |
+| Uniform probabilities | 0.438% | 58.60% | 0.0000270 |
+| Counts without rank-one term | 0.327% | 38.58% | 0.0000120 |
+| Full initial curvature | 0.029% | 8.13% | 0.000000695 |
+
+At 40 steps the line search needed no extra trials
+for full curvature, the diagonal, the common bound,
+shuffled counts or plain gradients. Uniform took
+0.83% more trials on average. Step counts do not
+price the eigendecomposition, exponentiation or
+initialization. Only the full update passed the
+joint criterion at 40. The data show that assigning
+a typical frequency everywhere is safer than using
+another action's actual frequency.
+
+The reference ran to a gradient gap bound under
+2 × 10⁻¹⁷ per action on every fold. On a small dense
+input the directional derivative error was below
+2 × 10⁻⁹ and the inverse error below 5 × 10⁻¹⁵.
+All price audits, previous data digests and label
+reconstructions passed. Offline calculation on a
+separate logical CPU during list validation. See
+`d28au-results.json`, `d28augrid.log`, `launch/d28augrid.py`
+and `launch/d28auopt.py`. 2026-12-29 Pacific.
+
+## Before paying for the new update
+
+The [first comparison](#counting-each-action-makes-a-difference-to-the-optimizer)
+suggests that a fit with 40 updates might preserve
+the decisions. A fresh process also pays to load
+a runtime. Distinguish the two sources of savings.
+
+* Use the same frozen training complements, labels,
+  price model, library and excluded sources as above.
+  Compare the current PyTorch fit and the new update
+  at 40 steps. Include 80 steps to test decision
+  parity, the 40-step stream fit as a lighter control,
+  and the unscaled conjugate gradient at 40 steps
+  to attribute the effect of the scaling.
+* Time the optimization alone on prepared matrices
+  after warm-up. Include all optimization costs
+  including forming and diagonalizing the curvature
+  matrix. For each implementation compare to that
+  implementation's complete fit weights. Then start
+  fresh processes and include initialization, loading,
+  mining the library, constructing features, fitting
+  and saving. Compare CPU and monotonic elapsed
+  medians over three rotated orders. Use one thread
+  and identical hardware settings. Require repeated
+  models and verified public baseline parity.
+* For decisions, run the fitted models at 200k on
+  the excluded sources. Regrade answers and check
+  baseline execution and grade parity. Include changes
+  to work and wrong answers. A single shared deployment
+  timing per model is diagnostic. Count the archived
+  100k practice cost once in each job estimate.
+* Predict that 40 steps preserves solves within
+  0.20 points with at least 30% less cold fit CPU
+  and elapsed. Prefer it for timing complete jobs
+  if it also preserves every answer. If answers
+  change, prefer 80 for exact decisions with the
+  same cold savings. Otherwise require at most 0.20
+  points lost in solves, 0.40 on 4+ and 0.20 more
+  wrong for a follow-up. For the optimization itself
+  require at least 10% on both clocks to call it
+  faster. Report cold savings independently. Run
+  fresh complete jobs before deployment guidance.
+  No tune, dev or test. Prefix `d28av`.
+  2026-12-29 Pacific.
