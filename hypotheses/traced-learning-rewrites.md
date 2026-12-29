@@ -72,3 +72,28 @@ actual submissions outside the experiment.
   training and deployment charged. No dev or locked
   test. Prefix `d28am` in
   `checkpoints/learning-value-20261221/`. 2026-12-29 Pacific.
+
+### How much can argument order explain?
+
+The first training matches include swapping the
+arguments of an operation known to commute. For
+example the machine evaluates `add(x,1)` more cheaply
+than `add(1,x)` when x is on top. The archive
+canonicalizes some commutative operations when it
+builds trees. A gain could just be undoing this choice.
+
+Before checking fresh inputs or new solutions, split
+the richer table into substitutions that preserve the
+entire tree up to declared commutativity, and all
+other substitutions. Measure both separately using
+the same canonical baseline. As a further control
+enumerate argument orders using declared commutativity
+alone on each inlined program. Choose the order with
+shortest compiled code, keeping the original order
+on ties. If more than 256 variants would be required,
+keep the baseline. Also try that optimization after
+rewriting. Report actual fuel. Require a gain beyond
+that control before attributing a benefit to changing
+the computation. This extra check is motivated by
+inspection of the integer training substitutions.
+Prefix `d28am`, 2026-12-29 Pacific.
