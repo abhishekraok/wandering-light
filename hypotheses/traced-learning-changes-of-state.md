@@ -507,3 +507,77 @@ We have no bound on the teacher's states.
   bound the class of faults this can diagnose.
   No dev or test. Prefix `d28hn`.
   2026-12-29 Pacific.
+
+## A test after repetition reveals the missing state
+
+![Checking a repeated input before a continuation](../reports/learning-value-20261221/checking-a-state-after-repetition.png)
+
+**The learner repaired the text procedure on
+every draw.** Repeating the symbol and then
+asking its own distinguishing question was
+enough. The added state separates leading
+whitespace from space after a word. Append a
+letter after leading spaces and length grows
+by one. After a completed word and a space,
+the same letter adds two. Verified every
+transition on the finite alphabet against the
+rule for measuring the text after normalizing
+whitespace. Reversing the word order leaves
+that length unchanged.
+
+* New text coverage rose from 11.11% to
+  13.89% with 1.59% more queries. Precision
+  reached 100.00% on every draw through 64.
+  Repeating the symbol alone left 80.00%
+  precision. Replacing the second symbol with
+  a different one lost the repair. Keeping
+  repetition but using random suffixes repaired
+  it in 75.00% of draws. Testing the known
+  failure provides little evidence for which
+  suffix will be best elsewhere.
+* Earlier text programs also improved. Mean
+  coverage rose from 51.95% to 52.68% and
+  worst precision from 96.36% to 100.00%.
+  Repeated pairs alone matched this result.
+  The additional recoveries involved detecting
+  a space. Some prior installations counting
+  a specific letter were rejected. Credit
+  repetition for the broader result.
+* A synthetic switch activated by repeated
+  symbols was detected but the learner declined
+  under the query allowance. In a diagnostic
+  with the limit relaxed, recovery used 52.84%
+  of the full singleton and pair table, over
+  the 50% limit. A switch requiring a particular
+  **different** second symbol still fooled the
+  learner even with the relaxed budget. Keep
+  independent checks.
+* Registration `b87d98ec`, `d28hn-frozen.json`,
+  `d28hn-results.json`, `d28hn-diagnosis.json`,
+  `launch/d28hnmethod.py`, `launch/d28hngrid.py`
+  and `launch/d28hndiag.py`. 2026-12-29 Pacific.
+
+## Before making the state learner reusable
+
+Provide a standalone Python learner for exact
+integers and sequence edits. Keep arbitrary
+hashable inputs, a teacher answering batches
+of nonempty sequences, explicit finite tests
+and an optional repeated-input check. Expose
+one step as well as all prefix predictions.
+A table cannot handle an unknown symbol or
+a requested deletion that does not apply.
+Test those cases, missing answers, limits,
+both directions, controlled counters and
+edits that depend on hidden history.
+
+Replay all newer stack and numeric teachers
+from the varied-length comparison, and both
+text inventories with the extra repeated-input
+check. Recreate all draws independently.
+Require identical starting answers, states and
+edits for every installation, the same refusals,
+and no additional queries. Recheck the product
+proofs. Keep the early cost screen separate if
+it would complicate the learner. No timing claim,
+dev or test. Prefix `d28ho`. 2026-12-29 Pacific.
