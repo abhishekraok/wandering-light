@@ -1138,3 +1138,108 @@ approximation here is a hypothesis to test.
   for extra successes differ across searches.
   No dev or test. Prefix `d28ce`.
   2026-12-29 Pacific.
+
+## Spreading out the allowance helps typed lists
+
+**Test gradual adjustments live on typed lists.**
+After the same prefix, aim for twice the initial
+limit on a typical search. Increase that limit
+if CPU per attempt was lower than usual, reduce
+it if higher. This passed the typed screen.
+The primary rule missed the transfer margin
+on stack, with +0.17 points against a target
+of +0.20. The advantage over making a large
+jump also reversed on stack.
+
+| Replay at a nominal doubling | Stack | Typed original | Typed changed |
+|---|---:|---:|---:|
+| Scale inversely with CPU | 76.38% | 40.20% | 39.22% |
+| Best matched mixture | 76.20% | 39.89% | 38.84% |
+| Gain in points [95%] | +0.17 [−0.09, 0.45] | +0.30 [−0.04, 0.65] | +0.38 [0.01, 0.75] |
+| 4+ change in points | +0.25 | +0.22 | +0.51 |
+| Jump to maximum on the cheapest | 76.39% | 39.24% | 37.87% |
+| CPU per additional success vs jump | +31.64% | −13.31% | −21.83% |
+| Summed time per additional success vs jump | +32.03% | −13.31% | −21.83% |
+
+* The jump matches the mean assigned allowance
+  among unfinished requests, with cheaper ones
+  getting the full fourfold increase. With
+  intermediate allowances the changes in typed
+  hits relative to this jump were +0.96 points
+  [0.54, 1.39] and +1.35 [0.87, 1.82].
+  Actual CPU rose 4.03% and 4.67%. Each
+  method was also compared with its own best
+  uniform mixture. Cost per extra success uses
+  the increase over stopping at the first limit.
+* Using a square root to damp the adjustment
+  gained 0.28 [0.06, 0.50] and 0.52 [0.28, 0.76]
+  on typed lists versus matched mixtures.
+  Reversing the allocation lost 1.25 and 1.46
+  points. At nominal multipliers of 1.5 and 3,
+  the primary rule gained 0.44 and 0.37 points
+  on original goals, 0.47 and 0.35 on changed
+  goals. On stack, scaling by execution count
+  instead of CPU gained 0.25 [−0.04, 0.56] at
+  doubling. A large jump using counts gained 0.32.
+* These are conditional replays, using batch
+  medians, recorded learning histories and
+  interpolated adjacent limits. Typed checkpoints
+  inside ongoing searches do not pay the full
+  cost of freeing the frontier. Changed goals
+  share input roots. Intervals pair by source,
+  with repeated orders together. The analysis
+  used another logical core during the separate
+  practice comparison.
+
+[Figure](../reports/learning-value-20261221/spreading-work.png).
+See `launch/d28cebase.py`, `launch/d28cegrid.py`,
+`d28ce-results.json` and `d28ce.log`.
+2026-12-29 Pacific.
+
+## Before paying for a live time budget on typed lists
+
+Does spreading work out survive its own effects
+on learning? Use the [compact queue](traced-unfinished-requests.md#sharing-the-faster-queue-with-the-control-changes-the-conclusion)
+and the same price updates at doubling batches.
+Keep a scalar typical CPU cost for a prefix,
+taking the median among previous requests
+that reached a decision. Pool all earlier
+batches. A request is answered before it can
+change either the price model or the median.
+
+* Check a running search at 256 primitive calls,
+  counting price estimation in prefix CPU. With
+  no history give 512 calls. Otherwise divide
+  512 by the ratio of prefix CPU to the earlier
+  median. Round to nearest call, clip to 256
+  through 1,024. Use the square root of that
+  ratio as a secondary rule. Make a single
+  decision without saving or restarting the
+  frontier. The control uses the same queue
+  and learner without monitoring. Identity
+  check at 1,024 against saved calls, paths
+  and policies. For every schedule replay the
+  returned paths independently, recompute the
+  thresholds, budgets and policy snapshots.
+* Rotate through both discovery streams and
+  all earlier shuffles. Compare 384, 448,
+  480, 512, 544 and 576 uniform calls. Extend
+  the grid at 320 and 256 if needed below, and
+  640, 768 then 1,024 above, for brackets.
+  Count all CPU and elapsed from a cold process
+  with warm code, the median across orders on
+  each clock. Measure solve by a hit on the
+  full supplied list. Report 4+ by certified
+  distance. Group by input root with all orders
+  together. The related goal sets share roots.
+* Expect at least 0.20 points over a uniform
+  mixture at measured cost on each stream. To
+  advance, require that margin with a positive
+  paired lower 95% bound, no 4+ loss and higher
+  solve than the first fixed cap covering both
+  median costs, on both goal sets. Check the
+  sensitivity to covering every order. Report
+  timing noise and disagreement between orders.
+  Only credit what survives new fits. No
+  traced dev or locked test. Prefix `d28cf`.
+  2026-12-29 Pacific.
