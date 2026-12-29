@@ -572,3 +572,99 @@ before charging for matching and coordination.
   and [visible information](traced-agreement-across-searches.md#a-visible-measure-of-ambiguity-improves-the-decision).
   This is an offline control. No dev or locked
   test. Prefix `d28fp`. 2026-12-29 Pacific.
+
+## Earlier answers also help at covered cost
+
+![Whole-job cost of sharing an earlier answer](../reports/learning-value-20261221/paying-for-joint-search.png)
+
+**Take the batch method to dev.** The first
+independent search covering both medians was
+125k. Sharing at 100k gained 0.58 points
+[0.14, 1.07], gained 1.12 [0.14, 2.17] at 4+,
+and reduced wrong submissions by 0.58
+[0.10, 1.10]. All intervals resample generating
+sources. Both methods used the same one-pass
+learner and 10% indexed reserve.
+
+| Method | Solved | 4+ | Wrong | Deploy CPU s | Elapsed s | Total CPU s | Elapsed s |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Independent 100k | 76.38% | 63.06% | 17.68% | 76.03 | 10.99 | 204.87 | 32.31 |
+| Independent 105k | 76.47% | 63.20% | 17.63% | 77.75 | 11.26 | 206.59 | 32.58 |
+| Independent 110k | 76.52% | 63.48% | 17.63% | 78.97 | 11.41 | 207.80 | 32.73 |
+| Shared 100k | 77.11% | 64.47% | 17.24% | 79.42 | 11.80 | 208.25 | 33.12 |
+| Independent 125k | 76.52% | 63.34% | 17.83% | 83.46 | 12.00 | 212.29 | 33.32 |
+| Independent 150k | 76.67% | 63.76% | 17.97% | 91.93 | 13.14 | 220.76 | 34.45 |
+
+* Sharing saved 1.90% of total CPU and 0.60%
+  of total elapsed at 125k. This crossing held
+  in all rotations. The deployment elapsed
+  margin was only 1.66%. At 150k the gain
+  narrowed to 0.44 points [−0.05, 0.93].
+  At equal independent limits the matcher
+  added 0.48% to attempts and 0.72% to
+  executions. Coordination, selection and
+  verification are included in the times.
+* In separate replay, requiring confidence
+  at least as high as the recipient in
+  addition to earlier arrival reduced spoils
+  from 0.24% to 0.10% but also reduced gains
+  from 0.97% to 0.83%. Net change 0.00 points
+  [−0.20, 0.19]. Confidence alone gave
+  76.62% with 17.83% wrong. Keep the simple
+  rule. Confidence used attempts, output
+  diversity and conditional compressed size.
+* The first launches mishandled a worker
+  iterator, then compared a tuple with a
+  serialized list. Both failed before a
+  complete job. The corrected run matched
+  every recorded decision, unmodified request
+  and independent grade in every rotation.
+  The solver needs **other visible requests**
+  and can wait for the whole batch. Independent
+  evaluation remains separate.
+* Registration `8b4677d6`. See `d28fpb-timing.json`,
+  `d28fpb-results.json`, `d28fpc-frozen.json`,
+  `d28fpc-results.json`, `launch/d28fpclock.py`,
+  `launch/d28fpserve.py` and `launch/d28fpconf.py`.
+  2026-12-29 Pacific.
+
+## Before sharing earlier answers on dev
+
+* Add an explicit batch switch for the earlier
+  rule. First reproduce the original independent
+  and shared programs, extra matching work and
+  grades on every excluded source. Verify that
+  identity, hidden data and grading cannot
+  affect any choice. Keep the first attempt
+  limit at 100k with a 10% indexed reserve.
+  Each donor must be an original independent
+  submission that took strictly fewer attempts.
+  Inline it into a cheaper final operation and
+  check the complete program on the shown pairs.
+* Then run the frozen [one-pass policy on reused
+  traced dev](traced-solving-inferred-questions.md#the-dev-gain-from-a-second-question-is-uncertain)
+  with and without sharing. Increase the
+  independent limit through 105k, 110k, 125k,
+  150k, 200k then doubling through the first
+  rung covering both median CPU and elapsed.
+  If either deployment margin is under 2%
+  report the next rung too. Rotate three
+  repetitions. Include common practice and
+  fit, whole job coordination, extra search
+  and final grading. Exclude warm compilation
+  and the independent replay. Require complete
+  coverage and identical decisions across
+  repeats.
+* Predict +0.25 points or more at covered
+  cost, positive on 4+ and no increase in
+  wrong answers. Report source-paired 95%
+  intervals and sensitivity to grouping
+  sources connected by identical shown inputs.
+  Report exposure to related requests and
+  check the unaffected subset against the
+  100k control. Keep an uncertain gain
+  provisional. A miss on this workload ends
+  this branch without changes tuned on dev.
+  The separate independent result stands.
+  Leave the locked test closed. Prefix
+  `d28fq`. 2026-12-29 Pacific.

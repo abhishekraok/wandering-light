@@ -1834,6 +1834,7 @@ for a historical replay.
 | [Search with one-step lessons](../hypotheses/traced-recognizing-computations.md#one-step-lessons-help-short-search-at-equal-attempts) | `d28fm-results.json` | `d28fmgrid.py` |
 | [Sharing an earlier answer](../hypotheses/traced-reusing-answers.md#sharing-an-earlier-answer-repairs-more-than-it-breaks) | `d28fn-frozen.json`, `d28fn-checked.json`, `d28fn-results.json` | `d28fnshare.py`, `d28fngrid.py` |
 | [One-step lessons at full cost](../hypotheses/traced-recognizing-computations.md#fixed-search-can-match-the-learner-for-less) | `d28fo-results.json`, `d28fo-timing.json` | `d28fogrid.py`, `d28fofit.py`, `d28fomatch.py`, `d28fofast.cpp` |
+| [Sharing at covered cost](../hypotheses/traced-reusing-answers.md#earlier-answers-also-help-at-covered-cost) | `d28fpb-results.json`, `d28fpc-results.json` | `d28fpclock.py`, `d28fpserve.py`, `d28fpconf.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
