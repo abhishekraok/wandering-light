@@ -352,3 +352,94 @@ surrounding program unchanged.
   rules and the cheaper context baseline before
   crediting the information. No dev or locked
   test. Prefix `d28dh`, 2026-12-29 Pacific.
+
+## The chart already contains useful repairs
+
+[Repair potential](../reports/learning-value-20261221/fixing-partial-answers.png).
+**Try a limited version.** Starting from the
+programs with the most correct outputs and
+accepting the cheapest visible repair gained
+2.06 points overall and 3.54 points on longer
+tasks at 10k. Requiring unchanged internal
+values gave up some of the gain but introduced
+no new errors in this comparison.
+
+| Solve on tune | 10k | 4+ | Extra wrong | 100k | 4+ | Extra wrong |
+|---|---:|---:|---:|---:|---:|---:|
+| Original | 71.82% | 61.06% | — | 74.91% | 67.26% | — |
+| Cheapest contexts, strict | 72.51% | 62.83% | 0.00% | 75.60% | 68.14% | 0.00% |
+| Cheapest contexts, flexible | 72.51% | 62.83% | 0.34% | 75.60% | 68.14% | 0.00% |
+| Partial match, strict | 73.20% | 63.72% | 0.00% | 75.60% | 68.14% | 0.00% |
+| Partial match, flexible | 73.88% | 64.60% | 1.37% | 75.95% | 69.03% | 0.34% |
+| Perfect choice across repairs | 73.88% | 64.60% | 0.00% | 76.29% | 69.03% | 0.00% |
+
+* The original search left 12.37% and 7.22%
+  without an answer. A proper partial match was
+  available on 94.44% and 100.00% of those.
+  Strict requires equal intermediate values on
+  successes. Flexible allows any change the
+  remaining program cancels. On partial matches
+  the strict filter kept 11.60% of typed possible
+  moves at 10k and 2.12% at 100k. Flexible kept
+  88.79% and 93.53%.
+* Across all variants together this added
+  122.33% and 228.83% to the original VM execution
+  count. The alternatives share a memo. Of the
+  enclosing calls tried, 3.52% and 2.40% failed
+  to give a value. All original submissions and
+  work charges outside repair matched. No proposed
+  solution list was truncated. Independently
+  replayed all original submissions and every
+  new candidate from the frozen record. No
+  visible mismatches. The results are conditional
+  on this one training policy and evaluation set.
+* See `d28dh-frozen.json`, `d28dh-results.json`,
+  `d28dh.log`, `d28dhaudit.log`, `launch/d28dhgrid.py`,
+  `launch/d28dhnative.hpp`, `launch/d28dhdriver.py`
+  and `launch/d28dhaudit.py`. 2026-12-29 Pacific.
+
+## Before limiting repairs during search
+
+How much of that opportunity is within reach
+at comparable cost? Keep every original answer.
+On an unanswered request only, allow a further
+25% of the original attempt limit. Count one
+attempt for testing a candidate replacement
+in its surrounding program after the equality
+checks. Charge all filtering in CPU and elapsed.
+Use the same first 128 partial programs. Stop
+on the first full fit. Rank partial programs
+by number of correct answers, then by price.
+Visit holes nearest to the root first within
+each branch. Try the available replacements in
+order of discovery. Count actual executions
+including all failures. Keep all VM limits.
+
+* Test the strict and flexible versions. Add
+  a version trying strict first for half the
+  extra allowance then using flexible on the
+  remaining candidates. Keep scanning bounded
+  by 32 times the original attempt limit.
+  Where available, test an example the parent
+  got wrong first. Verify all complete programs.
+  Use the same controls from cheapest contexts
+  and disabled. Reproduce disabled parity and
+  verify that every original answer remains
+  unchanged. Record errors on grade and 4+.
+* Also let original search run longer by 25%
+  and 50%, and double if necessary to cover the
+  extra CPU and elapsed before attributing an
+  advantage. Use the original 10k and 100k tune
+  settings. Check each solution independently.
+  Screen on a gain of at least half a point
+  over the 25% extension at either limit
+  without a loss on 4+ there, or reaching or
+  exceeding its solve rate and saving 5% on
+  both deployment clocks. Prefer strict, then
+  the combination, then flexible if several
+  pass. Inspect cheaper contexts before
+  crediting the partial matches. A survivor
+  needs a repeated cost comparison and fresh
+  source exclusions before any dev comparison.
+  No locked test. Prefix `d28di`,
+  2026-12-29 Pacific.
