@@ -118,3 +118,57 @@ the primitive menu at 10k.
   `launch/d28fecreate.py`, `launch/d28fetotals.py`,
   `launch/d28fegrid.py` and `launch/d28fesum.py`.
   Registration `4f01d4ac`. 2026-12-29 Pacific.
+
+## Before inferring a sequence without its boundaries
+
+A total can also be a concatenated sequence.
+Here every item emits a possibly empty list.
+The learner sees the final sequence but no
+segmentation. Can it learn to write the output
+in pieces? [The error audit](traced-where-search-can-help.md#errors-arrive-early-and-blanks-cost-the-most-per-request)
+shows substantially more unanswered lists than
+there were eligible questions about totals.
+
+* Keep the previous forward procedure with
+  grouped supervision. Use the same training
+  exclusions and tune. For a displayed flat
+  list as the target, use each distinct input
+  list length pattern as before. Also try
+  iterating to a nonnegative scalar input,
+  bounded by the interpreter's list limit.
+  Allow equal-length aligned items, position
+  and scalar inputs. Retain previously submitted
+  answers. Try each alignment separately and
+  report their overlap.
+* Keep all complete observations that fit up
+  to the same panel size, never dropping part
+  of a group. An empty group must have empty
+  output. Search a function returning a list
+  for each context, without using the original
+  lists. Compare the concatenation of all
+  outputs against each group target. A list of
+  exactly one item per step can also be
+  produced with an ordinary map. Report how
+  often a solution needs another length and
+  whether lengths vary. Count the special case
+  of deleting some of the input items.
+* Use the same 10k and 100k budgets, menu
+  comparisons, ordering and ordinary final
+  grading. Check visible fits by running the
+  program with map and flatten, then verify
+  unseen answers for the frozen programs.
+  Include synthetic examples with empty items,
+  repetitions, changing group boundaries and
+  unequal emission lengths. Track work including
+  alignments tried.
+* Expect output segments of varying length
+  to contribute more than recovering ordinary
+  maps. For a live cost test require 0.25
+  points added overall or 0.75 on 4+, at
+  most 0.50 more wrong, and a positive gain
+  beyond unit emissions on excluded sources
+  with the 10% reserve. For credit to a learned
+  component require a gain over the primitive
+  menu. Compare the gain possible with perfect
+  choice. No dev or test. Evidence prefix
+  `d28fh`. 2026-12-29 Pacific.
