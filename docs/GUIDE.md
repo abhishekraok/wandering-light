@@ -1558,6 +1558,7 @@ for a historical replay.
 | [Shorter verified job on dev](../hypotheses/traced-selective-verification.md#a-shorter-dev-job-improves-from-6350-to-6583) | `d28p-frozen.json`, `d28p-results.json`, `d28p.log`, `d28presume.log` | `d28pgrid.py`, `d28presume.py`, `d28public.py`, `d28ogrid.py` |
 | [How much late practice teaches](../hypotheses/traced-when-to-stop-practice.md#early-programs-predict-frequencies-and-miss-useful-procedures) | `d28q-results.json`, `d28qfix.log` | `d28qfix.py` |
 | [Feedback and discovery](../hypotheses/traced-feedback-and-discovery.md#corrections-changed-the-programs-discovered-later) | `d28s-fits.json`, `d28s-results.json` | `d28sfit.py`, `d28sgrid.py` |
+| [Short practice and complete jobs](../hypotheses/traced-when-to-stop-practice.md#more-search-did-not-restore-the-value-of-longer-practice) | `d28r-results.json`, `d28t-frozen.json`, `d28t-results.json` | `d28rgrid.py`, `d28tgrid.py`, `d28ngrid.py`, `d28public.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

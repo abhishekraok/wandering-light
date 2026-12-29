@@ -164,6 +164,15 @@ nearly tied when given extra search. A cheaper label is
 useful for the verified solver. Keep a control with no
 grading to test whether the extra information matters.
 
+**Keep 100k practice for the verified learner.**
+[Shortening it to 25k](../hypotheses/traced-when-to-stop-practice.md#more-search-did-not-restore-the-value-of-longer-practice)
+preserved 98.09% of the compression benefit. At the
+same deployment limit, 4+ solves fell from 62.22% to
+59.69% on excluded sources. Reinvesting the savings
+brought that to 60.81% and increased wrong answers.
+Separate what the library lost from what the price
+model failed to learn from the shorter trajectories.
+
 **Keep the learned prices as the control.** On
 [training tune](../hypotheses/traced-pricing-by-intervention.md#the-original-prices-already-separate-useful-functions-on-tune),
 learning which individual functions to delay

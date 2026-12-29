@@ -215,3 +215,80 @@ See `d28r-results.json`, `launch/d28rgrid.py` and
   be needed to claim a specific benefit from keeping the
   second search method. Prefix `d28t`. No tune, dev or test.
   2026-12-28 Pacific.
+
+## More search did not restore the value of longer practice
+
+**Keep 100k practice.** The earlier screen missed a real
+loss at the same search limit. The cheaper learner could
+spend 400k on deployment, but the gain over the reference
+was still uncertain and errors rose. Neither criterion
+passed. No dev run.
+
+![Compression and full job cost on excluded training sources](../reports/learning-value-20261221/short-practice.png)
+
+| Practice | Deploy | Solved | 4+ steps | Wrong | CPU change | Elapsed change |
+|---:|---:|---:|---:|---:|---:|---:|
+| 100k | 150k | 76.04% | 62.22% | 17.73% | Reference | Reference |
+| 25k | 150k | 74.87% | 59.69% | 18.61% | −33.17% | −25.91% |
+| 25k | 200k | 75.11% | 59.97% | 18.80% | −26.47% | −21.13% |
+| 25k | 400k | 75.69% | 60.81% | 19.14% | −1.79% | −2.83% |
+| 25k | 500k | 76.04% | 60.96% | 19.19% | +9.42% | +5.27% |
+
+At 150k, the change on excluded sources was −1.17 points
+[−2.01, −0.34] and −2.53 [−4.10, −1.02] at 4+.
+At 200k it was −0.93 [−1.73, −0.10], also missing the
+4+ requirement by a wide margin. At 400k the change was
+−0.34 [−1.18, +0.50] overall and −1.40 [−2.90, 0.00]
+at 4+. Wrong answers rose +1.41 [0.54, 2.27]. Intervals
+are 95% paired by program source. Deltas use unrounded rates.
+
+Practice and fitting alone saved 55.01% CPU and 36.68%
+elapsed. The median and every repeat allowed 400k against
+both billings. Using the refreshed 150k reference saved
+1.81% CPU and 2.67% elapsed at 400k. All short fits matched
+the screen, the new reference reproduced the original
+answers, and the regrades agreed. See `d28t-frozen.json`,
+`d28t-results.json`, `d28t.log`, `launch/d28tgrid.py`
+and `launch/d28ngrid.py`. 2026-12-28 Pacific.
+
+## Before separating missing skills from missing supervision
+
+The 25k practice kept most measured compression and still
+lost solves at 4+ steps. Which part of the learned system
+needed deeper search? A definition can help only when the
+learner also knows when to use it.
+
+* Cross the **library** learned from 25k or 100k practice
+  with the **examples** used for fitting the action prices.
+  Learn each dictionary once on its own complement. Recode
+  the practice solutions with the indicated dictionary and
+  fit the same conditional model. Check the diagonal against
+  both public fits including array values. Keep typed calls,
+  strengths and all search options identical. No weight on
+  failure odds.
+* Separately ask which change to the **training set** mattered
+  for a learner with the 25k library fixed. Partition the
+  transition to 100k examples into (a) adding all verified
+  answers unique to 100k and (b) changing answers to the
+  100k method on requests solved at 25k, including dropping
+  answers lost at 100k. Evaluate the intermediate sets in
+  both orders, preserving input order. Compare to the actual
+  learner on the short trajectories alone. Report how many
+  submissions change by percentage, with the share from
+  earlier guesses refuted or missing.
+* Use 150k equal deployment search on the excluded sources
+  and regrade independently. Reuse the checked deterministic
+  diagonal deployments. Give each factor the mean of its
+  gains when changed first and last. Report the interaction
+  and paired 95% intervals by program source for overall and
+  4+ solves. Do not count duplicate deployments as new data.
+  This is a diagnostic. The mixed models use information
+  from both budgets and get no efficiency claim.
+* Predict at least half of the 4+ loss comes from the fit
+  examples. If their contribution is positive in both orders
+  and the paired lower bound is positive, study how to get
+  informative examples cheaply. If the definitions dominate,
+  study what the compression measure missed. Require the
+  same sign and interval check on the contribution from
+  missing examples before targeting unanswered requests.
+  No tune, dev or test. Prefix `d28v`. 2026-12-28 Pacific.
