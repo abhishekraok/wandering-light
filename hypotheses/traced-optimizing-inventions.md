@@ -388,3 +388,57 @@ See `launch/opv-src/`, `launch/opventry.py`,
 `launch/opvgrid.py`, `opv-profile.json`,
 `price-of-the-first-check.log` and
 `launch/plot-expensive-first-checks.py`. 2026-12-26 Pacific.
+
+## Before letting execution identify constant computations
+
+Can an interpreter turn the work of a single call
+into a shortcut that is valid on different inputs?
+[Hot calls](#little-work-can-be-avoided-by-rejecting-the-first-example)
+include substantial programs that build intermediate
+values from literals, even invoking other programs
+to do so. [Partial evaluation](https://raspi.itu.dk/people/sestoft/pebook/)
+suggests computing these parts only once.
+[Selective memoization](https://arxiv.org/abs/1106.0447)
+motivates tracking dependencies. Here the only
+part we remember has **no input dependence**.
+No operation names or observed result frequencies
+determine whether a value is constant.
+
+* Record one **ordinary execution** of an action
+  during search. Maintain the depth of the stack
+  suffix built entirely from literals. Fuse a run
+  of at least three steps when it leaves one
+  constant. Include isolated calls such as folds
+  when all their operands belong to the suffix.
+  Retain the actual value and the entire original
+  charge against the fuel limit. Stop specializing
+  at an uncertain stack effect. Do this only on
+  fixed-arity calls in one request, with the same
+  interned identities. No sharing between requests.
+* Compare specializing on the first actual execution,
+  waiting until the eighth, only allowing straight
+  lines of primitives, and ordinary execution.
+  Keep an off switch in the private build as well
+  as stock. Verify by differential execution on
+  varying arguments, including errors and fuel, then
+  compare paths, attempts, execution counts and grades
+  at 10k and 100k on training tune. Independently
+  replay submissions. Use the fixed verified 100k
+  practice policy with PCG, delayed evaluation,
+  cached calls and 10% joins. Measure CPU and elapsed
+  including deployment setup and grading. Warm builds
+  and separate processes, three rotations.
+* Predict that specializing isolated calls matters
+  and that specializing from the first execution
+  saves at least 5% on both clocks at 100k with
+  unchanged decisions. Require the gain against
+  stock and a gain against disabled, with no
+  slowdown over 3% at 10k, to repeat on excluded
+  training sources. Take the earlier threshold
+  if both clear this screen. Include practice and
+  fitting before any whole-job claim. This tests
+  general execution reuse within a learned search.
+  A gain by itself would say nothing about learning
+  a better policy. No dev or locked test.
+  Prefix `d28cu` in `checkpoints/learning-value-20261221/`.
+  2026-12-29 Pacific.
