@@ -1850,6 +1850,7 @@ for a historical replay.
 | [One-step lessons at full cost](../hypotheses/traced-recognizing-computations.md#fixed-search-can-match-the-learner-for-less) | `d28fo-results.json`, `d28fo-timing.json` | `d28fogrid.py`, `d28fofit.py`, `d28fomatch.py`, `d28fofast.cpp` |
 | [Sharing at covered cost](../hypotheses/traced-reusing-answers.md#earlier-answers-also-help-at-covered-cost) | `d28fpb-results.json`, `d28fpc-results.json` | `d28fpclock.py`, `d28fpserve.py`, `d28fpconf.py` |
 | [Sharing on dev](../hypotheses/traced-reusing-answers.md#sharing-misses-the-target-on-traced-dev) | `d28fqc-checked.json`, `d28fq-frozen.json`, `d28fq-results.json` | `d28fqcheck.py`, `d28fqgrid.py`, `d28fqreview.py` |
+| [Independent goals on typed lists](../hypotheses/traced-reusing-answers.md#matching-inputs-alone-does-little-on-typed-lists) | `d28fr-frozen.json`, `d28fr-results.json` | `d28frpairs.py`, `d28frsum.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

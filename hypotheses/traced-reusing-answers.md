@@ -779,3 +779,53 @@ apparent success.
   These screens do not measure end-to-end
   time. No traced data, validation or test.
   Prefix `d28fr`. 2026-12-29 Pacific.
+
+## Matching inputs alone does little on typed lists
+
+![Combining answers across independently selected goals](../reports/learning-value-20261221/sharing-independent-goals.png)
+
+**Continue the original search.** Starting from
+a verified peer answer and searching another 64
+calls lost 0.29 points [−0.43, −0.15] against
+continuing the original search. On distance 4+
+the loss was 0.40 [0.20, 0.61]. Both directions
+agree. These goals were picked independently of
+any shared path. The result is consistent with a
+benefit on traced questions coming from *related
+computations*, beyond merely seeing the same inputs.
+The machines and success criteria also differ.
+
+| After 512 calls | Original goals | Changed | Joint | 4+ | Extra calls |
+|---|---:|---:|---:|---:|---:|
+| No transfer | 40.07% | 39.63% | 39.85% | 8.63% | 0.00% |
+| One step from peer | 40.07% | 39.66% | 39.87% | 8.66% | +0.54% |
+| One step from unrelated path | 40.07% | 39.63% | 39.85% | 8.63% | +0.51% |
+| 64 from peer | 40.12% | 39.70% | 39.91% | 8.70% | +4.71% |
+| 64 from unrelated path | 40.07% | 39.66% | 39.87% | 8.64% | +4.40% |
+| 64 more on same misses | 40.35% | 40.05% | 40.20% | 9.10% | +4.51% |
+| Fresh independent learner at 576 | 40.98% | 40.34% | 40.66% | 9.56% | +11.11% |
+
+* Eligible misses with a peer made up 24.35%
+  of the workload. For 22.89% an unrelated
+  donor was available after matching endpoint
+  types and path length. Replaying the path
+  on the present inputs worked without error
+  on 22.75%. The one-step gain over independent
+  was 0.02 points [0.00, 0.05]. With 64 calls
+  the gain over an unrelated donor was 0.04
+  [−0.02, 0.13]. Neither qualified for live
+  timing.
+* Checked all first passes, refit their updates,
+  verified new paths with an independent executor
+  and paired by starting state across streams
+  and shuffles. Grouping used search keys, which
+  preserve signed zeros. On eligible misses the
+  full independent prefix was reconstructed at
+  its original prices for the continuation.
+  Counting just the additional calls and capping
+  them at actual reuse work gave the same solve
+  rate with 4.50% extra calls. This replay
+  measures calls, excluding independent checks.
+* Registration `09a8aedf`. See `d28fr-frozen.json`,
+  `d28fr-results.json`, `launch/d28frpairs.py`,
+  `launch/d28frsum.py`. 2026-12-29 Pacific.
