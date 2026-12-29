@@ -1564,6 +1564,7 @@ for a historical replay.
 | [Which discoveries help](../hypotheses/traced-when-to-stop-practice.md#deeper-practice-also-teaches-when-to-use-a-function) | `d28v-fits.json`, `d28v-results.json` | `d28vfit.py`, `d28vgrid.py` |
 | [Predicting deeper practice](../hypotheses/traced-predicting-practice-value.md#predicting-returns-from-the-request-missed-the-target) | `d28x-results.json` | `d28xgrid.py` |
 | [Early exits in practice](../hypotheses/traced-when-to-stop-practice.md#verification-rescued-every-displaced-practice-solution) | `d28y-results.json`, `d28z-pilot.json`, `d28z-frozen.json`, `d28z-results.json` | `d28ygrid.py`, `d28zfix.py`, `d28zentry.py`, `nativez.py` |
+| [Feedback on a rejected shortcut](../hypotheses/traced-feedback-and-discovery.md#counterexamples-improve-retries-without-improving-transfer) | `d28aa-results.json` | `d28aagrid.py`, `d28aaentry.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

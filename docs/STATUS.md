@@ -181,9 +181,12 @@ retained every practice solution on 83.42% of the
 attempts. [Reinvesting the saving](../hypotheses/traced-when-to-stop-practice.md#more-search-after-verifying-early-answers)
 reached 76.42% against 76.04% on excluded sources
 with 3.25% less CPU and 3.71% less elapsed. The
-difference in solves is uncertain. Test two uses of
-the feedback. Supply a counterexample on rejection
-and learn to predict which early exits cost a solve.
+difference in solves is uncertain. [Supplying a
+counterexample on rejection](../hypotheses/traced-feedback-and-discovery.md#counterexamples-improve-retries-without-improving-transfer)
+improved the repairs from 15.75% to 29.13%. On
+later problems plain retries, random feedback and
+counterexamples all led to 76.33%. Test learning
+which early exits would cost a solve.
 
 **Keep the learned prices as the control.** On
 [training tune](../hypotheses/traced-pricing-by-intervention.md#the-original-prices-already-separate-useful-functions-on-tune),

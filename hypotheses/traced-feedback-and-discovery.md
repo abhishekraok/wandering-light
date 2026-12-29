@@ -232,3 +232,48 @@ examples for later use?
   informed corrections. Otherwise record where the extra
   lessons failed to transfer. No tune, dev or test.
   Prefix `d28aa`. 2026-12-28 Pacific.
+
+## Counterexamples improve retries without improving transfer
+
+![The same later solve rate after very different repairs](../reports/learning-value-20261221/retry-information.png)
+
+**All retry methods reached 76.33% on excluded sources.**
+The counterexample increased correct practice answers by
+0.39 points over a random extra example. That fell just
+short of the 0.40 threshold. No full repeats or dev run.
+
+| Feedback after a refuted early answer | Repeated mistake | Corrected | Practice solves |
+|---|---:|---:|---:|
+| No new example | 52.76% | 15.75% | 69.75% |
+| Random extra example | 24.41% | 22.83% | 70.19% |
+| Counterexample | 0.00% | 29.13% | 70.58% |
+
+The first two rates are conditional on a retry. A random
+example already ruled out the rejected answer 57.48% of
+the time. A counterexample ruled it out every time, but
+the learner still submitted a program on only 82.68% of
+retries, against 92.13% with the random example. That
+helps explain why avoiding a repeat does not guarantee
+a correct program.
+
+| Practice rule | Solved at 150k | 4+ steps | Wrong | CPU saved | Elapsed saved |
+|---|---:|---:|---:|---:|---:|
+| Wait to end | 76.04% | 62.22% | 17.73% | Reference | Reference |
+| Resume in place | 76.13% | 62.36% | 17.92% | 9.85% | 8.44% |
+| Retry unchanged | 76.33% | 62.36% | 17.83% | 5.73% | 4.83% |
+| Random extra example | 76.33% | 62.08% | 17.68% | 4.86% | 4.62% |
+| Counterexample | 76.33% | 62.08% | 17.68% | 4.37% | 3.76% |
+
+These are whole jobs in the first timing, with earlier
+reference timings. The counterexample changed later
+programs on 4.53% of requests against random feedback
+and solve status on 0.68%. The net change was 0.00
+points [−0.35, 0.34]. The change against resuming was
++0.19 [−0.20, 0.60] and against waiting was +0.29
+[−0.30, 0.91]. Intervals are paired by program source.
+
+All first attempts matched the earlier audited runs.
+Checked which extra pair the learner saw, all work
+charges and final grades. See `d28aa-results.json`,
+`d28aa.log`, `launch/d28aagrid.py` and
+`launch/d28aaentry.py`. 2026-12-28 Pacific.
