@@ -144,3 +144,86 @@ length of a search. The pair reveals more information.
   with both a native verifier and the ordinary Python grader,
   including witness construction and student executions.
   No dev or test. Prefix `d28dw`. 2026-12-29 Pacific.
+
+## Most corrections fit in two calls if the teacher explains an error
+
+![Recovery of corrections under a limit on teacher calls](../reports/learning-value-20261221/two-teacher-calls.png)
+
+**With at most two teacher calls per practice question,
+a counterexample retained 93.44% of the possible
+corrections.** A verdict retained 55.74%. Giving a random
+labeled example on rejection retained 77.05%. In the
+primary comparison the advantage over a random reveal
+was 16.39 points [5.66, 27.94]. The share of *all*
+practice questions solved was respectively 72.58%,
+71.46% and 72.09%, versus 72.77% with unlimited feedback.
+
+| Maximum continuation | Verdict alone | Random pair | Failed pair | With all corrections, reduction in calls from random pairs | From failed pairs |
+|---|---:|---:|---:|---:|---:|
+| 512 | 65.79% | 86.84% | 97.37% | 9.22% | 10.66% |
+| 4,096 | 55.74% | 77.05% | 93.44% | 30.29% | 33.81% |
+| 32k | 51.14% | 73.86% | 92.05% | 43.29% | 47.44% |
+
+The first three columns measure recovery of available
+corrections with two calls. With this limit there is
+only one earlier rejection to remember. With three calls
+the corresponding primary recovery rates were 75.41%,
+96.72% and 98.36%. The last two columns allow enough
+calls to recover everything and remember all replies.
+With unlimited calls in the primary comparison,
+remembering only the first mistake reduced interactions
+by 32.94%. Remembering only the latest saved 33.36%.
+Most of the savings in calls with unlimited feedback
+also occur with a random reveal.
+
+Checked that shorter records are prefixes of the longer
+ones and re-executed alternatives on additional practice
+inputs. Paired 95% intervals resample generating programs,
+keeping the seed-zero ordering of random reveals fixed.
+The teacher has more information than the student. Only
+the specific pair it returns is available for independent
+checking. This is replay. A saved teacher call can still
+cost CPU. No inference on new questions or evaluation
+feedback. See `launch/d28dwgrid.py`, `d28dw-results.json`
+and `d28dw.log`. 2026-12-29 Pacific.
+
+## Before charging for the student's own checks
+
+Try the replay rule while the search is running.
+The teacher spends its own compute to grade the whole
+candidate, including the shown pairs. The student can
+spend some of its own to avoid calling the teacher.
+Do those costs add up to less than simply asking?
+
+* Use the 4,096 continuation in original practice.
+  Compare verdicts alone, random reveals and returning
+  the earliest failure. The latter two remember all
+  replies in the question. Use the frozen random draw.
+  Time unlimited feedback, up to the same 32 proposals.
+  Also time the limit of two calls for verdicts and
+  counterexamples. Stop on using the last call.
+  Compare attempts, programs, calls, costs and coverage
+  to the original replay on identical questions.
+  Audit against ordinary Python grading independently.
+* Give the teacher either the full Python grader or
+  selective verification with its Python fallback.
+  Include finding the witness. The student checks the
+  returned examples with the native probe and falls
+  back to Python on an unknown result. Use no cached
+  labels across problems or runs. Measure whole practice
+  and the time spent in verification, including student
+  checks. Use the same search and recorder in each
+  condition. Check the unrestricted conditions give the
+  same verified lessons. There is no change to the fit
+  or deployment in that comparison.
+* For the two-call conditions require at least a
+  half-point gain in verified practice solves for the
+  corresponding teacher at 5% or less extra CPU and
+  elapsed. This is about usable supervision. For a
+  compute win require at least 5% savings on both
+  clocks with unchanged outcomes under unlimited
+  supervision. Repeat across rotations for a qualifying
+  teacher. Inspect the difference against random
+  feedback before attributing savings to a selected
+  counterexample. No dev or test. Prefix `d28dx`.
+  2026-12-29 Pacific.
