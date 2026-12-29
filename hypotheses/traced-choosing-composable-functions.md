@@ -67,3 +67,82 @@ that constructed it.
   dev and locked test closed. Evidence in
   `checkpoints/learning-value-20261221/` with
   prefix `d28ef`. 2026-12-29 Pacific.
+
+## Varied arguments predict reuse on unfamiliar programs
+
+![How much a function library shortens independently found programs](../reports/learning-value-20261221/varied-arguments.png)
+
+**Favoring different arguments improved compression
+of unfamiliar programs from 9.11% to 10.21%.**
+The extra 1.10 percentage points [0.57, 1.68] were
+measured on verified solutions from an independent
+search on excluded program sources. The proposed
+joint score gained only 0.09 [−0.26, 0.45]. Requiring
+different callers too discarded useful evidence.
+The result depended on library size.
+
+| Priority | All, 96 functions | 4+, 96 | Unfamiliar, 96 | Unfamiliar, 32 |
+|---|---:|---:|---:|---:|
+| Original | 11.75% | 11.54% | 9.11% | 5.76% |
+| Different arguments | 12.72% | 11.83% | 10.21% | 5.67% |
+| Different caller | 12.18% | 11.43% | 9.37% | 5.58% |
+| Both | 11.77% | 11.37% | 9.20% | 5.76% |
+| Reverse joint score | 11.48% | 11.31% | 8.94% | 5.24% |
+| Shuffle joint score | 11.77% | 11.54% | 9.03% | 5.76% |
+| All available definitions | 13.77% | 12.75% | 10.91% | — |
+
+Unfamiliar trees account for 51.43% of solutions
+and 59.57% of their tokens, including input copies.
+In the larger library, 7.12% of learned calls on these
+trees used a familiar argument tuple and familiar
+caller in a previously unseen combination, versus
+4.91% originally. That is a property of the selected
+library. It need not have caused the improvement.
+
+The only qualifying choice was the argument score
+at 96. The shuffle and reversal were of the joint
+score, so these controls need repeating for arguments
+alone. Checked expanding every compressed solution
+to its original tree. Intervals resample generating
+programs. No new search decisions were made here.
+See `d28ef-results.json`, `launch/d28eflib.py` and
+`launch/d28efgrid.py`. 2026-12-29 Pacific.
+
+## Before testing the argument score in live search
+
+* Fit on the same verified training archives with
+  96 functions. Hold each source partition out of
+  compression and price fitting together. Compare
+  the original score and the bonus for different
+  arguments with reversing or shuffling the **argument**
+  credit within the same bands used above for the
+  shuffle. For reversal use one minus the fraction
+  of distinct argument pairs instead of that fraction,
+  retaining the same gross savings. Include the joint
+  score to check the original prediction. Use PCG
+  on the recompressed programs, preserving vocabulary,
+  price clipping, regularization and feature choices
+  from the solver with the original library.
+* Use fresh deployments at 100k and 400k. Check the
+  previous control, every expansion and independent
+  grades. Compare overall, 4+, wrong, attempts and
+  share of solutions using learned functions. Also
+  separate the questions with unfamiliar trees in
+  the earlier compression measurement from those
+  never solved in initial practice. These are
+  diagnostic groups. No selection by subgroup.
+* I expect better compression to help the learner
+  find new solutions. Require a gain of 0.25 points
+  at either limit with a nonnegative average overall,
+  at most half a point lost on 4+ and at most half
+  a point added to wrong answers, or a 5% attempt
+  saving with no solve loss and the same constraints.
+  Prefer 100k. For credit to the rule require a
+  mean lead over both reversal and shuffle at the
+  qualifying cap. Check paired uncertainty by source.
+  If it passes, measure whole jobs including learning,
+  giving the cheaper solver extra attempts. Otherwise
+  check where the additional compression came from.
+  No dev or locked test. Prefix `d28el` under
+  `checkpoints/learning-value-20261221/`.
+  2026-12-29 Pacific.
