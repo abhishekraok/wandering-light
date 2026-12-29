@@ -84,3 +84,75 @@ about which transformations preserve the problem.
 
 See `launch/{relationdata.py,veto.py}`, `relt-{train,hold}.npz`,
 `ittb50-hand.rows.jsonl` and `rqt.{json,log}`.
+
+## Before predicting which of two outputs is more plausible
+
+A searcher can find different rules that agree
+on every shown example. Can a direct predictor
+help it choose when the rules disagree elsewhere?
+[Combining induction and transduction](https://arxiv.org/abs/2411.02272)
+and [executing programs on new tests](https://arxiv.org/abs/2207.10397)
+motivate this question. The earlier trial
+[imposed extra constraints](#the-predicted-constraints-reject-good-solutions-2026-12-25-pacific).
+Here the predictor compares **two answers to the
+same new input**. It cannot veto either program.
+The first test is deliberately easier than deployment.
+
+* Use only the mining portion of traced training.
+  Reuse the 100k verified practice runs and their
+  exclusions by source. An incorrect program may
+  fit the shown pairs but answer another training
+  input incorrectly. On its first concrete error
+  form a contrast between the true and proposed
+  outputs. Check both the program and its error
+  against the ordinary interpreter. Keep such
+  examples even for a path consisting of input
+  reads. Use only failures from the training
+  complement to learn the judge. No program
+  syntax, runtime, candidate order, identity or
+  source in the judge.
+* Given the original examples C, one new x and
+  one proposed y, summarize how typical this new
+  example looks relative to C. Use the existing
+  per-pair description, deviations from the mean,
+  range, and nearest shown pair. Include how
+  similar the new output is to each known output
+  as a function of the input change. Fit a
+  penalized logistic score on the difference
+  of two such vectors, no intercept, L2 penalty
+  16, and check reversing the choices. Compare
+  to plain input and output features, the same
+  features without context, a nearest-example
+  score, the within-request feature deviations
+  alone, and random training signs. Test whether
+  the correspondence between input and output
+  changes matters by breaking that pairing.
+* Score new first errors in the held-out groups.
+  Then test generalization to a different solver
+  on the [archived competing answers](traced-behavioural-evidence.md#headroom-in-the-same-chart).
+  Where both are available choose the first
+  correct and the first incorrect fit. This
+  selection uses the labels only for diagnosing
+  a pair. Present the judge with their predictions
+  at the first additional input on which both
+  return concrete different values. Never show
+  it which one is right. Require the correct
+  candidate to reproduce the true target.
+  Count coverage, accuracy including ties at
+  half, and the all-pairs result using chance
+  where no difference was observed. Pair by
+  generating source. Report 4+ separately.
+* Require at least 60% accuracy on observed
+  differences in the archived comparison, a
+  lower 95% bound above chance, and a positive
+  effect on new first errors to try generating
+  inputs without access to the teacher. Compare
+  with the context-free control before claiming
+  a benefit of reasoning from the displayed
+  examples. Even a strong result with a real
+  additional input is diagnostic only. A
+  deployable solver must supply its own inputs,
+  pay for them and improve on the original
+  ordering. No tune, dev or locked test.
+  Prefix `d28cs` in `checkpoints/learning-value-20261221/`.
+  2026-12-29 Pacific.
