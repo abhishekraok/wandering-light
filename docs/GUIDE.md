@@ -147,6 +147,7 @@ the first block with one of the options below, keeping `--lift --joins .1`.
 | `--attempts 50000` | Primary equal-work comparison. |
 | `--attempts 100000 --indexed` | Reserve half the attempts on list outputs to infer a filter or an indexed map. |
 | `--attempts 100000 --indexed --indexed-reserve 10` | Allocate 90% to ordinary search and 10% to the [second question](../hypotheses/traced-solving-inferred-questions.md#a-small-reserve-pays-on-excluded-sources). |
+| `--attempts 100000 --indexed --indexed-reserve 10 --affine` | After both searches miss, try a [formula over existing results](../hypotheses/traced-finding-an-output-transformation.md#the-formula-adds-half-a-point-on-reused-traced-dev-with-an-uncertain-gain). |
 | `--attempts 1000000 --indexed` | Same decomposition with more search. |
 | `--attempts 1000000 --solve-ms 1500 --timed-joins --indexed` | Share the deadline with the list subproblems. |
 
@@ -160,6 +161,15 @@ the remaining time to infer a filter or a length and indexed item.
 It must assemble a single mark-28 program and replay it on all shown
 inputs before returning. The outer clock includes this work. Other
 tasks use the full budget for direct search.
+
+For **independent requests**, `--affine` lets a failed direct search
+propose a change of units or a linear combination of two completed
+expressions. If indexed search is enabled, its answer has priority.
+The solver checks the resulting program on the shown examples before
+submission. The `affine` field on a returned row identifies a constant,
+single expression or pair. The fit and its replay use time outside the
+enumeration counter. Include them when comparing costs. Use first-fit
+evaluation with an attempt limit and no trace.
 
 For a **batch** with repeated ordered inputs, add `--share-answers`
 to a first-fit evaluation with an attempt limit, for example
@@ -315,6 +325,14 @@ after this fit, run from the `wandering-light` root on training tune.
 fragment_run run "$train" "$out/reserve.json" --slice tune --attempts 100000 \
   --lift --joins .1 --lazy --cache-calls --refine-joins --delay-by-type \
   --model "$out/once-pcg.npz" --indexed --indexed-reserve 10
+```
+
+To try the optional fit, keep those settings and use a new output.
+
+```bash
+fragment_run run "$train" "$out/reserve-fit.json" --slice tune --attempts 100000 \
+  --lift --joins .1 --lazy --cache-calls --refine-joins --delay-by-type \
+  --model "$out/once-pcg.npz" --indexed --indexed-reserve 10 --affine
 ```
 
 #### Repair a partial answer inside the same attempt limit

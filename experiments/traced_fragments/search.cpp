@@ -6,8 +6,10 @@
 
 #include <deque>
 #include <memory>
+#include <numeric>
 #include <optional>
 #include <ranges>
+#include <unordered_map>
 
 namespace {
 constexpr unsigned max_cost = 160;
@@ -30,7 +32,7 @@ struct Retained {
 struct Spec {
     unsigned start, count, left, right, commutes;
 };
-// Nullable array in fragment_search_v11, in the same order as the wire pairs.
+// Nullable array in fragment_search_v12, in the same order as the wire pairs.
 // left is the deepest argument; right is zero for unary sites.
 struct CallSite {
     const std::uint8_t* before;
@@ -105,6 +107,8 @@ unsigned emit(const Fragment& f, unsigned* out, unsigned capacity) {
     return n+1;
 }
 
+#include "affine.hpp"
+
 // Index 1 is an integer, 2 a list. Only retain homogeneous effects.
 using Layer = std::array<std::vector<const Fragment*>, 3>;
 struct Extension {
@@ -138,6 +142,8 @@ public:
           join_after(join_after), blocked(blocked), work(work),
           synthesized(synthesized), inverses(inverses), inverse_data(inverse_data),
           pending(lazy ? std::make_unique<PendingLayers>() : nullptr), refine_joins(refine), memo(state.memo) {}
+
+    void fit_output(OutputFit& fit) const { Affine(vm, n, fit).fit(target, bank); }
 
     int solve(WireReader<FragmentVM>& reader, unsigned nw, const Spec* specs,
               Action data, const unsigned* costs, unsigned* out, bool early_joins, const unsigned* ids,
@@ -1176,7 +1182,7 @@ extern "C" void fragment_memory_info(const Retained* p, std::uint64_t* result) n
     result[2] = p->vm.values.storage_bytes() + p->memo.storage_bytes();
 }
 
-extern "C" int fragment_search_v11(const std::int64_t* wire, std::size_t length, unsigned n,
+extern "C" int fragment_search_v12(const std::int64_t* wire, std::size_t length, unsigned n,
         unsigned nw, const Spec* specs, const std::uint8_t* data, std::size_t size,
         const unsigned* costs, std::uint64_t budget, std::uint64_t reserved, std::int64_t timeout_ns,
         unsigned* program, Stats* stats, Fit* fits, unsigned fit_capacity,
@@ -1186,7 +1192,8 @@ extern "C" int fragment_search_v11(const std::int64_t* wire, std::size_t length,
         Retained* state, const unsigned* ids,
         unsigned early_joins, unsigned refine_joins, const Extension* extension,
         std::int64_t join_after_ns, const std::uint8_t* blocked,
-        std::uint64_t* work, const CallSite* sites, unsigned site_count, std::uint64_t repair_budget) {
+        std::uint64_t* work, const CallSite* sites, unsigned site_count, std::uint64_t repair_budget,
+        OutputFit* fit) {
     if (repair_budget && (!lazy || extension || join_after_ns >= 0 || budget > UINT64_MAX - repair_budget))
         return -2;
     // lazy = 0 eager, 1 common delay, 2 per-kind delay.
@@ -1226,7 +1233,10 @@ extern "C" int fragment_search_v11(const std::int64_t* wire, std::size_t length,
         Search search(*state, deadline, n, budget, reserved, extension, *stats, {fits, fit_capacity},
                       effect, contrasts, join_after, lazy, cache_calls, refine_joins, blocked, work,
                       synthesized, {inverses, inverse_count}, {inverse_data, inverse_size});
-        return search.solve(reader, nw, specs, Action(data, size), costs, program, early_joins, ids, sites, lazy == 2, repair_budget);
+        int status = search.solve(reader, nw, specs, Action(data, size), costs, program,
+                                  early_joins, ids, sites, lazy == 2, repair_budget);
+        if (fit && (status == -1 || status == -6)) search.fit_output(*fit);
+        return status;
     } catch (const DeadlineReached&) { return -3; }
       catch (const UnsupportedExamples&) { return -4; }
       catch (const ArenaFull&) { return -5; }

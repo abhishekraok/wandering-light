@@ -131,13 +131,19 @@ def copy_at(depth: int) -> list[str]:
 
 def expand_path(path: list[int], words: list[Word], height: int):
     """Resolve input copies at their actual stack depths, discard saved inputs."""
+    program, actions = expand_term(path, words)
+    return program + ("swap", "drop") * height, actions
+
+
+def expand_term(path: list[int], words: list[Word], *, above=0):
+    """Read beneath earlier results and leave the inputs for another expression."""
     program = []
     actions = []
     temps = 0
     for index in path:
         if index >= len(words):
             position = index - len(words)
-            program.extend(copy_at(position + temps))
+            program.extend(copy_at(position + temps + above))
             actions.append(f"copy-{position}")
         else:
             word = words[index]
@@ -149,7 +155,6 @@ def expand_path(path: list[int], words: list[Word], height: int):
         temps += 1
     if temps != 1:
         raise ValueError("expected one result")
-    program.extend(["swap", "drop"] * height)
     return tuple(program), tuple(actions)
 
 

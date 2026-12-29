@@ -36,12 +36,18 @@ from wandering_light.stack_machine import run_body
 from wandering_light.stack_pbe import load
 from wandering_light.stack_pbe_eval import _matches, grade
 
-from . import inverses, stream, verification, work
+from . import affine, inverses, stream, verification, work
 from .indexed import list_output, solve_indexed
 from .library import learned_words
 from .policy import Policy
 from .rank import pick
-from .search import Solver, accumulate_early_joins, extension_budget, join_reserve
+from .search import (
+    OutputFit,
+    Solver,
+    accumulate_early_joins,
+    extension_budget,
+    join_reserve,
+)
 from .words import vocabulary
 
 # Construct once before fork. Neither the engine nor the policy receives a Task.
@@ -206,6 +212,7 @@ def solve_one(task, *, submit_only=False):
                 "attempts": 0,
                 "executions": 0,
             }
+        proposal = OutputFit() if getattr(CONFIG, "affine", False) else None
         direct = CONFIG.attempts
         if decompose:
             reserve = getattr(CONFIG, "indexed_reserve", 50)
@@ -235,6 +242,7 @@ def solve_one(task, *, submit_only=False):
                     fits=CONFIG.fits,
                     trace=CONFIG.trace,
                     effect=EFFECT,
+                    output_fit=proposal,
                 )
             )
         if decompose and (
@@ -265,6 +273,8 @@ def solve_one(task, *, submit_only=False):
             fallback["skipped"] = row.get("skipped", 0) + fallback.get("skipped", 0)
             accumulate_early_joins(fallback, row)
             row.update(fallback)
+        if proposal is not None:
+            affine.complete(row, proposal, SOLVER.words, task.inputs, task.outputs)
         candidates = row.get("candidates", [])
         if candidates:
             row["selected"] = pick(candidates, SOLVER.words, RANKER)
@@ -632,6 +642,12 @@ def main():
         help="reserve the join fraction of the remaining search clock too",
     )
     parser.add_argument(
+        "--affine",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help="after a miss, try an exact affine fit to one or two completed computations",
+    )
+    parser.add_argument(
         "--share-answers",
         action="store_true",
         default=argparse.SUPPRESS,
@@ -883,6 +899,15 @@ def main():
         parser.error("--solve-ms requires 1-119999 milliseconds and --fits 1")
     if args.lazy and (args.fits != 1 or args.trace or args.effect):
         parser.error("--lazy requires first-fit search without effects or trace")
+    if getattr(args, "affine", False) and (
+        args.slice == "mine"
+        or args.fits != 1
+        or args.solve_ms is not None
+        or args.trace
+    ):
+        parser.error(
+            "--affine needs first-fit evaluation with an attempt limit and no trace"
+        )
     share = getattr(args, "share_answers", False)
     if share and (
         args.slice == "mine"

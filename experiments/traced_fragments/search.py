@@ -65,6 +65,31 @@ class Fit(ct.Structure):
     )
 
 
+class OutputFit(ct.Structure):
+    """An optional proposal from the direct search, to be checked after other fallbacks."""
+
+    SINGLE, PAIR, CONSTANT = 1, 2, 3
+    _fields_ = (
+        *(
+            (name, UINT)
+            for name in (
+                "kind",
+                "nx",
+                "nz",
+                "left",
+                "right",
+                "x_list",
+                "z_list",
+                "y_list",
+            )
+        ),
+        *((name, ct.c_int64) for name in ("a", "b", "denominator", "offset")),
+        ("price", ct.c_double),
+        ("x", UINT * PATH_LIMIT),
+        ("z", UINT * PATH_LIMIT),
+    )
+
+
 class InverseSpec(ct.Structure):
     _fields_ = tuple(
         (name, UINT)
@@ -79,7 +104,7 @@ def engine():
     opcode.argtypes = (UINT,)
     opcode.restype = ct.c_char_p
     opcodes = {opcode(i).decode("ascii"): i for i in range(len(MARK_OPS))}
-    search = library.fragment_search_v11
+    search = library.fragment_search_v12
     search.argtypes = (
         ct.POINTER(ct.c_int64),
         ct.c_size_t,
@@ -116,6 +141,7 @@ def engine():
         ct.POINTER(_Site),
         UINT,
         ct.c_uint64,
+        ct.POINTER(OutputFit),
     )
     search.restype = ct.c_int
     library.fragment_memory_new.argtypes = ()
@@ -353,9 +379,11 @@ class Solver:
         effect=None,
         memory: SearchMemory | None = None,
         callers: list[CallSite] | None = None,
+        output_fit: OutputFit | None = None,
     ):
         """Find a fit, optionally using SearchMemory for a retry on the same examples.
 
+        On a first-fit miss, output_fit can receive a proposal for affine.complete.
         With callers, inputs and outputs describe whole programs. The result
         implements the missing operation. Use site.fill(program) to insert it.
         The fits limit counts proposals before whole-program replay.
@@ -371,6 +399,12 @@ class Solver:
             raise ValueError("bad budget")
         if not isinstance(fits, int) or not 1 <= fits <= MAX_FITS:
             raise ValueError(f"fits must be an integer in [1, {MAX_FITS}]")
+        if output_fit is not None:
+            if callers is not None or fits != 1:
+                raise ValueError(
+                    "output fitting expects first-fit search on whole programs"
+                )
+            output_fit.kind = 0
         if trace and fits != 1:
             raise ValueError("effect traces require fits=1")
         if self.lazy and (fits != 1 or trace or effect is not None):
@@ -490,6 +524,7 @@ class Solver:
                     sites,
                     0 if sites is None else len(sites),
                     repair_budget,
+                    output_fit,
                 )
         finally:
             if memory is not None:
