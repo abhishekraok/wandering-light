@@ -80,3 +80,64 @@ need not identify the actual cause of failure.
   this replay. Prefix `d28bq` in
   `checkpoints/learning-value-20261221/`.
   2026-12-29 Pacific.
+
+## Before checking the suggested step against actual repairs
+
+A low probability for a program might be easy
+to learn from its length. Localizing an error
+requires distinguishing steps **in the same
+program**. Check where the solver changed a
+computation after seeing a counterexample.
+These are [existing repairs](traced-learning-edits.md#repeated-edits-in-the-current-solver),
+not new alternatives chosen by our verifier.
+
+* Freeze the earlier product models on the 100k
+  practice exclusions. For each mining request
+  use the model that never saw that source.
+  On the earlier corrected teacher's training
+  history, compare the first rejected program
+  to the corrected one, and separately use
+  the last rejection. When these were obtained
+  after adding examples, use only the original
+  displayed examples to form **all** predictions.
+  Reproduce both programs on those examples.
+  No prediction from the additional check or the
+  corrected solution. No dev, tune or test.
+* Before scoring a location, measure what share
+  of repairs leave both changed and unchanged
+  operations. If none, report this lack of
+  evidence. Align the two expression trees from
+  the root. Keep copies numbered for alignment.
+  Descend through equal actions and mark the
+  first differing action on each branch as a
+  possible edit site. Compare those roots with
+  retained actions in the aligned context. Leave
+  deeper descendants of a changed operation
+  out of this particular comparison. The change
+  is only evidence of a possible repair. There
+  can be many equally good locations.
+* Within each rejected expression, compare
+  the inferred risk of a changed step to that
+  of a retained one, with uniform weight per
+  repair and ties worth half. Compare to using
+  only names and roles, only anonymous step
+  evidence with roles, shuffled outcome labels,
+  favoring leaves and favoring the final
+  operation. Check both directions of execution
+  order too. Report how often
+  the top-ranked step is a change. Compare
+  the rejected root to its replacement and
+  the rejected program to the correct one
+  separately. Keep observations paired within
+  a source for 95% intervals.
+* Predict at least 60% step preference for the
+  first rejection, with positive lower bounds
+  against withholding the values and shuffling.
+  Require a gain over position controls, and
+  the same direction on last rejections, to
+  try spending a limited repair budget this way.
+  Treat the comparison as conditional on having
+  a repair. It cannot show how often to change
+  a program, or that the marked operation was
+  the underlying mistake. Prefix `d28br`.
+  2026-12-29 Pacific.
