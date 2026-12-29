@@ -1820,6 +1820,7 @@ for a historical replay.
 | [Replacing programs with shared input conversion](../hypotheses/traced-testing-replacements.md#shared-inputs-narrow-the-gain) | `d28ex-results.json` | `d28excell.py`, `d28exgrid.py`, `lmpbatch.py` |
 | [Inferring components separately](../hypotheses/traced-factorizing-answers.md#fixed-components-help-more-on-tune-than-on-excluded-sources) | `d28ez-frozen.json`, `d28ez-grades.json`, `d28ez-results.json` | `d28ezparts.py`, `d28ezgrid.py`, `d28ezsum.py` |
 | [Learning a condition from disagreements](../hypotheses/traced-combining-partial-solutions.md#label-only-the-choices-that-matter) | `d28ew-results.json` | `d28ewgrid.py`, `d28ewsum.py` |
+| [Learning from repeated items](../hypotheses/traced-testing-replacements.md#learning-the-response-to-a-repeat-has-little-reach) | `d28fa-results.json` | `d28fagrid.py`, `d28fasum.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

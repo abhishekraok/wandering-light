@@ -817,3 +817,48 @@ addition to the current answer.
   Credit learning repetition only for a gain
   beyond sorting and a single copy per group.
   Prefix `d28fa`. 2026-12-29 Pacific.
+
+## Learning the response to a repeat has little reach
+
+![Extra coverage from groups and repetitions](../reports/learning-value-20261221/learning-counts.png)
+
+**Keep the simpler learner.** The new stack
+case is instructive. The program returns one
+plus the number of occurrences of the largest
+item. Combine the response to one copy with the
+change on a second copy, then take the group
+with the largest input. This inference used only
+queries. It brings coverage from 18.40% to
+19.20%, reaching just 0.57% more of direct
+prefix CPU while raising queries by 113.68%.
+
+| Programs | Simple | Sort | One per group | Learn repeats | Extra queries |
+|---|---:|---:|---:|---:|---:|
+| New stack | 18.40% | 0.00% | 0.00% | 0.80% | +113.68% |
+| New numeric | 16.67% | 0.00% | 0.00% | 0.00% | +161.31% |
+| New text | 8.33% | 0.00% | 0.00% | 0.00% | +123.51% |
+| Earlier stack | 38.57% | 0.00% | 2.14% | 0.00% | +71.77% |
+| Earlier numeric | 22.96% | 0.51% | 2.04% | 0.00% | +138.06% |
+| Earlier text | 35.12% | 0.49% | 0.98% | 1.46% | +77.01% |
+
+* Coverage through 32, averaged over the same
+  shuffled symbol orders. After Simple, each
+  proposal adds to the previous columns. The
+  learner retained every earlier decision to
+  install a replacement. All extra proposals
+  passed through 32, including duplicate and
+  ordered probes. The repeated edits that helped
+  were numeric, including counts on text.
+* At lengths above 32 through 64, all the
+  extra replacements on earlier stack programs
+  encountered a missing teacher response.
+  The other additions passed. The added queries
+  include refusals. Direct CPU share comes from
+  the individual prefix timings. No new timing
+  comparison passed the entry criteria.
+* Under `checkpoints/learning-value-20261221/`
+  see `d28fa-frozen.json`, `d28fa-checked.json`,
+  `d28fa-results.json`, `d28fatoy.log`,
+  `launch/d28falaw.py`, `launch/d28fagrid.py`
+  and `launch/d28fasum.py`. Registration
+  `a819cd87`. 2026-12-29 Pacific.
