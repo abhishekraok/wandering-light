@@ -367,3 +367,108 @@ interpreter call during training.
   until both medians are covered. No dev or
   locked test. Prefix `d28cp`.
   2026-12-29 Pacific.
+
+## Lower loss on operations can lead to earlier wrong answers
+
+**Stop adding votes from the original failed
+paths.** At 100k the one-vote learner made
+6.00% fewer attempts on requests both learners
+solved, but it lost 1.03 points overall and
+1.77 points on 4+. Wrong answers rose 1.72
+points. The [prediction improvement](#keeping-the-failed-path-explains-the-better-predictions)
+on excluded sources did not anticipate the
+effect on live training tune.
+
+| Add to the verified learner | 10k solve | 4+ | Wrong | 100k solve | 4+ | Wrong |
+|---|---:|---:|---:|---:|---:|---:|
+| Nothing | 71.82% | 61.06% | 15.81% | 74.91% | 67.26% | 17.87% |
+| All wrong paths, unit weight | 70.79% | 58.41% | 17.18% | 73.88% | 65.49% | 19.59% |
+| All wrong paths, raw counts | 70.10% | 57.52% | 18.90% | 72.51% | 63.72% | 20.96% |
+| Matched shown examples | 70.79% | 58.41% | 17.18% | 73.88% | 65.49% | 19.59% |
+| Achieved goal | 71.48% | 60.18% | 16.49% | 74.23% | 65.49% | 18.56% |
+| Intended goal | 71.13% | 59.29% | 16.84% | 73.88% | 65.49% | 18.90% |
+| Shuffled assignment | 72.51% | 61.06% | 15.81% | 75.95% | 69.03% | 16.84% |
+| Repeat verified paths | 71.48% | 61.06% | 16.15% | 74.23% | 66.37% | 18.56% |
+
+* At 10k the primary learner saved 1.89% of
+  attempts on shared successes. Across all
+  requests attempts fell 0.17% and 0.75%
+  at the two limits. Summed search CPU fell
+  3.65% and 3.62%, summed elapsed 5.99%
+  and 3.59%. Command CPU fell 3.36% and
+  4.13%, elapsed 4.48% and 4.52%. These
+  single timings exclude practice and fitting.
+* The shuffled control gained 1.03 points
+  overall at 100k despite spending 6.08% more
+  attempts on shared successes. This was
+  one permutation and a secondary comparison.
+  It raises a different question about how
+  certain the learner should be at points
+  where search was wrong.
+* Reproduced the original fits, attempts and
+  submitted programs and independently checked
+  grades for every policy. No dev or locked test.
+
+[Figure](../reports/learning-value-20261221/retaining-errors-live.png).
+See `launch/d28cpgrid.py`, `launch/d28cofix.py`,
+`d28cp-results.json` and `d28cp.log`.
+2026-12-29 Pacific.
+
+## Before using errors as places to be uncertain
+
+Does the shuffled result survive removing the
+luck of a good assignment? Averaging the extra
+cross-entropy term over all permutations gives
+the same target at every rejected request,
+the **average action distribution in failures**.
+Minimizing that expected objective requires
+just one fit. The related ideas of [penalizing
+confidence](https://arxiv.org/abs/1701.06548)
+and [outlier exposure](https://arxiv.org/abs/1812.04606)
+motivate testing where the policy should move
+back toward a marginal distribution.
+
+* Reproduce the original learner and the
+  original shuffle on training tune. Keep
+  the same settings at 10k and 100k. Compare
+  the mean across fresh permutations with
+  seeds 201 through 205 and the fit to the
+  expected loss. Use the same questions with
+  achieved outputs and normalized actions in
+  this first comparison. The mean fit need
+  not give the same program as averaging
+  results after training. Report disagreement
+  and the range of solve rates.
+* Repeat the expectation rule on just the
+  visible requests where a submitted answer
+  failed. Include every such request that
+  has a priced action. Keep one vote per
+  request. Also try the global verified prior
+  as the extra target on failures, and
+  compare the failed-path marginal on verified
+  requests, distributing the same total mass
+  equally. As a global control scale the
+  ordinary conditional logits by the scalar
+  that best approximates the visible expectation
+  fit on verified training questions in least
+  squares after centering logits within rows.
+  Keep fixed priors, original features,
+  actions and operating settings.
+* Expect positive average gains but less than
+  the original shuffle. Require at least 0.5
+  points on average over the two caps, no
+  solve loss at either, higher 4+ on average
+  and no more errors on average for a method
+  to advance. Test expected loss on achieved
+  inputs first, visible expectation second,
+  the verified prior on failures third.
+  Compare with shuffling, global scaling and
+  the change of training locations. Pair
+  differences by generating source, keeping
+  both budgets and all permutations together.
+  Before crediting the use of failure locations
+  require the visible rule to beat global scaling
+  and placing the same targets on successes.
+  Pay for learning and search on excluded
+  sources before considering dev. No locked
+  test. Prefix `d28cq`. 2026-12-29 Pacific.

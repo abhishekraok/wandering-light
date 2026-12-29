@@ -1682,6 +1682,7 @@ for a historical replay.
 | [What a failed program solves](../hypotheses/traced-relative-feedback.md#relabeling-alone-beats-the-contrast-on-action-loss) | `d28cn-results.json` | `d28cncore.py`, `d28cnopt.py`, `d28cngrid.py` |
 | [Repeated questions on real programs](../hypotheses/traced-learning-predictive-state.md#repetition-does-not-help-the-programs-found-by-search) | `d28cm-results.json`, `d28cm-audit.json` | `d28cmgrid.py`, `d28cmaudit.py` |
 | [Retaining failed programs](../hypotheses/traced-relative-feedback.md#keeping-the-failed-path-explains-the-better-predictions) | `d28co-results.json` | `d28cofix.py`, `d28cncore.py` |
+| [Keeping rejected paths in live search](../hypotheses/traced-relative-feedback.md#lower-loss-on-operations-can-lead-to-earlier-wrong-answers) | `d28cp-results.json` | `d28cpgrid.py`, `d28cofix.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
