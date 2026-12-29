@@ -48,3 +48,82 @@ and [choosing a smaller library](traced-diverse-inventions.md).
   screen. No locked test.
   Prefix `d28gs` in `checkpoints/learning-value-20261221/`.
   2026-12-29 Pacific.
+
+## Half the calls and all the training labels pass the screen
+
+![Training and deployment vocabularies on excluded sources](../reports/learning-value-20261221/training-with-extra-functions.png)
+
+**Test this at matched cost.** With the same
+functions available to search, learning prices
+for the larger library reached 77.50% versus
+77.06% for training at half size. The difference
+of 0.44 points [−0.20, 1.08] passes the screening
+threshold but includes zero. The corresponding
+gain over deploying all calls was 0.63 [0.05,
+1.18]. On 4+ these gains were 0.42 and 0.98
+respectively. Wrong fell 0.39 points against
+each. All intervals are 95% paired by source.
+
+* Removing the tail from the normalization
+  changed 17.28% to 18.90% of rounded action
+  prices across the training exclusions. That
+  version reached 77.20%, a 0.29 point deficit
+  [−0.10, 0.70] against the full normalization.
+  Directly training at half size changed 30.75%
+  to 35.74% of prices. These are shares of
+  request and action pairs. Label assignment
+  and the total probability mass left on
+  unavailable actions both merit controls.
+* At the extreme, dropping **all** inventions
+  without changing prices left 73.89%. Training
+  directly for the original vocabulary gave
+  75.45%, a lead of 1.56 [0.63, 2.52]. Each
+  policy used the same verified practice, 10%
+  reserve and final fit. Shrinking the menu
+  independently of its effect on prices can
+  hurt. The comparison includes training
+  sources only.
+* Verified call definitions, remaining prices
+  and grades. Registration `1cb2de7c`,
+  `d28gs-choices.json`, `d28gs-frozen.json`,
+  `d28gs-results.json`, `launch/d28gsgrid.py`,
+  `launch/d28gsfit.py`, `launch/d28gsscore.py`.
+  No dev or locked test. 2026-12-29 Pacific.
+
+## Before paying for the extra training labels
+
+* Add a public option to expose only the
+  first functions in the stored order. Keep
+  all labels for normalization. Require exact
+  parity with the previous private export,
+  including task decisions and work. Leave
+  existing behavior unchanged by default.
+* Set the candidate at 100k, 96 learned
+  functions and 48 callable, with a 10%
+  reserve and final fit. Compare with the
+  original full learner and the direct
+  48-function learner. Also compare with
+  ordinary action prices trained on the same
+  practice. Keep the normalization ablation
+  above as a mechanism check. All competitors
+  get the same search options.
+* Replay the same verified practice cost
+  once per exclusion. Retime PCG and search
+  in fresh processes over three rotations
+  with warm builds, charging the common fit
+  to both deployments when shared. Sum over
+  exclusions before taking medians. Starting
+  at 100k, allow 105k, 110k, 125k, 150k, 175k,
+  200k and double. Move up only until both
+  CPU and elapsed cover the candidate. Report
+  the preceding budgets. Regrade and require
+  exact agreement across rotations.
+* Predict at least 0.25 points of gain on
+  solves against each covering control, no
+  drop on 4+ and at most 0.25 points more
+  wrong. Require those margins and a positive
+  95% lower bound by source against at least
+  one of the full and direct half-size
+  learners before a frozen comparison on
+  reused dev. No dev or locked test here.
+  Prefix `d28gt`. 2026-12-29 Pacific.
