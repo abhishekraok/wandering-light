@@ -336,3 +336,35 @@ to answer?
   the effect. A solver cannot tell which answers the
   teacher would have accepted. Prefix `d28ej` in the
   same directory. 2026-12-29 Pacific.
+
+## The forecast mostly helps on questions already solved
+
+![Where the lower loss comes from](../reports/learning-value-20261221/forecast-by-solver.png)
+
+**Leave the live rule unchanged.** Of the 2.47% loss
+reduction on solutions of the untrained search, 1.85%
+of total loss came from questions the deployed search
+also solved. Different action counts on those questions
+contributed 1.37%. On such disagreements, giving each
+question equal weight, the loss fell by 2.49% for
+untrained paths and 0.07% for deployed ones. The
+difference in reductions was 2.42 percentage points
+[1.52, 3.35], paired by source.
+
+| Only untrained search solved | Share of all requests | Change in action loss |
+|---|---:|---:|
+| Deployed search submitted a mistake | 1.02% | −3.30% |
+| Deployed search returned nothing | 0.34% | −3.87% |
+| Returned nothing and untrained solution was forward | 0.19% | −3.33% |
+
+The last row is too small to motivate a live trial.
+Even returning every such answer would miss the
+0.5-point target. The 2.47% comparison weights by
+total action loss. It includes backwards completions
+and uses the same definition of late as above.
+On common successes 46.84% had identical action
+counts. No archived solution was priced below
+the switch layer after compression. Reconstructed
+all scored losses from the original programs,
+decisions and prices. See `d28ej-results.json` and
+`launch/d28ejgrid.py`. 2026-12-29 Pacific.
