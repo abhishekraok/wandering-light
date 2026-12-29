@@ -378,3 +378,66 @@ suggests a strong control.
   inference memory, since reducing precision only
   at rest leaves the other two largely unchanged.
   Prefix `d28bj`. 2026-12-29 Pacific.
+
+## Before shrinking the memory of a growing learner
+
+Can the learner discover a useful basis **during
+use**, then stop recording features outside that
+basis? The [ungraded stream](traced-stream-statistics.md)
+keeps a Gram matrix, feature sums for each action
+and a sum for every candidate function still in
+contention. These dominate the numerical memory.
+For a projection P the corresponding statistics
+become Pᵀ Gram P, Pᵀ sums and Pᵀ candidate sums.
+A change to fewer features need not replay old
+programs. A projection learned too early could
+still leave the learner blind to real distinctions.
+
+* Use the ordinary ungraded, growing stack
+  [forecast streams](traced-counting-similar-requests.md#before-asking-why-the-groups-hurt)
+  at 50k only. Keep the actual sequence of requests,
+  prior submissions, boundaries and operations.
+  Start with the ordinary statistics. At the second
+  update, choose a projection from the submitted
+  primitive paths in the prefix. Change the
+  statistics and use projected features from
+  then on. No source identifiers or correctness
+  signals for this choice. Record the numerical
+  space to keep that prefix **too**, separately
+  from the final storage reduction.
+* Primary rank 32. Fit the curvature-corrected
+  agreement basis treating each request as its
+  own source. Standardize features for learning
+  it, then absorb the scaling in P. The moment
+  learner already subtracts the mean. Compare
+  PCA on the same input features, keeping self
+  terms, shuffling action paths, a fixed random
+  orthonormal basis (seed 0) and no projection.
+  Check rank 64 for scale. Include a comparison
+  with storing the same full statistics at half
+  precision between updates. Check that projecting
+  already collected moments and then adding new
+  data matches accumulating the projected examples
+  ab initio. Compare primitive forecasts on future
+  submissions with the original statistics,
+  before any update from those submissions.
+* Count stored numerical bytes for the covariance,
+  action sums, candidate table and projection,
+  excluding candidate keys common to all methods.
+  Report the peak **retained between updates** and
+  final size for the ordinary stream. Distinguish
+  this from peak process memory. Check projected
+  statistics for the changing library against a
+  separate projected accumulation and the ordinary
+  learner against its saved state.
+* Expect at least 60% less final and 40% less
+  peak retained state, with at most 1% extra
+  primitive log loss overall and 2% at 4+ after
+  switching. Credit learning from search only with
+  a positive lower bound over both PCA and shuffling
+  in a source-paired comparison. If simpler bases
+  preserve accuracy instead, test them alongside
+  the best learned one. Require a separate live
+  check of learning and transfer before adopting
+  any change. No tune, dev or locked test.
+  Prefix `d28bk`. 2026-12-29 Pacific.
