@@ -389,3 +389,80 @@ eight workers. Rechecked practice membership and
 archived audits. No new deployment. See
 `d28eg-results.json` and `launch/d28eggrid.py`.
 2026-12-29 Pacific.
+
+## Before sharing a final step in a batch of questions
+
+When related questions arrive together, can a
+learner prefer a short explanation that uses an
+answer it has already computed? The [observation
+study](traced-recognizing-computations.md#other-goals-predict-the-ending-better-than-the-whole-solution)
+tested transfer to other sources. Here look at
+**joint synthesis** within a batch. The previous
+[reuse test](#reusing-earlier-answers-changes-which-problems-are-solved)
+let an entire search access earlier answers.
+Keep each search independent and look only for
+a final step linking the requested functions.
+
+* Use the audited 100k one-pass solver with
+  10% indexed reserve on excluded training
+  sources. Within a fold group questions by
+  identical ordered displayed inputs. Retain
+  every independent submission. Test a single
+  action of the learner on operands consisting
+  of original inputs and the outputs of other
+  answered questions from this group. Require
+  at least one other answer. Exclude operands
+  already equal to this goal. Disallow chaining
+  revisions. Only displayed examples are
+  available. No source or difficulty features.
+* Try the base vocabulary with lifting, then
+  include learned actions from the solver for
+  the same exclusion. Verify the proposed local
+  relation everywhere shown. Resolve every
+  borrowed result into its original stack
+  program, including indexed solutions, then
+  verify the entire program before eligibility.
+  Count proposals lost in composition. No
+  substitution of a peer's demonstrated result
+  at execution time. Never use the grades of
+  donors or recipients to make a choice.
+* First screen. Estimate possible gains if a
+  correct choice could be identified among
+  these alternatives. Separate new answers,
+  repairs and risk to correct submissions.
+  Measure whether we still have room if donors
+  must be found earlier than their recipients,
+  treating a miss as spending the full cap.
+  Also record earlier by a factor of four.
+  Count ungrouped requests too.
+* Compare a simple rule that accepts the
+  cheapest matching relation between questions.
+  For each candidate use the trained price of
+  the last operation for the recipient plus
+  three per operand read, whether it reads an
+  argument or an earlier result. Prefer less
+  total donor work and shorter expanded code
+  on ties. Use the unmodified answer unless
+  the price beats its reported cost, or the
+  question has no answer. Primary requires
+  earlier donors. Compare sharing only on
+  misses, ignoring arrival order, charging
+  the donor's entire cost in place of the
+  read, and the stricter arrival rule. Record
+  the limit of interpreting cost across
+  different modes of the solver.
+* Expect at least 0.50 points of potentially
+  correct replacements, including blanks, with
+  earlier donors and positive opportunity on
+  4+. If so, examine selection with independent
+  task evidence. Advance a simple choice to
+  live timing with at least 0.25 points on
+  excluded sources, positive 4+ and a positive
+  paired lower bound against independent
+  search. Charge for matching and coordination
+  and compare to longer independent search.
+  Only a batch comparison can use this form
+  of sharing. Training data only, no dev or
+  test. Evidence under the main checkout's
+  `checkpoints/learning-value-20261221/`,
+  prefix `d28fn`. 2026-12-29 Pacific.
