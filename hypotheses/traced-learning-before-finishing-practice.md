@@ -62,3 +62,96 @@ those answers are expressed.
   control. No dev or locked test. Evidence in
   `checkpoints/learning-value-20261221/` with
   prefix `d28ee`. 2026-12-29 Pacific.
+
+## Using the first lessons saves attempts on the remaining questions
+
+![One intermediate fit changes the lessons](../reports/learning-value-20261221/learn-midway.png)
+
+**Test the cost of using the learner during practice.**
+Fitting after 66.67% of practice and using the new
+policy for the rest reduced total practice attempts
+by 12.93%. The final part went from 69.80% solved to
+75.74%. Rebuilding the library reached 76.00% on tune
+across search limits, up from 75.77%. Keeping the
+early library reached 76.12%. Both meet the attempt
+criterion. Neither improvement reaches half a point.
+
+| Lessons for final fit | Tune 100k | Tune 400k | Mean solved | Mean 4+ | Mean wrong |
+|---|---:|---:|---:|---:|---:|
+| Single fit at the end | 74.91% | 76.63% | 75.77% | 69.91% | 17.70% |
+| Rebuild the library | 75.26% | 76.75% | 76.00% | 69.76% | 17.58% |
+| Keep early library | 75.37% | 76.86% | 76.12% | 70.21% | 17.47% |
+| Stop after early fit | 73.65% | 75.60% | 74.63% | 67.11% | 18.10% |
+| Also use new successes | 75.95% | 77.55% | 76.75% | 70.80% | 16.90% |
+| Only replace shared successes | 75.14% | 77.21% | 76.17% | 70.06% | 17.30% |
+
+* On the final portion 8.67% became correct and
+  2.73% were lost. Programs changed on 44.36%
+  of shared successes. Overall verified practice
+  rose from 69.80% to 71.78%. Rebuilding changed
+  19.44% of the full dictionary. Keeping the
+  early one changed 23.96%.
+* The last two rows use **both** recordings of
+  the final questions. Adding only new successes
+  looked best. It also kept every earlier answer
+  and used more search. Its result motivates
+  checking which successes get displaced.
+* Reconstructed the course from audited practice
+  and first deployments on the withheld portion.
+  Replayed tune separately. The same tune set
+  appears in every order. Results average orders
+  and limits equally. Extra fitting and startup
+  are still unpriced. See `d28ee-frozen.json`,
+  `d28ee-results.json`, `launch/d28eegrid.py` and
+  `launch/d28eefit.py`. 2026-12-29 Pacific.
+
+## Before charging the intermediate fit on excluded sources
+
+* Use the one-pass training complements again.
+  Hold each incoming evaluation source completely
+  out of both practice stages, including library
+  induction. Within the complement, search a
+  deterministic two thirds of the sources first.
+  Use a seeded order of source groups independent
+  of search outcomes. Fit 96 functions and prices,
+  then use this model to solve the remaining
+  questions. Selective verification after each
+  search, PCG for all fits. Only one search per
+  practice question, with the same 100k limit.
+  Rebuild for the primary result, and also keep
+  the first functions and update only prices.
+* Give the single-fit control the same opportunity
+  to share startup and loading. Also measure the
+  public commands separately if the cost decision
+  depends on these savings. Include data preparation,
+  searches, grading and fitting. Record the bill
+  for an entire job in a fresh process, then add
+  one fresh deployment including grading. Recheck
+  training grades, dictionary expansion and model
+  alignment independently, and verify all submissions.
+* At 100k on excluded sources use one order as a
+  first timing and solve screen pooled over folds.
+  If a treatment saves 2% on both clocks with at
+  most 0.25 points lost, or the gain is 0.25 points
+  or more, repeat with rotated timings. Require at
+  most half a point lost at 4+ and at most half a
+  point added to wrong submissions. Otherwise
+  diagnose where the attempts went. Prefer
+  rebuilding if both pass. Keep service prices fixed
+  through deployment. No dev or locked test.
+* For a survivor use medians of three timings of
+  the same fits, extending the cheaper method from
+  100k to 105k, 110k, 125k, 150k, 200k then doubling
+  until both CPU and elapsed are covered. Report
+  mixed costs as such. Choose limits by timing
+  alone. Require an affordable gain of 0.25 points
+  with a positive 4+ mean or at least 5% cheaper
+  on both clocks with no solve loss, and at most
+  half a point added to wrong submissions, before
+  checking robustness to the order of practice.
+  Pair by source across all timings. Only claim
+  a solve gain with a positive 95% lower bound.
+  I expect some of the gain in attempts to be
+  absorbed by the extra fit. Evidence in
+  `checkpoints/learning-value-20261221/` under
+  `d28em`. 2026-12-29 Pacific.
