@@ -53,3 +53,71 @@ the learner that uses them.
 
 Local artifacts under `checkpoints/learning-value-20261221/`,
 prefix `d28hg`. 2026-12-29 Pacific.
+
+## Counting by type helps in practice but does not cut time
+
+![Gradual updates to practice prices](../reports/learning-value-20261221/updating-during-practice.png)
+
+**More verified lessons for about the same time.**
+Updating the primitive frequencies for each
+combination of input and output types raised
+practice solves from 69.80% to 71.12%, a gain
+of 1.32 points [0.15, 2.49]. At 4+ the gain was
+3.09 points [0.82, 5.54]. This did not carry
+over clearly to training tune. There, 74.91%
+became 75.26%, +0.34 points [−1.09, 1.86].
+Wrong answers fell from 17.87% to 17.18%.
+Neither method qualified at this depth.
+
+* Counting globally cut practice attempts by
+  8.12% but cost 8.34% extra practice CPU.
+  Counting by type cut attempts by 12.11% and
+  executions by 13.48% while adding 0.48% to
+  practice CPU. During search alone, CPU per
+  execution rose about 15%. Earlier solutions
+  do not necessarily imply cheaper work.
+* Single timing in fixed, global, type order.
+  Whole-job cost with types rose 0.61% CPU and
+  0.79% elapsed. The estimates are for screening.
+  Intervals resample source programs for a fixed
+  training order and fixed models.
+* All grades, choices on the shared start,
+  count updates, costs by action, expression
+  trees, vocabulary and model weights checked.
+  The ordinary paths match the original. The
+  fits omit the unused failure diagnostic.
+  Related [finer counts](traced-counting-similar-requests.md)
+  had lost in ungraded forward search.
+* Registration `4a5fb3bc`. `d28hg-frozen.json`,
+  `d28hg-results.json`, `launch/d28hggrid.py`,
+  `launch/d28hgteach.py`, `launch/d28hgcell.sh`,
+  `launch/d28hgread.py`. 2026-12-29 Pacific.
+
+## Before halving the practice limit
+
+Can the practice gain buy a **shorter course**?
+The [shorter course with no changes to
+prices](traced-predicting-practice-value.md#extending-inexpensive-practice-at-50k-kept-the-later-solve-rate)
+lost 2.63 solve points during practice and
+0.49 later. With a different learner the extra
+successes on longer programs could matter more.
+Test collecting equivalent lessons with less work.
+
+* Use the same comparison as above, keeping 100k
+  deployment but moving practice to 50k. Compare
+  a fixed policy and the type learner. Keep the
+  same source order, count updates, full final fit
+  and ordinary search. Recompute and audit both.
+  Use the fixed 100k practice above as a descriptive
+  reference. Measure tune as well as practice.
+* Predict type counts at 50k recover at least
+  half the practice gap between fixed 50k and
+  100k and retain the tune solve rate of 100k.
+  Advance if that holds with at least 10% lower
+  training CPU and elapsed than 100k, 0.50 points
+  more tune solves than 50k fixed and no more than
+  half a point extra wrong vs either. Require
+  improvement on 4+ vs 50k fixed. Confirm with
+  fresh timings, varied order, excluded sources
+  and reinvestment before dev. No dev or test.
+  Prefix `d28hh`. 2026-12-29 Pacific.
