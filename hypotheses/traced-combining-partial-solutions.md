@@ -304,3 +304,156 @@ itself? This needs no labels for the parts.
   even perfect choice on the requests marked
   uncertain. Treat as exploratory. Evidence
   prefix `d28fc`. 2026-12-29 Pacific.
+
+## Conditional search falls just short at covered cost
+
+![Complete costs of learning an exception](../reports/learning-value-20261221/cost-of-learning-exceptions.png)
+
+**Keep the indexed reserve alone.** On excluded
+training sources, allowing a second rule improved
+on a longer indexed search by 0.244 points
+[−0.14, 0.63]. It missed the 0.25 criterion.
+At 4+ the difference was +0.56 [−0.28, 1.45].
+Wrong answers rose by 0.29 [−0.05, 0.67].
+No move to dev.
+
+| Search | Solved | 4+ | Wrong | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|
+| Ordinary 125k | 75.89% | 61.94% | 17.54% | −0.72% | −0.27% |
+| Reserve 125k | 76.52% | 63.34% | 17.83% | reference | reference |
+| Reserve 100k | 76.38% | 63.06% | 17.68% | −3.85% | −3.00% |
+| Then fixed prices | 76.67% | 63.76% | 18.02% | −1.93% | −0.85% |
+| Then lists only | 76.67% | 63.90% | 17.83% | −2.20% | −1.03% |
+| Then all eligible | 76.77% | 63.90% | 18.12% | −1.86% | −0.65% |
+
+* All additions followed a blank after 100k
+  with the 10% indexed reserve. Strict labels
+  alone reached 76.57% with 18.12% wrong and
+  failed the initial screen. With all eligible
+  requests and both labelings, the gain over
+  **ordinary** 125k was 0.88 [0.34, 1.43].
+  That includes the gain from the reserve.
+  Intervals are 95% paired by generating source.
+* Each control first covered both clocks at
+  125k, using medians of rotated deployments plus
+  the common one-pass practice and fit. Costs
+  include grading. Screened candidates with the
+  bounded evaluator, used ordinary evaluation for
+  unknowns, and independently replayed all
+  submissions. The earlier frozen choices and all
+  repeated decisions agreed exactly.
+* The initial drivers passed an argument list to
+  a configuration check and omitted the action
+  summary for a conditional answer. Both stopped
+  without a complete run (`d28fb.log`,
+  `d28fbv.log`). Restarted from scratch, fixing
+  reporting only. In `checkpoints/learning-value-20261221/`
+  see `d28fbw-screen.json`, `d28fbw-timings.json`,
+  `d28fbw-results.json`, `launch/d28fbgrid.py`,
+  `launch/d28fbrun.py` and `launch/d28fbcell.sh`.
+  Registration `0decf40a`. 2026-12-29 Pacific.
+
+## Confidence on whole answers misses useful repairs
+
+![Reliability of parts compared with earlier answers](../reports/learning-value-20261221/scoring-conditional-repairs.png)
+
+**Leave existing answers alone.** With 10k
+fixed-price questions, perfect choice among the
+conditional alternatives could repair 2.05% of
+all requests after ordinary search. The simple
+predictor assigned less than 50% confidence to
+the original on 1.02% of requests. Even perfect
+choice on that subset could repair 0.00%. For
+the fuller model those shares were 4.82% and
+0.15%.
+
+| Prefer a repair by | Repaired | Spoiled | Net points | 4+ net | Tune net |
+|---|---:|---:|---:|---:|---:|
+| First available | 1.56% | 14.08% | −12.52 | −14.47 | −18.90 |
+| Fewer attempts | 0.83% | 3.90% | −3.07 | −3.65 | −3.78 |
+| Shorter final program | 0.24% | 1.46% | −1.22 | −2.25 | −3.78 |
+| Full predictor, product | 0.05% | 0.44% | −0.39 | −0.42 | −1.03 |
+| Simple predictor, minimum | 0.05% | 0.15% | −0.10 | 0.00 | −0.34 |
+| Simple predictor, product | 0.00% | 0.10% | −0.10 | 0.00 | −0.34 |
+
+* Excluded sources except the last column.
+  Compared with the ordinary 100k solver
+  at 75.74%. All blanks stay blank. The
+  primary decision changed 0.49% of requests.
+  Generating its options required 48.85%
+  extra attempts. With learned prices on the
+  new questions this took 40.80% extra
+  attempts, and the primary decision lost
+  0.29 points. Perfect choice then offered
+  just 1.27 points. No timing run.
+* Reconstructed the visible questions with
+  each part's search statistics, checked every
+  candidate against the original frozen choices
+  in order, then checked the chosen indices and
+  scored them from the independent replay.
+  Confidence has to transfer to a different
+  distribution of questions and to plans with
+  dependent parts. The failure does not isolate
+  either effect. See `d28fc-frozen.json`,
+  `d28fc-results.json`, `launch/d28fcparts.py`,
+  `launch/d28fcfit.py`, `launch/d28fcgrid.py`
+  and `launch/d28fcsum.py` in the same directory.
+  Registration `aff105dc`. 2026-12-29 Pacific.
+
+## Before letting prior inventions propose the split
+
+A function learned in an earlier search may
+agree with only part of a request. That can
+still tell us where to ask the next question.
+Instead of choosing an input or a literal as
+the default by hand, search for a partial
+explanation in the available functions.
+
+* Use the same excluded training sources and
+  also tune. Start after a blank from ordinary
+  search or the 10% indexed reserve, measuring
+  these separately where available. Do not use
+  correctness to schedule work. Keep the
+  one-pass policy, 100k main attempt limit and
+  10k per inferred question with 10% joins.
+  Compare with the previous defaults at the
+  same subquestion limit. Control for the effect
+  of learned functions by excluding them just
+  from the default proposals. Keep the rest of
+  the solver identical.
+* Use either the whole request or the expanded
+  examples for a list element. In addition to
+  reads, try applying a single available function
+  to any compatible input arguments. Keep
+  partial agreement masks, counting a failed
+  bounded probe as disagreement. Solve the
+  exception, remove ambiguous labels and fit
+  the condition as above. Share identical
+  questions. Compare equal match patterns
+  as well as new ones. Score full explanations
+  from the initial probes separately.
+* Prefer coverage with evidence from different
+  outputs, breaking ties by price. Compare
+  fraction covered alone, price alone, and
+  random ordering with a fixed seed. Try the
+  first 1, 4 and 16 distinct partial masks per
+  order. Retain a representative for each mask,
+  but test the ability of alternative expressions
+  for the same mask to generalize too. Use
+  fixed prices or the existing predictor on
+  the whole subproblem to rank partial functions.
+  Replay the entire conditional on all shown
+  examples before submission. Freeze before
+  checking unseen answers.
+* Expect learned functions to supply useful
+  masks that primitives cannot propose. For
+  a transfer claim require at least 0.25 points
+  of additional opportunity over previous and
+  primitive defaults, overall or 0.75 on 4+.
+  For a live comparison require 0.50 points of
+  actual new solves on excluded sources over
+  the 10% reserve, positive 4+ change and at
+  most 0.50 points more wrong. Check how much
+  remains after the earlier conditional route.
+  Report gains on all requests. No dev or test.
+  Prefix `d28fd`. 2026-12-29 Pacific.
