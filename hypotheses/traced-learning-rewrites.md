@@ -253,3 +253,57 @@ Do not infer correct substitutes from agreement
 on these examples. See `d28an-probes.json`,
 `d28an-results.json`, `launch/d28angrid.py` and
 `d28angrid.log`. 2026-12-29 Pacific.
+
+## Before learning which constants have to change together
+
+A **single equality** can hold for a family of
+computations. From the earlier shortcut with 8
+and 9, can the learner infer what should happen
+to 9 when 8 changes? Varying just one would break
+the equality. Try to synthesize how they covary
+from calls alone. This is about the domain of a
+discovered rule. No application to more answers.
+
+* Keep all earlier two-operation table entries with
+  an integer literal on the original side and at
+  least two occurrences across the pair. Treat every
+  distinct original integer as a possible parameter
+  in turn, tying equal occurrences on both sides.
+  Also separate mere permutations of declared
+  commutative arguments. These dominate the archive.
+  We have inspected the expressions, so this is a
+  pilot with known positive examples.
+* Replace the parameter with a new value. Try leaving
+  the other literals alone, moving them all by the
+  same amount, or learning a map independently for
+  each other literal. The learner can leave a value
+  alone or call any unary integer operation from
+  the ordinary lifted vocabulary on the parameter.
+  Require recovery of the observed value at the
+  original setting. Prefer fewer changes and break
+  ties by name. The shift control is supplied with
+  subtraction and addition.
+* Vary the parameter over −2, 0, 1, 2, 3 and 5.
+  Reuse the old discovery inputs plus the short
+  [related programs](#cheap-inputs-expose-the-failures-that-random-probes-missed)
+  with seed 6. Require equality of outputs and
+  failures at every setting including the anchor,
+  a varying result over inputs for at least two
+  new settings and a change on some common input
+  across new settings. Freeze before testing on
+  −31, −7, −1, 4, 9, 17 and 29, omitting the old
+  setting. Use the second panel plus short probes
+  at seed 7. Audit all predictions with the bounded
+  Python machine. A mismatch or inadequate coverage
+  loses the entire proposed rule.
+* Predict recovery beyond tied values on the
+  arithmetic shortcut and on the comparison of
+  strict and inclusive filters. Expect a fixed
+  shift to be enough there. For a broader test
+  of the idea require at least one confirmed gain
+  beyond tied values outside a declared permutation
+  and no false extrapolation by the learned map.
+  Then test on a family generated independently
+  of this archive and include the shift control
+  again. No dev, tune or test. Prefix `d28as`.
+  2026-12-29 Pacific.

@@ -178,7 +178,9 @@ library. [Predicting returns before searching](../hypotheses/traced-predicting-p
 missed the recovery target. [Checking a proposed
 early exit](../hypotheses/traced-when-to-stop-practice.md#verification-rescued-every-displaced-practice-solution)
 retained every practice solution on 83.42% of the
-attempts. [Try checking sooner with the same allowance](../hypotheses/traced-when-to-stop-practice.md#before-dividing-the-same-allowance-among-early-checks). [Reinvesting the saving](../hypotheses/traced-when-to-stop-practice.md#more-search-after-verifying-early-answers)
+attempts. [Checking sooner](../hypotheses/traced-when-to-stop-practice.md#earlier-checks-preserve-practice-solves-but-change-the-lessons)
+cut practice CPU a further 2.94% but lost 0.84
+points on later 4+ requests. Keep the single check. [Reinvesting the saving](../hypotheses/traced-when-to-stop-practice.md#more-search-after-verifying-early-answers)
 reached 76.42% against 76.04% on excluded sources
 with 3.25% less CPU and 3.71% less elapsed. The
 difference in solves is uncertain. [Supplying a
@@ -240,6 +242,8 @@ solutions were still correct in new contexts. [Starting tests with short program
 caught 85.71% of the regressions. Shuffling the
 second argument did just as well. Keep ordinary
 calls and include simple inputs in future checks.
+[Try varying constants together](../hypotheses/traced-learning-rewrites.md#before-learning-which-constants-have-to-change-together)
+to find when a shortcut generalizes.
 
 **Keep the learned prices as the control.** On
 [training tune](../hypotheses/traced-pricing-by-intervention.md#the-original-prices-already-separate-useful-functions-on-tune),

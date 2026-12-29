@@ -567,3 +567,38 @@ that guide search on other tasks.
   with lower bounds above −0.50 overall and −1.00
   at 4+, before dev. No tune or test. Prefix
   `d28ar`. 2026-12-29 Pacific.
+
+## Earlier checks preserve practice solves but change the lessons
+
+![When to request verification](../reports/learning-value-20261221/checking-sooner.png)
+
+Spreading the same allowance across 1.25%, 5% and
+20% of forward search kept **100.00%** of previous
+practice successes. Only 91.59% retained the same
+action sequence. On excluded sources the new policy
+solved 76.38% against 76.42%, a difference of −0.05
+points [−0.72, 0.62]. At 4+ it lost 0.84 [−2.09, 0.41].
+This misses the practice CPU and 4+ targets. Keep the
+single 20% check for further work on early exits.
+
+| Practice check | Practice solves | Exit early | Practice CPU saved | Later solves | 4+ | Later wrong |
+|---|---:|---:|---:|---:|---:|---:|
+| 20% | 70.04% | 9.79% | — | 76.42% | 62.92% | 18.07% |
+| 5% | 70.19% | 13.88% | −4.59% | 76.47% | 62.08% | 17.88% |
+| Geometric | 70.38% | 21.58% | 2.94% | 76.38% | 62.08% | 17.88% |
+
+With geometric checks the earliest opportunity alone
+closed 14.32% of all practice requests. Repeats were
+11.43% of proposals. The 6.12% drop in attempts
+reduced complete job CPU by 1.47% and elapsed by
+0.67%. Spending the allowance all at 5% increased
+both. In this pilot each schedule had one warm run
+per training complement with rotated order. The
+20% control matched its earlier training and
+deployment, including the fit. All limits,
+provisional answers and final grades checked.
+The terminal disconnected during training and
+the capped service finished normally. See
+`launch/d28arnative.py`, `launch/d28arentry.py`,
+`launch/d28argrid.py`, `d28ar-results.json`,
+`d28ar.log` and `study-d28ar.log`. 2026-12-29 Pacific.
