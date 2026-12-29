@@ -394,3 +394,68 @@ other comparisons.
   comparisons. Do not change the procedure after
   looking at dev. No locked test. Prefix
   `d28cl`. 2026-12-29 Pacific.
+
+## The practice extension loses longer programs on traced dev
+
+**Keep full 100k practice.** The frozen rule
+at 175k lost 0.33 points [−1.31, 0.53] versus
+the reference on previously used dev. At 4+
+it lost 1.33 [−2.82, −0.30]. It saved less
+than 5% on both clocks. Training on the full
+mining partition made extra deployment more
+expensive relative to practice than in the
+comparison with excluded training sources.
+
+| Practice | Deployment | Solved | 4+ | Wrong | CPU vs reference | Elapsed vs reference |
+|---|---:|---:|---:|---:|---:|---:|
+| Uniform 100k | 150k | 66.17% | 41.33% | 20.33% | — | — |
+| Extend 50k | 150k | 65.67% | 39.67% | 20.17% | −8.89% | −8.15% |
+| Extend 50k | 175k | 65.83% | 40.00% | 20.33% | −3.06% | −2.68% |
+| Uniform 50k | 225k | 65.67% | 41.00% | 22.00% | −4.03% | −3.71% |
+| Lottery | 175k | 65.83% | 40.67% | 20.67% | −3.45% | −3.43% |
+
+* On these data, giving the adaptive learner
+  25k more deployment attempts reduced its
+  saving from 8.89% to 3.06% CPU and from
+  8.15% to 2.68% elapsed. The corresponding
+  changes on excluded training programs were
+  8.64% to 6.95% and 6.78% to 6.31%.
+  Across paired dev orders the 175k saving
+  ranged from 2.73% to 3.97% CPU and 1.99%
+  to 3.44% elapsed. At a common 150k it
+  lost 0.50 points [−1.52, 0.48] overall
+  and 1.67 [−3.31, −0.35] at 4+.
+* The primary choice was also the highest
+  consecutive affordable one. It gained
+  0.17 points [−1.01, 1.36] overall but lost
+  1.00 [−2.87, 0.68] at 4+ against the
+  affordable 50k practice control. It tied
+  the lottery overall [−1.01, 1.01] and
+  lost 0.67 [−2.47, 1.11] at 4+. Requiring
+  affordability in every paired order kept
+  the same limits for every learner.
+* At 200k adaptive practice reached 66.67%
+  but exceeded the reference by 1.32% CPU
+  and 1.52% elapsed. The lottery's covering
+  limit of 200k reached 66.22% and the 50k
+  control's 250k reached 66.00%. The strongest
+  two-cap mixtures within both measured prices
+  gave 66.51%, 66.11% and 65.94%, respectively.
+  For adaptive the mixture's gain over reference
+  was 0.34 points [−0.60, 1.29]. It reached
+  41.07% at 4+. Those mixtures use observed
+  dev outcomes and are descriptive.
+* Paired intervals group by generating program
+  and condition on the fits and timing. The
+  reference reproduced the previous model and
+  submissions. Both mixed histories agreed
+  with their respective short or long control
+  on every request. All results passed separate
+  grading. The locked test stayed closed.
+
+[Figure](../reports/learning-value-20261221/practice-transfer.png).
+See `launch/d28clgrid.py`, `launch/d28clscore.py`,
+`launch/d28cdfix.py`, `d28cl-train.json`,
+`d28cl00-lottery-draws.json`, `d28cl-bills.json`,
+`d28cl-results.json` and `d28cl.log`.
+2026-12-29 Pacific.
