@@ -849,3 +849,57 @@ used to decide whether to replace a program.
   where steady savings are positive. Treat the
   latter only as a projection. No dev or test.
   Prefix `d28ga`. 2026-12-29 Pacific.
+
+## Faster emitted programs do not pay for discovery
+
+![Time to learn and use executable replacements](../reports/learning-value-20261221/cost-of-recompiling.png)
+
+**Keep the originals for the measured workloads.**
+All learned decisions reproduced, and every answer
+and refusal agreed. Every paid variant cost more
+than using the original programs in all rotations.
+The earlier fuel savings applied to eligible
+programs after discovery. Over entire collections,
+even the savings on execution alone were small
+and changed sign across rotations.
+
+| Collection and calls | Original CPU / elapsed s | By length CPU / elapsed s | By fuel CPU / elapsed s |
+|---|---:|---:|---:|
+| Earlier, all | 19.054 / 19.980 | 22.689 / 23.779 | 22.389 / 23.463 |
+| Later, all | 8.233 / 8.629 | 8.615 / 9.024 | 10.840 / 11.357 |
+| Earlier, eligible | 2.808 / 2.940 | 6.445 / 6.792 | 6.102 / 6.371 |
+| Later, eligible | 0.948 / 0.993 | 1.253 / 1.312 | 3.701 / 3.877 |
+
+* Each cell includes its own preparation
+  and every attempt at learning, with the
+  registered exception for shared imports,
+  compilation and evaluation of the comparison.
+  Looking just at the first batch, fuel pricing
+  also took longer. On all earlier programs
+  the change was 2.529 to 6.126 elapsed seconds,
+  on all later ones 1.098 to 3.890.
+* Among eligible routines alone, fuel pricing
+  saved 6.85% CPU and 6.69% elapsed in use on
+  earlier programs, 10.61% and 10.55% later.
+  Holding throughput constant, recovering
+  the cost of learning would need 50.9 CPU
+  and 54.4 elapsed seconds of original work
+  on earlier programs, 27.0 and 28.5 on later
+  programs. For length pricing those projections
+  were 88.7 and 98.9 earlier, 3.2 and 3.3 later.
+  The full collections gave unstable estimates
+  of 87 to 493 seconds across clocks and methods.
+  No projected crossing was measured.
+* The local bank in `launch/d28gasrc.cpp` raised
+  only the execution allowance to 32,768. All
+  methods used it. Discovery still used ordinary
+  probes. Input generation, checks of output
+  digests and comparison against archived
+  decisions were outside the clocks. A separate
+  mapping study ran on other physical cores
+  during part of the job. No shared interpreter
+  or grader changed.
+* Registration `3387418b`. See `d28ga-results.json`,
+  `d28ga.log`, `launch/d28gagrid.py`,
+  `launch/d28gacell.py`, `launch/d28gabank.py`.
+  2026-12-29 Pacific.
