@@ -61,3 +61,124 @@ learning or computation could plausibly buy.
   or test. Evidence in the main checkout under
   `checkpoints/learning-value-20261221/`, prefix
   `d28ff`. 2026-12-29 Pacific.
+
+## Errors arrive early and blanks cost the most per request
+
+![Where the attempts went and what other policies found](../reports/learning-value-20261221/remaining-search-errors.png)
+
+**Wrong programs account for 74.85% of
+unresolved requests.** Every submission met the displayed
+requirements. Among wrong answers, 46.01% were
+found within 1% of the budget, 62.26% within
+10%, and 73.83% by halfway. A second opinion
+might still be affordable if it can quit early.
+
+| Result with 10% reserve | Requests | Attempts | Executions | Search CPU |
+|---|---:|---:|---:|---:|
+| Correct | 76.38% | 41.40% | 39.97% | 40.79% |
+| Wrong | 17.68% | 26.60% | 22.96% | 22.69% |
+| No submission | 5.94% | 32.00% | 37.07% | 36.53% |
+
+### What other policies already know
+
+An alternative that gets a request right can
+repair a wrong answer or fill a blank. A spoil
+changes a correct answer to a wrong program.
+All shares are of the whole workload. The bills
+differ, so this measures room for improvement.
+
+| Alternative | Solved | Fill | Repair | Spoil |
+|---|---:|---:|---:|---:|
+| Original fixed search | 69.80% | 0.24% | 2.48% | 3.99% |
+| Ordinary 100k | 75.74% | 0.10% | 0.05% | 0.00% |
+| Ordinary 400k | 77.30% | 0.78% | 0.73% | 0.19% |
+| Corrected practice at 100k | 76.38% | 0.44% | 1.80% | 1.46% |
+
+* The union of alternatives could repair 3.70%
+  and fill 0.93%. It could spoil 4.92%.
+  Within 4+ the corresponding values are 3.79%,
+  1.69% and 7.58%. The archived corrected
+  runs rotate **timing order**. They repeat
+  the same practice order and give identical
+  solve outcomes. An effect of changing the
+  order of training is unmeasured here.
+* Mixing visible arguments gave new probes on
+  62.54% of requests. Programs disagreed on
+  shared defined probes on 6.28% of requests.
+  A difference in whether execution was defined
+  occurred on 1.07%. A choice using a visible
+  disagreement on a defined probe could repair
+  1.56% or spoil 1.75%. On integer answers
+  those opportunities were 1.07% and 0.73%.
+  None of the probes identify which answer is
+  right.
+* As shares of all requests, nonconstant integer
+  answers contributed 2.63% blank and 12.66%
+  wrong, nonconstant flat lists 3.31% and 4.53%,
+  constants 0.00% and 0.49%. Among lists, those matching an input
+  length contribute 1.36 points of blanks,
+  varying unaligned lengths 1.22 and other
+  fixed lengths 0.73. Variable lengths are a
+  natural next place to try learning from
+  aggregated outputs.
+* Checked model and source exclusions, froze
+  the probes, replayed each distinct proposal
+  per question and reproduced the grades.
+  CPU here is recorded search time, excluding
+  grading and fitting. See `d28ff-frozen.json`,
+  `d28ff-checked.json`, `d28ff-results.json`,
+  `launch/d28ffgrid.py` and `launch/d28ffsum.py`.
+  Registration `0bfd05a2`. 2026-12-29 Pacific.
+
+## Before giving the original solver a deadline
+
+The [previous comparison](traced-agreement-across-searches.md#learning-which-answer-to-trust-does-not-pay-for-splitting-the-search)
+charged for two independent budgets. A rule
+that prefers an earlier arrival already knows
+when the second solver can give up. Does this
+save enough to afford a second opinion?
+The first search uses the trained policy, so
+the useful test is where to preserve a result
+that learning would have damaged.
+
+* Replay 100k with the reserve as the first
+  solver. For a submission found in m attempts,
+  let the original solver before learning use
+  fewer than m. Only accept a strict improvement
+  in attempts. Stop as soon as a solution
+  arrives or the deadline passes. Preserve all
+  primary blanks. Compare a stronger requirement
+  that the alternative must use less than half,
+  a quarter or a tenth as many attempts.
+  Also try an absolute cap at 1%, 5% or 10%
+  of the initial budget alongside the relative
+  deadline. Primary rule uses up to 5% and
+  requires the alternative to be faster.
+* Replay only the original forward portion,
+  which has a constant prefix before the join
+  phase. Never count a backward solution as a
+  prefix win. Test allowing an extra attempt
+  on blanks at the same absolute cap separately.
+  Include an uncapped comparison up to the
+  90% forward ceiling, and an oracle with the
+  same candidates. Check the result on ordinary
+  search without the reserve as well. Verify
+  the attempted work, and show the conditional
+  changes on visible disagreement from the audit.
+  No new labels. Original practice uses the
+  fixed solver, so the archived first answers
+  precede any learning.
+* Predict a benefit for stronger evidence
+  against the new answer. Advance an option
+  giving at least 0.25 points overall and
+  positive 4+ at at most 5% extra attempts
+  with a paired lower bound above zero, or
+  at least 0.50 points and positive 4+ with
+  at most 10% extra attempts. If perfect choice
+  still has half a point available below 5%
+  extra work, investigate which decisions a
+  learner can improve. These costs exclude
+  deployment overhead. Require live timing
+  with independent replay before any move to
+  dev. No test. Evidence prefix `d28fg`.
+  2026-12-29 Pacific.
