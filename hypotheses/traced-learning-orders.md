@@ -929,3 +929,46 @@ tables.
   controlled example and return to learning
   for synthesis. No dev or test. Prefix
   `d28df`, 2026-12-29 Pacific.
+
+## Random validation confuses counting with presence
+
+[Audit](../reports/learning-value-20261221/counter-or-presence.png).
+**Keep the model as a controlled example.**
+Offering it to the whole library recovers all
+the earlier successes. But the shortcut based on
+the response to a single item also accepts some
+wrong rules. All such errors count the occurrences
+of a particular symbol. A maximum of singleton
+indicators can only tell whether it occurs at all.
+Repeating that symbol would expose the difference.
+
+| Population | Proposed | Confirmed among proposals | Confirmed from input | Additional from output | Additional hidden |
+|---|---:|---:|---:|---:|---:|
+| Stack | 5.00% | 92.86% | 4.29% | 0.36% | 0.00% |
+| Python numbers | 17.35% | 100.00% | 17.35% | 0.00% | 0.00% |
+| Python text | 9.27% | 73.68% | 0.98% | 4.39% | 1.46% |
+
+* The last three columns use all procedures as
+  denominator. On stack, order on the response
+  explains the remaining gain on the selected
+  procedures. On text, the hidden priorities
+  for lowercase and uppercase still add coverage.
+  Only those added rules needed to split an
+  output into multiple levels. The text and stack
+  comparisons miss the full-agreement requirement.
+  Stop before timing the full population.
+* The screen and discovery together used 0.65%,
+  0.88% and 1.13% as many questions respectively
+  as asking every singleton and ordered pair.
+  These are query costs. Procedures that were
+  eventually offered a replacement accounted for
+  25.24%, 65.34% and 32.98% of the questions.
+  Checked all proposals against every pair and
+  fresh ordinary and patterned streams. No
+  missing answers in those audits. The accidental
+  matches were all new acceptances. An obvious
+  next diagnostic in other applications is to
+  repeat a rare event deliberately.
+* See `d28df-frozen.json`, `d28df-results.json`,
+  `d28df.log`, `launch/d28dflaw.py` and
+  `launch/d28dfgrid.py`. 2026-12-29 Pacific.
