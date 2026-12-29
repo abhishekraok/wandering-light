@@ -1893,6 +1893,7 @@ for a historical replay.
 | [More search in place of learning](../hypotheses/traced-finding-an-output-transformation.md#learning-beats-spending-the-training-cost-on-search) | `d28go-results.json` | `d28gogrid.py` |
 | [Explain new functions using earlier ones](../hypotheses/traced-keeping-new-functions.md#a-learner-can-reconstruct-two-fifths-of-the-incoming-functions) | `d28gp-results.json`, `d28gp-sizes.json` | `d28gprun.py`, `d28gpcost.py` |
 | [Learning or longer search on reused dev](../hypotheses/traced-finding-an-output-transformation.md#prices-alone-tie-the-full-learner-on-reused-dev) | `d28gq-results.json`, `d28gq-pairs.json` | `d28gqgrid.py`, `d28gqpairs.py` |
+| [Remove predictable calls](../hypotheses/traced-keeping-new-functions.md#predictable-functions-still-deserve-shortcuts) | `d28gr-results.json` | `d28grgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

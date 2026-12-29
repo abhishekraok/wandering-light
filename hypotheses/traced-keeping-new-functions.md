@@ -177,3 +177,52 @@ chance to recover answers, as in the
   library only if this screening comparison
   passes. No timing claim, dev or locked test.
   Prefix `d28gr`. 2026-12-29 Pacific.
+
+## Predictable functions still deserve shortcuts
+
+![Performance after withdrawing different calls](../reports/learning-value-20261221/predictable-shortcuts.png)
+
+**Keep the compression ranking.** Giving up
+the functions the bank could reconstruct left
+76.33% solved against 76.86% for full search.
+That cost 0.54 points [−0.14, 1.22]. Wrong rose
+0.88 points [0.20, 1.57]. Skipping these names
+also cost 0.88 points [0.14, 1.63] against
+keeping equally many by estimated savings.
+Do not pay to reconstruct functions for pruning.
+
+* Predictable functions accounted for 44.08%
+  of learned calls in correct submissions.
+  They appeared in 18.19% of correct answers
+  and 11.26% of correct answers on 4+.
+  Withdrawing them kept every success that
+  did not use one. Where they did appear,
+  90.24% remained correct. Of those original
+  cases, 75.96% now used only original actions
+  with no final fit, 13.24% used a retained
+  invention without a fit and 1.05% used the
+  fit. Another 9.41% became wrong. Losses on
+  1.36% of all requests exceeded gains on 0.83%.
+* Removing predictable names beat the average
+  shuffle by 0.34 points [−0.14, 0.83] and
+  gave 63.34% on 4+, versus 62.67% shuffled
+  and 63.62% full. Keeping only predictable
+  functions reached 74.38%. Removing every
+  invention gave 73.89% with prices still
+  trained for the full set. The top-ranked
+  control reached 77.20% while retaining
+  53.21% of expanded body tokens. This
+  control's size was set by the number of
+  reconstruction proposals. Test the effect
+  of training with a larger vocabulary at
+  a fixed deployment size separately.
+* Confirmed identical remaining prices, exact
+  reproduction of the original full results
+  and independent grading. All comparisons
+  on excluded training sources, with 95%
+  intervals by source and equal attempt
+  allowances. No timing, dev or test claim.
+  Registration `11cc3c96`, `d28gr-choices.json`,
+  `d28gr-frozen.json`, `d28gr-results.json`,
+  `launch/d28grgrid.py`, `launch/d28grchoose.py`,
+  `launch/d28grscore.py`. 2026-12-29 Pacific.
