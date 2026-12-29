@@ -467,3 +467,80 @@ original programs and grades. See
 and `treevote-mbr.json`. The candidate caps were the
 same for both methods. The earlier agreement test
 also reserved work for probes.
+
+## Before comparing a program's local and global domains
+
+Can we distinguish a legitimate condition
+on the inputs from an accidental fit? A
+program that requires a nonempty sequence
+may be appropriate when all examples have
+that property. A program requiring the sixth
+element may be too brittle. The
+[size principle](https://sites.socsci.uci.edu/~lpearl/courses/readings/TenenbaumGriffiths2001_Bayes.pdf)
+favors a smaller compatible set under strong
+sampling. Here it is unclear whether the inputs
+were drawn that way. Look for programs that
+usually work near the task but are less likely
+to work in general. This tests an assumption
+about examples, separate from [asking what a
+speaker intended](https://papers.nips.cc/paper/2020/file/99c83c904d0d64fbef50d919a5c66a80-Paper.pdf).
+
+* Use the original 50k candidate traces on
+  mining groups and tune. Keep up to eight
+  fits within 4096 extra attempts, with 512
+  as a cost sensitivity. Preserve join answers
+  and prior misses. Check digests against the
+  independent regrading. Use the original
+  proposed inputs from edits and recombination
+  for a local sample. For the other sample,
+  take shown inputs of the same top-level
+  types from other questions in the training
+  complement. Exclude the question itself and
+  its source from the background when fitting.
+  Use up to 16 distinct inputs in each set,
+  ignoring shown inputs. Neither the programs
+  nor this test see the graded input pairs.
+* Count a hit when the bounded interpreter
+  returns the shown output kind. If the
+  interpreter cannot reproduce the shown
+  answers for an option, keep the original
+  on that problem. Use add-half smoothing.
+  Primary evidence is log local probability
+  minus log background probability. Compare
+  each term alone, the opposite sign, and
+  interchanging programs cyclically. Assign
+  no evidence when either panel is empty.
+  Add twice the evidence to negative search
+  cost divided by two. Also compare evidence
+  alone and quadruple instead of double.
+  Retain earlier search order on ties. On
+  questions with a correct and a wrong option
+  compare their first representatives directly.
+  Count tied evidence as half credit.
+* Learn how to weight both logs by predicting
+  verified success from untrained practice with
+  100k attempts. Fit regularized logistic
+  regression on the two logs and the logs of
+  one plus attempts, actions and emitted length.
+  Standardize on the fitting set, penalize with
+  16 in summed loss, leave the intercept free.
+  Compare work alone, logs of the two probabilities
+  alone, full, and full with only the contribution
+  from the probabilities transferred to the
+  original score. Use the training complement
+  for each excluded source and full mining
+  for tune. Fit only on actual submissions.
+* Predict better recognition of the right
+  choice than either term alone. For a live
+  trial require a gain of half a percentage
+  point with 4+ ahead and at least a tie on
+  tune for the primary or a learned rule.
+  Require a lead over the simpler control to
+  credit the new evidence. Check uncertainty
+  by source. If this fails, separate lack
+  of discrimination from lack of useful
+  occasions to switch. These are diagnostic
+  comparisons on reused traces. No dev or
+  locked test. Prefix `d28eo` in
+  `checkpoints/learning-value-20261221/`.
+  2026-12-29 Pacific.
