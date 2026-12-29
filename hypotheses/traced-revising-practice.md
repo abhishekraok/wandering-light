@@ -497,3 +497,90 @@ candidate still qualifies with the median costs.
 All comparisons use the current search options. The
 older 1M reference used indexed search, a separate
 comparison. Prefix `d28ea`. 2026-12-29 Pacific.
+
+## The same grades with faster verification and fitting
+
+![Training and whole-job savings after corrections](../reports/learning-value-20261221/faster-corrections.png)
+
+**Use selective verification and PCG if training
+in stages.** With an entire deployment charged to
+each fit, the change saved 18.30% CPU and 34.65%
+elapsed at 100k and 15.36% CPU and 30.54% elapsed
+at 400k. The savings passed the screen in every
+timing order. Training alone saved 22.10% CPU and
+39.43% elapsed. Both changes were applied throughout
+practice, including intermediate fits.
+
+| Search limit | Solved by both | 4+ | Wrong | Identical programs | Identical attempt totals |
+|---|---:|---:|---:|---:|---:|
+| 100k | 76.38% | 62.36% | 17.24% | 100.00% | 91.33% |
+| 400k | 77.25% | 63.34% | 18.27% | 100.00% | 90.79% |
+
+All deployment decisions and grades agree across
+the two methods. Practice grades also match but in
+the final correction stage of split 2 the returned
+programs matched on 99.78%. This includes a change
+in a verified solution. Treat the agreement in
+deployment as empirical. Within each method all
+timing repetitions reproduced every fitted array,
+decision and work total. The earlier timing is
+included. Profiles use a warm build, whole training,
+deployment and grading, with independent replay
+outside the bill. These are excluded training
+sources. No dev or test.
+
+See [how to run the comparison](../docs/GUIDE.md#compare-the-costs-of-complete-training-jobs),
+`d28ea-frozen.json`, `d28ea-results.json`,
+`launch/d28eagrid.py` and `launch/d28dzcore.py`.
+2026-12-29 Pacific.
+
+## Before reinvesting the cost of verification on traced dev
+
+Does making all three stages cheaper change when they
+are worth the time? [The short comparison](traced-refining-examples.md#one-pass-still-wins-the-short-job-with-the-same-scheduler)
+favored one pass. At a [longer limit](traced-counterexample-teacher.md#what-changes-with-a-long-deployment-budget)
+three stages did better but the gain was uncertain.
+
+* Freeze the original and updated three-stage learner
+  from the source comparison. Compare them first at
+  the same limit to isolate selective verification and
+  PCG together. Include current one-pass practice and
+  PCG as the cheap alternative. Use the current type
+  delays and backward refinement throughout. Use 50k
+  for the short reference and 1M with indexed list
+  search for the long reference, common to all methods
+  within each comparison. Show agreement with archived
+  programs as a historical check. Fit on training with
+  tune excluded. Check each fitted model against
+  training tune's copy, then independent grades,
+  exclusion and repeatability. The warm native build
+  and separate audits are outside the bill, as before.
+* At each reference pay for all training, grading,
+  fits and one deployment. Alternate the three recipes
+  and use medians of the repeated whole jobs. Extend
+  the updated learner until it costs at least as much
+  as the original on both clocks. Keep its largest
+  cap fitting **both** clocks. If none fits, show
+  the same cap and report the overrun. Extend one
+  pass until the first cap that covers the chosen
+  updated job on both clocks. Also report the largest
+  fitting cap in every timing order. Only time
+  determines the caps. At the short reference try
+  55k, 62.5k, 75k, 87.5k, 100k, 125k, 150k, 200k,
+  250k, 300k, 350k, 400k, 500k, 600k, 800k and 1M,
+  then double. At 1M try 1.1M, 1.25M, 1.5M, 1.75M,
+  2M then double. Share identical jobs.
+* I expect the cheaper fit to buy enough extra search
+  to improve on the original 50k solver. A gain needs
+  a positive paired 95% lower bound by generating
+  program and a positive mean at 4+. Keep recommending
+  one pass for short jobs unless the new solver also
+  beats the first covering one-pass search on both
+  criteria. Report wrong answers separately. For 1M
+  I expect the same solves as the old learner for at
+  least 5% less CPU and 10% less elapsed with at most
+  0.25 points lost overall and 0.5 at 4+. Show the
+  extra search and the one-pass comparisons as well.
+  Keep conclusions about these budgets separate.
+  Reused dev, no decisions about search from its
+  labels. No locked test. Prefix `d28eb`. 2026-12-29 Pacific.

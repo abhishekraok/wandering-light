@@ -405,6 +405,16 @@ add `--indexed` at deployment for every model. Use 1M for
 the corrected learner, 1.5M for one pass and 3M for fixed
 search. Keep the training commands unchanged.
 
+For the [faster three-stage run](../hypotheses/traced-revising-practice.md#the-same-grades-with-faster-verification-and-fitting),
+use a fresh output directory. Add `--selective-verification`
+to all three `fragment_run run "$train"` commands and
+`--optimizer pcg` to each `fragment_run policy` command.
+Keep the corrections on the third stage. Leave dev and
+audit commands unchanged. To compare whole jobs, add
+the cost of the three training searches, the three fits
+and the dev run, which includes grading. Time the
+independent audits separately.
+
 The [stream learner](../hypotheses/traced-stream-learning.md) starts from
 fixed prices. It answers each training problem once. It fits prices on
 past submissions after 12.5%, 25% and 50% of the shuffled source groups.
@@ -1756,6 +1766,7 @@ for a historical replay.
 | [Retry after learning](../hypotheses/traced-revising-practice.md#waiting-until-after-learning-clears-the-tune-screen) | `d28dy-results.json` | `d28dygrid.py`, `d28dytrain.py`, `d28dylive.py` |
 | [Pay for practice retries](../hypotheses/traced-revising-practice.md#a-second-pass-does-not-beat-spending-the-time-on-new-problems) | `d28dz-results.json`, `d28dz-frozen.json` | `d28dzgrid.py`, `d28dzcore.py`, `d28dzread.py` |
 | [Forecasts after an unsuccessful prefix](../hypotheses/traced-pricing-remaining-work.md#a-later-forecast-helps-only-after-the-early-guesses-fail) | `d28tail-results.json` | `d28tailgrid.py`, `d28tailfit.py` |
+| [Repeat cheaper three-stage training](../hypotheses/traced-revising-practice.md#the-same-grades-with-faster-verification-and-fitting) | `d28ea-frozen.json`, `d28ea-results.json` | `d28eagrid.py`, `d28dzcore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
