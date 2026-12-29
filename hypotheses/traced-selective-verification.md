@@ -152,3 +152,35 @@ See `d28l-results.json`, `audit-d28l0.json`,
   shorter budgets where ordinary search still improves.
   Earlier reports found [little benefit at 400k and above](traced-refining-examples.md#both-scheduling-changes-pay-for-the-verified-learner).
   Prefix `d28m`. 2026-12-28 Pacific.
+
+## Before spending verification savings on new requests
+
+How much practice feedback can the learner afford when an
+extra search step still helps? Use the existing [short 50k
+reference](traced-counterexample-teacher.md#repeated-timings-confirm-the-single-pass-at-50k)
+on the folds of excluded training sources. This is a smaller
+total budget than learning once and deploying at 400k.
+
+* For each excluded source fold train the verified 100k learner
+  on its complement both ways, with both scheduling options.
+  Check for the same non-time practice rows, functions and
+  parameters and regrade all submissions. For identical models
+  use the **same** deployment measurement on that fold at 50k
+  for both cost accounts. Charge practice and fitting in full
+  once to each such deployment. Price 75k, 100k, 125k, 150k,
+  200k, 300k, 400k, then double until exceeding the ordinary
+  job on both CPU and elapsed. Use timings alone. Compare
+  at the last affordable and first covering limits. Rotate
+  order and use medians of the summed jobs as before.
+* Primary comparison is the last affordable selective run vs
+  ordinary at 50k. Paired 95% intervals resample source programs
+  with all repeats together. Report 4+, errors, no answer and
+  timing margins across repeats. Expect +0.50 percentage
+  points or better overall. Only consider dev for a positive
+  lower bound, nonnegative 4+ and at most 1.5 points more
+  wrong. Use the most expensive tested increase that fits in
+  every repeat for that decision too. This isolates what
+  verification savings can buy for an otherwise identical
+  training system. A cheaper teacher that requires no grades
+  remains a separate control. Prefix `d28n`. No dev or test
+  in this study. 2026-12-28 Pacific.
