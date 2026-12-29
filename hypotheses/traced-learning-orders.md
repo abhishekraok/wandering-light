@@ -310,3 +310,129 @@ learner the natural order of its inputs.
    question would be how few comparisons the
    learner needs. No dev or locked test. Prefix
    `d28cz`. 2026-12-29 Pacific.
+
+## Hidden priorities distinguish two ways to return false
+
+[The learned rule for lowercase text](../reports/learning-value-20261221/hidden-priority.png).
+On the printable characters the learner discovered
+the following order without seeing the original code.
+A lowercase letter overrides punctuation. An uppercase
+letter overrides both. Punctuation and uppercase
+both return false on their own. **The summary must
+distinguish them to predict a later answer.**
+Taking the greater of two such summaries works
+for arbitrary chunk boundaries. These classes
+describe the tested alphabet only.
+
+| Recovery after keeping earlier choices | Earlier | One level per output | Raw min or max | Inferred levels |
+|---|---:|---:|---:|---:|
+| Stack list | 50.64% | 50.64% | 50.64% | 50.64% |
+| Python numbers to sequence | 20.00% | 20.00% | 25.71% | 25.71% |
+| Python text to sequence | 51.77% | 51.77% | 51.77% | 53.90% |
+| Stack integer | 39.52% | 39.52% | 40.32% | 40.32% |
+| Python numbers to integer | 27.78% | 27.78% | 38.10% | 38.10% |
+| Python text to integer | 42.19% | 42.19% | 42.19% | 42.19% |
+
+* All additional proposals were confirmed. Each
+  kept distinct states for some equal outputs.
+  An arbitrary ordering added no recoveries. Every
+  added numerical behavior was also recovered
+  by keeping the natural minimum or maximum.
+  The earlier larger catalogue still does better
+  on Python number sequences at 27.14%. Its
+  hindsight ceiling on text is 52.48%.
+* On randomly renamed synthetic orders the learned
+  operation achieved 100.00% in every family, the
+  natural order in either direction and the random
+  order 0.00%. The one-level-per-output learner
+  recovered 100.00% with consecutive blocks of
+  repeated labels, 0.00% on alternating labels and
+  0.00% with random labels. Learned levels used
+  12.50%, 100.00% and 87.27% respectively of the
+  state needed to distinguish every input. This
+  tests a known model class with full pair evidence.
+* The learner repeatedly removes all current
+  minima of the comparison graph together. They
+  share an answer since different answers have a
+  directed comparison. Any two successive groups
+  differ in answer since removal of an earlier
+  group has to release a later one. Consequently
+  equal answers at different levels have some
+  intervening level that distinguishes them. We
+  checked level equivalence against all pair response
+  profiles, rejection of a cyclic example, invariance
+  to symbol order and combination across cuts.
+  Preserved the previous selection on training.
+* See `d28cz-frozen.json`, `d28cz-results.json`,
+  `d28cz.log`, `launch/d28czgrid.py`,
+  `launch/d28czlaw.py` and `launch/d28cztoy.py`.
+  2026-12-29 Pacific.
+
+## Before asking only comparisons that matter
+
+Under the hidden priority model, can the learner
+infer the same classes with fewer queries? For
+each new symbol ask its singleton label. Compare
+to representatives of levels with **other**
+labels by binary search. At most two neighboring
+levels could contain members on both sides of
+the newcomer. Compare to all members of those
+levels. Split the affected level if necessary,
+insert the new item and merge adjacent equal
+labels. Ignore levels of its own label in the
+comparison. They cannot contain a distinction
+that it exposes.
+
+For a correct hidden order each adjacent pair
+of final levels requires **every cross-comparison**
+unless some prior information is available.
+Choose arbitrary members of the lower and
+upper levels. They can be made neighbors by
+reordering within their levels, leaving all
+answers unchanged. Swapping just those neighbors
+then changes only their mutual comparison among
+all singleton and pair questions. Thus omitting
+it leaves ambiguity. Conversely the comparisons
+between adjacent levels suffice by transitivity.
+This gives a lower bound on the number of
+queries for an exact learner using only singles
+and pairs with known singleton labels. It can
+be quadratic. This is a cost for identifying
+behavior, even if many raw orders are equivalent.
+
+* Compare ordered insertion with collecting every
+  unordered pair of differently labeled symbols.
+  Give both the singleton responses. Report
+  comparisons as a fraction of that baseline,
+  the mandatory fraction, and cost including
+  singleton queries. Use independent random
+  arrival orders and natural order separately.
+  On the same recovered teachers, verify the
+  learned levels against the full table. Also
+  include the earlier teachers that fit the
+  priority hypothesis on the small alphabet
+  even if another rule already captured them.
+  Freeze eligibility before the wide comparison.
+  No learning from test streams.
+* Reuse the synthetic families and permutations
+  and vary alphabet size. Include consecutive
+  blocks, alternating and random labels. Exhaust
+  small orders and arrival patterns. Check the
+  lower bound on each order and verify each
+  mandatory comparison is actually asked.
+  Distinguish correct identification under the
+  model from detecting a departure. Flip a
+  uniformly chosen differently labeled pair in
+  both directions, keeping other responses.
+  Count detection or disagreement, including
+  whether a changed pair remained unqueried.
+  The model has no guarantee on such a teacher.
+* Require exact agreement on the model and at
+  least 40% fewer pair queries on the random and
+  alternating synthetic orders at width 64 and
+  the verified numerical teachers. Compare query
+  cost to a simple raw-order control that has
+  extra prior information. Record elapsed and CPU
+  costs separately before a claim of efficiency.
+  No dev or locked test. Prefix `d28da`,
+  2026-12-29 Pacific.
