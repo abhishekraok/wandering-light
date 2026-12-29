@@ -146,6 +146,10 @@ def _grade_first(row, task):
         return
     # A rejected hidden pair establishes failure but doesn't certify the shown
     # grade. Replay only superseded submissions, outside the search budget.
+    _grade_replay(first, task)
+
+
+def _grade_replay(first, task):
     run_body.cache_clear()
     signal.signal(signal.SIGALRM, _alarm)
     signal.alarm(GRADE_SECONDS)
@@ -159,8 +163,18 @@ def _grade_first(row, task):
         run_body.cache_clear()
 
 
-def solve_one(task):
-    ungraded = getattr(CONFIG, "feedback", None) == "ungraded"
+def _metadata(task):
+    traced = "traced" in task.tags
+    return {
+        "behaviour": task.behaviour,
+        "band": band(task) if traced else dev_split.band(task.length),
+        "family": task.tags[2] if traced else dev_split.source(task.behaviour),
+        "solved": None,
+    }
+
+
+def solve_one(task, *, submit_only=False):
+    ungraded = submit_only or getattr(CONFIG, "feedback", None) == "ungraded"
     if ungraded:
         if getattr(CONFIG, "counterexamples", False):
             raise ValueError("ungraded search cannot request counterexamples")
@@ -172,13 +186,7 @@ def solve_one(task):
             "submitted": False,
         }
     else:
-        traced = "traced" in task.tags
-        row = {
-            "behaviour": task.behaviour,
-            "band": band(task) if traced else dev_split.band(task.length),
-            "family": task.tags[2] if traced else dev_split.source(task.behaviour),
-            "solved": None,
-        }
+        row = _metadata(task)
     try:
         cpu_start = process_time()
         start = time.monotonic()
@@ -329,7 +337,50 @@ def _profile_chunk(tasks):
     return rows, SOLVER.work
 
 
+def _agrees(program, question):
+    pairs = zip(question.inputs, question.outputs, strict=True)
+    return first_counterexample(program, pairs, GRADE_SECONDS) is None
+
+
+def _solve_group(group):
+    from .sharing import revise_group
+
+    rows = [solve_one(q, submit_only=True) for _, q in group]
+    if len(rows) > 1:
+        revise_group(SOLVER, POLICY, group, rows, CONFIG.attempts, _agrees)
+    return rows
+
+
+def _grade_shared(pair):
+    task, row = pair
+    row.pop("graded")
+    row.pop("submitted")
+    row.update(_metadata(task))
+    if row.get("program") is not None:
+        _grade_replay(row, task)
+    elif row["termination"] in {"exhausted", "budget", "unsupported", "arena"}:
+        row["solved"] = False
+    return row
+
+
+def _shared_results(pool, tasks):
+    groups = {}
+    for i, t in enumerate(tasks):
+        q = stream.Shown("", "", tuple(t.inputs), tuple(t.outputs))
+        groups.setdefault(q.inputs, []).append((i, q))
+    rows = [None] * len(tasks)
+    # No grader receives a program until all visible-only decisions are frozen.
+    for group, answers in zip(
+        groups.values(), pool.map(_solve_group, groups.values()), strict=True
+    ):
+        for (i, _), row in zip(group, answers, strict=True):
+            rows[i] = row
+    return pool.map(_grade_shared, zip(tasks, rows, strict=True), chunksize=4)
+
+
 def _batch_results(pool, tasks):
+    if getattr(CONFIG, "share_answers", False):
+        return _shared_results(pool, tasks)
     if getattr(SOLVER, "work", None) is None:
         return pool.map(solve_one, tasks)
     rows = [None] * len(tasks)
@@ -581,6 +632,12 @@ def main():
         help="reserve the join fraction of the remaining search clock too",
     )
     parser.add_argument(
+        "--share-answers",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help="after independent search, try one extra operation on earlier answers with identical inputs",
+    )
+    parser.add_argument(
         "--indexed",
         action="store_true",
         help="reserve attempts on list-valued goals for inferred loop bodies",
@@ -826,6 +883,16 @@ def main():
         parser.error("--solve-ms requires 1-119999 milliseconds and --fits 1")
     if args.lazy and (args.fits != 1 or args.trace or args.effect):
         parser.error("--lazy requires first-fit search without effects or trace")
+    share = getattr(args, "share_answers", False)
+    if share and (
+        args.slice == "mine"
+        or args.fits != 1
+        or args.solve_ms is not None
+        or getattr(args, "extend_to", None) is not None
+    ):
+        parser.error(
+            "--share-answers needs first-fit evaluation with one fixed attempt limit"
+        )
     if hasattr(args, "indexed_reserve") and (
         not args.indexed or not 1 <= args.indexed_reserve <= 99
     ):
@@ -1061,6 +1128,13 @@ def main():
         meta["world_dev_sha256"] = sha256(dev_split.MANIFEST)
     elif args.slice != "all":
         tasks = [t for t in tasks if tuning(t.behaviour) == (args.slice == "tune")]
+    if share:
+        meta["sharing"] = (
+            "Batch of visible requests with identical ordered inputs. "
+            "Only answers found in fewer independent attempts supply operands. "
+            "shared_attempts and shared_executions are additional work. "
+            "Operand references are zero-based batch positions or bottom-up inputs."
+        )
     if selective:
         verification.checker()  # Compile once before forking the practice workers.
         meta["training_labels"] = "bounded probe with ordinary checks on unknown pairs"

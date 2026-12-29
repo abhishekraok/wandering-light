@@ -161,6 +161,20 @@ It must assemble a single mark-28 program and replay it on all shown
 inputs before returning. The outer clock includes this work. Other
 tasks use the full budget for direct search.
 
+For a **batch** with repeated ordered inputs, add `--share-answers`
+to a first-fit evaluation with an attempt limit, for example
+`--attempts 100000 --indexed --indexed-reserve 10 --share-answers`.
+The solver may use the other visible questions in the same job.
+It tries one operation on independently submitted answers found
+in fewer attempts. It expands the donors into a standalone
+program, checks the shown examples and only then sends the batch
+for grading. Keep this [batch comparison](../hypotheses/traced-reusing-answers.md#earlier-answers-also-help-at-covered-cost)
+separate from independent jobs. The attempt limit is for each
+independent search. Add `shared_attempts` and `shared_executions`
+to its counters when present. Replacements keep the original
+submission under `independent`. Each `shared` operand refers to a
+zero-based input from the bottom or an answer in batch order.
+
 To rebuild the policy, run these commands with the same variables. Both
 mining passes exclude the tuning groups in train. The first verified
 program for a task wins. No pre-existing checkpoint is needed.

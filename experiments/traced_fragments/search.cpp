@@ -1233,3 +1233,5 @@ extern "C" int fragment_search_v11(const std::int64_t* wire, std::size_t length,
       catch (const BudgetSpent&) { return -6; }
       catch (const std::exception&) { return -2; }
 }
+
+#include "sharing.hpp"
