@@ -271,6 +271,16 @@ Use the ordinary `audit` command on the training rows
 to check agreement. Leave deployment and its grading
 unchanged.
 
+For the [smaller end-to-end comparison](../hypotheses/traced-selective-verification.md#a-shorter-dev-job-improves-from-6350-to-6583)
+keep 100k attempts in practice for both variants. In
+the dev command use `--attempts 50000` with the ordinary
+fit and `--attempts 100000` with the selective fit. Include
+both scheduling options throughout. Use separate outputs.
+The published timing uses native builds cached across
+processes. Check both clocks locally before assuming the
+extra search fits. The additional probe takes time to
+compile on a cold start.
+
 For the [short comparison with identical scheduling](../hypotheses/traced-refining-examples.md#one-pass-still-wins-the-short-job-with-the-same-scheduler),
 run the one-pass recipe with both options as above. Use
 the following corrected control with the same variables
@@ -1545,6 +1555,7 @@ for a historical replay.
 | [Remembering plausible readouts](../hypotheses/traced-hidden-loop-results.md#ordinary-search-wins-on-excluded-sources) | `d28g-results.json`, `d28h-results.json`, `d28i-results.json`, `d28j-results.json`, `d28j-audit.json` | `d28timed.py`, `d28igrid.py`, `d28jgrid.py`, `d28jread.py` |
 | [Selective verification in practice](../hypotheses/traced-selective-verification.md#same-dev-answers-with-less-verification-work) | `d28k-provisional.json`, `d28k-results.json`, `d28l-results.json`, `d28m-results.json` | `d28teacher.py`, `d28k.py`, `d28lgrid.py`, `d28public.py`, `d28mgrid.py` |
 | [Reinvesting verification savings](../hypotheses/traced-selective-verification.md#trajectories-alone-nearly-tie-the-filtered-learner) | `d28n-frozen.json`, `d28n-results.json`, `d28o-frozen.json`, `d28o-results.json` | `d28ngrid.py`, `d28ogrid.py`, `d28oentry.py`, `d28ofit.py` |
+| [Shorter verified job on dev](../hypotheses/traced-selective-verification.md#a-shorter-dev-job-improves-from-6350-to-6583) | `d28p-frozen.json`, `d28p-results.json`, `d28p.log`, `d28presume.log` | `d28pgrid.py`, `d28presume.py`, `d28public.py`, `d28ogrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

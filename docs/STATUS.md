@@ -124,8 +124,15 @@ The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16
 
 ## Future work
 
-**Start from the cost of a complete job.** For a single
-traced dev deployment the [verified pass](../hypotheses/traced-counterexample-teacher.md#reinvesting-practice-savings-on-traced-dev)
+**Start from the cost of a complete job.** For the
+[smaller dev job](../hypotheses/traced-selective-verification.md#a-shorter-dev-job-improves-from-6350-to-6583)
+use 100k practice with selective verification and
+100k deployment. With warm builds this raises 63.50%
+to 65.83% at lower cost than ordinary verification
+and 50k deployment. Wrong goes from 17.83% to 19.33%.
+The advantage over the other learners is uncertain.
+
+For a larger single traced dev deployment the [verified pass](../hypotheses/traced-counterexample-teacher.md#reinvesting-practice-savings-on-traced-dev)
 reaches 67.50% at the short reference budget.
 [At the same scheduler settings](../hypotheses/traced-refining-examples.md#one-pass-still-wins-the-short-job-with-the-same-scheduler)
 it beats corrected practice at 65.00% with

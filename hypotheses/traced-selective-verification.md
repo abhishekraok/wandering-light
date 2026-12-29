@@ -395,3 +395,65 @@ includes `d28o-frozen.json`, `d28o-results.json`,
 `launch/d28ogrid.py`, `launch/d28oentry.py`,
 `launch/d28ofit.py` and `launch/plot-reinvest-verification.py`.
 2026-12-28 Pacific.
+
+## A shorter dev job improves from 63.50% to 65.83%
+
+![Dev solves, errors and end-to-end costs by training method](../reports/learning-value-20261221/selective-budget-dev.png)
+
+**With the same training programs and exactly the same learned
+policy, cheaper feedback bought twice the deployment search.**
+The short dev job gained **2.33 points [+1.21, +3.65]** and
+saved **5.50% CPU and 3.73% elapsed**. On 4+ the gain was
+3.33 points [+1.44, +5.56]. Wrong answers increased by 1.50
+points [+0.47, +2.70]. This is a smaller budget than the
+[400k deployment](#same-dev-answers-with-less-verification-work).
+The gain is relative to ordinary verification and 50k search.
+The policies are identical at equal attempts.
+
+| Practice and last affordable search | Solved | 4+ | Wrong | No answer | CPU s | Elapsed s |
+|---|---:|---:|---:|---:|---:|---:|
+| Ordinary verification 50k | 63.50% | 37.67% | 17.83% | 18.67% | 106.41 | 18.69 |
+| Selective 100k | **65.83%** | 41.00% | 19.33% | 14.83% | 100.55 | 18.00 |
+| Selective, prices alone 100k | 65.50% | 40.33% | 20.33% | 14.17% | 101.33 | 18.07 |
+| All submissions 100k | 64.17% | 39.00% | 20.50% | 15.33% | 99.24 | 18.59 |
+| Online, ungraded 200k | 65.33% | 41.44% | 21.17% | 13.50% | 99.29 | 14.94 |
+| Fixed 400k | 63.50% | 39.00% | 22.83% | 13.67% | 101.90 | 13.65 |
+
+* The median and strict choices both gave 100k for selective.
+  Savings across repeats were 4.96% to 5.72% CPU and 3.25%
+  to 3.74% elapsed. At 125k it scored the same 65.83% with
+  20.00% wrong and exceeded both budgets (106.79 and 18.80 s).
+  Timings use cached builds. A cold build of the extra probe
+  alone could remove the wall time advantage.
+* At equal search the matched learner imitating every
+  submission trailed by 1.67 points [+0.31, +3.19].
+  Its 100k bill fit in the median but exceeded elapsed
+  in a repeat. Its 125k bill was inside CPU and outside
+  elapsed. At 150k it covered both and reached 65.33%.
+  Selective's advantage there is uncertain, +0.50 points
+  [−1.00, +2.05].
+* At the first covering caps, prices alone at 125k tied
+  solves [−1.44, +1.47], the online learner at 400k
+  reached 66.33% (selective minus online −0.50
+  [−2.33, +1.32]), and fixed search at 600k got 63.33%
+  (+2.50 [0.00, +5.04]). None clears the positive lower
+  bound required to claim superiority. The 25k online
+  learner is particularly competitive. It learns during
+  practice and gets more search per job, with a different
+  optimizer, initial prices and backward rules. Against
+  its affordable 200k, selective made 1.83 points fewer
+  errors [−3.53, −0.17].
+* The initial driver stopped after an online training run
+  because it checked the recorded arguments against a list
+  without the appended scheduling flags. The actual command
+  had both. Fixed the comparison and retained completed jobs
+  with their original timings. The ordinary 50k deployment
+  reproduced its archive. Replays of all deployment grades
+  passed. The intervals resample source programs, keeping
+  practice orders paired. This is reused dev. No locked test.
+
+See `d28p-frozen.json`, `d28p-results.json`,
+`d28p.log`, `d28presume.log`, `launch/d28pgrid.py`,
+`launch/d28presume.py`, `launch/d28public.py`,
+`launch/d28ogrid.py` and `launch/plot-selective-budget-dev.py`
+in the campaign directory. 2026-12-28 Pacific.

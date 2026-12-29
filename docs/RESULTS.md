@@ -557,6 +557,17 @@ one pair for 1.66% of practice submissions. The ordinary
 grader still scored every deployment.
 [Figure](../reports/learning-value-20261221/selective-verification.png)
 
+At a [smaller job budget on traced dev](../hypotheses/traced-selective-verification.md#a-shorter-dev-job-improves-from-6350-to-6583),
+spending the saving on 100k search instead of 50k
+raises **63.50% to 65.83%**, +2.33 points [+1.21, +3.65]
+with 5.50% less CPU and 3.73% less elapsed. Wrong answers
+rise from 17.83% to 19.33%. A cold compile of the extra
+interpreter can erase the wall time saving. Prices alone
+at 100k give 65.50%. The online learner without grades
+at 200k gives 65.33%. The differences between these
+learners are uncertain.
+[Figure](../reports/learning-value-20261221/selective-budget-dev.png)
+
 ### Learning from submissions during use
 
 On traced training streams excluded from initial practice,
