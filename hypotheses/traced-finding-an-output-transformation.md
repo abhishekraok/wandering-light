@@ -491,3 +491,116 @@ elapsed on the full bill.
   equal attempts. A miss ends this dev comparison.
   Keep the locked test closed. Prefix `d28gk`,
   2026-12-29 Pacific.
+
+## The formula adds half a point on reused traced dev with an uncertain gain
+
+![Frozen fit and the first budgets that cover its cost](../reports/learning-value-20261221/final-formula-on-dev.png)
+
+**Keep it optional.** The 10% reserve with
+the new fit solved **66.83%** at 100k, up
+from **66.33%** with the same reserve and
+no fit. The point estimate clears the screen
+but the 95% interval by source includes zero.
+Wrong answers rose from 19.83% to 20.17%.
+The new programs use only work from the
+current request.
+
+| Alternative | Solved | 4+ | Wrong | New solver's gain in points [95% interval] | CPU change | Elapsed change |
+|---|---:|---:|---:|---:|---:|---:|
+| Fit, 10% at 100k | 66.83% | 42.00% | 20.17% | — | — | — |
+| 10% at 100k | 66.33% | 41.67% | 19.83% | +0.50 [0.00, 1.15] | −0.83% | −0.20% |
+| Ordinary 110k | 65.83% | 41.00% | 19.83% | +1.00 [0.00, 2.08] | −0.86% | −0.34% |
+| 50% at 125k | 66.00% | 41.67% | 20.67% | +0.83 [0.17, 1.64] | −3.22% | −2.00% |
+
+* These are the first covering medians, with
+  practice, fitting and grading included.
+  At 100k ordinary solved 65.83%, the 50%
+  reserve 66.17%. Against the strongest
+  control the cost changes by rotation ranged
+  from −1.25% to +0.50% CPU and −1.12% to
+  +0.99% elapsed. Do not infer a speedup.
+  The earlier [batch comparison](traced-reusing-answers.md#sharing-misses-the-target-on-traced-dev)
+  reached 66.67% with the 10% reserve at
+  125k. The apparent lead is small enough to
+  warrant checking the public implementation
+  against a longer independent run as well.
+* With the empty-list fix, 100% of earlier
+  decisions, charges and grades matched on
+  the excluded sources. On dev all existing
+  10% submissions and work counters matched,
+  all rotations agreed, and independent grading
+  passed. The same dev sources have been used
+  before. No locked test.
+* Registration `12a8b4bb`, `d28gk-checked.json`,
+  `d28gk-frozen.json`, `d28gk-results.json`,
+  `launch/d28gkgrid.py`, `launch/d28gkbase.py`,
+  `launch/d28gjx2.hpp`, `launch/d28gjdecoder.py`,
+  `launch/d28gkrun.py`. 2026-12-29 Pacific.
+
+### Before reproducing the fit with the public command
+
+Keep the price rule and search order frozen.
+For the optional `--affine` implementation check
+the synthetic comparisons under the sanitizer
+and every excluded-source and reused dev
+program, grade and original work counter.
+A change in an actual decision needs explanation.
+At 100k repeat with the flag enabled and disabled
+under the same 10% reserve. Include a 105k
+disabled control even if 100k already covers both
+clocks. Rise through the remaining budgets above
+only if needed to cover the enabled cost. Same
+three rotations and regrading. I expect identical
+decisions and the 105k control to cover time, but
+the earlier uncertain solve gain could shrink.
+Keep the default off regardless. Prefix `d28gm`,
+2026-12-29 Pacific.
+
+## Before offering the new explanation on answered questions
+
+There is a more important question than
+whether a new way to finish can fill blanks.
+Can it detect when the original explanation
+was an accident? The [earlier integer mixtures](traced-mixing-computations.md)
+had room to repair wrong answers, but also
+risked many more correct ones. Measure the
+opportunity **at the moment of submission**,
+without spending the rest of a budget to
+collect alternatives.
+
+* On the 100k excluded training sources use
+  the one-pass PCG models and the same 10%
+  reserve, with ordinary search on tune as a
+  second check. Inspect the original direct
+  chart even when the indexed procedure gave
+  the answer. Record complete columns only,
+  require the original programs and work
+  counters, and keep these charts for studying
+  other general methods. Never feed grades to
+  the search. Count changes as shares of all
+  requests. Ignore blanks for interventions,
+  so any gain would be on top of the earlier
+  fallback.
+* Freeze single and pair proposals as above,
+  including the original price cap for pairs.
+  On nonconstant targets switch to the cheapest
+  formula if its price is strictly below the
+  price of the original answer. Compare always
+  switching, requiring a margin of one operation
+  (6 price units), testing the previous order
+  of single then pair, and the best possible
+  choice between the current program and the
+  cheapest proposal. Report the opportunity with
+  either family and before the pair price cap.
+  Keep scalar and sequence targets separate.
+* My prediction is that pricing alone will
+  not distinguish simpler rules from accidental
+  agreement. Try learning that distinction only
+  for at least 0.75 points repairable by the
+  cheaper of the two proposals on excluded
+  requests and 0.25 points on tune, or a
+  simple rule already gaining 0.25 overall and
+  improving 4+ on excluded sources without
+  losing on tune. Require live timing before
+  any compute claim. No dev or test.
+  Prefix `d28gl`. 2026-12-29 Pacific.

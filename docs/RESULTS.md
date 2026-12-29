@@ -607,6 +607,14 @@ less elapsed including practice. Wrong rose from
 [−0.34, 1.38] is uncertain. Keep it optional.
 [Figure](../reports/learning-value-20261221/reserve-on-dev.png)
 
+[Fitting one last formula to existing computations](../hypotheses/traced-finding-an-output-transformation.md#the-formula-adds-half-a-point-on-reused-traced-dev-with-an-uncertain-gain)
+after a miss with that reserve took independent
+solves from **66.33% to 66.83%** at 100k. Wrong rose
+from 19.83% to 20.17%. Both median costs were within
+1% of the control and the solve gain of 0.50 points
+[0.00, 1.15] is uncertain on reused dev.
+[Figure](../reports/learning-value-20261221/final-formula-on-dev.png)
+
 [Sharing an earlier answer within a batch](../hypotheses/traced-reusing-answers.md#sharing-misses-the-target-on-traced-dev)
 at 100k with the 10% reserve reached **66.83%** on
 reused dev versus 66.67% independently at 125k.
