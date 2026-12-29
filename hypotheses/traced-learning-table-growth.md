@@ -59,3 +59,48 @@ Carry only observations about required space.
   charging, one timed cell at a time. No dev or test.
   Evidence under `checkpoints/learning-value-20261221/`
   with prefix `d28dt`. 2026-12-29 Pacific.
+
+## Growing the tables takes too little of the job
+
+![Memory growth pilot](../reports/learning-value-20261221/predicting-table-space.png)
+
+**Keep doubling.** Growth took 3.87% and 3.96%
+of summed search duration at 100k and 400k.
+Measured allocation, copying and release of old
+storage. The empty clock pairs took under 0.002%
+of total search time at either limit. A forecast
+that removed all growth could still miss the
+5% target. Skip live tests of the new rules.
+
+| Replay saving or cost | 100k | 400k |
+|---|---:|---:|
+| Estimated work saved learning by role | 26.12% | 19.97% |
+| Fewer entries moved | 52.62% | 43.28% |
+| More slots initialized | 8.40% | 10.81% |
+| Change in largest combined table space | 0.00% | 0.00% |
+| Extra final sizes summed over requests | 66.66% | 63.86% |
+| Work saved with a unit charge for moving | 9.95% | 1.97% |
+| Estimated work saved growing by four | 25.25% | 21.82% |
+| Estimated work saved with final size known | 77.78% | 78.25% |
+
+Learning separate forecasts failed to beat a
+simple fixed factor consistently. Lists and
+transitions accounted for 87.98% and 87.22%
+of observed growth time. The original largest
+simultaneous table storage on a single request
+was 20.38 and 65.13 MiB including old and new
+during replacement. The instrumented jobs'
+peak resident set reported by the time utility
+was 87.42 and 188.67 MiB, compared with 87.12
+and 187.77 MiB originally. This measures a single process.
+Aggregate memory can be higher. The replay
+used round-robin assignments. Production scheduling
+can change the histories.
+
+Every decision and count repeated, including the
+disabled build. All grades replayed. Solve rates
+on tune were 74.91% and 76.63%. See `d28dt-data.json`,
+`d28dt-results.json`, `d28dt.log`, `d28dtplan.log`,
+`launch/d28dtgrid.py`, `launch/d28dtdriver.py`,
+`launch/d28dtplan.py` and `launch/d28dtlive.py`.
+2026-12-29 Pacific.
