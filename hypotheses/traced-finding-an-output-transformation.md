@@ -175,3 +175,118 @@ program descriptions enter this test.
   answers require computation on both sides.
   No dev or test. Prefix `d28gh` in the
   same directory. 2026-12-29 Pacific.
+
+## Combining columns finds correct answers and more mistakes
+
+![Sparse combinations on completed expressions](../reports/learning-value-20261221/sparse-combinations.png)
+
+**The pair search works. The acceptance rule
+is too permissive.** Together with single
+transformations, the new choice raises 75.74%
+to 76.77% on excluded training sources, +1.02
+points [0.59, 1.50]. With 10% reserved for
+indexed search, 76.38% rises to 77.01%,
++0.63 [0.29, 1.03]. But the indexed version
+adds 1.36 points of wrong answers. Do not time
+the unconditional rule.
+
+| Cumulative | Ordinary | 4+ | Wrong | Indexed | 4+ indexed | Wrong indexed | Tune |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Original | 75.74% | 61.52% | 17.29% | 76.38% | 63.06% | 17.68% | 74.91% |
+| Single result | 75.99% | 61.80% | 17.34% | 76.52% | 63.20% | 17.73% | 75.95% |
+| Then combine two | 76.77% | 63.06% | 18.85% | 77.01% | 63.76% | 19.05% | 76.29% |
+
+* **What is new?** Over the single result
+  the pair adds 0.78 points [0.39, 1.21] to
+  ordinary and 0.49 [0.19, 0.84] to indexed
+  search. Of its additional successes, 56.25%
+  and 50.00% use computed expressions on both
+  sides. Every selected correct pair had
+  denominator one. The price of the median
+  correct pair after indexed search was
+  54.78, versus 76.77 when wrong. These are
+  observations on the current sample.
+* **How much matching?** On ordinary blanks
+  remaining after single transformations,
+  examined 0.000094% of possible pairs of
+  columns with nonzero remainders. This includes
+  the effect of the width limit and suppressing
+  repeated directions. Kept list and scalar
+  representatives separate. Synthetic tests
+  compared the exact key to exhaustive solution
+  of the equations before truncation and
+  checked generated programs, including
+  negative coefficients. These figures omit
+  the cost of scanning columns, matching and
+  running the emitted programs.
+
+| Pair rule applied after single result | Ordinary | Wrong | Indexed | Wrong indexed | Tune |
+|---|---:|---:|---:|---:|---:|
+| Raw arguments only | 76.13% | 17.39% | 76.67% | 17.73% | 75.95% |
+| Addition or subtraction | 76.33% | 17.54% | 76.57% | 17.83% | 76.29% |
+| No offset | 76.57% | 17.97% | 76.81% | 18.22% | 76.29% |
+| Computed on both sides | 76.72% | 18.85% | 77.01% | 19.05% | 76.29% |
+| Chart price only | 76.72% | 18.90% | 76.96% | 19.09% | 76.29% |
+| Parameters up to eight in magnitude | 76.42% | 18.22% | 76.67% | 18.41% | 76.29% |
+| Full rule | 76.77% | 18.85% | 77.01% | 19.05% | 76.29% |
+
+Allowing three distinct argument pairs made
+no difference to solve rates. The small
+parameter check was exploratory. All emitted
+programs passed visible verification. Scoring
+used newly replayed grades after freezing.
+Intervals resample by source. See registration
+`69057d40`, `d28gh-frozen.json`, `d28gh-checked.json`,
+`d28gh-results.json`, `launch/d28ghfit.py`,
+`launch/d28ghgrid.py` and `launch/d28ghscore.py`.
+2026-12-29 Pacific.
+
+## Before making the fit predict one answer at a time
+
+A pair can have an exact fit because there are
+many columns to choose from. Would the solver
+have chosen it without seeing the answer on
+one of the rows? Test stability of the readout
+on a **fixed chart**. This is a diagnostic,
+since the chart itself used all the rows.
+
+* Start with the earlier single answers.
+  For each proposal of the main pair rule
+  keep the full chart and prices, then omit
+  one displayed example at a time from the
+  fitting problem. Use the other examples to
+  choose the cheapest exact full-rank pair,
+  with the same width limit and scoring.
+  Now the minimum support is three distinct
+  argument pairs. Test that program on the
+  missing row. Compare requiring agreement
+  on every row or at least 80%. Count an
+  inability to predict as disagreement.
+* Compare a simpler rule charging the price
+  of encoding the answers instead. Take the
+  signed binary length of all the observed
+  integers with one continuation bit per bit,
+  charging one sign bit per integer. Convert
+  to the same price units. Admit only if the
+  program costs less than this. Also compare
+  a chart-relative threshold of one and a half
+  times the greatest cost of a retained column,
+  and twice that greatest cost. Keep identical
+  factor costs across tasks. Compare requiring
+  integer coefficients with each rule as a
+  separate exploratory control, since the
+  observed denominators motivate it.
+* Predict stronger precision for leave-one-out
+  than for the unconditional rule. For timing
+  require cumulative improvement of at least
+  0.40 points above the unmodified indexed
+  reserve with more added correct than wrong
+  answers, positive change on 4+, positive
+  gains on ordinary search and tune, and more
+  correct than wrong for pair additions alone
+  above the single solver on both excluded
+  archives. Favor the less expensive acceptance
+  rule if its gain is within 0.10 points of
+  the best qualifying rule. All thresholds and
+  comparisons are exploratory on reused data.
+  No dev or test. Prefix `d28gi`. 2026-12-29 Pacific.
