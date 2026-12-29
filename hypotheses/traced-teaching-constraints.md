@@ -53,3 +53,45 @@ always uses its original request.
   search, charging all learning and selection. No tune,
   dev or test. Evidence in `checkpoints/learning-value-20261221/`
   with prefix `d28w`. 2026-12-28 Pacific.
+
+## The ranker chooses longer examples for a small gain
+
+![Which examples expose old errors](../reports/learning-value-20261221/teaching-constraints.png)
+
+**Skip live search for these selectors.** The best ranker
+caught 87.27% using 79.26% of the bytes of the original
+request. Random selection caught 85.40% using 61.83%.
+No choice reached 90% even without the size limit.
+
+| Rule | Pair budget | Mistakes caught | Bytes used | Change from random in points |
+|---|---:|---:|---:|---:|
+| Random | 2 | 77.89% | 41.22% | Reference |
+| Rank, prefer different outputs | 2 | 81.43% | 53.37% | +3.54 [0.04, 6.87] |
+| Also penalize length | 2 | 80.64% | 51.02% | +2.74 [−0.93, 6.29] |
+| Random | 3 | 85.40% | 61.83% | Reference |
+| Rank, prefer different outputs | 3 | 87.27% | 79.26% | +1.87 [−1.07, 4.69] |
+| Also penalize length | 3 | 85.15% | 75.60% | −0.25 [−3.46, 2.80] |
+
+The lower budget gives some evidence for ranking over
+random at the same number of pairs. Both ranked choices
+used more bytes. A learner trying to shorten questions
+should keep the random control. This was a test of
+diagnosing a known mistake, with no deployment or timing
+claim. An alternative search could find a new mistake.
+
+The archive was the audited `d28m0-selective` practice.
+The screen covered 100.00% of its wrong submissions at
+both limits. Within each training request, center the
+token features and indicators of failure on each unused
+pair. Fit ridge regression across the other source groups.
+Score new pairs by the fitted coefficients, optionally
+subtracting 0.15 times log byte length. Prefer distinct
+outputs by taking their highest-ranked examples first.
+Random rates are exact expectations. Intervals are 95%
+paired by program source.
+
+Use `d28wfix-results.json` and `launch/d28wfix.py`.
+The initial `d28w-results.json` labeled the paired
+contrasts in reverse. Recomputed them, checked the
+sign against every rate difference and verified all
+original rates were unchanged. 2026-12-28 Pacific.

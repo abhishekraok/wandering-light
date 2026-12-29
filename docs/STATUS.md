@@ -392,6 +392,10 @@ frequencies alone.
    also failed to beat simple action frequencies
    on later requests. Try asking for feedback where
    the answer might change a reusable function.
+   [Predicting which examples expose old errors](../hypotheses/traced-teaching-constraints.md#the-ranker-chooses-longer-examples-for-a-small-gain)
+   reached 87.27% detection at 79.26% of the original
+   bytes. Random selection reached 85.40% at 61.83%.
+   Keep random selection as a control for active teaching.
    Separately, [learning when to decline](../hypotheses/traced-agreement-across-searches.md#a-cheap-decision-pays-at-equal-and-higher-penalties-on-training-folds)
    can help when errors have a cost. Keep maximizing
    solves for the ordinary task.
