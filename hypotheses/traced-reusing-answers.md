@@ -466,3 +466,109 @@ a final step linking the requested functions.
   test. Evidence under the main checkout's
   `checkpoints/learning-value-20261221/`,
   prefix `d28fn`. 2026-12-29 Pacific.
+
+## Sharing an earlier answer repairs more than it breaks
+
+![Program sharing within a batch of requests](../reports/learning-value-20261221/sharing-the-final-step.png)
+
+**Use the direction of sharing.** Requiring the
+other program to have been found in fewer attempts
+gave +0.73 points [0.34, 1.16], and +1.40
+[0.56, 2.38] at 4+. Accepting a short relation
+regardless of which program arrived first lost
+0.29 points [−0.97, 0.34]. These are replays
+before charging for matching and coordination.
+
+| Reuse policy | Solved | 4+ | Wrong | Repairs | Spoils |
+|---|---:|---:|---:|---:|---:|
+| Independent | 76.38% | 63.06% | 17.68% | 0.00% | 0.00% |
+| Fill blanks only | 76.47% | 63.20% | 17.97% | 0.00% | 0.00% |
+| Either direction | 76.08% | 63.48% | 18.36% | 0.97% | 1.36% |
+| Earlier donor | 77.11% | 64.47% | 17.24% | 0.97% | 0.24% |
+| Under a quarter of the attempts | 76.96% | 64.19% | 17.19% | 0.78% | 0.19% |
+| Charge full donor price | 76.96% | 64.33% | 17.39% | 0.63% | 0.05% |
+| Earlier, base operations only | 76.96% | 64.04% | 17.34% | 0.83% | 0.24% |
+
+* 41.65% of requests shared their input
+  panel with another request. 40.23% had a
+  peer answer eligible to use. With either
+  direction permitted, 22.94% admit a new
+  program. A perfect choice could repair
+  1.61% and fill 0.10%. Choosing badly could
+  spoil 3.46%.
+* Requiring earlier donors leaves 12.47%
+  with an option. Possible repairs are 1.36%,
+  including 0.24% needing a learned operation.
+  There are no possible fills at this cutoff
+  and 0.93% at risk. Under a quarter leaves
+  1.12% possible gains and 0.54% at risk.
+  Earlier refers to actual attempts including
+  any fallback, with misses charged the full
+  limit. Indexed cost accumulates across
+  subquestions. This is a heuristic for
+  comparing independent and shared programs.
+* No matches failed composition on the shown
+  data. Every reported result was checked
+  after expanding the donor into the program.
+  Grades never selected donors, alternatives
+  or substitutions. Questions in this batch
+  may come from the same computation, so this
+  opportunity depends on the work arriving
+  together. Keep independent solves separate.
+* Evidence `d28fn-frozen.json`, `d28fn-checked.json`,
+  `d28fn-results.json`, `launch/d28fnshare.py`,
+  `launch/d28fngrid.py`. Registration
+  `4170c1b2`. 2026-12-29 Pacific.
+
+## Before timing a joint solution on related inputs
+
+* Keep the earlier-donor rule with the full
+  learned vocabulary fixed. Run the original
+  100k searches with a 10% indexed reserve.
+  On the current batch, join visible questions
+  by identical ordered inputs. Search the
+  one-operation relations with a native matcher.
+  Every donor must be an original independent
+  answer. Match the earlier choice of program,
+  including ties, and check every selected
+  program on the shown examples. Keep the
+  original on failure. Give the matcher no
+  access to hidden data or correctness. Grade
+  expanded submissions after selection and
+  independently replay them. Verify the
+  absence of changes on unrelated questions.
+* Compare ordinary independent searches on
+  the same inputs at 100k, 105k, 110k, 125k,
+  150k and 200k, doubling further if needed,
+  through the first rung that covers median
+  CPU and elapsed. Rotate three repetitions.
+  Charge for coordination, matching, ordinary
+  verification and the common practice and
+  fit. Print deployment costs separately.
+  Report sensitivity to ordering and the
+  next rung if the margin on either clock
+  is under 2% of deployment. No timing claim
+  from the earlier replay.
+* Predict a gain of at least 0.25 points at
+  covered cost with positive 4+ and a positive
+  lower 95% bound by generating source. Verify
+  whether the change reduces wrong submissions.
+  Require those solve criteria before a public
+  option and a separate preregistered **batch**
+  dev trial. Time the ordinary independent
+  solver, which has no access to other requests.
+  A gain here would be specific to jobs which
+  can wait for the batch and include related
+  inputs. Keep the standalone result unchanged.
+* Separately check an additional decision
+  with no feedback. Does a relation still
+  help when the donor must be judged at least
+  as reliable as the recipient by a predictor
+  trained on the original complementary
+  practice? Compare this restriction to
+  earlier arrival and to confidence alone
+  on the frozen options. Use the previous
+  simple predictor of mistakes, based on work
+  and [visible information](traced-agreement-across-searches.md#a-visible-measure-of-ambiguity-improves-the-decision).
+  This is an offline control. No dev or locked
+  test. Prefix `d28fp`. 2026-12-29 Pacific.
