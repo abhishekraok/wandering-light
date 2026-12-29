@@ -1701,6 +1701,7 @@ for a historical replay.
 | [Detecting a priority](../hypotheses/traced-learning-orders.md#random-validation-confuses-counting-with-presence) | `d28df-frozen.json`, `d28df-results.json` | `d28dfgrid.py`, `d28dflaw.py` |
 | [In-place learning from partial matches](../hypotheses/traced-learning-from-partial-solutions.md#in-place-feedback-changes-few-answers) | `d28dg-results.json`, `d28dgverify-results.json` | `d28dggrid.py`, `d28dgsched.py`, `d28dgdriver.py`, `d28dgadapt.hpp` |
 | [Repair potential](../hypotheses/traced-learning-from-partial-solutions.md#the-chart-already-contains-useful-repairs) | `d28dh-frozen.json`, `d28dh-results.json` | `d28dhgrid.py`, `d28dhnative.hpp`, `d28dhdriver.py`, `d28dhaudit.py` |
+| [Budgeted repair](../hypotheses/traced-learning-from-partial-solutions.md#strict-repair-wins-the-short-tune-screen) | `d28di-results.json` | `d28digrid.py`, `d28didriver.py`, `d28dinative.hpp`, `d28dilive.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

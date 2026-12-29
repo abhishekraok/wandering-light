@@ -443,3 +443,76 @@ including all failures. Keep all VM limits.
   source exclusions before any dev comparison.
   No locked test. Prefix `d28di`,
   2026-12-29 Pacific.
+
+## Strict repair wins the short tune screen
+
+[Budgeted comparison](../reports/learning-value-20261221/limited-repair.png).
+**Take strict repair at 10k to excluded sources.**
+It gains 0.69 points over the 25% extension
+and 1.77 points on longer tasks, at 6.44% less
+CPU and 1.19% less elapsed. Earlier partial
+success helps here. Giving the same allowance
+to the cheapest contexts alone changed no answers.
+At 100k ordinary extension did better.
+
+| On training tune | 10k | 4+ | Wrong | 100k | 4+ | Wrong |
+|---|---:|---:|---:|---:|---:|---:|
+| Original | 71.82% | 61.06% | 15.81% | 74.91% | 67.26% | 17.87% |
+| Ordinary +25% | 72.16% | 61.06% | 15.81% | 75.60% | 69.03% | 17.53% |
+| Ordinary +50% | 72.51% | 61.06% | 16.84% | 75.60% | 69.03% | 17.53% |
+| Strict | 72.85% | 62.83% | 15.81% | 75.26% | 68.14% | 18.21% |
+| Flexible | 72.16% | 61.95% | 16.49% | 74.91% | 67.26% | 18.56% |
+| Strict then flexible | 72.51% | 62.83% | 16.15% | 74.91% | 67.26% | 18.21% |
+
+Strict added 7.29% attempts and 1.59% executions
+at 10k, 6.16% and 1.10% at 100k. Both versions
+of cheapest contexts matched original grades.
+Single warm timings. Every original answer
+survived, disabled reproduced every decision and
+work count, independent checks agreed. See
+`d28di-results.json`, `d28di.log`,
+`audit-d28di10000.json`, `audit-d28di100000.json`,
+`launch/d28digrid.py`, `launch/d28didriver.py`,
+`launch/d28dinative.hpp` and `launch/d28dilive.py`.
+2026-12-29 Pacific.
+
+## Before testing strict repair on excluded program sources
+
+Freeze the short comparison. Does retaining
+successful intermediate values still help
+when practice never saw the requests' sources?
+
+* Use the earlier source folds and their own
+  [100k practice fits](traced-fitting-search-prices.md)
+  from `d28aw`. Each arm pays for the same
+  archived practice run and fit per fold and
+  rotation. Repeat warm live deployment in
+  fresh processes, rotating order within each
+  fold. Charge all replays and ordinary grading
+  within search. Independent audit outside cost.
+* Compare strict at 10k with ordinary 10k,
+  +10%, +25%, +50% and double until covering
+  both median whole-job clocks. Include strict
+  repairs starting from the cheapest programs.
+  Also compare spending the extra work **only**
+  on the unanswered questions by rerunning
+  the original solver at the 25% higher limit.
+  Give this control optimistic credit for
+  reusing the previous search. Count actual
+  fresh reruns separately in an analysis, with
+  no claim of live savings from the estimate.
+  Freeze the cost decision before computing
+  differences. Check repeat parity, every old
+  answer, budget accounting and independent
+  grades.
+* Primary is strict against the first uniform
+  extension covering both clocks. Report at
+  least the 25% comparison as well. Require
+  at least half a point gained overall with
+  a positive lower 95% paired bound by source
+  and no loss at 4+ or against cheap contexts.
+  Check errors and all rotations. If this
+  misses, inspect how candidate selection and
+  the scan limit affect missed opportunities
+  before any more trials. No dev or locked
+  test. Prefix `d28dj`, 2026-12-29 Pacific.
