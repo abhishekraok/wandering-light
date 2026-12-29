@@ -51,3 +51,56 @@ to search.
   every solver comparison. No dev or test. Evidence under
   `checkpoints/learning-value-20261221/`, prefix `d28k`.
   2026-12-28 Pacific.
+
+## Asking about the ambiguous cases recovers all training labels
+
+On the archived practice, 3.09% of submissions had an
+unresolved execution. Other completed checks already ruled
+out some of those programs. This left **1.60%** of submissions
+requiring a decision. The ordinary verifier agreed with
+the archived labels on 100.00% of submissions. All matched
+the shown examples under that verifier.
+
+| Training rule | Recall of correct programs | Precision of admitted programs | Agreement with ordinary labels |
+|---|---:|---:|---:|
+| Trust any submission | 100.00% | 79.17% | 79.17% |
+| Accept only if every check completes and matches | 98.19% | 100.00% | 98.56% |
+| Accept unless a completed check disagrees | 100.00% | 99.79% | 99.83% |
+| Ask about ambiguous programs | 100.00% | 100.00% | 100.00% |
+| Ask about ambiguous pairs | 100.00% | 100.00% | 100.00% |
+
+Only 0.74% of pairs were unresolved, before skipping any
+rejected programs. The remaining uncertainty includes both
+good and bad submissions. This is empirical parity on one
+search distribution. A disagreement between two interpreters
+that both finish would be invisible to this rule.
+
+Evidence under `checkpoints/learning-value-20261221/` includes
+`d28k-provisional.json` recorded before regrading, the independent
+decisions in `d28k-results.json`, and `launch/d28k.py` and
+`launch/d28teacher.py`.
+
+## Before measuring the cost of obtaining the same experience
+
+* Repeat the complete verified practice and fit of a 96-function
+  library with the [current schedule](traced-refining-examples.md#the-verified-learner-keeps-6750-on-dev-at-lower-cost).
+  Use 100k attempts, practice only on the training pool outside
+  tune, and keep all returned programs, including rejected ones,
+  for independent regrading. The principal variant asks Python
+  only about pairs still needed for the shown or overall decision.
+  Compare to ordinary grading, to asking about whole programs,
+  and to just stopping ordinary execution at the first mismatch
+  for each decision. Every variant still checks shown pairs.
+* Rotate execution order across repeats and include startup,
+  interpretation, slow checks, loading and fitting. Use medians
+  of the sums of process CPU and elapsed per repeat. Outside
+  these clocks independently regrade **every** submission
+  with the ordinary verifier. Check identical programs, shown and
+  overall decisions, search work, vocabulary and weights across
+  all arms and against the original. Any discrepancies in labels
+  must be investigated as changes of training experience.
+* Predict at least 10% lower practice plus fit cost on both
+  clocks vs ordinary grading, with exact parity. Require 5%
+  on both and an advantage over simple early stopping for a
+  follow-up on how to use the savings. No changes to deployment,
+  no dev or test. Prefix `d28l`. 2026-12-28 Pacific.
