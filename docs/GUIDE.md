@@ -294,6 +294,15 @@ The objective and file format match the default
 `--optimizer lbfgs`. Individual rounded prices can
 differ.
 
+To try the [10% reserve](../hypotheses/traced-solving-inferred-questions.md#the-dev-gain-from-a-second-question-is-uncertain)
+after this fit, run from the `wandering-light` root on training tune.
+
+```bash
+fragment_run run "$train" "$out/reserve.json" --slice tune --attempts 100000 \
+  --lift --joins .1 --lazy --cache-calls --refine-joins --delay-by-type \
+  --model "$out/once-pcg.npz" --indexed --indexed-reserve 10
+```
+
 #### Repair a partial answer inside the same attempt limit
 
 [Strict repair](../hypotheses/traced-learning-from-partial-solutions.md#repair-transfers-to-excluded-sources-within-a-narrow-cost-margin)
@@ -1804,6 +1813,7 @@ for a historical replay.
 | [Test both orders and repetitions](../hypotheses/traced-testing-replacements.md#asking-about-both-orders-fixes-the-text-error) | `d28ep-results.json`, `d28ep-frozen.json` | `d28eplaw.py`, `d28epwitness.py`, `d28epgrid.py` |
 | [Learn a sequence from preceding outputs](../hypotheses/traced-learning-a-recurrence.md#extra-answers-ignored-the-previous-state) | `d28eq-frozen.json`, `d28eq-results.json`, `d28eq-where.json` | `d28eqloop.py`, `d28eqgrid.py`, `d28eqwhy.py` |
 | [Reserve 10% for an inferred question](../hypotheses/traced-solving-inferred-questions.md#a-small-reserve-pays-on-excluded-sources) | `d28es-screen.json`, `d28et-results.json`, `d28eta-sensitivity.json` | `d28esgrid.py`, `d28etgrid.py`, `d28etaudit.py` at `1a0a117c` |
+| [Indexed reserve on dev](../hypotheses/traced-solving-inferred-questions.md#the-dev-gain-from-a-second-question-is-uncertain) | `d28euc-checked.json`, `d28eu-results.json` | `d28eucheck.py`, `d28eugrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

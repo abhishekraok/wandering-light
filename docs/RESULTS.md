@@ -598,6 +598,15 @@ the savings on 110k left solves unchanged and
 increased wrong answers from 19.33% to 19.83%.
 [Figure](../reports/learning-value-20261221/dev-price-fit.png)
 
+[Reserving 10% on list requests](../hypotheses/traced-solving-inferred-questions.md#the-dev-gain-from-a-second-question-is-uncertain)
+for a filter or an indexed item after an ordinary
+miss reached **66.33%** at 100k versus **65.83%**
+for ordinary 105k. It used 0.82% less CPU and 0.96%
+less elapsed including practice. Wrong rose from
+19.67% to 19.83%. The solve gain of 0.50 points
+[−0.34, 1.38] is uncertain. Keep it optional.
+[Figure](../reports/learning-value-20261221/reserve-on-dev.png)
+
 [Learning when to accept an early answer](../hypotheses/traced-pricing-answers.md#the-predictor-saves-deployment-time-on-dev-and-preserves-the-same-successes)
 on a separate 200k dev comparison preserved the same
 67.00% successes while saving 12.08% CPU and 11.78%

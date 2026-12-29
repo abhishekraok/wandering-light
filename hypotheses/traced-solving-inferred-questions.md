@@ -385,3 +385,51 @@ questions.
   errors. Treat an uncertain gain as provisional.
   Leave the locked test closed. Prefix `d28eu`,
   2026-12-29 Pacific.
+
+## The dev gain from a second question is uncertain
+
+![Whole jobs on dev with the same learned policy](../reports/learning-value-20261221/reserve-on-dev.png)
+
+**Keep the 10% reserve optional.** It met the
+point estimates with 66.33% on reused traced dev
+against 65.83% at covered cost. The gain was
++0.50 points [−0.34, 1.38]. On 4+ it was
++0.67 [−0.95, 2.34]. Wrong answers rose by
+0.17 [−0.53, 0.93]. The source-paired 95%
+intervals are compatible with no difference.
+The default remains ordinary search.
+
+| Search after learning | Solved | 4+ | Wrong | 10% vs row, CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|
+| Ordinary 100k | 65.83% | 41.00% | 19.33% | +0.70% | +0.45% |
+| Ordinary 105k | 65.83% | 41.00% | 19.67% | −0.82% | −0.96% |
+| 50% at 100k | 66.17% | 41.67% | 20.17% | +0.93% | +0.90% |
+| 50% at 105k | 66.17% | 41.67% | 20.33% | −0.10% | +0.10% |
+| 50% at 110k | 66.17% | 41.67% | 20.33% | −0.88% | −0.87% |
+| 10% at 100k | 66.33% | 41.67% | 19.83% | reference | reference |
+
+* Ordinary 105k and 50% at 110k were the first
+  limits covering both medians. They covered
+  both in every rotation. Against ordinary 105k
+  we gained 0.83% and lost 0.33% of requests,
+  saving 4.94% of attempts. The lead over 50%
+  was 0.17 points [0.00, 0.53], with identical
+  accuracy on 4+. The price comparison includes
+  median practice and fit from the one-pass
+  study and median search with final grading
+  measured here. Warm builds throughout.
+* The [public switch](../docs/GUIDE.md#fit-action-prices-with-preconditioned-conjugate-gradients)
+  `--indexed --indexed-reserve 10` in
+  [the deployment command](../experiments/traced_fragments/run.py)
+  reproduced the screened choices on excluded
+  sources. The default with `--indexed` still
+  reserves 50%. Verified every recorded decision
+  across repeats apart from clock readings and
+  independently graded every submission. No
+  changes to practice, policy or locked test.
+* Under `checkpoints/learning-value-20261221/`
+  see `d28euc-checked.json`, `d28eu-frozen.json`,
+  `d28eu-results.json`, `d28ax0-pcg.npz`,
+  `d28ax-results.json`, `launch/d28eucheck.py`
+  and `launch/d28eugrid.py`. Code `ca31e1e4`.
+  2026-12-29 Pacific.
