@@ -216,3 +216,40 @@ Use the frozen tables and rules above.
   compilation and learning excluded. No timing,
   dev or test claim. Prefix `d28gx`.
   2026-12-29 Pacific.
+
+## Most of the skipped calls were cheap
+
+![Calls avoided and the fuel they would have consumed](../reports/learning-value-20261221/cost-of-the-skipped-calls.png)
+
+**Stop optimizing this order.** Choosing the
+most expensive independent columns to predict
+skipped 35.56% of the calls while avoiding
+only 10.50% of total direct fuel. Either
+of the simpler schedules came close. Choosing
+by the number of new answers saved 10.46%
+and asking for the cheapest remaining answer
+first saved 10.48%. Even the direct bank
+saved 10.04%. The gains miss both targets.
+
+The weighted choice reached the 10.57% fuel
+bound in training and the 10.50% bound with
+fresh costs. Both were tight in every argument
+signature. Training costs alone determined
+the schedule. Every inferred output matched
+including failures, without fallback. This
+guarantee concerns a fixed order per signature
+for the observed equations. It gives an upper
+bound on direct fuel avoided before paying
+for recombination and discovery. No end-to-end
+timing or transfer claim follows.
+
+The build cache rejected the instrumented
+filename before executing it. A normal build
+then measured fuel with the VM's existing
+counter. It reproduced all direct outputs of
+the ordinary evaluator. Registration
+`c15cb821`, `d28gx.log`, `d28gxplain.log`,
+`d28gx-frozen.json`, `d28gx-results.json`,
+`launch/d28gx.cpp`, `launch/d28gxrank.py`,
+`launch/d28gxcheck.py`. No dev or locked test.
+2026-12-29 Pacific.

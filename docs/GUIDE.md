@@ -1916,6 +1916,7 @@ for a historical replay.
 | [Choose a shared basis of program answers](../hypotheses/traced-sparse-sets-of-answers.md#two-features-save-more-calls-than-a-better-order) | `d28gu-results.json` | `d28guverify.py` |
 | [Charge for all labels while limiting calls](../hypotheses/traced-training-with-extra-functions.md#the-smaller-menu-leads-at-covered-cost-with-an-uncertain-gain) | `d28gt-results.json` | `d28gtgrid.py` |
 | [Bound skips by the rank of the learned equations](../hypotheses/traced-sparse-sets-of-answers.md#every-library-reaches-the-rank-bound) | `d28gw-results.json` | `d28gwbound.py` |
+| [Price teacher calls by VM fuel](../hypotheses/traced-sparse-sets-of-answers.md#most-of-the-skipped-calls-were-cheap) | `d28gx-results.json` | `d28gxcheck.py`, `d28gxrank.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
