@@ -1531,6 +1531,7 @@ for a historical replay.
 | [Randomized delays of learned functions](../hypotheses/traced-pricing-by-intervention.md#the-original-prices-already-separate-useful-functions-on-tune) | `d28aeffects.json`, `d28b-effects.json` | `d28agrid.py`, `d28feat.py`, `d28analysis.py`, `d28bgrid.py`, `d28read.py` |
 | [Evidence from paired examples](../hypotheses/traced-pairing-evidence.md#predicting-the-actions-better-did-not-improve-search) | `d28c-loss.json`, `d28d10-effects.json`, `d28d100-effects.json` | `d28cgrid.py`, `d28cf.py`, `d28basis.py`, `d28dentry.py`, `d28dgrid.py` |
 | [Learned operations inside loops](../hypotheses/traced-hidden-loop-results.md#the-benefit-of-filling-a-miss-comes-from-ordinary-operations) | `d28e-grade.json`, `d28f-grade.json`, `d28f-compare.json` | `d28e.py`, `d28f.py`, `d28eval.py`, `d28compare.py` |
+| [Remembering plausible readouts](../hypotheses/traced-hidden-loop-results.md#ordinary-search-wins-on-excluded-sources) | `d28g-results.json`, `d28h-results.json`, `d28i-results.json`, `d28j-results.json`, `d28j-audit.json` | `d28timed.py`, `d28igrid.py`, `d28jgrid.py`, `d28jread.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

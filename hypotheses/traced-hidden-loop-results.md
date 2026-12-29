@@ -334,3 +334,46 @@ See `d28i-results.json` and
   disagreement and transfer before changing the rule. A faster
   fallback is insufficient on its own. Prefix `d28j`.
   2026-12-28 Pacific.
+
+## Ordinary search wins on excluded sources
+
+![Solve rate against both clocks for the two ways of trying a continuation](../reports/learning-value-20261221/remember-continuations.png)
+
+**Retire the fallback.** Remembering which operations can
+still work cut 89.36% of the extra calls, 16.56% of total
+CPU and 15.65% of elapsed relative to recomputing in the same
+order. This held in every repeat. All variants returned the
+same expanded programs, preserved every earlier answer and
+passed independent grading. Yet ordinary search bought more
+solves with less time even at 15k.
+
+| Search after the same practice | Solved | Wrong | CPU seconds | Elapsed seconds |
+|---|---:|---:|---:|---:|
+| Ordinary 10k | 70.87% | 15.64% | 35.02 | 5.53 |
+| Add fallback, recompute | 71.41% | 15.88% | 47.95 | 7.39 |
+| Reuse, original order | 71.41% | 15.88% | 42.10 | 6.49 |
+| Reuse, cheaper inputs first | 71.41% | 15.88% | 40.01 | 6.23 |
+| Ordinary 15k | 72.19% | 16.22% | 39.19 | 6.06 |
+| Ordinary 17.5k | 72.67% | 16.17% | 40.81 | 6.26 |
+
+Compared to 10k the best implementation added 0.54 points
+[+0.24, +0.87]. Of the increase, 0.44 points came from
+loops and 0.10 from other expressions. Only 0.24 and 0.10
+points respectively were still unique relative to 17.5k.
+Against that first covering control the result reversed to
+**−1.27 points [−1.93, −0.63]** overall and −1.83
+[−3.31, −0.43] on 4+. Wrong fell by 0.29 points.
+Elapsed coverage was close, ranging from 2.50% in favor of
+reuse to 1.20% against. The loss to 15k survives this
+ambiguity. The tune screen had been inconclusive. Do not
+extrapolate its apparent gain to deployment.
+
+The less specific lesson is to price an extra inference
+operation against the marginal gain from the old ones. Its
+own redundancy can be high even if its output contributes
+little. No dev or locked test.
+
+Evidence in `checkpoints/learning-value-20261221/` includes
+`d28j-results.json` and `d28j-audit.json` from
+`launch/d28jgrid.py`, `launch/d28timed.py` and
+`launch/d28jread.py`. 2026-12-28 Pacific.

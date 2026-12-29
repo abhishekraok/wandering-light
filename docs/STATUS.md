@@ -156,6 +156,12 @@ solves. Look for supervision that distinguishes
 conflicting answers on new problems. Do not pay
 for extra randomized practice for this rule.
 
+[Pairing inputs and outputs](../hypotheses/traced-pairing-evidence.md#predicting-the-actions-better-did-not-improve-search)
+helped predict practice actions slightly and didn't improve
+search. [Remembering which continuations still work](../hypotheses/traced-hidden-loop-results.md#ordinary-search-wins-on-excluded-sources)
+removed 89.36% of fallback calls. Ordinary search still won
+72.67% to 71.41% on excluded sources. Skip that fallback.
+
 ### Reproducing the controls
 
 The [public commands](../hypotheses/traced-practice-horizon.md#guide-commands-reproduce-the-short-dev-results)
