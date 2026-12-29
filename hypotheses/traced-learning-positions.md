@@ -195,3 +195,99 @@ unary response at each step.
   learning, a length-only control and the
   original execution engine. No dev or
   locked test. Prefix `d28ft`. 2026-12-29 Pacific.
+
+## Short examples can teach longer layouts
+
+![Recovery through lengths 32 and 64 after learning on lengths through 8](../reports/learning-value-20261221/predicting-layouts.png)
+
+**Time the learned loops on stack and text.**
+Learning on lengths up to 8 added 4.49 points
+of sequence recovery on stack and 4.26 points
+on text. The improvement held on new checks to
+length 64. Every added proposal matched every
+checked answer. On Python numbers, a constant
+output after a short initial exception explained
+the entire improvement.
+
+| Sequence output | Prior through 32 | With fixed output | With simple loop | With full loop | Prior through 64 | With full loop through 64 |
+|---|---:|---:|---:|---:|---:|---:|
+| Stack | 50.00% | 50.00% | 52.56% | 54.49% | 46.79% | 51.28% |
+| Python numbers | 20.00% | 22.86% | 22.86% | 22.86% | 20.00% | 22.86% |
+| Python text | 51.77% | 51.77% | 53.19% | 56.03% | 51.77% | 56.03% |
+
+* One fitted loop takes the final five items
+  in their original order. Another starts at
+  the last input and wraps around to make a
+  rotation. The simple loop can only start at
+  one end and read directly towards the other.
+  A short initial table can handle exceptions
+  in either case. Once the model applies it
+  must match all remaining training layouts.
+* Alone the full model covered 28.21% of stack
+  programs and 26.24% of text through 32.
+  Through 64 these became 26.28% and 26.24%.
+  Missing teacher answers account for the drop
+  in stack recovery, including the drop in
+  the previous learner. On Python numbers
+  the full loop alone stayed at 11.43%.
+  As before, the earlier local or order learner
+  had priority in the combined test.
+* The training wrapper checked the length of
+  every query. The primary check replicated
+  every earlier control score. Fresh sequences,
+  variable repetitions and periodic inputs now
+  exercise every prefix through 64. This is
+  evidence of generalization to lengths within
+  the same alphabet. A finite test does not
+  guarantee equivalence.
+* Registration `92c72d23`. See `d28ft-frozen.json`,
+  `d28ft-results.json`, `launch/d28ftloop.py`,
+  `launch/d28ftfit.py` and `launch/d28ftscore.py`.
+  2026-12-29 Pacific.
+
+## Before paying for the loops
+
+* Offer the short learner to **all** sequence
+  teachers on stack and text, independently
+  of any earlier success label. Keep the
+  original on rejection. Compare the full
+  loop, the simple loop and the fixed output
+  after short exceptions to executing the
+  originals. Learn from scratch on every
+  rotation, with identical choice of programs
+  to the short learner. No earlier order or
+  local edit fit is needed for this test.
+* Direct execution shares the input across
+  all stack teachers in the [batched native
+  interpreter](traced-testing-replacements.md#shared-inputs-narrow-the-gain).
+  Keep the same bank for every fallback.
+  Use the typed Python executor on batches
+  and materialize ordinary output types.
+  Charge query execution, layout detection,
+  lookup construction and dispatch. Check
+  **every** materialized response including
+  refusals, preserving types. A mismatching
+  proposal invalidates that timing claim.
+  Time from in-memory programs to in-memory
+  answers. Exclude common imports, compilation,
+  generating the workload and the external
+  comparison. Use a separate process per cell.
+* Use fresh wide-alphabet sequences of length
+  16 in the [previous workload](traced-testing-replacements.md#the-saving-transfers-when-every-prefix-matters)
+  with answers after each symbol. Report
+  the first batch and the full run with eight
+  batches, plus a separate request for just
+  the final answer. Rotate all methods across
+  four seeds. Give CPU and elapsed medians
+  with discovery, and separate the cost of use.
+* Predict at least 5% savings on both clocks
+  in repeated stack use, and no reliable
+  saving for final answers. Require the
+  savings on each clock over the original
+  and over fixed output, complete agreement
+  and lower times in every rotation before
+  proposing a speedup. Prefer the simpler
+  loop if it passes and the full loop fails
+  to save another 2% on both clocks.
+  No traced dev or test. Prefix `d28fu`.
+  2026-12-29 Pacific.
