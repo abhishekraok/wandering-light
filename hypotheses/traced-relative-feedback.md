@@ -589,3 +589,53 @@ outputs and only to that method.
   with no loss at 4+ before considering dev.
   No locked test. Prefix `d28cr`.
   2026-12-29 Pacific.
+
+## The smoothing gain disappears on excluded sources
+
+**Keep the original fit.** The primary rule
+gained 0.02 points [−0.38, 0.43] averaged
+over both limits. At 4+ it lost 0.07 points
+[−0.85, 0.72]. Every softened policy lost
+some solves at 100k, and none reached the
+0.30-point mean threshold. Stop before a
+full timing or dev comparison.
+
+| Smoothing target and location | 10k solve | 4+ | Wrong | 100k solve | 4+ | Wrong |
+|---|---:|---:|---:|---:|---:|---:|
+| None | 70.87% | 53.65% | 15.64% | 75.74% | 61.52% | 17.29% |
+| Mean target, achieved goals | 71.12% | 53.79% | 15.49% | 75.55% | 61.24% | 17.44% |
+| Mean target, visible requests | 70.97% | 53.37% | 15.49% | 75.40% | 60.81% | 17.58% |
+| Verified prior on failures | 71.16% | 53.51% | 15.25% | 75.69% | 61.10% | 17.29% |
+| Mean target on successes | 71.21% | 53.65% | 15.34% | 75.69% | 60.96% | 17.39% |
+| Verified prior on successes | 71.21% | 53.65% | 15.34% | 75.69% | 60.96% | 17.39% |
+| Global scaling | 70.97% | 53.51% | 15.73% | 75.65% | 61.24% | 17.29% |
+
+**The target on successes cancels algebraically.**
+For a fixed intercept b and centered inputs x,
+adding the same target distribution q to every
+row adds a cross-entropy term with logits
+`b + xW`. Its only target-dependent part is
+`−Σᵢ qᵀ(b + xᵢW)`, constant in W because
+`Σᵢ xᵢ = 0`. Only the extra mass matters in
+this comparison. The maximum difference between
+the fitted weights for the two targets was below
+2 × 10⁻¹⁴. The decisions and attempts reproduced
+exactly. Treat these rows as a single control.
+The cancellation need not hold on failed rows
+because their mean input can differ.
+
+The achieved-goal rule needed 2.03% and 0.11%
+more attempts on shared successes. Summed search
+CPU changed by −1.06% and +2.08%, summed time
+by −0.67% and +2.06%. Single timings exclude
+training. Reproduced each complement's fitted
+weights and the reference 100k programs. Only
+training inputs from that complement supplied
+new examples. Independently regraded all
+submissions. Intervals pair by source across
+both caps.
+
+[Figure](../reports/learning-value-20261221/uncertainty-transfer.png).
+See `launch/d28crgrid.py`, `launch/d28cncore.py`,
+`d28cr-results.json` and `d28cr.log`.
+2026-12-29 Pacific.
