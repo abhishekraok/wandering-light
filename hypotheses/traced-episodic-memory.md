@@ -261,3 +261,47 @@ and adding functions solved 59.97%.
   `launch/near_answers.py`, `ma-replay.log`,
   `ma-results.json` and `launch/plot-parts-or-whole.py`.
   2026-12-26 Pacific.
+
+## Before reusing complete answers while collecting experience
+
+[Temporary prices](traced-feedback-and-discovery.md#before-letting-an-early-learner-change-the-cost-of-practice)
+share a prediction across problems. What if we could
+share the actual work instead? A whole solution that
+also works on a later problem could save its entire
+search. It is possible that only cheap solutions recur.
+
+* Use only verified practice in the existing `d28z`
+  jobs, before learning a library. Take generating
+  source groups in the same orders as the temporary
+  learner, holding out the current group. Track whether
+  a prior verified program is exactly the final program
+  for each practice request. Separately allow **any**
+  earlier verified program that passes the original
+  practice checks unmodified. Include previously unsolved
+  requests in this second diagnostic. Also measure
+  freezing the set after the opening 25% of groups and
+  sharing at the usual doubling boundaries. Do not use
+  source identity to choose an answer.
+* Replay only between training requests. Check earlier
+  programs in batches on one shown pair using the bounded
+  VM, pass unknowns through, and replay actual candidates
+  with the independent grader. Check every known exact
+  match, including the identity program if present.
+  Report unresolved checks. No claim of a proof of
+  equivalence for all inputs. Random order is shared
+  within each source group and repeated orders measure
+  the same base traces.
+* Report share of practice solved by reuse, CPU and
+  attempts it could displace, outcomes on expensive
+  requests past 20k and additional coverage in points.
+  This is an optimistic projection that keeps the
+  original future programs, charges no retrieval and
+  assumes immediate acceptance of a valid substitute.
+  Replacing a path with the exact same path preserves
+  the history. Substitution can change it. Expect the share of requests to be at least
+  double the share of CPU. Advance to paid practice if
+  either a schedule with at most three updates saves
+  10% of CPU in this projection or rescues 2 points
+  of all requests. Otherwise use prices for generalization.
+  No later deployment, dev or test. Prefix `d28ag`.
+  2026-12-28 Pacific.
