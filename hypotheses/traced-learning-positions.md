@@ -399,3 +399,56 @@ the two ends and simple order statistics.
   Report coverage beyond the singleton method.
   No dev or test access. Prefix `d28fw`.
   2026-12-29 Pacific.
+
+## Before separating running out of work from getting a wrong answer
+
+The ongoing comparison with singleton
+demonstrations found a discrepancy in the later
+inventory. The short loop gave an answer on
+lengths 15 and 16 where the native teacher
+declined. Spot checks with the ordinary
+[stack interpreter](../wandering_light/stack_pbe.py)
+agreed with the learner, charging over the
+[short interpreter](../experiments/learned_words/vm.hpp)
+limit. A similar issue arose [on a longer
+input](traced-testing-replacements.md#new-programs-allow-fewer-replacements).
+The mismatch still counts against substitution.
+Ask what the learner actually computed.
+
+* Reconstruct the full learner on each stack
+  sequence collection using only original queries
+  up to length 8. Freeze each layout and tested
+  response before comparison. Repeat every timed
+  query where an installed loop differed and
+  the independent length 32 checks. Use the
+  standard interpreter to check every missing
+  native answer on those loops. On a fresh
+  panel also check all the prefixes to 64 on
+  which the fast interpreter declines. Include
+  random inputs, constant inputs, alternating
+  pairs and longer runs of a symbol. Keep a
+  separate check for changed answers where the
+  native interpreter did respond.
+* Report the share of proposed programs affected
+  as well as the conditional agreement on refused
+  queries. Separate missing responses due to the
+  fast fuel allowance from missing outputs on
+  the ordinary interpreter. Describe the recovered
+  functions. Predict that more than 95% of these
+  refused invocations have a matching full answer
+  on each inventory. Stop any claim of extrapolation
+  on a rule with an actual disagreement or
+  unresolved replay. No change to grading.
+* As a separate operational question, allow a
+  final validation query at the maximum intended
+  length before installing a learned loop. Use
+  an alternating sequence of the extremes of
+  the small alphabet. If that fails, use the
+  original for the entire workload. Compare
+  with no such check on the same proposals for
+  each horizon. Report lost usable rules and
+  whether **all** decisions match. Only time it
+  if there are no differences on the original
+  job and the timing comparison with singleton
+  learning could still change a decision.
+  Prefix `d28fx`. No dev or test. 2026-12-29 Pacific.
