@@ -227,8 +227,11 @@ initial dictionary. Keep the original practice guide.
 [Pricing each operation by its observed work](../hypotheses/traced-pricing-execution.md#paying-attention-to-execution-saves-time-and-loses-longer-solutions)
 cut deployment CPU by 15.40% but lost 1.12 points
 at 4+. Ordering those costs by code length did
-at least as well on time. Check [whether costs are
-predictable for a particular request](../hypotheses/traced-pricing-execution.md#before-predicting-how-the-price-of-an-action-changes-with-the-request).
+at least as well on time. [Predicting execution
+cost from the request](../hypotheses/traced-pricing-execution.md#a-better-estimate-of-cost-still-loses-longer-solutions)
+reduced forecast error by 31.98%. Penalizing only
+unusually expensive actions saved 3.67% CPU and
+lost 0.42 points at 4+. Keep the original model.
 
 [Learning cheaper implementations by example](../hypotheses/traced-learning-rewrites.md#a-fresh-panel-misses-errors-that-new-callers-expose)
 found arithmetic shortcuts. All substitutions passed

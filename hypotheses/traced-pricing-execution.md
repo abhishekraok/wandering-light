@@ -218,3 +218,44 @@ computes the full features. Reuse them.
   excluded training groups. Further claims require
   the comparison with appropriate simpler alternatives.
   No tune, dev or test. Prefix `d28aq`. 2026-12-29 Pacific.
+
+## A better estimate of cost still loses longer solutions
+
+![Predicting and pricing execution work](../reports/learning-value-20261221/conditional-work.png)
+
+The full request helped the forecast but using it
+to adjust every cost lost **1.54 points** on 4+
+[−2.97, −0.14]. Using just the predicted deviation
+from a typical request reduced that loss to 0.42
+[−1.27, 0.41] and saved only 3.67% CPU. Neither met
+the joint target. Keep the original action model.
+
+| Adjustment, 200k | Solved | 4+ | Wrong | CPU saved | Elapsed saved |
+|---|---:|---:|---:|---:|---:|
+| None | 76.42% | 62.92% | 18.07% | — | — |
+| Action average | 76.38% | 61.80% | 17.83% | 17.12% | 16.45% |
+| Order by code length | 76.33% | 62.22% | 17.97% | 16.13% | 15.24% |
+| Average and full request | 76.18% | 61.38% | 18.02% | 18.14% | 17.57% |
+| Average and request length | 76.47% | 61.94% | 17.73% | 16.26% | 15.54% |
+| Change with full request only | 76.38% | 62.50% | 18.07% | 3.67% | 3.07% |
+| Change with request length only | 76.23% | 62.36% | 18.22% | 2.73% | 2.26% |
+| Reverse full change alone | 76.33% | 62.22% | 18.12% | −1.69% | −1.68% |
+
+The deviation by itself changed 17.85% of integer
+prices on average across folds. Compared with the
+fixed action averages it saved fewer executions
+(3.57% versus 19.69%). Moving work away from
+expensive calls may leave the solver unable to make
+progress on requests that need just those calls.
+Predicting *where a costly action will help* remains
+open. No basis for changing search on dev.
+
+One warm order per split on excluded training
+groups. Timing covers deployment and grading alone.
+The original policies matched the previous searches.
+All price and grade audits passed. A preliminary
+inspection could not save provenance until the
+shell wrapper existed. It was repeated before
+timing. See `d28aqpre.log`, `d28aqprecheck-inspect.json`,
+`d28aq-results.json`, `d28aq.log`, `launch/d28aqgrid.py`
+and `launch/d28aqentry.py`. 2026-12-29 Pacific.
