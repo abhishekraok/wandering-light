@@ -1,3 +1,4 @@
+import sys
 from types import SimpleNamespace
 
 import pytest
@@ -198,7 +199,12 @@ def test_replay_shortens_only_a_later_safety_alarm(monkeypatch, remaining, expec
 
 
 @pytest.mark.parametrize("timed", [False, True])
-def test_runner_charges_the_direct_and_nested_search(monkeypatch, timed):
+@pytest.mark.parametrize(
+    ("reserve", "first"), [(None, 50), (10, 90), (50, 50), (99, 1)]
+)
+def test_runner_charges_the_direct_and_nested_search(
+    monkeypatch, timed, reserve, first
+):
     from experiments.traced_fragments import run
 
     task = SimpleNamespace(
@@ -218,6 +224,9 @@ def test_runner_charges_the_direct_and_nested_search(monkeypatch, timed):
         indexed=True,
     )
 
+    if reserve is not None:
+        config.indexed_reserve = reserve
+
     def miss(attempts):
         return {
             "program": None,
@@ -230,7 +239,7 @@ def test_runner_charges_the_direct_and_nested_search(monkeypatch, timed):
         }
 
     def direct(xs, ys, *, attempts, **kwargs):
-        assert attempts == 50
+        assert attempts == first
         if timed:
             assert kwargs["seconds"] == pytest.approx(0.045)
             assert kwargs["forward_fraction"] == 0.9
@@ -243,7 +252,7 @@ def test_runner_charges_the_direct_and_nested_search(monkeypatch, timed):
             assert deadline == pytest.approx(10.1)
         else:
             assert deadline is None
-        assert attempts == 51
+        assert attempts == config.attempts - first
         return miss(attempts)
 
     if timed:
@@ -258,4 +267,22 @@ def test_runner_charges_the_direct_and_nested_search(monkeypatch, timed):
     assert row["executions"] == 202
     assert row["join_attempts"] == 6
     assert row["retained"] == 8
-    assert row["indexed_attempts"] == 51
+    assert row["indexed_attempts"] == config.attempts - first
+
+
+@pytest.mark.parametrize(
+    "flags",
+    [
+        ["--indexed-reserve", "10"],
+        ["--indexed", "--indexed-reserve", "0"],
+        ["--indexed", "--indexed-reserve", "100"],
+    ],
+)
+def test_reserve_needs_indexed_and_a_valid_percent(monkeypatch, capsys, flags):
+    from experiments.traced_fragments import run
+
+    args = ["run", "data", "out", "--slice", "tune", "--attempts", "100", *flags]
+    monkeypatch.setattr(sys, "argv", args)
+    with pytest.raises(SystemExit):
+        run.main()
+    assert "--indexed-reserve requires" in capsys.readouterr().err

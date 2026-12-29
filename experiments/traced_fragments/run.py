@@ -198,7 +198,10 @@ def solve_one(task):
                 "attempts": 0,
                 "executions": 0,
             }
-        direct = CONFIG.attempts // 2 if decompose else CONFIG.attempts
+        direct = CONFIG.attempts
+        if decompose:
+            reserve = getattr(CONFIG, "indexed_reserve", 50)
+            direct = max(1, direct * (100 - reserve) // 100)
         if getattr(CONFIG, "counterexamples", False):
             row.update(
                 solve_with_counterexamples(
@@ -580,7 +583,15 @@ def main():
     parser.add_argument(
         "--indexed",
         action="store_true",
-        help="give list-valued goals half the attempts for inferred loop bodies",
+        help="reserve attempts on list-valued goals for inferred loop bodies",
+    )
+    parser.add_argument(
+        "--indexed-reserve",
+        type=int,
+        metavar="PERCENT",
+        default=argparse.SUPPRESS,
+        help="reserve 1-99%% of attempts with --indexed (default 50%%). "
+        "The split of --solve-ms stays equal.",
     )
     parser.add_argument("--lift", action="store_true")
     parser.add_argument(
@@ -815,6 +826,12 @@ def main():
         parser.error("--solve-ms requires 1-119999 milliseconds and --fits 1")
     if args.lazy and (args.fits != 1 or args.trace or args.effect):
         parser.error("--lazy requires first-fit search without effects or trace")
+    if hasattr(args, "indexed_reserve") and (
+        not args.indexed or not 1 <= args.indexed_reserve <= 99
+    ):
+        parser.error(
+            "--indexed-reserve requires --indexed and a percentage from 1 to 99"
+        )
     if args.indexed and (args.attempts < 2 or args.fits != 1 or args.trace):
         parser.error(
             "--indexed needs a first-fit attempt budget of at least two, without a trace"

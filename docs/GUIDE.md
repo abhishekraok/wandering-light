@@ -146,12 +146,16 @@ the first block with one of the options below, keeping `--lift --joins .1`.
 | `--attempts 10000` | Reproducible short search without a clock. Try 15k fixed for the larger control. |
 | `--attempts 50000` | Primary equal-work comparison. |
 | `--attempts 100000 --indexed` | Reserve half the attempts on list outputs to infer a filter or an indexed map. |
+| `--attempts 100000 --indexed --indexed-reserve 10` | Allocate 90% to ordinary search and 10% to the [second question](../hypotheses/traced-solving-inferred-questions.md#a-small-reserve-pays-on-excluded-sources). |
 | `--attempts 1000000 --indexed` | Same decomposition with more search. |
 | `--attempts 1000000 --solve-ms 1500 --timed-joins --indexed` | Share the deadline with the list subproblems. |
 
 With `--indexed`, tasks with list answers reserve half the attempts
-for a second search if the first fails. With a clock, the first
-search also gets half the time left after pricing. The second uses
+by default for a second search if the first fails. Set
+`--indexed-reserve` to a whole percentage from 1 to 99 to change
+the share. The reserve rounds up, leaving at least one direct
+attempt. With a clock, the first search always gets half the time
+left after pricing, independent of the attempt split. The second uses
 the remaining time to infer a filter or a length and indexed item.
 It must assemble a single mark-28 program and replay it on all shown
 inputs before returning. The outer clock includes this work. Other
