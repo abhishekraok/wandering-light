@@ -74,3 +74,107 @@ another even if the learner rarely uses the latter.
   finite checks as empirical. Evidence under
   `checkpoints/learning-value-20261221/`, prefix
   `d28ed`. 2026-12-29 Pacific.
+
+## Competing models expose counting errors but share a blind spot
+
+![Testing substitutions on every teacher](../reports/learning-value-20261221/competing-replacements.png)
+
+**Keep the old programs.** Asking about disagreements
+raised precision on text from 85.84% to 88.59% and on
+stack from 97.55% to 99.08%. Even the latter misses
+the criterion for installing these replacements. These
+percentages compare procedures found by search with
+their proposed replacements. They measure agreement
+with the program, irrespective of whether it originally
+solved a synthesis task.
+
+| Domain | Active recovery | Random recovery | Repeat recovery | Random with addition preferred | Questions | Symbols |
+|---|---:|---:|---:|---:|---:|---:|
+| Python text | 36.59% | 35.45% | 35.45% | 35.93% | 2.67% | 3.79% |
+| Python numbers | 22.96% | 22.96% | 22.96% | 22.96% | 1.82% | 2.03% |
+| Stack | 38.57% | 37.98% | 37.98% | 38.57% | 2.34% | 3.05% |
+
+Recovery includes every teacher. The cost columns
+compare active testing with querying every singleton
+and pair. Means over shuffles of the same population.
+Addition first matched active testing on stack and
+closed part of the gap on text. With active testing
+changing priority after the checks had no effect.
+
+* On text the learner retained 100% of the previous
+  correct replacements and repaired 40.00% of
+  previous failures. On stack it retained and
+  repaired 100% of the corresponding groups. The
+  wider library made additional mistakes. The new
+  recoveries outside the old offers were 28.78%
+  of text teachers, 5.61% on numbers and 33.57%
+  on stack.
+* **The test lengths mattered.** The old panel
+  used lengths 1, 2 and 16. A procedure counting
+  the set bits of its input length returns one on
+  every test, then two at length 3. On numbers all
+  remaining active failures involved length. On
+  text 62.07% of failures first appeared beyond
+  pairs. The pair failures included counters plus
+  an offset. Neither addition of singleton responses
+  nor a priority rule can reproduce these in general.
+* On stack all remaining failures included missing
+  teacher answers. The audit counts these as
+  failures too. No finite panel certifies equivalence.
+
+Rebuilt replacements from frozen decisions and
+checked every ordered pair and fresh prefix panels.
+See `d28ed-frozen.json`, `d28ed-results.json`,
+`launch/d28edgrid.py`, `launch/d28edlaw.py` and
+`launch/wxsbase.py`. 2026-12-29 Pacific.
+
+## Before changing the lengths and the competing programs
+
+Two different things went wrong. Some teachers had no
+correct replacement in the proposed class. Others
+never saw a question that could refute **any** of the
+contenders. Test these explanations separately on
+the same inventory, then repeat on fresh training
+orders and fresh checks. A fix motivated by observed
+failures is a diagnostic on this inventory.
+
+* For integer outputs, learn which constant to
+  subtract when combining singleton answers. For
+  example if combining the responses to x and y
+  gives their sum minus c, try adding the responses
+  to a whole stream and subtracting c for every
+  item after the first. Infer c from the first paid
+  pair. Require consistency on all observations.
+  Prefer the old rule on a tie. Keep the older
+  order learner, including refusals.
+* Separately replace the length 16 checks with one
+  random sequence at every length from 2 to 32,
+  omitting 15 to keep their total symbol budget at
+  512. Use the same singletons, random pairs and
+  checks for every method up to this point. Compare
+  to spending those symbols on independently random
+  lengths bounded by 32. Measure actual counts after
+  deduplication. Also try using the reserved pair
+  queries to repeat items with uncommon singleton
+  answers first. Do not choose a test by inspecting
+  the teacher's implementation.
+* Cross the extra contender with the length change.
+  Use the same first training seed to check original
+  proposal parity, plus new seeds. Freeze the chosen
+  procedures before testing. Retain the earlier audit
+  for diagnosis. For confirmation add new random,
+  repeated, and alternating sequences, testing all
+  prefixes through 32. Test a longer panel through
+  64 separately to expose sensitivity to resource
+  bounds. Report teacher failures apart from value
+  mismatches, keeping both in the denominator.
+* Expect length variation to remove the remaining
+  numeric errors and the extra model to recover the
+  offset counters on text. For a live cost test
+  require 100% precision on every draw through 32
+  and at least 10% confirmed coverage per domain.
+  Prefer the simplest tested rule meeting these
+  conditions. Compare active against random and
+  repetition before attributing value to disagreement.
+  No dev or locked test. Prefix `d28ek`.
+  2026-12-29 Pacific.

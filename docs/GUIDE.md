@@ -1788,6 +1788,7 @@ for a historical replay.
 | [Spend the savings from cheaper three-stage learning](../hypotheses/traced-revising-practice.md#what-faster-training-buys-on-traced-dev) | `d28eb-frozen.json`, `d28eb-results.json`, `d28ebr-results.json` | `d28ebreuse.py`, `d28ebgrid.py`, `d28dytrain.py`, `d28dzcore.py` |
 | [Late price adjustment](../hypotheses/traced-pricing-remaining-work.md#better-late-predictions-did-not-buy-solves) and [old solutions at current prices](../hypotheses/traced-pricing-remaining-work.md#repricing-old-programs-helps-predict-a-different-search) | `d28ec-frozen.json`, `d28ec-results.json`, `d28ei-results.json` | `d28ecgrid.py`, `d28ecdriver.py`, `d28eigrid.py` |
 | [Where the late prediction gains arise](../hypotheses/traced-pricing-remaining-work.md#the-forecast-mostly-helps-on-questions-already-solved) | `d28ej-results.json` | `d28ejgrid.py` |
+| [Generate tests by comparing replacements](../hypotheses/traced-testing-replacements.md#competing-models-expose-counting-errors-but-share-a-blind-spot) | `d28ed-frozen.json`, `d28ed-results.json` | `d28edgrid.py`, `d28edlaw.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
