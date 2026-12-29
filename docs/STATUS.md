@@ -308,8 +308,12 @@ already saved 53.31% of file bytes and preserved
 99.98% of prices. [Matching precision](../hypotheses/traced-learning-a-basis.md#less-fitting-work-at-equal-precision-survives-the-timing-repeats)
 saved 27.97% of file bytes, 15.29% fit CPU and
 0.73% of complete CPU. The extra 5% search did
-not fit against dense half. [Check both dev
-limits](../hypotheses/traced-learning-a-basis.md#before-checking-the-compact-policy-on-traced-dev).
+not fit against dense half. [On dev](../hypotheses/traced-learning-a-basis.md#a-smaller-policy-on-traced-dev-takes-less-time-to-fit-and-more-cpu-overall)
+the compact model reached 65.67% and 68.00%.
+At 400k it beat input PCA by 1.33 points but
+the difference against full is inconclusive.
+It used more CPU than dense half at both caps.
+Keep the full model.
 [Early compression](../hypotheses/traced-learning-a-basis.md#choosing-the-basis-early-loses-predictive-information)
 during online learning cost 6.82% in action loss.
 Round the full statistics first when memory is
@@ -327,8 +331,14 @@ overall loss unchanged. On stack a [perfect
 choice between the models](../hypotheses/traced-selecting-a-policy.md#confidence-does-not-resolve-the-disagreements)
 could gain 1.07 points. Of that, 86.36% requires
 replacing an apparent solution. Neither entropy
-nor stability chose reliably. Revisit judgments
-on conflicting answers from a shared search.
+nor stability chose reliably. [Judging steps
+from final outcomes](../hypotheses/traced-credit-from-outcomes.md#choosing-by-step-probabilities-loses-solutions)
+reduced solves from 75.69% to 73.21%. Among
+[actual repairs](../hypotheses/traced-credit-from-outcomes.md#the-estimated-step-risks-miss-the-sites-of-later-repairs)
+the inferred risk rarely identified the changed
+step. [Separate position from credit](../hypotheses/traced-credit-from-outcomes.md#before-removing-the-advantage-of-earlier-execution)
+before interpreting the apparent value of
+earlier steps.
 
 **Keep the learned prices as the control.** On
 [training tune](../hypotheses/traced-pricing-by-intervention.md#the-original-prices-already-separate-useful-functions-on-tune),

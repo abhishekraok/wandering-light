@@ -141,3 +141,155 @@ not new alternatives chosen by our verifier.
   a program, or that the marked operation was
   the underlying mistake. Prefix `d28br`.
   2026-12-29 Pacific.
+
+## Choosing by step probabilities loses solutions
+
+**Keep the first fit.** The product model
+preferred a correct program to a wrong one
+59.45% of the time within a disagreement. The
+order of discovery alone got 63.18%. Choosing
+by the product reduced solves by 2.48 points
+[−3.46, −1.54] on excluded sources. These are
+first choices among the archived fits from a
+single search at 50k, within 4096 additional
+attempts. No extra compute was charged for the
+verifier, the alternative answers or training.
+
+| Rule | Within-request preference | Solve | 4+ | Wrong | Solve on tune |
+|---|---:|---:|---:|---:|---:|
+| First | 63.18% | 75.69% | 60.96% | 16.46% | 73.88% |
+| Lowest price | 62.60% | 75.69% | 60.96% | 16.46% | 73.88% |
+| Shortest expanded path | 64.48% | 75.26% | 60.53% | 16.90% | 71.82% |
+| Product of step probabilities | 59.45% | 73.21% | 59.27% | 18.95% | 71.82% |
+| Sum then classify | 60.48% | 72.43% | 59.27% | 19.73% | 70.79% |
+| Mean then classify | 58.31% | 71.70% | 58.29% | 20.46% | 70.45% |
+| Product without names | 62.43% | 74.62% | 59.55% | 17.54% | 71.13% |
+| Product without values | 61.72% | 74.38% | 59.83% | 17.78% | 72.85% |
+| Shuffled outcomes | 55.39% | 72.58% | 58.01% | 19.58% | 68.73% |
+| Perfect selection | | 79.44% | | | 78.35% |
+
+* The product beat summation by 0.78 points
+  [−0.24, 1.81] but lost to withholding values
+  by 1.17 [0.29, 2.07]. Shuffling outcomes cost
+  0.63 [−0.49, 1.82]. With just 512 additional
+  attempts the product gave 75.26% vs 75.69%
+  for first. Withholding names got 75.74% and
+  lower 4+. No method advances to live use.
+* The feature worker received only displayed
+  pairs and expanded paths indexed for matching
+  to labels later. Ordinary execution reproduced
+  the answers at every path endpoint. Inputs
+  to the verifier and to the earlier search
+  teacher excluded the evaluated source group.
+  Other folds share training data. We used
+  the source groups to pair requests. Neither
+  model learned on tune. The tune replication
+  is a previously used training split.
+* We checked directional derivatives and
+  repeated the optimizer with a larger limit
+  because the sum model's gradient was still
+  measurable. Every solve rate on the exclusions
+  matched. On tune only the shuffled control
+  moved, to 69.07% with the longer window and
+  70.10% with the shorter one. No effect on
+  the decision.
+
+[Figure](../reports/learning-value-20261221/outcome-and-location.png).
+In `checkpoints/learning-value-20261221/` see
+`launch/d28bqgrid.py`, `launch/d28bqprep.py`,
+`launch/d28bqobs.py`, `launch/d28bqfit.py`,
+`launch/d28bqcheck.py`, `d28bq-data.json`,
+`d28bq-paths.jsonl.gz`, `d28bq-features.npz`,
+`d28bq-results.json`, `d28bq-check-results.json`
+and `d28bq.log`. 2026-12-29 Pacific.
+
+## The estimated step risks miss the sites of later repairs
+
+**Do not use the learned risk to localize repairs.**
+Only 35.95% of first rejections and 39.87% of
+last rejections with a repair had both changed
+and retained steps in the aligned context. The
+product model put the changed site first in
+23.64% and 22.95% of these cases, against 40.40%
+and 40.52% for uniform choice among aligned sites.
+For the table below, compare one changed site
+to one retained site in the same program with
+ties worth half.
+
+| Prefer this site | First rejection | Last rejection |
+|---|---:|---:|
+| Larger learned risk | 39.00% | 35.41% |
+| Hide operation names | 40.06% | 37.60% |
+| Hide values | 24.85% | 26.12% |
+| Shuffled outcomes | 28.33% | 28.83% |
+| Leaf | 66.88% | 61.87% |
+| Final operation | 18.80% | 19.34% |
+| Earlier in execution | 84.88% | 84.32% |
+
+* Compared with hiding values or shuffling
+  outcomes, the first-rejection differences
+  were +14.15 [2.01, 26.45] and +10.67 [0.26,
+  21.37] points. Neither survived clearly on the
+  last rejection. Across all first rejections
+  with a repair, the model rated a changed step
+  riskier than its replacement 53.81% of the
+  time. It rated the rejected **program** riskier
+  than the corrected one only 37.91% of the time.
+  A preference for shorter programs could easily
+  hurt when repair means adding a missing step.
+* Earlier steps have an advantage by construction.
+  The alignment stops at a difference. Retained
+  ancestors execute after those children. The
+  earliest-step number cannot be read as evidence
+  that earliest steps cause most errors.
+* We used only the original examples to score
+  the archived repairs. The old teacher had
+  learned from the mining set including these
+  sources. The risk model trained without each
+  scored group. This test conditions on how
+  that teacher repairs programs. The first
+  reader assumed the search and fitted word
+  lists matched exactly. Search also enabled
+  lifted operations. We verified every learned
+  definition against the checkpoint, checked
+  the expanded search vocabulary and replayed
+  every path after correcting the reader.
+
+[Figure](../reports/learning-value-20261221/outcome-and-location.png).
+See `launch/d28brgrid.py`, `launch/d28brfix.py`,
+`d28br.log`, `d28brfix.log` and `d28br-results.json`
+beside the preceding results. 2026-12-29 Pacific.
+
+## Before removing the advantage of earlier execution
+
+Does the step signal survive comparing only
+positions that could **both** have changed?
+Use the same repairs and frozen risk models.
+Keep the same top-down alignment. Directly
+compare children of the same retained parent
+when one child's operation changed and another
+was retained. This removes ancestor comparisons.
+Also compare positions of equal depth in the
+old expression, and all pairs in which neither
+position is an ancestor of the other. Average
+ties at half and give each eligible repair equal
+weight. Report eligibility before interpreting
+a preference, separately for first and last
+rejections.
+
+Check the learned risk, the value and name
+ablations, shuffling labels, leaves, and both
+orders of execution. Randomizing the order
+of independent siblings in a postorder walk
+should in expectation give 50% on these
+comparisons. Check this exactly by reversing
+sibling order and by checking reachability
+along every pair of positions. Expect the
+earlier-step preference to fall by at least
+20 points among siblings. For a localization
+claim require a preference of at least 60%
+for the risk model with a positive lower bound
+over chance and the ablations on both rejection
+types. Report source-paired 95% intervals.
+Do not try to fit a rule on this diagnostic.
+Prefix `d28bs`. 2026-12-29 Pacific.

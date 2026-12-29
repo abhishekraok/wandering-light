@@ -1621,6 +1621,9 @@ for a historical replay.
 | [Precision and total cost](../hypotheses/traced-learning-a-basis.md#less-fitting-work-at-equal-precision-survives-the-timing-repeats) | `d28bm-frozen.json`, `d28bm-results.json` | `d28bmgrid.py`, `d28bmentry.py`, `d28bmentry.sh` |
 | [Choosing a policy](../hypotheses/traced-selecting-a-policy.md#confidence-does-not-resolve-the-disagreements) | `d28bn-results.json` | `d28bngrid.py` |
 | [A learned feature metric](../hypotheses/traced-learning-a-basis.md#a-soft-preference-helps-new-actions-alone) | `d28bo-results.json` | `d28bogrid.py`, `d28bocore.py` |
+| [Compact solver on traced dev](../hypotheses/traced-learning-a-basis.md#a-smaller-policy-on-traced-dev-takes-less-time-to-fit-and-more-cpu-overall) | `d28bp-frozen.json`, `d28bp-results.json` | `d28bpgrid.py`, `d28bmentry.py`, `d28bmentry.sh` |
+| [Step credit from final outcomes](../hypotheses/traced-credit-from-outcomes.md#choosing-by-step-probabilities-loses-solutions) | `d28bq-results.json`, `d28bq-check-results.json` | `d28bqgrid.py`, `d28bqprep.py`, `d28bqobs.py`, `d28bqfit.py`, `d28bqcheck.py` |
+| [Localizing actual repairs](../hypotheses/traced-credit-from-outcomes.md#the-estimated-step-risks-miss-the-sites-of-later-repairs) | `d28br-results.json` | `d28brfix.py`, `d28bqobs.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

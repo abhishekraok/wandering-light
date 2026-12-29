@@ -983,3 +983,66 @@ See `launch/d28bocore.py`, `launch/d28bogrid.py`,
 `d28bo-results.json` and `d28bo.log` in
 `checkpoints/learning-value-20261221/`.
 2026-12-29 Pacific.
+
+## A smaller policy on traced dev takes less time to fit and more CPU overall
+
+**Keep the full policy.** The learned rank 32
+basis improved on compressing the inputs alone
+at 400k. The difference from the full policy was
+uncertain at both limits, and the compact version
+needed slightly more CPU. No improvement at
+fixed compute established here.
+
+| Traced dev | Solve | 4+ | Wrong | Whole CPU change | Elapsed change |
+|---|---:|---:|---:|---:|---:|
+| 100k dense half | 65.83% | 41.00% | 19.33% | 0.00% | 0.00% |
+| Across requests | 65.67% | 40.67% | 19.67% | +0.30% | −1.11% |
+| Keep self terms | 65.17% | 40.00% | 19.67% | +0.11% | −1.13% |
+| Input PCA | 64.83% | 39.67% | 20.33% | +1.53% | −0.21% |
+| 400k dense half | 67.50% | 43.67% | 22.33% | 0.00% | 0.00% |
+| Across requests | 68.00% | 44.33% | 21.33% | +0.52% | −0.44% |
+| Keep self terms | 67.33% | 43.00% | 21.83% | +0.92% | −0.88% |
+| Input PCA | 66.67% | 42.33% | 22.83% | +3.10% | +1.37% |
+
+* At 100k the solve difference against dense
+  was −0.17 points [−1.56, 1.16]. At 400k it
+  was +0.50 [−0.84, 1.82]. Wrong changed by
+  −1.00 [−2.50, 0.51] at 400k. The compact
+  version gave the same program or abstention
+  as the original on 83.83% and 84.67% at the
+  respective limits. Saving dense weights in
+  half precision preserved every submission
+  and grade. Attempts matched on 98.67% and
+  98.50% of requests.
+* At 400k the gain over PCA was 1.33 points
+  [0.16, 2.65], with higher 4+ and both costs
+  lower in every order. At 100k the difference
+  was +0.83 [−0.34, 1.99]. Both comparisons
+  against keeping self terms include zero.
+  These are unadjusted intervals by source on
+  reused dev. This is limited evidence for the
+  utility of the action traces under compression.
+* Against dense half, the per-request model saved
+  30.04% of file bytes, 73.25% of decoded weight
+  bytes, 12.99% of fit CPU and 13.31% of fit
+  elapsed. Deployment alone cost 1.55% more CPU
+  at 100k and 1.00% more at 400k. Even against
+  the original dense double, the complete job
+  used 0.06% and 0.85% more median CPU at the
+  two respective limits. CPU differences were
+  small and varied by order. Neither dense
+  comparison paid for extra search on both
+  clocks. Keep the simpler full public fit.
+* The double control matched the original
+  weights and both deployments. The runs
+  matched across orders and passed independent
+  grading. Common practice was charged from
+  the corresponding public repetitions. No
+  locked test used.
+
+[Figure](../reports/learning-value-20261221/compact-dev.png).
+See `launch/d28bpgrid.py`, `launch/d28bmentry.py`,
+`launch/d28bmentry.sh`, `d28bp-frozen.json`,
+`d28bp-results.json` and `d28bp.log` in
+`checkpoints/learning-value-20261221/`.
+2026-12-29 Pacific.
