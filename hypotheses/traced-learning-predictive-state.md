@@ -2506,3 +2506,69 @@ There is no new timing or dev claim.
 See `launch/wrj.py`, `repair-by-splitting.log`,
 `wrj-results.json` and `launch/plot-repairing-a-state.py`.
 2026-12-27 Pacific.
+
+## Before changing how rare the missing interaction is
+
+**What information is in a failure, beyond its
+length?** In the preceding experiment any sequence
+of the same length worked. Hold the length fixed
+and vary the rarity of a hidden interaction.
+Test whether a learner can turn a rare observed
+mistake into an exact incremental algorithm. This
+is a controlled experiment on new routines, with
+no claim about the frequency of this problem in
+real stack programs.
+
+* A black box takes a sequence from an alphabet
+  of eight symbols. It returns one plus the number
+  of overlapping triples whose first, middle and
+  last items belong to three secret sets. Each
+  set is independently drawn with a fixed size
+  of one, two or four. A random triple therefore
+  contributes with probability 0.20%, 1.56% or
+  12.50%. Changing the sets does not change the
+  length of the interaction or the bound on the
+  size of the state. Use paired random streams
+  from seed 98100 with nested sets.
+* Start the ordinary learner with singleton
+  histories, the empty suffix and singletons
+  as tests. Ask for final answers on the same
+  fixed panel of uniformly drawn sequences of
+  length 12. Charge the full panel, including
+  trials with no mistakes. Use a panel budget of
+  64 questions, also check a quarter of that.
+  If a prediction fails, add every split of the
+  first error as in the preceding study. Compare
+  to splits of a fresh random sequence, a shuffled
+  version of the failure, and adding a single
+  history and test using the [rank argument](https://www.cs.ox.ac.uk/james.worrell/MA-learning.pdf#page=2).
+  Repeat on the first remaining error with the
+  same limit of six coordinates and at most five
+  updates. Cache teacher responses within each
+  learner. Compare to the initial learner without
+  repair.
+* Independently audit the learned state on the
+  whole finite alphabet by closing the linear
+  span of jointly reachable states of the teacher
+  and learner. Require every learned coordinate
+  to equal the true result after its selected
+  continuation, for all nonempty sequences.
+  Audit information cannot trigger a repair.
+  Check the reference updates against a direct
+  sliding window implementation. Price the
+  distinct questions and symbols, including all
+  unsuccessful learners and the paid validation.
+* Predict at least 10 points more exact recovery
+  with the actual failure than unrelated or
+  shuffled words at the rarest setting and a
+  smaller difference when common. Require a
+  positive lower 95% bound versus both controls
+  by paired draws. Prefer the rank repair only
+  if it saves 10% of distinct queries or symbols
+  vs splitting without losing recovery. Report
+  the conditional result after a detectable
+  error separately. If most remaining losses
+  came from never detecting an error, compare
+  how the initial test questions are chosen.
+  No dev or locked test. Prefix `d28ci`.
+  2026-12-29 Pacific.
