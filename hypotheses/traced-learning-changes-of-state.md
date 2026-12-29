@@ -419,3 +419,91 @@ projected savings of 5% on both clocks and
 a smaller cost than the catalogue on that
 domain. No dev or test. Prefix `d28hm`.
 2026-12-29 Pacific.
+
+## A small alphabet halves discovery time
+
+![Paying for the early proof](../reports/learning-value-20261221/state-budget-proofs.png)
+
+**Discovery was faster in every comparison.**
+Trying the small alphabet saved 49.27% CPU
+and 49.26% elapsed on stack. On Python numbers
+it saved 56.15% on both. Even the smallest
+saving was 46.96% across draws, cycles,
+domains and clocks. The fixed table saved
+23.36% CPU and elapsed on stack, 27.88% CPU
+and 27.87% elapsed on numbers.
+
+The same machines and fallback choices let us
+combine those setup times with the **previous**
+service timings. This projects 8.64% CPU and
+8.97% elapsed saved versus direct on stack,
+still 0.85% and 0.56% more expensive than the
+simple catalogue. On numbers it projects 13.43%
+more CPU and 13.45% more elapsed than direct.
+Keep the catalogue for the full workload.
+The combined figures are estimates. We did not
+time those combinations as complete jobs.
+
+Included the small trial on every program,
+including all unsuccessful checks. Reverified
+the proofs outside timing. Registration
+`ea71386e`, `d28hm-results.json`,
+`launch/d28hmgrid.py`, `launch/d28hmcell.py`
+and earlier `d28hk-results.json`.
+2026-12-29 Pacific.
+
+## Before asking a state question after a repeated input
+
+A [wrong text machine](#a-short-test-exposes-a-wrong-text-machine)
+survived all pairs and full random prefix tests.
+Two spaces followed by a letter broke it. Does
+the machine have a way of discovering what it
+still needs to ask? [Chow's method for testing
+finite machines](https://doi.org/10.1109/TSE.1978.231496)
+motivates applying distinguishing sequences
+after reaching a state. Try a restricted version.
+We have no bound on the teacher's states.
+
+* Begin with the varied checks and original
+  state learner. After a successful fit, ask
+  each symbol twice followed by each suffix
+  the learner needed to distinguish states.
+  Ask about the repeated pair alone too. Give
+  every failure back to the learner, including
+  all previous observations. Repeat with any
+  new tests until stable, under the same total
+  state and question limits. Charge the union
+  of all queries, including failures.
+* Compare just the pairs, exchanging the
+  second symbols by random permutation and
+  replacing suffixes with random words of
+  the same lengths. Also test replacing the
+  second **and** the suffix. Keep the same
+  symbol coverage. A probe suggested by the
+  learner can prove useful even when a random
+  suffix would have been just as good. Require
+  evidence against each control to credit
+  each component separately.
+* Run all previous draws on the newer text
+  programs. Also use the earlier text inventory
+  to test for other failures. Keep all proposals
+  frozen before checking every pair, every
+  triple with a repetition and fresh random,
+  repeated and alternating prefixes up to
+  32, then 64. Record both wrong answers
+  and teacher refusals. Compare to the
+  original varied check on every draw.
+  Independently verify any new solution
+  for normalized text length against a
+  finite specification on the whole alphabet.
+* Expect a repair for the known case on all
+  draws. Call this broader evidence only
+  with gains on other procedures and
+  perfect precision through 32. Also check
+  synthetic hidden switches that require
+  a particular symbol twice or different
+  symbols in sequence, with effects observable
+  only after a later input. A miss here would
+  bound the class of faults this can diagnose.
+  No dev or test. Prefix `d28hn`.
+  2026-12-29 Pacific.

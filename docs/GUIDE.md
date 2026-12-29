@@ -1932,6 +1932,7 @@ for a historical replay.
 | [Use varied lengths to test the state](../hypotheses/traced-learning-changes-of-state.md#a-short-test-exposes-a-wrong-text-machine) | `d28hj-frozen.json`, `d28hj-results.json` | `d28hjgrid.py`, `d28hjmethod.py` |
 | [Pay for state discovery](../hypotheses/traced-learning-changes-of-state.md#learning-the-state-costs-most-of-what-it-saves) | `d28hk-results.json`, `d28hk-rent.json` | `d28hkgrid.py`, `d28hksumm.py` |
 | [Certify when a state budget is too small](../hypotheses/traced-learning-changes-of-state.md#the-smaller-problem-can-certify-that-learning-will-fail) | `d28hl-frozen.json`, `d28hl-results.json` | `d28hlgrid.py`, `d28hlcert.py` |
+| [Time the proof on a small alphabet](../hypotheses/traced-learning-changes-of-state.md#a-small-alphabet-halves-discovery-time) | `d28hm-results.json` | `d28hmgrid.py`, `d28hmcell.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
