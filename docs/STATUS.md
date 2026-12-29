@@ -2,7 +2,7 @@
 
 Project state and corrections to claims that other work depends on. Start in [hypotheses/](../hypotheses/) for individual research questions, attempts and outcomes.
 
-Last updated 2026-12-27. [Choosing practice and search budgets on traced dev](../hypotheses/traced-refining-examples.md#one-pass-still-wins-the-short-job-with-the-same-scheduler), [evidence for reusable functions](../hypotheses/traced-practice-horizon.md#the-longer-search-gains-beyond-direct-reuse-on-dev) and [future work](#future-work).
+Last updated 2026-12-29. [New session starting points](#future-work), [choosing practice and search budgets on traced dev](../hypotheses/traced-refining-examples.md#one-pass-still-wins-the-short-job-with-the-same-scheduler) and [evidence for reusable functions](../hypotheses/traced-practice-horizon.md#the-longer-search-gains-beyond-direct-reuse-on-dev).
 
 ## What is true now
 
@@ -123,6 +123,32 @@ The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16
 [Record](../hypotheses/program-embeddings.md) · [Comparison](../reports/program-embeddings-20261024/README.md) · [semantic-program-embeddings (#189)](https://github.com/abhishekraok/wandering-light/issues/189)
 
 ## Future work
+
+**For a new session, start with [the runnable fit](GUIDE.md#fit-action-prices-with-preconditioned-conjugate-gradients)
+and [the experiment index](GUIDE.md#resume-the-traced-learning-experiments).**
+The target is more correct programs at a fixed cost for practice,
+fitting, search and verification together. On `stack_pbe_traced_v1`
+dev, keep 100k practice attempts, selective verification, 96 learned
+functions and the PCG optimizer. The [short deployment](../hypotheses/traced-selective-verification.md#a-shorter-dev-job-improves-from-6350-to-6583)
+at 100k solves 65.83%. [At 400k](../hypotheses/traced-fitting-search-prices.md#the-quicker-fit-gives-the-same-programs-on-traced-dev)
+it solves 67.50%. These are different budgets on a reused dev set.
+
+| Open question | Next discriminating comparison |
+|---|---|
+| Which search deserves more time? | [Run the live test](../hypotheses/traced-compute-allocation.md#before-paying-for-the-live-allocation) of a cutoff learned from practice versus a fixed cutoff and uniform search. Separate the value of estimating cost from the value of a trained rule. |
+| Can a learned strategy travel? | Try a successful scheduling rule on [typed lists](../experiments/typed_prices.py). Use the cost of executing the operations in that environment. Compare direct transfer, local calibration and fixed compute on every request. [Transfer of a feature basis](../hypotheses/traced-learning-a-basis.md#better-forecasts-did-not-transfer-to-live-search) improved forecasts while losing solves. |
+| Can a solver invent an efficient algorithm? | [Predictive state](../hypotheses/traced-learning-predictive-state.md#repair-preserves-the-speedup-on-stack-and-text) learns what a running computation needs to remember. Vary rare interactions at a fixed sequence length. Compare which past mistakes lead to useful new tests against random tests with the same validation. Charge discovery and measure savings across all routines. |
+
+Use training tune for screens, refit without the scoring
+sources and pair by generating program. A cheaper alternative
+gets enough extra search to cover CPU and elapsed. Keep dev
+for a frozen comparison. The locked test remains closed.
+
+## Decisions from traced search and learning
+
+[Budgets](#choosing-a-reference-job) · [Policy and practice](#what-to-change-next) · [Reproduction](#reproducing-the-controls) · [Learning beyond the current solver](#other-open-questions) · [Earlier results](#evidence-from-earlier-comparisons)
+
+### Choosing a reference job
 
 **Start from the cost of a complete job.** For the
 [smaller dev job](../hypotheses/traced-selective-verification.md#a-shorter-dev-job-improves-from-6350-to-6583)
