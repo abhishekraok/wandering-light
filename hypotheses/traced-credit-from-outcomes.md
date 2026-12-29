@@ -293,3 +293,40 @@ over chance and the ablations on both rejection
 types. Report source-paired 95% intervals.
 Do not try to fit a rule on this diagnostic.
 Prefix `d28bs`. 2026-12-29 Pacific.
+
+## Earlier steps only look informative against their ancestors
+
+**The position effect disappears.** With a
+comparison between siblings the preference for
+earlier steps fell by 40.05 points for first
+rejections and 38.87 points for last rejections.
+The learned risk still failed to locate the
+points of disagreement.
+
+| Steps compared on first rejections | Eligible repairs | Earlier step | Learned risk |
+|---|---:|---:|---:|
+| All aligned | 35.95% | 84.88% | 39.00% |
+| Neither an ancestor | 20.26% | 44.35% | 43.28% |
+| Equal depth | 18.95% | 44.83% | 37.93% |
+| Same parent | 18.95% | 44.83% | 37.93% |
+
+* On siblings the learned score achieved 37.93%
+  [20.69%, 57.14%] for first rejections and
+  33.33% [17.65%, 50.00%] for last rejections.
+  For last rejections 21.57% of repairs qualified.
+  There was little evidence after removing the
+  ancestors. These conditional comparisons do
+  not support a repair strategy.
+* We reproduced all scores for the original
+  alignment. Reversing the execution order of
+  siblings in the traversal reversed every
+  comparison of unrelated branches, giving
+  50.00% in expectation. This changes only the
+  order in which we visit the expression for
+  the diagnostic. Operand order in the actual
+  program stays fixed.
+
+[Figure](../reports/learning-value-20261221/step-position.png).
+See `launch/d28bsgrid.py`, `d28bs-results.json`
+and `d28bs.log` beside the preceding results.
+2026-12-29 Pacific.

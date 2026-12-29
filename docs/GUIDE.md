@@ -1624,6 +1624,7 @@ for a historical replay.
 | [Compact solver on traced dev](../hypotheses/traced-learning-a-basis.md#a-smaller-policy-on-traced-dev-takes-less-time-to-fit-and-more-cpu-overall) | `d28bp-frozen.json`, `d28bp-results.json` | `d28bpgrid.py`, `d28bmentry.py`, `d28bmentry.sh` |
 | [Step credit from final outcomes](../hypotheses/traced-credit-from-outcomes.md#choosing-by-step-probabilities-loses-solutions) | `d28bq-results.json`, `d28bq-check-results.json` | `d28bqgrid.py`, `d28bqprep.py`, `d28bqobs.py`, `d28bqfit.py`, `d28bqcheck.py` |
 | [Localizing actual repairs](../hypotheses/traced-credit-from-outcomes.md#the-estimated-step-risks-miss-the-sites-of-later-repairs) | `d28br-results.json` | `d28brfix.py`, `d28bqobs.py` |
+| [Position and credit](../hypotheses/traced-credit-from-outcomes.md#earlier-steps-only-look-informative-against-their-ancestors) | `d28bs-results.json` | `d28bsgrid.py`, `d28brfix.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

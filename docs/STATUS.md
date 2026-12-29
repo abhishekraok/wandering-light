@@ -336,9 +336,12 @@ from final outcomes](../hypotheses/traced-credit-from-outcomes.md#choosing-by-st
 reduced solves from 75.69% to 73.21%. Among
 [actual repairs](../hypotheses/traced-credit-from-outcomes.md#the-estimated-step-risks-miss-the-sites-of-later-repairs)
 the inferred risk rarely identified the changed
-step. [Separate position from credit](../hypotheses/traced-credit-from-outcomes.md#before-removing-the-advantage-of-earlier-execution)
-before interpreting the apparent value of
-earlier steps.
+step. [Comparing siblings](../hypotheses/traced-credit-from-outcomes.md#earlier-steps-only-look-informative-against-their-ancestors)
+removed the apparent value of earlier steps.
+[Generate ambiguous alternatives](../hypotheses/traced-resolving-ambiguity.md)
+by hiding the examples on which similar
+operations disagree. Check both directions
+of an ambiguity before learning a preference.
 
 **Keep the learned prices as the control.** On
 [training tune](../hypotheses/traced-pricing-by-intervention.md#the-original-prices-already-separate-useful-functions-on-tune),
