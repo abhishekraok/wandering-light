@@ -120,3 +120,60 @@ and plain maps. See `d28e-offers.json`, `d28e-grade.json`,
   no more than half a point more wrong at 100k before a live
   implementation. Check cost in the next step. Prefix `d28f`.
   2026-12-28 Pacific.
+
+## The benefit of filling a miss comes from ordinary operations
+
+![Two proposal sets and three selection rules](../reports/learning-value-20261221/hidden-sequences.png)
+
+**Keep an answer once found.** With the combined set, changing
+to a shorter program reduced solve by 2.75 points [−6.43, 0.74]
+at 10k and 4.81 [−8.16, −1.66] at 100k. Even requiring 50% as
+many instructions reduced solve by 0.34 [−2.88, 2.37] and 2.41
+[−4.59, −0.34]. Filling only unanswered requests passed the
+screen, adding 1.72 [0.35, 3.36] and 0.34 [0.00, 1.09].
+Using only original operations for that second search tied
+both improvements with 15.81% vs 16.49% wrong at 10k and
+17.87% vs 18.21% at 100k. The original trained solver is
+common to all. Intervals are paired by source at 95%.
+These are replays with no time charge.
+
+**Some alternatives really did require the loop in this search.**
+At 100k, 1.03 points of potential (1.77 on 4+) remained after
+allowing direct calls and their two-stage compositions. Requiring
+a learned operation as well leaves 0.69 (1.77 on 4+). The control
+without the loop had 2.41 points of its own beyond the loop pool.
+The union has 6.19 points of potential, of which 3.78 depended
+on learning. This includes incorrect original fits that could
+be repaired. It does not prove any particular program needs a
+loop in the full language. Independent regrades agreed on all
+visible matches. See `d28f-offers.json`, `d28f-grade.json`,
+`d28f-compare.json`, `launch/{d28f,d28eval,d28compare}.py`.
+
+## Before testing the cost of switching search after a miss
+
+2026-12-28 Pacific. Apply the smallest winning rule to visible
+examples, keeping the same verified learner for the main search.
+Only after an unanswered request, try the two shallow searches
+above with the original operations. Implement a fast check of
+all combinations with the same bounded interpreter. Select the
+shortest expansion, direct before loop on a tie. Require replay
+of the full answer. Compare the live outputs with the cached
+choice. The new route cannot use any feedback from the grader.
+Include separate direct and loop choices to measure cost.
+
+* Start with the same 10k and 100k obligations on tune and
+  three rotated runs. Include setup, selection, grading and any
+  unsuccessful extra work. Measure the whole deployment, warm
+  build, new process per timed job. Practice and fitting are
+  identical. Give the original policy extra attempts at 110%,
+  125%, 150%, 200%, doubling beyond that until median CPU and
+  elapsed both cover the new route. Select that budget by time
+  only. Rerun a divergent program before drawing conclusions.
+* Expect the combined fallback to pay at 10k only. Require
+  half a point more solved and no loss on 4+ at a covered
+  limit, no more than half a point extra wrong. Prefer the
+  combined route, then loops, then direct for a replication
+  on excluded sources. This would measure a search improvement
+  on top of learned behavior. Any claim about learning to route
+  calls needs a separate comparison. No dev or locked test.
+  Prefix `d28g`.
