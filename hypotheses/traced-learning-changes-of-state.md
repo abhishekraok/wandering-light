@@ -173,3 +173,92 @@ claimed interpretation in the two examples above.
   at least 2 points beyond one state on average
   in that domain. No dev or test. Prefix
   `d28hj`, 2026-12-29 Pacific.
+
+## A short test exposes a wrong text machine
+
+![Learning from sparse checks](../reports/learning-value-20261221/varying-the-length-of-a-test.png)
+
+**Use varied lengths on stack and Python
+numbers for timing.** Testing the endpoints
+of sequences of varied lengths preserved every
+confirmed machine from checking all prefixes.
+On stack it saved 57.36% of questions and
+86.38% of symbols, on numbers 33.07% and
+63.86%. All installations in these domains
+passed through length 32. Holding the length
+at 32 missed functions with failures in
+between. On numbers its worst precision fell
+to 53.85%. Some counted set bits in the length.
+
+**On text even the earlier full check missed
+a distinction.** A procedure reverses the order
+of words and returns the length. The input
+`"  a"` with two leading spaces exposed a
+mistake on every draw. With repeated symbols
+in triples included, confirmed coverage on
+newer text fell from 13.89% to 11.11% and
+precision to 80.00%. Hold off on text.
+This extends the preceding audit, which used
+all ordered pairs and fresh strings. It also
+shows why varied lengths alone cannot certify
+a replacement.
+
+The learned state has an exact interpretation
+in the two earlier examples. Independently
+compare every starting answer and explore
+every reachable pair of learned state and
+remainder. Check that their changes agree on
+every next input in the alphabet. For the
+absolute sum the states matched parity. For
+the Python sum they matched the residue modulo
+four. In both cases the change is invariant
+to adding a multiple of that modulus to the
+previous total. This proves the learned updates
+implement these arithmetic rules on the whole
+alphabet, assuming unbounded arithmetic.
+Agreement with the teacher was checked on the
+paid queries. A resource-limited implementation
+can refuse long sequences.
+
+All fits replayed on the first draw. Checks
+through 64 still give 89.66% stack precision
+and 100.00% on numbers for varied lengths.
+The three additional draws reuse the procedures.
+Registration `1f914edb`, `d28hj-frozen.json`,
+`d28hj-results.json`, `launch/d28hjmethod.py`
+and `launch/d28hjgrid.py`. 2026-12-29 Pacific.
+
+## Before paying for the learned state
+
+Can new states earn their discovery cost? Use
+the [shared-input bank](traced-testing-replacements.md#shared-inputs-narrow-the-gain)
+on the new stack inventory and the batched
+Python interface on the new numeric inventory.
+Return an answer or refusal **after every item**.
+Use the earlier workload sizes and width 16,
+the same alphabets, fresh streams with new
+seeds and four rotated orders in separate
+workers. No code or original grades in learning.
+
+* Compare direct execution, the [simple
+  catalogue](traced-testing-replacements.md#the-saving-transfers-when-every-prefix-matters),
+  one state and learning states with the varied
+  lengths above. Check each model against its
+  frozen decision. Preserve all outputs including
+  missing answers. Bill every discovery, validation,
+  rejected attempt, fallback, input conversion and
+  returned value. Warm the interface and exclude
+  startup, caller creation of the streams and the
+  independent output checks. Keep the direct bank
+  for every unreplaced stack procedure.
+* Contrast one batch with the complete workload.
+  Measure both clocks after learning as well.
+  Expect faster use for the learned state than
+  a single state on stack. Require exact agreement,
+  5% lower total median CPU and elapsed than
+  direct and improvement on each rotation to
+  claim savings. Require lower medians than
+  both other learners for a recommendation.
+  If discovery costs too much, estimate the
+  reuse needed from observed costs. No dev or
+  test. Prefix `d28hk`. 2026-12-29 Pacific.
