@@ -350,3 +350,42 @@ operations.
   dev or test runs. Evidence under
   `checkpoints/learning-value-20261221/`, prefix
   `d28eg`. 2026-12-29 Pacific.
+
+## The new fit puts sharing near the cutoff
+
+![How much work a shared search could save](../reports/learning-value-20261221/shared-practice-cost.png)
+
+**Keep searches separate for now.** When several
+questions ask for different computations on identical
+inputs, the same forward search might answer all of
+them. Under the most favorable ordering this could
+save **9.98%** of practice CPU including fitting. On the training
+complements used for source exclusion the projected
+saving grows from 7.85% to 10.01%. Counting a 100k deployment reduces that
+to 6.26%.
+
+| Grouping on full practice | Eligible requests | Attempts saved | Scheduled search saved | Practice CPU saved |
+|---|---:|---:|---:|---:|
+| Keep current order | 29.42% | 8.44% | 7.09% | 6.40% |
+| Keep displayed order | 41.79% | 13.21% | 10.87% | 9.81% |
+| Sort by input only | 42.33% | 13.55% | 11.06% | 9.98% |
+| Also require at least 50k forward attempts | 6.58% | 10.27% | 8.46% | 7.62% |
+| Instead require a forward miss | 5.16% | 8.28% | 7.20% | 6.49% |
+
+The median misses the 10% practice criterion for full
+training. The order range of 9.95% to 10.05% spans
+the threshold. This difference is too small to take
+literally. The stronger reason to wait is that these
+are already **optimistic**. They allow changing the
+example order at no cost and assume sharing the search
+is free. Keeping the actual order would leave much
+less to save. The last two rows require knowledge of
+how each search ended.
+
+These projections use the recorded order timings and
+the earlier allocation of search CPU by attempts.
+Scheduled search assumes the longest jobs go first on
+eight workers. Rechecked practice membership and
+archived audits. No new deployment. See
+`d28eg-results.json` and `launch/d28eggrid.py`.
+2026-12-29 Pacific.

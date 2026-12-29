@@ -268,7 +268,11 @@ learner can repair as well as what it can detect.
 
 [Reusing entire programs during practice](../hypotheses/traced-episodic-memory.md#complete-answers-recur-mainly-on-cheap-requests)
 could serve 10.25% of requests but save only 1.70% of
-search CPU even with free selection. [A temporary
+search CPU even with free selection. [Sharing forward
+search](../hypotheses/traced-reusing-answers.md#the-new-fit-puts-sharing-near-the-cutoff)
+projects a 9.98% saving on practice CPU with an input-only
+ordering. With the actual order it is only 6.40%, before
+paying for sharing. Keep independent searches. [A temporary
 price update](../hypotheses/traced-feedback-and-discovery.md#the-temporary-guide-solves-more-and-teaches-less)
 raised practice solves to 71.51% on fewer attempts,
 spent 19.39% more practice CPU and lost 0.78 points

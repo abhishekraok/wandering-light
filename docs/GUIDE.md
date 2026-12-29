@@ -1767,6 +1767,7 @@ for a historical replay.
 | [Pay for practice retries](../hypotheses/traced-revising-practice.md#a-second-pass-does-not-beat-spending-the-time-on-new-problems) | `d28dz-results.json`, `d28dz-frozen.json` | `d28dzgrid.py`, `d28dzcore.py`, `d28dzread.py` |
 | [Forecasts after an unsuccessful prefix](../hypotheses/traced-pricing-remaining-work.md#a-later-forecast-helps-only-after-the-early-guesses-fail) | `d28tail-results.json` | `d28tailgrid.py`, `d28tailfit.py` |
 | [Repeat cheaper three-stage training](../hypotheses/traced-revising-practice.md#the-same-grades-with-faster-verification-and-fitting) | `d28ea-frozen.json`, `d28ea-results.json` | `d28eagrid.py`, `d28dzcore.py` |
+| [Sharing practice after cheaper verification and fitting](../hypotheses/traced-reusing-answers.md#the-new-fit-puts-sharing-near-the-cutoff) | `d28eg-results.json` | `d28eggrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
