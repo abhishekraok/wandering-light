@@ -315,3 +315,51 @@ sources at 100k. Intervals are 95% by source.
   study was motivated by a secondary finding.
   No dev or locked test. Prefix `d28gy`.
   2026-12-29 Pacific.
+
+## The length fee ties a preset on training tune
+
+![A fixed fee for mean length two matches the learned fee on training tune](../reports/learning-value-20261221/length-fees-on-training-tune.png)
+
+* At 100k the small library solved 76.29%
+  with and without the empirical fee. The
+  difference in points was 0.00 [−1.01, 1.03].
+  Both solved 68.14% at reference length 4+
+  and submitted wrong answers on 18.56%.
+  They differed on solve status for 0.69%.
+  Full solved 76.63% and the prefix trained
+  with all labels 75.60%.
+* The empirical advantages over zero at 25k
+  and 400k were 0.34 [−1.08, 1.94] and
+  0.69 [0.00, 1.79] points. Charging for
+  a mean of two operations changed 1.61%
+  of rounded prices relative to estimating
+  that mean. It changed 0.00% of solve
+  outcomes at all tune budgets.
+* The earlier exclusions reproduced the
+  77.64% vs 77.06% advantage at 100k.
+  Presetting a mean of two also solved
+  77.64%, differing on 0.19% of solve
+  outcomes from the estimated fee. The
+  unit fee solved 77.35%. The registered
+  tune gain failed. Stop here. We have
+  little evidence that learning this
+  scalar matters.
+* All grades replayed. For paired 95%
+  intervals use the original training
+  source groups including duplicate
+  solutions. The first analysis used the
+  empty program field in the traced payload,
+  collapsing tune to a single group. Recomputed
+  intervals on frozen submissions, checking
+  all point estimates and matching groups
+  against the earlier exclusions. Overlap
+  of tune with practice by source was 0.00%.
+  No dev or locked test.
+* Registration `1859ebb3`. Use
+  `d28gy-source-results.json` for scores and
+  uncertainty, `d28gy-groups.json` for overlap
+  and `d28gy-frozen.json` for deployment hashes.
+  See `launch/d28gygrid.py`, `launch/d28gyfit.py`,
+  `launch/d28gyentry.py`, `launch/d28gy.sh`,
+  `launch/d28gyscore.py`, `launch/d28gycorrect.py`
+  and `launch/d28gygroups.py`. 2026-12-29 Pacific.

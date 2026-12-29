@@ -1918,6 +1918,7 @@ for a historical replay.
 | [Bound skips by the rank of the learned equations](../hypotheses/traced-sparse-sets-of-answers.md#every-library-reaches-the-rank-bound) | `d28gw-results.json` | `d28gwbound.py` |
 | [Price teacher calls by VM fuel](../hypotheses/traced-sparse-sets-of-answers.md#most-of-the-skipped-calls-were-cheap) | `d28gx-results.json` | `d28gxcheck.py`, `d28gxrank.py` |
 | [Separate the cost of adding a step](../hypotheses/traced-training-with-extra-functions.md#a-fee-from-typical-program-length-beats-the-joint-end-label-on-the-smaller-library) | `d28gv-results.json` | `d28gvgrid.py` |
+| [Preset vs empirical length fee](../hypotheses/traced-training-with-extra-functions.md#the-length-fee-ties-a-preset-on-training-tune) | `d28gy-source-results.json`, `d28gy-groups.json` | `d28gygrid.py`, `d28gycorrect.py`, `d28gygroups.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
