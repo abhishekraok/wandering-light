@@ -1605,6 +1605,8 @@ for a historical replay.
 | [The public price fit including all costs](../hypotheses/traced-fitting-search-prices.md#the-public-fit-preserves-submissions-and-cuts-elapsed-time) | `d28aw-frozen.json`, `d28aw-results.json` | `d28awgrid.py` |
 | [Using incoming requests in place of old ones](../hypotheses/traced-adapting-from-predictions.md#the-incoming-batch-can-stand-in-for-earlier-questions) | `d28ay-results.json` | `d28aycore.py`, `d28aygrid.py`, `d28ayopt.py` |
 | [Public price fit on both dev jobs](../hypotheses/traced-fitting-search-prices.md#the-quicker-fit-gives-the-same-programs-on-traced-dev) | `d28ax-frozen.json`, `d28ax-results.json` | `d28axgrid.py`, `d28awgrid.py` |
+| [Searching with the updated policy](../hypotheses/traced-adapting-from-predictions.md#small-updates-matched-solves-with-less-fitting) | `d28az-results.json`, `d28az-fits.json` | `d28azgrid.py`, `d28azfit.py`, `d28azopt.py` |
+| [Error over repeated updates](../hypotheses/traced-adapting-from-predictions.md#an-approximate-teacher-passes-its-mistakes-forward) | `d28ba-results.json` | `d28bacore.py`, `d28bagrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

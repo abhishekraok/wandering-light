@@ -258,3 +258,140 @@ independent of how the solver collects its examples.
   memory and check its timing only if the solve
   comparison warrants it. No tune, dev or test.
   Prefix `d28ba`. 2026-12-29 Pacific.
+
+## Small updates matched solves with less fitting
+
+![Fitting and search](../reports/learning-value-20261221/continual-price-update.png)
+
+On **small** updates the approximation and replay
+each solved **72.82%** overall and **56.32%** at
+4+. Fitting used 62.65% less CPU and 62.68% less
+elapsed than starting replay from the old weights.
+Search used 0.85% more attempts. Adding the fit and
+deployment, CPU rose 0.47% and elapsed fell 4.37%.
+That clears the screen for measuring the service.
+The gain over doing nothing was just 0.15 points
+with a 95% paired interval of [−0.17, +0.47].
+
+| After updating | Full | 4+ | Wrong | Small | 4+ | Wrong |
+|---|---:|---:|---:|---:|---:|---:|
+| Keep old policy | 72.67% | 56.25% | 19.43% | 72.67% | 56.25% | 19.43% |
+| Average weights | 73.70% | 57.44% | 19.00% | 72.77% | 56.32% | 19.39% |
+| Ridge statistics | 74.38% | 58.29% | 18.75% | 73.19% | 56.32% | 19.26% |
+| Replay | 74.01% | 58.08% | 18.87% | 72.82% | 56.32% | 19.26% |
+| Predict on new requests | 73.84% | 57.72% | 18.90% | 72.82% | 56.32% | 19.24% |
+
+For the **full** incoming batch a real benefit over
+keeping the initial policy survives pairing by source,
++1.17 points [+0.57, +1.78]. But ridge beat the
+approximation by 0.54 points [−0.20, +1.27], enough
+to miss the 0.50 point margin. The sampling uncertainty
+leaves their order open. Fitting saved 47.19% CPU
+and 47.08% elapsed over warm replay. With deployment
+the savings were 1.22% and 9.23%. Ridge used just
+0.72% of the approximation's fit CPU. Its extra
+search made it costlier in CPU overall.
+
+Identical prices allowed the warm and cold replay
+fits to share deployments. The approximation made
+the same submission or abstention as replay 95.54%
+of the time with a full update, 95.69% with a small
+one. On small updates the solve difference against
+replay has interval [−0.27, +0.27] overall and
+[−0.62, +0.63] at 4+. Both practice orders stay
+together in each source resample. Grades checked
+independently. Single search timings at 100k,
+median of rotated update timings. This screen starts
+from encoded requests and excludes practice and
+saving the next state. See `d28az-results.json`,
+`d28az-fits.json`, `d28az.log`, `launch/d28azfit.py`,
+`launch/d28azopt.py` and `launch/d28azgrid.py`.
+2026-12-29 Pacific.
+
+## An approximate teacher passes its mistakes forward
+
+![Drift across updates](../reports/learning-value-20261221/continual-error.png)
+
+By the last update, divergence from replay was
+**657.75% higher** with a continually updated
+teacher than with a refreshed one. It was higher
+on every paired history. Ordering similar requests
+together added **91.27%** to final divergence
+over shuffled sources, also consistent across
+pairs. Both predictions held.
+
+| Final policy | Total variation, shuffled | Grouped | Price disagreement, shuffled | Grouped |
+|---|---:|---:|---:|---:|
+| Refresh before updating | 5.48% | 6.77% | 15.65% | 23.49% |
+| Keep updating | 16.29% | 22.76% | 48.26% | 68.34% |
+| Average weights | 33.46% | 37.22% | 88.44% | 92.28% |
+| Initial weights with new prior | 36.75% | 36.75% | 72.57% | 72.57% |
+| Ridge | 33.79% | 33.79% | 87.04% | 87.04% |
+
+On shuffled sources the refresher got **closer**
+to replay over time, even as the continual learner
+diverged. Both started at 8.77% total variation.
+Retaining just the latest policy, scaling and
+counts changes the leading action relative to
+replay on 28.59% of requests after shuffled
+arrivals and 35.10% after grouped ones. The
+control stores **all** earlier examples and refits
+the teacher before each update. It isolates the
+error inherited from earlier updates.
+
+Every replay pair agreed on 100% of final rounded
+prices. The iterative fits' loss gap bounds stayed
+below 2 × 10⁻¹⁶ per action. The grouped schedule
+uses the leading direction of group means scaled
+with a standard deviation floor of 0.25. Only
+the scheduler sees future requests. This measures
+imitation of replay. Ridge's solve result above
+illustrates why divergence alone cannot rank
+solvers. See `d28ba-results.json`, `d28ba.log`,
+`launch/d28bacore.py` and `launch/d28bagrid.py`.
+2026-12-29 Pacific.
+
+## Before adding a small memory of questions
+
+Try a reservoir of **requests**. The model already
+contains information about the labels. Can we
+reduce accumulated error by giving it questions
+that represent the history it has to remember?
+
+* Repeat the two streams, seeds, exclusions, priors,
+  coordinates and audits in the error test above.
+  Each solved request draws an independent uniform
+  priority on arrival. Keep the smallest priorities
+  up to a fixed capacity. Give the hard and soft
+  learners the **same** reservoir. Set the capacity
+  to fit its features, priorities and masses in
+  25% of the initial policy's numerical size. Count
+  any label storage separately. Use the same
+  priorities per request across the two schedules.
+  Repeat with 75% as a scale check. Both sizes
+  are independent of stream length.
+* Estimate the old prediction term on the reservoir,
+  rescaling masses to match all past actions.
+  Also split that term equally between the reservoir
+  and incoming requests. The old weight center stays.
+  Compare to the original approximation without
+  storage, and to ordinary replay on the same
+  reservoir using **all** of its action labels and
+  a zero penalty center. Give it the pooled prior
+  and scale its old mass in the same way. Include
+  unscaled ordinary replay as a control for
+  overweighting a small sample.
+* Test the split estimate at 25% first. Expect at
+  least 25% lower final divergence than remembering
+  no questions on grouped arrivals, no degradation
+  on shuffled arrivals and a lead over both
+  ordinary replay controls on both. Require lower
+  price error in the same comparisons and a
+  majority of paired histories with lower divergence.
+  Check whether relying on old questions alone
+  misses important directions at small capacity.
+  If the primary test passes, check solves and
+  update cost on excluded sources. Otherwise look
+  for a mechanism that improves the underlying
+  decisions. No grading or dev in this study.
+  Prefix `d28bb`. 2026-12-29 Pacific.
