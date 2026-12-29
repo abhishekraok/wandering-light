@@ -227,3 +227,91 @@ should use as well as which ones it should use.
   at least a tie with the full-label prefix
   within that margin. No dev or test.
   Prefix `d28gv`. 2026-12-29 Pacific.
+
+## A fee from typical program length beats the joint end label on the smaller library
+
+![Price of continuing with and without an explicit end label](../reports/learning-value-20261221/one-more-operation.png)
+
+**The primary joint end label missed.** On
+the 48-function learner it achieved 77.20%,
+an improvement of 0.15 points [−0.45, 0.74].
+At full size its gain of 0.29 [−0.24, 0.84]
+also missed and 4+ fell 0.14 points. The
+simpler length control qualifies for an
+independent check. These were excluded training
+sources at 100k. Intervals are 95% by source.
+
+* **An end decision from counts.** Estimate
+  the probability of continuing as
+  `p = mean length / (1 + mean length)`
+  over verified solutions, counting charged
+  operations after compression and omitting
+  reads. Add `−2 log p` to every operation
+  before rounding. This is the cost of a
+  geometric length model, up to a constant
+  at the end of every program. It gave a fee
+  from 0.794 to 0.801 on the smaller library.
+* That secondary control achieved 77.64% vs
+  77.06%, gaining 0.58 points [0.15, 1.04]
+  overall, 0.84 [−0.14, 1.83] on 4+, with
+  0.44 fewer wrong [0.05, 0.87]. Fitting a
+  separate binary decision gave 77.59% and
+  a gain of 0.54 [0.05, 1.03]. Against
+  the full-label prefix the constant led by
+  only 0.15 [−0.44, 0.73]. On the full
+  library, the mean length and binary methods
+  reached 76.77% and 76.81% vs 76.86%.
+* **What did the missing mass do?** At the
+  original 96-label fit with 48 callable,
+  applying just the average training penalty
+  of 0.195 to 0.217 recovered all of the
+  0.29 point solve difference. Reassigning
+  penalties from practice gave 77.40%.
+  At direct half training those same controls
+  gave 77.06% and 77.25%. Transferring the
+  actual per-request penalty to direct half
+  gave 77.20%. The small penalty alone does
+  not reproduce the larger training effect.
+* Verified the decomposition, clipping and
+  rounding. With the original active logits,
+  restoring the exact omitted mass reproduced
+  every earlier decision and counter. Original
+  fits and independent grades also matched.
+  Registration `94b34adb`, `d28gv-frozen.json`,
+  `d28gv-results.json`, `launch/d28gvgrid.py`,
+  `launch/d28gvfit.py`, `launch/d28gvcal.py`,
+  `launch/d28gventry.py`, `launch/d28gv.sh`.
+  No dev or locked test. 2026-12-29 Pacific.
+
+## Before checking the length control on training tune
+
+* Freeze the empirical constant and compare
+  with the simplest positive integer fee,
+  one price unit per operation. Also check
+  a constant calculated for a mean length
+  of two. That is close to the training
+  estimate here. Use the learned 48-function
+  vocabulary. Compare with no fee at 25k,
+  100k and 400k on training tune. Add full
+  and full-label prefix controls at 100k.
+  Use the existing one-pass 100k practice on
+  all mining sources, PCG and the same 10%
+  reserve and fit. Require grade replay.
+* On the previous training exclusions
+  reproduce the empirical 100k results and
+  compare both preset fees. Measure how
+  frequently the prices and solves differ.
+  A preset that works as well weakens the
+  claim that learning the length matters.
+* Expect at least 0.25 points over no fee
+  on tune at 100k, no 4+ loss and at most
+  0.50 points more wrong. Require those
+  margins and at most a 0.50 point loss in
+  solves at either other budget before paying
+  for the procedure. Prefer the empirical rule
+  for testing transfer unless a preset beats
+  it by at least 0.25 points on both training
+  comparisons under the same criteria. This
+  study was motivated by a secondary finding.
+  No dev or locked test. Prefix `d28gy`.
+  2026-12-29 Pacific.

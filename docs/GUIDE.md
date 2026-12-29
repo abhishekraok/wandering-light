@@ -1917,6 +1917,7 @@ for a historical replay.
 | [Charge for all labels while limiting calls](../hypotheses/traced-training-with-extra-functions.md#the-smaller-menu-leads-at-covered-cost-with-an-uncertain-gain) | `d28gt-results.json` | `d28gtgrid.py` |
 | [Bound skips by the rank of the learned equations](../hypotheses/traced-sparse-sets-of-answers.md#every-library-reaches-the-rank-bound) | `d28gw-results.json` | `d28gwbound.py` |
 | [Price teacher calls by VM fuel](../hypotheses/traced-sparse-sets-of-answers.md#most-of-the-skipped-calls-were-cheap) | `d28gx-results.json` | `d28gxcheck.py`, `d28gxrank.py` |
+| [Separate the cost of adding a step](../hypotheses/traced-training-with-extra-functions.md#a-fee-from-typical-program-length-beats-the-joint-end-label-on-the-smaller-library) | `d28gv-results.json` | `d28gvgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
