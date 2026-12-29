@@ -121,3 +121,32 @@ Test collecting equivalent lessons with less work.
   fresh timings, varied order, excluded sources
   and reinvestment before dev. No dev or test.
   Prefix `d28hh`. 2026-12-29 Pacific.
+
+## Shorter practice ties with and without updates
+
+![Training at half the earlier depth](../reports/learning-value-20261221/counts-at-half-depth.png)
+
+**Keep ordinary practice.** At 50k, the learner
+using counts by type recovered 44.44% of the
+practice loss to 100k, below the 50% target.
+It improved verified practice from 67.17% to
+68.34% and 4+ from 46.77% to 49.86%. The
+tune policies tied at 74.23% [difference
+−2.14, +2.10 points] despite differing
+submissions on 21.31%. The type learner
+lost 0.88 points on 4+ and reduced errors
+from 17.87% to 17.53%.
+
+Training with types saved 34.66% CPU and
+28.90% elapsed against the previous 100k
+reference. Relative to fixed 50k the total
+bills grew by 0.74% and 1.28% respectively.
+One timing each, types first this time.
+Warm builds. Same verification and price
+checks as above including replay of the
+shared start, fitted policies and grades.
+No confirmation or dev. Registration
+`723f102f`, `d28hh-frozen.json`,
+`d28hh-results.json`, `launch/d28hhteach.py`,
+`launch/d28hhcell.sh`, `launch/d28hhgrid.py`
+and `launch/d28hhread.py`. 2026-12-29 Pacific.
