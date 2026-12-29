@@ -1702,6 +1702,7 @@ for a historical replay.
 | [In-place learning from partial matches](../hypotheses/traced-learning-from-partial-solutions.md#in-place-feedback-changes-few-answers) | `d28dg-results.json`, `d28dgverify-results.json` | `d28dggrid.py`, `d28dgsched.py`, `d28dgdriver.py`, `d28dgadapt.hpp` |
 | [Repair potential](../hypotheses/traced-learning-from-partial-solutions.md#the-chart-already-contains-useful-repairs) | `d28dh-frozen.json`, `d28dh-results.json` | `d28dhgrid.py`, `d28dhnative.hpp`, `d28dhdriver.py`, `d28dhaudit.py` |
 | [Budgeted repair](../hypotheses/traced-learning-from-partial-solutions.md#strict-repair-wins-the-short-tune-screen) | `d28di-results.json` | `d28digrid.py`, `d28didriver.py`, `d28dinative.hpp`, `d28dilive.py` |
+| [Repair after excluding training sources](../hypotheses/traced-learning-from-partial-solutions.md#repair-transfers-to-excluded-sources-within-a-narrow-cost-margin) | `d28dj-frozen.json`, `d28dj-results.json`, `d28dj-diag.json` | `d28djgrid.py`, `d28djdiag.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

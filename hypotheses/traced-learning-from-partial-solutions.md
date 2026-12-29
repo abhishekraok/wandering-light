@@ -516,3 +516,82 @@ when practice never saw the requests' sources?
   the scan limit affect missed opportunities
   before any more trials. No dev or locked
   test. Prefix `d28dj`, 2026-12-29 Pacific.
+
+## Repair transfers to excluded sources within a narrow cost margin
+
+[Source comparison](../reports/learning-value-20261221/repair-on-new-sources.png).
+**Strict repair raised solves by 0.58 points
+[0.05, 1.15] against the first extension covering
+both median clocks.** The gain at 4+ was 1.26
+[0.14, 2.43]. Errors also rose by 0.39 points
+[0.05, 0.76]. Confirm the implementation and
+cost margin before testing on dev.
+
+| Training source excluded | Solve | 4+ | Wrong | Job CPU change | Elapsed change |
+|---|---:|---:|---:|---:|---:|
+| Ordinary 10k | 70.87% | 53.65% | 15.64% | — | — |
+| Ordinary +10% | 71.12% | 53.93% | 15.78% | +0.13% | −0.16% |
+| Ordinary +25% | 71.55% | 54.63% | 15.88% | +0.91% | +0.72% |
+| Ordinary +50% | 72.19% | 55.34% | 16.22% | +1.98% | +1.17% |
+| Cheap contexts | 71.16% | 54.21% | 15.64% | −0.21% | −0.27% |
+| Strict repair | 72.14% | 55.90% | 16.27% | +0.88% | +0.65% |
+
+* At +25% the repair policy used only 0.03%
+  less CPU and 0.07% less elapsed. In deployment
+  alone these were 0.58% and 0.23%. In one
+  rotation repair took 0.06% **more** whole-job
+  elapsed. With +50% ordinary search covered
+  both clocks in every rotation. The solve
+  difference there was −0.05 points [−0.68, 0.59].
+  Intervals are paired by generating program.
+  Differences use unrounded rates.
+* Trying the +25% extension only on unanswered
+  requests scored 71.55% overall and 54.49%
+  at 4+. It found 15.38% of strict repair's
+  new successes. Fresh retries would add 50.40%
+  to summed search CPU and 50.61% to summed
+  search durations. Crediting full reuse of
+  the original search reduces the estimates
+  to 10.55% and 10.92%. These use recorded
+  per-request costs, excluding grading, with
+  no claim of measured batch speed.
+* Among unsuccessful strict repairs that began
+  scanning, 63.27% reached the attempt limit
+  and 3.98% reached the scan limit. On tune
+  at 10k, strict retained 75.00% of the
+  earlier diagnostic's possible strict gains.
+  Flexible retained only 16.67% of its own.
+* Used each archived training run and fit
+  for all methods in that fold and rotation.
+  Frozen costs before comparisons. All decisions
+  repeated and every grade and budget check passed.
+  See `d28dj-frozen.json`, `d28dj-results.json`,
+  `d28dj-diag.json`, `d28dj.log`,
+  `launch/d28djgrid.py` and `launch/d28djdiag.py`.
+  2026-12-29 Pacific.
+
+## Before checking the runnable version
+
+Implement strict repair as an option that sets
+aside 20% of the supplied budget for repairs.
+The other 80% includes the usual backward reserve.
+At 12.5k total this reproduces the previous 10k
+solver with 25% allowed afterward. Charge at most
+32 scans per ordinary attempt in aggregate. Test
+filters, substitutions on either side, bounds,
+empty repairs and preservation of early answers.
+Keep ordinary search as the default.
+
+Repeat on the same excluded sources and archived
+practice jobs. Use the unchanged trained rules.
+Compare the public option with ordinary 10k,
+11k, 12.5k, 15k and extend until covering both
+median clocks. Alternate positions, verify parity
+of programs, work, grades and repair limits.
+Require a positive paired solve difference with
+a positive lower 95% bound at the first covering
+budget and no loss at 4+ for a frozen dev test.
+Report the comparison at equal attempt limits
+independently. Keep the same amount of practice
+throughout. No locked test. Prefix `d28dk`,
+2026-12-29 Pacific.
