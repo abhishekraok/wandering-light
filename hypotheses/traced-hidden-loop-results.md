@@ -235,3 +235,49 @@ and all answers still require full replay.
   ordinary policy, nonnegative on 4+ and at most half a point
   more wrong. Only a success advances to the excluded folds.
   Prefix `d28h`. 2026-12-28 Pacific.
+
+## The set of surviving operations is worth remembering
+
+| Fallback on tune | Fallback VM calls vs eager | Added deployment CPU | Added elapsed |
+|---|---:|---:|---:|
+| Eager | baseline | 30.23% | 30.02% |
+| Screen in order | +11.40% | 26.12% | 26.13% |
+| Remember surviving calls | −85.99% | 13.86% | 15.68% |
+| Remember and take smaller operands first | −86.21% | 12.57% | 14.38% |
+
+All decisions and independent regrades agreed. Screening alone
+can test many more readouts of an intermediate before discovering
+that another example rules out the intermediate itself. Remembering
+the answers saved far more calls. These count one operation on
+one example per interpreter call, excluding final answer replay.
+All timings include replay. At the same 73.54% solves the fastest
+variant took 5.47 CPU and 1.132 elapsed seconds. Ordinary 20k took
+5.81 and 1.111, 40k took 7.01 and 1.327. The 20k control missed
+elapsed coverage by 21 ms. None beat the first covering control
+at 40k, 74.23%. No extension of this implementation to folds.
+Evidence in `d28h-results.json` and
+`launch/{d28hcc.cpp,d28hentry.py,d28hgrid.py}`.
+
+## Before removing duplicate setup work
+
+The candidate engine already links the ordinary bounded replay
+interpreter. Yet a separate executable was started by the warm
+build wrapper to load a second copy of it for every job.
+Use that same interpreter through the candidate library's own
+export. There is no such second copy in the ordinary solver.
+The substantive question is whether remembering useful
+continuations changes the comparison once startup work is equal.
+Keep the ordinary build and both clocks, including loading.
+
+* Repeat the 10k tune comparison with all fallback modes using
+  a single binding. Give screening alone the same smaller-operand
+  order as the primary, isolating reuse. Require exact agreement
+  on programs and on execution counts with the earlier modes
+  that retain their order. Use the same procedure with
+  11k, 12.5k, 15k, 17.5k, 20k, 22.5k, 25k, 30k, 40k and
+  further doublings, stopping by time alone. Primary is
+  smaller operands with memory. Expect the first covering
+  control at 20k or earlier. Keep the same half-point
+  threshold, 4+ and wrong checks. An advance still needs
+  confirmation on untouched source groups for the trained
+  policy. No dev or test. Prefix `d28i`. 2026-12-28 Pacific.
