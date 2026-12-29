@@ -643,3 +643,44 @@ choice of operands.
   further comparison with the shortest practice
   learner. No dev or test. Prefix `d28fo`.
   2026-12-29 Pacific.
+
+## Fixed search can match the learner for less
+
+![Paying for the one-step training demonstration](../reports/learning-value-20261221/paying-for-observations.png)
+
+**Keep fixed prices for this short job.** At
+17.5k, independent search already solves 62.98%,
+against 62.88% with training at 10k. The learner
+has a −0.10 point difference [−1.25, 1.03] and
++0.98 [−1.13, 3.09] at 4+. At 20k fixed search
+solves 63.57% and still uses less of both clocks.
+
+| Search | Solved | 4+ | Wrong | CPU s | Elapsed s |
+|---|---:|---:|---:|---:|---:|
+| Fixed 10k | 60.20% | 35.96% | 14.52% | 28.48 | 4.61 |
+| One-step learner 10k | 62.88% | 41.29% | 16.22% | 42.11 | 11.04 |
+| Fixed 17.5k | 62.98% | 40.31% | 15.98% | 36.19 | 5.65 |
+| Fixed 20k | 63.57% | 41.01% | 16.17% | 38.12 | 5.88 |
+| Fixed 25k | 64.98% | 43.54% | 16.61% | 42.23 | 6.45 |
+| Fixed 50k | 67.17% | 46.77% | 18.07% | 56.91 | 8.69 |
+| Fixed 100k | 69.80% | 51.83% | 18.36% | 79.65 | 11.68 |
+
+* The first fixed budget covering both clocks
+  is 100k. The learner trails by 6.92 points
+  [5.57, 8.31] at that rung, which costs
+  substantially more CPU. The conclusion also
+  holds below the narrow CPU comparison at 25k.
+  These are single timings. No positive result
+  or decision depends on a close clock margin.
+* The native matcher reproduced the input-only
+  observations. The half-strength fit, submitted
+  programs, attempts and solve outcomes matched
+  the offline version. Included training,
+  inference and ordinary verification, with
+  independent regrading and compilation outside
+  both bills.
+* See `d28fo-parity.json`, `d28fo-timing.json`,
+  `d28fo-results.json`, `launch/d28fofast.cpp`,
+  `launch/d28fomatch.py`, `launch/d28fofit.py`
+  and `launch/d28fogrid.py`. Registration
+  `98fe3a5c`. 2026-12-29 Pacific.
