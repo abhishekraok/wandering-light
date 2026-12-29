@@ -719,3 +719,102 @@ leave-out predictions for every proposal?
   observed uses to credit distillation. Still
   no live speed claim. No tune, dev or locked
   test. Prefix `d28dr`, 2026-12-29 Pacific.
+
+## The predictor survives balancing but a compact imitation loses the gain
+
+![Order-balanced predictions](../reports/learning-value-20261221/balancing-discovery-order.png)
+
+**Keep the signal, drop this imitation.** At
+equal price, reverse prediction scored 78.99%
+[75.53, 82.36] with equal weight on the two
+discovery orders. It beat the input-use model
+by 5.69 points [1.71, 9.63]. With the last
+operation matched it scored 79.81%. The cheaper
+learned rules failed to beat fixed comparisons
+reliably. Stop before ranking a whole search
+with them.
+
+| Method | Natural order mix | Balanced | Balanced 4+ |
+|---|---:|---:|---:|
+| Prefer later | 82.63% | 50.00% | 50.00% |
+| Input use | 76.04% | 73.30% | 73.01% |
+| Target predicts value | 81.00% | 78.99% | 75.11% |
+| Rotate its targets | 54.29% | 54.21% | 51.20% |
+| Direct fit to earlier features | 80.54% | 77.78% | 73.48% |
+| Fixed agreement, neighbors | 74.54% | 73.01% | 65.23% |
+| Learn from judge, neighbors | 75.49% | 72.96% | 66.29% |
+| Learn use directly, neighbors | 75.10% | 72.52% | 68.18% |
+| Randomize teaching signs | 49.39% | 50.81% | 54.50% |
+| Fixed agreement, all pairs | 76.64% | 74.75% | 69.16% |
+| Learn from judge, all pairs | 76.13% | 73.90% | 66.32% |
+
+The smallest score, limited to equality and
+scalar comparisons, gained 2.68 points
+[−0.11, 5.41] over its own fixed baseline when
+learning from the judge. It gained 0.58
+[−1.79, 2.99] over learning directly. With
+endpoint comparisons included the learned rule
+lost 0.06 [−3.27, 3.11] to fixed agreement.
+The original predictor reached 80.18% on
+forward successes versus 72.51% on backward
+joins, order balanced within each. Each request
+has one vote within its order. A request with
+both can contribute to both. Earlier results
+reproduced. See `launch/d28drbase.py`,
+`launch/d28drfit.py`, `launch/d28drgrid.py`,
+`d28dr-results.json` and `d28dr.log`.
+2026-12-29 Pacific.
+
+## Before teaching a comparison by breaking the correspondence
+
+Try learning **which output goes with which
+input**, directly on the solutions from search.
+A shuffled copy keeps every value but gives
+some to the wrong input. Can a short rule
+learn enough to recognize useful computations
+in a solver that has never seen these tasks?
+
+The [earlier pairing study](traced-pairing-evidence.md)
+changed the features used to predict operation
+names. Here the pairing itself is the prediction
+target. The [previous imitation](#the-predictor-survives-balancing-but-a-compact-imitation-loses-the-gain)
+compared two inputs with each other and two
+outputs with each other. Now compare an input
+with an output. Identity and size relations
+between them may say which changes matter.
+
+* At 100k practice take each original argument
+  read by a correct solution. Relate it to
+  the visible target. Compare to the next
+  target cyclically. Train a linear preference
+  for the intact pairing over the broken one.
+  Summarize relations by means and variation
+  across examples, and compare intact with
+  crossed relations directly at deployment.
+  Use one vote per request and the same
+  regularization. No intermediate labels.
+* Use equality, sizes, scalar changes and
+  equality between endpoints of values.
+  Include an anonymous version using equality
+  alone across the whole values and endpoints,
+  and a fuller diagnostic using the existing
+  comparison features. Compare with all
+  original arguments on all requests without
+  search, randomizing labels, a fixed equal
+  weight on exact value and shape agreements,
+  the previous fixed comparison between
+  neighboring examples, and direct supervised
+  training on the same new features.
+* Test on the same excluded-source comparisons
+  and 4+ with order balanced as before. Also
+  try scaling by consistency only and all
+  different pairings as sensitivity tests.
+  Predict at least 75% balanced accuracy for
+  the short learned score. Require at least
+  that much and a positive lower 95% bound
+  over both fixed comparisons and rotation of
+  the targets to consider ranking many options.
+  To credit learning from search also require
+  a positive bound over learning from all
+  arguments. No dev, tune or locked test.
+  Prefix `d28ds`, 2026-12-29 Pacific.
