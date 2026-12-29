@@ -79,3 +79,57 @@ can be used both inside and outside the loop.
   executable steps. Evidence under
   `checkpoints/learning-value-20261221/`,
   prefix `d28eq`. 2026-12-29 Pacific.
+
+## Extra answers ignored the previous state
+
+![List generation on excluded program sources](../reports/learning-value-20261221/learning-a-recurrence.png)
+
+**Stop before timing the recurrence.** Even
+with perfect choice, all recurrent routes
+combined added 0.10 points on excluded
+sources and 0.00 on tune beyond ordinary
+and both independent searches. The change
+on 4+ was +0.28 points. All the additional
+correct step programs ignored the new input.
+Reconditioning the solver and changing the
+search space can find another program even
+when the new state has no role in it.
+
+| Route | Solved within eligible | Potential | New solves on blanks | New errors on blanks |
+|---|---:|---:|---:|---:|
+| Indexed solver | 54.78% | 1.66% | 0.93% | 0.49% |
+| Independent items | 54.64% | 1.66% | 0.93% | 0.49% |
+| Previous item | 53.35% | 1.51% | 0.83% | 0.54% |
+| Earlier items in reverse | 54.21% | 1.61% | 0.88% | 0.49% |
+| Predict an increment | 46.22% | 1.32% | 0.73% | 0.49% |
+
+* Eligible questions were 34.15% of excluded
+  requests. Potential counts additional correct
+  candidates beyond ordinary 100k, even when the
+  first submission was wrong. Blanks are requests
+  with no submission. These last columns refer
+  to **all** requests. Using the existing indexed
+  solver on blanks also recovered 1.37% on tune.
+  No cost match yet.
+* The union of ordinary and both independent
+  routes reached 77.45% from 75.74%. Among
+  eligible problems left over, every visible
+  sequence contained integers only. On 49.65%
+  the prefix search could not find a step on
+  its visible training transitions. Only 4.26%
+  offered a verified visible answer that read
+  the prefix. Generating by increments offered
+  41.84% and none were correct. A visible step
+  was often insufficient for later generalization.
+  The presence of genuine recurrences outside
+  the discovered programs remains unknown.
+* Checked the compiled loops on empty, singleton,
+  signed and nested sequences. The first toy
+  builder confused literal numbers and references
+  to inputs. Corrected it before running. Froze
+  the proposals, then independently graded
+  every submitted program. See `d28eqsmoke.log`,
+  `d28eqcheck.log`, `d28eq-frozen.json`,
+  `d28eq-results.json`, `d28eq-where.json`,
+  `launch/d28eqloop.py`, `launch/d28eqgrid.py`
+  and `launch/d28eqwhy.py`. 2026-12-29 Pacific.

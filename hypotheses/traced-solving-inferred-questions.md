@@ -247,3 +247,54 @@ analysis and 50k comparison. See `launch/subsolve.py`,
 `ordinary-remaining.log`, `ss{10,50}-proof.json`,
 `sse{10,50}-proof.json` and the corresponding audits
 in the same directory. No dev or test. 2026-12-26 Pacific.
+
+## Before reserving a small budget to answer a different question
+
+The [recurrence diagnostic](traced-learning-a-recurrence.md#extra-answers-ignored-the-previous-state)
+found room to recover 0.93% of all requests
+on earlier blanks with the existing indexed
+solver. Does that pay with the current one-pass
+learner? The earlier ungraded comparison did
+not test this combination on excluded sources.
+
+* Use 100k verified practice, PCG and the same
+  96 functions. Within 100k deployment on each
+  excluded fold, reserve 10% for decomposing
+  list requests after an ordinary miss. Compare
+  ordinary 100k search, the existing 50% reserve,
+  and an extra 10k on list misses without cutting
+  the ordinary 100k. Keep the same price policy
+  on the new length, item and filter questions.
+  Check the 10% reserve with the prices of the
+  original question throughout, and with fixed
+  prices on the new questions. These share the
+  same learned vocabulary. See whether learning
+  is helping inside the follow-up search.
+* Use a single rotation as a screen on all
+  excluded sources. Verify the unchanged
+  control, attempts, learned model and grades.
+  Include final grading in timing. The practice
+  and fit are identical and cancel. Count them
+  again for a confirmed comparison. Expect the
+  small reserve to improve solve rate and keep
+  more ordinary solutions than the half reserve.
+  Require at least 0.25 points overall at 100k
+  with 4+ ahead and at most half a point of
+  added errors. Also screen the extension with
+  those same criteria. If more than one passes,
+  prefer a method using at most 100k. Prefer the
+  simpler existing method if within 0.10 points.
+* For a survivor, repeat with rotated timings
+  including the ordinary policy at 100k and the
+  next higher limits of 105k, 110k, 125k, 150k,
+  200k and doubling until median CPU and elapsed
+  both cover the treatment. Select by time only.
+  For a dev test require at least 0.25 points
+  at covering cost, a positive mean on 4+ and
+  no more than half a point of additional errors.
+  Pair uncertainty by source. Credit applying
+  the policy to the inferred questions only
+  with a lead over both price controls. No dev
+  or locked test in this stage. Prefix
+  `d28es` under `checkpoints/learning-value-20261221/`.
+  2026-12-29 Pacific.
