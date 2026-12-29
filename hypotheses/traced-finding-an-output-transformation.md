@@ -648,3 +648,103 @@ lost 0.93 points [−1.70, −0.15].
   `d28gl-results.json`, `launch/d28glcreate.py`,
   `launch/d28glcollect.py`, `launch/d28glfreeze.py`,
   `launch/d28glscore.py`. 2026-12-29 Pacific.
+
+## Public replay and the cost of five percent more search
+
+![The 105k control closes most of the gap](../reports/learning-value-20261221/public-final-fit.png)
+
+**The public [command](../docs/GUIDE.md#fit-action-prices-with-preconditioned-conjugate-gradients)
+matches the screened behavior. Keep the
+default off.** The 10% reserve with the final
+formula reached 66.83% on reused dev, compared
+with 66.33% for the same budget and 66.67%
+with 5% more attempts. That extra allowance
+is enough to reverse the order on 4+.
+
+| Public setting | Solved | 4+ | Wrong | Fit advantage in points [95% interval] | Fit CPU change | Fit elapsed change |
+|---|---:|---:|---:|---:|---:|---:|
+| 100k with fit | 66.83% | 42.00% | 20.17% | — | — | — |
+| 100k without | 66.33% | 41.67% | 19.83% | +0.50 [0.00, 1.15] | −0.04% | −0.04% |
+| 105k without | 66.67% | 42.33% | 19.83% | +0.17 [−0.52, 0.91] | −1.12% | −1.11% |
+
+* The 100k control covered both medians.
+  Cost changes across rotations ranged from
+  −0.31% to +0.21% CPU and −0.43% to +0.15%
+  elapsed. At 105k the fit was cheaper in
+  every rotation. Against that longer search,
+  the 100k fit gained 0.50% of requests and
+  lost 0.33%. There is no robust dev lead.
+* [Search and matching](../experiments/traced_fragments/affine.hpp)
+  use the full integer residual as a key
+  and compare at most eight directions per
+  group after sorting by price. The [compiler](../experiments/traced_fragments/affine.py)
+  emits a regular stack program and checks
+  it on shown inputs. The implementation
+  reproduced 100% of the compared programs,
+  grades and original work counters on the
+  exclusions and dev. Synthetic checks under
+  the sanitizer matched 100%. Updated an
+  incorrect arithmetic expectation and the
+  deadline test for the new native argument.
+  Lint and the affected tests passed, with the
+  separate Hub payload check skipped in the
+  worktree.
+* Registration `24b4c1d3`, code `11969876`,
+  `d28gmx2-results.json`, `d28gm-checked.json`,
+  `d28gm-frozen.json`, `d28gm-results.json`,
+  `launch/d28gmdiff.py`, `launch/d28gmx.cpp`,
+  `launch/d28gmgrid.py`. 2026-12-29 Pacific.
+
+## Before asking what the extra computation owes to learning
+
+A policy that learns which features to compute
+can also leave fewer unanswered questions.
+A stronger solver might then appear to benefit
+less from a final formula. Conversely, a
+larger gain from a formula on a weak solver
+could come entirely from more opportunities.
+Compare the same requests and the same
+attempts first.
+
+* Use the training exclusions, no dev or test.
+  Keep the 10% indexed reserve and the same
+  10% joins, lazy search, cached calls and
+  scheduling. Compare the fixed lifted menu,
+  PCG prices learned on the verified practice
+  solutions without new functions, and the
+  original one-pass learner with 96 learned
+  functions. Both learners see exactly the
+  same verified practice and use the same
+  optimizer. Run each with and without
+  `--affine` at 10k, 100k and 400k attempts.
+  Require every previous answer and original
+  work counter to match within a pair.
+  Independently regrade submissions. Record
+  one bill including practice, fitting and
+  deployment for scale. These timings alone
+  cannot decide a fixed-cost winner.
+* Report additional solves and mistakes as
+  shares of all requests. On common blanks
+  measure what each learner adds beyond the
+  other strategies. Among extra correct answers
+  using a learned function, what share do the
+  other solvers also answer? Credit learning
+  only for successes the weaker procedure
+  misses. Count shorter fallback successes
+  that survive, get replaced by an ordinary
+  solution, or get lost at larger budgets.
+* Predict that a fixed menu already gets
+  at least half the extra solves at 100k,
+  that the learner can still add 0.25
+  points on common blanks over fixed, and
+  that longer search absorbs a majority
+  of the 10k gains. A different question
+  is whether a more powerful search still
+  benefits. At 400k require +0.25 points
+  from the fit on the full learner, positive
+  on 4+, at most +0.50 wrong and more added
+  solves than mistakes before testing
+  whether the formula pays for itself
+  at a longer budget. Freeze this comparison
+  independently of any later deployment.
+  Prefix `d28gn`. 2026-12-29 Pacific.

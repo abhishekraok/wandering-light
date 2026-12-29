@@ -613,7 +613,11 @@ solves from **66.33% to 66.83%** at 100k. Wrong rose
 from 19.83% to 20.17%. Both median costs were within
 1% of the control and the solve gain of 0.50 points
 [0.00, 1.15] is uncertain on reused dev.
-[Figure](../reports/learning-value-20261221/final-formula-on-dev.png)
+The [public replay](../hypotheses/traced-finding-an-output-transformation.md#public-replay-and-the-cost-of-five-percent-more-search)
+matched, but an additional 5% of attempts brought the
+control to 66.67% and narrowed the lead to 0.17 points
+[−0.52, 0.91]. Keep the option off by default.
+[Figure](../reports/learning-value-20261221/final-formula-on-dev.png) · [Longer control](../reports/learning-value-20261221/public-final-fit.png)
 
 [Sharing an earlier answer within a batch](../hypotheses/traced-reusing-answers.md#sharing-misses-the-target-on-traced-dev)
 at 100k with the 10% reserve reached **66.83%** on
