@@ -1,0 +1,67 @@
+# Can the solver learn where deeper practice pays?
+
+## Before predicting returns from the first part of practice
+
+Practising at 25k [did not teach as much as 100k](traced-when-to-stop-practice.md#more-search-did-not-restore-the-value-of-longer-practice).
+The expensive cases include both real discoveries and
+fruitless searches. Can the learner predict the difference?
+The objective is an improved solver on future requests
+after charging the cost of learning. The first test asks
+whether the learner can even predict where extra computation
+will yield more verified lessons.
+
+[Selecting computations](https://proceedings.mlr.press/r10/hay12a.html)
+motivates valuing an extra computation by the improvement
+it can deliver. [Predicting runtimes](https://proceedings.mlr.press/v129/tornede20a.html)
+also motivates conditioning on searches that have not
+finished yet. Earlier work here picked a [subset to practise](traced-choosing-questions.md),
+[allocated retries](traced-choosing-what-to-practise.md)
+or [changed the depth of a whole batch](traced-practice-horizon.md).
+Here choose a depth for each request before executing it.
+Never run a second search on the same practice problem.
+
+* Replay on mining requests with audited 25k, 50k and
+  100k practice, the same initial solver, joins, lift
+  and selective verification. Use real shorter searches.
+  Rotate which source fold supplies the initial long
+  practice. On the rest only use visible features before
+  the decision. Bill 100k for the pilot, using actual work
+  for early exits. No information from shorter runs in
+  fitting or deciding. This is a screen for whether to
+  train new solvers, with no wall time claim.
+* The short solver can search forward up to 22.5k before
+  switching to a different strategy. Restrict pilot
+  regression to requests that used more than that much
+  work. Predict a **later verified forward answer** with a
+  linear ridge model on the ordinary price features. A
+  backward answer may already be available cheaply.
+  Compare a model predicting any later success, one
+  predicting full-search success without conditioning,
+  and the expected performance of a uniform random
+  allocation at matched attempt cost. Include a fixed
+  50k and a perfect-information allocation for context.
+* On the rest, give the top half 100k and the others 25k.
+  Report the same choice at a quarter and three quarters.
+  Measure actual attempts, solves in practice, and what
+  share of the additional verified examples found only
+  with deeper search is retained. Also report losses
+  where the shorter method was right. Compare the same
+  requests with all 25k or all 100k after a common pilot.
+  Bootstrap original source groups across rotations.
+  The random comparison mixes short and long histories
+  at a single probability matching mean attempts in the
+  remainder. It is a diagnostic benchmark.
+* Predict positive returns over random for the conditional
+  forward predictor. Require the primary half allocation to
+  recover at least 70% of the additional answers in the
+  remainder with no more than 80% of the full attempts
+  including the pilot, at least +0.40 points over matched
+  random on all practice requests with positive paired
+  lower 95% bound, and no loss against predicting success
+  on all requests. Before a live run require evidence that
+  the extra examples help transfer, using [the crossed
+  fits](traced-when-to-stop-practice.md#before-separating-missing-skills-from-missing-supervision).
+  Preserve full source separation when rebuilding the
+  pilot for transfer. No tune, dev or test. Evidence
+  in `checkpoints/learning-value-20261221/`, prefix
+  `d28x`. 2026-12-28 Pacific.
