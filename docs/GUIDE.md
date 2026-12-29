@@ -1617,6 +1617,7 @@ for a historical replay.
 | [Small policies after practice](../hypotheses/traced-learning-a-basis.md#a-small-fitted-basis-nearly-ties-the-full-search-policy) | `d28bh-results.json` | `d28bhgrid.py`, `d28bhentry.py`, `d28bhentry.sh` |
 | [Checkpoint precision](../hypotheses/traced-learning-a-basis.md#rounding-the-full-model-also-saves-half-the-file) | `d28bj-results.json` | `d28bjgrid.py` |
 | [Compressing a growing policy](../hypotheses/traced-learning-a-basis.md#choosing-the-basis-early-loses-predictive-information) | `d28bk-results.json` | `d28bkgrid.py`, `d28bkcore.py` |
+| [Live transfer of stack features](../hypotheses/traced-learning-a-basis.md#better-forecasts-did-not-transfer-to-live-search) | `d28bl-results.json` | `d28blgrid.py`, `d28blcore.py`, `d28bllive.py`, `d28blcheck.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

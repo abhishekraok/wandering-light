@@ -723,3 +723,60 @@ and required extra knowledge of the generator.
   bases before crediting agreement with more
   solves. No dev in this comparison. Prefix
   `d28bm`. 2026-12-29 Pacific.
+
+## Better forecasts did not transfer to live search
+
+**Use ordinary ridge on the typed streams.** The
+stack basis did a little better than donor PCA
+and a little worse than shuffling donor paths.
+The [forecast result](#a-stack-basis-predicts-typed-actions-better-than-input-pca)
+did not predict the live ordering. Each learner
+fit its own earlier answers at the original
+1024-call limit per request.
+
+| Learner | Original goals | 4+ | Changed goals | 4+ |
+|---|---:|---:|---:|---:|
+| Original ridge | 44.95% | 14.33% | 44.13% | 13.95% |
+| Stack directions | 43.85% | 13.85% | 43.16% | 13.59% |
+| Stack PCA | 43.63% | 13.94% | 43.05% | 13.57% |
+| Shuffled stack paths | 44.08% | 13.94% | 43.23% | 13.23% |
+| Local directions | 43.51% | 13.71% | 43.00% | 13.68% |
+| Local PCA | 43.44% | 13.69% | 42.94% | 13.54% |
+| Full softmax fit | 43.74% | 14.05% | 42.98% | 13.57% |
+
+* The transferred fit lost 1.10 points
+  [−1.65, −0.57] and 0.98 [−1.54, −0.41] to
+  ridge by generating root. After the identical
+  first batch the losses were 1.26 and 1.11.
+  Even the full softmax lost 1.21 and 1.15.
+  Local learning over local PCA gained only
+  0.07 [−0.25, 0.39] and 0.05 [−0.23, 0.34].
+  A gap between fits alone cannot be attributed
+  to projection.
+* Relative to ridge the transferred fit took
+  3.81% and 4.76% more CPU, 5.67% and 4.15%
+  more elapsed, and 1.73% and 1.15% more
+  executor calls. The fresh process building its
+  basis from an existing stack history added
+  3.62% and 3.55% of the respective ridge CPU
+  costs, 26.38% and 25.74% elapsed. Creating
+  that history from scratch at the archived
+  timing adds another 169.38% and 165.98% CPU,
+  319.97% and 312.17% elapsed. The latter
+  costs can be shared with other uses.
+* The transferred directions matched the offline
+  fit. We recovered all prefix and model digests,
+  checked the initial search and the entire
+  ordinary learner against the archive, and
+  executed submitted paths with a separate
+  executor. Timings varied by order. These
+  discovery streams do not measure generalization
+  to new typed questions. No further transfer
+  evaluation or longer searches warranted.
+
+[Figure](../reports/learning-value-20261221/live-basis-transfer.png).
+See `launch/d28blcore.py`, `launch/d28bllive.py`,
+`launch/d28blcheck.py`, `launch/d28blgrid.py`,
+`d28bl-results.json` and `d28bl.log` in
+`checkpoints/learning-value-20261221/`.
+2026-12-29 Pacific.

@@ -314,7 +314,11 @@ features transferred](../hypotheses/traced-learning-a-basis.md#a-stack-basis-pre
 to typed lists with 0.50% and 0.67% lower action
 loss than PCA. The reverse failed. Learning
 directions locally worked better on each machine.
-[Check live typed search](../hypotheses/traced-learning-a-basis.md#before-using-the-directions-in-a-live-typed-search).
+[Live transfer](../hypotheses/traced-learning-a-basis.md#better-forecasts-did-not-transfer-to-live-search)
+lost 1.10 and 0.98 points to ridge. Keep ridge
+on typed lists. On stack, [check whether we can
+choose between the compact and full models](../hypotheses/traced-selecting-a-policy.md)
+before committing any search time.
 
 **Keep the learned prices as the control.** On
 [training tune](../hypotheses/traced-pricing-by-intervention.md#the-original-prices-already-separate-useful-functions-on-tune),
