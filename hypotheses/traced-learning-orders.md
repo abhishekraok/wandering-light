@@ -657,3 +657,92 @@ identity, code or final order as input.
   near the switching point. Check wall time and CPU
   separately if these pass. No dev or locked test.
   Prefix `d28dc`, 2026-12-29 Pacific.
+
+## Early comparisons reveal when to ask about a group
+
+[Query comparison](../reports/learning-value-20261221/choosing-group-questions.png).
+**Use the longer pilot for the timing test.** After
+paying for the sample, the choice saved 84.80% of
+calls and 37.66% of input symbols on text. The
+numerical procedures continued with pair insertion
+at its original query cost. Every choice produced
+the same hidden levels.
+
+| Cost vs insertion | Calls by label count | Calls, short pilot | Calls, long pilot | Symbols, long pilot |
+|---|---:|---:|---:|---:|
+| Stack | 100.00% | 100.00% | 100.00% | 100.00% |
+| Python numbers | 104.07% | 100.99% | 100.00% | 100.00% |
+| Python text | 12.64% | 13.24% | 15.20% | 62.34% |
+| Two balanced levels | 14.79% | 16.10% | 20.39% | 62.51% |
+| Four balanced levels | 24.72% | 78.33% | 98.66% | 100.31% |
+| Alternating labels | 247.40% | 128.32% | 100.34% | 104.09% |
+
+* All synthetic rows above use two possible
+  responses and alphabet size 64. With just two
+  labels, every unlike pair is required exactly
+  when there are at most three levels. On the
+  alternating family the longer pilot inferred
+  this incorrectly 0.26% of the time, the shorter
+  one 19.27%. The shorter one spent 423.72% as
+  many symbols as insertion. At four levels
+  the longer pilot almost always missed a large
+  call saving, avoiding a 6.66% symbol penalty.
+  On the renamed blocks with more labels staying
+  with insertion gives up a 59.59% reduction
+  in calls but avoids 112.63% extra symbols.
+* The pilot costs use the verified orders and
+  the earlier group search. Replayed the pilot
+  prefix, checked inclusion in the insertion
+  transcript and counted identical questions
+  only once when switching. Matched the stored
+  charges of each group search used by the pilot.
+  Prior training examples and question planning
+  time are outside these counts. See
+  `d28dc-results.json`, `d28dc.log` and
+  `launch/d28dcgrid.py`. 2026-12-29 Pacific.
+
+## Before timing discovery with real questions
+
+Is it faster to identify the priority from a
+small number of adaptively chosen queries, or
+to execute a large batch? A fast teacher may
+make the cost of planning dominant.
+
+* Reuse the eligible procedures and larger
+  alphabets. The workload is to identify **each
+  priority** when the teacher is already known
+  to fit this model. Charge singleton calls,
+  comparisons, construction and any pilot.
+  Check every level and its label against a
+  separately computed table. Include the earlier
+  longer answers in the independent check.
+  Do not claim a gain at detecting the model
+  class or accelerating the original searches.
+* Compare the long pilot with pair insertion,
+  choosing by singleton label count alone, and
+  one batch of every unordered unlike pair
+  after asking all singletons. Supply responses
+  in both directions to the batch estimator
+  and charge only for the one orientation.
+  Use the same native stack or Python teachers
+  as before, in one process per timed cell.
+  Use one batch for singletons everywhere and
+  individual adaptive calls. No reusing answers
+  between methods or procedures. Match the
+  shuffled arrivals in the preceding comparison
+  and verify the call and symbol charges. Rotate
+  timing order across applications. Measure CPU
+  and monotonic elapsed within a warm worker.
+  Separately report call, symbol and cost shares.
+* Require exact outputs and at least 20% less
+  CPU and elapsed than both insertion and the
+  batch on text, with less than 5% overhead
+  versus insertion on the other populations.
+  Compare to choosing by label count before
+  crediting the pilot with a speed advantage.
+  If the batch wins, try choosing the questions
+  in batches before considering a public method.
+  If the adaptive algorithm wins, check the
+  cost of using the answers as well as learning
+  them. No dev or locked test. Prefix `d28dd`,
+  2026-12-29 Pacific.

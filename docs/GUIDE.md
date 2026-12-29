@@ -1695,6 +1695,7 @@ for a historical replay.
 | [Learn a priority that can be hidden by the answer](../hypotheses/traced-learning-orders.md#hidden-priorities-distinguish-two-ways-to-return-false) | `d28cz-results.json`, `d28cz-frozen.json` | `d28czgrid.py`, `d28czlaw.py`, `d28cztoy.py` |
 | [Insert into a hidden priority](../hypotheses/traced-learning-orders.md#binary-insertion-leaves-no-saving-on-the-text-procedures) | `d28da-results.json`, `d28dav-results.json` | `d28dainsert.py`, `d28dacheck.py`, `d28dagrid.py`, `d28daheld.py` |
 | [Ask about several comparisons at once](../hypotheses/traced-learning-orders.md#a-group-question-helps-most-where-pairs-cannot-save-work) | `d28db-results.json`, `d28db-actual.json` | `d28dbprogram.py`, `d28dbstudies.py`, `d28dbgrid.py` |
+| [Select the kind of question by sampling](../hypotheses/traced-learning-orders.md#early-comparisons-reveal-when-to-ask-about-a-group) | `d28dc-results.json` | `d28dcgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
