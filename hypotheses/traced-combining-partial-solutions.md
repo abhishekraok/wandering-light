@@ -457,3 +457,55 @@ explanation in the available functions.
   remains after the earlier conditional route.
   Report gains on all requests. No dev or test.
   Prefix `d28fd`. 2026-12-29 Pacific.
+
+## New splits rarely produce new answers
+
+![Effect of learned functions on the proposed splits](../reports/learning-value-20261221/splitting-by-invention.png)
+
+**Distinct splits overstate the value of prior
+inventions.** After the 10% reserve, 35.49% of
+distinct partial agreement patterns on excluded
+training sources required a learned function in
+the default menu. Among tested splits, even
+perfect choice with those new patterns added
+only 0.05 points over earlier defaults, direct
+fits and primitive proposals. On 4+ this
+was 0.14 points.
+
+| Defaults in order | Solved | Wrong | 4+ gain | Perfect choice | More attempts |
+|---|---:|---:|---:|---:|---:|
+| Primitive, diverse | 0.39% | 1.12% | 0.70% | 0.49% | +23.00% |
+| All, diverse | 0.44% | 1.27% | 0.84% | 0.54% | +23.16% |
+| All, most matches | 0.44% | 1.27% | 0.84% | 0.54% | +22.62% |
+| All, lowest price | 0.44% | 1.17% | 0.84% | 0.49% | +24.91% |
+| All, random | 0.34% | 1.02% | 0.56% | 0.34% | +26.78% |
+
+* These are additional answers over the whole
+  evaluation group, after the 10% reserve.
+  Try up to 16 distinct splits with learned
+  prices. Diverse adds the square root of
+  the match frequency for each distinct output.
+  Fixed prices on defaults in this order also
+  gave 0.44% solved and 1.27% wrong. Stopping
+  at the first split gave 0.39% and 0.88% with
+  3.94% extra attempts. Reusing questions is
+  counted. Probing for defaults and verifying
+  the programs are additional costs.
+* The candidate pool included other expressions
+  with the same split, sampling a second expression
+  and the cheapest primitive and learned options.
+  They offered no further gain over perfect
+  selection in the diverse order with all functions.
+  No unconditional default solved a remaining
+  request after the reserve. The union of the
+  explored splits added at most 0.15 points
+  beyond the earlier conditional candidates,
+  0.10 after ordinary search alone and 0.00
+  on tune. No live timing.
+* Froze proposals before replaying every
+  distinct submission. Under the same checkpoint
+  directory see `d28fd-frozen.json`,
+  `d28fd-checked.json`, `d28fd-results.json`,
+  `launch/d28fdparts.py`, `launch/d28fdgrid.py`
+  and `launch/d28fdsum.py`. Registration
+  `b317d722`. 2026-12-29 Pacific.

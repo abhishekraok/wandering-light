@@ -1822,6 +1822,7 @@ for a historical replay.
 | [Learning a condition from disagreements](../hypotheses/traced-combining-partial-solutions.md#label-only-the-choices-that-matter) | `d28ew-results.json` | `d28ewgrid.py`, `d28ewsum.py` |
 | [Learning from repeated items](../hypotheses/traced-testing-replacements.md#learning-the-response-to-a-repeat-has-little-reach) | `d28fa-results.json` | `d28fagrid.py`, `d28fasum.py` |
 | [Conditional search](../hypotheses/traced-combining-partial-solutions.md#conditional-search-falls-just-short-at-covered-cost) and [choosing a repair](../hypotheses/traced-combining-partial-solutions.md#confidence-on-whole-answers-misses-useful-repairs) | `d28fbw-results.json`, `d28fc-results.json` | `d28fbgrid.py`, `d28fcgrid.py`, `d28fcsum.py` |
+| [Using prior programs to divide a question](../hypotheses/traced-combining-partial-solutions.md#new-splits-rarely-produce-new-answers) | `d28fd-results.json` | `d28fdgrid.py`, `d28fdsum.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
