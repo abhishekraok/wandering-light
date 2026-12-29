@@ -742,3 +742,110 @@ without being able to check extra answers.
   Require a separate paid test before a timing
   claim. Prefix `d28fz`. No dev or test.
   2026-12-29 Pacific.
+
+## A cost check removes the expensive replacements
+
+![Interpreter work saved by pricing the search or checking a proposed replacement](../reports/learning-value-20261221/measuring-replacements.png)
+
+**Measure the proposed program before using
+it.** At 25k attempts with ordinary prices on
+the earlier collection, agreement alone raised
+interpreter work by 240.89%. Requiring shorter
+code saved 1.76%. Requiring lower fuel on the
+validation examples saved 9.33%. Every accepted
+replacement matched the standard interpreter
+on fresh inputs under every rule, including the
+control which stayed on short training inputs.
+
+| Search prices, followed by the fuel check | Earlier 25k | Earlier 100k | Later 25k | Later 100k |
+|---|---:|---:|---:|---:|
+| Ordinary | 9.33% | 9.10% | 4.60% | 18.74% |
+| Expanded length | 11.05% | 11.25% | 12.96% | 12.96% |
+| Measured fuel | 11.27% | 12.43% | 12.96% | 12.96% |
+
+* Entries are fuel savings across **all eligible
+  programs** from the previous study. Keep
+  original code on rejection or a search miss.
+  Require 10% less work on new inputs of lengths
+  through 12 with values extending to ±23.
+  The fresh panel covers new integers up to
+  ±128 and lengths to 64. The check also
+  rejected the wrong divisor. Testing fuel
+  only on the earlier inputs had already
+  rejected it.
+* At 25k, pricing by measured work beat ordinary
+  prices by 1.94 and 8.36 points, clearing the
+  target. Pricing by length almost matched it.
+  The learner replaced 11.90% and 25.00% of
+  eligible programs. All changed programs got
+  cheaper. Expanded length fell 11.46% and
+  11.02%. On cases where native execution
+  refused a full answer, new code recovered
+  100.00% and 22.22% respectively. No new
+  refusals. At 100k the order of the methods
+  changed and neither new search price cleared
+  the target against ordinary prices.
+* Calibration takes twice the base two
+  logarithm of one plus the mean fuel of valid
+  runs of each operation, rounds and adds three.
+  Length uses the same transform on instruction
+  count. On 10.78% of actions no calibration
+  input worked and length filled in. No
+  deployment or discovery time is in this table.
+* All ordinary 25k and 100k training results
+  were reproduced, including code and queries.
+  Registration `1557df88`. See `d28fz-frozen.json`,
+  `d28fz-results.json`, `launch/d28fzfit.py`
+  and `launch/d28fzscore.py`. 2026-12-29 Pacific.
+
+## Before paying for executable replacements
+
+Measure whether cheaper emitted programs
+pay for the search that found them. Run the
+25k factored learner again. Calibrate by
+length or by fuel, and keep a change only
+when validation reaches 10% fuel savings.
+Compare both with keeping every original.
+Charge every attempt to learn including
+failures. No state from earlier fits can be
+used to decide whether to replace a program.
+
+* Use both collections of stack sequence
+  teachers in full. Start from in-memory
+  programs. Include calibration, initial
+  screening, inference, solving, validation,
+  choosing the implementation and preparing
+  the execution bank. Share the native bank
+  implementation across methods. Raise its
+  fuel allowance to 32,768 for both sides to
+  cover the observed disagreements with
+  the standard interpreter. Leave every
+  training query and the grader unchanged.
+  Check all chosen programs against the
+  frozen length and fuel decisions after
+  timing, and check output and refusal
+  digests against the control for every task.
+* Use a batch of fresh mixed requests with
+  lengths 16, 32, 64 and values extending to
+  ±128. Return just the final result. Repeat
+  for eight batches. Contrast executing **all**
+  programs with a separate measurement of
+  executing just the ones eligible for this
+  study. The latter also pays for discovering
+  eligibility among all programs, but all
+  sides know which programs were requested.
+  No earlier timing may influence the workload.
+  Record all costs in fresh processes and
+  rotate methods over three seeds. Exclude
+  compilation, imports, generating requests
+  and comparing outputs.
+* Expect the job over all programs to be too
+  short. Advance if at least one method saves
+  5% CPU and elapsed with complete agreement
+  on both collections and lower total costs
+  on both clocks in each rotation on a workload.
+  Otherwise report the separate cost of use
+  and the implied time needed to break even
+  where steady savings are positive. Treat the
+  latter only as a projection. No dev or test.
+  Prefix `d28ga`. 2026-12-29 Pacific.

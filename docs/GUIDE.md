@@ -1857,6 +1857,7 @@ for a historical replay.
 | [Paying for loop discovery](../hypotheses/traced-learning-positions.md#learning-the-loop-pays-on-repeated-stack-prefixes) | `d28fu-results.json`, `d28fu.log` | `d28fucell.py`, `d28fugrid.py` |
 | [Singleton vs loop and refusals](../hypotheses/traced-learning-positions.md#singletons-preserve-the-behavior-on-both-collections) | `d28fw-results.json`, `d28fx-results.json`, `d28fx-checked.json` | `d28fwgrid.py`, `d28fwverify.py`, `d28fxgrid.py`, `d28fxcheck.py` |
 | [Executable loops from short probes](../hypotheses/traced-learning-positions.md#separating-movement-and-computation-recovers-more-code) | `d28fy-frozen.json`, `d28fy-results.json` | `d28fyfit.py`, `d28fyscore.py` |
+| [Measuring candidate implementations](../hypotheses/traced-learning-positions.md#a-cost-check-removes-the-expensive-replacements) | `d28fz-frozen.json`, `d28fz-results.json` | `d28fzfit.py`, `d28fzscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
