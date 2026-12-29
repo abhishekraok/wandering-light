@@ -1693,6 +1693,7 @@ for a historical replay.
 | [Infer grouping-independent order from programs](../hypotheses/traced-learning-orders.md#pairwise-order-recovers-more-programs-on-both-machines) | `d28cx-frozen.json`, `d28cx-results.json` | `d28cxgrid.py`, `d28cxlaw.py`, `d28cxproof.py` |
 | [Can fixed order explain the gains?](../hypotheses/traced-learning-orders.md#equal-answers-can-hide-different-priorities) | `d28cy-results.json`, `d28cy-frozen.json` | `d28cygrid.py`, `d28cylib.py` |
 | [Learn a priority that can be hidden by the answer](../hypotheses/traced-learning-orders.md#hidden-priorities-distinguish-two-ways-to-return-false) | `d28cz-results.json`, `d28cz-frozen.json` | `d28czgrid.py`, `d28czlaw.py`, `d28cztoy.py` |
+| [Insert into a hidden priority](../hypotheses/traced-learning-orders.md#binary-insertion-leaves-no-saving-on-the-text-procedures) | `d28da-results.json`, `d28dav-results.json` | `d28dainsert.py`, `d28dacheck.py`, `d28dagrid.py`, `d28daheld.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

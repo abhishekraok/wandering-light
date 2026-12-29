@@ -436,3 +436,125 @@ behavior, even if many raw orders are equivalent.
   costs separately before a claim of efficiency.
   No dev or locked test. Prefix `d28da`,
   2026-12-29 Pacific.
+
+## Binary insertion leaves no saving on the text procedures
+
+[Question cost](../reports/learning-value-20261221/priority-questions.png).
+**There is an information bottleneck for pair
+questions.** Insertion recovered the original
+priority exactly while asking 13.18% of informative
+pairs on the Python number routines. For text,
+every unlike pair crossed adjacent levels. Even
+a learner that guessed the correct order would
+need all those comparisons to establish it with
+only pair questions and no prior about the order.
+
+| Eligible teacher | Required | Random arrival | Natural arrival | Including singles |
+|---|---:|---:|---:|---:|
+| Stack | 2.18% | 10.89% | 9.89% | 12.67% |
+| Python numbers | 4.81% | 13.18% | 12.49% | 15.02% |
+| Python text | 100.00% | 100.00% | 100.00% | 100.00% |
+| Renamed blocks | 25.00% | 29.66% | 29.72% | 32.08% |
+| Alternating labels | 6.15% | 28.80% | 28.97% | 32.99% |
+| Random labels | 4.08% | 16.97% | 16.92% | 19.88% |
+
+* Shares of all differently labeled unordered
+  pairs, pooling queries. Last column includes
+  singletons in both numerators and baselines for
+  shuffled arrivals. The renamed families here
+  have width 64. For random labels the pair cost
+  fell from 41.88% at width 16 to 7.46% at 192.
+  For the extra recoveries among Python number
+  teachers alone the pair cost was 15.46%.
+* Included every nonconstant priority found on
+  the short training panel, even when an older
+  method already solved that procedure. Checked
+  every wide pair before simulating question
+  counts. Separately checked the learned priorities
+  themselves on all earlier test streams. All
+  eligible procedures transferred, including
+  lowercase with punctuation below lowercase
+  below uppercase. With the **correct** natural
+  direction given, no pair questions are needed
+  for 92.31% of stack, 100.00% of Python number
+  and 14.29% of text teachers. That comparison
+  uses additional information.
+* Each insertion locates the boundary on one
+  representative per other-label level using
+  binary search. Only the closest levels in
+  that subsequence can split. Verified that
+  every required pair was queried. Exhausted
+  label patterns up to renaming and every arrival
+  order through width five, including the
+  neighboring swaps used in the lower bound.
+* A changed answer between adjacent levels gives
+  another valid priority. Conditioning on the
+  other flips, 92.94% of corruptions went unasked
+  on Python numbers, 87.74% on random labels at
+  width 64. The learner rejected 0.00% and 0.27%
+  respectively. The remainder induced an incorrect
+  order without rejection. Independent validation
+  is essential when the teacher's form is unknown.
+  This is a query result only.
+* See `d28da-frozen.json`, `d28da-results.json`,
+  `d28dav-results.json` and `launch/d28dainsert.py`,
+  `launch/d28dacheck.py`, `launch/d28dagrid.py`,
+  `launch/d28daheld.py`. 2026-12-29 Pacific.
+
+## Before asking a program about a group
+
+Can the learner change what it asks? One teacher
+call can prove that a letter outweighs **every**
+punctuation mark. If a question contains one item
+of label A and several of other labels, an answer
+of A identifies the winner unambiguously.
+
+For a fixed priority, call the successive level
+sizes from low to high b₁, b₂, … . With queries of
+at most w distinct symbols, w ≥ 2, a lower bound
+given all singleton responses is
+
+    sum over i of bᵢ₊₁ × ceil(bᵢ / (w − 1)).
+
+For each neighboring exchange in the earlier proof,
+a question that can change answer must contain
+both symbols, no symbol at a higher level, and
+no other symbol in the upper level. It can cover
+only one such upper member and at most w − 1
+members of its neighboring lower level. Once the
+order is known these checks suffice to certify
+it under the model. They establish every adjacent
+inequality. Transitivity fixes the others between
+levels. This is a certificate size. Finding the order can
+cost more.
+
+* Learn the top level, remove it and repeat.
+  Compare each candidate with groups of items
+  having a different response. Stop at the first
+  loss. After a win against every group, only
+  candidates with its label need consideration.
+  Compare to insertion and all unlike pairs. Count
+  distinct calls and total input symbols, charging
+  singletons to every method. Use widths 4, 16
+  and 32 and the full alphabet. Keep random orders
+  independent of the answer. Include the cost of
+  rejected candidates and record missing responses.
+* Verify full identification under the model on
+  the same controlled families and sizes and check
+  all mandatory exchanges on small instances.
+  On the original numerical and text teachers
+  actually execute the proposed questions.
+  Require the same priorities on all wide pairs
+  and the earlier prefix tests for a confirmed
+  recovery. Try the real procedures first with
+  width 16. Then compare the widths above. Treat
+  unavailable teacher responses as failed discovery.
+* Predict at least 70% fewer questions with
+  width 16 versus insertion on the text teachers
+  with full recovery and no increase in symbol
+  work. Expect losses on alternating labels.
+  If so, seek a strategy that switches when
+  levels are small. Count choice and discovery
+  before recommending a faster implementation.
+  No dev or locked test. Prefix `d28db`.
+  2026-12-29 Pacific.
