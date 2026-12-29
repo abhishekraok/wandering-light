@@ -275,3 +275,79 @@ optimizer, does filtering by a cheap correctness signal pay?
   report changes in wrong answers. No tune or dev used for
   this comparison, no locked test. Prefix `d28o`.
   2026-12-28 Pacific.
+
+## Verification savings buy solves on excluded sources
+
+**At this smaller job budget, spend the saved time on
+deployment.** From 50k to 150k, solves rose from **74.72%
+to 76.04%**, +1.32 points [+0.79, +1.89] paired by source.
+At 4+ the gain was +2.39 [+1.24, +3.67]. Wrong answers rose
+by 0.68 points [+0.19, +1.19]. The largest affordable limit
+fit every repeat. Against ordinary verification at 50k it
+saved 2.40% CPU and 1.92% elapsed across practice, fitting
+and one deployment per source fold. Savings by repeat ranged
+from 2.01% to 2.73% and 1.90% to 1.96%, respectively.
+
+| Verification and deployment | Solved | 4+ | Wrong | No answer | CPU s | Elapsed s |
+|---|---:|---:|---:|---:|---:|---:|
+| Ordinary 50k | 74.72% | 59.83% | 17.05% | 8.23% | 231.87 | 43.63 |
+| Selective 50k | 74.72% | 59.83% | 17.05% | 8.23% | 194.52 | 38.85 |
+| Selective 75k | 75.35% | 60.96% | 17.34% | 7.31% | 203.63 | 39.98 |
+| Selective 100k | 75.74% | 61.52% | 17.29% | 6.97% | 209.47 | 40.57 |
+| Selective 125k | 75.89% | 61.94% | 17.54% | 6.58% | 217.96 | 41.59 |
+| Selective 150k | **76.04%** | **62.22%** | 17.73% | 6.23% | 226.30 | 42.80 |
+| Selective 200k, exceeds budget | 76.38% | 62.92% | 18.02% | 5.60% | 240.82 | 44.71 |
+
+All training replays recovered the original decisions, work,
+functions and fitted arrays in every fold. Deployments were
+identical across repeats and every grade checked independently.
+The 50k rows share one deployment bill. More search explains
+the difference. The teacher changed only its cost.
+
+See `d28n-frozen.json`, `d28n-results.json`,
+`launch/d28ngrid.py` and `launch/d28public.py` in the
+campaign directory. No dev or locked test in this comparison.
+
+## Frozen short deployment on traced dev
+
+The excluded-source screen passed. Test one 100k verified
+practice and one deployment at the cost of **ordinary
+verification and 50k search**, using the same scheduling
+improvements in all arms. This asks whether reducing the cost
+of attaining exactly the same training signal buys solves in
+a job smaller than the established 400k comparison.
+
+* Use the frozen `d28m` practice and fit outputs with their
+  actual costs by repeat. Reuse one 50k deployment for the
+  identical models as above. Price 75k, 100k, 125k and 150k,
+  the maximum that fit the excluded-source reference in every
+  repeat. Choose the longest contiguous prefix that fits both
+  median job clocks **and** each repeat on both clocks.
+  Use times only. Always report the 50k comparison, the
+  largest affordable median and margins by repeat.
+  Expect +1 point at the primary limit. Require a positive
+  lower 95% bound, nonnegative 4+ and report all changes
+  in wrong and unanswered requests. Check against the
+  original 50k decisions.
+* In the same comparison include the price learner without
+  invented functions, the identical 100k practice with
+  ungraded submissions, the [25k online learner](traced-refining-examples.md#type-delays-transfer-to-dev-but-more-search-barely-changes-solves)
+  with its own backward rules and equal initial prices,
+  and fixed search. Keep the training recipes and practice
+  orders unchanged. Include preparation and discovery for
+  the online learner, all fits, and ordinary grading.
+  For each control report the last affordable limit and
+  the first covering both reference medians. Start at the
+  primary limit for the matched practice arms, 150k for
+  online and 400k for fixed search. Move up or down the
+  25k grid up to 200k then use 250k, 300k, 400k, 500k,
+  600k, 800k, 1M and double further as needed. Halve below
+  25k if needed. Also compare the matched learners at
+  equal attempts. Independent regrading and paired source
+  intervals as above, resampling the orders together.
+* This is a comparison on previously used dev. The reference
+  tests cheaper learning in the **same system**. Do not call
+  it a gain over another learner unless the paired lower bound
+  stays positive against its covering run with nonnegative 4+.
+  Freeze the clock choices before scoring any differences.
+  No test. Prefix `d28p`. 2026-12-28 Pacific.
