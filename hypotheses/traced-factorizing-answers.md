@@ -66,3 +66,50 @@ infer which original code produced the examples.
   timing, dev or test claim. Local evidence
   under `checkpoints/learning-value-20261221/`,
   prefix `d28ez`. 2026-12-29 Pacific.
+
+## Fixed components help more on tune than on excluded sources
+
+![Solving separate parts with a learned price policy](../reports/learning-value-20261221/separate-output-components.png)
+
+**Stop before timing.** Perfect selection
+across all variants could add 0.15 points on
+unanswered requests on excluded sources,
+0.42 on 4+. Even allowing repairs, the ceiling
+was 0.49 points overall. The corresponding
+tune ceilings were 0.69 on blanks and 1.37
+including repairs. Training tune alone would
+have suggested going further.
+
+| Attempts per part | Prices | Visible fit | Extra possible | New on blanks | Wrong on blanks | 4+ gain |
+|---|---|---:|---:|---:|---:|---:|
+| 10k | Fixed | 11.93% | 0.05% | 0.00% | 0.39% | 0.00% |
+| 10k | Learned | 12.71% | 0.39% | 0.10% | 0.44% | 0.28% |
+| 50k | Fixed | 12.76% | 0.15% | 0.05% | 0.44% | 0.14% |
+| 50k | Learned | 13.30% | 0.49% | 0.15% | 0.44% | 0.42% |
+
+* These are shares of all excluded requests
+  except the last column, which uses 4+ only.
+  Visible fits come from the 14.47% eligible.
+  Extra possible counts a correct program absent
+  from both the ordinary and the two independent
+  [indexed searches](traced-learning-a-recurrence.md#extra-answers-ignored-the-previous-state).
+  Their union solved 77.45% with perfect choice.
+  Blanks are requests without any submission in
+  those searches. First choice on blanks is by
+  summed cost with the stated tie breakers.
+* Fixed width accounted for 8.77% of all requests
+  and 0.39 points of the 0.49 point ceiling.
+  Reading the other component was necessary
+  for 0.10 points in this pool. The dependence
+  is on a computed value, with no output provided
+  at execution. A program per position for
+  longer products added no unique success.
+  Fixed prices retained all learned words.
+* Checked the compiler in both directions
+  including nested lists, froze visible proposals
+  and independently replayed every distinct
+  submission. See `d28eztoy.log`,
+  `d28ez-frozen.json`, `d28ez-grades.json`,
+  `d28ez-results.json`, `launch/d28ezparts.py`,
+  `launch/d28ezgrid.py` and `launch/d28ezsum.py`.
+  2026-12-29 Pacific.
