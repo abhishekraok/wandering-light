@@ -426,3 +426,108 @@ asking the teacher about every ordered pair?
   on new compositions before using a method
   on a new task. No dev or locked test.
   Prefix `d28ep`. 2026-12-29 Pacific.
+
+## Asking about both orders fixes the text error
+
+![Testing order and repetition](../reports/learning-value-20261221/order-and-repetition.png)
+
+**Use the simple catalogue.** Pick inputs
+that give an unusual and a common answer in
+isolation. Query that pair in both orders and
+use the other reserved queries on repeated
+items. Precision through length 32 reached
+100.00% on every draw, covering 35.12% of
+text, 22.96% of numeric and 38.57% of stack
+programs. The method spent respectively
+2.60%, 1.82% and 2.30% of the queries in
+a complete singleton and pair table.
+
+| Test on text | Simple mean precision | Worst | Larger mean precision | Worst |
+|---|---:|---:|---:|---:|
+| Random | 94.83% | 88.00% | 95.49% | 89.53% |
+| Repeat uncommon inputs | 98.96% | 94.44% | 99.13% | 95.35% |
+| Most disagreement | 97.50% | 96.00% | 100.00% | 100.00% |
+| Separate surviving rules | 97.50% | 96.00% | 100.00% | 100.00% |
+| Separate, then repeat | 100.00% | 100.00% | 100.00% | 100.00% |
+| Both orders, then repeat | 100.00% | 100.00% | 100.00% | 100.00% |
+
+* An input chosen to distinguish candidates
+  still cannot refute the last remaining rule
+  when the truth lies outside the catalogue.
+  Repetition helped here. The larger learner
+  included the hidden order and constant
+  adjustment. With both orders it reached
+  41.95%, 30.10% and 42.50% coverage, all at
+  100.00% precision.
+* Verified candidate separation on small
+  alphabets and the actual pair predictions
+  on training draws. Reproduced the installed
+  decisions from the timing study with the old
+  rule. The new results include fresh shuffles
+  and validation streams on the same teachers.
+  This is a diagnostic. There is no new timing
+  measurement or guarantee on other programs.
+
+See `d28ep-frozen.json`, `d28ep-results.json`,
+`launch/d28epgrid.py`, `launch/d28epwitness.py`
+and `launch/d28eplaw.py`. 2026-12-29 Pacific.
+
+## Before trying the learner on new teachers
+
+**Does any useful speedup survive a change
+of programs?** The original inventory came
+from limited, ungraded discovery. Construct new
+teachers from earlier deeper and retried
+training searches. Do not select them for
+being replaceable.
+
+* On stack take submitted programs for
+  a list of integers from the untrained
+  100k practice pass and the corresponding
+  first deployments on excluded training
+  sources at 100k and 400k, including the
+  learned functions themselves when unary
+  on lists. On typed Python take eligible
+  prefixes of the programs in both training
+  streams, all available shuffles at higher
+  stock limits and after retries from 256
+  or 512 attempts. As before exclude chains
+  through hashing and keep integer and sequence
+  results only. Do not use their original grades
+  or the locked test.
+* Build a fresh narrow-alphabet screening set
+  using streams of length eight and their
+  prefixes. Require complete responses on
+  at least 12.50% of streams and some variation
+  over complete streams. Discard older code
+  and duplicates of previous behavior or each
+  other on the whole panel, including refusals.
+  Keep the first qualifying representative
+  by a fixed order. Freeze the inventory
+  before measuring identification. Show the
+  proportion surviving each filter.
+* On new teachers, repeat the catalogue
+  comparison on the full alphabet. Check every
+  ordered pair and new prefix panels through
+  32, separately through 64. Use random,
+  repeated and alternating streams. Confirm
+  that the measured model matches every
+  paid observation and report missing teacher
+  responses separately. Show both catalogues
+  with rare repetition, ordered contrast,
+  distinguishing witnesses and the combined
+  check. Use the earlier shuffles and
+  fresh shuffles. Never select a variant by
+  the results of transfer.
+* Carry the simplest eligible method from
+  the previous comparison. Require at least
+  10% coverage and 100% precision on every
+  draw through length 32 in a domain for
+  a timing test there. If no eligible method
+  transfers, check whether a wrong decision
+  reflects limited tests, a missing contender
+  or a resource limit. Identical responses
+  on this panel still do not establish
+  equivalence. Evidence under `d28er` in
+  `checkpoints/learning-value-20261221/`.
+  2026-12-29 Pacific.

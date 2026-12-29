@@ -1797,6 +1797,7 @@ for a historical replay.
 | [Identify replacements on varied lengths](../hypotheses/traced-testing-replacements.md#vary-lengths-and-repeat-inputs-with-uncommon-responses) | `d28ek-frozen.json`, `d28ek-results.json` | `d28ekgrid.py`, `d28eklaw.py` |
 | [Compare local and background domains](../hypotheses/traced-behavioural-evidence.md#the-local-domain-seldom-distinguishes-competing-answers) | `d28eo-frozen.json`, `d28eo-results.json` | `d28eodom.py`, `d28eogrid.py` |
 | [Time replacements on the full inventory](../hypotheses/traced-testing-replacements.md#learning-a-replacement-pays-on-repeated-prefixes) | `d28en-results.json` | `d28enlaw.py`, `d28encell.py`, `d28engrid.py` |
+| [Test both orders and repetitions](../hypotheses/traced-testing-replacements.md#asking-about-both-orders-fixes-the-text-error) | `d28ep-results.json`, `d28ep-frozen.json` | `d28eplaw.py`, `d28epwitness.py`, `d28epgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
