@@ -185,8 +185,11 @@ difference in solves is uncertain. [Supplying a
 counterexample on rejection](../hypotheses/traced-feedback-and-discovery.md#counterexamples-improve-retries-without-improving-transfer)
 improved the repairs from 15.75% to 29.13%. On
 later problems plain retries, random feedback and
-counterexamples all led to 76.33%. Test learning
-which early exits would cost a solve.
+counterexamples all led to 76.33%. [Predicting
+mistakes during deployment](../hypotheses/traced-pricing-answers.md#predicting-mistakes-keeps-the-solve-rate-in-replay)
+preserved 76.42% with 22.72% fewer attempts in
+replay. Charge for fitting the predictor and use
+an acceptance threshold learned in practice.
 
 **Keep the learned prices as the control.** On
 [training tune](../hypotheses/traced-pricing-by-intervention.md#the-original-prices-already-separate-useful-functions-on-tune),

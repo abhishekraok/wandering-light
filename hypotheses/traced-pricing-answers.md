@@ -199,3 +199,89 @@ functions shift the distribution of early answers.
   before claiming value from learning. No tune, dev
   or locked test. Evidence prefix `d28ab` under
   `checkpoints/learning-value-20261221/`. 2026-12-28 Pacific.
+
+## Predicting mistakes keeps the solve rate in replay
+
+![Acceptance of a provisional answer on excluded sources](../reports/learning-value-20261221/when-to-accept.png)
+
+**The simpler error target is a better candidate.**
+In the 200k deployment, predicting a mistake and accepting
+the lowest-risk 70% of proposals preserved 76.42% solves
+and saved 22.72% of attempts. Predicting a lost solve missed
+the 4+ requirement and lost to predicting errors. The
+difference between the learned targets is uncertain.
+
+| At 200k | Solved | 4+ steps | Wrong | Attempts saved |
+|---|---:|---:|---:|---:|
+| No early check | 76.42% | 62.92% | 18.07% | Reference |
+| Always accept | 76.08% | 61.94% | 18.36% | 32.43% |
+| Always resume | 76.38% | 62.78% | 18.07% | −0.67% |
+| Prefer short programs | 76.33% | 62.36% | 18.12% | 21.56% |
+| Predict lost solve | 76.33% | 62.36% | 18.12% | 22.83% |
+| Predict error | 76.42% | 62.78% | 18.02% | 22.72% |
+
+The check produced an early answer on 9.21% of requests.
+Taking it would have cost a solve on 0.44% of all requests
+and gained one on 0.15%. The lost-solve model intercepted
+55.56% of the harmful exits. The error model intercepted
+88.89%, though it also missed 33.33% of beneficial exits.
+Compared with random acceptance at matched expected attempts,
+the gains were +0.15 points [0.01, 0.31] and +0.25 [0.05,
+0.50] respectively. Against preferring short programs the
+error rule gained only +0.10 [−0.14, 0.34].
+
+At 150k, predicting errors gave 76.04% against 76.13%
+without checking and saved 21.78% of attempts. The gain
+over matched random was +0.28 [0.05, 0.54]. Predicting
+lost solves gave 75.94% with 22.27% saved. At 200k,
+accepting just 50% on predicted error gave 76.47% with
+15.98% saved. Accepting 90% gave 76.23% with 29.09%
+saved. These sensitivity checks share source groups.
+
+All candidate paths at the checkpoint agreed in both
+branches. Every answer was independently regraded.
+This is a simulation with a quantile from an entire
+deployment batch. It omits fit time, prediction time
+and synchronization. The error comparator was a secondary
+result. Recheck it with a cutoff chosen in practice and
+charge the entire job before using it.
+`d28ab-results.json`, `d28ab.log`,
+`launch/d28abgrid.py` and `launch/d28abentry.py`.
+2026-12-28 Pacific.
+
+## Before making the decision on arrival
+
+* Use the same verified early exits in practice and
+  learn to predict mistakes. Compute an empirical 70th
+  percentile cutoff on those same training proposals.
+  Use the same penalty and features as above, no
+  calibration on held-out proposals. Resolve ties by a
+  stable hash of the visible question, with a threshold
+  set in practice. At deployment accept immediately below
+  that cutoff or resume in place. Compare to an identical
+  cutoff procedure using only expanded program length
+  and to accepting everything. No batching or grade
+  feedback to the inference rule. The achieved acceptance
+  rate can differ from the intended one.
+* Charge the archived practice bill and a separate new
+  fit process for the rule. Charge all in-search decisions.
+  Verify all 200k answers and work against the replayed
+  alternatives on the same excluded sources. Check both
+  the threshold and which comparison each answer used.
+  Report changes against `d28z` at 200k, length, always
+  accepting and random at matched expected attempts.
+  Compare as well to the original `d28n` 150k reference.
+* Pilot one complete timing per method and fold at 200k.
+  Require at most 0.20 points lost to end-only at 200k
+  and 0.50 at 4+, no loss against accepting everything,
+  and lower whole-job CPU and elapsed for the learned
+  rule. If passed, repeat by order and compare to the
+  length and unfiltered rules at the same cost. If it
+  fails because of calibration, check the rate shift
+  between phases. Predict an ascent to 250k while
+  staying under both clocks of end-only 200k. Use the
+  same initial activation for the length control if
+  it alone qualifies. Record the price grid before
+  repeating. This tests a new live rule on familiar
+  sources. No tune, dev or test. Prefix `d28ac`.
+  2026-12-28 Pacific.
