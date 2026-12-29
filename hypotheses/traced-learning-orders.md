@@ -97,3 +97,104 @@ useful law can be taught with fewer than all
 pairwise questions. No dev or locked test.
 Prefix `d28cx` under `checkpoints/learning-value-20261221/`.
 2026-12-29 Pacific.
+
+## Pairwise order recovers more programs on both machines
+
+[Recovery plot](../reports/learning-value-20261221/learned-orders.png).
+**Pairs let the learner move or remove items
+inside an answer.** The largest gain came on
+Python number sequences, from 8.57% to 20.00%.
+No added proposal disagreed with an available
+teacher answer. Stack list teachers sometimes
+failed to return an answer. This measures reproduction
+of older programs, independent of whether they
+solve the original requests.
+
+| Output | Local | Also adjacent | Also distant | Either | Precision of additional proposals |
+|---|---:|---:|---:|---:|---:|
+| Stack list | 44.23% | 49.36% | 50.64% | 50.64% | 41.67% |
+| Python numbers to sequence | 8.57% | 17.14% | 20.00% | 20.00% | 100.00% |
+| Python text to sequence | 41.84% | 49.65% | 51.77% | 51.77% | 100.00% |
+| Stack integer | 31.45% | 39.52% | 39.52% | 39.52% | 100.00% |
+| Python numbers to integer | 17.46% | 27.78% | 27.78% | 27.78% | 100.00% |
+| Python text to integer | 39.06% | 42.19% | 42.19% | 42.19% | 100.00% |
+
+* Use the earlier local rule first. Try the added
+  learner only when the local one failed on training
+  prefixes. The last column checks only the additions
+  to that policy. For stack lists, missing teacher
+  answers affect 58.33% of those additions. Leave
+  them out of cost claims. The other populations
+  pass the confirmation criterion.
+* On stack lists, forbidding swaps leaves 48.08%
+  and forbidding deletions leaves 46.15%. On
+  Python number sequences the corresponding rates
+  are 17.14% and 10.00%, on text 51.06% and
+  42.55%. Deletion alone accounts for the gains
+  on scalar outputs. The additional rules on
+  their own recover 48.08%, 15.71% and 43.26%
+  of sequence outputs and 10.48%, 10.32% and 7.81%
+  of integer outputs in the same domain order.
+* The wider alphabet still needs single and pair
+  questions. It introduces no new choice of model.
+  All additional proposals passed the internal
+  grouping checks on the wider alphabet. Reproduced
+  the earlier local training decisions and all
+  its per-program outcomes. Compared both reduction
+  orders on critical triples, checked all cuts on
+  short strings and tested a separate implementation
+  of the survivor calculation. Exhaustively checked
+  the small two-symbol tables against explicit
+  reductions through length five. No assertion
+  that every future answer matches its teacher.
+* See `d28cx-frozen.json`, `d28cx-results.json`,
+  `d28cx.log`, `launch/d28cxlaw.py`,
+  `launch/d28cxproof.py`, `launch/d28cxgrid.py`
+  and the [local experiment](traced-learning-local-changes.md#most-stack-list-answers-that-could-be-updated-needed-only-singletons).
+  2026-12-29 Pacific.
+
+## Before checking whether a small catalogue explains the gain
+
+A system can discover a sorting rule without being
+told to sort. That does not imply the new procedure
+earns a larger vocabulary. Could a library of
+fixed choices plus the response on each singleton
+recover the same programs? Include controls that
+also allow the program to teach an intermediate
+representation through these responses.
+
+* Keep the local learner and its precedence. For
+  its unanswered procedures, first try filtering
+  empty singleton contributions, preserving or
+  reversing input order, and sorting by input
+  in either direction. Return the whole sequence,
+  the first or last contribution, remove adjacent
+  duplicates or retain only the first or last of
+  each distinct key. Try in both original and
+  reversed reading direction before ordering. For scalar teachers require
+  exactly one remaining item. Also try comparing
+  and deduplicating by the **output** of a single
+  symbol, using ordinary order on numbers, text
+  and recursively on sequences. No name, no
+  reference to an operation's implementation.
+* Use the same training examples. Choose the
+  first consistent rule, with input keys before
+  output keys. Extend it only with singleton
+  responses. Use every previous evaluation
+  prefix unchanged. Also check whether **any**
+  training-consistent fixed rule explains each
+  recovery after extending the alphabet. The
+  latter is a hindsight ceiling. Report losses
+  and gains on the same procedures, and whether
+  the extra pair evidence recovers anything
+  beyond even that ceiling.
+* Predict the catalogue covers most of the extra
+  confirmed procedures. Require at least 10% of
+  the additional recoveries in any population
+  to fall outside the ceiling to claim a reason
+  beyond convenience to learn the order. If the
+  catalogue suffices, check the cost of recovering
+  arbitrary orders on a separate controlled
+  family. Use the observed transfer to choose
+  where to test execution costs. No dev or test.
+  Prefix `d28cy`, 2026-12-29 Pacific.
