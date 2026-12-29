@@ -60,3 +60,87 @@ an action estimate on the simple observation that
   to adjust it. No new evaluation on dev or locked
   test. Records in `checkpoints/learning-value-20261221/`,
   prefix `d28tail`. 2026-12-29 Pacific.
+
+## A later forecast helps only after the early guesses fail
+
+![Log prediction loss after 8,192 attempts](../reports/learning-value-20261221/late-search-predictions.png)
+
+**Only the residual at 8,192 attempts passed the
+screen.** Here the residual measures which operations
+were more common in late practice solutions than the
+learner expected for those questions. On late solutions
+of the deployed policy, using that signal reduced action
+loss by 0.65% [0.36%, 0.92%]. On early ones it **increased**
+loss by 0.77%. Moving every search to these prices from
+the start would give up this distinction.
+
+| Attempts before changing prices | Verified paths still to come | Change in late loss | At 4+ | Forward only | Shuffle on late paths |
+|---|---:|---:|---:|---:|---:|
+| 512 | 37.23% | −0.19% | −0.39% | −0.12% | −0.24% |
+| 2,048 | 23.54% | −0.44% | −0.47% | −0.38% | −0.40% |
+| 8,192 | 15.63% | −0.65% | −0.55% | −0.37% | −0.44% |
+
+**The evidence specific to timing is weak.** At 8,192
+the extra reduction over the shuffle was 0.21% of
+baseline loss [−0.12%, 0.53%]. The shuffle preserved
+the association with compressed program length. It
+even did better on archived solutions from untrained
+search, reducing loss 0.53% versus 0.49%. Restoring
+the frequencies of late actions directly hurt by 0.60%
+on the deployed solutions. Simply softening the
+initial predictions helped by 0.13%.
+
+All percentages of paths refer to verified solutions
+with a priced action, excluding pure copies. Source
+groups were excluded from fitting, then paired for
+the intervals. The same questions can appear in
+earlier experiments. See `d28tail-results.json`,
+`launch/d28tailgrid.py` and `launch/d28tailfit.py`.
+2026-12-29 Pacific.
+
+## Before changing prices during a live search
+
+Try the forecast that passed. The idea is to update
+beliefs about which program is useful when a search
+is still unanswered. Preserve the consequences of
+earlier decisions, including newly invented code
+and remembered values. Change prices only on new
+operations. Stop judging by likelihood and count
+the work to find a correct answer.
+
+* On each source complement rebuild the late
+  adjustment at 8,192 from the original one-pass
+  fit. In forward enumeration change prices once
+  before the next cost layer after reaching 8,192
+  attempts. Keep the price of existing results. A
+  newly cheaper operation catches up immediately.
+  A dearer one skips operand combinations already
+  tried. Keep constants and backward completion
+  unchanged. Bound price reductions by the time at
+  which the original schedule finishes computing
+  each type of operand. Check enumeration against
+  the expected unique time of each combination,
+  then verify the disabled variant, identical prices
+  and decisions before the change against stock.
+* Deploy on excluded sources at 25k and 100k.
+  Include shuffled timing labels, all examples,
+  multiplying logits by 0.9 or 1.1 and applying
+  the same learned residual from the start. No new
+  fits from the scoring sources. Replay all answers.
+  Report solved, 4+, wrong, attempts, common-solve
+  effort, deployment CPU and elapsed. Show the share
+  that actually reached the switch and how often a
+  submitted program changed. Pair by source.
+* Expect a small benefit, especially on long programs.
+  Advance to a paid training and deployment test if
+  the late rule at either cap gains 0.25 points with
+  a paired lower bound above −0.25, with no mean loss
+  at 4+ and at most 0.5 points more wrong, or saves
+  5% of attempts with no mean solve loss and the
+  same constraints. Prefer 25k. Require a better
+  mean than the shuffle, the static adjustment and
+  softening to attribute a gain to learning when to
+  change. No cost claim until the adjustment is
+  included in training and controls have extra work
+  covering both clocks. Keep dev and test closed.
+  Prefix `d28ec`. 2026-12-29 Pacific.
