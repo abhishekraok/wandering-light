@@ -290,3 +290,108 @@ since the chart itself used all the rows.
   the best qualifying rule. All thresholds and
   comparisons are exploratory on reused data.
   No dev or test. Prefix `d28gi`. 2026-12-29 Pacific.
+
+## Limiting the price of a pair works as well as refitting without each example
+
+![Accepting a combination or leaving the original blank](../reports/learning-value-20261221/accepting-a-combination.png)
+
+**Take the inexpensive rule to timing.**
+Allow a pair whose price including the
+parameters is at most twice the highest price
+among retained scalar and flat list columns.
+Keep the earlier single transformations.
+This gives 76.86% on the indexed archive,
++0.49 points [0.19, 0.85] and +0.19 wrong,
+relative to the unchanged solver. The
+ordinary archive gains 0.88 [0.48, 1.32]
+and +0.29 wrong. All of these comparisons
+still omit the cost of the new search.
+
+| Accept pairs when | Ordinary | Wrong | Indexed | Wrong indexed | Tune |
+|---|---:|---:|---:|---:|---:|
+| Never, keep single fits | 75.99% | 17.34% | 76.52% | 17.73% | 75.95% |
+| Always | 76.77% | 18.85% | 77.01% | 19.05% | 76.29% |
+| Predict every omitted row | 76.52% | 17.54% | 76.86% | 17.88% | 75.95% |
+| Predict at least 80% | 76.62% | 17.88% | 76.91% | 18.12% | 76.29% |
+| Cheaper than outputs | 76.67% | 18.17% | 76.91% | 18.41% | 76.29% |
+| At most 1.5 times the highest price | 76.28% | 17.44% | 76.62% | 17.73% | 75.95% |
+| At most twice the highest price | 76.62% | 17.58% | 76.86% | 17.88% | 76.29% |
+| Also require integer coefficients | 76.62% | 17.58% | 76.86% | 17.88% | 76.29% |
+
+* Correct pair proposals predicted 85.00% of
+  omitted rows on the indexed archive against
+  43.21% for mistakes. On ordinary the figures
+  were 87.50% and 48.39%. These predictions
+  refit the combination after dropping a row,
+  using a chart the solver had already generated
+  on all rows. Fresh examples remain necessary
+  for an independent check.
+* The simpler rule got 70.00% of the pair
+  additions right on indexed search, 72.22%
+  on ordinary. The corresponding 4+ solve
+  rates including single transformations were
+  63.62% and 62.92%. The exploratory integer
+  condition with 80% row agreement reached
+  76.91% indexed. Prefer the simpler test.
+  These rules were designed after seeing the
+  unconditional results. Intervals pair by
+  source and exclude selection uncertainty.
+* Registration `2f7166aa`, `d28gi-frozen.json`,
+  `d28gi-results.json`, `launch/d28girefit.py`,
+  `launch/d28gigrid.py` and `launch/d28giscore.py`.
+  2026-12-29 Pacific.
+
+## Before paying for the exact fit during a live search
+
+* Implement the two stages in a private
+  build. On a direct miss use only the
+  completed chart. Return the cheapest
+  single transformation if available,
+  otherwise the cheapest pair within twice
+  the maximum price. Use the exact direction
+  test above and a bounded integer range
+  for safe native arithmetic. Skip unsupported
+  cases and report any differences. Allow one
+  final verification of the best proposal.
+  Never supersede a regular or indexed answer.
+  Include the cost of computing a proposal
+  even if an indexed subproblem rescues the
+  request. Preserve ordinary grading.
+* Repeat at 100k with the same PCG models
+  and held-out training sources, ordinary
+  search and the 10% indexed reserve. Compare
+  with their unmodified versions and the new
+  code disabled. Check paths, counters and
+  grades against earlier records. Require the
+  original decisions on every answered case.
+  Differentially test fitting and code generation
+  and independently regrade the live submissions.
+* Run fresh processes with warm builds,
+  three rotations. Sum the folds and compare
+  medians for CPU and elapsed. Charge common
+  training and the whole deployment including
+  grading. Give cheaper original solvers
+  enough attempts to cover both clocks
+  in the order 100k, 105k, 110k, 125k, 150k,
+  175k, 200k then double. Include the 50%
+  reserve as another competitor to the
+  leading new solver. Stop rising on cost
+  only. Report sensitivity across rotations.
+* Predict the indexed combination improves by
+  at least 0.25 points over both ordinary and
+  small reserve controls at covering limits,
+  with positive 4+ and no more than 0.50 points
+  more wrong. Apply that screen also to the
+  ordinary combination. To advance to dev
+  require a positive paired lower bound
+  against the stronger of those controls or
+  a gain of at least 0.40 points with a
+  nonnegative lower bound, and at least a tie
+  against the larger reserve at covering cost.
+  Use one frozen setting with the better
+  minimum gain across all three controls,
+  favoring ordinary within 0.10 points. Treat
+  [sharing between questions](traced-reusing-answers.md)
+  separately, here each request is independent.
+  No dev or locked test in this comparison.
+  Prefix `d28gj`. 2026-12-29 Pacific.
