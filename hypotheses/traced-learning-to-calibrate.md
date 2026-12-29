@@ -80,3 +80,89 @@ still come from all **training** problems.
   `checkpoints/learning-value-20261221/` in
   the main checkout, prefix `d28he`.
   2026-12-29 Pacific.
+
+## Removing the label recovers part of the gap
+
+![Relative action loss with different calibration lessons](../reports/learning-value-20261221/calibrating-without-your-own-answer.png)
+
+**A learner can reuse its own answers to
+calibrate a prediction.** Removing one request
+for its own calibration lesson reduced action
+log loss by 3.01% [2.27%, 3.76%] compared to
+the moment rule. Removing the whole source
+group gave 3.10% [2.48%, 3.74%]. Keeping the
+label throughout raised loss by 13.53%. A
+single learned slope with a free prior weight
+raised it by 0.02% [−0.12%, 0.16%].
+
+* The primary rule reduced 4+ log loss
+  by 1.49% and mean rounded price by 3.55%.
+  On learned operations alone loss fell
+  4.67%. Against the full PCG fit, overall
+  log loss remained **3.16% higher** [2.29%,
+  4.06%]. That misses the live screen.
+  The learned coefficients gave more weight
+  to the logarithm of positive evidence than
+  to the raw difference in every exclusion.
+  This is a forecast experiment. Search
+  decisions and end-to-end time remain open.
+* Matched the public estimate and archived
+  PCG predictions. Compared deletions with
+  explicit refits, the shared gradient with
+  finite differences and the folded scores
+  with the design matrix. The analysis first
+  looked for the previous study's baseline
+  name. Recomputed it from the frozen
+  predictions with the chosen reference first.
+  Intervals resample by training source.
+* Registration `5cc1e460`. See
+  `d28he-frozen.json`, `d28he-results.json`,
+  `launch/d28hecal.py`, `launch/d28hegrid.py`
+  and `launch/d28hefix.py`. 2026-12-29 Pacific.
+
+## Before estimating how much information each action has
+
+The fast predictor uses the same direction
+of shrinkage in feature space for all actions.
+A rare operation might need stronger shrinkage
+in every direction except the most common.
+Try the [quadratic approximation](traced-learning-a-basis.md#before-learning-a-soft-preference-for-useful-directions)
+to the first step of logistic regression.
+For smoothed operation frequency pⱼ the
+association is now
+
+    Sⱼ = X (pⱼ Xᵀ diag(a) X + 16 I)⁻¹ Xᵀ Yⱼ
+
+with X centered by operation mass. Use a free
+intercept for the underlying ridge predictor.
+Recompute both p and the weighted center after
+each deletion, keeping the original feature
+scales fixed. To get the calibration data
+cheaply, diagonalize the Gram matrix once.
+Group requests by number of charged operations.
+All actions absent from the deleted request
+then have known ridge penalties throughout that
+group. Update the remaining entries individually.
+Use the previous deletion formula with the
+appropriate diagonal of H for each operation.
+
+* Keep the verified data, controls, held programs
+  and calibration features unchanged. Check
+  against direct fits with the appropriate
+  penalties, including actions whose only
+  occurrence was removed, longer labels, no
+  actions charged and repeated identical inputs.
+  Report the uncalibrated quadratic step with
+  multiplier 0.5 and 1. Also try the common
+  slope and fitting without deletion.
+* Predict lower held action loss than calibrating
+  the shared covariance. Take this to a solve
+  comparison if overall loss reaches within
+  1% of PCG, beats the original moment rule by
+  at least 1% and improves on the last calibration
+  on 4+. Require beating the fit without deletion
+  for credit to calibration by deletion. Prefer
+  the simplest qualifying rule within 0.25% of
+  the best, fixed before common before nonlinear.
+  No dev or locked test. Prefix `d28hf`.
+  2026-12-29 Pacific.
