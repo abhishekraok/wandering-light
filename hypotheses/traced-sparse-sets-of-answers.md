@@ -139,3 +139,35 @@ without searching every order.
   applies only to the frozen rule family. No
   probe of new programs or timed trial.
   Prefix `d28gw`. 2026-12-29 Pacific.
+
+## Every library reaches the rank bound
+
+![Proof example and the bound on learned functions](../reports/learning-value-20261221/how-many-calls-can-be-saved.png)
+
+**The more selective plan attained 100% of the
+possible savings within the learned rules.**
+The bound was 39.55% of functions overall and
+tight separately for each argument signature
+in each library. Applying all available rules
+before buying the next column reached that
+bound in the supplied order. It stopped at
+39.29% when shuffled. The plan choosing calls
+by the most additional answers reached 39.55%
+in both orders.
+
+This certifies optimality for a fixed set of
+equations and equal call costs. It cannot rule
+out a new representation that discovers more
+relations. The rank can overstate potential
+savings when several independent equations can
+only be used towards the same target. The
+synthetic check includes that case. On the
+actual libraries we have both an upper bound
+and an executable witness reaching it.
+
+Rebuilt the equations from the same inputs and
+answers, verified all frozen schedules and
+computed rank by exact rational elimination.
+Registration `76f6bb5e`, `d28gw-results.json`,
+`launch/d28gwbound.py`. No dev or locked test.
+2026-12-29 Pacific.
