@@ -88,7 +88,7 @@ to learn from its length. Localizing an error
 requires distinguishing steps **in the same
 program**. Check where the solver changed a
 computation after seeing a counterexample.
-These are [existing repairs](traced-learning-edits.md#repeated-edits-in-the-current-solver),
+These are [existing repairs](traced-learning-edits.md#repeated-edits-in-the-current-solver-2026-12-25-pacific),
 not new alternatives chosen by our verifier.
 
 * Freeze the earlier product models on the 100k
