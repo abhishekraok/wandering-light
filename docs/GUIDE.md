@@ -1752,6 +1752,7 @@ for a historical replay.
 | [Weighting by agreement](../hypotheses/traced-helpful-gradients.md#equal-weights-predict-actions-better) | `d28du-results.json` | `d28dugrid.py`, `d28duprep.py`, `d28dufit.py` |
 | [Continuing after rejection](../hypotheses/traced-revising-practice.md#continuing-through-an-error-solves-more-practice-problems) | `d28dv-results.json` | `d28dvsplit.py`, `d28dvdriver.py`, `d28dvlive.py` |
 | [Reusing a counterexample](../hypotheses/traced-revising-practice.md#most-corrections-fit-in-two-calls-if-the-teacher-explains-an-error) | `d28dw-results.json` | `d28dwgrid.py` |
+| [Timing both participants](../hypotheses/traced-revising-practice.md#the-two-call-gain-survives-live-search) | `d28dx-results.json` | `d28dxgrid.py`, `d28dxlive.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

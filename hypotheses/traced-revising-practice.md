@@ -227,3 +227,103 @@ Do those costs add up to less than simply asking?
   feedback before attributing savings to a selected
   counterexample. No dev or test. Prefix `d28dx`.
   2026-12-29 Pacific.
+
+## The two-call gain survives live search
+
+![Practice solves and costs including verification](../reports/learning-value-20261221/reusing-a-reply.png)
+
+**A counterexample raised verified practice from 71.46%
+to 72.58% with at most two calls per question.** The learner
+used 4.40% fewer verdicts and 0.42% more proposals. Both
+compared to stopping after two yes-or-no replies. It still
+had the 100k limit. No question used more calls than allowed.
+
+| Teacher | Change in check CPU | Whole practice CPU | Whole practice elapsed |
+|---|---:|---:|---:|
+| Selective verifier, two calls | −0.78% | +0.28% | +0.85% |
+| Python, two calls | −4.44% | −1.19% | −1.00% |
+| Selective verifier, all calls | −10.42% | +0.13% | +0.38% |
+| Python, all calls | −20.07% | −5.39% | −4.81% |
+
+* The two-call rows use medians over orders. With no tighter
+  limit than the original continuation, all policies produced
+  identical verified lessons at 72.77%. No variant met the
+  5% saving on both clocks, so those rows are single timings.
+  Random examples already saved 5.52% CPU and 4.88% elapsed
+  with the Python verifier in that comparison. The selected
+  failure is most useful when answers from the teacher are
+  scarce. It does not yield a clear advantage on whole
+  practice time.
+* Both teachers reproduced the replayed calls, corrections
+  and stopping points. Checked verdicts, each rejection
+  by a known example, returned evidence on competing
+  answers and the final grades. Costs include both
+  participants, ending before the fit. No claim about
+  solves without feedback. See `d28dx-results.json`,
+  `d28dx-plan.json`, `d28dx-orders.json`,
+  `audit-d28dx-train.json`, `d28dx.log`,
+  `launch/d28dxgrid.py`, `launch/d28dxlive.py`,
+  `launch/d28dxcell.sh` and the previous search adapter.
+  2026-12-29 Pacific.
+
+## Before saving the second call until after learning
+
+The first answer can teach a reusable failure. So far the
+second attempt used the same view of the search. What if
+the pupil first learns from its successes elsewhere, then
+reconsiders the questions on which it was wrong? It now
+has new functions and a new distribution over their use.
+An [earlier three-pass study](traced-counterexample-teacher.md#older-tests-catch-frequent-mistakes-but-little-expensive-work)
+found that remembering failures would seldom save much
+of the search. Here the goal is better examples for the
+learner at a given cost.
+
+* Start with the public one-pass 100k learner with
+  [selective verification](traced-selective-verification.md)
+  and [PCG](traced-fitting-search-prices.md). On a
+  rejected answer the teacher can also return the
+  first additional pair that disproves it. Record
+  the rejection during the run. The learner gets one
+  more search of 100k on every remaining request,
+  using its new library and prices and the additional
+  failed example when available. No new information
+  for questions without a submitted answer. Ask for a
+  verdict on the second submission. Stop there.
+* Keep the library, add the new verified answers for a
+  final fit by `--extend`. Use the original displayed
+  examples only for fitting and for features at both
+  stages. Count every fit, search, stored message and
+  grade. Compare to a verdict without a message, a
+  random extra training pair after rejection (same
+  draw as before), and ordinary repeated counterexample
+  feedback on the second pass. The latter is allowed
+  more interactions. Include the original policy and
+  [three-stage corrected learner](traced-counterexample-teacher.md#what-changes-with-a-long-deployment-budget).
+  Give the latter the same selective checks of final
+  submissions, PCG and current search options. Preserve
+  its 50k and 100k unlifted practice with initial price
+  fit and subsequent library, and 100k corrected final
+  stage. First compare this faster version to the
+  previous fit to catch any decision changes.
+* On training tune deploy at 100k and 400k attempts
+  with all learned policies, no feedback. Check
+  verified practice, how many earlier mistakes are
+  corrected, solve rate, 4+, errors and both clocks.
+  Verify the exposed examples and grades independently.
+  Advance the two-call learner if it uses 10% less of
+  both clocks than three stages at 400k with no more
+  than half a point lost on average or if it adds
+  half a point at no extra cost. Require no mean 4+
+  loss above one point either way. Prefer failed
+  examples, then no message, then random. Price the
+  alternative with repeated feedback separately by
+  the same rule. A benefit specific to counterexamples
+  needs to beat both controls.
+* For survivors, refit inside source complements
+  and compare with one pass and the faster corrected
+  recipe at the first budgets covering both clocks.
+  Register this separately. Without a survivor, measure
+  the cost of updating the original three-stage recipe
+  if decisions agree or tune solves do not fall on
+  average. Keep dev for a frozen comparison. No
+  locked test. Prefix `d28dy`. 2026-12-29 Pacific.
