@@ -540,3 +540,83 @@ requests. This also tests transfer from fewer examples.
   attribute a solve advantage to learning. Keep any
   transfer test separate. Prefix `d28ai`. No dev
   or locked test. 2026-12-29 Pacific.
+
+## First timing with distinct deployments
+
+At 200k the predictor passed the pilot with 12.67%
+less CPU and 10.06% less elapsed for training and both
+deployments. The loss against waiting was 0.195
+points on the unrounded score, just inside the pilot
+criterion. Repeat timing before interpreting the
+savings. The solver had less training per fit than
+in the earlier comparison.
+
+| Early rule | Solved | 4+ steps | Wrong | Deployment attempts saved |
+|---|---:|---:|---:|---:|
+| Wait | 74.60% | 59.69% | 19.05% | Reference |
+| Accept all | 73.96% | 58.85% | 19.53% | 30.97% |
+| Length | 74.38% | 59.34% | 19.12% | 12.50% |
+| Predict a mistake | 74.40% | 59.34% | 19.09% | 22.16% |
+
+The predictor gained 0.44 points [0.17, 0.76] over
+always accepting and 0.02 [−0.17, 0.22] over length.
+The change from waiting was −0.19 [−0.44, 0.05] and
+−0.35 [−0.88, 0.20] at 4+. Independent grading and
+the practice and decision checks passed. See
+`d28ai-pilot.json`, `d28ai.log` and
+`launch/d28aicore.py`. 2026-12-29 Pacific.
+
+## Before hiding the vocabulary from the stopping rule
+
+Can two numbers replace the operation counts and
+domain-specific question features? A model that
+only sees program size and the information in the
+pairing of examples could move between different
+machines. First test whether these signals work here.
+An [earlier test of ambiguity](traced-agreement-across-searches.md#a-visible-measure-of-ambiguity-improves-the-decision)
+used the same information measure when declining
+answers. Here the alternative is to resume a search
+on the same problem.
+
+* In the paired `d28ab` records, let L be the
+  expanded instruction count. Let I be the log
+  number of distinct arrangements of the displayed
+  outputs, the log factorial of the number of
+  examples minus the sum of log factorials of each
+  output frequency. This is a measure of variation
+  under permutation. It says nothing about how the
+  solver sampled its guesses.
+* Fit a ridge prediction of a provisional mistake
+  using only log(1+L) and I. Keep the original
+  standardization, penalty 16 and 70% training
+  quantile with visible-question tie breaks. Compare
+  with the full predictor, length alone, higher I
+  first, and a fixed balance (1+L)/(1+I), preferring
+  lower values. Also train the compact rule on the
+  **ordinary** submitted answers of the earlier
+  `d28n` practice instead of the early probes. For
+  that comparator calibrate the cutoff on the same
+  early training proposals with no need for their
+  labels. Hold deployment prices fixed throughout.
+* Check the full predictor and length decisions
+  against the live 200k results. Replay exact
+  alternatives. Report error discrimination by AUC
+  within each excluded group partition, actual
+  savings and solves, plus 150k sensitivity. Also
+  compare the orderings at identical expected savings
+  per partition, randomizing at the boundary. This
+  last diagnostic uses both possible attempt counts
+  and cannot make live choices. Use matched random
+  acceptance and paired intervals over sources.
+* Expect the compact rule to match the full one
+  within 0.10 points at equal work and beat length
+  by 0.10. For a live candidate require 15% saved
+  attempts against end-only at both budgets, within
+  0.15 points overall and 0.50 at 4+ of waiting at
+  both, and no more than 0.10 lost to the full
+  predictor at matched work. Require a positive
+  paired lower bound over the fixed balance to infer
+  value from learning the tradeoff. Prefer the fixed
+  rule if it passes and the difference is uncertain.
+  No new timing or transfer claim. No tuning, dev
+  or test inputs. Prefix `d28ak`. 2026-12-29 Pacific.
