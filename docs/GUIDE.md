@@ -1744,6 +1744,7 @@ for a historical replay.
 | [Remembering failed edits](../hypotheses/traced-learning-from-partial-solutions.md#many-edits-repeat-a-failure-but-few-repeat-costly-work) | `d28dm-results.json` | `d28dmgrid.py`, `d28dmnative.hpp` |
 | [Paired lessons](../hypotheses/traced-predicting-new-examples.md#a-lesson-from-two-good-programs-fails-on-real-disagreements) | `d28dn-results.json` | `d28dnlearn.py`, `d28dngrid.py` |
 | [One distinguishing example](../hypotheses/traced-predicting-new-examples.md#one-distinguishing-observation-changes-the-prediction) | `d28do-results.json` | `d28dogrid.py` |
+| [Intermediate prediction](../hypotheses/traced-predicting-new-examples.md#prediction-recognizes-an-intermediate-result) | `d28dp-results.json`, `vr1-value.json` | `d28dpgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

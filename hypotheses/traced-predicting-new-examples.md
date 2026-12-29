@@ -521,3 +521,95 @@ the visible pairs can still resolve the choice.
   to the directly trained model, with positive
   lower bound on the gain. No tune, dev or
   locked test. Prefix `d28dp`. 2026-12-29 Pacific.
+
+## Prediction recognizes an intermediate result
+
+![Which value did the program use?](../reports/learning-value-20261221/recognizing-progress-by-prediction.png)
+
+**The frozen judge recognized useful intermediate
+results even though it failed to choose a finished
+program.** Among same-price alternatives it scored
+76.32% [73.30, 79.36]. Rotating the targets cut
+accuracy by 22.39 points [17.91, 26.90]. It is
+less clear whether the signal adds to direct
+training. Check a fresh collection before trying
+to approximate these predictions in search.
+
+| Choice accuracy | Same price | All | Direct | Deeper |
+|---|---:|---:|---:|---:|
+| Prefer lower price | 50.00% | 64.06% | 60.28% | 86.70% |
+| Preserve distinctions | 62.62% | 60.13% | 60.99% | 55.94% |
+| Predict input use | 73.80% | 72.07% | 73.93% | 63.22% |
+| Value predicts target | 76.32% | 75.11% | 77.15% | 64.86% |
+| Target predicts value | 78.72% | 75.76% | 77.40% | 68.32% |
+| Add both margins | 77.69% | 76.01% | 77.70% | 67.88% |
+| Rotate targets | 53.93% | 54.56% | 55.08% | 54.12% |
+| Inputs predict value | 49.77% | 52.14% | 51.38% | 58.46% |
+| Train on the margins | 77.66% | 76.68% | 78.18% | 69.38% |
+| Direct training | 78.59% | 77.18% | 78.96% | 66.36% |
+| Add margins to direct fit | 79.90% | 79.19% | 80.65% | 71.11% |
+
+The primary score beat input-use training by
+2.53 points [−0.79, 5.99] at equal prices.
+Adding the three unrotated margins to direct
+training gained 1.30 [−0.56, 3.22] there and
+2.02 [0.91, 3.11] overall. Neither primary
+comparison cleared the lower bound. A fit on
+those margins alone beat input-use training
+by 3.86 [0.52, 7.29] at equal prices. Treat
+this and the stronger reverse score as leads.
+All earlier features, comparisons and baseline
+predictions reproduced. For a given fold the
+same judge computed margins for the training
+and scoring examples, excluding the scoring
+sources. The old solver had seen all mining
+sources. See `launch/d28dpgrid.py`, `vr1-value.json`,
+`d28dp-results.json` and `d28dp.log`.
+2026-12-29 Pacific.
+
+## Before checking new comparisons at the point of use
+
+Is the reverse score useful when the solver itself
+was trained without the evaluated sources? Reuse
+the 100k practice, source folds and PCG fits from
+[the optimizer check](traced-fitting-search-prices.md).
+The candidate pool is different too. Take earlier
+or later alternatives in the **same actual search**
+when it finds a solution. No reservoir.
+
+* Record shown values in the initial practice
+  and the 100k deployments on the excluded sources.
+  Check all old decisions and actual search work
+  against the archives. Grade submissions afresh.
+  Use only correct submissions, proper computations
+  with varying results, and competitors from the
+  same chart that have the very same price and
+  result type. Exclude reads, literals and all
+  other nodes in the submitted tree. Find the
+  closest competitor by order of discovery, earlier
+  on ties. Where available, repeat with a rival
+  having the same final operation. Check columns
+  by replay. Show per-request coverage and report
+  4+, deeper nodes and the subset with the same
+  operation separately.
+* Freeze the earlier judge for each excluded group.
+  Primary now uses the target to predict the
+  intermediate. Repeat forward, rotation in both
+  directions and original inputs predicting the
+  intermediate. Keep the earlier input-use fit
+  rule, now trained on verified 100k practice,
+  and fit on intermediate contrasts collected
+  from that practice. No paths from the evaluated
+  sources in any fit. Compare direct training with
+  a joint fit adding the three unrotated margins,
+  and training on the margins alone.
+* Require a gain for reverse over input use or
+  for adding the margins to direct training of
+  at least one point with a positive lower 95%
+  bound by source and no loss at 4+. Also
+  require reverse to beat its rotation at equal
+  price. Check agreement with the earlier
+  estimates. The judge costs too much for use
+  in live search. Examine a cheaper implementation
+  only after passing. No tune, dev or locked test.
+  Prefix `d28dq`. 2026-12-29 Pacific.
