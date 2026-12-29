@@ -156,3 +156,75 @@ The first test is deliberately easier than deployment.
   ordering. No tune, dev or locked test.
   Prefix `d28cs` in `checkpoints/learning-value-20261221/`.
   2026-12-29 Pacific.
+
+## A judge trained on first errors fails on competing solutions
+
+[Accuracy plot](../reports/learning-value-20261221/judging-outputs.png).
+Given a **real extra input** from the training grader,
+the judge distinguished the truth from an incorrect
+first proposal on new sources. With both candidates
+supplied by a second searcher it failed to clear
+chance. No test with generated inputs.
+
+| On excluded sources | First error vs teacher | Different solver, both fits found |
+|---|---:|---:|
+| Concrete disagreement available | 99.20% | 96.88% |
+| Judge on those disagreements | 58.29% | 45.16% |
+| 95% interval by source | 52.86–63.59% | 40.45–50.00% |
+| Judge on 4+ | 52.53% | 42.34% |
+| Credit chance for the remainder | 58.22% | 45.31% |
+| New input and output alone | 58.69% | 46.31% |
+| Add mean similarity to known outputs | 59.36% | 45.85% |
+| Nearest example by feature distance | 45.19% | 49.08% |
+| Deviation from shown examples alone | 56.82% | 45.85% |
+| Rotate output changes relative to input changes | 55.61% | 45.16% |
+| Random training signs | 52.67% | 49.77% |
+
+Controls use concrete differences. Relative to
+features of the new pair alone the judge moved
+accuracy by −0.40 points [−6.55, 5.66] and
+−1.15 [−6.46, 4.32]. Little evidence it extracted
+a rule from the shown pairs. The other solver
+also changes which tasks and which mistakes enter
+the test. This comparison cannot attribute the
+difference just to the solver.
+
+Used the mining portion of training only. Verified
+each chosen program's shown pairs and disagreement
+by interpreter replay. Matched the full practice
+submissions to the corresponding training complements.
+See `d28cs-results.json`, `d28cs.log` and
+`d28csdata.py`, `d28csjudge.py` and `d28csgrid.py` in `launch/` under
+`checkpoints/learning-value-20261221/`. 2026-12-29 Pacific.
+
+## Before separating the choice of problems from the choice of alternatives
+
+A classifier of first errors might simply learn
+what the current search prefers. Then it should
+pick the **later** of competing answers even when
+the early answer is correct. I expect it to beat
+chance on the archive when the first candidate
+was wrong and to lose when the first was right.
+
+* Freeze the fitted scores. Separate archived
+  pairs by the correctness of the first candidate.
+  Report the fraction of first candidates correct
+  and the accuracy of always choosing first. Measure
+  how often the judge prefers the later candidate.
+* Join both comparisons by request. On common
+  requests with concrete disagreements compare
+  the two accuracies and the fraction with the
+  same input and both outputs. Measure the shift
+  from restricting each comparison to this overlap.
+  Verify identical margins for identical questions.
+  Pair changes by source. Examine equally weighted
+  first-right and first-wrong groups as a diagnostic.
+* If the separation by order is at least 20 points
+  and the order-balanced accuracy is near chance
+  (within 5 points), treat the first-error signal
+  as suspect. If the contrast on the overlap
+  retains most of the original gap, look for better
+  ways to sample negative answers. Label-conditioned
+  comparisons describe the mechanism only. No
+  retuning, new deployment or dev. Prefix `d28ct`.
+  2026-12-29 Pacific.
