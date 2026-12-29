@@ -707,3 +707,109 @@ verification and grading unchanged.
   for gains over fixed rules. Keep dev and
   locked test closed for now. Prefix `d28by`.
   2026-12-29 Pacific.
+
+## The live scheduler fits the 150k budget by a narrow margin
+
+**Try a public reproduction.** Charging the
+entire job, extending only cheap searches
+raises 76.04% to 76.38% while using 1.45%
+less CPU and 0.10% less elapsed time than
+150k. This is only +0.34 points [−0.05, 0.78]
+against that fixed solver. Extending 33.44%
+of the unfinished searches means extending
+5.07% of all requests. That raises attempts
+by 14.73% and cuts actual executions by 6.98%
+against 150k.
+
+| Excluded sources | Solve | 4+ | Wrong | CPU s | Elapsed s | CPU vs 150k | Elapsed vs 150k |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Uniform 100k | 75.74% | 61.52% | 17.29% | 206.18 | 32.55 | −7.36% | −6.22% |
+| Uniform 125k | 75.89% | 61.94% | 17.54% | 213.92 | 33.58 | −3.88% | −3.27% |
+| Uniform 150k | 76.04% | 62.22% | 17.73% | 222.57 | 34.71 | +0.00% | +0.00% |
+| Uniform 175k | 76.13% | 62.36% | 17.97% | 229.82 | 35.80 | +3.26% | +3.13% |
+| Uniform 200k | 76.38% | 62.92% | 18.02% | 238.91 | 37.00 | +7.34% | +6.60% |
+| Lower quartile from practice | 76.38% | 62.36% | 17.29% | 219.34 | 34.68 | −1.45% | −0.10% |
+| Fixed half | 76.47% | 62.64% | 17.39% | 225.80 | 35.41 | +1.45% | +2.02% |
+
+* The largest affordable uniform cap is 125k.
+  The first to cover the adaptive solver on
+  both clocks is 150k. It covers every order.
+  The CPU savings in order are 1.78%, 1.35%
+  and 1.45%. Elapsed savings are just 0.71%,
+  0.34% and 0.10%. The best affordable mix
+  gives 200k to 40.21% and 100k to the rest
+  in expectation. Against that 76.00% the gain
+  is 0.38 points [0.04, 0.76], with +0.28
+  [−0.29, 0.91] at 4+. The intervals are
+  paired by source, conditional on the measured
+  clocks and the chosen comparisons. The
+  repeated timing orders reuse the same requests.
+* The simple half rule extends 42.12% of the
+  unfinished searches and gains 0.10 points
+  over the learned cutoff. It misses the 150k
+  budget in every order. Against the 175k
+  control which covers it, the estimate is
+  +0.34 [−0.10, 0.79]. Against its own
+  affordable mixture it gains 0.35
+  [−0.04, 0.78]. Both cutoffs give similar
+  improvements for their cost. These results
+  support allocating by work. They do not
+  establish an advantage from learning the
+  cutoff over a suitable fixed choice.
+* The ordinary 100k search keeps its backward
+  reserve unless the cutoff permits the larger
+  job. There is no restart. The decision uses
+  no other deployment requests and is identical
+  to replay. Short, long and equality boundary
+  tests passed. Verified prefix counts, attempts,
+  submitted programs, terminations and grades
+  against their selected routes, then graded
+  independently. The threshold calculation,
+  including reading the earlier history, is
+  in the timed process. Training is shared and
+  charged in every column.
+
+[Figure](../reports/learning-value-20261221/live-allowance.png).
+See `launch/d28bysrc.py`, `launch/d28bylive.py`,
+`launch/d28bycell.sh`, `launch/d28bygrid.py`,
+`launch/d28byscore.py`, `d28bysmoke.log`,
+`d28by-bills.json` and `d28by-results.json`.
+2026-12-29 Pacific.
+
+## Before a public reproduction of the live allocation
+
+Add an opt-in extension to the ordinary solver.
+Keep the default untouched. Allow a larger
+maximum and a practice history, with the
+lower-quartile rule fixed above. Calculate the
+forward allowance at each limit using the same
+join fraction. Compare at 100k plus a possible
+extension to 400k against fixed 100k, 125k,
+150k, 175k, 200k and the half-execution
+baseline at 100k with the same extension.
+Recheck recorded work against the old program,
+every scheduled route against its direct run,
+every grade independently. Rebuild an ordinary
+fit at least once and verify it against the old
+fit. Charge all training, the scheduler and
+deployment. Use the same warm-build protocol
+with rotating orders, source pairing and best
+mixture as the pilot.
+
+* Predict the same choices. Measure both
+  clocks again. Decide whether 150k covers
+  adaptive search with the new implementation.
+  If it does, carry both the controls and
+  the rule to a separately timed frozen comparison
+  on reused dev. If costs cross, report that
+  and require both a positive paired lower
+  bound vs the best matched mixture and no
+  4+ loss before spending any dev.
+* Retain this as an experimental option only.
+  The cutoff is learned from earlier requests,
+  the test of what calibration adds compares
+  to a fixed rule informed by the experiments.
+  Use explicit labels for evidence on policy
+  quality, timing and solve rate. Individual
+  request costs vary. No locked test.
+  Prefix `d28bz`. 2026-12-29 Pacific.
