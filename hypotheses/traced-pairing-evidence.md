@@ -57,3 +57,46 @@ and learner, and no new tests for specific operations.
   and training work charged. No dev or test. Evidence under
   `checkpoints/learning-value-20261221/` in the main checkout,
   prefix `d28c`. 2026-12-28 Pacific.
+
+## Matched relations help predict short paths
+
+| Observation added | Less action log loss | Less on length 4+ |
+|---|---:|---:|
+| Matched minus mismatched | +0.65% [0.39, 0.92] | +0.002% [−0.47, 0.47] |
+| One shift | +0.19% | −0.26% |
+| Aligned repeated | −0.01% | −0.41% |
+| Mismatched alone | +0.25% | +0.23% |
+| Contrast after random pairing | −0.56% | −0.58% |
+| Contrast scaled by local spread | +0.09% | −1.05% |
+| Replace spreads with mismatch rates | −0.21% | +0.04% |
+| Description covariance | +0.24% | +0.19% |
+| Covariance after random pairing | −0.06% | −0.10% |
+| Product of means | +0.29% | +0.16% |
+
+The primary fell short of the predicted 1%. Its overall gain
+was positive in every fold and passed the 0.5% screen, but it
+cleared the length 4+ check by a negligible amount. The original
+fit reproduced exactly in every fold. Training vocabularies
+were applied unchanged to held-out paths. See `d28c-loss.json`,
+`d28ccost.log`, `launch/{d28basis,d28cf,d28cgrid}.py`.
+
+## Before paying for contrasts in search
+
+2026-12-28 Pacific. Compare the primary to the original,
+repeating the observed features, adding mismatched rates
+alone, and scrambling the pairing in the extra block.
+Use the full 100k one-pass mining archive, a fresh fit per
+method and the same solver as the [delay study](traced-pricing-by-intervention.md#the-original-prices-already-separate-useful-functions-on-tune).
+Check the deployed extra features against the offline calculation.
+Rotate three repeats at 10k and 100k on tune only, measure
+the fit separately and median CPU and elapsed per deployment.
+No extra search in training. Expect improved solves at 10k,
+little difference at 100k, and a time cost.
+
+Require at least half a point higher solve on average than
+the original, no loss at either cap, positive at 4+ and
+higher solve than all width controls on average to advance.
+Also accept no solve loss with at least 5% faster deployment
+on both clocks at both limits. Confirm any gain at covered cost
+on excluded training sources before considering dev.
+Report wrong and paired intervals as well. Prefix `d28d`.
