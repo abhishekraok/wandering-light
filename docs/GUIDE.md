@@ -1930,6 +1930,7 @@ for a historical replay.
 | [Shorter practice with counts](../hypotheses/traced-learning-while-practising.md#shorter-practice-ties-with-and-without-updates) | `d28hh-results.json` | `d28hhread.py` |
 | [Learn a state from future edits](../hypotheses/traced-learning-changes-of-state.md#changing-the-state-recovers-more-programs) | `d28hi-frozen.json`, `d28hi-results.json` | `d28higrid.py`, `d28himachine.py` |
 | [Use varied lengths to test the state](../hypotheses/traced-learning-changes-of-state.md#a-short-test-exposes-a-wrong-text-machine) | `d28hj-frozen.json`, `d28hj-results.json` | `d28hjgrid.py`, `d28hjmethod.py` |
+| [Pay for state discovery](../hypotheses/traced-learning-changes-of-state.md#learning-the-state-costs-most-of-what-it-saves) | `d28hk-results.json`, `d28hk-rent.json` | `d28hkgrid.py`, `d28hksumm.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

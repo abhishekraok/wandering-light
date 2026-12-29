@@ -262,3 +262,98 @@ workers. No code or original grades in learning.
   If discovery costs too much, estimate the
   reuse needed from observed costs. No dev or
   test. Prefix `d28hk`. 2026-12-29 Pacific.
+
+## Learning the state costs most of what it saves
+
+![State discovery and service together](../reports/learning-value-20261221/repaying-state-discovery.png)
+
+**Use the simple catalogue on these repeated
+prefix workloads.** All outputs and refusals
+matched. All machines reproduced their frozen
+decisions. The state learner on stack reduced
+CPU in service by 14.63% but saved only 2.65%
+CPU and 2.99% elapsed overall. It cost less than
+direct execution in every order and still missed
+the 5% target.
+
+| New programs, full bill | Stack CPU saved | Elapsed saved | Python numbers CPU saved | Elapsed saved |
+|---|---:|---:|---:|---:|
+| Simple catalogue | 9.41% | 9.47% | 5.76% | 5.76% |
+| Only one state | 5.99% | 6.08% | −2.24% | −2.18% |
+| Learn states | 2.65% | 2.99% | −44.20% | −44.21% |
+
+The short job (12.50% of the requests) favored
+direct execution. State learning increased CPU
+by 80.95% on stack and 390.44% on numbers.
+On the full stack job discovery used 11.99% of
+direct CPU. Holding median rates constant, the
+point where learning the state would repay its
+additional CPU relative to the catalogue is
+366.62% of the full workload. Elapsed suggests
+335.02%. These are projections from separate
+medians. On numbers the catalogue was faster
+even after discovery.
+
+The stack bank shared input conversion for
+direct calls and fallbacks. The catalogue also
+shared the first questions across teachers.
+The state learner queried teachers individually.
+The measured advantage in service is for
+execution after synthesis. It does not imply
+the same gain inside search. Registration
+`35a5a58d`, `d28hk-results.json`,
+`d28hk-rent.json`, `launch/d28hkgrid.py`,
+`launch/d28hkcell.py`, `launch/d28hksumm.py`
+and `launch/lmpbatch.py`. 2026-12-29 Pacific.
+
+## Before looking for a small certificate to stop learning
+
+**Can the learner establish that its state budget
+is too small, before trying to build a machine?**
+If two histories cause different edits for the
+same continuation, they cannot be represented
+by the same state in this model. This holds for
+numbers by addition. For strings, applying an
+edit removes a fixed suffix and appends a fixed
+ending. In a sequence of edits, additions that
+cancel later removals are independent of the
+initial string. Removing any residual common
+prefix of the deleted and inserted suffixes
+therefore gives the same reduced edit on every
+valid starting string in a state. Test the other
+end separately. This applies only to fixed edits
+with an exact removal check. A rule that can
+branch on the answer has no such restriction.
+
+* Keep the newer stack and numeric inventories,
+  draws and varied checks. Reject a direction
+  early only for a missing response or an explicit
+  witness of more than eight states. For the first
+  test use the first 12 symbols as singleton
+  histories plus nonempty prefixes of a random
+  word through 12. Use a random single symbol
+  and a short word as suffixes. Compare trying
+  to learn on only those 12 symbols, with small
+  random tests of varied length. Stop that trial
+  once it has proved the bound or the small
+  task fits. If inconclusive, use the same
+  ordinary discovery. Reuse paid answers and
+  check the final decision on all observations.
+* Reconstruct the witnesses by comparing the
+  responses independently. Record the share of
+  rejected procedures that yield a certificate,
+  the share of total input symbols saved and
+  the result on every earlier installation.
+  Check a controlled long-period counter and
+  compare to programs that have many answers
+  with only one state. Do not count failure
+  to find a proof as evidence of learnability.
+* I predict the small adaptive trial saves 30%
+  of queried symbols on numbers and less on
+  stack. Time a variant that keeps the exact
+  learned machines, adds none and saves at
+  least 25% of symbols on a domain. Prefer
+  the simpler table within 5% of the best.
+  Include both successful and abandoned
+  screens in costs. No dev or test. Prefix
+  `d28hl`. 2026-12-29 Pacific.
