@@ -835,3 +835,97 @@ using familiar order and executing directly.
   teachers to try without the prior selection.
   No dev or locked test. Prefix `d28de`,
   2026-12-29 Pacific.
+
+## Learning pays for repeated prefix requests
+
+[Job comparison](../reports/learning-value-20261221/paying-for-a-priority.png).
+**Try the natural order first. Learn a hidden
+order only when it fails validation.** On the
+longer prefix job this saved 73.84% CPU and
+73.87% elapsed over natural order alone on text,
+and 62.25% CPU and 62.28% elapsed on stack.
+These savings depend on preselecting teachers
+known to have an order. Every answer matched
+direct execution. No responses were missing.
+
+| Job | Natural alone | Learned alone | Combined CPU | Combined elapsed | Short combined elapsed |
+|---|---:|---:|---:|---:|---:|
+| Text prefixes | 99.37% | 26.45% | 25.99% | 25.97% | 164.32% |
+| Number prefixes | 5.65% | 78.95% | 5.64% | 5.61% | 32.46% |
+| Stack prefixes | 10.38% | 11.50% | 3.92% | 3.91% | 33.73% |
+| Text final | 208.54% | 409.14% | 392.82% | 394.59% | 3137.62% |
+| Numbers final | 52.46% | 903.80% | 52.13% | 52.04% | 323.64% |
+| Stack final | 35.92% | 118.22% | 36.83% | 36.89% | 312.28% |
+
+* Median time relative to batched direct
+  execution. The first two columns are elapsed.
+  All but the last column are the longer jobs.
+  Each short job serves the first 12.50% of
+  requests and pays the full learning cost.
+  For combined learning, steady execution alone
+  on prefixes took 1.60% of direct time on text,
+  2.16% on numbers and 0.26% on stack. On text
+  the one-time cost consumed 24.36% of the entire
+  longer direct prefix job and 369.19% of the
+  corresponding final-only job.
+* The validation batch checked pairs and complete
+  streams of length 16 before choosing any model.
+  The combined learner used native minimum or
+  maximum on 14.29% of text, 100.00% of number
+  and 92.31% of stack routines. **The extra stack
+  gain is fragile.** Its source squares each
+  item before taking the maximum. Natural
+  order on the singleton **output** could already
+  express that. Include it in the next control.
+* Worker startup, native builds, generating
+  caller inputs and the audit are outside timing.
+  Inside timing the direct teacher includes its
+  input and output conversion. All procedures see
+  the same tuple interface. Compared digests of
+  every returned list. See `d28de-results.json`,
+  `d28de.log`, `launch/d28decell.py` and
+  `launch/d28degrid.py`. 2026-12-29 Pacific.
+
+## Before offering priorities to every procedure
+
+How much of the advantage survives when the
+learner must decide which teachers it can
+replace? Offer the learner each procedure in
+the original population from search, including
+partial procedures. Withhold prior test results,
+teacher names, code, eligibility and discovery
+tables.
+
+* First look for a counterexample to an order.
+  Ask about random pairs, their reversals and
+  the corresponding singletons. Reject if a
+  singleton is unavailable or empty, if both
+  directions disagree or if neither response
+  wins. Otherwise query the rest of the
+  alphabet. Exclude constant singleton
+  responses. Test natural minimum and maximum
+  on the **inputs**, then the corresponding
+  choices on the **singleton responses**. Only
+  when both fail, try the longer pilot. Reuse
+  answers within the learner. Reject on a
+  missing or inconsistent response. Require
+  agreement with the initial evidence and an
+  independent random validation batch of pairs
+  and long streams. Record each question.
+* Freeze decisions before auditing. Use fresh
+  wider-alphabet streams, including long runs
+  of equal or alternating items. Compare every
+  prefix and every ordered pair. Include
+  attempted replacements that fail these checks.
+  Record missing answers separately. Compare
+  coverage to the previous preselected panel
+  without using it in the choice. Require full
+  agreement and a hidden-order gain of at least
+  1 percentage point above input and output
+  order on any full population to pursue live
+  timing there. Compare against the direct
+  procedure and simpler choice, charging all
+  failures. Otherwise retain the model as a
+  controlled example and return to learning
+  for synthesis. No dev or test. Prefix
+  `d28df`, 2026-12-29 Pacific.

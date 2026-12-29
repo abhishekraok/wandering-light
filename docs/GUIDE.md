@@ -1697,6 +1697,7 @@ for a historical replay.
 | [Ask about several comparisons at once](../hypotheses/traced-learning-orders.md#a-group-question-helps-most-where-pairs-cannot-save-work) | `d28db-results.json`, `d28db-actual.json` | `d28dbprogram.py`, `d28dbstudies.py`, `d28dbgrid.py` |
 | [Select the kind of question by sampling](../hypotheses/traced-learning-orders.md#early-comparisons-reveal-when-to-ask-about-a-group) | `d28dc-results.json` | `d28dcgrid.py` |
 | [Live priority timing](../hypotheses/traced-learning-orders.md#choosing-questions-beats-a-batch-on-text) | `d28dd-results.json` | `d28ddgrid.py`, `d28ddcell.py` |
+| [Using the learned priority](../hypotheses/traced-learning-orders.md#learning-pays-for-repeated-prefix-requests) | `d28de-results.json` | `d28degrid.py`, `d28decell.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
