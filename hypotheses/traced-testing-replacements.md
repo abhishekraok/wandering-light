@@ -627,3 +627,51 @@ cost share again. If savings vanish, distinguish
 fewer eligible programs from those programs being
 cheaper in the first place. No dev or test.
 Prefix `d28ev`, 2026-12-29 Pacific.
+
+## The saving transfers when every prefix matters
+
+![Whole cost on new programs](../reports/learning-value-20261221/cost-on-new-programs.png)
+
+**On new stack programs, learning saved 12.98%
+CPU and 12.93% elapsed time** with every answer
+and missing response preserved. This clears the
+target for repeated prefixes. The numeric Python
+result falls short. Run the original program
+directly for final answers at this workload.
+
+| Domain and requests | Direct CPU share replaced | Learning cost | CPU change | Elapsed change | Short elapsed change |
+|---|---:|---:|---:|---:|---:|
+| Stack prefixes | 15.24% | 1.52% | −12.98% | −12.93% | −3.77% |
+| Stack final | 14.66% | 15.46% | +1.04% | +1.10% | +106.10% |
+| Numeric prefixes | 14.03% | 5.59% | −7.59% | −7.57% | +24.96% |
+| Numeric final | 16.44% | 68.63% | +59.73% | +60.06% | +532.82% |
+
+* The first column charges the direct CPU share
+  consumed by programs that the learner replaced.
+  Learning cost uses the same workload's direct
+  elapsed time as its denominator. The short
+  column uses the first 12.50% of the requests
+  after paying for all discovery. Excluding
+  discovery, elapsed fell 14.49% and 13.15%
+  for stack and numeric prefixes respectively.
+* New programs gave fewer opportunities, and
+  the 18.40% of stack programs replaced were
+  cheaper than average. Their share of direct
+  prefix CPU fell from 34.84% to 15.24%. The
+  16.67% replaced on numbers were also cheaper
+  than average. The direct stack probe gave no
+  answer on 4.34% of prefix and 16.80% of final
+  requests. The shortcut preserved those refusals
+  at width 16. The length 62 failure above still
+  rules out unrestricted use.
+* Median over alternating runs. Checked every
+  identification against the frozen transfer
+  decisions and compared digests of all outputs.
+  This measures a warmed interface with conversions
+  and batch submission. A native caller that
+  builds the input once for many programs could
+  change the savings. These are execution costs
+  after search, separate from solving new examples.
+  See `d28ev-results.json`, `d28ev.log`,
+  `launch/d28evcell.py`, `launch/d28evgrid.py`
+  and `launch/d28eplaw.py`. 2026-12-29 Pacific.

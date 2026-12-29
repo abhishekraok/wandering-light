@@ -1815,6 +1815,7 @@ for a historical replay.
 | [Reserve 10% for an inferred question](../hypotheses/traced-solving-inferred-questions.md#a-small-reserve-pays-on-excluded-sources) | `d28es-screen.json`, `d28et-results.json`, `d28eta-sensitivity.json` | `d28esgrid.py`, `d28etgrid.py`, `d28etaudit.py` at `1a0a117c` |
 | [Indexed reserve on dev](../hypotheses/traced-solving-inferred-questions.md#the-dev-gain-from-a-second-question-is-uncertain) | `d28euc-checked.json`, `d28eu-results.json` | `d28eucheck.py`, `d28eugrid.py` |
 | [Identifying replacements on new programs](../hypotheses/traced-testing-replacements.md#new-programs-allow-fewer-replacements) | `d28er-inventory.json`, `d28er-results.json`, `d28erw-detail.json` | `d28ercollect.py`, `d28ergrid.py`, `d28erfull.py` |
+| [Cost on new programs](../hypotheses/traced-testing-replacements.md#the-saving-transfers-when-every-prefix-matters) | `d28ev-results.json` | `d28evcell.py`, `d28evgrid.py`, `d28eplaw.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
