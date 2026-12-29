@@ -1528,6 +1528,7 @@ for a historical replay.
 | [Public sparse discovery and timing](../hypotheses/traced-learning-predictive-state.md#sparse-discovery-is-faster-even-after-validation-on-stack) | `wrd-results.json`, `wre-results.json`, `wre-traces.json` | `wrd.py`, `wrejob.py`, `wregrid.py` |
 | [Repair by replay or by checking coordinates](../hypotheses/traced-learning-predictive-state.md#repair-preserves-the-speedup-on-stack-and-text) | `wrf-results.json`, `wrg-results.json`, `wrh-results.json`, `wri-results.json` | `wrf.py`, `wrg.py`, `wrhjob.py`, `wrhgrid.py`, `wri.py` |
 | [Local repair and a length-matched control](../hypotheses/traced-learning-predictive-state.md#matching-the-length-of-a-failure-was-enough-here) | `wrj-results.json` | `wrj.py` |
+| [Randomized delays of learned functions](../hypotheses/traced-pricing-by-intervention.md#the-original-prices-already-separate-useful-functions-on-tune) | `d28aeffects.json`, `d28b-effects.json` | `d28agrid.py`, `d28feat.py`, `d28analysis.py`, `d28bgrid.py`, `d28read.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

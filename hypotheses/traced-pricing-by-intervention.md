@@ -100,3 +100,29 @@ unchanged prices. Also require no loss beyond half a point on length
 price ranking (solve, or both clocks without solve loss). If nothing
 passes, move to a richer source of supervision before paying extra
 practice. Prefix `d28b`. 2026-12-28 Pacific.
+
+## The original prices already separate useful functions on tune
+
+[![Training tune after paired interventions](../reports/learning-value-20261221/pricing-interventions.png)](../reports/learning-value-20261221/pricing-interventions.png)
+
+**Keep the original prices.** The execution ranking beat random
+on solve and work. Its 74.23% still trailed the original 74.57%
+by 0.34 points [−1.10, 0.00]. It saved 0.52% executions but
+added 2.97% CPU and 0.57% elapsed. Reversing that ranking lost
+3.44 points [−6.02, −1.28] vs the original. Delaying the
+conditionally most expensive functions preserved 74.57% and
+saved less than 2% on either clock. Raising every price in
+the learned library gave 71.82%. Centering the reward change
+gave 72.51%. No learned change met the gate even before
+charging for practice.
+
+The figure shows median deployment times relative to the clean
+control. Intervals are paired 95% percentiles resampling training
+source solutions. All grades and all non-clock output fields
+repeated exactly. Independent regrades agreed. The share of tune
+requests with source code shared with the original mining set
+was 0.00%. This small screen does not resolve small differences.
+No dev extension. See `d28b-data.json`, `d28b-effects.json`,
+`audit-d28b{0,1,2}.json` and
+`launch/{d28bentry,d28bgrid,d28read,plot-pricing-interventions}.py`.
+2026-12-28 Pacific.

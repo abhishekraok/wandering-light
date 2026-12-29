@@ -143,44 +143,18 @@ for 64.94% if the extra errors are acceptable
 lost even with extra deployment search on excluded
 training groups. The budgets differ. See the [run guide and evidence index](GUIDE.md#resume-the-traced-learning-experiments).
 
-### Next experiment for solve rate
+### What to change next
 
-**Learn the cost of offering each function.** A call
-can save a lot of work where it occurs, yet the
-search also pays to try it elsewhere. [Choosing
-the entire library per request](../hypotheses/traced-need-for-an-invention.md#earlier-work-predicts-gains-even-when-it-predicts-little-about-use)
-did not improve the solver. Try a more local
-decision during an ordinary pass.
-
-1. Start with the [verified comparison](../hypotheses/traced-refining-examples.md#the-verified-learner-keeps-6750-on-dev-at-lower-cost)
-   and the [withdrawal experiment](../hypotheses/traced-need-for-an-invention.md#a-replaceable-call-can-still-avoid-substantial-work).
-   Freeze a library between updates. On practice
-   only, randomly delay individual functions for
-   some requests. Record the assignment even if
-   the function never appears in the answer.
-   Estimate effects on correct answers, wrong
-   answers and CPU by request features. Pay for
-   every extra search and grade.
-2. Use the estimates to raise the initial price of
-   expensive functions on future requests. Keep
-   them callable. Compare to unchanged prices,
-   random delays at the same rate, and delaying
-   the least used functions. Include fitting,
-   scheduling and all unsuccessful practice in
-   the bill. A cheaper control gets longer search.
-3. Proposed screen on training tune only, then
-   paired checks on excluded source groups if it
-   passes. Look for 0.5 points more solved within
-   both time budgets or 5% less CPU and elapsed
-   with no solve loss. Check errors and longer
-   programs separately. Record the prediction
-   and uncertainty rule before running. Keep
-   dev for one frozen comparison and test closed.
-
-A useful second test is to apply the same rule
-when [repairing missing code](../hypotheses/traced-learning-from-callers.md#the-public-repair-solver-saves-both-time-and-errors).
-That changes the caller and what counts as success
-while preserving the decision to offer a skill.
+**Keep the learned prices as the control.** On
+[training tune](../hypotheses/traced-pricing-by-intervention.md#the-original-prices-already-separate-useful-functions-on-tune),
+learning which individual functions to delay
+improved on a random choice but lost to the
+existing policy. Reversing the delays changed
+4.60% of practice solve outcomes. The effect on
+work was easier to predict than the effect on
+solves. Look for supervision that distinguishes
+conflicting answers on new problems. Do not pay
+for extra randomized practice for this rule.
 
 ### Reproducing the controls
 
