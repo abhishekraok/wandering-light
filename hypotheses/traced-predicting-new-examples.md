@@ -273,3 +273,59 @@ against the actual ordering before spending time
 on live probes. Frozen scores, intervals by
 source, training only. See `d28ct-results.json`
 and `launch/d28ctgrid.py`. 2026-12-29 Pacific.
+
+## Before teaching from competing successful programs
+
+A learner can create a comparison without ever
+being told that a program is wrong. Take two
+solutions A and B to different practice questions.
+Run both on the **same inputs**. Hide one answer
+where they differ. Ask which answer belongs with
+the remaining examples from A. Ask again with the
+same two choices, this time showing examples from
+B. The right choice reverses. A predictor using
+only the new input and output must average chance
+on these pairs. This is related to [contrastive
+predictive coding](https://arxiv.org/abs/1807.03748).
+Here the competitors come from search and we can
+switch the underlying program while holding every
+input constant.
+
+* For each source fold use only verified solutions
+  on the other mining sources from the untrained
+  100k practice run. Sample up to 12 other programs
+  from different sources with matching argument
+  and result types, seed zero. Use A's shown
+  inputs. Require defined results of the right
+  type and at least two disagreements. Hide one
+  disagreement chosen uniformly. Compare the
+  candidate with most matching results to the
+  first eligible one. Verify both directions by
+  ordinary execution. No teacher inputs beyond
+  the shown ones for creating these lessons.
+* Use the [existing comparison model](#before-predicting-which-of-two-outputs-is-more-plausible)
+  with both directions weighted equally. Try
+  paired differences of differences too. These
+  remove features independent of the displayed
+  evidence exactly. Compare with training only
+  on A's direction, omitting the displayed pairs,
+  and permuting signs by program pair. Check the
+  mirror identity and measure a held-out version
+  of the artificial test within each excluded
+  fold, separately from transfer.
+* Primary is the two directions with the hardest
+  competitor. Evaluate on the same **real**
+  extra inputs and contrasting predictions in
+  the archive and on first errors. Credit ties
+  with half. Report 4+, the earlier ordering and
+  the average of first-right and first-wrong
+  accuracy. Use 95% intervals by generating
+  program. To try choosing our own inputs require
+  60% accuracy on the archive with a lower bound
+  over 50%, over 55% balanced, above chance on
+  new first errors and a lead over chance on
+  artificial questions. This is still an easier
+  diagnostic than choosing programs. Even passing
+  it need not beat choosing the earliest.
+  No tune, dev or locked test. Prefix `d28dn`.
+  2026-12-29 Pacific.
