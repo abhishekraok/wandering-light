@@ -151,3 +151,70 @@ description the policy already computes?
   any timing extension. Same training sources, no
   tune, dev or test. Evidence prefix `d28ap`.
   2026-12-29 Pacific.
+
+## The same operation can have a predictable change in cost
+
+Using the displayed inputs and outputs cut the error
+in *relative work* by **31.98%** compared with giving
+each operation its average cost from practice. Using
+only the length of the request cut it by 11.95%.
+Both improved on every fold. The conditional estimates
+lost their advantage when assigned to a different
+request.
+
+| Cost per attempt | Share of work assigned to the wrong action |
+|---|---:|
+| Constant | 61.67% |
+| Match cost to operation length | 26.32% |
+| Average from practice | 17.24% |
+| Also use request length | 15.18% |
+| Shuffled request length | 18.05% |
+| Use full request features | 11.72% |
+| Shuffled full features | 20.29% |
+
+For this diagnosis the prediction knows the number of
+attempts per action when scoring. All observed charges
+had an attempt. No measured work on a new request is
+available when choosing the policy. These are the
+untrained solver's practice searches, so moving to a
+search with an expanded library is a further change in
+distribution. No speedup implied by the diagnosis.
+See `launch/d28apgrid.py`, `d28apgrid.log` and
+`d28ap-results.json`. Low-priority, single-threaded
+analysis on separate logical CPUs during the dev
+timing sweep. 2026-12-29 Pacific.
+
+### Before using the predicted change inside search
+
+A penalty for being expensive *on this task* might
+avoid the loss from penalizing every use of an
+expensive action. The original pricing model already
+computes the full features. Reuse them.
+
+* Keep the [execution study](#before-changing-the-odds-of-expensive-actions)
+  split, 100k verified practice, action model, 200k
+  deployment, controls on replay, costs and thresholds.
+  Reproduce ordinary search and the measured global
+  correction on exactly the same solver. Keep length
+  ordering as a control. For the new rules only use
+  the corresponding fitted coefficients from the
+  training complement, with the same clipping as in
+  prediction. No observation of deployment work.
+* Multiply the global per-action cost by the predicted
+  ratio, then apply the previous half-log adjustment.
+  Also try the **ratio alone** relative to the original
+  learned policy. A value of two means the action is
+  predicted to take twice its usual work on this task.
+  Run both with full features and the simpler request
+  length. Reverse the sign of the full ratio as a
+  control for direction. Leave novel actions alone.
+  Check the actual prices against an independent
+  reconstruction, including rounding. Compare to the
+  global rule to identify what conditioning contributes.
+* Expect the full ratio alone to preserve 4+ better
+  than the unconditional correction, at a smaller
+  CPU saving. Extend only under the earlier eligibility
+  rules, against ordinary deployment and on these
+  excluded training groups. Further claims require
+  the comparison with appropriate simpler alternatives.
+  No tune, dev or test. Prefix `d28aq`. 2026-12-29 Pacific.
