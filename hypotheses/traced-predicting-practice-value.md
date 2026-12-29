@@ -109,3 +109,54 @@ used for scoring only. Across overlapping practice sets
 the original outcomes, work and joins agreed. See
 `d28x-results.json`, `d28x.log` and `launch/d28xgrid.py`.
 2026-12-28 Pacific.
+
+## Before using a budget rule to acquire experience
+
+**Can the learner afford to practise longer on
+inexpensive searches and still learn the right
+things?** [Late discoveries](traced-when-to-stop-practice.md#deeper-practice-also-teaches-when-to-use-a-function)
+taught the solver when to use new functions.
+[Execution counts](traced-compute-allocation.md#the-live-scheduler-fits-the-150k-budget-by-a-narrow-margin)
+helped allocate deployment work. Transfer the
+same simple fixed rule back to the learner.
+The solver has no learned functions or prices
+yet. It has no history to calibrate against.
+
+* Use the [public extension](../docs/GUIDE.md#give-inexpensive-searches-more-attempts)
+  at 25k practice with an upper limit of 100k.
+  If actual executions are at most half of
+  forward attempts when the 90% forward allowance
+  is spent, continue to the higher limit and
+  adjust the backward allowance too. Secondary
+  test with a 50k start. Run the 25k, 50k
+  and 100k fixed controls in the same experiment.
+  Check every choice against the corresponding
+  search and independently regrade. Verify
+  control parity with earlier practice.
+* Rotate across the same source complements.
+  Each method pays for one live practice search
+  per training request, selective verification,
+  new definitions and a PCG fit. Check practice
+  coverage, recovery of verified solutions unique
+  to deeper practice and loss of shorter successes.
+  Compare with uniform practice and with the
+  expected return of randomly mixing the two
+  depths to match solver CPU. No pilot. No extra
+  observations. The primary test is **what the
+  resulting solver does on other requests**.
+* At 150k deployment per request, compare the
+  fresh learners, keeping ordinary grading. Pair
+  by generating program. Report whole-job CPU
+  and elapsed with warm builds and one rotation
+  per complement as a screen. Expect cheaper
+  practice to free at least 10% of the full job.
+  For either strategy within 0.50 points of
+  100k practice overall and 1.00 at 4+ with
+  at least 5% saved on both clocks, promote the
+  cheaper survivor to a repeated comparison.
+  Check uniform shorter practice by the same
+  rule. Reinvest savings, include the best
+  fixed alternative at covered cost and require
+  independent evidence of transfer before any
+  dev. No tune, dev or locked test here.
+  Prefix `d28cb`. 2026-12-29 Pacific.

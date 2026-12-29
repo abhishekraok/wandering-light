@@ -1665,6 +1665,7 @@ for a historical replay.
 | [Choosing searches to extend](../hypotheses/traced-compute-allocation.md#cheap-executions-identify-better-extensions-than-the-next-price) | `d28bw-results.json`, `d28bw-prefix.json` | `d28bwprefix2.py`, `d28bwcompare.py` |
 | [Allocating from practice counts](../hypotheses/traced-compute-allocation.md#a-threshold-from-a-cheaper-policy-survives-the-change-in-workload) | `d28bx-results.json`, `d28bx-practice.json` | `d28bxpractice.py`, `d28bxcompare.py` |
 | [Extending inexpensive searches](../hypotheses/traced-compute-allocation.md#the-live-scheduler-fits-the-150k-budget-by-a-narrow-margin) | `d28by-bills.json`, `d28by-results.json` | `d28bygrid.py`, `d28bylive.py`, `d28bycell.sh`, `d28bysrc.py`, `d28byscore.py` |
+| [Public search allocation](../hypotheses/traced-compute-allocation.md#public-allocation-reproduces-the-choices-but-misses-budget-in-one-order) | `d28bz-bills.json`, `d28bz-results.json` | `d28bzgrid.py`, `d28bzscore.py`, `d28bzprobe.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

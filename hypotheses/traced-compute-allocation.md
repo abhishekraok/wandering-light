@@ -813,3 +813,99 @@ mixture as the pilot.
   quality, timing and solve rate. Individual
   request costs vary. No locked test.
   Prefix `d28bz`. 2026-12-29 Pacific.
+
+## Public allocation reproduces the choices but misses budget in one order
+
+**Carry both rules to a frozen comparison.** The
+[public command](../docs/GUIDE.md#give-inexpensive-searches-more-attempts)
+at the practice cutoff reproduced the pilot's
+76.38% against 76.04% at 150k. The difference
+was +0.34 points [−0.05, 0.78] and +0.14
+[−0.56, 0.86] at 4+. Median CPU fell 1.56% and
+elapsed 0.50%. In the last rotation costs rose
+0.60% and 1.48%. The first two saved 1.82% and
+1.39% on CPU, 0.50% and 0.40% on elapsed.
+
+| Excluded sources | Solve | 4+ | Wrong | CPU s | Elapsed s | CPU vs 150k | Elapsed vs 150k |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Uniform 100k | 75.74% | 61.52% | 17.29% | 197.98 | 31.22 | −8.29% | −7.09% |
+| Uniform 125k | 75.89% | 61.94% | 17.54% | 207.01 | 32.41 | −4.11% | −3.55% |
+| Uniform 150k | 76.04% | 62.22% | 17.73% | 215.89 | 33.60 | +0.00% | +0.00% |
+| Uniform 175k | 76.13% | 62.36% | 17.97% | 223.12 | 34.56 | +3.35% | +2.88% |
+| Uniform 200k | 76.38% | 62.92% | 18.02% | 231.09 | 35.62 | +7.04% | +6.02% |
+| Lower quartile from practice | 76.38% | 62.36% | 17.29% | 212.52 | 33.43 | −1.56% | −0.50% |
+| Fixed half | 76.47% | 62.64% | 17.39% | 218.65 | 34.23 | +1.28% | +1.88% |
+
+* From the lower quartile of work in practice,
+  5.07% of requests received extensions. The
+  best affordable fixed search was 125k. Giving
+  43.91% of requests 200k and the rest 100k in
+  expectation reached 76.02%, the best affordable
+  mixture. That leaves +0.36 [0.01, 0.74] overall
+  and +0.23 [−0.36, 0.85] at 4+. The intervals
+  condition on the measured costs and choices and
+  pair by source. The pilot used the same requests.
+* The fixed threshold extended 6.38% of requests
+  and exceeded 150k in every order. It gained
+  0.34 [−0.10, 0.79] over the first covering
+  cap of 175k and 0.34 [−0.06, 0.77] over its
+  best affordable mixture. There is still no
+  clear advantage to learning a cutoff.
+* Each repeat paid for fresh practice and an
+  identical learned vocabulary and weights.
+  Every prefix count, extension decision, attempt
+  count, submission and grade matched its reference.
+  Independent grading agreed. The first summary
+  tried the pilot's field for reaching the cutoff.
+  Recomputed it from the public prefix count being
+  present, preserving every timing and grade.
+
+[Figure](../reports/learning-value-20261221/public-allowance.png).
+See `d28bz-bills.json`, `d28bz-results.json`,
+`d28bz.log`, `d28bzscore.log`, `d28bzcheck.log`,
+`launch/d28bzprobe.py`, `launch/d28bzgrid.py`
+and `launch/d28bzscore.py`. 2026-12-29 Pacific.
+
+## Before testing the frozen scheduler on traced dev
+
+**Transfer without changing either threshold.**
+Use the public command at the same 100k initial
+budget, reaching 400k only for cheap prefixes.
+Use either the lower quartile of final executions
+on earlier practice requests that used the full
+forward budget, or the fixed half rule. Refit
+on the full mining portion without tune. Use
+the PCG solver, selective verification in practice,
+96 functions, both scheduling options, caching,
+lifted words and 10% backward reserve. No new
+features, thresholds or alternatives after seeing
+the dev result. This dev set has been used before.
+
+* Price a training job and one deployment in
+  each of three rotated orders, with builds warm
+  and jobs in fresh processes. Sum CPU, take
+  elapsed for each command including the read of
+  the practice history, and report the medians
+  and variation across orders. Regrade separately.
+  Run uniform 100k, 125k, 150k, 175k, 200k, 250k
+  and 400k for timing and the same fixed-budget
+  mixtures. Check every route against its
+  uninterrupted search, and the original programs
+  at the two previously checked limits.
+* Primary comparison is the learned cutoff against
+  150k. Expect higher solve at comparable total
+  cost. Report the first measured cap covering
+  both clocks, affordable fixed search and the
+  strongest two-cap mixture within both clocks.
+  Pair by generating program. Require no increase
+  on either median clock, no loss on 4+, and
+  positive lower 95% bounds over the 150k control
+  and the matched mixture before claiming a
+  fixed-compute gain. Distinguish this from the
+  benefit of learning a threshold, which also
+  requires beating the fixed cutoff at covered
+  cost. Report incorrect submissions and the
+  share of requests receiving extra work.
+  An individual request can use the maximum
+  even when average cost is low. No locked test.
+  Prefix `d28ca`. 2026-12-29 Pacific.

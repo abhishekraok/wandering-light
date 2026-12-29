@@ -135,7 +135,7 @@ it solves 67.50%. These are different budgets on a reused dev set.
 
 | Open question | Next discriminating comparison |
 |---|---|
-| Which search deserves more time? | [Reproduce the live allocation](../hypotheses/traced-compute-allocation.md#the-live-scheduler-fits-the-150k-budget-by-a-narrow-margin) in the public command. The pilot fits the 150k job with just 0.10% elapsed to spare. Separating the value of the cutoff from measuring work is still open. |
+| Which search deserves more time? | Check the frozen [public allocation](../hypotheses/traced-compute-allocation.md#public-allocation-reproduces-the-choices-but-misses-budget-in-one-order) on dev. On excluded sources the median fits 150k, with one order over budget. Try the fixed half rule on [practice](../hypotheses/traced-predicting-practice-value.md#before-using-a-budget-rule-to-acquire-experience) to test what the solver learns per unit of work. |
 | Can a learned strategy travel? | Try a successful scheduling rule on [typed lists](../experiments/typed_prices.py). Use the cost of executing the operations in that environment. Compare direct transfer, local calibration and fixed compute on every request. [Transfer of a feature basis](../hypotheses/traced-learning-a-basis.md#better-forecasts-did-not-transfer-to-live-search) improved forecasts while losing solves. |
 | Can a solver invent an efficient algorithm? | [Predictive state](../hypotheses/traced-learning-predictive-state.md#repair-preserves-the-speedup-on-stack-and-text) learns what a running computation needs to remember. Vary rare interactions at a fixed sequence length. Compare which past mistakes lead to useful new tests against random tests with the same validation. Charge discovery and measure savings across all routines. |
 
