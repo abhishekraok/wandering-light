@@ -246,3 +246,61 @@ where they apply, and checking the final answer?
   then less CPU. Register before moving to
   reused dev. No test. Evidence prefix `d28fb`.
   2026-12-29 Pacific.
+
+## Before predicting the reliability of a plan from its parts
+
+Always substituting the first 10k fixed-price
+conditional answer on already answered questions
+would repair 1.56% of all excluded requests but
+spoil 14.17% after the 10% reserve. The earlier
+[estimate of accidental fits](traced-agreement-across-searches.md#a-visible-measure-of-ambiguity-improves-the-decision)
+learns from practice. Could the same estimate
+transfer to the new questions a solver creates for
+itself? This needs no labels for the parts.
+
+* Use the ordinary 100k answers on tune and
+  excluded training sources, for which we have
+  complete operation traces. Restrict edits to
+  these submissions. Use the same frozen 10k
+  conditional proposals under learned or fixed
+  prices. Regenerate the visible subquestions
+  to obtain the trace for each part. Check
+  decisions against the archive before evaluating
+  any change. No new dev or test.
+* On the matching complementary practice only,
+  fit logistic regression to predict correctness
+  of first fits from log attempts, output
+  permutation surprise and relative compression
+  length. Also try adding operation frequencies,
+  program size and search counters as in the
+  earlier work. Apply the same model to each
+  searched part and to the original answer.
+  Bound features to the training range since
+  some induced questions have more observations.
+  Treat copied defaults, forced lengths and
+  explicit zero tests as certain. That optimistic
+  assumption is a source of potential errors.
+* Multiply the probabilities for the searched
+  parts, ignoring dependence, or take the minimum.
+  Pick the most reliable visible alternative under
+  each rule. Prefer the original on ties. Also
+  compare the cheapest fit alone, a fourfold
+  odds margin, and allowing a review only for
+  initial confidence below 50%. Compare with
+  trusting whichever answer used fewer search
+  attempts in its parts, preferring the shorter
+  expanded program, and perfect selection. Track
+  the share of search work that would be needed
+  to find the candidates. Freeze the choices
+  before scoring them.
+* Primary rule is the product with the simple
+  predictor on fixed prices. Expect the extra
+  information about how much was observed to
+  beat trusting effort alone. For live timing
+  require at least 0.50 points net gain in solve
+  rate over unchanged answers on excluded sources,
+  positive on 4+, and no loss on tune. If none
+  passes, check how much of the benefit survives
+  even perfect choice on the requests marked
+  uncertain. Treat as exploratory. Evidence
+  prefix `d28fc`. 2026-12-29 Pacific.
