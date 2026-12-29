@@ -1749,6 +1749,7 @@ for a historical replay.
 | [Discovery order](../hypotheses/traced-predicting-new-examples.md#the-predictor-survives-balancing-but-a-compact-imitation-loses-the-gain) | `d28dr-results.json` | `d28drbase.py`, `d28drfit.py`, `d28drgrid.py` |
 | [Matching examples](../hypotheses/traced-predicting-new-examples.md#the-question-alone-teaches-a-competitive-matcher) | `d28ds-results.json` | `d28dsgrid.py`, `d28dsfit.py` |
 | [Table growth](../hypotheses/traced-learning-table-growth.md#growing-the-tables-takes-too-little-of-the-job) | `d28dt-data.json`, `d28dt-results.json` | `d28dtgrid.py`, `d28dtplan.py` |
+| [Weighting by agreement](../hypotheses/traced-helpful-gradients.md#equal-weights-predict-actions-better) | `d28du-results.json` | `d28dugrid.py`, `d28duprep.py`, `d28dufit.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

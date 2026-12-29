@@ -67,3 +67,37 @@ observations contribute to the first conditional fit.
   learning and the ordinary search it could buy.
   Evidence in `checkpoints/learning-value-20261221/`,
   prefix `d28du`. 2026-12-29 Pacific.
+
+## Equal weights predict actions better
+
+![Effect on action loss and preference for the verified program](../reports/learning-value-20261221/agreeing-gradients.png)
+
+Favoring agreement between the first updates **increased**
+excluded-source action loss by 0.77% [0.47%, 1.08%] overall
+and 0.99% [0.51%, 1.48%] for programs of length 4+.
+Reversing the weights increased it by 0.66% [0.36%, 0.96%].
+Even shuffling weights within length increased it by 0.38%.
+These are relative changes in summed log loss on the same actions.
+Intervals resample generating programs together, keeping fits fixed.
+
+On questions with competing grades, the primary rule favored the
+verified solution 64.14% of the time versus 63.64% with equal weights.
+The paired gain was 0.50 points [−0.69, 1.74]. Shuffling gave 64.34%.
+Rounding as in search cut the primary gain to 0.08 points.
+We averaged all verified versus rejected pairs within each question
+and counted ties as 50%. Each path pays the negative log probability
+of its operations plus 1.5 per input read, half the usual integer cost
+scale before rounding. Both paths expand back to the same trees as
+in the [archived choices](traced-joint-actions.md) after rewriting
+in the fitted vocabulary. Only the correct and incorrect paths of
+the **same** question compete.
+
+Rebuilding the training sets and compressed solutions reproduced
+the fitted weights exactly for each complement and full practice.
+We checked the factorized agreement calculation against direct sums
+over other sources. The screen fails in both directions.
+The local effect of an update on other solutions is a poor basis
+for this change in how often to train on it. Keep ordinary fitting.
+No new searches or dev evaluations. See `d28du-results.json` and
+`launch/d28dugrid.py`, `launch/d28duprep.py`, `launch/d28dufit.py`
+in the experiment directory. 2026-12-29 Pacific.
