@@ -2572,3 +2572,107 @@ real stack programs.
   how the initial test questions are chosen.
   No dev or locked test. Prefix `d28ci`.
   2026-12-29 Pacific.
+
+## A rare failure teaches more than a sequence of the same length
+
+**Keep the order of the error.** When a random
+triple triggered the hidden computation with
+probability 0.20%, using every split of a failed
+test recovered an exact running algorithm 63.28%
+of the time. Shuffling that same failure gave
+17.58%. Using an unrelated sequence of identical
+length gave 6.25%. The advantages were 45.70
+points [39.45, 51.95] and 57.03 [50.78, 63.28]
+respectively, by paired draws. At 12.50% trigger
+probability the corresponding differences were
+−0.78 [−2.73, 1.17] and −1.17 [−3.13, 0.39].
+
+| Full validation, exact recovery | 0.20% | 1.56% | 12.50% |
+|---|---:|---:|---:|
+| Initial tests expose a mistake | 67.97% | 99.61% | 100.00% |
+| No repair | 0.00% | 0.00% | 0.00% |
+| Split a fresh sequence | 6.25% | 44.92% | 99.61% |
+| Shuffle then split | 17.58% | 56.64% | 99.22% |
+| All splits of the error | 63.28% | 94.53% | 98.44% |
+| One new coordinate per error | 1.17% | 35.55% | 100.00% |
+
+* Among rare cases with a detected mistake, using
+  every split succeeded 93.10% of the time. With
+  a quarter of the test budget, detection dropped
+  to 21.48%, overall recovery to 20.31%, and
+  conditional recovery stayed at 94.55%. Missing
+  the first error accounted for most failures.
+* Adding one coordinate per error saved 36.56%
+  of distinct questions and 56.37% of symbols
+  at the rare setting but failed almost everywhere.
+  It matched **100.00% of the paid validation
+  panels** there. Agreement was misleading.
+  At the common setting this method passed,
+  saving 28.71% of questions and 55.34% of symbols.
+  With the rare triggers, the random and shuffled
+  controls used 92.97% and 64.71% more distinct
+  queries than all splits because they retried.
+* Exactness means every coordinate agrees with
+  its teacher continuation on every nonempty
+  sequence. The separate audit followed integer
+  multiples of jointly reachable teacher and
+  learned states until they spanned all future
+  updates. The positive control initially lacked
+  a suffix containing a complete interaction.
+  Including it in **that audit alone** restored
+  the known rank. All reference machines and
+  direct checks passed. This is a synthetic test
+  of information and query cost. It has no timing
+  or traced solve claim.
+
+[Figure](../reports/learning-value-20261221/rare-interactions.png).
+See `launch/d28cigrid.py`, `launch/d28cirare.py`,
+`d28ci.log`, `launch/d28cifix.py`,
+`launch/d28cirarefix.py`, `d28cifix.log` and
+`d28ci-results.json`. 2026-12-29 Pacific.
+
+## Before using a mistake to test repeated use of the computation
+
+There are two problems. A test panel might never
+trigger the behavior. After seeing it once, a learner
+might still be wrong about what happens the next
+time. Test a general rule for each.
+
+* First, vary the initial panel without looking at
+  any answer. Choose the highest order of contiguous
+  strings for which exhaustive coverage fits the
+  panel and sequence length. Use randomized
+  [de Bruijn cycles](https://debruijnsequence.org/db/db/db/home)
+  to cover them, restarting with a new cycle if
+  room remains. Compare uniform random tests.
+  Keep the identical word length, both panel costs,
+  teacher distributions and search limits as before.
+  Use fresh paired draws starting at 99100.
+* Use the first error twice in succession as an
+  extra test. Ask the routine directly what happens
+  on the joined sequence. Do not give the solver
+  any expected rule for combining answers. Compare
+  one-coordinate repairs using the original tests,
+  a new random word of twice the length, two copies
+  of the same shuffle of the failure, or the
+  failure followed by new random symbols. In each
+  case make the extra query only when an initial
+  error exists. Append it to validation and charge
+  every question. Include the ordinary all-splits
+  repair without any extra test.
+* Require a 10-point improvement in detecting rare
+  errors with coverage versus uniform at the larger
+  allowance. For repeating the failure require
+  10 points more exact recovery than every
+  length-matched control at the rare setting and
+  positive paired lower bounds. Check how often
+  a learner fits all the tests yet fails the
+  independent span audit. Prefer the one-coordinate
+  learner only with no loss in exact recovery and
+  at least 10% savings in questions or symbols
+  against splitting, on all three populations.
+  Report tests and learning together. Do not
+  assume the rarity result transfers to a task
+  with longer dependencies or that the teacher
+  actually adds counts. No dev or locked test.
+  Prefix `d28cj`. 2026-12-29 Pacific.
