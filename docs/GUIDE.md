@@ -1598,6 +1598,7 @@ for a historical replay.
 | [Using counts to precondition the optimization](../hypotheses/traced-fitting-search-prices.md#counting-each-action-makes-a-difference-to-the-optimizer) | `d28au-results.json` | `d28augrid.py`, `d28auopt.py` |
 | [Combining parameters of two successive calls](../hypotheses/traced-learning-rewrites.md#learning-how-successive-filters-combine) | `d28at-fit.json`, `d28at-results.json`, `d28atdiag-results.json` | `d28atgrid.py`, `d28atdiag.py` |
 | [Fitting from cold and prepared data](../hypotheses/traced-fitting-search-prices.md#the-quicker-fit-preserved-every-submitted-program) | `d28av-results.json` | `d28aventry.py`, `d28avgrid.py`, `d28auopt.py` |
+| [The public price fit including all costs](../hypotheses/traced-fitting-search-prices.md#the-public-fit-preserves-submissions-and-cuts-elapsed-time) | `d28aw-frozen.json`, `d28aw-results.json` | `d28awgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

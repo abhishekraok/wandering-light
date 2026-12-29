@@ -243,3 +243,66 @@ near-empty classes and the preconditioner separately.
   positive paired lower bound at covered cost with
   no 4+ loss. No tune or locked test. Prefix `d28aw`
   for the training folds. 2026-12-29 Pacific.
+
+## The public fit preserves submissions and cuts elapsed time
+
+![Full cost of using the new fit](../reports/learning-value-20261221/public-price-fit.png)
+
+At 100k the optimizers submitted **identical
+programs** and solved 75.74% on excluded sources.
+Preconditioning saved **3.27% CPU and 20.61%
+elapsed** on the complete job. CPU savings ranged
+from 3.18% to 4.31%, elapsed from 20.61% to 21.01%.
+The first increase to 110k fit every order and did
+not increase overall solves. Take the optimizer
+to the planned dev comparison.
+
+| Fit and deployment | Solved | 4+ | Wrong | CPU saved | Elapsed saved |
+|---|---:|---:|---:|---:|---:|
+| L-BFGS, 100k | 75.74% | 61.52% | 17.29% | — | — |
+| PCG, 100k | 75.74% | 61.52% | 17.29% | 3.27% | 20.61% |
+| PCG, 110k | 75.74% | 61.66% | 17.49% | 1.72% | 19.62% |
+| PCG, 125k | 75.89% | 61.94% | 17.54% | −0.78% | 17.65% |
+| PCG, 400k | 77.30% | 64.04% | 18.07% | −37.63% | −8.38% |
+
+PCG is preconditioned conjugate gradients. At
+110k the solve difference was 0.00 points [−0.15,
+0.15] and 4+ gained 0.14 [0.00, 0.43]. At 150k the
+gain was 0.29 [0.05, 0.58] at 4.92% **higher**
+CPU. Faster elapsed time alone cannot pay for that.
+
+Fitting alone saved 70.89% CPU and 71.11% elapsed.
+Practice plus fitting saved 5.75% and 28.32%.
+Warm builds. Excluding times, all repeats agreed.
+The default fit reproduced the archived parameters,
+and [the new fit](../experiments/price_fit.py) reproduced
+the research weights. At 100k, 1.90% of requests
+used different attempt counts. All grades checked.
+
+The first integration passed a new keyword to a
+substitute for the old fit and broke a test. Keeping
+the old interface and choosing the function at the
+command fixed this. Lint and the traced and pricing
+suites passed. The payload integrity test skipped
+in the worktree. `d28aw-tests.log`, `d28aw-land.log`,
+`d28aw-frozen.json`, `d28aw-results.json`, `d28aw.log`
+and `launch/d28awgrid.py`. 2026-12-29 Pacific.
+
+## Before checking the new public fit on dev
+
+Use the [registered whole-job design](#before-running-the-public-optimizer-on-complete-jobs)
+with all non-tuning training sources and previously
+used traced dev. No other data. Preserve the chosen
+40 steps, library size, settings and ladder. Pay for
+one deployment in each comparison. Time a separate
+400k pair in addition to the price ladder even if
+the ladder reaches that limit. Check both default
+limits against the earlier dev rows. Require matching
+prices from the implementation and the research
+fit on the same data, with a check of every weight.
+Expect matching solve rates and lower elapsed time
+at both limits. Measure CPU too. Require the same
+timing and solve criteria on the 100k job to recommend
+the new fit. At 400k require the same solve and error
+bounds and lower medians on both clocks. Prefix
+`d28ax`. 2026-12-29 Pacific.
