@@ -1863,6 +1863,7 @@ for a historical replay.
 | [Scoring both sides of an intermediate value](../hypotheses/traced-explaining-intermediates.md#scoring-each-part-separately-changes-the-answer-more-often-than-the-outcome) | `d28gc-results.json` | `d28gcgrid.py`, `d28gcscore.py` |
 | [How chosen examples expose likely mistakes](../hypotheses/traced-teaching-intent.md#original-examples-rarely-look-more-deliberate-than-their-neighbors) | `d28gd-results.json` | `d28gdgrid.py`, `d28gdscore.py` |
 | [Inferring a teacher’s intended program](../hypotheses/traced-teaching-intent.md#some-teaching-intent-transfers-without-sharing-the-same-mistakes) | `d28ge-results.json` | `d28gegrid.py` |
+| [Scaling the cost of a call by the request](../hypotheses/traced-pricing-execution.md#scaling-a-call-limit-by-the-request-misses-expensive-solutions) | `d28gf-learn.json`, `d28gf-results.json` | `d28gflearn.py`, `d28gffix.py`, `d28gfgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

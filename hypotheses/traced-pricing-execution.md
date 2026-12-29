@@ -320,3 +320,56 @@ verification as before.
   No locked test. Prefix `d28gf` under
   `checkpoints/learning-value-20261221/`.
   2026-12-29 Pacific.
+
+## Scaling a call limit by the request misses expensive solutions
+
+![Solves and time across execution budgets](../reports/learning-value-20261221/limiting-repeated-work.png)
+
+**Keep the normal 2,048 steps per call.** On
+training tune the learned rate lost 1.03
+points and saved only 2.81% CPU at 100k. The
+lower rate saved 12.92% CPU and 13.62%
+elapsed but lost 2.41 points. Doubling the
+rate and using a common excess retained the
+score with little saving. No rule qualifies.
+
+| Allowance on tune | Solved | 4+ | Wrong | CPU saved | Elapsed saved | 10k solves |
+|---|---:|---:|---:|---:|---:|---:|
+| Usual | 74.91% | 67.26% | 17.87% | — | — | 71.82% |
+| New code disabled | 74.91% | 67.26% | 17.87% | 0.16% | 0.09% | 71.82% |
+| Extra per visible node | 73.88% | 65.49% | 18.21% | 2.81% | 4.52% | 70.79% |
+| Twice that rate | 74.91% | 67.26% | 17.87% | 0.00% | 1.52% | 71.82% |
+| Lower rate | 72.51% | 62.83% | 18.21% | 12.92% | 13.62% | 69.76% |
+| Common excess | 74.91% | 67.26% | 17.87% | 1.65% | 1.39% | 71.82% |
+| Fixed 512 | 68.38% | 55.75% | 19.93% | 22.48% | 17.62% | 64.60% |
+| Fixed 256 | 60.14% | 46.90% | 21.65% | 24.86% | 22.32% | 57.39% |
+| Fixed 128 | 54.30% | 38.94% | 24.74% | 32.15% | 28.22% | 51.55% |
+
+* Measured excess at the upper 99th percentile
+  as 914 steps per visible node and 1,235
+  without scaling. The lower rate was about
+  200 steps per node. Even on scalar requests
+  the 95th percentile reached 850 extra steps
+  in practice. In 15.70% of practice solutions
+  at least one call needed over 512 total steps.
+  Native and reference charges agreed on 100%
+  of measured calls and replay also checked the
+  complete recoded programs.
+* At 100k the fixed 512 rule increased attempts
+  by 42.24%. It saved 12.74% of search CPU,
+  less than the saving including grading. The
+  lower learned rate increased attempts by
+  14.32% and saved 12.68% search CPU. Reported
+  times are ratios of deployment medians.
+  Reconstructing the training paths cost
+  0.18 CPU seconds and measuring and checking
+  them another 4.39, omitted from the screen.
+  With the change disabled, all untimed fields
+  matched. Independent grades agreed throughout.
+* Registration `40f21692`. The first private build
+  omitted a header after saving the training
+  measurements. Added it before any timing.
+  See `d28gf-learn.json`, `d28gf-results.json`,
+  `d28gfgrid.log`, `launch/d28gflearn.py`,
+  `launch/d28gffix.py`, `launch/d28gfgrid.py`
+  and `launch/d28gfentry.py`. 2026-12-29 Pacific.
