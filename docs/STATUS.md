@@ -305,7 +305,11 @@ reduced this gap to 0.44%. [In search](../hypotheses/traced-learning-a-basis.md#
 the version without source IDs reached 75.79%
 vs 75.74% for the full fit. [Half precision](../hypotheses/traced-learning-a-basis.md#rounding-the-full-model-also-saves-half-the-file)
 already saved 53.31% of file bytes and preserved
-99.98% of prices. [Repeat at equal precision](../hypotheses/traced-learning-a-basis.md#before-repeating-the-compact-learner-at-equal-precision).
+99.98% of prices. [Matching precision](../hypotheses/traced-learning-a-basis.md#less-fitting-work-at-equal-precision-survives-the-timing-repeats)
+saved 27.97% of file bytes, 15.29% fit CPU and
+0.73% of complete CPU. The extra 5% search did
+not fit against dense half. [Check both dev
+limits](../hypotheses/traced-learning-a-basis.md#before-checking-the-compact-policy-on-traced-dev).
 [Early compression](../hypotheses/traced-learning-a-basis.md#choosing-the-basis-early-loses-predictive-information)
 during online learning cost 6.82% in action loss.
 Round the full statistics first when memory is

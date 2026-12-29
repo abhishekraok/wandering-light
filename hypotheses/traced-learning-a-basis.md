@@ -845,3 +845,101 @@ fit and the second fit use different dictionaries.
   efficiency claim requires new searches and
   full accounting. Prefix `d28bo`.
   2026-12-29 Pacific.
+
+## Less fitting work at equal precision survives the timing repeats
+
+**Check the compact policy on dev.** Across
+requests it solved 75.79% at 100k on excluded
+sources, 0.05 points [−0.63, 0.72] above the
+dense half fit. We have evidence for fitting
+and storage savings. The solve change remains
+uncertain.
+
+| Model at 100k | Solve | 4+ | Wrong | Prices retained after rounding |
+|---|---:|---:|---:|---:|
+| Dense double | 75.74% | 61.52% | 17.29% | 100.000% |
+| Dense half | 75.74% | 61.52% | 17.29% | 99.980% |
+| Across requests, half | 75.79% | 60.96% | 17.44% | 99.968% |
+| Keep self terms, half | 75.55% | 61.52% | 17.49% | 99.964% |
+| Input PCA, half | 75.35% | 60.53% | 17.54% | 99.932% |
+
+* The compact learner used 27.97% fewer file
+  bytes and 73.25% fewer decoded weight bytes
+  than dense half. With practice excluded, fit
+  and deployment saved 2.43% CPU and 5.01%
+  elapsed. The fit alone saved 15.29% and
+  14.88%. Across orders the complete job
+  including common practice saved 0.73% to
+  1.15% CPU and 2.01% to 2.44% elapsed. The
+  median CPU saving of 0.73% is smaller than
+  the 1.57% range in the dense bills.
+* Against dense half, 105k needed 0.22% extra
+  median CPU and 1.16% less elapsed. Keep
+  100k. Against dense double, 105k fit in
+  every order. Solves stayed at 75.79% and
+  wrong rose to 17.49%. At 125k the compact
+  cost exceeded all references on both clocks.
+  This is a small cost effect. Extra compute
+  made no difference to the solve comparison.
+* The per-request model led PCA by 0.44 points
+  [−0.19, 1.06] and keeping self terms by 0.24
+  [−0.24, 0.73]. It lost 0.56 [−1.81, 0.59]
+  at 4+ against either dense model. The point
+  estimates pass the screen, but a material
+  loss at 4+ is possible. Every model reproduced
+  the original parameters after casting. All
+  deployments matched across repetitions and
+  passed independent grading.
+
+[Figure](../reports/learning-value-20261221/small-fit-whole-job.png).
+See `launch/d28bmentry.py`, `launch/d28bmentry.sh`,
+`launch/d28bmgrid.py`, `d28bm-frozen.json`,
+`d28bm-results.json` and `d28bm.log` in
+`checkpoints/learning-value-20261221/`.
+2026-12-29 Pacific.
+
+## Before checking the compact policy on traced dev
+
+**One fixed comparison on reused dev.** Rank 32
+across requests met the cost, storage and solve
+margins after rounding. We still lack positive
+evidence that its preference for agreement is
+useful for solves. Check whether the savings
+and limited changes survive the larger training
+history and a different request distribution.
+
+* Use the existing [verified 100k practice](traced-fitting-search-prices.md#the-quicker-fit-gives-the-same-programs-on-traced-dev)
+  with selective verification. Charge its matching
+  repetitions to every job. Fit the same five
+  policies as on excluded sources. Price the full
+  saved file, weight bytes after decoding, fit,
+  deployment and complete job. Reproduce the
+  original public double-precision weights and
+  submissions. Same repeated timing protocol,
+  rate pairing by dev source, independent grading,
+  fresh processes and warm builds. Check both
+  100k and 400k. Use the per-request version,
+  with no source identities used for learning.
+* Start at each limit and give the cheaper option
+  extra attempts in steps of 5%, 10%, 25% and
+  50%, then double until both clocks are covered.
+  Freeze affordable limits by median complete CPU
+  and elapsed before comparing solves. Report
+  whether every order supports the same decision.
+  Report the fixed-limit comparison separately.
+* Expect at least 10% lower fit CPU, 25% smaller
+  file than dense half, and 70% smaller decoded
+  weights, with no more than 0.50 points lower
+  solves, 1.00 lost on 4+ and 0.50 added wrong
+  at affordable limits. For a compact option
+  require these margins versus **both** dense
+  references at each limit and no increase in
+  either median complete bill relative to dense
+  half at the original caps. Require a positive
+  paired lower bound for a solve improvement
+  at covered cost. Check PCA and keeping self
+  terms to isolate whether learning the basis
+  matters. A narrow difference on reused dev
+  is weak evidence and cannot establish transfer
+  to the locked test. No further tuning here.
+  Prefix `d28bp`. 2026-12-29 Pacific.
