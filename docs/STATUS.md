@@ -261,6 +261,14 @@ saved 3.27% CPU and 20.61% elapsed across the
 complete 100k job. Extending to 110k fit but
 kept 75.74% solves. [Check both dev limits](../hypotheses/traced-fitting-search-prices.md#before-checking-the-new-public-fit-on-dev).
 
+[Updating without old questions](../hypotheses/traced-adapting-from-predictions.md#the-incoming-batch-can-stand-in-for-earlier-questions)
+cut divergence from full retraining by 79.53%
+over averaging the weights. The learner asks its
+previous policy to predict actions on the incoming
+requests and keeps the new weights near the old.
+[Check the solves and the cost](../hypotheses/traced-adapting-from-predictions.md#before-searching-with-the-updated-policies)
+against replay and fixed-memory alternatives.
+
 **Keep the learned prices as the control.** On
 [training tune](../hypotheses/traced-pricing-by-intervention.md#the-original-prices-already-separate-useful-functions-on-tune),
 learning which individual functions to delay

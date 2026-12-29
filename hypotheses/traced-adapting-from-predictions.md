@@ -97,3 +97,104 @@ new inputs do not cover the old distribution.
   tune, dev or locked test. Prefix `d28ay` under
   `checkpoints/learning-value-20261221/`.
   2026-12-29 Pacific.
+
+## The incoming batch can stand in for earlier questions
+
+![Distance from the retrained policy](../reports/learning-value-20261221/remember-by-predicting.png)
+
+When old inputs were available, replacing old action
+labels with the teacher's predictions and centering
+the penalty at the old weights recovered **100.00%**
+of integer prices in both tests. With **only incoming
+inputs**, the same idea cut KL divergence from full
+retraining by 79.53% for a full update and 52.72%
+for a small one. Both improved over the best named
+control, averaging the weights, on every ordered split.
+
+| Update | Mass moved, full | Prices changed, full | Mass moved, small | Prices changed, small |
+|---|---:|---:|---:|---:|
+| Old only | 24.71% | 87.07% | 7.42% | 25.61% |
+| New only | 24.57% | 86.47% | 54.40% | 94.40% |
+| New with pooled frequencies | 23.36% | 58.55% | 45.22% | 85.63% |
+| Penalty around old weights | 15.55% | 59.57% | 22.13% | 53.84% |
+| Match predictions | 15.41% | 67.78% | 30.06% | 82.93% |
+| Average weights | 14.35% | 61.72% | 7.37% | 31.69% |
+| Match and anchor | 7.00% | 23.21% | 5.22% | 13.60% |
+| Fixed-memory ridge | 33.70% | 87.02% | 33.30% | 86.40% |
+
+Mass moved is total variation between predicted
+action distributions, averaged on excluded requests.
+Small updates used 10% of incoming sources. They
+accounted for 7.92% of the combined action mass
+on average. The most likely operation changed on
+11.89% of requests with a full update. Breaking
+these down after the fact, that fell to 1.53% where
+the reference leader was ahead by at least 10 points
+and reached 20.82% on closer calls.
+
+The previous weights, standardization and action
+counts need 69.88% less space than the same model
+plus compact replay, 48.76% less than the ridge
+statistics alone. This counts numerical state with
+double-precision features, 16-bit action indices
+and 32-bit row offsets. It excludes working memory
+and any program library. The discarded examples
+are available to the reference fits and audits.
+
+The off-solution gradient identity held to below
+2 × 10⁻¹³ absolute error. Every fit had a loss gap
+bound below 4 × 10⁻¹⁶ per action. All price checks
+passed. Both update sizes qualify for the search
+test. No claim about solves yet. See `d28ay-results.json`,
+`d28ay.log`, `launch/d28aygrid.py`, `launch/d28aycore.py`
+and `launch/d28ayopt.py`. 2026-12-29 Pacific.
+
+## Before searching with the updated policies
+
+A policy can be close in KL but still miss a useful
+command where it matters. Can we discard the history,
+make a cheaper update and keep the solves?
+
+* Same full and small incoming batches, old model,
+  coordinates, precision and split as above. Implement
+  the update with access only to the numerical state
+  in the study and the new training batch. Compare
+  to full replay, averaging weights, keeping the
+  initial policy unchanged and updating the
+  fixed-memory ridge statistics. Use a batch matrix
+  product for ridge. Check the predicted distributions
+  and integer prices against the previous study.
+* Time updating the numerical state and producing a
+  model from the already encoded incoming examples,
+  with warm-up, rotated order and three repetitions.
+  Use identical arrays and a single CPU thread. For
+  replay include fitting all old and new labels, with
+  the same priors, optimizer, initialization and
+  stopping tolerance as above. Also try replay from
+  the old weights to control for warm starting. Check
+  all weights repeat. Report numerical memory and
+  update time separately from search. This is a
+  comparison between learners that already practised.
+* Deploy each frozen policy at 100k, using the same
+  solver options as the [public fit](traced-fitting-search-prices.md#the-public-fit-preserves-submissions-and-cuts-elapsed-time).
+  One fresh process per timed cell. Run a separate
+  deployment for warm replay only if prices differ.
+  Audit every submission independently. Count changes
+  in attempts and programs as well as solves and
+  errors. Pair by source across both practice orders.
+* Predict the approximation will save at least
+  20% on both update clocks against full and warm
+  replay while losing at most 0.50 points overall
+  and 1.00 at 4+ against replay. For a repeat
+  require those thresholds, no more than 0.50 extra
+  points wrong, at most 3% more CPU and elapsed for
+  updating plus deployment, and no larger solve loss
+  against the simpler controls. Also advance for a
+  gain above 0.50 points overall with no 4+ loss
+  against all controls within the same cost limit.
+  For any complete budget claim repeat across orders,
+  include feature extraction and storage, compare to
+  simpler learners with appropriate extra search,
+  and separate practice cost from incremental service.
+  Keep dev, tune and test closed. Prefix `d28az`.
+  2026-12-29 Pacific.
