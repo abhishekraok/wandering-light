@@ -613,3 +613,109 @@ when it finds a solution. No reservoir.
   in live search. Examine a cheaper implementation
   only after passing. No tune, dev or locked test.
   Prefix `d28dq`. 2026-12-29 Pacific.
+
+## Prediction works on new search traces but order also predicts use
+
+![Intermediate choice on excluded sources](../reports/learning-value-20261221/progress-new-sources.png)
+
+**Try a cheaper prediction rule and control
+for order.** The judge trained only to match
+answers from different successful programs
+recognized an intermediate value in 81.00%
+[78.41, 83.58] of same-price comparisons. This
+beat input-use training by 4.96 points
+[1.84, 8.11] and rotation by 26.72 [22.55, 30.82].
+However, picking the later result did better
+overall. The sampling rule favors that choice.
+
+| Equal cost and type | All | 4+ | Deeper | Same last operation |
+|---|---:|---:|---:|---:|
+| Prefer later | 82.63% | 83.97% | 78.90% | 68.78% |
+| Preserve distinctions | 62.90% | 64.12% | 58.33% | 65.75% |
+| Input use | 76.04% | 77.62% | 62.43% | 73.84% |
+| Direct fit | 80.54% | 80.18% | 62.70% | 79.68% |
+| Value predicts target | 80.12% | 77.76% | 66.98% | 77.27% |
+| Target predicts value | 81.00% | 79.44% | 68.97% | 80.37% |
+| Rotate targets for this test | 54.29% | 51.30% | 46.23% | 52.76% |
+| Inputs predict value | 53.19% | 52.85% | 52.14% | 50.46% |
+| Train on prediction margins | 80.77% | 80.38% | 66.89% | 78.81% |
+| Direct fit plus margins | 82.33% | 81.30% | 61.79% | 80.72% |
+
+* Comparisons exist for 53.44% of correct
+  submissions, 28.04% if also matching the
+  last operation. In this stricter comparison
+  reverse prediction still beats input use by
+  6.53 points [2.15, 11.05]. The gain from
+  adding prediction to the direct fit was
+  1.79 [−0.03, 3.61] overall and 1.04
+  [−1.51, 3.61] with matched operations.
+* Picking the closest rival favors an earlier
+  rival whenever both neighbors qualify.
+  A winning expression can also be completed
+  very late during a backward query. Measure
+  prediction separately by order before relying
+  on these numbers. A rival could still work in
+  a different solution. All earlier answers and
+  work charges reproduced. Ordinary replay of
+  each used expression matched its recorded
+  native values by checksum. Intervals pair by
+  generating source. No timing claim.
+* See `launch/d28dqgrid.py`, `launch/d28dqdriver.py`,
+  `launch/d28dqnative.hpp`, `launch/d28dqprep.py`,
+  `launch/d28dqscores.py`, `launch/d28dqreport.py`,
+  `d28dq-collection.json`, `d28dq-checked.json`,
+  `d28dq-scores.json`, `d28dq-results.json` and
+  `d28dq.log`. 2026-12-29 Pacific.
+
+## Before reducing prediction to comparisons between examples
+
+A candidate could help predict the target
+because the same examples look alike in both.
+Compare how two examples differ in the target
+and in each proposed intermediate. This borrows
+the idea of [kernel alignment](https://papers.nips.cc/paper/2001/hash/1f71e393b3809197ed66df836fe833e5-Abstract.html).
+Here a short list of relations replaces an
+arbitrary kernel. Can a small score learn the
+useful part of the judge without replaying
+leave-out predictions for every proposal?
+
+* Freeze the new comparisons. Report reverse
+  prediction with the positive earlier and
+  later, their equally weighted average, and
+  separate forward and backward searches.
+  Keep one vote per request within each
+  subset. Use matched final operations too.
+  Verify all earlier scores. Report 4+.
+* Compare values on pairs of examples by
+  equality, size, direction and magnitude of
+  change and endpoint equality. For a number
+  use its own value as the scalar, for a list
+  use length. Compute a fixed agreement score
+  on these relations. Then learn weighted
+  products of the intermediate's relations
+  with the target's. Include simple differences
+  too. Use circular neighbors or all pairs.
+  Compare an even smaller version limited to
+  equality and scalar comparisons. Use only
+  the initial practice contrasts for fitting.
+* Distill the **preference** of the reverse
+  judge by logistic regression on the difference
+  between the competitors' features. Use half
+  a vote for ties. Compare fitting directly to
+  use, reversing which target receives which
+  value by a rotation, and a version with
+  shuffled teaching signs. Keep the same
+  regularization and fold exclusions. Report
+  order-balanced choice accuracy, paired 95%
+  intervals by source and natural accuracy.
+* Advance to a test of the value of ranking
+  **many** available computations if reverse
+  prediction clears 65% balanced, and a distilled
+  or direct comparison score reaches 70%
+  balanced and beats the fixed and rotated
+  controls with a positive lower bound.
+  Prefer distillation on neighboring pairs
+  if it passes. Require a gain over directly
+  observed uses to credit distillation. Still
+  no live speed claim. No tune, dev or locked
+  test. Prefix `d28dr`, 2026-12-29 Pacific.
