@@ -744,3 +744,50 @@ and **72.16%**. Independent grading agreed.
 See `launch/chs-src/`, `launch/chsentry.py`,
 `launch/chsgrid.py`, `stable-value-ids.log`,
 `chs-tune.json` and `audit-chs*.json`. 2026-12-26 Pacific.
+
+## Before remembering a complete iteration
+
+Suppose two programs compute different summaries
+of the same sorted sequence. Sorting it can be
+shared if the computation has an identifiable
+boundary, even if the surrounding code is novel.
+The [suffix test](#exact-shared-tails-save-little-end-to-end-time-2026-12-25-pacific)
+looked inside list maps and filters. The
+[constant test](traced-optimizing-inventions.md#remembering-constant-computations-preserves-the-solutions)
+looked for parts independent of all inputs.
+Here use the boundary of a **whole loop**. In
+particular a fold may compute an expensive value
+from only some arguments to the outer function.
+Its internal steps might each be cheap.
+
+* Track the quotation (the function and everything
+  captured), operation, list, initial accumulator
+  if any, and call depth. Remember successful
+  outputs and the actual fuel consumed. Skip only
+  if the full key matches and sufficient fuel is
+  available. Use one direct table per request,
+  2048 slots. No training grades. No searching for
+  suffixes. Keep the existing inner cache. Compare
+  folds, maps and filters together, all three
+  together, disabled and the stock code.
+* Verify the shortcut by recomputing hits, including
+  exact fuel and depth. Count bypassed fuel once at
+  the outermost hit and measure how much came from
+  a different enclosing action. Validate on varying
+  arguments and synthetic low fuel, errors and
+  collisions. Keep the observer out of timing.
+  Reuse the protocol of the constant test on train
+  tune with the verified PCG policy at 10k and
+  100k. Independent replay and exact paths, grades
+  and logical work required. Three rotated timings.
+* Predict that whole folds transfer between actions.
+  Require at least 25% of saved fuel from different
+  actions for that interpretation, and at least
+  5% less deployment CPU and elapsed vs stock at
+  100k to try excluded sources, gaining over disabled
+  with no more than 3% lost at 10k. Prefer all,
+  then folds, then maps and filters if more than
+  one qualifies. A timing gain would motivate
+  learning where to keep results, which requires
+  beating unconditional reuse with its cost paid.
+  Prefix `d28cv`, training only, 2026-12-29 Pacific.
