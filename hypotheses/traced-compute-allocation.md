@@ -1243,3 +1243,71 @@ change either the price model or the median.
   Only credit what survives new fits. No
   traced dev or locked test. Prefix `d28cf`.
   2026-12-29 Pacific.
+
+## The live typed learner does not clear both controls
+
+**Keep uniform limits.** The primary rule gave
+more work to cheap requests in inverse proportion
+to prefix CPU. After paying for measurement,
+learning and search, it lost 0.09 points against
+a uniform mixture on the original goals. The
+square root alternative beat the mixture on
+both, but lost to a fixed limit of 512 on
+changed goals. Neither met the transfer criterion.
+
+| Live allocation | Original, inverse | Changed, inverse | Original, square root | Changed, square root |
+|---|---:|---:|---:|---:|
+| Solved | 39.91% | 39.22% | 40.02% | 39.18% |
+| Best matched mixture | 40.00% | 38.65% | 39.49% | 38.69% |
+| Gain in points [95%] | −0.09 [−0.52, 0.32] | +0.57 [0.10, 1.05] | +0.53 [0.20, 0.86] | +0.49 [0.14, 0.84] |
+| 4+ solve | 8.70% | 8.33% | 8.84% | 7.95% |
+| 4+ gain in points | −0.05 | +0.86 | +0.58 | +0.43 |
+| First covering cap | 544 | 512 | 480 | 512 |
+| Its solve rate | 40.44% | 39.63% | 39.72% | 39.63% |
+| CPU vs that cap | −5.06% | −6.43% | −2.79% | −6.19% |
+| Elapsed vs that cap | −5.64% | −10.40% | −3.34% | −10.10% |
+
+* On changed goals, 480 fixed calls achieved
+  39.22%. Inverse cost tied with 0.005% more
+  CPU and 7.32% less elapsed. The square root
+  rule lost 0.04 points with 0.26% more CPU
+  and 7.01% less elapsed. A small difference
+  on one clock can move the first cap covering
+  both. Here the matched mixtures use only
+  384 and 448 because elapsed is limiting.
+  The primary advantage against them is mostly
+  about elapsed. It offers little evidence
+  of a better use of primitive work.
+* On original goals the square root rule gained
+  0.30 points [−0.11, 0.71] over 480. Its CPU
+  ranged from 2.79% less to 1.79% more. Covering
+  every order requires 512, which solved 40.07%.
+  Every other first covering cap stayed the
+  same under this requirement. Against 512 the
+  primary rule's elapsed differences ranged
+  from −8.37% to +0.47% on original goals,
+  −15.16% to −5.97% on changed goals.
+* The inverse rule's advantage over the mixture
+  ranged from −0.83 to +0.39 points across
+  orders on original goals and +0.26 to +0.84
+  on changed goals. The square root rule
+  ranged from +0.13 to +1.07 and +0.39 to
+  +0.55. Intervals group by input root and
+  hold the measured prices and learning paths
+  fixed. The streams share roots. Medians
+  need not come from the same order. During
+  part of the measurements a low-priority
+  synthetic run used a separate core.
+* At the unaltered 1,024 limit the monitor
+  reproduced paths, attempts and learning
+  updates on both reference streams. The
+  live runs passed independent replay of
+  returned answers, threshold calculations
+  and all policy updates. No traced dev or
+  locked test.
+
+[Figure](../reports/learning-value-20261221/live-typed-cost.png).
+See `launch/d28cfgrid.py`, `launch/d28cflive.py`,
+`launch/d28cfcheck.py`, `launch/d28cfscore.py`,
+`d28cf-bills.json`, `d28cf-results.json`
+and `d28cf.log`. 2026-12-29 Pacific.
