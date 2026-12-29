@@ -175,3 +175,38 @@ penalty 16 for that projection.
   or beats the primary, prefer it for costing.
   A failure of both ends this trial.
   Prefix `d28hd`. 2026-12-29 Pacific.
+
+## Keeping the linear part loses the tune advantage
+
+![Matched search limits with different feature maps on excluded sources](../reports/learning-value-20261221/positive-features-on-new-sources.png)
+
+**Leave the original representation in place.**
+With the positive part of the learned directions,
+solves fell from 75.40% to 75.16% at 25k,
+a change of −0.24 points [−0.67, 0.15].
+At 100k the change from 76.86% to 76.57%
+was −0.29 [−0.78, 0.20]. Averaging budgets,
+4+ lost 0.77 points and wrong rose by 0.27.
+The gain of 0.86 points on training tune
+became a loss of 0.27 on these sources.
+
+The direct feature still led the random
+directions and removing its linear part at
+both budgets. Repeating directions linearly
+and using only their ridge projection lost
+0.32 and 0.37 points versus the original
+on average. No alternative qualified for a
+timing test.
+
+* The comparison reused frozen models wherever
+  possible and reproduced the previous 100k
+  baseline decisions on each training exclusion.
+  Checked normal equations and folding for
+  the projection, training and excluded logits
+  for the random control, independent grading
+  for all. Intervals pair by source. No dev or
+  locked test. Registration `98ad9a95`.
+  `d28hd-models.json`, `d28hd-frozen.json`,
+  `d28hd-results.json`, `launch/d28hdctrl.py`,
+  `launch/d28hdgrid.py`, `launch/d28hdscore.py`.
+  2026-12-29 Pacific.

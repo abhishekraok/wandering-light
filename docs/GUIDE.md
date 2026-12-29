@@ -1923,6 +1923,7 @@ for a historical replay.
 | [Matching the remaining calculation](../hypotheses/traced-staging-calculations.md#full-states-meet-too-late-to-save-much-work) | `d28ha-results.json` | `d28hagrid.py`, `d28hastage.hpp` |
 | [Three-feature matching](../hypotheses/traced-finding-an-output-transformation.md#a-third-feature-mostly-adds-wrong-answers) | `d28hb-results.json` | `d28hbgrid.py`, `d28hbfit.py`, `d28hbscore.py` |
 | [Features from forecasts](../hypotheses/traced-learning-from-activations.md#more-accurate-search-at-the-longer-limit-despite-worse-action-predictions) | `d28hc-features.json`, `d28hc-results.json` | `d28hcgrid.py`, `d28hclayer.py` |
+| [Transfer of forecast features](../hypotheses/traced-learning-from-activations.md#keeping-the-linear-part-loses-the-tune-advantage) | `d28hd-results.json` | `d28hdgrid.py`, `d28hdctrl.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
