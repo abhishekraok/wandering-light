@@ -829,3 +829,63 @@ The machines and success criteria also differ.
 * Registration `09a8aedf`. See `d28fr-frozen.json`,
   `d28fr-results.json`, `launch/d28frpairs.py`,
   `launch/d28frsum.py`. 2026-12-29 Pacific.
+
+## Before sharing a program between different tables
+
+A function learned on a table with columns
+a, b and c may use only b. Another question
+about a different table might have the same
+b in a different place, with rows reordered
+or omitted. This is a route to sharing useful
+work without identical input stacks. In
+[relational program synthesis](https://www.cs.utexas.edu/~isil/relational-synthesis.pdf),
+the specification constrains several programs
+together. Here an apparent relationship is
+itself a hypothesis. A match of observed
+columns can be accidental.
+
+* Use the previous 100k independent and
+  shared solutions on excluded training sources.
+  Never share across folds. For the new method
+  require a donor with a different table of
+  displayed inputs and fewer attempts. Project
+  the recipient's columns in any order onto
+  the donor's arguments. Try all arguments and
+  just the ones read by the submitted expression
+  when its expansion can be recovered. Require
+  a one-to-one assignment, every projected input
+  among the donor's displayed inputs, at least
+  three distinct projected rows and a consistent,
+  varying return value. Separate using all
+  displayed inputs of the donor from a proper
+  subset. No guessing at an unseen return.
+* Rebuild the donor program to operate on the
+  recipient's table. Synthesize only a direct
+  call or one additional operation with a mapped
+  donor, allowing other arguments as in the
+  previous test. Do not use a revised program
+  as a donor. Replay the entire expanded program
+  on all displayed inputs. Freeze decisions
+  before grading. Do not use task name, group,
+  difficulty, grade or unshown examples in
+  mapping, ranking or synthesis.
+* Compare the previous earlier-donor rule to
+  allowing new bindings with all arguments,
+  then also allowing unused argument removal.
+  Keep the same price and arrival rule with
+  a mapped read costing three. Compare direct
+  calls with extending by a step. Test whether
+  insisting on the entire set of rows protects
+  against accidental matches. Measure exposure
+  and the potential with perfect choice over
+  the existing sharing policy. Only after
+  selection, check how often a new match
+  crosses source boundaries.
+* Predict at least half a point of extra
+  opportunity from the new matches. For live
+  timing require at least a quarter point of
+  actual improvement over the exact-table
+  control with positive change on 4+ and
+  a positive paired lower 95% bound by source.
+  Keep this on training only. No dev or test.
+  Prefix `d28gb`. 2026-12-29 Pacific.
