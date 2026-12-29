@@ -718,3 +718,46 @@ batch at the same time.
   programs. No solve claim, dev or test. Prefix
   `d28ex` under the same checkpoint directory.
   2026-12-29 Pacific.
+
+## Shared inputs narrow the gain
+
+![Timing after sharing input conversions and answer decoding](../reports/learning-value-20261221/replacements-after-batching.png)
+
+**Learning still saves time on the new stack
+prefix programs, narrowly missing the 10%
+criterion on CPU.** All complete methods returned
+the same outputs and refusals as independent
+execution and the same choices as before. The
+previous comparison saved 12.98% CPU. With the
+shared evaluator, even simply omitting the
+programs that were replaced saved only 12.45%.
+
+| Discovery | Full CPU | Full elapsed | Service elapsed | Short elapsed |
+|---|---:|---:|---:|---:|
+| Separate calls | −8.68% | −8.73% | −12.37% | +14.33% |
+| Share initial questions | −9.92% | −10.02% | −12.76% | +6.05% |
+| Skip programs, incomplete | −12.45% | −12.49% | −12.49% | −12.03% |
+
+* All changes compare to the same direct native
+  bank. Discovery and installing shortcuts cost
+  3.54% of direct elapsed time or 2.57% with
+  shared initial questions. Service excludes that
+  cost. The short job includes it on 12.50% of the
+  requests. Omitting answers is only a diagnostic.
+  Separate timings have enough variation for
+  measured service to look slightly cheaper than
+  skipping programs altogether.
+* With shared questions, savings varied from
+  9.17% to 11.65% CPU and 9.52% to 11.66%
+  elapsed across rotations. No basis for a sharp
+  distinction around 10%. During this comparison
+  an independent replay used separate physical
+  cores. The bank shared inputs and decoded
+  values across all direct calls and fallbacks.
+  Learned updates ran in Python. Timed all
+  grouping and reordering, excluding independent
+  checks and worker startup. Use the same direct
+  bank when testing richer updates.
+* See `d28ex-results.json`, `d28ex.log`,
+  `launch/d28exgrid.py`, `launch/d28excell.py`
+  and `launch/lmpbatch.py`. 2026-12-29 Pacific.

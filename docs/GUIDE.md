@@ -1817,6 +1817,7 @@ for a historical replay.
 | [Identifying replacements on new programs](../hypotheses/traced-testing-replacements.md#new-programs-allow-fewer-replacements) | `d28er-inventory.json`, `d28er-results.json`, `d28erw-detail.json` | `d28ercollect.py`, `d28ergrid.py`, `d28erfull.py` |
 | [Cost on new programs](../hypotheses/traced-testing-replacements.md#the-saving-transfers-when-every-prefix-matters) | `d28ev-results.json` | `d28evcell.py`, `d28evgrid.py`, `d28eplaw.py` |
 | [Choosing a solution by execution cost](../hypotheses/traced-regularizing-by-computation.md#faster-explanations-can-lose-correct-answers) | `d28ey-results.json`, `d28ey-detail.json` | `d28eygrid.py`, `d28eyscore.py`, `d28eydetail.py` |
+| [Replacing programs with shared input conversion](../hypotheses/traced-testing-replacements.md#shared-inputs-narrow-the-gain) | `d28ex-results.json` | `d28excell.py`, `d28exgrid.py`, `lmpbatch.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
