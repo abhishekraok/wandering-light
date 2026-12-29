@@ -568,6 +568,14 @@ at 200k gives 65.33%. The differences between these
 learners are uncertain.
 [Figure](../reports/learning-value-20261221/selective-budget-dev.png)
 
+[Learning when to accept an early answer](../hypotheses/traced-pricing-answers.md#the-predictor-saves-deployment-time-on-dev-and-preserves-the-same-successes)
+on a separate 200k dev comparison preserved the same
+67.00% successes while saving 12.08% CPU and 11.78%
+elapsed in deployment. Including training cuts those
+savings to 6.52% and 4.67%. At the smaller budget
+above, 66.33% vs 65.83% was inconclusive.
+[Figure](../reports/learning-value-20261221/predicting-dev-exits.png)
+
 ### Learning from submissions during use
 
 On traced training streams excluded from initial practice,

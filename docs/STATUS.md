@@ -178,7 +178,7 @@ library. [Predicting returns before searching](../hypotheses/traced-predicting-p
 missed the recovery target. [Checking a proposed
 early exit](../hypotheses/traced-when-to-stop-practice.md#verification-rescued-every-displaced-practice-solution)
 retained every practice solution on 83.42% of the
-attempts. [Reinvesting the saving](../hypotheses/traced-when-to-stop-practice.md#more-search-after-verifying-early-answers)
+attempts. [Try checking sooner with the same allowance](../hypotheses/traced-when-to-stop-practice.md#before-dividing-the-same-allowance-among-early-checks). [Reinvesting the saving](../hypotheses/traced-when-to-stop-practice.md#more-search-after-verifying-early-answers)
 reached 76.42% against 76.04% on excluded sources
 with 3.25% less CPU and 3.71% less elapsed. The
 difference in solves is uncertain. [Supplying a
@@ -199,8 +199,13 @@ all with extra search. [In a repeated deployment](../hypotheses/traced-pricing-a
 with less practice, 250k matched 74.60% with 5.66%
 less CPU and 4.40% less elapsed. Wrong rose from
 19.05% to 19.26%. No clear gain over the alternatives
-at covering cost. [Check transfer with full practice](../hypotheses/traced-pricing-answers.md#before-checking-transfer-to-one-full-dev-deployment)
-before changing the recommendation for a single job.
+at covering cost. [On dev with full practice](../hypotheses/traced-pricing-answers.md#the-predictor-saves-deployment-time-on-dev-and-preserves-the-same-successes)
+the same 67.00% were solved at 200k with 12.08%
+less deployment CPU and 11.78% less elapsed.
+Whole-job savings were 6.52% and 4.67%. For a
+single deployment keep the public recipe. At its
+smaller budget the experimental predictor's 66.33%
+was only 0.50 points [−0.73, 1.78] ahead.
 
 [Length and pairing information](../hypotheses/traced-pricing-answers.md#two-numbers-predict-mistakes-and-miss-some-good-exits)
 predict errors at 82.10% AUC against 84.82% for

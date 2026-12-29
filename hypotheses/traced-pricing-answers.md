@@ -869,3 +869,57 @@ the mix of easy and hard questions.
   at costs covering the learner's chosen job.
   No tuning using dev outcomes or locked test.
   Prefix `d28ao`. 2026-12-29 Pacific.
+
+## The predictor saves deployment time on dev and preserves the same successes
+
+![Affordable limits and outcomes on traced dev](../reports/learning-value-20261221/predicting-dev-exits.png)
+
+At 200k, predicting mistakes and waiting until the
+end solved **exactly the same requests**, 67.00%
+overall and 42.67% at 4+. Wrong answers fell from
+20.50% to 20.33%. The predictor saved 12.08% CPU
+and 11.78% elapsed in deployment. With practice
+and fitting, savings fell to **6.52% and 4.67%**.
+It was cheaper in every order and missed the
+5% elapsed requirement. No change to the public
+recipe for a single job.
+
+| Traced dev, previously used | Solved | 4+ | Wrong | Total CPU saved | Total elapsed saved |
+|---|---:|---:|---:|---:|---:|
+| Wait, 200k reference | 67.00% | 42.67% | 20.50% | — | — |
+| Predict, 200k | 67.00% | 42.67% | 20.33% | 6.52% | 4.67% |
+| Predict, affordable 225k | 67.00% | 42.67% | 20.33% | 2.60% | 1.75% |
+| Public, smaller 100k reference | 65.83% | 41.00% | 19.33% | — | — |
+| Predict, affordable 125k | 66.33% | 41.67% | 19.67% | 7.56% | 3.88% |
+
+With the larger budget the predictor bought 225k
+and still solved the same requests. At the planned
+250k check, over budget, it again gave 67.00%,
+now with 20.83% wrong. The extra search did not
+pay here. Against the length and always-accept
+controls at costs covering 225k, solve differences
+were +0.17 [0.00, 0.52] and −0.17 [−0.88, 0.53].
+
+In the smaller comparison the public reference
+uses selective verification during practice and
+waits to the end during both practice and deployment.
+The new methods check a provisional answer during
+practice and resume on rejection. The predictor's
+advantage was **0.50 points [−0.73, 1.78]**, and
+0.67 [−1.11, 2.61] at 4+. Wrong increased by 0.33
+[−1.03, 1.74]. Waiting after the same new practice
+reached 66.17%. The differences from waiting, length
+and unconditional acceptance all included zero at
+covering cost. The predictor at 150k fit the median
+but ran 0.60% over elapsed in one repeat. It also
+gave 66.33%, with 20.33% wrong.
+
+Warm builds, fresh processes. All repeated decisions
+and work agreed. All grades and threshold decisions
+replayed and the public control reproduced the earlier
+answers. Untimed analyses occasionally used separate
+logical CPUs at low priority. Cost margins below a
+percent are fragile. No locked test. See
+`d28ao-frozen.json`, `d28ao-results.json`, `d28ao.log`,
+`d28aoreport.log`, `launch/d28aocost.py` and
+`launch/d28aoreport.py`. 2026-12-29 Pacific.

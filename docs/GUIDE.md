@@ -1574,6 +1574,7 @@ for a historical replay.
 | [Generating related tests](../hypotheses/traced-learning-rewrites.md#cheap-inputs-expose-the-failures-that-random-probes-missed) | `d28an-probes.json`, `d28an-results.json` | `d28angrid.py` |
 | [Practice followed by distinct deployments](../hypotheses/traced-pricing-answers.md#reuse-saves-time-and-matches-solves-after-reinvestment) | `d28ai-pilot.json`, `d28ai-frozen.json`, `d28ai-results.json` | `d28aicore.py`, `d28aigrid.py` |
 | [Charging for measured execution work](../hypotheses/traced-pricing-execution.md#paying-attention-to-execution-saves-time-and-loses-longer-solutions) | `d28aj-results.json` | `d28ajgrid.py`, `d28ajentry.py`, `d28ajnative.py` |
+| [Full practice and one dev deployment with a learned stopping rule](../hypotheses/traced-pricing-answers.md#the-predictor-saves-deployment-time-on-dev-and-preserves-the-same-successes) | `d28ao-frozen.json`, `d28ao-results.json` | `d28aocost.py`, `d28aoreport.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
