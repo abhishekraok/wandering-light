@@ -410,3 +410,75 @@ on one practice order. See `launch/monitor.py`,
 `launch/pgcore.py`, `launch/pggrid.py`,
 `monitoring-compute.log` and `pg-results.json`.
 2026-12-26 Pacific.
+
+## Before using the likelihood of the next computation
+
+**Can prices learned to solve one problem also
+allocate search across problems?** A search that
+has used 90k forward attempts might still be
+considering quite likely programs. Another could
+have exhausted all its cheap options. The price
+of the next work is already available. Borrow
+the idea of comparing the cost of search with
+a learned probability from [Orseau and Lelis](https://arxiv.org/abs/2103.11505).
+Here the decisions are across requests. A price
+is only a proxy for surprisal because input copies
+have fixed cost and the engine rounds prices, merges
+equal columns and runs a backward pass.
+
+* First check the opportunity at a larger budget
+  than the [previous monitor](#monitor-progress-before-committing-to-more-search).
+  Keep the [one-pass fits and histories](traced-fitting-search-prices.md#the-public-fit-preserves-submissions-and-cuts-elapsed-time)
+  from `d28aw` on excluded training sources.
+  Compare 100k to 400k on the same solver,
+  including both endings. Recover the decision
+  point by running the ordinary solver with
+  just the first 90k forward attempts. Recheck
+  against the archived early finishes and the
+  forward limit on both routes. The remaining
+  requests can now finish at 100k including
+  10% backward work or use the longer route.
+  No answer or score from a join can enter
+  the decision. Keep the prefix only once
+  in the simulation. Check how much CPU goes
+  to misses and to mistaken submissions.
+* Rank remaining requests by the current
+  forward price C, preferring lower values.
+  Compare the price adjusted for cost
+  C + 2 log T, where T is CPU spent in
+  the prefix. Also compare T alone, the
+  opposite price ordering, fewest executed
+  calls and uniform random selection in
+  expectation. Split ties uniformly. Extend
+  25%, 50% or 75% of survivors in each fold
+  and compare against always extending those
+  for which the gain is positive, an optimistic
+  ceiling with no charge for prediction.
+  Include losses when the longer route changes
+  a correct shorter answer.
+* Use the medians across repeat searches of
+  total search CPU and summed time, giving
+  every request full weight. Screen against
+  each **uniform** archived cap between 100k
+  and 400k. Also compare against a randomized
+  mix of uniform caps. For the latter take
+  the best solve rate affordable on both clocks
+  from any pair of caps. None of these are
+  live timings of adaptive search. The ranking
+  uses the other requests' prefix scores even
+  when their outcomes are unknown.
+* Predict an advantage over random allocation
+  from C and larger savings with T. Continue
+  if either beats the matched mixture by at
+  least 0.25 points with no loss at 4+, or
+  preserves 400k solves with 10% cheaper
+  search on both clocks. Check whether the
+  gain survives T alone before crediting the
+  learned prices. Only consider deployment
+  after fixing thresholds outside the scoring
+  sources, timing live jobs with training
+  and covering both total CPU and elapsed
+  with the controls. No dev or locked test.
+  Prefix `d28bw` in
+  `checkpoints/learning-value-20261221/`.
+  2026-12-29 Pacific.
