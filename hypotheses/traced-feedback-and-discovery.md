@@ -404,3 +404,48 @@ to the **same** tasks?
   1.00 at 4+, without a drop in the other. No deployment
   cost or independent confirmation claim. No tune, dev
   or test. Prefix `d28ah`. 2026-12-29 Pacific.
+
+## The temporary guide favors paths that it already likes
+
+![Changing the definitions, coverage and chosen solutions](../reports/learning-value-20261221/changed-lessons.png)
+
+**The change in solutions does not explain the loss
+alone.** On 4+ requests with the original dictionary
+the loss splits equally between the choice of programs
+on common successes and the change of coverage. Both
+cost 0.84 points on average, with intervals [−2.15,
+0.41] and [−1.83, 0.07] respectively. Overall their
+contributions were −0.49 [−1.07, 0.07] and −0.19
+[−0.72, 0.34]. Neither clears the screen.
+
+Across both dictionaries, changing the pricing
+examples accounted for −0.63 [−1.24, −0.05] and the
+definitions for −0.15 [−0.59, 0.29] overall. At 4+
+they contributed −0.91 [−2.05, 0.21] and −0.77
+[−1.66, 0.07]. At 4+ the interaction was large,
++1.54 [0.00, 3.15]. Switching only definitions already
+lost 1.54 points, then switching examples lost just
+another 0.14. The estimates average both orders.
+
+On 10.34% of shared practice successes the expanded
+program changed. On changed shared action paths, the
+new solution was cheaper by the temporary prices in
+76.63% of cases and cost 9.53% less in aggregate.
+At the initial prices it cost 5.80% more. This is
+consistent with the changed search order. In real
+computation over later groups, executions fell by
+10.60% but executions **per attempt** rose by 13.78%
+and CPU per attempt by 60.64%.
+
+Adding only new solutions to the original pricing
+examples reached 76.67%, +0.24 [−0.25, 0.78]. At 4+
+it lost 0.28 [−1.14, 0.57]. Even with two histories
+available for free it misses the target. Keep the
+original guide. This decomposition reproduced the
+original model arrays and regraded all deployments.
+It uses the same order and includes no timing
+comparison for the mixed models. The memory survey
+ran concurrently on separate logical cores.
+`d28ah-fits.json`, `d28ah-results.json`, `d28ah.log`,
+`launch/d28ahfit.py`, `launch/d28ahgrid.py` and
+`launch/d28ahcell.sh`. 2026-12-29 Pacific.

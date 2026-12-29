@@ -204,7 +204,11 @@ search CPU even with free selection. [A temporary
 price update](../hypotheses/traced-feedback-and-discovery.md#the-temporary-guide-solves-more-and-teaches-less)
 raised practice solves to 71.51% on fewer attempts,
 spent 19.39% more practice CPU and lost 0.78 points
-on later requests. Keep the original practice guide.
+on later requests. [Changing the solved set and
+changing answers on shared successes](../hypotheses/traced-feedback-and-discovery.md#the-temporary-guide-favors-paths-that-it-already-likes)
+each explained about half the 4+ loss under the
+initial dictionary. Keep the original practice guide.
+Test [prices that include execution work](../hypotheses/traced-pricing-execution.md).
 
 **Keep the learned prices as the control.** On
 [training tune](../hypotheses/traced-pricing-by-intervention.md#the-original-prices-already-separate-useful-functions-on-tune),
