@@ -777,7 +777,11 @@ frequencies alone.
    [Matching feature counts](../hypotheses/traced-learning-to-read-answers.md#simple-arithmetic-accounts-for-all-transfer-to-python)
    left a gain on stack, 37.90% to 45.16%, but fixed
    arithmetic covered every Python recovery.
-   Test the cost of building a library in the new domain.
+   [Learning an increment](../hypotheses/traced-learning-to-read-answers.md#predicting-increments-recovers-more-text-routines)
+   raised text recovery from 55.73% to 61.98% with
+   simple features. Of the additional updates, 75.00% needed only length or constants, and
+   arithmetic still covered more than the learned
+   features. Test selection across the entire population.
    [Edit example](GUIDE.md#update-an-answer-after-a-replacement).
    [Runnable example](GUIDE.md#learn-to-predict-continuations).
 

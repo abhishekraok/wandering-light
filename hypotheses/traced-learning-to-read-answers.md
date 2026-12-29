@@ -565,3 +565,66 @@ it can observe states that depend on an entire prefix.
   on synthesis tasks. No dev or locked test. Prefix
   `d28eh` under `checkpoints/learning-value-20261221/`.
   2026-12-29 Pacific.
+
+## Predicting increments recovers more text routines
+
+![Learning a change from old state and the incoming item](../reports/learning-value-20261221/learning-an-increment.png)
+
+**On text, predicting a change added 6.25 points of
+recovery with simple features.** The learner first
+tried to read out the answer with one instruction,
+then tried an instruction involving the previous
+answer. When neither worked, it learned how much to
+add. Extra text proposals passed 100% of fresh checks.
+Precision over the entire accepted set was only
+84.40%. Keep this distinction before considering
+any use as a replacement.
+
+| Available summaries | Stack | Python numbers | Python text |
+|---|---:|---:|---:|
+| Item, its response and constants | 40.32% | 33.33% | 38.54% |
+| Simple features, before predicting a change | 52.42% | 46.03% | 55.73% |
+| Simple features with changes | 56.45% | 48.41% | 61.98% |
+| Also learned features | 59.41% | 52.38% | 65.10% |
+| Instead add arithmetic features | 62.10% | 55.56% | 67.71% |
+
+* **The new rules were mostly simple.** On text,
+  75.00% of the additional updates in the simple
+  model used just length, parity or a constant
+  increment. For example, multiply the previous
+  length by its low bit and add the product. Another
+  rule added one plus the response to the new item
+  alone, correcting a constant offset. Try this
+  latter idea in the [replacement test](traced-testing-replacements.md#before-changing-the-lengths-and-the-competing-programs).
+* **No evidence for the learned summaries beyond
+  arithmetic.** The learned bank lost to arithmetic
+  on all three populations. They had been matched
+  for distinct features on the earlier panel. On
+  the new transitions the learned banks had 2.43%
+  to 3.83% fewer distinct combined before and after
+  columns. Removing the new states from the simple
+  learner reduced recovery to 47.58%, 38.89% and
+  47.92% respectively.
+* Only 83.33% of new stack proposals and 100% of
+  new numeric proposals passed with simple features.
+  The numeric gain was 2.38 points. Reference answers
+  were missing somewhere in fresh checks for 15.32%
+  on stack, 1.59% on numbers and 0.00% on text.
+  Those procedures stay in the denominator. No
+  whole-service speed claim. First test whether a
+  learner can select reliable replacements among
+  all procedures. Repetitions share target programs.
+
+Verified free rollout on identification prefixes,
+then evaluated the frozen decisions on fresh streams.
+The initial synthetic check incorrectly assumed that
+adding the running maximum requires the extra
+instruction. The ordinary update can already add
+it. Corrected that check and used a running maximum
+times the incoming item as the harder check before
+running any study fits.
+
+See `d28eh-frozen.json`, `d28eh-results.json`,
+`d28eh.log`, `d28ehfix.log`, `launch/d28ehfix.py`,
+`launch/d28ehexpr.py` and `launch/wne.py`.
+2026-12-29 Pacific.
