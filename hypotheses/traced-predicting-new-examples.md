@@ -417,3 +417,54 @@ to a deployed solver.
   the extra information is the limiting factor.
   Do not use this as a solve estimate. Training
   sources only. Prefix `d28do`, 2026-12-29 Pacific.
+
+## One distinguishing observation changes the prediction
+
+![Effect of one demonstration](../reports/learning-value-20261221/one-distinguishing-example.png)
+
+The judge learned to use a difference between
+the programs. **At deployment both alternatives
+already agree on every observation.** We cannot
+obtain this benefit by running the candidates on
+unlabeled inputs.
+
+| Accuracy on archived disagreements | All | 4+ |
+|---|---:|---:|
+| Original context | 47.93% | 54.21% |
+| Replace the last example with a true distinguishing one | 67.15% | 71.96% |
+| Give the rival's output for that new example | 36.98% | 44.86% |
+| Last original example alone | 50.12% | 44.86% |
+| True distinguishing example alone | 76.64% | 73.83% |
+| Rival example alone | 25.30% | 28.04% |
+
+A separate disagreement was available on 94.70%
+of the earlier real comparisons. At unchanged
+context length, true evidence gained 19.22
+points [14.93, 23.53] over the original and
+30.17 [25.12, 35.19] over the rival's evidence.
+The margin moved toward the program supplying
+the answer 79.44% of the time. At 4+ the
+true vs rival effect was 27.10 points
+[17.59, 37.14]. Program-source paired intervals.
+We give the learner a genuine new label, one
+that directly identifies the correct program
+if the two are the only possibilities. The
+test measures transfer of that evidence to
+another input. A direct check of the programs
+on the new example could exploit it perfectly.
+
+On 70.73% of artificial pairs, at least one
+common example remained. Giving only the matches
+scores 50.00% by symmetry. Replacing the last
+one with a disagreement scored 74.28% vs
+78.41% with all the original examples. One
+distinguishing example alone scored 76.47%.
+The replacement gain was 24.28 points
+[22.47, 26.05] by source of the original
+request. This interval ignores reuse of rivals.
+The weights stayed frozen. The original margins
+on real questions and overall synthetic accuracy
+reproduced. Every new response used from the
+archive was checked. Mining data only.
+See `launch/d28dogrid.py`, `d28do-results.json`
+and `d28do.log`. 2026-12-29 Pacific.

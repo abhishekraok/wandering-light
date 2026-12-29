@@ -1743,6 +1743,7 @@ for a historical replay.
 | [Dev repair](../hypotheses/traced-learning-from-partial-solutions.md#the-solve-gain-on-dev-is-uncertain) | `d28dl-results.json`, `d28dl-frozen.json` | `d28dlgrid.py` |
 | [Remembering failed edits](../hypotheses/traced-learning-from-partial-solutions.md#many-edits-repeat-a-failure-but-few-repeat-costly-work) | `d28dm-results.json` | `d28dmgrid.py`, `d28dmnative.hpp` |
 | [Paired lessons](../hypotheses/traced-predicting-new-examples.md#a-lesson-from-two-good-programs-fails-on-real-disagreements) | `d28dn-results.json` | `d28dnlearn.py`, `d28dngrid.py` |
+| [One distinguishing example](../hypotheses/traced-predicting-new-examples.md#one-distinguishing-observation-changes-the-prediction) | `d28do-results.json` | `d28dogrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
