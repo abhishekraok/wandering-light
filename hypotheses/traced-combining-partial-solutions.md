@@ -87,3 +87,71 @@ Job CPU and elapsed changed by +10.96% and +5.19% at 10k,
 reproduced every grade and extraction reported no truncation.
 Evidence in `launch/{branch-src/,branches.py,branch.py,branchcheck.py,branch-tune.sh}`,
 `br{10,50}-proof.json` and `audit-br{10,50}.json`.
+
+## Before teaching a rule only where a default fails
+
+An unused alternative in a
+[conditional program](https://arxiv.org/abs/1505.05868)
+need not even be defined on a request. Likewise
+the [predicate](https://www.cis.upenn.edu/~alur/Tacas17.pdf)
+does not need a label when either answer works.
+Can the solver create easier training examples
+for itself by removing these obligations?
+The previous chart experiment tried to combine
+existing solutions. Here feed the parts to the
+trained solver as new questions. Begin where
+[each element supplies an example](traced-solving-inferred-questions.md#a-small-reserve-pays-on-excluded-sources).
+
+* Use the same verified one-pass policy, 100k
+  practice, all excluded training sources and
+  tune separately. No dev or test. Require
+  nonempty evidence of both choices on the
+  shown pairs. For list output start with an
+  aligned, same-length list as a default. Also
+  try a constant zero, one or the current index
+  as the default with a learned length. For
+  scalar results use identity on any input or
+  zero or one. No hand labels for a predicate.
+  Restrict the answers to integers, retaining
+  all input arguments.
+* Teach the exception program on just the places
+  where this default disagrees. First learn
+  a gate for this exact set of changes. As an
+  alternative, remove constraints for locations
+  where the exception works equally well. The
+  code for the unchosen expression may fail.
+  Also try merely recognizing a true value
+  (nonzero) or a false value (zero) as fixed
+  predicates after projecting an ordinary
+  integer expression to a bit when possible.
+  Keep the same policy, 10% joins and up to
+  10k and 100k attempts per question. Check
+  ordinary indexed search, the same questions
+  with fixed function prices and with the
+  full solver. Think of the larger budgets
+  as an opportunity test. No speed claim.
+* Generate without knowledge of any correctness
+  label. Search all distinct examples when
+  possible. With more than 16, spread across
+  them and check every shown example on replay.
+  For each proposal actually emit a conditional
+  stack program, executing only the chosen
+  branch, inside a map if needed. Keep visible
+  fits frozen before grading. Order proposals
+  by total subprogram cost, preferring input
+  defaults and the strict gate on ties. Compare
+  using the first fit on unanswered questions
+  and perfect choice including earlier errors.
+  Show how much remains beyond the union of
+  ordinary and independently indexed search,
+  and what comes from relaxing the condition.
+* Expect more help on structured than scalar
+  answers. Pursue live timing for an extra
+  0.25 points overall on blanks or one point
+  on 4+ at either budget on excluded sources.
+  If perfect choice adds at least one point
+  overall including previous errors, look for a
+  preference learnable on training sources.
+  No tuning the defaults to task content.
+  Evidence prefix `d28ew` under the existing
+  checkpoint directory. 2026-12-29 Pacific.
