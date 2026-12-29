@@ -127,3 +127,103 @@ each. All intervals are 95% paired by source.
   learners before a frozen comparison on
   reused dev. No dev or locked test here.
   Prefix `d28gt`. 2026-12-29 Pacific.
+
+## The smaller menu leads at covered cost with an uncertain gain
+
+![Training with more labels than the solver can call](../reports/learning-value-20261221/paying-for-extra-labels.png)
+
+**Keep [the prefix option](../docs/GUIDE.md#limit-the-callable-library-after-training)
+experimental.** The 100k candidate solved 77.50%
+with 64.61% on 4+ and 17.49% wrong. Its gain
+over the full learner fell to 0.54 points
+[0.00, 1.07] once we covered both median
+clocks. The lower bound is exactly zero.
+Against training directly at half size the
+gain was 0.29 [−0.34, 0.93]. Neither clears
+the preregistered screen for a dev comparison.
+
+| Competing learner | First covering budget | Gain on 4+ | Wrong change | CPU change | Elapsed change |
+|---|---:|---:|---:|---:|---:|
+| All calls | 105k | +0.84 | −0.34 | −0.81% | −0.83% |
+| Train for half | 125k | +0.14 | −0.49 | −2.40% | −1.21% |
+| Prices alone | 125k | +3.65 | −1.90 | −2.96% | −1.19% |
+
+Differences are candidate minus competitor,
+in points for outcomes. Versus prices alone
+the solve difference was 1.90 [0.83, 2.97].
+This comparison uses the same excluded training
+sources and 95% intervals by source throughout.
+
+* At the preceding budgets the full library
+  reached 76.86% at 100k, direct half 77.11%
+  at 110k and prices alone 75.50% at 110k.
+  At identical 100k the candidate actually cost
+  1.12% more CPU and 0.81% more elapsed than
+  full. The extra 5% of search for full put its
+  elapsed time just above the candidate by
+  median. One rotation still favored full by
+  0.30%. Treat this as close on both clocks.
+* The [public implementation](../experiments/traced_fragments/run.py)
+  reproduced the private export exactly,
+  including decisions and counters. All repeated
+  fits reproduced their weights. Independent
+  grading passed. Lint and available traced and
+  pricing tests passed. The corpus-integrity
+  test skipped for missing local Hub payloads.
+  No dev or locked test.
+* Registration `d2356e84`, code `0b1d966e`,
+  `d28gt-tests.log`, `d28gt-frozen.json`,
+  `d28gt-results.json`, `launch/d28gtgrid.py`,
+  `launch/d28gtlive.py`. 2026-12-29 Pacific.
+
+## Before separating label credit from the price of adding a step
+
+Removing functions while keeping their prices
+leaves some probability mass unavailable. If
+the remaining probability sums to p, every
+available action costs an extra −2 log p before
+rounding and clipping, compared with normalizing
+over just those actions. A read still costs
+three. This prices how many operations a search
+should use as well as which ones it should use.
+
+* Check that identity at every deployment
+  request, including clipping. Use only
+  verified practice rows to estimate a fixed version
+  of the missing mass penalty. Compare with
+  a seeded reassignment from training inputs
+  to separate the mean, spread and conditioning.
+  Keep exactly the original active logits for
+  all three comparisons, and use the same
+  prefix of 48 functions.
+* Cross these penalties with a policy trained
+  directly on those 48. If the main benefit
+  can be recovered by a constant or the same
+  per-request fee after direct training, most
+  of the evidence favors controlling length.
+  The complementary check gives direct training
+  its own fee by adding a single end label to
+  the training counts for each verified
+  solution. This label can never run. Compare
+  with imposing the empirical constant for
+  that label and fitting a separate binary
+  continue or stop model. Also test this
+  last group when all 96 functions can run.
+* Use fixed 100k search on the same excluded
+  training sources, with reserve and final fit.
+  Reproduce both original price policies, verify
+  all price offsets and check submitted answers.
+  Report solve differences with 95% intervals
+  paired by source. Treat the joint end label
+  as the primary new learner and the other
+  fees as mechanism checks. Predict the mean of the
+  learned penalties explains at least half the
+  gap to zero penalty. Allow 0.20 points as
+  a practical tie with full normalization.
+  For a different algorithm to warrant timing,
+  require at least 0.30 points over the original
+  training at the same size, no loss on 4+,
+  no more than 0.25 points extra wrong, and
+  at least a tie with the full-label prefix
+  within that margin. No dev or test.
+  Prefix `d28gv`. 2026-12-29 Pacific.

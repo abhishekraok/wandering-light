@@ -1914,6 +1914,7 @@ for a historical replay.
 | [Remove predictable calls](../hypotheses/traced-keeping-new-functions.md#predictable-functions-still-deserve-shortcuts) | `d28gr-results.json` | `d28grgrid.py` |
 | [Training labels beyond the callable set](../hypotheses/traced-training-with-extra-functions.md#half-the-calls-and-all-the-training-labels-pass-the-screen) | `d28gs-results.json` | `d28gsgrid.py` |
 | [Choose a shared basis of program answers](../hypotheses/traced-sparse-sets-of-answers.md#two-features-save-more-calls-than-a-better-order) | `d28gu-results.json` | `d28guverify.py` |
+| [Charge for all labels while limiting calls](../hypotheses/traced-training-with-extra-functions.md#the-smaller-menu-leads-at-covered-cost-with-an-uncertain-gain) | `d28gt-results.json` | `d28gtgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
