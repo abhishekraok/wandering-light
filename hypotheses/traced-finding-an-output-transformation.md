@@ -920,3 +920,59 @@ and the prices assigned to them.
   evaluated configuration on previously used
   dev sources. No tuning or locked test.
   Prefix `d28gq`. 2026-12-29 Pacific.
+
+## Prices alone tie the full learner on reused dev
+
+![Search at the first budgets to cover the cost of learning](../reports/learning-value-20261221/learning-cost-on-dev.png)
+
+**The solve advantage on excluded training
+sources did not carry to reused dev.** Prices
+alone at 105k and prices plus functions at
+100k both reached 66.83% overall and 42.00%
+on 4+. Each solved 1.67% of all requests
+that the other missed. The difference was
+0.00 points [−1.47, 1.48]. The full learner
+made fewer mistakes, 20.17% vs 21.50%, a
+difference of −1.33 [−2.98, 0.17]. Neither
+difference establishes an incremental benefit
+from adding the library at this budget.
+
+| Fixed search | Solved | 4+ | Wrong | CPU¹ | Elapsed¹ |
+|---|---:|---:|---:|---:|---:|
+| 400k | 65.83% | 41.33% | 23.50% | 97.73% | 85.72% |
+| 500k | 65.67% | 41.00% | 24.00% | 110.29% | 97.22% |
+| 1M | 65.50% | 41.67% | 25.00% | 200.80% | 175.50% |
+
+¹ Relative to full learning, including practice,
+fit, search and grading. The scheduled jump
+from 500k to 1M substantially overshot. The
+smaller fixed budgets are closer to equal cost.
+The first price-only budget to cover both
+medians used 101.76% CPU and 100.20% elapsed.
+Compared with 105k prices, the full learner
+ranged from 0.27% less elapsed to 1.02% more
+across rotations. At 100k the price learner
+already tied on solves at 98.92% CPU and
+97.41% elapsed, with 21.33% wrong.
+
+* With the 10% reserve and final fit for all,
+  full learning led fixed 1M by 1.33 points
+  [−1.02, 3.64] and reduced mistakes by 4.83
+  [2.17, 7.47]. Against fixed 500k these were
+  1.17 [−1.20, 3.51] and 3.83 [1.23, 6.39].
+  Longer fixed search can change the answer
+  and increase the chance of a wrong submission.
+* Learning just the prices led fixed 1M by
+  1.33 [−0.81, 3.57] and reduced mistakes by
+  3.50 [1.04, 6.02]. Against fixed 500k these
+  were 1.17 [−0.95, 3.37] and 2.50 [0.17, 4.89].
+  All intervals are 95% paired by source,
+  conditional on the studied policies.
+* Reproduced the previous full learner exactly.
+  All rotations agreed and regrading passed.
+  Keep the established longer-budget comparisons
+  separate. The locked test stayed closed.
+  Registration `ba2782d1`, `d28gq-frozen.json`,
+  `d28gq-results.json`, `d28gq-pairs.json`,
+  `launch/d28gqgrid.py`, `launch/d28gqpairs.py`.
+  2026-12-29 Pacific.

@@ -619,6 +619,16 @@ control to 66.67% and narrowed the lead to 0.17 points
 [−0.52, 0.91]. Keep the option off by default.
 [Figure](../reports/learning-value-20261221/final-formula-on-dev.png) · [Longer control](../reports/learning-value-20261221/public-final-fit.png)
 
+[Giving every solver the reserve and final fit](../hypotheses/traced-finding-an-output-transformation.md#prices-alone-tie-the-full-learner-on-reused-dev)
+left **66.83%** on reused dev for both learned
+prices alone at 105k and prices with functions
+at 100k. Each solved 1.67% of requests missed
+by the other. Fixed search at 500k used 110.29%
+of full CPU and 97.22% of elapsed. It solved
+65.67%, an uncertain gap, with 24.00% wrong vs
+20.17% for full learning and 21.50% for prices.
+[Figure](../reports/learning-value-20261221/learning-cost-on-dev.png)
+
 [Sharing an earlier answer within a batch](../hypotheses/traced-reusing-answers.md#sharing-misses-the-target-on-traced-dev)
 at 100k with the 10% reserve reached **66.83%** on
 reused dev versus 66.67% independently at 125k.
