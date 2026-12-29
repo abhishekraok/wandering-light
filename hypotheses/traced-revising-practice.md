@@ -584,3 +584,105 @@ three stages did better but the gain was uncertain.
   Keep conclusions about these budgets separate.
   Reused dev, no decisions about search from its
   labels. No locked test. Prefix `d28eb`. 2026-12-29 Pacific.
+
+## What faster training buys on traced dev
+
+![Solve rates at the measured cost of learning and search](../reports/learning-value-20261221/dev-budget-curves.png)
+
+**For one short deployment, keep one pass. For long
+searches keep the faster three stages at 1M as a
+comparison.** Cheaper training raised the
+short three-stage result from **65.00% to 67.33%**
+when reinvested. At the longer limit it preserved
+**69.50%** and saved **10.01% CPU and 19.67% elapsed**.
+Further search there increased mistakes.
+
+### One deployment for each fit
+
+| Training | Search limit | Solved | 4+ steps | Wrong | CPU change | Elapsed change |
+|---|---:|---:|---:|---:|---:|---:|
+| Old fit | 50k | 65.00% | 39.33% | 17.17% | 0.00% | 0.00% |
+| New fit | 50k | 65.00% | 39.33% | 17.17% | −19.34% | −31.08% |
+| Spend savings | 200k | 67.33% | 43.33% | 20.67% | −1.40% | −19.66% |
+| One pass | 50k | 63.50% | 37.67% | 17.83% | −57.26% | −65.28% |
+| One pass within both | 500k | 67.67% | 44.00% | 22.67% | −8.60% | −33.08% |
+| One pass covering both | 800k | 68.00% | 44.67% | 23.17% | +24.19% | −10.16% |
+| Old fit | 1M | 69.50% | 46.33% | 21.83% | 0.00% | 0.00% |
+| New fit | 1M | 69.50% | 46.33% | 21.83% | −10.01% | −19.67% |
+| Spend savings | 1.1M | 69.50% | 46.33% | 22.17% | −4.09% | −15.20% |
+| One pass | 1M | 68.50% | 45.33% | 23.33% | −31.86% | −42.28% |
+| One pass within both | 1.5M | 68.67% | 45.67% | 24.00% | −8.14% | −22.40% |
+| One pass covering both | 1.75M | 68.83% | 46.00% | 24.17% | +4.02% | −13.18% |
+
+Costs are relative to the old fit in each section.
+The new fit uses selective verification and PCG
+throughout training. Only the last stage asks for
+corrections. One pass also uses both improvements.
+All rows use the same search scheduling, with indexed
+list search in the long comparison only. The two
+extended one-pass limits under each budget bracket
+the row labeled **Spend savings**. The higher limit
+costs at least as much as that row on both clocks.
+It need not cover the original bill. Wrong counts
+submitted errors as a percentage of all requests.
+
+### What changed with the budget
+
+* **Short.** Spending the savings from 50k to 200k
+  gave +2.33 percentage points [0.98, 3.85] overall
+  and +4.00 [1.42, 6.93] at 4+. Wrong answers rose
+  by 3.50 points [1.67, 5.51]. CPU savings ranged
+  from 0.54% to 2.86% across paired orders.
+* **Against one pass.** One pass at 500k cost 7.30%
+  less CPU and 16.71% less elapsed than the updated
+  three stages at 200k. Relative to that one pass,
+  three stages changed solves by −0.33 points
+  [−2.11, 1.49] and errors by −2.00 [−3.81, −0.17]. The solve gap was
+  −0.67 [−2.57, 1.24] against the costlier 800k.
+  For context, comparing the affordable 500k directly
+  to the original 50k after the fact gives +2.67
+  [0.63, 4.84] overall, +4.67 [1.67, 8.01] at 4+
+  and +5.50 [2.89, 8.13] wrong.
+* **Long.** At 1M the new fit cut 9.31% to 10.20%
+  CPU and 18.69% to 19.93% elapsed across orders.
+  At 1.1M it still saved on both clocks, but solved
+  exactly the same requests. The difference from
+  one pass was +0.83 points [−0.89, 2.61] at 1.5M
+  and +0.67 [−1.09, 2.49] at 1.75M. There is no
+  clear solve advantage over one pass.
+* **Repeated use.** In a projection after the run,
+  pay for one fit and double deployment and grading
+  times in each order. The 500k one-pass job would
+  then cost **17.70% more CPU and 6.89% more elapsed**
+  than three stages at 200k. In the long comparison
+  one pass at 1.5M would cost 15.90% more CPU and
+  11.85% more elapsed than three stages at 1M.
+  These are estimates for identical workloads.
+  Between those limits, remeasure.
+
+### Checks and evidence
+
+Within each comparison the largest affordable limits
+under median CPU and elapsed were also affordable in
+every paired order. Medians include all practice,
+feedback, fitting, deployment and grading with warm
+native builds. Only costs selected limits. The 95%
+intervals resample generating programs together and
+condition on those choices and fitted models. Several
+comparisons share the same dev questions.
+
+The new fit preserved 100% of programs and grades at
+both original limits. Attempts agreed on 96.50% at
+50k and 95.33% at 1M. The original fit also reproduced
+archived answers and attempt counts, though internal
+execution counts changed with the scheduler. Verified
+training source exclusion, previous model arrays,
+repeat decisions and independent grading. The locked
+test stayed closed.
+
+[Result table](../reports/learning-value-20261221/spending-on-deployment.png) ·
+[Commands](../docs/GUIDE.md#compare-the-costs-of-complete-training-jobs).
+See `d28eb-frozen.json`, `d28eb-results.json`,
+`d28ebr-results.json`, `launch/d28ebgrid.py`,
+`launch/d28ebreuse.py`, `launch/d28dytrain.py` and
+`launch/d28dzcore.py`. 2026-12-29 Pacific.

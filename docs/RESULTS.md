@@ -274,6 +274,26 @@ the difference becomes uncertain.
 
 ### Dividing work between practice and deployment
 
+**With faster training, three stages can afford
+200k search at the old 50k budget.** On reused traced
+dev that raises **65.00% to 67.33%**, +2.33 points
+[0.98, 3.85], with 1.40% less CPU and 19.66% less
+elapsed time. Wrong answers rise from 17.17% to
+20.67%. One pass at 500k still fits and reaches
+**67.67%** with 22.67% wrong. The 0.33-point
+difference between learners is uncertain.
+
+For a long deployment the updated three stages keep
+**69.50%** with the same submissions at 1M and
+**10.01% less CPU and 19.67% less elapsed time**.
+At 1.1M only the error rate rose. The interval for
+the lead over one pass includes zero. These comparisons
+pay for learning once, with warm builds.
+
+[Curves](../reports/learning-value-20261221/dev-budget-curves.png) · [Results and reuse](../hypotheses/traced-revising-practice.md#what-faster-training-buys-on-traced-dev) · [Commands](GUIDE.md#compare-the-costs-of-complete-training-jobs)
+
+#### Earlier comparison with ordinary verification
+
 **On traced dev, one practice pass and a longer search
 raise 65.00% to 67.50%**, +2.50 points [0.49, 4.66] by
 source. With [both scheduling options on each side](../hypotheses/traced-refining-examples.md#one-pass-still-wins-the-short-job-with-the-same-scheduler)

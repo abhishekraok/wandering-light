@@ -415,6 +415,23 @@ the cost of the three training searches, the three fits
 and the dev run, which includes grading. Time the
 independent audits separately.
 
+In the [updated comparison](../hypotheses/traced-revising-practice.md#what-faster-training-buys-on-traced-dev) run the original
+and faster three-stage versions at the same limits first.
+Also compare the one-pass recipe above with selective
+verification and PCG. Only change `--attempts` in each
+dev command. Use `--indexed` on all long deployments
+and on none of the short ones. Each column below uses
+a separate dev output and a separate audit.
+
+| Deployment | Original three stages | Faster three stages | Spend savings | One pass within both costs of spending the savings | One pass covering those costs |
+|---|---:|---:|---:|---:|---:|
+| Short | 50000 | 50000 | 200000 | 500000 | 800000 |
+| Long | 1000000 | 1000000 | 1100000 | 1500000 | 1750000 |
+
+The limits are specific to this timing comparison.
+Use the 1M faster version for a long reference. The
+1.1M increase produced more errors at the same solve rate.
+
 The [stream learner](../hypotheses/traced-stream-learning.md) starts from
 fixed prices. It answers each training problem once. It fits prices on
 past submissions after 12.5%, 25% and 50% of the shuffled source groups.
@@ -1768,6 +1785,7 @@ for a historical replay.
 | [Forecasts after an unsuccessful prefix](../hypotheses/traced-pricing-remaining-work.md#a-later-forecast-helps-only-after-the-early-guesses-fail) | `d28tail-results.json` | `d28tailgrid.py`, `d28tailfit.py` |
 | [Repeat cheaper three-stage training](../hypotheses/traced-revising-practice.md#the-same-grades-with-faster-verification-and-fitting) | `d28ea-frozen.json`, `d28ea-results.json` | `d28eagrid.py`, `d28dzcore.py` |
 | [Sharing practice after cheaper verification and fitting](../hypotheses/traced-reusing-answers.md#the-new-fit-puts-sharing-near-the-cutoff) | `d28eg-results.json` | `d28eggrid.py` |
+| [Spend the savings from cheaper three-stage learning](../hypotheses/traced-revising-practice.md#what-faster-training-buys-on-traced-dev) | `d28eb-frozen.json`, `d28eb-results.json`, `d28ebr-results.json` | `d28ebreuse.py`, `d28ebgrid.py`, `d28dytrain.py`, `d28dzcore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

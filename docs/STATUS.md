@@ -2,7 +2,7 @@
 
 Project state and corrections to claims that other work depends on. Start in [hypotheses/](../hypotheses/) for individual research questions, attempts and outcomes.
 
-Last updated 2026-12-29. [New session starting points](#future-work), [choosing practice and search budgets on traced dev](../hypotheses/traced-refining-examples.md#one-pass-still-wins-the-short-job-with-the-same-scheduler) and [evidence for reusable functions](../hypotheses/traced-practice-horizon.md#the-longer-search-gains-beyond-direct-reuse-on-dev).
+Last updated 2026-12-29. [New session starting points](#future-work), [choosing practice and search budgets on traced dev](../hypotheses/traced-revising-practice.md#what-faster-training-buys-on-traced-dev) and [evidence for reusable functions](../hypotheses/traced-practice-horizon.md#the-longer-search-gains-beyond-direct-reuse-on-dev).
 
 ## What is true now
 
@@ -131,13 +131,16 @@ fitting, search and verification together. On `stack_pbe_traced_v1`
 dev, keep 100k practice attempts, selective verification, 96 learned
 functions and the PCG optimizer. The [short deployment](../hypotheses/traced-selective-verification.md#a-shorter-dev-job-improves-from-6350-to-6583)
 at 100k solves 65.83%. [At 400k](../hypotheses/traced-fitting-search-prices.md#the-quicker-fit-gives-the-same-programs-on-traced-dev)
-it solves 67.50%. These are different budgets on a reused dev set.
+it solves 67.50%. With the [larger budget](../hypotheses/traced-revising-practice.md#what-faster-training-buys-on-traced-dev), use 500k
+for one deployment at 67.67%. For long or repeated use compare
+three stages with corrections and 1M indexed search at 69.50%.
+These scores use different budgets on a reused dev set.
 
 | Open question | Next discriminating comparison |
 |---|---|
 | Which search deserves more time? | [Stopping early](../hypotheses/traced-compute-allocation.md#the-practice-cutoff-does-not-improve-traced-dev) reached 66.00% versus 66.17% on reused dev. [Changing how to search](../hypotheses/traced-pricing-remaining-work.md#a-later-forecast-helps-only-after-the-early-guesses-fail) reduced action loss by 0.65% on late solutions. Check live solves and compare with changing the prices from the start. |
 | Can failures still teach useful operations? | [Repair on dev](../hypotheses/traced-learning-from-partial-solutions.md#the-solve-gain-on-dev-is-uncertain) reached 61.17% vs 60.67% at 12.5k. Keep it optional. [Predicting intermediate values](../hypotheses/traced-predicting-new-examples.md#the-predictor-survives-balancing-but-a-compact-imitation-loses-the-gain) worked before all candidates agreed, but [cheaper matching](../hypotheses/traced-predicting-new-examples.md#the-question-alone-teaches-a-competitive-matcher) learned as much from the questions. Use a control that sees questions without running search. |
-| Which lessons improve later search? | [Gradient agreement](../hypotheses/traced-helpful-gradients.md#equal-weights-predict-actions-better) increased action loss by 0.77%. [Correcting practice after learning](../hypotheses/traced-revising-practice.md#a-second-pass-does-not-beat-spending-the-time-on-new-problems) raised practice from 69.80% to 84.56%. One pass could already afford 76.91% on excluded sources versus 76.47% for the retry. [Cheaper verification and fitting](../hypotheses/traced-revising-practice.md#the-same-grades-with-faster-verification-and-fitting) saved 15.36% CPU and 30.54% elapsed at 400k in three stages. Test whether spending the savings on search can beat the current one-pass learner on dev. |
+| Which lessons improve later search? | [Correcting practice](../hypotheses/traced-revising-practice.md#a-second-pass-does-not-beat-spending-the-time-on-new-problems) raised practice from 69.80% to 84.56% but [one pass with more search](../hypotheses/traced-revising-practice.md#what-faster-training-buys-on-traced-dev) still had a small cost advantage on a short job. [Use the learner on the rest of practice](../hypotheses/traced-learning-before-finishing-practice.md) and measure how much the next lesson improves. |
 | Can a learned strategy travel? | [Live cost adjustment](../hypotheses/traced-compute-allocation.md#the-live-typed-learner-does-not-clear-both-controls) lost to a matched mixture on the original typed goals. On changed goals it tied a fixed limit using nearly identical CPU. [Transferring a feature basis](../hypotheses/traced-learning-a-basis.md#better-forecasts-did-not-transfer-to-live-search) improved forecasts while losing solves. Keep steady limits and test a learner that can change which solution is proposed. |
 | Can early stops teach when to continue? | [Counting the time actually spent](../hypotheses/traced-learning-from-stopped-searches.md#accounting-for-early-stops-helps-but-cuts-off-later-learning) beat treating each miss as a full search. [Calibration](../hypotheses/traced-learning-from-stopped-searches.md#recalibration-restores-exposure-but-does-not-beat-cost-alone) restored the evidence available for learning. Keep cost alone as the control. A stronger test needs a source of information about future success beyond the present request. |
 | Can a solver invent an efficient algorithm? | [Learning hidden priority](../hypotheses/traced-learning-orders.md#learning-pays-for-repeated-prefix-requests) saved 73.87% elapsed over natural order on repeated text prefixes on preselected teachers. [Without preselection](../hypotheses/traced-learning-orders.md#random-validation-confuses-counting-with-presence) random checks confuse counts with presence. Only 73.68% of text replacements held up. Test rare events repeatedly before replacing a program. [Table growth](../hypotheses/traced-learning-table-growth.md#growing-the-tables-takes-too-little-of-the-job) costs under 4% of search time. Leave it alone. |
@@ -195,8 +198,14 @@ same decisions. Then add [selective verification](../hypotheses/traced-selective
 only to offline practice. With builds cached,
 this saves another 10.08% CPU and 8.46% elapsed
 for the complete job with the same learned model.
-For repeated use or long searches compare to the [corrected learner](../hypotheses/traced-counterexample-teacher.md#what-changes-with-a-long-deployment-budget)
-at 69.50%. For learning from visible requests alone use
+[Using the cheaper fit throughout](../hypotheses/traced-revising-practice.md#what-faster-training-buys-on-traced-dev)
+raises 65.00% to 67.33% in three stages with 200k
+deployment. For one batch a single verified pass at
+500k solves 67.67% with 7.30% less CPU and 16.71%
+less elapsed, but 22.67% wrong versus 20.67%.
+For long searches compare the cheaper three stages
+at 1M with indexed search. They preserve 69.50% at
+10.01% less CPU and 19.67% less elapsed. For learning from visible requests alone use
 [25k practice and 100k deployment](../hypotheses/traced-practice-horizon.md#functions-help-a-learner-trained-from-requests-alone-on-dev)
 at 64.50% with the cheaper index, or [extend to 125k](../hypotheses/traced-refining-examples.md#cheaper-backward-requests-also-transfer-to-dev)
 for 64.94% if the extra errors are acceptable
