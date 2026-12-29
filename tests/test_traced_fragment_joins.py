@@ -36,7 +36,8 @@ def test_join_and_native_deadline_share_the_clock_after_encoding(
     calls = []
 
     def capture(*args):
-        forward, blocked, work, sites, count = args[-5:]
+        forward, blocked, work, sites, count, repair = args[-6:]
+        assert repair == 0
         assert sites is None and count == 0
         assert blocked is None and work is None
         calls.append((args[10], forward))

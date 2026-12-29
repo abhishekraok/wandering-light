@@ -396,6 +396,8 @@ def _learn(batches, meta, moments, deferred=None, journal=None):
             options = {}
             if getattr(config, "early_joins", False):
                 options["early_joins"] = True
+            if getattr(config, "repair", False):
+                options["repair"] = True
             if getattr(config, "delay_by_type", False):
                 options["delay_by_type"] = True
             if getattr(config, "refine_joins", False):
@@ -546,6 +548,12 @@ def main():
         action="store_true",
         default=argparse.SUPPRESS,
         help="after a fifth of forward attempts, try joins with a fifth of their reserve",
+    )
+    parser.add_argument(
+        "--repair",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help="reserve 20%% of attempts to repair partial answers after lazy search",
     )
     parser.add_argument(
         "--delay-by-type",
@@ -844,6 +852,18 @@ def main():
         parser.error(
             "--refine-joins requires --lazy and positive --joins without --timed-joins"
         )
+    if getattr(args, "repair", False) and (
+        not args.lazy
+        or args.timed_joins
+        or args.counterexamples
+        or args.indexed
+        or getattr(args, "extend_to", None) is not None
+        or retry
+    ):
+        parser.error(
+            "--repair needs --lazy without timed joins, counterexamples, "
+            "indexed fallback, budget extension or retries"
+        )
     if args.inverses and not args.joins:
         parser.error("--inverses needs a positive --joins reserve")
     if args.timed_joins and not (args.solve_ms and args.joins):
@@ -925,6 +945,12 @@ def main():
         options["refine_joins"] = True
     if getattr(args, "delay_by_type", False):
         options["delay_by_type"] = True
+    if getattr(args, "repair", False):
+        options["repair"] = True
+        meta["repair"] = (
+            "repair_attempts count eligible replacements within attempts. "
+            "repair_scans include filtered candidates. repaired marks a returned repair."
+        )
     solver = Solver(words, lazy=args.lazy, **options)
     policy = Policy(
         solver.words,

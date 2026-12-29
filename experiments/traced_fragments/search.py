@@ -79,7 +79,7 @@ def engine():
     opcode.argtypes = (UINT,)
     opcode.restype = ct.c_char_p
     opcodes = {opcode(i).decode("ascii"): i for i in range(len(MARK_OPS))}
-    search = library.fragment_search_v10
+    search = library.fragment_search_v11
     search.argtypes = (
         ct.POINTER(ct.c_int64),
         ct.c_size_t,
@@ -115,6 +115,7 @@ def engine():
         ct.POINTER(ct.c_uint64),
         ct.POINTER(_Site),
         UINT,
+        ct.c_uint64,
     )
     search.restype = ct.c_int
     library.fragment_memory_new.argtypes = ()
@@ -239,11 +240,15 @@ class Solver:
         refine_joins=False,
         delay_by_type=False,
         extension: tuple[int, int] | None = None,
+        repair: bool = False,
     ):
         """Use handwritten joins for None and the supplied inverse menu otherwise.
 
         extension=(maximum attempts, execution cutoff) raises the forward
         and backward budgets once if the forward prefix is cheap enough.
+
+        repair sets aside one fifth of the attempts for replacing a subtree
+        in a partial answer after ordinary search, including joins, fails.
 
         Each inverse is (word index, unknown argument index, input types,
         mark-28 body, price). Indices refer to operands from deepest first.
@@ -255,6 +260,9 @@ class Solver:
                 "budget extension requires lazy search without early joins"
             )
         self.extension = extension
+        if repair and (not lazy or extension is not None):
+            raise ValueError("repair requires lazy search without budget extension")
+        self.repair = repair
         if early_joins and not lazy:
             raise ValueError("early joins require lazy search")
         if refine_joins and not lazy:
@@ -406,6 +414,10 @@ class Solver:
             raise ValueError("refining joins requires an attempt-based join reserve")
         if self.delay_by_type and forward_fraction is not None:
             raise ValueError("type delays are incompatible with timed joins")
+        if self.repair and forward_fraction is not None:
+            raise ValueError("repair requires an attempt-based join budget")
+        repair_budget = attempts // 5 if self.repair else 0
+        attempts -= repair_budget
         reserved = join_reserve(attempts, joins)
         extension = None
         if self.extension is not None:
@@ -421,7 +433,7 @@ class Solver:
             raise ValueError("one cost in [1,160] per word")
         wire = encode_examples(inputs, outputs, self.opcodes)
         path = (UINT * PATH_LIMIT)()
-        stats = (ct.c_uint64 * 15)()
+        stats = (ct.c_uint64 * 18)()
         slots = (Fit * fits)() if fits > 1 else None
         contrasts = (Contrast * MAX_CONTRASTS)() if trace else None
         prices = (UINT * len(costs))(*costs)
@@ -477,6 +489,7 @@ class Solver:
                     self._work,
                     sites,
                     0 if sites is None else len(sites),
+                    repair_budget,
                 )
         finally:
             if memory is not None:
@@ -508,6 +521,12 @@ class Solver:
             "joined": bool(stats[5]),
             "skipped": stats[8],
         }
+        if self.repair:
+            result.update(
+                repair_scans=stats[15],
+                repair_attempts=stats[16],
+                repaired=bool(stats[17]),
+            )
         if extension is not None:
             result.update(
                 prefix_executions=stats[13] if stats[12] else None,

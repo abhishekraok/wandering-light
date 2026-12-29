@@ -30,7 +30,7 @@ struct Retained {
 struct Spec {
     unsigned start, count, left, right, commutes;
 };
-// Nullable array in fragment_search_v10, in the same order as the wire pairs.
+// Nullable array in fragment_search_v11, in the same order as the wire pairs.
 // left is the deepest argument; right is zero for unary sites.
 struct CallSite {
     const std::uint8_t* before;
@@ -117,6 +117,7 @@ struct Stats {
     std::uint64_t inverse_rule = 0;  // One-based index into the supplied inverses.
     std::uint64_t early_join_attempts = 0, early_joined = 0;
     std::uint64_t checked_extension = 0, prefix_executions = 0, extended = 0;
+    std::uint64_t repair_scans = 0, repair_attempts = 0, repaired = 0;
 };
 
 struct Fit {
@@ -140,7 +141,8 @@ public:
 
     int solve(WireReader<FragmentVM>& reader, unsigned nw, const Spec* specs,
               Action data, const unsigned* costs, unsigned* out, bool early_joins, const unsigned* ids,
-              const CallSite* sites, bool delay_by_type) {
+              const CallSite* sites, bool delay_by_type, std::uint64_t repair_budget) {
+        const auto ordinary = limit + reserved;
         std::array<Column, max_stack_height> inputs{};
         unsigned height = 0;
         if (sites) callers.reserve(n);
@@ -193,17 +195,122 @@ public:
         try {
             if (forward(costs, delay_by_type)) return complete(out);
         } catch (const BudgetSpent&) {
-            if (!reserved) throw;
+            if (!reserved && !repair_budget) throw;
             spent = true;
         }
         if (reserved && !stats.fits) {
             limit = stats.attempts + (reserved - stats.join_attempts);
             if (join(costs, spent)) return complete(out);
         }
+        if (repair_budget) {
+            if (auto size = repair(out, ordinary, repair_budget)) return size;
+        }
         return spent ? -6 : -1;
     }
 
 private:
+    // Look for a change at one position in a partial answer. For one
+    // occurrence of a subtree, its surrounding program is a function of
+    // that subtree's value. Preserve it on successes and require it to
+    // change on failures. Neither condition requires another VM call.
+    unsigned repair(unsigned* out, std::uint64_t ordinary, std::uint64_t allowance) {
+        struct Partial {
+            const Fragment* root;
+            unsigned mask;
+        };
+        std::vector<Partial> roots;
+        for (const auto& f : bank) {
+            if (!f.prefix || vm.values[f.values[0]].kind != vm.values[target[0]].kind) continue;
+            unsigned mask = 0;
+            for (unsigned i = 0; i < n; ++i)
+                if (f.values[i] == target[i]) mask |= 1u << i;
+            if (mask) roots.push_back({&f, mask});
+        }
+        const auto count = std::min<std::size_t>(roots.size(), 128);
+        std::partial_sort(roots.begin(), roots.begin() + count, roots.end(), [](Partial a, Partial b) {
+            const auto x = std::popcount(a.mask), y = std::popcount(b.mask);
+            if (x != y) return x > y;
+            return std::tie(a.root->cost, a.root->ordinal) < std::tie(b.root->cost, b.root->ordinal);
+        });
+        roots.resize(count);
+
+        struct Edge {
+            const Fragment* parent;
+            bool left;
+        };
+        std::vector<Edge> path;
+        // Bound cheap comparisons even when no replacement qualifies.
+        auto done = [&] {
+            return stats.repair_attempts == allowance || stats.repair_scans / 32 >= ordinary;
+        };
+        for (auto [root, mask] : roots) {
+            auto fits = [&](const Fragment& donor) {
+                for (unsigned i = 0; i < n; ++i) {
+                    if (mask & (1u << i)) continue;
+                    // Only position i is read by evaluate. Other branches
+                    // keep their original values throughout the replay.
+                    Fragment arg;
+                    arg.values[i] = donor.values[i];
+                    for (auto step = path.rbegin(); step != path.rend(); ++step) {
+                        const auto& p = *step->parent;
+                        arg.values[i] = evaluate(p.word, step->left ? &arg : p.prefix,
+                                                step->left ? p.suffix : &arg, i);
+                        if (arg.values[i] == bad) return false;
+                    }
+                    if (arg.values[i] != target[i]) return false;
+                }
+                return true;
+            };
+            auto replace = [&](const Fragment& slot) -> unsigned {
+                const auto anchor = std::countr_zero(mask);
+                for (const auto& donor : bank) {
+                    if (done()) return 0;
+                    deadline.tick();
+                    ++stats.repair_scans;
+                    if (donor.values[anchor] != slot.values[anchor] ||
+                        root->length - slot.length + donor.length > path_limit) continue;
+                    unsigned i = 0;
+                    for (; i < n; ++i)
+                        if ((donor.values[i] == slot.values[i]) != bool(mask & (1u << i))) break;
+                    if (i != n) continue;
+                    ++stats.attempts;
+                    ++stats.repair_attempts;
+                    if (!fits(donor)) continue;
+
+                    // Rebuild only the ancestors of this occurrence. The
+                    // same subtree may still occur elsewhere in the answer.
+                    const Fragment* child = &donor;
+                    std::vector<Fragment> result;
+                    result.reserve(path.size());
+                    for (auto step = path.rbegin(); step != path.rend(); ++step) {
+                        auto& p = result.emplace_back(*step->parent);
+                        (step->left ? p.prefix : p.suffix) = child;
+                        child = &p;
+                    }
+                    stats.cost = root->cost - slot.cost + donor.cost;
+                    stats.repaired = 1;
+                    return emit(*child, out, path_limit);
+                }
+                return 0;
+            };
+            auto walk = [&](auto&& self, const Fragment& parent) -> unsigned {
+                for (bool left : {true, false}) {
+                    const auto* child = left ? parent.prefix : parent.suffix;
+                    if (!child) continue;
+                    path.push_back({&parent, left});
+                    if (auto size = replace(*child)) return size;
+                    if (auto size = self(self, *child)) return size;
+                    path.pop_back();
+                    if (done()) return 0;
+                }
+                return 0;
+            };
+            if (auto size = walk(walk, *root)) return size;
+            if (done()) break;
+        }
+        return 0;
+    }
+
     bool join(const unsigned* costs, bool& spent) {
         return synthesized ? finish_synthesized(costs, spent) : finish(costs, spent);
     }
@@ -1069,7 +1176,7 @@ extern "C" void fragment_memory_info(const Retained* p, std::uint64_t* result) n
     result[2] = p->vm.values.storage_bytes() + p->memo.storage_bytes();
 }
 
-extern "C" int fragment_search_v10(const std::int64_t* wire, std::size_t length, unsigned n,
+extern "C" int fragment_search_v11(const std::int64_t* wire, std::size_t length, unsigned n,
         unsigned nw, const Spec* specs, const std::uint8_t* data, std::size_t size,
         const unsigned* costs, std::uint64_t budget, std::uint64_t reserved, std::int64_t timeout_ns,
         unsigned* program, Stats* stats, Fit* fits, unsigned fit_capacity,
@@ -1079,7 +1186,9 @@ extern "C" int fragment_search_v10(const std::int64_t* wire, std::size_t length,
         Retained* state, const unsigned* ids,
         unsigned early_joins, unsigned refine_joins, const Extension* extension,
         std::int64_t join_after_ns, const std::uint8_t* blocked,
-        std::uint64_t* work, const CallSite* sites, unsigned site_count) {
+        std::uint64_t* work, const CallSite* sites, unsigned site_count, std::uint64_t repair_budget) {
+    if (repair_budget && (!lazy || extension || join_after_ns >= 0 || budget > UINT64_MAX - repair_budget))
+        return -2;
     // lazy = 0 eager, 1 common delay, 2 per-kind delay.
     if (lazy > 2 || (lazy == 2 && join_after_ns >= 0)) return -2;
     if (site_count != (sites ? n : 0)) return -2;
@@ -1117,7 +1226,7 @@ extern "C" int fragment_search_v10(const std::int64_t* wire, std::size_t length,
         Search search(*state, deadline, n, budget, reserved, extension, *stats, {fits, fit_capacity},
                       effect, contrasts, join_after, lazy, cache_calls, refine_joins, blocked, work,
                       synthesized, {inverses, inverse_count}, {inverse_data, inverse_size});
-        return search.solve(reader, nw, specs, Action(data, size), costs, program, early_joins, ids, sites, lazy == 2);
+        return search.solve(reader, nw, specs, Action(data, size), costs, program, early_joins, ids, sites, lazy == 2, repair_budget);
     } catch (const DeadlineReached&) { return -3; }
       catch (const UnsupportedExamples&) { return -4; }
       catch (const ArenaFull&) { return -5; }

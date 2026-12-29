@@ -290,6 +290,41 @@ The objective and file format match the default
 `--optimizer lbfgs`. Individual rounded prices can
 differ.
 
+#### Repair a partial answer inside the same attempt limit
+
+[Strict repair](../hypotheses/traced-learning-from-partial-solutions.md#repair-transfers-to-excluded-sources-within-a-narrow-cost-margin)
+is an option for short searches. From the
+`wandering-light` root with the setup and fit above,
+compare on training tune using new output paths.
+
+```bash
+fragment_run run "$train" "$out/short.json" --slice tune --attempts 12500 \
+  --lift --joins .1 --lazy --cache-calls --refine-joins --delay-by-type \
+  --model "$out/once-pcg.npz"
+fragment_run run "$train" "$out/repair.json" --slice tune --attempts 12500 \
+  --lift --joins .1 --lazy --cache-calls --refine-joins --delay-by-type \
+  --model "$out/once-pcg.npz" --repair
+fragment_run audit "$train" "$out/repair-check.json" "$out/short.json" "$out/repair.json"
+```
+
+`--repair` sets aside 20% of `--attempts`, rounded
+down. The usual join allowance comes out of the
+remainder. After a miss, take programs that match
+some examples and try replacing one subexpression
+with another computed during this search. Keep
+its values unchanged on successes and require a
+different value on every failure. Replay the
+surrounding program there. First full match wins.
+
+`repair_attempts` counts replacements tested within
+the total. `repair_scans` includes filtered candidates,
+bounded by 32 times the ordinary budget.
+`repaired` marks a submitted repair, which can
+still fail hidden grading. Compare both time and
+attempts. The pilot gained solves at the cost of
+extra errors. Leave repair off for the longer
+reference budgets.
+
 #### Give inexpensive searches more attempts
 
 The [live allocation study](../hypotheses/traced-compute-allocation.md#the-live-scheduler-fits-the-150k-budget-by-a-narrow-margin)
