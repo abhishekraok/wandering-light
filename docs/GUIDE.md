@@ -1679,6 +1679,7 @@ for a historical replay.
 | [Transfer to other updates](../hypotheses/traced-learning-predictive-state.md#repetition-also-teaches-a-switch-but-can-create-a-third-match) | `d28ck-results.json` | `d28ckaux.py`, `d28ckgrid.py` |
 | [Live typed compute allocation](../hypotheses/traced-compute-allocation.md#the-live-typed-learner-does-not-clear-both-controls) | `d28cf-bills.json`, `d28cf-results.json` | `d28cfgrid.py`, `d28cflive.py`, `d28cfcheck.py`, `d28cfscore.py` |
 | [Practice transfer on traced dev](../hypotheses/traced-predicting-practice-value.md#the-practice-extension-loses-longer-programs-on-traced-dev) | `d28cl-bills.json`, `d28cl-results.json` | `d28clgrid.py`, `d28clscore.py`, `d28cdfix.py` |
+| [What a failed program solves](../hypotheses/traced-relative-feedback.md#relabeling-alone-beats-the-contrast-on-action-loss) | `d28cn-results.json` | `d28cncore.py`, `d28cnopt.py`, `d28cngrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

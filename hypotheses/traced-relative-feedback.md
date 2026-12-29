@@ -168,3 +168,108 @@ new input or feedback during deployment.
   No dev or locked test. Prefix `d28cn`
   under `checkpoints/learning-value-20261221/`.
   2026-12-29 Pacific.
+
+## Relabeling alone beats the contrast on action loss
+
+**Skip the explicit contrast.** Teaching which
+goal a failed program answers gained 1.13 points
+[−0.82, 3.12] on new failures. Increasing its
+weight gained 1.97 [−0.86, 5.03]. Neither
+cleared the recognition threshold. Simply
+presenting the achieved output as a training
+example reduced the prediction loss more.
+Check whether keeping the discarded programs
+explains this benefit.
+
+| Training on failures | Recognize achieved goal | Action loss change | 4+ loss change | Correct on disagreements | Selected correctly | 4+ correct | Wrong |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| None | 60.14% | — | — | 82.37% | 75.60% | 61.24% | 16.56% |
+| Contrast | 61.27% | −0.04% | −0.04% | 82.59% | 75.65% | 61.38% | 16.51% |
+| Fourfold contrast | 62.11% | +0.01% | +0.03% | 82.37% | 75.60% | 61.24% | 16.56% |
+| Random signs | 59.86% | +0.02% | +0.07% | 82.37% | 75.60% | 61.24% | 16.56% |
+| Shuffled paths | 61.83% | +0.01% | −0.03% | 82.37% | 75.60% | 61.24% | 16.56% |
+| Achieved alone | 62.39% | −1.69% | −2.07% | 82.59% | 75.65% | 61.24% | 16.51% |
+
+* The bounded probe supplied a concrete different
+  output for 99.20% of wrong submissions.
+  Requiring a priced operation left 94.16%.
+  Every selected difference replayed in the
+  ordinary interpreter. Recognition uses this
+  extra example in the scoring step. Action
+  prediction and program selection see only
+  the original shown pairs.
+* In the fixed candidate archive 21.82% of
+  requests offered a choice between correct
+  and incorrect answers. The contrast gained
+  0.22 points [0.00, 0.69] on these. Leaving
+  the upstream order alone reached 82.81%
+  on disagreements and 75.69% overall, better
+  than every new ranking. This archive comes
+  from a different search policy.
+* The original action prices, vocabularies
+  and optimizer weights reproduced. Checked
+  the derivatives along random directions,
+  compressed each program in its fold's
+  vocabulary and recovered the primitive tree
+  up to commutation. All scoring excluded
+  training sources. No new live solve or
+  time claim.
+
+[Figure](../reports/learning-value-20261221/failed-goals.png).
+See `launch/d28cncore.py`, `launch/d28cnopt.py`,
+`launch/d28cngrid.py`, `d28cn-results.json`
+and `d28cn.log`. 2026-12-29 Pacific.
+
+## Before teaching with the answers that failures actually produced
+
+A control above lowered action loss by 1.69%
+by treating failed programs as solutions to
+different practice tasks. Does it matter that
+the extra output is correct for the program?
+Or does a verified learner simply need to retain
+the operations in its discarded paths? This is
+a new diagnostic prompted by the control.
+The explicit contrast has stopped.
+
+* Repeat the same training exclusions, verified
+  functions, centering, scaling, priors and
+  optimizer. Give one additional unit of total
+  action mass to each eligible wrong path.
+  Keep their identities fixed. Compare using
+  just the shown examples, also showing the
+  teacher's extra target, or also showing the
+  achieved output. Include duplicating a shown
+  pair as a length control. Shuffle which
+  path teaches which augmented question for a
+  negative control. Reproduce the original
+  and achieved fits and their scores.
+* The eligible failures are selected using
+  practice grading. For a separate control
+  just include all submitted nonempty paths
+  with a priced operation and no output
+  correction. Retain unit weight per additional
+  program. Also try raw action counts, and
+  unit weight on random verified paths sampled
+  with replacement. These comparisons change
+  only price learning. We still require grades
+  for the library.
+* Score action losses on excluded verified paths
+  with only visible inputs, distinguishing 4+.
+  Resample by generating program and retain the
+  action denominator. Also measure which side of
+  the failure comparison the learner prefers
+  and reprice the same competing answers.
+  Expect an advantage over successes alone,
+  with little specific to the relabeling.
+  Credit the new output only with at least
+  0.5% lower loss than both the matched visible
+  and intended controls and positive paired
+  lower bounds. Consider simpler feedback if
+  visible examples give at least 1% lower
+  loss than the original fit with a positive
+  paired lower bound, lower loss on 4+ and
+  no selection loss over 0.25 points.
+  Screen the survivor on live training tune
+  against a full relabeling control. No dev
+  or locked test. Prefix `d28co`.
+  2026-12-29 Pacific.
