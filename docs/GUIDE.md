@@ -290,6 +290,40 @@ The objective and file format match the default
 `--optimizer lbfgs`. Individual rounded prices can
 differ.
 
+#### Give inexpensive searches more attempts
+
+The [live allocation study](../hypotheses/traced-compute-allocation.md#the-live-scheduler-fits-the-150k-budget-by-a-narrow-margin)
+lets a request continue from the same chart when
+its forward search has used few executions. To
+try the experimental scheduler with the practice
+rows and PCG model above, run from the
+`wandering-light` root.
+
+```bash
+fragment_run run "$train" "$out/extend-tune.json" --slice tune --attempts 100000 \
+  --lift --joins .1 --lazy --cache-calls --refine-joins --delay-by-type \
+  --model "$out/once-pcg.npz" --extend-to 400000 \
+  --extension-history "$out/once.rows.jsonl"
+fragment_run audit "$train" "$out/extend-check.json" "$out/extend-tune.json"
+```
+
+Use a practice history with the same starting budget.
+The cutoff is the lower quartile of final execution
+counts on practice rows that used the full forward
+allowance. The default behavior without these options
+is unchanged. To use a fixed cutoff replace
+`--extension-history "$out/once.rows.jsonl"` with
+`--extension-cutoff 45000`.
+
+With these limits, a request reaching 90k forward
+attempts gets 360k forward and 40k backward in total
+if its execution count is at or below the cutoff.
+Otherwise it goes straight to 10k backward. The
+result records `prefix_executions` (null when the
+decision was never needed) and `extended`. The cap
+is per request and can exceed a fixed control.
+Compare complete jobs on both clocks.
+
 #### Compare the costs of complete training jobs
 
 For the [smaller end-to-end comparison](../hypotheses/traced-selective-verification.md#a-shorter-dev-job-improves-from-6350-to-6583)

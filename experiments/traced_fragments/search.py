@@ -30,6 +30,32 @@ MAX_CONTRASTS = 128
 Contrast = (ct.c_double * N_EFFECTS) * 2
 
 
+class _Extension(ct.Structure):
+    _fields_ = tuple(
+        (name, ct.c_uint64) for name in ("forward", "reserved", "max_executions")
+    )
+
+
+def join_reserve(attempts, joins):
+    """An inverse probe and its VM check need at least two attempts."""
+    reserved = min(attempts, int(attempts * joins))
+    return reserved if reserved >= 2 else 0
+
+
+def extension_budget(attempts, joins, maximum, cutoff):
+    """Split a larger total allowance without changing the available search moves."""
+    maximum, cutoff = index(maximum), index(cutoff)
+    if not (attempts < maximum < 2**64 and 0 <= cutoff < 2**64):
+        raise ValueError(
+            "expected a larger attempt limit and a nonnegative execution cutoff"
+        )
+    original = join_reserve(attempts, joins)
+    larger = join_reserve(maximum, joins)
+    if bool(larger) != bool(original) or maximum - larger <= attempts - original:
+        raise ValueError("extension must add forward work with the same join mode")
+    return _Extension(maximum - larger, larger, cutoff)
+
+
 class Fit(ct.Structure):
     _fields_ = (
         ("path", UINT * PATH_LIMIT),
@@ -53,7 +79,7 @@ def engine():
     opcode.argtypes = (UINT,)
     opcode.restype = ct.c_char_p
     opcodes = {opcode(i).decode("ascii"): i for i in range(len(MARK_OPS))}
-    search = library.fragment_search_v9
+    search = library.fragment_search_v10
     search.argtypes = (
         ct.POINTER(ct.c_int64),
         ct.c_size_t,
@@ -83,6 +109,7 @@ def engine():
         PTR,
         UINT,
         UINT,
+        ct.POINTER(_Extension),
         ct.c_int64,
         ct.POINTER(ct.c_uint8),
         ct.POINTER(ct.c_uint64),
@@ -211,14 +238,23 @@ class Solver:
         early_joins=False,
         refine_joins=False,
         delay_by_type=False,
+        extension: tuple[int, int] | None = None,
     ):
         """Use handwritten joins for None and the supplied inverse menu otherwise.
+
+        extension=(maximum attempts, execution cutoff) raises the forward
+        and backward budgets once if the forward prefix is cheap enough.
 
         Each inverse is (word index, unknown argument index, input types,
         mark-28 body, price). Indices refer to operands from deepest first.
         The inverse takes the goal alone or the goal below one known operand.
         A mapping from original IDs to rules preserves IDs after filtering.
         """
+        if extension is not None and (not lazy or early_joins):
+            raise ValueError(
+                "budget extension requires lazy search without early joins"
+            )
+        self.extension = extension
         if early_joins and not lazy:
             raise ValueError("early joins require lazy search")
         if refine_joins and not lazy:
@@ -370,9 +406,12 @@ class Solver:
             raise ValueError("refining joins requires an attempt-based join reserve")
         if self.delay_by_type and forward_fraction is not None:
             raise ValueError("type delays are incompatible with timed joins")
-        reserved = min(attempts, int(attempts * joins))
-        if reserved < 2:
-            reserved = 0  # An inverse probe and its VM check need two attempts.
+        reserved = join_reserve(attempts, joins)
+        extension = None
+        if self.extension is not None:
+            if forward_fraction is not None:
+                raise ValueError("extension requires an attempt-based search")
+            extension = extension_budget(attempts, joins, *self.extension)
         synthesized = bool(reserved and self._inverses is not None)
         inverse_specs = self._inverses if synthesized else None
         inverse_data = self._inverse_data if synthesized else None
@@ -382,7 +421,7 @@ class Solver:
             raise ValueError("one cost in [1,160] per word")
         wire = encode_examples(inputs, outputs, self.opcodes)
         path = (UINT * PATH_LIMIT)()
-        stats = (ct.c_uint64 * 12)()
+        stats = (ct.c_uint64 * 15)()
         slots = (Fit * fits)() if fits > 1 else None
         contrasts = (Contrast * MAX_CONTRASTS)() if trace else None
         prices = (UINT * len(costs))(*costs)
@@ -430,6 +469,7 @@ class Solver:
                     remap,
                     self.early_joins,
                     self.refine_joins,
+                    extension,
                     -1
                     if forward_fraction is None
                     else int(remaining_ns * forward_fraction),
@@ -468,6 +508,11 @@ class Solver:
             "joined": bool(stats[5]),
             "skipped": stats[8],
         }
+        if extension is not None:
+            result.update(
+                prefix_executions=stats[13] if stats[12] else None,
+                extended=bool(stats[14]),
+            )
         if self.early_joins:
             result.update(early_join_attempts=stats[10], early_joined=bool(stats[11]))
         if synthesized:

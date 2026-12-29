@@ -30,7 +30,7 @@ struct Retained {
 struct Spec {
     unsigned start, count, left, right, commutes;
 };
-// Nullable array in fragment_search_v9, in the same order as the wire pairs.
+// Nullable array in fragment_search_v10, in the same order as the wire pairs.
 // left is the deepest argument; right is zero for unary sites.
 struct CallSite {
     const std::uint8_t* before;
@@ -107,11 +107,16 @@ unsigned emit(const Fragment& f, unsigned* out, unsigned capacity) {
 
 // Index 1 is an integer, 2 a list. Only retain homogeneous effects.
 using Layer = std::array<std::vector<const Fragment*>, 3>;
+struct Extension {
+    std::uint64_t forward, reserved, max_executions;
+};
+
 struct Stats {
     std::uint64_t attempts = 0, retained = 0, cost = 0, executions = 0;
     std::uint64_t join_attempts = 0, joined = 0, fits = 0, contrasts = 0, skipped = 0;
     std::uint64_t inverse_rule = 0;  // One-based index into the supplied inverses.
     std::uint64_t early_join_attempts = 0, early_joined = 0;
+    std::uint64_t checked_extension = 0, prefix_executions = 0, extended = 0;
 };
 
 struct Fit {
@@ -123,12 +128,12 @@ struct Fit {
 class Search {
 public:
     Search(Retained& state, Deadline& deadline, unsigned n, std::uint64_t budget,
-           std::uint64_t reserved, Stats& stats, std::span<Fit> fits,
+           std::uint64_t reserved, const Extension* extension, Stats& stats, std::span<Fit> fits,
            const double* effect, Contrast* contrasts, Clock::time_point join_after,
            bool lazy, bool cache_calls, bool refine, const std::uint8_t* blocked, std::uint64_t* work,
            bool synthesized, std::span<const InverseSpec> inverses, Action inverse_data)
         : vm(state.vm), deadline(deadline), run(vm, deadline, cache_calls), n(n), limit(budget-reserved),
-          reserved(reserved), stats(stats), fits(fits), effect(effect), contrasts(contrasts),
+          reserved(reserved), extension(extension), stats(stats), fits(fits), effect(effect), contrasts(contrasts),
           join_after(join_after), blocked(blocked), work(work),
           synthesized(synthesized), inverses(inverses), inverse_data(inverse_data),
           pending(lazy ? std::make_unique<PendingLayers>() : nullptr), refine_joins(refine), memo(state.memo) {}
@@ -338,6 +343,19 @@ private:
         return delay;
     }
 
+    // Check at the original handoff to backward search. Both forward
+    // cutoffs must see the same memo, and a join cannot buy another pass.
+    bool extend() {
+        if (!extension || stats.checked_extension) return false;
+        stats.checked_extension = 1;
+        stats.prefix_executions = stats.executions;
+        if (stats.executions > extension->max_executions) return false;
+        limit = extension->forward;
+        reserved = extension->reserved;
+        stats.extended = 1;
+        return true;
+    }
+
     bool forward(const unsigned* costs, bool delay_by_type) {
         const auto delay = first_use(costs, delay_by_type);
         const auto fast = std::min(delay[1], delay[2]);
@@ -348,7 +366,7 @@ private:
             // Keep "budget" vs "exhausted" and the reported cost stable.
             // At its ordinary boundary no part of this layer has moved yet.
             if (pending && stats.attempts == limit && current > delay[0] &&
-                !(*pending)[current - delay[0]].empty()) throw BudgetSpent{};
+                !(*pending)[current - delay[0]].empty() && !extend()) throw BudgetSpent{};
             if (pending && current > fast) {
                 if (current > slow) promote(current - slow);
                 if (fast != slow) promote(current - fast, first_kind);
@@ -961,7 +979,7 @@ private:
         deadline.tick();
         // Reaching either forward cap transfers control to finish(). The
         // absolute deadline still applies during inverse lookup and replay.
-        if (stats.attempts == limit ||
+        if ((stats.attempts == limit && (terminal || !extend())) ||
             (join_after != Clock::time_point::max() && !terminal && !stats.fits &&
              (stats.attempts + stats.skipped) % 16 == 0 && Clock::now() >= join_after))
             throw BudgetSpent{};
@@ -1004,7 +1022,8 @@ private:
     WordVM<FragmentVM> run;
     unsigned n;
     std::uint64_t limit;
-    const std::uint64_t reserved;
+    std::uint64_t reserved;
+    const Extension* extension;
     Stats& stats;
     std::span<Fit> fits;
     const double* effect;
@@ -1050,7 +1069,7 @@ extern "C" void fragment_memory_info(const Retained* p, std::uint64_t* result) n
     result[2] = p->vm.values.storage_bytes() + p->memo.storage_bytes();
 }
 
-extern "C" int fragment_search_v9(const std::int64_t* wire, std::size_t length, unsigned n,
+extern "C" int fragment_search_v10(const std::int64_t* wire, std::size_t length, unsigned n,
         unsigned nw, const Spec* specs, const std::uint8_t* data, std::size_t size,
         const unsigned* costs, std::uint64_t budget, std::uint64_t reserved, std::int64_t timeout_ns,
         unsigned* program, Stats* stats, Fit* fits, unsigned fit_capacity,
@@ -1058,7 +1077,8 @@ extern "C" int fragment_search_v9(const std::int64_t* wire, std::size_t length, 
         unsigned synthesized, const InverseSpec* inverses, std::size_t inverse_count,
         const std::uint8_t* inverse_data, std::size_t inverse_size,
         Retained* state, const unsigned* ids,
-        unsigned early_joins, unsigned refine_joins, std::int64_t join_after_ns, const std::uint8_t* blocked,
+        unsigned early_joins, unsigned refine_joins, const Extension* extension,
+        std::int64_t join_after_ns, const std::uint8_t* blocked,
         std::uint64_t* work, const CallSite* sites, unsigned site_count) {
     // lazy = 0 eager, 1 common delay, 2 per-kind delay.
     if (lazy > 2 || (lazy == 2 && join_after_ns >= 0)) return -2;
@@ -1072,6 +1092,10 @@ extern "C" int fragment_search_v9(const std::int64_t* wire, std::size_t length, 
         (inverse_count && (!synthesized || !inverses || !inverse_data)) ||
         (inverse_size && !inverse_data) ||
         ((early_joins || refine_joins) && (!lazy || join_after_ns >= 0)) ||
+        (extension && (!lazy || early_joins || join_after_ns >= 0 ||
+                       extension->forward <= budget - reserved ||
+                       bool(extension->reserved) != bool(reserved) ||
+                       extension->reserved > UINT64_MAX - extension->forward)) ||
         fit_capacity > max_fits || (fit_capacity && (!fits || contrasts)) ||
         (lazy && (fit_capacity || effect || contrasts))) return -2;
     try {
@@ -1090,7 +1114,7 @@ extern "C" int fragment_search_v9(const std::int64_t* wire, std::size_t length, 
             if (state->runs++) state->vm.stacks.reset();
         }
         WireReader reader(wire, length, state->vm, deadline);
-        Search search(*state, deadline, n, budget, reserved, *stats, {fits, fit_capacity},
+        Search search(*state, deadline, n, budget, reserved, extension, *stats, {fits, fit_capacity},
                       effect, contrasts, join_after, lazy, cache_calls, refine_joins, blocked, work,
                       synthesized, {inverses, inverse_count}, {inverse_data, inverse_size});
         return search.solve(reader, nw, specs, Action(data, size), costs, program, early_joins, ids, sites, lazy == 2);

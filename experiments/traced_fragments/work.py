@@ -1,4 +1,4 @@
-"""Suppress high-work pairs unseen in the solver's own answers."""
+"""Use work observed in earlier searches to budget future ones."""
 
 from __future__ import annotations
 
@@ -8,6 +8,24 @@ import warnings
 import numpy as np
 
 from .compare import fragment_tree
+
+
+def extension_cutoff(path, forward_limit):
+    """Lower quartile of final work on searches that used the forward budget.
+
+    Practice counts include the backward pass. At deployment the decision
+    sees executions only up to the point where that pass would begin.
+    """
+    with path.open() as f:
+        counts = sorted(
+            r["executions"]
+            for r in map(json.loads, f)
+            if "executions" in r
+            and r["attempts"] - r.get("join_attempts", 0) == forward_limit
+        )
+    if not counts:
+        raise ValueError("no practice rows used the specified forward allowance")
+    return counts[(len(counts) - 1) // 4]
 
 
 def align(values, names, words):

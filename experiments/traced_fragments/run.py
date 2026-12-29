@@ -41,7 +41,7 @@ from .indexed import list_output, solve_indexed
 from .library import learned_words
 from .policy import Policy
 from .rank import pick
-from .search import Solver, accumulate_early_joins
+from .search import Solver, accumulate_early_joins, extension_budget, join_reserve
 from .words import vocabulary
 
 # Construct once before fork. Neither the engine nor the policy receives a Task.
@@ -523,6 +523,25 @@ def main():
     parser.add_argument("--length", type=float, default=0.0)
     parser.add_argument("--joins", type=float, default=0.0)
     parser.add_argument(
+        "--extend-to",
+        type=int,
+        default=argparse.SUPPRESS,
+        help="raise the total attempt limit for inexpensive forward searches",
+    )
+    cutoffs = parser.add_mutually_exclusive_group()
+    cutoffs.add_argument(
+        "--extension-history",
+        type=Path,
+        default=argparse.SUPPRESS,
+        help="estimate an execution cutoff from practice rows at the original budget",
+    )
+    cutoffs.add_argument(
+        "--extension-cutoff",
+        type=int,
+        default=argparse.SUPPRESS,
+        help="extend at or below this many executions before the backward pass",
+    )
+    parser.add_argument(
         "--early-joins",
         action="store_true",
         default=argparse.SUPPRESS,
@@ -855,6 +874,33 @@ def main():
         meta["training"] = json.loads(str(model["metadata"]))
         words.extend(learned_words(meta["training"].get("extra", [])))
     options = {}
+    maximum = getattr(args, "extend_to", None)
+    history = getattr(args, "extension_history", None)
+    cutoff = getattr(args, "extension_cutoff", None)
+    if (maximum is not None) != (history is not None or cutoff is not None):
+        parser.error("--extend-to needs --extension-history or --extension-cutoff")
+    if maximum is not None:
+        if (
+            not args.lazy
+            or online
+            or args.indexed
+            or args.counterexamples
+            or args.solve_ms is not None
+            or getattr(args, "early_joins", False)
+        ):
+            parser.error(
+                "extension needs one lazy search without a deadline or early joins"
+            )
+        try:
+            if history is not None:
+                forward = args.attempts - join_reserve(args.attempts, args.joins)
+                cutoff = work.extension_cutoff(history, forward)
+                meta["extension_history_sha256"] = sha256(history)
+                args.extension_cutoff = cutoff
+            extension_budget(args.attempts, args.joins, maximum, cutoff)
+        except ValueError as exc:
+            parser.error(f"--extend-to: {exc}")
+        options["extension"] = (maximum, cutoff)
     if model is not None and "blocked" in model:
         options["blocked"] = work.align(
             model["blocked"], meta["training"]["word_names"], words
