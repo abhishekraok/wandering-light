@@ -780,3 +780,68 @@ See `launch/d28blcore.py`, `launch/d28bllive.py`,
 `d28bl-results.json` and `d28bl.log` in
 `checkpoints/learning-value-20261221/`.
 2026-12-29 Pacific.
+
+## Before learning a soft preference for useful directions
+
+The smaller bases keep only directions that
+predict the old vocabulary. What if the learner
+kept all features but spent less capacity on
+directions that tell it little about its own
+actions? A softer preference might retain
+distinctions needed for newly invented functions.
+[Recursive feature machines](https://arxiv.org/abs/2212.13881)
+alternate between fitting and learning a feature
+metric from gradients. For [linear predictors](https://arxiv.org/abs/2401.04553)
+the average outer product of the input gradients
+of the logits is proportional to WWᵀ for a
+feature-by-action weight matrix W. Here the first
+fit and the second fit use different dictionaries.
+
+* Take the same 100k excluded training sources
+  and primitive actions as in the [earlier
+  screen](#before-extracting-directions-that-matter-on-different-sources).
+  Use the inexpensive price estimate obtained
+  by solving for the initial quadratic step of
+  the multinomial model on those actions. For
+  initial probabilities p and counts y, use
+  residual y − np, weighted covariance Σnxxᵀ,
+  and the per-action Hessian approximation
+  p Σnxxᵀ + 16 I. Compare with W from the full
+  primitive fit. Learn the metric before adding
+  the library and never update it during the
+  second fit.
+* Use the positive square root of WWᵀ as the
+  feature kernel, rescaled to mean eigenvalue
+  one. Mix equally with the identity. Multiply
+  standardized inputs by the square root of
+  this mixture, refit the expanded vocabulary
+  at the usual regularization 16 and fold the
+  map into the final weights. The output is an
+  ordinary full-width linear policy, at unchanged
+  serving cost. Verify equivalence before and
+  after this last multiplication. Include the
+  unmixed kernel for scale.
+* Controls with the same spectrum learned from
+  the initial estimate but different directions
+  use input PCA, random orthogonal directions and
+  directions learned after shuffling primitive
+  programs between training requests (seed 0).
+  Check scalar changes in penalty to 8 and 32,
+  the best hard cutoff from the earlier study
+  at rank 64, and the unmodified fit. Report
+  the paired held-out log loss on solved paths,
+  including the new functions and 4+. No tune,
+  dev or locked test.
+* Expect the cheap estimate to reduce overall
+  log loss by at least 0.50% versus the original
+  fit and by 0.25% versus each matched-spectrum
+  control, with positive lower bounds by source.
+  Require no overall loss versus either scalar
+  adjustment or the hard cutoff and no increase
+  on 4+ to proceed to live search. Apply the
+  same test to the more expensive estimate,
+  charging its extra fit if it alone works.
+  This tests the learned metric. Any solve or
+  efficiency claim requires new searches and
+  full accounting. Prefix `d28bo`.
+  2026-12-29 Pacific.
