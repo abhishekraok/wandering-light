@@ -292,3 +292,95 @@ learner also knows when to use it.
   same sign and interval check on the contribution from
   missing examples before targeting unanswered requests.
   No tune, dev or test. Prefix `d28v`. 2026-12-28 Pacific.
+
+## Deeper practice also teaches when to use a function
+
+![Cross the dictionary and the price lessons](../reports/learning-value-20261221/what-deep-practice-teaches.png)
+
+**The examples were useful even with the old functions.**
+With the 25k library fixed, using examples verified
+during 100k practice raised 4+ solves from 59.69% to
+61.66% on excluded sources. Simply adding the examples
+unique to 100k also reached 61.66%.
+
+| Functions learned at | Examples for prices | Solved | 4+ steps | Wrong |
+|---:|---|---:|---:|---:|
+| 25k | 25k | 74.87% | 59.69% | 18.61% |
+| 100k | 25k | 75.69% | 60.67% | 17.73% |
+| 25k | 100k | 75.65% | 61.66% | 18.36% |
+| 100k | 100k | 76.04% | 62.22% | 17.73% |
+| 25k | Add examples unique to 100k | 75.74% | 61.66% | 18.12% |
+| 25k | Use 100k answers on requests solved by both | 75.26% | 60.39% | 18.46% |
+
+Change one component, then the other. Average each gain
+over the two orders. The 95% intervals resample sources.
+
+* At 4+ the 2.53-point total splits into **+1.76 [0.41,
+  3.18] from the examples** and +0.77 [0.00, 1.56] from
+  the definitions. The examples improved both orders
+  (+1.97, +1.54) and met the screen. The difference between
+  contributions was uncertain. Interaction was −0.42
+  [−1.69, 0.84].
+* Overall the split was +0.56 [−0.10, 1.21] from examples
+  and +0.61 [0.15, 1.08] from definitions. Interaction
+  was −0.44 [−1.12, 0.24]. Keeping compression alone
+  misses both which definitions matter and how the price
+  model learns to invoke them.
+* Within the 25k library, training examples **unique
+  to deep practice** contributed +1.62 [0.29, 2.94]
+  at 4+, positive in each order. Changing the answers
+  on earlier successes contributed +0.35 [−0.28, 1.00].
+  Together they added 1.97 points. Their interaction
+  was −0.70 [−1.91, 0.41]. Overall the same split gave
+  +0.63 [0.00, 1.25] and +0.15 [−0.17, 0.46] with
+  interaction −0.49 [−1.03, 0.00].
+
+Of all verified answers at 100k, 7.26% were on requests
+the 25k solver missed. Of those additions, 77.88%
+replaced silence and 22.12% replaced an error. Of the
+requests solved by both, 3.24% changed programs. Deeper
+search also lost correct answers on 0.24% of all requests.
+
+Both reference models reproduced the original arrays.
+All 150k deployments were regraded including the original
+ones. The mixed models use additional information from
+training and are diagnostics. See `d28v-fits.json`,
+`d28v-results.json`, `launch/d28vfit.py` and
+`launch/d28vgrid.py`. 2026-12-28 Pacific.
+
+## Before checking early during practice
+
+Try to keep almost all the useful late examples **without
+waiting for a full search** on requests a second strategy
+can answer early. The [public early check](traced-synthesizing-inverses.md#the-cost-and-accuracy-of-checking-before-the-end)
+can lose solves when used at deployment. Practice has
+an independent check on answers and can discard mistakes.
+Here change only how solutions are collected for learning.
+
+* Give verified practice 100k again. Move 20% of the
+  backward search allowance to an early check, preserving
+  the ordinary forward search on a miss. Use the existing
+  `--early-joins` option only during practice and keep
+  selective verification, both scheduling options and
+  the same one-pass student. Recheck the training grades,
+  paths, early stops and retention of answers unique to
+  100k over 25k. For new successes and losses compare to
+  both shorter practice and the end-only check.
+* On excluded sources compare to the same 100k plus 150k
+  reference and refreshed bills as above. Hold deployment
+  search unchanged. Start at 150k and add 175k, 200k,
+  225k, 250k, 300k, 400k, then double to cover both
+  median costs. If the first limit fails, include 125k
+  then 100k for context. Report paired changes at 150k,
+  at the median choice and at the last limit fitting
+  every order against both reference bills. Regrade
+  independently and choose on times only.
+* Predict at least 90% of the new successes retained and
+  enough savings to pay for 175k. Require at least +0.20
+  points with positive paired lower 95% bound, nonnegative
+  4+ and at most 1.50 points extra wrong at the strict
+  limit for a dev solve comparison. Consider a savings
+  comparison if 150k saves at least 5% on both clocks
+  and both overall and 4+ have lower bounds at least
+  −0.50 points. No tune, dev or test. Prefix `d28y`.
+  2026-12-28 Pacific.

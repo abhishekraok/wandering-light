@@ -1561,6 +1561,8 @@ for a historical replay.
 | [Short practice and complete jobs](../hypotheses/traced-when-to-stop-practice.md#more-search-did-not-restore-the-value-of-longer-practice) | `d28r-results.json`, `d28t-frozen.json`, `d28t-results.json` | `d28rgrid.py`, `d28tgrid.py`, `d28ngrid.py`, `d28public.py` |
 | [Selecting training examples](../hypotheses/traced-teaching-constraints.md#the-ranker-chooses-longer-examples-for-a-small-gain) | `d28wfix-results.json` | `d28wfix.py` |
 | [Delayed filtering at full cost](../hypotheses/traced-feedback-and-discovery.md#extra-search-outweighs-filtering-only-at-the-end) | `d28u2-frozen.json`, `d28u2-results.json` | `d28u2grid.py`, `d28u2entry.py`, `d28u2entry.sh` |
+| [Which discoveries help](../hypotheses/traced-when-to-stop-practice.md#deeper-practice-also-teaches-when-to-use-a-function) | `d28v-fits.json`, `d28v-results.json` | `d28vfit.py`, `d28vgrid.py` |
+| [Predicting deeper practice](../hypotheses/traced-predicting-practice-value.md#predicting-returns-from-the-request-missed-the-target) | `d28x-results.json` | `d28xgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

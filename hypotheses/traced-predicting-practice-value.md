@@ -65,3 +65,47 @@ Never run a second search on the same practice problem.
   pilot for transfer. No tune, dev or test. Evidence
   in `checkpoints/learning-value-20261221/`, prefix
   `d28x`. 2026-12-28 Pacific.
+
+## Predicting returns from the request missed the target
+
+![Attempt-matched return from deeper practice](../reports/learning-value-20261221/practice-value.png)
+
+**Do not promote this policy.** After the pilot, assigning
+100k to the top half by predicted late forward success
+recovered 49.46% of the new successes available at 100k.
+The goal was 70%. It retained 33.33% of the rare answers
+unique to 25k. Work including the pilot was 75.41% of full
+practice. Practice solves were 68.14% versus 67.98% for
+the uniform lottery at matched expected work, a gain of
++0.16 points [−0.09, 0.42]. All scores here are training
+coverage. No new deployment was run.
+
+| Extra work assigned to | Attempts | Retained new successes | Practice solves | Random at matched work |
+|---|---:|---:|---:|---:|
+| Top 25% for forward success | 65.26% | 29.61% | 67.53% | 67.23% |
+| Top 50% for forward success | 75.41% | 49.46% | 68.14% | 67.98% |
+| Top 75% for forward success | 87.44% | 72.54% | 68.91% | 68.87% |
+| Top 50% for any late success | 78.77% | 45.41% | 68.05% | 68.23% |
+| Top 50% for any success | 75.51% | 37.60% | 67.75% | 67.99% |
+
+The top quarter gave +0.30 [0.09, 0.52] against random.
+The primary half beat ranking by overall success by +0.39
+[0.05, 0.75] at nearly the same cost. It gained +0.10
+[−0.19, 0.39] over predicting any late success. These
+are 95% intervals across source groups holding the fitted
+choices fixed. The comparisons reuse the same histories.
+
+With the pilot charged, using the short search on all
+remaining tasks gave 66.59% on 56.53% of the attempts.
+Choosing correctly with advance knowledge could give
+69.96% on 61.01%, by preferring success and breaking
+ties on work. Unconditional 50k gave 67.17% on 59.12%.
+The gap justifies looking for evidence **inside** a search
+before deciding how much farther to take it.
+
+The pilot fit used centered ridge regression with penalty
+16 and the standard scale floor. Shorter searches were
+used for scoring only. Across overlapping practice sets
+the original outcomes, work and joins agreed. See
+`d28x-results.json`, `d28x.log` and `launch/d28xgrid.py`.
+2026-12-28 Pacific.

@@ -170,8 +170,13 @@ preserved 98.09% of the compression benefit. At the
 same deployment limit, 4+ solves fell from 62.22% to
 59.69% on excluded sources. Reinvesting the savings
 brought that to 60.81% and increased wrong answers.
-Separate what the library lost from what the price
-model failed to learn from the shorter trajectories.
+[Crossing the library and the fit examples](../hypotheses/traced-when-to-stop-practice.md#deeper-practice-also-teaches-when-to-use-a-function)
+attributes 1.76 of the 2.53 points at 4+ to better
+lessons for prices. Requests solved only with more
+search provided most of the gain in the original
+library. [Predicting returns before searching](../hypotheses/traced-predicting-practice-value.md#predicting-returns-from-the-request-missed-the-target)
+missed the recovery target. Check what the search
+already knows before deciding to spend more.
 
 **Keep the learned prices as the control.** On
 [training tune](../hypotheses/traced-pricing-by-intervention.md#the-original-prices-already-separate-useful-functions-on-tune),
