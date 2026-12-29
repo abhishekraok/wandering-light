@@ -97,3 +97,115 @@ that control before attributing a benefit to changing
 the computation. This extra check is motivated by
 inspection of the integer training substitutions.
 Prefix `d28am`, 2026-12-29 Pacific.
+
+## A fresh panel misses errors that new callers expose
+
+![Checking a faster implementation](../reports/learning-value-20261221/learning-rewrites.png)
+
+One learned substitution simplified
+`8(x−y) + 9y` to `8x + y`. The simpler version used
+**70.00% less fuel** on a new panel and returned
+identical answers. The search saw the operations
+as opaque. It had no rules for algebra. The law did
+not occur on the new workload.
+
+**Every substitution** from the richer table agreed
+on the fresh panel, including failures. 98.98%
+also had sufficient coverage and a fuel saving.
+The bounded Python evaluator confirmed the panel
+results. On new tasks the richer table was used on
+29.66% of previously correct solutions. Of the
+changed solutions, 4.49% no longer worked. Even
+checking the shown inputs would have left 0.57%
+of all the original solutions broken on grading
+examples. Do not use this table in the solver.
+
+| Implementation | Learned substitutions reused | Behavior preserved | Fuel saved |
+|---|---:|---:|---:|
+| Original submissions | — | 100.00% | −1.03% |
+| Optimize moves, calls intact | — | 100.00% | 1.33% |
+| Inline, optimize moves | — | 100.00% | Reference |
+| Also choose commutative order | — | 100.00% | 0.32% |
+| Substitute from archive and base operations | 25.93% | 100.00% | 0.13% |
+| Include two-operation alternatives | 40.82% | 98.67% | 1.39% |
+| Only learned argument swaps | 51.28% | 100.00% | 0.20% |
+| Only other substitutions | 35.59% | 98.67% | 1.19% |
+| Full table then choose commutative order | — | 98.67% | 1.52% |
+
+Reused is the fraction of a table's rules applied at
+least once. Fuel sums over all displayed and grading
+examples of verified solutions, crediting no saving on
+a regression. Callers touched by the full table used
+21.98% of baseline fuel. The largest contribution,
+taking a singleton via the head instead of a prefix,
+accounted for 21.73% of the overall saving, about
+0.30 points. Its reach was only 0.38%. This is a
+share of a small reduction, with no evidence of
+whole-job savings. Do not time or deploy these
+rewrites.
+
+One source split, with newly generated operands from
+the same procedure as discovery. Fresh operands can
+share a blind spot. Examples include missing a
+boundary value and failing to pair a list with a number
+that occurs repeatedly in it. See `d28am-rules.json`,
+`d28am-results.json`, `launch/d28amlearn.py` and
+`launch/d28amtest.py`. The logs are `d28amlearn.log`
+and `d28amtest.log`. Low-priority untimed work overlapped
+part of the repeated deployment study on separate
+logical CPUs. 2026-12-29 Pacific.
+
+## Before generating related inputs to challenge a learned rule
+
+For a claimed equivalence, one counterexample is
+decisive. Draw a list and an integer independently
+and one might never test a repeated member of the
+list. Instead choose an input together with a value
+computed from it. Use the operations of the machine
+itself, as in [feedback-directed test generation](https://homes.cs.washington.edu/~mernst/pubs/feedback-testgen-icse2007.pdf),
+and start with cheap expressions as in [SmallCheck](https://doi.org/10.1145/1543134.1411292).
+The idea is to generate *joint* inputs with short
+programs. No knowledge of a list, an equality or an
+arithmetic operation beyond the available signatures.
+
+* Keep the richer `d28am` table frozen. Ask each
+  substitution about up to 32 more argument tuples.
+  Draw every nullary output, then close under a
+  single application of each base operation on
+  available values of the correct kinds. Sample
+  without replacement up to 64 input tuples per
+  operation per round. Allow three rounds and the
+  previous small-value limits. Retain connections
+  from each argument to the returned value and
+  between a value and itself. For each signature
+  choose distinct tuples from the earliest rounds,
+  randomizing ties. A unary test uses a value on
+  its own. For a pair use the two ends of a
+  connection in either legal order. Include inputs
+  even if sampled before. Reject a substitution on
+  any mismatch, including a failure on just one side.
+* Compare with independent `xfs` arguments, drawing
+  from the new values without connections, and
+  shuffling the second arguments of connected pairs
+  to preserve both margins. Keep any resulting
+  duplicates. At each setting also check the first
+  eight probes. Repeat discovery seeds 1 through 5.
+  Independently replay every flagged discrepancy.
+  Check how much of the learner's table gets
+  refuted and how much useful work remains, applying
+  surviving rules to the same new callers. Check
+  each changed answer again and include newly
+  exposed regressions. Also count confirmed errors
+  on unobserved combinations by pooling the
+  counterexamples across methods. This last measure
+  favors methods that contribute many new examples.
+* Expect the short computations to catch at least
+  half of the workload regressions. Expect connected
+  tests to refute more binary rules than shuffling
+  the same values on every seed. Require both effects
+  and retention of at least half the original fuel
+  saving to test on separately learned tables. These
+  diagnoses were motivated by failures in the same
+  data. Even a perfect result cannot establish an
+  equivalence or a traced solve gain. No dev or test.
+  Prefix `d28an`. 2026-12-29 Pacific.

@@ -217,6 +217,13 @@ each explained about half the 4+ loss under the
 initial dictionary. Keep the original practice guide.
 Test [prices that include execution work](../hypotheses/traced-pricing-execution.md).
 
+[Learning cheaper implementations by example](../hypotheses/traced-learning-rewrites.md#a-fresh-panel-misses-errors-that-new-callers-expose)
+found arithmetic shortcuts. All substitutions passed
+fresh synthetic examples. Only 95.51% of rewritten
+solutions were still correct in new contexts. Keep
+ordinary calls. Test [related inputs](../hypotheses/traced-learning-rewrites.md#before-generating-related-inputs-to-challenge-a-learned-rule)
+to challenge speculative changes.
+
 **Keep the learned prices as the control.** On
 [training tune](../hypotheses/traced-pricing-by-intervention.md#the-original-prices-already-separate-useful-functions-on-tune),
 learning which individual functions to delay

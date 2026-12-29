@@ -1570,6 +1570,7 @@ for a historical replay.
 | [Reusing complete answers during practice](../hypotheses/traced-episodic-memory.md#complete-answers-recur-mainly-on-cheap-requests) and [learning temporary prices](../hypotheses/traced-feedback-and-discovery.md#the-temporary-guide-solves-more-and-teaches-less) | `d28ag-results.json`, `d28af-pilot.json` | `d28aggrid.py`, `d28afentry.py`, `d28affix.py` |
 | [Changing the solved set or the path to a solution](../hypotheses/traced-feedback-and-discovery.md#the-temporary-guide-favors-paths-that-it-already-likes) | `d28ah-results.json`, `d28ah-fits.json` | `d28ahfit.py`, `d28ahgrid.py` |
 | [Compact error predictor](../hypotheses/traced-pricing-answers.md#two-numbers-predict-mistakes-and-miss-some-good-exits) and [requesting examples in Python](../hypotheses/traced-pricing-answers.md#an-error-in-python-need-not-be-repairable) | `d28ak-results.json`, `d28alcheck-results.json` | `d28akgrid.py`, `d28algrid.py`, `d28alcheck.py` |
+| [Learning substitutions by imitating practice programs](../hypotheses/traced-learning-rewrites.md#a-fresh-panel-misses-errors-that-new-callers-expose) | `d28am-rules.json`, `d28am-results.json` | `d28amlearn.py`, `d28amtest.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
