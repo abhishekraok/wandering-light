@@ -182,3 +182,45 @@ that learning would have damaged.
   with independent replay before any move to
   dev. No test. Evidence prefix `d28fg`.
   2026-12-29 Pacific.
+
+## Most available repairs arrive too late
+
+![Solve and work when the old solver must win a short race](../reports/learning-value-20261221/a-deadline-for-review.png)
+
+**Skip this review.** Many mistakes arrive
+early. The original solver rarely reaches a
+correct alternative even earlier. At the primary
+5k limit, requiring a strictly earlier fit added
+0.05 points [−0.10, 0.24] over 76.38% with
+the reserve. It added nothing on 4+ and cost
+7.63% more attempts. Without the reserve the
+gain was also 0.05 points.
+
+| Original solver cap | Repaired | Spoiled | Solved | Wrong | Extra attempts |
+|---|---:|---:|---:|---:|---:|
+| 1k | 0.10% | 0.00% | 76.47% | 17.58% | +2.29% |
+| 5k | 0.10% | 0.05% | 76.42% | 17.63% | +7.63% |
+| 10k | 0.19% | 0.05% | 76.52% | 17.54% | +12.76% |
+| 90k | 0.68% | 0.24% | 76.81% | 17.24% | +60.31% |
+
+* At 90k, including blanks raised solves to
+  76.96%, at 88.84% more attempts. On observed
+  disagreement between submitted answers alone,
+  the 90k review recovered 0.19% of requests
+  and spoiled 0.15%. Both primary recoveries
+  and regressions are measured over all requests.
+  These are training exclusions. Intervals
+  are source-paired 95% estimates.
+* Including stricter margins and blank retries,
+  perfect selection on plans under 5% extra
+  work could add at most 0.10 points. No
+  live timing. Verified the original forward
+  portion separately, including its attempts
+  before backward search, and reproduced every
+  deadline and proposal in the primary replay.
+  The first driver requested join refinement
+  without joins and exited. Removed that switch
+  for the forward comparison.
+* Evidence `d28fg.log`, `d28fgfix.log`,
+  `d28fg-results.json`, `launch/d28fgfix.py`.
+  Registration `1eccc725`. 2026-12-29 Pacific.
