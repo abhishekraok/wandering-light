@@ -287,3 +287,142 @@ when the original program may not admit one?
   considering deployment. No dev or locked test.
   Prefix `d28en` in `checkpoints/learning-value-20261221/`.
   2026-12-29 Pacific.
+
+## Learning a replacement pays on repeated prefixes
+
+![Complete jobs with learning and validation](../reports/learning-value-20261221/replacing-search-programs.png)
+
+**The simple catalogue saved 31.66% CPU on
+stack programs and 14.24% on numbers with all
+returned results unchanged.** This charges for
+trying to replace every program, including the
+ones that could not be simplified. These gains
+apply when clients ask for the output after
+each new item. Asking only for the final result
+still saved 13.69% CPU and 13.63% elapsed
+on stack, while the Python jobs took longer.
+
+| Domain | Replace | CPU | Elapsed | Short elapsed | Final only | Disagreement |
+|---|---:|---:|---:|---:|---:|---:|
+| Python text | 35.12% | −29.90% | −30.04% | +5.37% | +30.81% | 0.49% |
+| Python numbers | 22.96% | −14.24% | −14.04% | +21.89% | +50.45% | 0.00% |
+| Stack | 38.57% | −31.66% | −31.69% | −16.43% | −13.63% | 0.00% |
+
+* The first cost columns are median changes
+  relative to direct prefix execution. The
+  short job uses the first 12.50% of requests.
+  The final column before disagreement gives
+  the longer job's elapsed change when callers
+  need only the last prefix. The simple model
+  uses natural order on the inputs or their
+  singleton responses, first, last, addition
+  and concatenation in either direction. It
+  covered 20.01% of direct prefix time on
+  numbers and 34.84% on stack. Across the
+  entire prefix workload, 0.05% of numeric
+  outputs and 1.24% of stack outputs were
+  unavailable from the original teacher.
+  These missing answers were preserved. On
+  final-only stack requests 6.12% of outputs
+  were unavailable, also unchanged.
+* An inferred hidden order added less than 2%
+  over the simple method on each long prefix
+  job. Adding a learned offset as well saved
+  17.00% on numbers and 34.80% on stack
+  relative to direct elapsed. Neither gained
+  another 5% over the simpler method.
+* **Do not use the text result.** All
+  methods changed outputs on 0.49% of text
+  program jobs. On a new training draw a
+  routine that tested the first character
+  could masquerade as one testing the largest
+  character. The same error persisted through
+  output conversions. Repeating an input
+  cannot identify which position matters.
+  The failure affected both prefix and
+  final-only requests.
+* Each method ran in fresh workers on
+  the same new width 16 streams. Prices
+  exclude worker startup and external
+  checks. Compared every batch by a digest
+  of all results and checked the first
+  identification draw against the frozen
+  decisions. During the stack measurements,
+  diagnostics used disjoint physical cores.
+  Include transfer to new programs before
+  considering an application. See
+  `d28en-results.json`, `d28en.log`,
+  `launch/d28enlaw.py`, `launch/d28encell.py`
+  and `launch/d28engrid.py`. 2026-12-29 Pacific.
+
+## Before asking about order as well as repetition
+
+The live text failure suggests a general issue.
+For a rare symbol, a rule that inspects the first
+item and a rule that returns the label of the
+largest item agree on every repetition of that
+symbol. Putting a common item next to it, then
+reversing the pair, can distinguish them. Does
+testing the form of the rule suffice without
+asking the teacher about every ordered pair?
+
+* First compare the earlier testing protocols
+  to a simple change. For the first uncommon
+  output and a different common output, ask
+  about the corresponding symbols in **both**
+  orders. Fill the remaining reserved slots
+  with the previous rare repeats. Keep the
+  length spread, alphabet and symbol budget.
+* Separately try to distinguish **all** surviving
+  rules in the finite catalogue. Two priority
+  orders with known labels can only disagree
+  if they reverse the order of some pair with
+  different labels. Otherwise the winners on
+  any sequence must have the same label. Use
+  this to look for that pair. First and last
+  can be separated from an order by reversing
+  a pair. An idempotent rule gives the singleton
+  answer on a repetition, unlike addition
+  or concatenation except on their fixed points.
+  Adding different offsets gives different
+  pair answers. For concatenation in opposite
+  orders, a disagreeing pair must not commute.
+  If every pair commutes, all reorderings have
+  the same result. Check this construction
+  exhaustively on small generated cases and
+  against the true pairwise predictions on
+  the training draws.
+* At each step separate two remaining rules,
+  query the program, then discard every rule
+  that fails the query. Stop once the remaining
+  class agrees on all pairs. This only identifies
+  programs **inside** the proposed class. Use
+  the same validation on diverse lengths, leave
+  the learned priority fallback unchanged and
+  track any decisions outside this assumption.
+  Include a variant that fills unused witness
+  slots with uncommon repetitions. Compare with
+  random, the original rare repeats and maximum
+  disagreement. No inspection of implementations
+  while identifying programs.
+* Use the original unselected inventory and
+  identification orders from timing. Include
+  new shuffles and new output checks through
+  length 32, all ordered pairs and random,
+  constant and alternating streams. Check
+  every method on exactly the same inputs.
+  Score precision, confirmed coverage among all
+  teachers, teacher refusals and query cost.
+  Test the simpler catalogue without hidden
+  order or offset as well as the larger one
+  with both. Report any disagreements with
+  the original installed decisions as a check.
+* Expect ordered contrasts to fix text on the
+  known programs. For transfer require 100%
+  precision in all orders through 32, coverage
+  of at least 10% and at most a point lost
+  against rare repetition on any domain.
+  Favor the simple rule if it passes. Test
+  on new compositions before using a method
+  on a new task. No dev or locked test.
+  Prefix `d28ep`. 2026-12-29 Pacific.
