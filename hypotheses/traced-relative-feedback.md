@@ -84,3 +84,87 @@ still learns from the corrected program itself.
 See `launch/{preference.py,relative-feedback.sh}`,
 `preffit.log`, `dpreft-*.npz`, `df-*.json` and
 `audit-df.json` in `checkpoints/traced-open-20261220/`.
+
+## Before treating the rejected program as a solution to a different request
+
+**Can a failure teach when to use a program
+without having to find its replacement?**
+A program may answer every shown example yet
+give a different result on another input.
+For example, a rule that keeps the first element
+can look like the minimum on sorted lists. On
+an unsorted example we can ask two questions
+about the same input. One asks for the actual
+first item. The other still wants the minimum.
+Teach the learner which question the rejected
+program answers.
+
+[Hindsight replay](https://arxiv.org/abs/1707.01495)
+uses achieved goals as supervision. [Hard negative
+examples](https://arxiv.org/abs/2010.04592)
+motivate comparing nearby alternatives. The
+[previous preference fit](#before-training-2026-12-21-pacific)
+needed different programs on the same request.
+Here keep the **program fixed** and change
+what the request asks for. The solver gets no
+new input or feedback during deployment.
+
+* Use the same 100k verified practice runs and
+  source exclusions as [the credit study](traced-credit-from-outcomes.md).
+  Freeze the vocabularies learned from successes.
+  Use the first extra **training** input where
+  the first rejected program returns a concrete,
+  different value. Append that example to the
+  shown examples, with either the actual output
+  of the program or the target. Skip unknown
+  probe results and record coverage. Verify the
+  differences with the ordinary interpreter.
+  No second search. Compress the rejected paths
+  under the verified vocabulary, checking the
+  expansion back to primitives.
+* Add a logistic loss encouraging that program
+  on its achieved task over its intended task.
+  For standardized features x, a normalized
+  action histogram h excluding input reads,
+  fixed marginal p and price weights W, the
+  score is
+  `(x_achieved − x_intended) W (h − p)`.
+  This centers the comparison on a typical
+  alternative action. Keep the ordinary summed
+  action loss on successes and L2 penalty 16.
+  Primary weight one for each comparison. Check
+  weight four. Controls use the original fit,
+  swapped signs on a random half, shuffling
+  action histograms across failures, and
+  adding the achieved paths to ordinary training
+  with unit mass and unchanged normalization.
+  Check the original weights and derivatives.
+* On excluded training sources measure which
+  side of this comparison a learner prefers on
+  new failures, ties worth half. These extra
+  examples are used only by the scorer. For the
+  transfer test, give the policy only the
+  **original visible question**. Measure mean
+  action log loss on verified paths and rank
+  the archived [competing fits](traced-behavioural-evidence.md#headroom-in-the-same-chart)
+  by ordinary rounded path cost including
+  reads. Keep archive order for ties. Report
+  recovery among disagreements of good and bad
+  programs as well as overall selection, 4+
+  and incorrect submissions. Hold candidate
+  generation fixed. Pair by source. These logs
+  were made with a different upstream solver.
+* Expect at least two points better recognition
+  of achieved goals than ordinary training,
+  with positive lower 95% bound. Also require
+  0.5% lower action loss without a 4+ loss in
+  prediction or a gain of two points among
+  disagreements with no loss overall to advance
+  to live tune. Require an advantage against
+  shuffling and relabeling alone on that metric.
+  Try the primary first, then the stronger
+  contrast. Charge the complete training and
+  deployment cost before any efficiency claim.
+  No dev or locked test. Prefix `d28cn`
+  under `checkpoints/learning-value-20261221/`.
+  2026-12-29 Pacific.
