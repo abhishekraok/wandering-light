@@ -160,3 +160,112 @@ yet. It has no history to calibrate against.
   independent evidence of transfer before any
   dev. No tune, dev or locked test here.
   Prefix `d28cb`. 2026-12-29 Pacific.
+
+## Extending inexpensive practice at 50k kept the later solve rate
+
+**Repeat the 50k start.** Allowing 100k on
+19.68% of practice requests gave 76.13% on
+excluded sources, compared with 76.04% for
+full practice, +0.10 points [−0.39, 0.59].
+At 4+ the change was 0.00 [−1.00, 1.00].
+All learners received 150k deployment. Full
+job CPU fell 10.28% and elapsed 8.35%. The
+elapsed saving missed the 10% prediction.
+This is a single timing per complement.
+
+| Practice | Verified in practice | Later solves | 4+ | Wrong | Total CPU vs 100k | Elapsed vs 100k |
+|---|---:|---:|---:|---:|---:|---:|
+| 25k uniform | 64.98% | 74.87% | 59.69% | 18.61% | −33.50% | −29.08% |
+| 25k with extension | 67.27% | 75.84% | 61.10% | 17.88% | −23.86% | −20.20% |
+| 50k uniform | 67.17% | 75.55% | 60.96% | 18.07% | −21.28% | −18.27% |
+| 50k with extension | 69.22% | 76.13% | 62.22% | 17.68% | −10.28% | −8.35% |
+| 100k uniform | 69.80% | 76.04% | 62.22% | 17.73% | — | — |
+
+* At 50k, extending the cheapest 68.01% of
+  unfinished searches kept 75.86% of the new
+  successes available at 100k. It also lost
+  50.00% of the successes unique to the short
+  search. Random assignment with the same
+  expected solver CPU gave 68.50% practice
+  coverage. The gain in practice was +0.72
+  points [0.33, 1.13]. Over fixed 50k, solves
+  on **other sources** rose 0.58 [0.05, 1.13]
+  overall and 1.26 [0.00, 2.54] at 4+.
+* With a 25k start the same rule extended 44.09%
+  of unfinished searches, 14.91% of all requests.
+  It retained 48.08% of successes unique to 100k,
+  losing 60.00% of those unique to the short
+  search. It beat matched random coverage by 0.96
+  [0.41, 1.54]. The later solve rate fell 0.19
+  [−0.89, 0.50] versus full practice and 1.12
+  [−2.54, 0.28] at 4+, missing the 4+ screen.
+  Neither uniform shorter practice passed.
+* Every control reproduced its practice history,
+  every extension matched direct search, and the
+  full model and deployment reproduced. All grades
+  checked. The intervals pair sources with fits
+  fixed. Random assignment here is an expectation
+  on practice results. The next comparison trains
+  a new model with the lottery.
+
+[Figure](../reports/learning-value-20261221/budgeting-practice.png).
+See `launch/d28cbgrid.py`, `d28cb-bills.json`,
+`d28cb-results.json` and `d28cb.log`.
+2026-12-29 Pacific.
+
+## Before reinvesting a cheaper practice budget
+
+Use the original full-job allowance of 100k
+practice plus 150k deployment, with selective
+verification and the PCG fit. Repeat the
+training and deployments in fresh
+processes, warm builds, three rotations. Keep
+the same procedure for learning functions
+and prices. Every fit starts over
+from the training complement of each scoring
+source.
+
+* Repeat the 50k start with the same extension
+  to 100k at or below half the forward attempts
+  in interpreter calls. Include fresh fixed
+  100k practice as the cost reference and both
+  25k and 50k fixed controls. For the assignment control,
+  use the shown input and output as the key
+  for a deterministic lottery with a fresh
+  seed each rotation. Search at 100k with
+  probability 50%, otherwise 50k. No hidden
+  pair or training result participates. Verify
+  every mixed history against the actual short
+  and long controls, then independently regrade
+  all results. Use a single process per timed
+  command. Rotate order over folds and methods.
+* Charge practice, fitting, deployment and
+  grading to the learner. From an initial
+  deployment of 150k add 25k steps through 250k,
+  then 300k, 350k, 400k and doublings until each
+  learner has a cap covering both reference
+  medians. Use only cost for deciding which
+  measurements to add. Report the highest
+  consecutive affordable limit, the first covering
+  limit and the best mixture of two measured
+  uniform deployment limits within both clocks
+  for each learner, conditional on those prices.
+  Inspect every paired rotation. Use the highest
+  consecutive affordable limit as primary. Use
+  the same rule for the controls. If timings
+  cross at 150k also try 125k and 100k to find
+  a limit within both clocks.
+* Expect the extra search to repay the remaining
+  loss in learning. Before taking a practice
+  strategy to dev require a positive paired
+  lower 95% bound against full practice with no
+  4+ loss and no increase in either median
+  cost, or a saving of 5% on both clocks with
+  no solve or 4+ loss. To favor the assignment
+  rule itself also require beating the strongest
+  affordable uniform practice and lottery with
+  no 4+ loss against either. Give intervals
+  for the alternatives by resampling sources
+  with rotations together. No tune, dev or
+  locked test. Prefix `d28cd`.
+  2026-12-29 Pacific.
