@@ -739,3 +739,63 @@ See `d28bc-frozen.json`, `d28bc-results.json`,
 `d28bc.log`, `launch/d28bcupdate.py`,
 `launch/d28bcservice.py` and `launch/d28bcgrid.py`.
 2026-12-29 Pacific.
+
+## A small memory improves on replaying the same requests
+
+**Matching the old predictions beat keeping the old
+answers on the same requests.** But keeping those
+requests added little over matching the old policy
+on the incoming questions alone. The original ridge
+learner is a strong alternative. These are new
+searches at 100k on excluded training sources after
+the final update.
+
+| Update | Shuffled | Grouped | Grouped 4+ | Grouped wrong |
+|---|---:|---:|---:|---:|
+| Full replay from old weights | 74.14% | 74.14% | 58.29% | 18.83% |
+| Ridge statistics | 74.38% | 74.38% | 58.29% | 18.75% |
+| Replay the small memory | 71.55% | 70.53% | 53.84% | 19.56% |
+| Same with penalty near old weights | 72.71% | 72.17% | 55.43% | 19.69% |
+| Match predictions on new requests | 73.73% | 73.62% | 57.07% | 18.82% |
+| Match on new and remembered requests | 73.84% | 73.81% | 57.49% | 18.88% |
+| Match on a larger memory alone | 73.99% | 74.12% | 58.33% | 18.75% |
+
+* With similar requests together, splitting the
+  old loss equally between new and remembered
+  questions gained 1.64 points [0.99, 2.29] over
+  the stronger hard-label control. It gained only
+  0.19 [−0.18, 0.57] over matching on new questions
+  alone. On shuffled requests the differences
+  were 1.14 [0.56, 1.73] and 0.11 [−0.13, 0.37].
+  The intervals pair by source across orders.
+* The split lost 0.80 points [−1.56, −0.09]
+  against full replay on grouped 4+ and 0.98
+  [−1.77, −0.24] on shuffled 4+. The larger
+  memory came closer, using 74.65% of the model
+  size in extra storage versus 24.88%. These
+  percentages cover features and sampling
+  information for the soft updates. The hard
+  controls also need the labels.
+* With grouped arrivals the split used 64.39%
+  less update CPU and 2.10% more search CPU
+  than full replay. With shuffled arrivals the
+  changes were 63.28% less and 2.40% more.
+  Updating the ridge statistics took under 0.50%
+  of replay CPU but deployment used 7.47% more.
+  These are single timings for numerical updates
+  after preparing the data, and separate fresh
+  deployments. No end-to-end saving established.
+  Keep the incoming-only method as a control when
+  history is unavailable. With room for statistics,
+  compare against ridge before investing in replay.
+
+[Figure](../reports/learning-value-20261221/search-after-updates.png).
+The [same streams](#before-solving-after-many-updates)
+used the first 20% for the initial fit. The later
+updates each saw another 10%. Identical rounded
+prices on the excluded requests shared a deployment.
+The grade audit passed. Evidence in
+`checkpoints/learning-value-20261221/` with
+`launch/d28bdcore.py`, `launch/d28bdgrid.py`,
+`d28bd-fits.json`, `d28bd-results.json` and
+`d28bd.log`. 2026-12-29 Pacific.

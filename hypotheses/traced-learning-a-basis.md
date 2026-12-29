@@ -441,3 +441,92 @@ still leave the learner blind to real distinctions.
   check of learning and transfer before adopting
   any change. No tune, dev or locked test.
   Prefix `d28bk`. 2026-12-29 Pacific.
+
+## A stack basis predicts typed actions better than input PCA
+
+**Partial transfer.** Only the feature directions
+crossed machines. The recipient fit its own action
+weights from its earlier submissions. The benefit
+of the donor's search decisions cleared the bar
+on both typed discovery histories, narrowly on
+the first. Transfer in reverse failed. Fitting
+the directions from the recipient's own search
+history worked better in every case.
+
+| Reduction in primitive log loss at rank 16 | Stack to lists | Stack to changed goals | Lists to stack |
+|---|---:|---:|---:|
+| Transfer vs donor PCA | +0.503% | +0.671% | −0.276% |
+| Transfer vs shuffled donor paths | +2.24% | +2.38% | +5.49% |
+| Transfer vs full features | −0.61% | −0.31% | −3.13% |
+| Local learning vs local PCA | +0.82% | +0.79% | +1.34% |
+| Top action occurs in submission, transfer | 51.51% | 54.67% | 36.99% |
+| Top action occurs in submission, full | 52.57% | 55.30% | 39.87% |
+
+The 95% intervals for the first row were
+[0.25%, 0.77%], [0.44%, 0.90%] and
+[−0.57%, 0.01%] by source or root. At rank 32,
+transferring cost 0.09% on the original typed
+goals, gained 0.07% on the changed goals and
+cost 1.59% on stack relative to full. Top-action
+coverage sometimes preferred the shuffled fit.
+These results concern the probability assigned
+to the submitted actions. No solve or compute
+claim follows. The shared
+[features](../experiments/relational_features.py)
+already express relations between inputs and
+outputs. Only the directions estimated within
+this feature space can be credited to search.
+
+[Figure](../reports/learning-value-20261221/basis-transfer.png).
+In `checkpoints/learning-value-20261221/` see
+`launch/cxforecast.py`, `launch/d28bhentry.py`,
+`launch/d28bircore.py`, `launch/d28birgrid.py`,
+`d28bir-results.json` and `d28bir.log`. The first
+run stopped writing `d28bi-stack.json` because
+the comparison returned a NumPy boolean. After
+converting the flag to a Python boolean the entire
+comparison ran afresh. Discard the partial file.
+2026-12-29 Pacific.
+
+## Before using the directions in a live typed search
+
+Can a new machine solve more requests if the
+learner starts with directions from another
+machine? A more accurate model of the actions
+may reward an inefficient path or have little
+effect where search actually runs out of time.
+
+* Start the same typed discovery streams with
+  uniform prices. Preserve the type bound, request
+  orders, batch boundaries, eight workers and
+  1024 executor calls per request. After each
+  batch learn from that policy's **own** previous
+  solutions. Use only visible information. Replay
+  every submitted answer independently and verify
+  the updates. Compare overall, after the initial
+  batch and on 4+ by root, keeping orders together.
+* Transfer the fixed rank 16 basis learned on
+  the first stack discovery order. Compare to
+  PCA of the same donor inputs and shuffling
+  the donor paths, to directions and PCA learned
+  from each local prefix, to the full features
+  and to the ordinary ridge learner. For all but
+  ridge use the same price fit as above. Measure
+  CPU and elapsed in fresh processes in rotated
+  orders. Separately time producing the transferred
+  representation from the existing stack archive.
+  Report both costs and the source search that
+  would be needed if starting without this archive.
+* Predict a gain of at least 0.50 points over donor
+  PCA and shuffling with positive paired lower
+  bounds on both streams at the same call limit.
+  Require at most 0.50 lost against full and local
+  training and at most 1.00 lost on 4+. For a
+  practical follow-up also require total median
+  costs within 3% of ridge on both clocks or at
+  least a point of additional solves. Check local
+  learning against local PCA separately. Repeat
+  cheaper baselines with extra calls before any
+  fixed-compute claim. Reused discovery only.
+  No tune, dev, typed transfer evaluation or
+  locked test. Prefix `d28bl`. 2026-12-29 Pacific.

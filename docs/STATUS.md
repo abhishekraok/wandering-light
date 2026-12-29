@@ -286,10 +286,12 @@ on shuffled sources and 22.76% when similar
 requests arrived together. [Keeping a small memory
 of questions](../hypotheses/traced-adapting-from-predictions.md#a-few-old-questions-reduce-drift)
 reduced those gaps to 12.80% and 15.69%. The
-extra memory was 24.88% of model size. [Check
-how this changes solves](../hypotheses/traced-adapting-from-predictions.md#before-solving-after-many-updates)
-against replay, ridge and a learner given the
-same memory plus the original labels.
+extra memory was 24.88% of model size. [After
+many updates](../hypotheses/traced-adapting-from-predictions.md#a-small-memory-improves-on-replaying-the-same-requests)
+it beat replay of the same old questions by 1.64
+points on grouped arrivals. But 73.81% vs 73.62%
+using only incoming questions is inconclusive.
+Ridge reached 74.38%. Keep ridge as a control.
 [Signed edits](../hypotheses/traced-adapting-from-predictions.md#signed-changes-reproduce-refitting-when-all-requests-remain)
 reconstruct the update when programs are shortened
 by new functions. First try saving all features
@@ -301,7 +303,12 @@ from agreement across independent sources saved
 log loss. [Accounting for correlated features](../hypotheses/traced-learning-a-basis.md#accounting-for-correlated-features-narrows-the-loss-gap)
 reduced this gap to 0.44%. [Check solves and
 cost](../hypotheses/traced-learning-a-basis.md#before-searching-with-a-small-learned-representation)
-with and without the source information.
+with and without the source information. [The stack
+features transferred](../hypotheses/traced-learning-a-basis.md#a-stack-basis-predicts-typed-actions-better-than-input-pca)
+to typed lists with 0.50% and 0.67% lower action
+loss than PCA. The reverse failed. Learning
+directions locally worked better on each machine.
+[Check live typed search](../hypotheses/traced-learning-a-basis.md#before-using-the-directions-in-a-live-typed-search).
 
 **Keep the learned prices as the control.** On
 [training tune](../hypotheses/traced-pricing-by-intervention.md#the-original-prices-already-separate-useful-functions-on-tune),

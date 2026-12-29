@@ -1612,6 +1612,8 @@ for a historical replay.
 | [Learning a feature basis](../hypotheses/traced-learning-a-basis.md#agreement-across-sources-predicts-actions-in-a-new-vocabulary) | `d28bf-results.json` | `d28bfgrid.py`, `d28bfcore.py`, `d28basis.py` |
 | [Charging the whole update](../hypotheses/traced-adapting-from-predictions.md#a-small-update-saves-storage-but-has-no-clear-solve-advantage) | `d28bc-frozen.json`, `d28bc-results.json` | `d28bcgrid.py`, `d28bcservice.py`, `d28bcupdate.py` |
 | [Correcting for feature correlation](../hypotheses/traced-learning-a-basis.md#accounting-for-correlated-features-narrows-the-loss-gap) | `d28bg-results.json` | `d28bgcore.py`, `d28bggrid.py` |
+| [Search after a stream of updates](../hypotheses/traced-adapting-from-predictions.md#a-small-memory-improves-on-replaying-the-same-requests) | `d28bd-fits.json`, `d28bd-results.json` | `d28bdcore.py`, `d28bdgrid.py` |
+| [Transferring a basis between languages](../hypotheses/traced-learning-a-basis.md#a-stack-basis-predicts-typed-actions-better-than-input-pca) | `d28bir-results.json` | `d28bircore.py`, `d28birgrid.py`, `cxforecast.py`, `d28bhentry.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
