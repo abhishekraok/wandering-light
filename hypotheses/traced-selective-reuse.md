@@ -872,3 +872,39 @@ occupies more of the job?
   fitting in the budget. The 100k findings stand.
   No dev or locked test. Prefix `d28cw`.
   2026-12-29 Pacific.
+
+## The two shortcuts add up to a small saving
+
+[Comparison on longer searches](../reports/learning-value-20261221/combining-shortcuts.png).
+**Combining the shortcuts helped in every rotation,
+but neither combination saved 5%.** Keep the stock
+implementation. At 400k on tune every condition
+reproduced the same choices, work counts and 76.63%
+solve rate. No transfer or whole-job claim.
+
+| Change in deployment medians | CPU vs stock | Elapsed vs stock | CPU vs disabled | Elapsed vs disabled |
+|---|---:|---:|---:|---:|
+| Disabled | −0.12% | +0.60% | — | — |
+| Constants | −1.20% | −1.44% | −1.08% | −2.02% |
+| Maps and filters | −2.50% | −2.28% | −2.38% | −2.86% |
+| Both | −4.01% | −3.75% | −3.89% | −4.32% |
+| Constants and all loops | −4.37% | −4.20% | −4.25% | −4.77% |
+
+* The primary combination saved 2.84% CPU and
+  2.34% elapsed over specializing constants alone,
+  and 1.55% and 1.50% over whole maps and filters
+  alone. Each arm occupied every position once.
+  Savings vs stock within a rotation ranged from
+  2.93% to 12.23% CPU and 2.74% to 11.36% elapsed.
+  The high end reflects a slow stock run that
+  also made disabled look 9.41% cheaper on CPU.
+* The first preparation used an absolute file name
+  where a path relative to the new private build
+  was needed. It stopped before timing. Fixed and
+  ran from the start. Checked synthetic limits and
+  varying arguments, replayed both combined variants'
+  hits and independently graded submissions.
+  See `d28cw-results.json`, `d28cw.log`,
+  `d28cwfix.log`, `launch/d28cwcreate.py`,
+  `launch/d28cwgrid.py`, `launch/d28cwcheck.cpp`
+  and the two previous studies. 2026-12-29 Pacific.
