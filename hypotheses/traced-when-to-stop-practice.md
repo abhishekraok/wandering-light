@@ -384,3 +384,43 @@ Here change only how solutions are collected for learning.
   and both overall and 4+ have lower bounds at least
   −0.50 points. No tune, dev or test. Prefix `d28y`.
   2026-12-28 Pacific.
+
+## Before paying for a verified early exit
+
+In the 100k practice above **every lost solution** was
+displaced by an erroneous early answer. The short check
+itself is inexpensive. Pay for independent feedback on a
+provisional answer before discarding the search state.
+If the answer fails, undo the provisional work and resume
+the main search. This is a training-only stopping rule
+for a learner with a verifier. The deployment solver
+gets no verifier and no early stop.
+
+* Restrict the trial to the earlier 100k intervention on
+  each training complement. Run the ordinary selective
+  verifier at the early checkpoint when the second strategy
+  found an answer. Accept a verified answer. On rejection
+  restore the forward search as on any unsuccessful early
+  check. This leaves the original inputs and outputs intact.
+  Debit the early work as before. Do not restart, append
+  a counterexample or update the policy in this search.
+* Check every provisional answer and label against the
+  independently audited training runs in `d28y`. Verify
+  that all other requests and accepted early answers are
+  unchanged. Regrade all final answers. Record the effect
+  of resuming including any losses from having spent some
+  of the backward allowance. Predict recovery of at least
+  90% of the previously displaced successes. As a cost
+  diagnostic also price replaying the ordinary solver
+  from scratch on the rejected cases using its archived
+  attempts.
+* First run one timing and deployment at 150k per fold.
+  Compare to the original end-only training and to accepting
+  every conjecture in the early check. Require 90% recovery,
+  both total times below the original, and at most 0.25 points
+  lost overall and 0.50 at 4+ against the end-only learner
+  before full repeats. If passed, use the same full cost
+  ladder, coverage checks, paired intervals and decision
+  criteria as in the previous registration. Use the pilot as
+  the first timing. No tune, dev or test. Prefix `d28z`.
+  2026-12-28 Pacific.
