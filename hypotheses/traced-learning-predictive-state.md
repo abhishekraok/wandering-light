@@ -2676,3 +2676,117 @@ time. Test a general rule for each.
   with longer dependencies or that the teacher
   actually adds counts. No dev or locked test.
   Prefix `d28cj`. 2026-12-29 Pacific.
+
+## Asking about the same error twice recovers the missing state
+
+**The first failure can supply the next test.**
+For the rare triggers, uniform test panels exposed
+a problem in 68.75% of routines. Asking once more
+about the failed sequence joined to itself led to
+exact recovery on **100.00% of the detected cases**.
+The same local repair without that test recovered
+just 1.17% overall. Covering all short strings at
+the same panel budget raised detection by 31.25
+points [25.78, 37.11]. With coverage and repetition,
+exact recovery reached 100.00% on these draws.
+
+For example, the first rare teacher counted
+occurrences of `3 5 0` and added one. On the
+sequence `0 3 5 0 3 7 3 7 7 7 0 0` the answer
+was two. After a local repair the learner predicted
+two, four and eight when given one, two and three
+copies. The true answers were two, three and four.
+The doubled input exposed the error. Adding a
+fourth coordinate corrected all continuations.
+
+| Full panel, exact recovery | Rare | Intermediate | Common |
+|---|---:|---:|---:|
+| Uniform tests and all splits | 61.72% | 90.63% | 97.66% |
+| Uniform tests and repeat | 68.75% | 100.00% | 100.00% |
+| Coverage tests and all splits | 92.97% | 93.36% | 99.61% |
+| Coverage and local repair | 0.00% | 34.38% | 100.00% |
+| Add a random test of double length | 0.00% | 35.16% | 100.00% |
+| Add the failure with a random ending | 2.34% | 42.19% | 100.00% |
+| Repeat a shuffle of the failure | 6.25% | 50.39% | 100.00% |
+| Repeat the actual failure | 100.00% | 100.00% | 100.00% |
+
+* With coverage the rare-case advantage over
+  repeating a shuffle was 93.75 [90.63, 96.48]
+  points. Against a random ending it was 97.66
+  [95.70, 99.22]. It was 100.00 in every paired
+  draw against a fresh random test. Against
+  all splits it was 7.03 [3.91, 10.16].
+  Repetition saved 22.92%, 24.77% and 27.38%
+  of distinct teacher questions against splitting,
+  including initial validation and failures.
+  Corresponding symbol savings were 40.83%,
+  46.48% and 53.48%.
+* The full allowance enabled coverage of triples.
+  At a quarter allowance only pairs were covered.
+  On rare triggers, detection and exact recovery
+  with repetition both fell to 30.47%, compared
+  with 23.05% on uniform questions. The learner
+  passed validation yet failed the independent
+  audit on 69.53% of the rare teachers with the
+  smaller coverage panel. A repetition policy
+  still needs to observe something going wrong.
+* These are query counts for a synthetic family
+  with a common additive update. The independent
+  audit checks all sequences for each sampled
+  teacher. Perfect recovery on these draws gives
+  no guarantee on a new family. No wall time
+  or traced dev claim.
+
+[Figure](../reports/learning-value-20261221/repeat-errors.png).
+See `launch/d28cjcover.py`, `launch/d28cjgrid.py`,
+`d28cj-results.json` and `d28cj.log`.
+2026-12-29 Pacific.
+
+## Before testing whether repetition teaches a different update
+
+A single activation cannot distinguish a counter
+from a switch. Does repeating the first failed
+test help when more evidence should change the
+answer in different ways? Hold out the update
+rule as well as the symbols. The learner can
+query the black box but has no menu of possible
+rules. These are generated interactions and
+the public learner gets the same rank limit.
+
+* Use a new alphabet of five symbols. A teacher
+  starts at one and updates on every occurrence
+  of a secret string, including overlaps. Try
+  adding one, doubling, toggling between one and
+  two, and staying at two after the first match.
+  They all give two on the first occurrence.
+  Draw patterns of length three and four, with
+  the same pattern and initial panel shared by
+  the four updates. Use fresh draws from 100100.
+* Choose the coverage order from the alphabet
+  and panel budget as before. Hold the full test
+  budget and length fixed. Include random panels.
+  None of these initial panels is told the
+  pattern length. Keep the same local repairs,
+  their doubled-failure extension, the failure
+  with a random ending, the shuffled repeat
+  control and the all-splits learner. Conditional
+  on finding a mistake compare exact recovery,
+  then separately include every draw in the
+  recovery and query bills. Check each learned
+  suffix prediction for every input in a separate
+  audit. Track the matched pattern prefix in the
+  audit and use linear closure within each such
+  state. Cross-check with direct substring counts.
+* Expect the repeat advantage to disappear where
+  the local rule already fits, especially doubling.
+  Require no loss on any update and at least
+  10 points higher recovery than the local
+  repair on both toggling and saturation with
+  positive paired 95% lower bounds at length
+  three for evidence beyond addition. Compare
+  to the matched random endings and shuffles
+  before crediting repetition. Quantify what
+  breaks beyond the order of coverage. Keep the
+  cost criterion against all splits from the
+  last study. No timing, dev or locked test.
+  Prefix `d28ck`. 2026-12-29 Pacific.
