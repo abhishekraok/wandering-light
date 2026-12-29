@@ -231,3 +231,47 @@ Evidence under `checkpoints/learning-value-20261221/` includes
 `d28m-results.json`, `d28k-provisional.json`,
 `launch/d28public.py`, `launch/d28mgrid.py` and
 `launch/plot-selective-verification.py`. 2026-12-28 Pacific.
+
+## Does a cheaper verifier earn its place at all?
+
+An even simpler learner skips verification during practice.
+[Errors can teach useful operations](traced-learning-from-mistakes.md#rejected-programs-still-teach-useful-operations).
+The earlier [comparison at full cost](traced-practice-horizon.md#more-search-narrows-the-gap-but-does-not-establish-a-match)
+also changed the learning algorithm, practice depth and
+search language. With the same practice trajectories and
+optimizer, does filtering by a cheap correctness signal pay?
+
+* Run the same 100k practice search on the same complements as
+  `d28n` with **only the visible pairs**. Use the existing
+  request projection and ungraded code in a single batch in
+  original order. Fit the 96 functions and conditional prices
+  from all submissions, ignoring correctness. Compare every
+  expanded program, action and unit of search work against the
+  selective teacher. Check the deployment through the usual
+  independent replay. The control has no hidden labels,
+  including during fitting. Separately assess the fraction of
+  its practice submissions that would pass, agreement of
+  invented functions and changes in deployed answers.
+* Charge fresh practice, fitting and one deployment to each
+  system, using the verified jobs measured in `d28n`. Freeze the
+  largest selective limit fitting the 50k reference in every
+  repeat, chosen on **both clocks only**. Test the ungraded
+  control at that same limit and at multiples of 1.10, 1.25,
+  1.50, 2, 3, 4 then double to the first cap covering the
+  selective total on both clocks. If the same limit costs more,
+  include 75% and halve further until affordable. Compare
+  medians of summed folds, with timing margins by repeat and
+  source-paired 95% intervals as before. A cap covering both
+  clocks may also have higher accuracy than one strictly
+  inside the budget. Report both. Verify an unchanged program
+  and work count for each deployment repeat within an arm.
+* Predict filtering helps only slightly at equal search.
+  Require at least +0.5 points with positive lower bound
+  and nonnegative 4+ against the first covering ungraded
+  run to credit the external feedback. For preferring the
+  grade-free learner require its last affordable run to beat
+  selective, or to cost at least 5% less on both clocks
+  with a paired lower bound above −0.5 points. Independently
+  report changes in wrong answers. No tune or dev used for
+  this comparison, no locked test. Prefix `d28o`.
+  2026-12-28 Pacific.
