@@ -379,3 +379,111 @@ time. Test the follow-up when elapsed is limiting.
   Do not treat a different process start as scientific
   evidence for better predictions. Prefix `d28ae`,
   excluded training sources only. 2026-12-28 Pacific.
+
+## A useful deployment saving shrinks after a separate fit
+
+**Reinvesting the saving left solves close.** On
+excluded sources, the learned stopping rule took
+13.82% less deployment CPU and 13.07% less deployment
+elapsed than waiting until the end. The whole job
+saved only 5.91% and 1.40%. It could not pay for 225k
+within the elapsed budget. At 250k it used 1.00%
+less CPU but 2.30% more elapsed than the 200k job.
+
+| Under the 200k end-only budget | Affordable cap | Solved | 4+ steps | Wrong | CPU saved | Elapsed saved |
+|---|---:|---:|---:|---:|---:|---:|
+| Wait until the end | 200k | 76.42% | 62.92% | 18.07% | Reference | Reference |
+| Accept every proposal | 275k | 76.38% | 62.50% | 18.46% | 2.60% | 1.53% |
+| Prefer short programs | 200k | 76.38% | 62.64% | 18.07% | 3.61% | 1.03% |
+| Predict a mistake | 200k | 76.47% | 62.92% | 17.97% | 5.91% | 1.40% |
+
+Changes in solves for the predictor against these
+alternatives in table order were +0.05 points [−0.10,
+0.24], +0.10 [−0.15, 0.38] and +0.10 [−0.10, 0.29].
+These are paired 95% intervals over generating sources.
+Allowing the other live rules the first caps that cover
+both predictor clocks gave 76.38% for always accepting
+at 300k and 76.52% for length at 225k. Both comparisons
+remain uncertain. Using medians alone buys 300k for
+always accepting. All other primary limits are unchanged.
+
+The original job with 100k practice and 150k deployment
+(`d28n`) leaves enough for the error
+rule at 250k. It solves 76.62% against 76.04% with
+4.21% less CPU and 1.49% less elapsed. Overall +0.58
+points [0.00, 1.16] and at 4+ +0.98 [0.00, 2.08]
+both touch zero. Wrong rose by 0.39 [−0.19, 0.96].
+Length at 250k reached 76.57%, always accepting at
+300k reached 76.38%. The latter reached 76.42% at 350k
+under the median-only rule. The first covering end-only
+and length runs both solved 76.57% at 250k. Always
+accepting covered both clocks in every repeat at 400k,
+with 76.52%. No dev criterion passed.
+
+Every answer, path and decision repeated across timings.
+Independent grading agreed. The first driver compared
+two sums of the same times for exact floating point
+equality. The difference was less than a nanosecond.
+Rechecked within that tolerance and kept all the paid
+cells. See `d28ad-frozen.json`, `d28ad-results.json`,
+`d28ad.log`, `d28adfix.log`, `launch/d28adgrid.py` and
+`launch/d28adfix.py`. 2026-12-29 Pacific.
+
+## Sharing the fit buys more search by a narrow margin
+
+![Shared fitting, search and elapsed cost](../reports/learning-value-20261221/live-decisions.png)
+
+**The gain over waiting is positive here and misses the
+prespecified size.** All fitted arrays, definitions and
+cutoffs agree exactly. Sharing request encodings and a
+fit process reduced whole-job elapsed by 1.25% against
+the separate fit at 200k, short of the predicted 2%.
+The fresh policy-only fit also took longer. Always
+accepting lost 1.52% in elapsed to this change of fit.
+
+| Under the fresh 200k budget | Affordable cap | Solved | 4+ steps | Wrong | CPU saved | Elapsed saved |
+|---|---:|---:|---:|---:|---:|---:|
+| Wait until the end | 200k | 76.42% | 62.92% | 18.07% | Reference | Reference |
+| Accept every proposal | 275k | 76.38% | 62.50% | 18.46% | 2.66% | 1.45% |
+| Prefer short programs | 225k | 76.52% | 63.06% | 18.12% | 0.88% | 0.44% |
+| Predict a mistake | 250k | 76.62% | 63.20% | 18.12% | 1.56% | 0.47% |
+
+At 250k, gains against waiting were **+0.195 points**
+[0.05, 0.40] overall and +0.28 [0.00, 0.71] at 4+.
+The 0.20 threshold applies before rounding. Wrong
+changed by +0.05 [−0.15, 0.25]. Against short programs
+the gain was +0.10 [−0.10, 0.29], against accepting
+all +0.24 [0.00, 0.50]. The first covering controls
+at 250k for length and 300k for always accepting
+gave contrasts of +0.05 [−0.10, 0.24] and
++0.24 [−0.05, 0.54]. The latter still trailed by 0.84
+[0.28, 1.55] on 4+. This is a secondary comparison.
+
+The 250k job was within the fresh reference on every
+repeat. Against the earlier, faster end-only job it
+would have exceeded elapsed by 0.86% in the median
+and missed every repeat. At 225k it fits even that
+budget and solves 76.57%, +0.15 [0.00, 0.34].
+Under the original `d28n` budget, 275k for prediction
+tied 250k for length at 76.57%. Always accepting at
+300k reached 76.38%. The first covering controls for
+waiting, length and always accepting were 225k, 275k
+and 350k respectively. None separated from prediction.
+The fresh comparisons gave the same affordable choices
+for medians and for every repeat.
+
+At a fixed 200k, the error rule saves 6.38% CPU and
+3.92% elapsed against the fresh end-only fit. The
+deployment saving would repay the extra fit in
+1.0–1.9% of a deployment on CPU and 8.2–14.4% on
+elapsed, assuming linear reuse at the measured mix.
+**If used twice**, projected savings grow to 8.67%
+and 6.22% on the whole job, holding the training
+bill fixed. These are projections on already screened
+training groups. The single-job threshold failed on
+both solve gain and elapsed saving. Keep this as a
+candidate for repeated inference, with a short-program
+control. No dev or test.
+`d28ae-frozen.json`, `d28ae-results.json`, `d28ae.log`,
+`launch/d28aefit.py`, `launch/d28aegrid.py` and
+`launch/plot-live-decisions.py`. 2026-12-29 Pacific.

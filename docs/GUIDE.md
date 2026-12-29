@@ -1566,6 +1566,7 @@ for a historical replay.
 | [Early exits in practice](../hypotheses/traced-when-to-stop-practice.md#verification-rescued-every-displaced-practice-solution) | `d28y-results.json`, `d28z-pilot.json`, `d28z-frozen.json`, `d28z-results.json` | `d28ygrid.py`, `d28zfix.py`, `d28zentry.py`, `nativez.py` |
 | [Feedback on a rejected shortcut](../hypotheses/traced-feedback-and-discovery.md#counterexamples-improve-retries-without-improving-transfer) | `d28aa-results.json` | `d28aagrid.py`, `d28aaentry.py` |
 | [Learning when to accept an early solution](../hypotheses/traced-pricing-answers.md#predicting-mistakes-keeps-the-solve-rate-in-replay) | `d28ab-results.json` | `d28abgrid.py`, `d28abentry.py`, `nativez.py` |
+| [Checking the first answer on arrival](../hypotheses/traced-pricing-answers.md#live-acceptance-with-a-cutoff-learned-on-training-proposals) | `d28ac-pilot.json`, `d28ad-results.json`, `d28ae-results.json` | `d28acrule.py`, `d28acentry.py`, `d28acgrid.py`, `d28adfix.py`, `d28aefit.py`, `d28aegrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

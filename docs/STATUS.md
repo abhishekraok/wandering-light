@@ -188,8 +188,14 @@ later problems plain retries, random feedback and
 counterexamples all led to 76.33%. [Predicting
 mistakes during deployment](../hypotheses/traced-pricing-answers.md#predicting-mistakes-keeps-the-solve-rate-in-replay)
 preserved 76.42% with 22.72% fewer attempts in
-replay. Charge for fitting the predictor and use
-an acceptance threshold learned in practice.
+replay. [With a cutoff learned in practice](../hypotheses/traced-pricing-answers.md#sharing-the-fit-buys-more-search-by-a-narrow-margin),
+deployment alone saved 13.82% CPU and 13.07% elapsed
+at 200k. With training included, 250k reached 76.62%
+against 76.42% for waiting. The 0.195-point gain fell
+short of the 0.20 target and 250k exceeded the faster
+reference's elapsed time by 0.86%. For repeated use,
+compare to preferring short answers and accepting
+all with extra search. For a single job keep waiting.
 
 **Keep the learned prices as the control.** On
 [training tune](../hypotheses/traced-pricing-by-intervention.md#the-original-prices-already-separate-useful-functions-on-tune),
