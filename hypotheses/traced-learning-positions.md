@@ -616,3 +616,129 @@ Join the programs by a map.
   copies to investigate a new decomposition.
   No task grades, dev or test. Prefix `d28fy`.
   2026-12-29 Pacific.
+
+## Separating movement and computation recovers more code
+
+![Recovery and cost of new programs on unfamiliar inputs](../reports/learning-value-20261221/distilling-position-rules.png)
+
+**The decomposition helps search. The emitted
+programs can take much more work to run.** At
+100k attempts on eligible later programs, exact
+recovery rose from 50.00% to 83.33%. The recovered
+code was 10.02% shorter than what it replaced
+and used **300.55% more** interpreter fuel.
+These are new implementations of programs
+discovered by search. No original synthesis
+grades entered the experiment.
+
+| Collection | Eligible | Search limit | Direct | Map or reverse map | Factored | Factored over all teachers | Fuel change on exact replacements |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Earlier | 26.92% | 25k | 83.33% | 73.81% | 97.62% | 26.28% | +239.95% |
+| Earlier | 26.92% | 100k | 90.48% | 73.81% | 97.62% | 26.28% | +377.51% |
+| Later | 21.05% | 25k | 16.67% | 25.00% | 41.67% | 8.77% | −11.70% |
+| Later | 21.05% | 100k | 50.00% | 33.33% | 83.33% | 17.54% | +300.55% |
+
+* Require a valid loop with one unary function
+  and no inserted constants. The direct, map
+  and factored columns use this eligible set.
+  Among all teachers the direct 100k yields
+  were 24.36% and 10.53%. The biggest exclusion
+  was a response length that changed on equal
+  length probes, 33.33% in each collection.
+  The map control uses just scalar search and
+  either direction. Direct first, then the
+  factored route with a fresh allowance,
+  matched the factored recovery in every cell.
+* The factored route can learn to drop the first
+  item, then subtract each remaining item from
+  an indicator of whether it is even. Direct
+  search never found this within either limit.
+  This accounts for 8.33 points of recovery
+  on the small eligible later set. Taking the
+  first five items and incrementing them also
+  needed both parts at 25k on the earlier set.
+  At 100k all gains on that set were available
+  by learning a scalar operation alone.
+* All originals returned every checked answer.
+  On familiar integers both short and long
+  checks matched for 100% of the earlier
+  eligible programs under factored search.
+  New integers exposed an ambiguity. Floor
+  division by 7 and by 100 agree on integers
+  from −6 to 6. The recovered program divided
+  by 7. This failure affected 2.38% of the
+  eligible earlier programs at both caps,
+  for direct search too. There were no other
+  mismatches or execution failures among
+  proposed replacements.
+* At 100k only 17.07% and 30.00% of exact
+  factored replacements used less fuel.
+  For example, bitwise exclusive or with
+  one replaced a few parity operations.
+  Expanding that single call into the target
+  language cost over thirty times as much on
+  the earlier program. Of cases where the
+  fast interpreter declined and the factored
+  replacement passed every full check, it
+  could execute the new program on 63.64%
+  and 42.86%. Across all eligible refusals
+  these become 63.64% and 33.33%.
+* Held out lengths through 64 and new integers
+  extending to ±100. Checked synthetic reversal,
+  transformation, truncation and rejection.
+  The calls share a search limit. Discovery and
+  checks are extra, so these results establish
+  no end-to-end speedup. Registration
+  `87f217c2`. See `d28fy-frozen.json`,
+  `d28fy-results.json`, `launch/d28fyfit.py`
+  and `launch/d28fyscore.py`. 2026-12-29 Pacific.
+
+## Before charging alternatives for actual execution
+
+A teaching program is available. It can answer
+extra questions and show how much computation
+the current implementation needs. Compare
+replacing a program on the basis of measured
+cost with searching for less expensive programs
+in the first place. The [earlier speed
+prior](traced-regularizing-by-computation.md)
+tried to choose between ambiguous solutions
+without being able to check extra answers.
+
+* Use the same factored method and eligible
+  teachers. Reproduce the 25k and 100k
+  choices. Compare original search prices with
+  prices proportional to the log of expanded
+  instruction length and the log of measured
+  interpreter work on a shared set of short
+  inputs, using the same transform for both.
+  Measure entire operations, including expanded
+  quotations. Use no code from an original
+  teacher in the search prices.
+* After each search consider the factored
+  candidate alone. Try a new check against
+  the teacher on mixed inputs with values to
+  ±23 and lengths through 12, together with
+  the original checks. Retain the teacher on
+  a failure. Compare always using the candidate
+  after agreement, requiring at least 10% less
+  code and requiring at least 10% less fuel on
+  these new checks. Keep a control with the
+  same fuel test on short inputs only.
+* Freeze before testing the same functions on
+  fresh sequences with new symbols extending
+  beyond ±100, including negatives, and lengths
+  through 64. Measure all replaced programs and
+  overall cost across **all eligible** programs
+  including unchanged ones. First require exact
+  agreement everywhere. Expect checking fuel
+  to avoid the regressions and save at least
+  10% on both collections. Credit changing
+  search prices only for at least three more
+  points of fuel saved on one with no loss
+  beyond a point on the other. Measure code
+  length, fallback and fast refusals separately.
+  Any savings concern execution after teaching.
+  Require a separate paid test before a timing
+  claim. Prefix `d28fz`. No dev or test.
+  2026-12-29 Pacific.
