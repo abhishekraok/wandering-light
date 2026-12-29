@@ -259,3 +259,64 @@ shell wrapper existed. It was repeated before
 timing. See `d28aqpre.log`, `d28aqprecheck-inspect.json`,
 `d28aq-results.json`, `d28aq.log`, `launch/d28aqgrid.py`
 and `launch/d28aqentry.py`. 2026-12-29 Pacific.
+
+## Before learning a limit on repeated work inside one operation
+
+The [earlier limits](traced-open-search.md#learn-how-much-computation-to-give-a-candidate)
+assigned a maximum cost to each named operation.
+A call on a larger input may need more work.
+The [size study](traced-learning-space-bounds.md)
+changed which values could be expanded.
+Can we learn how much **extra** execution to
+allow inside a proposed operation, for this
+request, with one parameter? Preserve prices.
+A call that exceeds the allowance is a failed
+proposal. This can change subsequent search.
+The submitted program must pass ordinary
+verification as before.
+
+* Use verified 100k one-pass practice, with
+  selective verification, PCG and 96 learned
+  functions. Recover the compressed expressions,
+  including their calls to new functions. For
+  each task measure the maximum over calls and
+  displayed rows of fuel beyond the expanded
+  instruction count of that operation. Divide
+  by the largest size of a visible input item
+  or target on the task. Count a list root and
+  all descendants, an integer as one. Use the
+  upper 99th percentile across practice requests.
+* In deployment allow the original instruction
+  count plus that learned rate times the new
+  request's scale, rounded up, up to the usual
+  2,048 per call. Compare twice the rate,
+  the 95th percentile, the absolute excess
+  quantile at 99% without rescaling, fixed
+  total limits 128, 256 and 512, the same code
+  disabled and unmodified search. No limit on
+  the full submission beyond normal grading.
+  Check independent replay of practice and
+  parity of the disabled path on search.
+* Use training tune, 100k and 10k deployment,
+  10% joins with delayed execution, three
+  rotations of separate warm processes.
+  Check paths against the original when
+  disabled and independently regrade all
+  submissions. Compare the ratios of medians
+  for deployment including setup and grading.
+  No practice savings assumed. Keep learning
+  time separate in this screen.
+* Expect at least 10% less CPU and elapsed
+  at 100k, with at most 0.35 points lost
+  overall at either budget and at most one
+  point lost on 4+ at 100k. Take a passing
+  rule to independent fits excluding the
+  scored generators, favoring lower CPU then
+  simplicity within 3% of the best. Compare
+  to the best admissible fixed rule before
+  crediting adaptation. Require covered cost
+  including learning and independent checks
+  on excluded training sources before dev.
+  No locked test. Prefix `d28gf` under
+  `checkpoints/learning-value-20261221/`.
+  2026-12-29 Pacific.
