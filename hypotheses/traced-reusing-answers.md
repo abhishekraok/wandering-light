@@ -889,3 +889,51 @@ columns can be accidental.
   a positive paired lower 95% bound by source.
   Keep this on training only. No dev or test.
   Prefix `d28gb`. 2026-12-29 Pacific.
+
+## Matching fewer columns adds little on excluded sources
+
+![When a function can be carried between different tables](../reports/learning-value-20261221/transferring-columns.png)
+
+**Stop before timing the broader matcher.**
+The new matches gave the earlier-donor rule
+a gain of 0.15 points [−0.05, 0.38] over
+sharing within identical tables. Even a
+perfect choice of whether and how to use
+the new matches could add only 0.44 points.
+They offered no correct answer to a question
+previously left blank.
+
+| Permitted new bindings | Solved | 4+ | Wrong | New option | Extra opportunity |
+|---|---:|---:|---:|---:|---:|
+| None, exact table control | 77.11% | 64.47% | 17.24% | — | — |
+| Match all arguments | 77.06% | 64.47% | 17.29% | 1.36% | 0.00% |
+| Also ignore unread arguments | 77.25% | 64.75% | 17.10% | 5.55% | 0.44% |
+| Only direct reuse | 77.11% | 64.47% | 17.24% | 0.15% | 0.00% |
+| Require another operation | 77.25% | 64.75% | 17.10% | 5.46% | 0.44% |
+| Require every donor row | 77.11% | 64.47% | 17.24% | 1.36% | 0.15% |
+
+* A different table offered a compatible
+  program on 30.49% of requests, including
+  7.26% still unsolved. A match across source
+  programs was available on 30.39%. The
+  unrestricted mapping changed the answer
+  choice on 1.41%. A donor crossed sources
+  on 1.17% of all requests that way. Correct
+  replacements accounted for 0.19% and lost
+  correct answers for 0.05%, with rounding.
+  Every gain used fewer than all donor rows,
+  dropped an unread argument and required
+  another operation.
+* Required that rebuilding the expression from
+  its input reads and operations exactly recovered
+  the submitted program before removing unused
+  arguments. Supplied zeros at their stack slots.
+  Replayed the donor and each complete candidate
+  on the displayed table. Reproduced all choices
+  of the earlier-donor control. Intervals pair by
+  generating program. This is a batch diagnostic
+  with search and matching costs omitted.
+* Registration `9dc1f8c4`. See `d28gb-frozen.json`,
+  `d28gb-checked.json`, `d28gb-results.json`,
+  `launch/d28gbmap.py` and `launch/d28gbgrid.py`.
+  2026-12-29 Pacific.
