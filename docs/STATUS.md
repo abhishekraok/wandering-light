@@ -245,13 +245,19 @@ calls and include simple inputs in future checks.
 [Varying constants together](../hypotheses/traced-learning-rewrites.md#varying-the-numbers-recovers-a-family-of-shortcuts)
 recovered a family of arithmetic shortcuts. Tying
 or shifting constants explained all the transfers.
-[Test combining the parameters of successive calls](../hypotheses/traced-learning-rewrites.md#before-asking-which-parameterized-calls-can-collapse-into-one).
+[Combining the parameters of successive calls](../hypotheses/traced-learning-rewrites.md#learning-how-successive-filters-combine)
+added 4.80 points on lists over simple controls.
+The rules had 88.64% precision under resource
+limits. Keep proposed shortcuts out of deployment.
 
-**Try a cheaper fit of the same model.**
+**Check the cost of the new fit in the full job.**
 [Using counts to set the size of an update](../hypotheses/traced-fitting-search-prices.md#counting-each-action-makes-a-difference-to-the-optimizer)
 matched 99.971% of converged prices at 40 steps
-and 100.00% at 80. Check cost and actual decisions
-before changing the recipe.
+and 100.00% at 80. [At 40 steps](../hypotheses/traced-fitting-search-prices.md#the-quicker-fit-preserved-every-submitted-program)
+cold fitting saved 70.95% CPU and 70.84% elapsed
+with identical submissions on excluded sources.
+[Check the public command](../hypotheses/traced-fitting-search-prices.md#before-running-the-public-optimizer-on-complete-jobs)
+on fresh practice and deployment timings.
 
 **Keep the learned prices as the control.** On
 [training tune](../hypotheses/traced-pricing-by-intervention.md#the-original-prices-already-separate-useful-functions-on-tune),

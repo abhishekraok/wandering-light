@@ -160,3 +160,86 @@ a runtime. Distinguish the two sources of savings.
   fresh complete jobs before deployment guidance.
   No tune, dev or test. Prefix `d28av`.
   2026-12-29 Pacific.
+
+## The quicker fit preserved every submitted program
+
+![Cost and accuracy of alternative fits](../reports/learning-value-20261221/time-to-fit-prices.png)
+
+Using the starting policy's curvature for 40 steps
+saved **58.68% CPU and 58.72% elapsed** on prepared
+matrices. From a fresh process through writing the
+model it saved **70.95% and 70.84%**. Each optimizer
+paid for its own initialization and preconditioning.
+The faster fit submitted exactly the same programs
+as PyTorch, with some differences in work. At 80
+steps all non-time deployment fields matched.
+
+| Fit | CPU saved, optimize | CPU saved, cold | Same program | Solve | 4+ | Wrong |
+|---|---:|---:|---:|---:|---:|---:|
+| PyTorch L-BFGS | — | — | 100.00% | 76.42% | 62.92% | 18.07% |
+| Initial curvature, 40 | 58.68% | 70.95% | 100.00% | 76.42% | 62.92% | 18.07% |
+| Initial curvature, 80 | 19.42% | 59.77% | 100.00% | 76.42% | 62.92% | 18.07% |
+| Unscaled, 40 | 61.02% | 71.71% | 99.95% | 76.47% | 63.06% | 18.02% |
+| Stream, 40 | 70.86% | 74.15% | 95.66% | 76.23% | 62.36% | 18.12% |
+
+Matching includes shared abstentions. Same excluded
+sources and 200k search as before. No evidence
+for more solves from better conditioning. Unscaled
+steps were also fast, and the stream fit was cheapest.
+The strongest result for the counts is reproducing
+the old policy to higher precision at similar cost.
+
+Weights repeated and matched the isolated fits,
+and the original solver and all grades replayed.
+The 40-step method saved 70.7–71.2% cold CPU across
+orders. Combining those fits with archived 100k
+practice and a single deployment timing per fold
+suggests 3.71% CPU and 19.47% elapsed savings in
+the whole job. That estimate needs fresh timing.
+Take the 40-step version forward. `d28av-results.json`,
+`d28av.log`, `launch/d28aventry.py`, `launch/d28avgrid.py`
+and `launch/d28auopt.py`. 2026-12-29 Pacific.
+
+## Before running the public optimizer on complete jobs
+
+Implement the selected 40 steps as an opt-in
+`--optimizer pcg` for the ordinary offline price
+command. Check the default fit against the archived
+PyTorch models and the new fit against the research
+implementation. Test rank-deficient inputs,
+near-empty classes and the preconditioner separately.
+
+* Use the [public short recipe](traced-selective-verification.md#a-shorter-dev-job-improves-from-6350-to-6583)
+  with 100k practice, selective verification, 96
+  functions, both scheduling options and end-only
+  answers. No early checks. Run each practice anew
+  on every training complement in three orders.
+  Charge the same practice once to both alternatives.
+  Include the entire fit in its own fresh process
+  and one deployment including ordinary grading.
+  Use warm builds. Independently replay grades and
+  check repeat parity. Compare the medians of the
+  summed CPU and elapsed times across orders.
+* Primary comparison at 100k deployment for both.
+  Predict at least 2% job CPU and 10% elapsed savings
+  with the same solutions. Run the new fit at 110k,
+  125k, 150k, 175k and 200k then double as needed.
+  Stop at the first limit covering both reference
+  medians. Freeze the affordable limits before
+  scoring any differences. Use the largest contiguous
+  increase fitting each order and both medians as
+  the primary reinvestment. Give the median-only
+  limit too. Pair by generating source, grouping
+  all repetitions. This is a test of replacing one
+  part of a particular learning system.
+* For dev first require the savings above, cheaper
+  overall on both clocks in every order, lower 95%
+  bounds above −0.25 points on solves and −0.50
+  points on 4+, at most 0.25 more wrong. Then
+  repeat on full practice and previously used dev,
+  with the same rules. Also test the public 400k
+  deployment for price transfer and time savings
+  at fixed attempts. Only claim more solves for a
+  positive paired lower bound at covered cost with
+  no 4+ loss. No tune or locked test. Prefix `d28aw`
+  for the training folds. 2026-12-29 Pacific.

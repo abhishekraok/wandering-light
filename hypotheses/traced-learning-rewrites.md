@@ -399,3 +399,56 @@ of the individual operations.
   Otherwise inspect counterexamples before going
   further. No tune, dev or test. Evidence prefix
   `d28at`. 2026-12-29 Pacific.
+
+## Learning how successive filters combine
+
+![Combining the parameters of two operations](../reports/learning-value-20261221/combining-parameters.png)
+
+The learner discovered that two lower-bound filters
+can share one pass with the maximum of the bounds.
+Taking a prefix twice needs the minimum. Multiplying
+each element twice needs the product. Those are
+consequences of running the operations. There was no
+table of how to combine them. The list gain beyond
+the controls was **4.80 points**, with **88.64%**
+precision. Both fell just short. On scalar problems
+the controls covered every success.
+
+| Parameter choice | Confirmed, integers | Confirmed, lists | List precision | Confirmed and total on lists |
+|---|---:|---:|---:|---:|
+| Constant or projection | 0.00% | 0.00% | — | 0.00% |
+| Affine shift | 15.19% | 9.59% | 65.00% | 5.54% |
+| Copy a participating action | 6.96% | 0.00% | — | 0.00% |
+| Search for an integer action | 13.92% | 14.39% | 88.64% | 9.96% |
+| Union | 18.99% | 14.39% | 72.22% | 9.96% |
+
+Coverage counts operation triples with a match at
+the original settings. Precision divides confirmed
+triples by proposed ones. The union credits any
+surviving option. Total means neither calculation
+failed on either panel. Among the learned rules
+the projection and shift controls could not
+reproduce, taking the greatest common divisor
+combined successive tests for which numbers divide
+a given parameter. This rule was partial.
+
+**The first counterexamples were resource limits.**
+Replayed the first mismatch of each failed prediction
+just to diagnose the cause. For 80.00% of failed
+learned rules a call collecting indices had run
+out of fuel. Increasing the per-call limit restored
+agreement on those examples. The rest involved an
+intermediate power larger than a signed machine
+integer. With ordinary Python values and fuel,
+100.00% of those examples agreed. All the first
+mismatches for the affine rules also disappeared.
+The two machines agreed on every bounded check.
+Replaying only the first mismatch cannot establish
+the rules under different limits. Keep the original
+scores and stop before testing speed on repeated calls.
+
+The capped service completed despite a terminal
+disconnect. See `d28at-fit.json`, `d28at-results.json`,
+`d28at.log`, `study-d28at.log`, `launch/d28atgrid.py`,
+`d28atdiag-results.json` and `launch/d28atdiag.py`.
+2026-12-29 Pacific.
