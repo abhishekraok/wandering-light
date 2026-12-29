@@ -1860,6 +1860,7 @@ for a historical replay.
 | [Measuring candidate implementations](../hypotheses/traced-learning-positions.md#a-cost-check-removes-the-expensive-replacements) | `d28fz-frozen.json`, `d28fz-results.json` | `d28fzfit.py`, `d28fzscore.py` |
 | [Transferring calls across tables](../hypotheses/traced-reusing-answers.md#matching-fewer-columns-adds-little-on-excluded-sources) | `d28gb-frozen.json`, `d28gb-checked.json`, `d28gb-results.json` | `d28gbgrid.py`, `d28gbmap.py` |
 | [Paying for executable replacements](../hypotheses/traced-learning-positions.md#faster-emitted-programs-do-not-pay-for-discovery) | `d28ga-results.json`, `d28ga.log` | `d28gagrid.py`, `d28gacell.py`, `d28gabank.py`, `d28gasrc.cpp` |
+| [Scoring both sides of an intermediate value](../hypotheses/traced-explaining-intermediates.md#scoring-each-part-separately-changes-the-answer-more-often-than-the-outcome) | `d28gc-results.json` | `d28gcgrid.py`, `d28gcscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
