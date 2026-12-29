@@ -581,3 +581,27 @@ and no additional queries. Recheck the product
 proofs. Keep the early cost screen separate if
 it would complicate the learner. No timing claim,
 dev or test. Prefix `d28ho`. 2026-12-29 Pacific.
+
+## The public learner reproduces the machines
+
+[Run the example](../docs/GUIDE.md#learn-a-state-from-changes-in-an-answer).
+The [Python implementation](../experiments/traced_fragments/edit_state.py)
+reproduced **100.00%** of the decisions,
+questions and tables on all draws. It learned
+on newer stack and Python numeric programs
+with varied checks. Both text inventories
+also used a repeated symbol before each
+distinguishing suffix. Coverage on newer
+programs remained 23.20%, 11.67% and 13.89%
+respectively. Repeated the arithmetic and
+text specification checks. No time or
+generality claim for the new interface.
+
+The public learner leaves out the preliminary
+cost screen. Its limits apply to each direction.
+[Tests](../tests/test_traced_edit_state.py)
+cover delayed effects, observation reuse across
+directions, unknown symbols, missing responses,
+budget limits and failed deletions. Registration
+`5bb03d75`, `d28ho-results.json`,
+`launch/d28hogrid.py`. 2026-12-29 Pacific.

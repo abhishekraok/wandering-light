@@ -1589,6 +1589,57 @@ the original procedure still matters. A successful
 edit does not check integrality at intermediate
 positions of the edited input.
 
+#### Learn a state from changes in an answer
+
+The [edit learner](../experiments/traced_fragments/edit_state.py)
+asks an existing function about short sequences.
+It keeps the current answer and a state that
+tells it how to change the answer after each
+new item. Run from the `wandering-light` root.
+
+```bash
+uv run python - <<'PY'
+from experiments.traced_fragments.edit_state import learn_edits
+
+def teacher(words):
+    return [sum(abs(x) for x in word) // 2 for word in words]
+
+machine = learn_edits(teacher, range(-3, 4), [(0, 1), (1, 1), (-2, 1, 3)])
+assert machine is not None
+print(machine.run((1, -2, 3, 1)))
+even = machine.start(0)
+odd = machine.start(1)
+assert even[0] == odd[0] == 0
+print(machine.step(even, 1)[0], machine.step(odd, 1)[0])
+PY
+```
+
+This prints `(0, 1, 3, 3)` and `0 1`. The
+states track the parity lost by the division.
+`start` and `step` return the answer and state
+index together. Keep both. The machine has
+no need for the earlier inputs. `run` collects
+the prefix answers for you.
+
+* The callback receives a list of symbol tuples.
+  Return integers for arithmetic updates, or
+  tuples of hashable items for edits at either
+  end. Supply the alphabet and check words.
+  A failed check can trigger further questions
+  and a new state. `repeat=True` also checks each
+  doubled symbol followed by learned suffixes.
+* `limit` bounds the states. `max_queries` bounds
+  distinct questions per direction. Learning
+  returns `None` if an answer is missing or
+  neither direction fits within the limits.
+  An unseen symbol or an inapplicable deletion
+  makes the learned update return `None`.
+* Check performance and accuracy on independent
+  streams. [Finite tests missed a switch](../hypotheses/traced-learning-changes-of-state.md#a-test-after-repetition-reveals-the-missing-state)
+  and a teacher can stop answering on long
+  inputs. The time measurements used a separate
+  research implementation.
+
 #### Resume the traced learning experiments
 
 The [future work list](STATUS.md#future-work) links the predictions
@@ -1934,6 +1985,7 @@ for a historical replay.
 | [Certify when a state budget is too small](../hypotheses/traced-learning-changes-of-state.md#the-smaller-problem-can-certify-that-learning-will-fail) | `d28hl-frozen.json`, `d28hl-results.json` | `d28hlgrid.py`, `d28hlcert.py` |
 | [Time the proof on a small alphabet](../hypotheses/traced-learning-changes-of-state.md#a-small-alphabet-halves-discovery-time) | `d28hm-results.json` | `d28hmgrid.py`, `d28hmcell.py` |
 | [Repeat an input before a test](../hypotheses/traced-learning-changes-of-state.md#a-test-after-repetition-reveals-the-missing-state) | `d28hn-results.json`, `d28hn-diagnosis.json` | `d28hngrid.py`, `d28hndiag.py` |
+| [Replay the public edit learner](../hypotheses/traced-learning-changes-of-state.md#the-public-learner-reproduces-the-machines) | `d28ho-results.json` | `d28hogrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
