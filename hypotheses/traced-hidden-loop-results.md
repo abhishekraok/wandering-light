@@ -281,3 +281,56 @@ Keep the ordinary build and both clocks, including loading.
   threshold, 4+ and wrong checks. An advance still needs
   confirmation on untouched source groups for the trained
   policy. No dev or test. Prefix `d28i`. 2026-12-28 Pacific.
+
+## Removing the extra load clears the small screen
+
+**Repeat on excluded sources.** With one shared binding the
+primary 10k search including fallback cost 5.34 CPU and
+1.059 elapsed seconds. Ordinary 15k cost 5.56 and 1.075,
+the first covering control. Solve rose from 72.51% to 73.54%,
++1.03 points [−0.69, 2.87]. Length 4+ gained 3.54 points
+and wrong fell from 16.84% to 15.81%. The same answer and
+timing decision hold for reuse with the original order.
+The paired intervals still include losses.
+
+Remembering the surviving readouts saved 10.18% CPU and
+6.97% elapsed compared with screening in that same cheaper
+operand order, preserving all programs. Screening alone
+was covered at 22.5k, +0.69 points [−1.13, 2.65]. Eager
+was covered at 40k, −0.69 [−2.63, 1.24]. Replays and grades
+agreed. With the order fixed the change of binding preserved
+all execution counts. The small elapsed margin and the many
+methods already tried on tune motivate the separate check.
+See `d28i-results.json` and
+`launch/{d28icc.cpp,d28ientry.py,d28igrid.py}`.
+
+## Before measuring the gain on excluded sources
+
+* Keep the original learned policy and 10k attempts. Evaluate
+  each source fold with the corresponding frozen verified
+  `tlv0` learner trained on its complement. This is the first
+  evaluation of this fallback on those requests. The controls
+  have the same practice, vocabulary, prices and scheduler.
+  Compare ordinary search with the combined fallback, remembering
+  surviving continuations and trying the cheaper operands first.
+  Also run the identical fallback in that order without reuse,
+  and with reuse in the original order. All must return identical
+  programs at fixed attempts, preserve every answer previously
+  returned, and agree with independent regrading. This is a
+  deployment contrast with the same training bill.
+* Use the same extra budgets as the last tune experiment until
+  the ordinary learner covers each variant. Take medians of sums
+  across folds in rotated order and pair the decisions by source
+  solution. Primary contrast is the smaller-operand order with
+  reuse against the first ordinary search covering both clocks.
+  Report the 95% paired interval, 4+, wrong, the sources of
+  additional solves and the cost of each fallback. Also compare
+  solving longer without the additional grammar and how much
+  work is shared. Check the margins for coverage across repeats.
+* Expect a smaller gain than tune. Require at least 0.20 points,
+  a positive paired lower bound, nonnegative 4+ change, and
+  no more than 0.50 points extra wrong to consider a dev run.
+  If the primary is inconclusive, characterize the cost of
+  disagreement and transfer before changing the rule. A faster
+  fallback is insufficient on its own. Prefix `d28j`.
+  2026-12-28 Pacific.
