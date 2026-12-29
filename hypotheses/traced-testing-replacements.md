@@ -531,3 +531,99 @@ being replaceable.
   equivalence. Evidence under `d28er` in
   `checkpoints/learning-value-20261221/`.
   2026-12-29 Pacific.
+
+## New programs allow fewer replacements
+
+![Learning from deeper and retried searches](../reports/learning-value-20261221/replace-new-programs.png)
+
+**Time the simple learner on new numeric and
+stack programs.** On stack programs the share
+of verified replacements fell from 38.57% to
+18.40%. On Python numbers it fell from 22.96%
+to 16.67%. Text fell from 35.12% to 8.33%,
+below the threshold. This is a harder population
+by construction. It excludes previous behavior.
+
+| Surviving share of distinct candidate programs | Text | Numbers | Stack |
+|---|---:|---:|---:|
+| New code | 19.65% | 25.00% | 62.92% |
+| Enough complete streams | 19.65% | 25.00% | 55.36% |
+| Some variation | 17.89% | 20.48% | 54.31% |
+| New answers on the narrow panel | 12.32% | 16.49% | 25.31% |
+| First representative per response | 10.56% | 15.96% | 21.97% |
+
+Programs came from practice and deployment on
+training sources and from both Python streams as
+planned. Kept earlier syntactic forms and responses
+out, including raw programs before the old inventory
+was filtered. Selected in lexical order on program
+text within a domain. The learner then saw only
+responses on a wider alphabet. No access to the
+original grades during selection or identification.
+
+| Test | Text coverage | Numeric coverage | Stack coverage | Worst precision on stack |
+|---|---:|---:|---:|---:|
+| Repeat unusual items | 8.33% | 16.67% | 18.40% | 100.00% |
+| Contrast and repeat | 8.33% | 16.67% | 18.40% | 100.00% |
+| Separate possible rules | 8.33% | 16.67% | 18.40% | 92.00% |
+| Separate and repeat | 8.33% | 16.67% | 18.40% | 100.00% |
+
+* These are verified replacements through length
+  32 with the simple catalogue. Text and numbers
+  reached 100.00% precision on every draw. The
+  larger catalogue gave 13.89%, 20.00% and 18.40%
+  coverage for each test with the same precision
+  profile. Keeping the original selection, the
+  simple contrast and repeat learner used 2.28%,
+  1.72% and 1.93% of the complete singleton and
+  pair table respectively. Checked every paid
+  prediction, every ordered pair and independent
+  panels with random, repeated and alternating
+  sequences. Using a cache between methods during
+  this diagnostic has no bearing on the timed test.
+* A separator alone missed a count of copies of an
+  extreme value. Repeating −50 changed an answer
+  from 2 to 3. A priority rule could never do that.
+  Through 64, contrast and repetition kept 100.00%
+  precision on Python. Stack precision dropped to
+  95.65% and coverage to 17.60% entirely because
+  of missing teacher responses. The first failure
+  at length 62 used 2,070 fuel on the project
+  interpreter. The native teacher allows 2,048.
+  An initial replay check assumed equal availability.
+  Checked that assumption explicitly after it failed
+  and kept the refusal as a failure. No general
+  equivalence claim.
+* See `d28er-inventory.json`, `d28er-frozen.json`,
+  `d28er-results.json`, `d28erw-detail.json`,
+  `launch/d28ercollect.py`, `launch/d28ergrid.py`
+  and `launch/d28erfull.py` under the same checkpoint
+  directory. `launch/d28erconfirm.py` also confirmed
+  the same inventory after applying output type
+  checks to partial streams. 2026-12-29 Pacific.
+
+## Before timing the learner on new programs
+
+Keep the [earlier timing comparison](#before-timing-replacements-without-preselection)
+on the entire new population in each eligible
+domain. Use the simple catalogue with ordered
+contrast then repetitions against batched direct
+execution. Compare fresh workers in alternating
+order. Verify each identification against the
+frozen draw, including a fresh shuffle from the
+transfer study. Do not drop any unavailable
+answers. Use fresh width 16 streams with the same
+alphabet and batch sizes. Include every discovery,
+validation, fallback, conversion and returned
+value, excluding startup, caller input creation
+and independent checking.
+
+Expect the stack prefix job to retain 10% savings
+in median CPU and elapsed over four rotations.
+Require this on both clocks and exact output
+agreement for any claim. Report numeric lists,
+final-only jobs, the shorter workload and direct
+cost share again. If savings vanish, distinguish
+fewer eligible programs from those programs being
+cheaper in the first place. No dev or test.
+Prefix `d28ev`, 2026-12-29 Pacific.

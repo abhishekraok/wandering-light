@@ -1814,6 +1814,7 @@ for a historical replay.
 | [Learn a sequence from preceding outputs](../hypotheses/traced-learning-a-recurrence.md#extra-answers-ignored-the-previous-state) | `d28eq-frozen.json`, `d28eq-results.json`, `d28eq-where.json` | `d28eqloop.py`, `d28eqgrid.py`, `d28eqwhy.py` |
 | [Reserve 10% for an inferred question](../hypotheses/traced-solving-inferred-questions.md#a-small-reserve-pays-on-excluded-sources) | `d28es-screen.json`, `d28et-results.json`, `d28eta-sensitivity.json` | `d28esgrid.py`, `d28etgrid.py`, `d28etaudit.py` at `1a0a117c` |
 | [Indexed reserve on dev](../hypotheses/traced-solving-inferred-questions.md#the-dev-gain-from-a-second-question-is-uncertain) | `d28euc-checked.json`, `d28eu-results.json` | `d28eucheck.py`, `d28eugrid.py` |
+| [Identifying replacements on new programs](../hypotheses/traced-testing-replacements.md#new-programs-allow-fewer-replacements) | `d28er-inventory.json`, `d28er-results.json`, `d28erw-detail.json` | `d28ercollect.py`, `d28ergrid.py`, `d28erfull.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
