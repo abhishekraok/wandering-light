@@ -74,3 +74,106 @@ and [fitting one output](traced-finding-an-output-transformation.md).
   Prefix `d28gp` in the main checkout's
   `checkpoints/learning-value-20261221/`.
   2026-12-29 Pacific.
+
+## A learner can reconstruct two fifths of the incoming functions
+
+![Generated tests of reconstruction from earlier functions](../reports/learning-value-20261221/keeping-functions.png)
+
+**Earlier inventions explained an additional
+5.90% of the incoming functions.** The original
+operations and raw inputs explained 34.72%.
+Together they explained 40.63%, with all proposed
+replacements passing both fresh panels. The
+result ranged from 37.50% to 42.71% across the
+libraries. Teaching short functions first gave
+40.97%, random order gave 40.28%. The stricter
+same-signature test passes the screen.
+
+* For example, the learner explained the sum
+  of the odd entries as the total minus a
+  **learned** sum of even entries. Elsewhere
+  it predicted a quotient from the argument
+  and an old remainder, and the remainder
+  from the quotient in another library.
+  A recovered function could not become a
+  building block for the next one.
+* An alias alone reached 1.74%. Allowing an
+  offset and scale reached 29.51%. Allowing
+  pairs as well reached 40.63%. Of all incoming
+  functions, 27.78% took a single feature and
+  12.85% took a pair in that last experiment.
+  The active memories differ because each
+  learner retains only what it failed to explain.
+  98.96% had enough evidence to try.
+* Reassigning arguments raised confirmed
+  coverage to 47.57%, compared with 41.67%
+  from fixed operations and 5.21% with
+  aliases alone. Precision fell to 97.16%.
+  Each error changed whether the computation
+  was defined, for example by evaluating a
+  quotient on a zero denominator. Wider
+  random inputs caught none of these errors.
+  Fresh draws in the original range caught
+  all observed errors. The independent
+  interpreter agreed on every accepted recipe
+  including undefined results. Finite panels
+  cannot establish equivalence.
+* **Cost matters.** Replacing every strict
+  match raised the expanded mark-28 token
+  count by 38.03% on replaced functions and
+  5.40% across the whole library. Only 2.78%
+  of all functions got shorter. Keeping only
+  those replacements would save 0.37% of all
+  body tokens, with 0.00% of the functions
+  both shorter and dependent on an invention.
+  These are lengths of executable bodies,
+  excluding metadata, discovery and any
+  effect on the number or cost of calls.
+* Registration `21b8a68a`. See `d28gp-frozen.json`,
+  `d28gp-grades.json`, `d28gp-results.json`,
+  `d28gp-sizes.json`, `launch/d28gprun.py`,
+  `launch/d28gprecipes.py`, `launch/d28gpfreeze.py`,
+  `launch/d28gpverify.py` and `launch/d28gpcost.py`.
+  No dev or locked test. 2026-12-29 Pacific.
+
+## Before removing predictable calls from the menu
+
+If a new function is easy to reconstruct, can
+the solver get by without that shortcut? Try
+the direct intervention. Give the final fit a
+chance to recover answers, as in the
+[total cost comparison](traced-finding-an-output-transformation.md#learning-beats-spending-the-training-cost-on-search).
+
+* Use the **proposals** on the first panel in
+  the same-signature experiment. Remove the
+  corresponding names. Keep prices on every
+  remaining function exactly as before,
+  including normalization over the full set.
+  Leave training as it was. No substitution
+  at the point of the call. In particular,
+  the final fit cannot assemble an intermediate
+  step on demand. This measures the need for
+  instant access to the original operations.
+* On the training exclusions compare with the
+  full library, the same number of functions
+  retained from the top of the compression
+  ranking, and a shuffled decision within
+  signature and thirds of that ranking. Average
+  the shuffle over seeds 0 to 4. Also remove
+  **all** invented operations from search and
+  test the complementary set of just the
+  predictable ones. Check identical model
+  prices and regrade every answer.
+* Run at 100k with the 10% reserve and
+  `--affine`. Predict removing predictable
+  functions costs at most 0.25 points, loses
+  at most 0.50 on 4+, adds at most 0.25 wrong
+  and beats the average shuffle and the top
+  set by at least 0.25 points on solve. Report
+  95% intervals paired by source. Report where
+  removed names were used, what replaced them,
+  and how much code they represented. Consider
+  paying for selecting and refitting a smaller
+  library only if this screening comparison
+  passes. No timing claim, dev or locked test.
+  Prefix `d28gr`. 2026-12-29 Pacific.

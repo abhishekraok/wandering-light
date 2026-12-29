@@ -1891,6 +1891,7 @@ for a historical replay.
 | [Replay the public final fit](../hypotheses/traced-finding-an-output-transformation.md#public-replay-and-the-cost-of-five-percent-more-search) | `d28gm-results.json`, `d28gmx2-results.json` | `d28gmgrid.py`, `d28gmdiff.py` |
 | [Separate learning from the final formula](../hypotheses/traced-finding-an-output-transformation.md#most-early-gains-move-into-the-search-itself) | `d28gn-results.json` | `d28gnlive.py`, `d28gnscore.py` |
 | [More search in place of learning](../hypotheses/traced-finding-an-output-transformation.md#learning-beats-spending-the-training-cost-on-search) | `d28go-results.json` | `d28gogrid.py` |
+| [Explain new functions using earlier ones](../hypotheses/traced-keeping-new-functions.md#a-learner-can-reconstruct-two-fifths-of-the-incoming-functions) | `d28gp-results.json`, `d28gp-sizes.json` | `d28gprun.py`, `d28gpcost.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
