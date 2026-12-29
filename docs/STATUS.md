@@ -281,9 +281,13 @@ trailed the simpler ridge learner by 0.54 points.
 [Repeated updates](../hypotheses/traced-adapting-from-predictions.md#an-approximate-teacher-passes-its-mistakes-forward)
 pushed the probability gap from replay to 16.29%
 on shuffled sources and 22.76% when similar
-requests arrived together. [Try keeping a small
-memory of questions](../hypotheses/traced-adapting-from-predictions.md#before-adding-a-small-memory-of-questions).
-Keep checking whether solving improves.
+requests arrived together. [Keeping a small memory
+of questions](../hypotheses/traced-adapting-from-predictions.md#a-few-old-questions-reduce-drift)
+reduced those gaps to 12.80% and 15.69%. The
+extra memory was 24.88% of model size. [Check
+how this changes solves](../hypotheses/traced-adapting-from-predictions.md#before-solving-after-many-updates)
+against replay, ridge and a learner given the
+same memory plus the original labels.
 
 **Keep the learned prices as the control.** On
 [training tune](../hypotheses/traced-pricing-by-intervention.md#the-original-prices-already-separate-useful-functions-on-tune),

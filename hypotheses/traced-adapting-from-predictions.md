@@ -452,3 +452,97 @@ search for the price of practising on purpose.
   evidence about what to retain between updates.
   No dev, tune or test. Prefix `d28bc`.
   2026-12-29 Pacific.
+
+## A few old questions reduce drift
+
+![Remembering requests](../reports/learning-value-20261221/remember-earlier-questions.png)
+
+With **24.88%** additional numerical memory,
+estimate half the influence of past work from
+old questions and half from incoming ones.
+Relative to relying entirely on incoming requests
+this cut final divergence by **37.96%** on shuffled
+arrivals and **52.38%** when similar requests
+arrived together. Price disagreement fell by
+8.00 and 12.30 points. Divergence was lower on
+every paired history. This passes the comparison.
+
+| Using the small reservoir | Total variation, shuffled | Grouped | Price disagreement, shuffled | Grouped |
+|---|---:|---:|---:|---:|
+| Ordinary replay | 39.78% | 42.69% | 79.79% | 80.86% |
+| Replay scaled to old mass | 49.19% | 52.00% | 79.04% | 80.95% |
+| Match on old requests | 16.66% | 15.89% | 51.76% | 50.73% |
+| Match on incoming requests | 16.29% | 22.76% | 48.26% | 68.34% |
+| Match on both | 12.80% | 15.69% | 40.26% | 56.04% |
+
+**Where this breaks.** On grouped arrivals, using
+old requests alone produced better rounded prices
+than mixing, despite slightly worse probability
+estimates. With 74.65% extra memory, using old
+requests alone won clearly on both orders. It
+reached 9.88% and 9.02% total variation and
+31.02% and 29.94% price disagreement.
+
+The label storage saving by itself is tiny. Full
+replay adds 464.02% of model size by the end of
+the stream. The action IDs and offsets for the
+small reservoir would add just 0.14%. The large
+difference from ordinary replay here comes with a
+different use of the trained policy. Ordinary replay
+can keep all its sampled labels but discards what
+the previous weights learned from **other** labels.
+Try giving it an explicit weight anchor too.
+
+Both schedule orders ended with the same retained
+requests per seed. The largest optimization gap
+bound was below 1.1 × 10⁻¹⁰ per action. The state
+sizes exclude transient arrays and the reference
+fits used to measure error. No solves measured.
+See `d28bb-results.json`, `d28bb.log`,
+`launch/d28bbcore.py` and `launch/d28bbgrid.py`.
+2026-12-29 Pacific.
+
+## Before solving after many updates
+
+Does reducing drift buy solves after a stream
+of small updates? Compare the small split memory
+to making the same updates without storing any
+questions. Expect a larger gain when similar
+requests arrive together.
+
+* Use the streams above. Keep the initial fit fixed
+  across the joint softmax methods. After each batch
+  update the policy. Use only its allowed state and
+  the new examples for that update. For the small
+  memory compare both ordinary unscaled replay and
+  a stronger control with the penalty centered on
+  the old weights and the same old labels, without
+  soft targets. Also check matching on old requests
+  alone with the larger memory. Keep ridge statistics
+  and warm full replay as references. Use the same
+  penalty, priors, optimizer and gap tolerance as
+  above. Check the previous policies where available.
+* Time the numerical updates on prepared features
+  on a single thread. Include reservoir maintenance.
+  Report separately from deployment, with no
+  budget claim from this screen. After the last
+  batch search at 100k. Give identical rounded
+  policies a shared deployment. Audit every
+  submission and pair by source, keeping all
+  training orders and seeds together. Only excluded
+  training sources. No tune, dev or locked test.
+* Predict the small split will beat matching on
+  incoming requests by at least 0.50 points overall
+  under grouped arrivals with a positive lower
+  bound, at most 0.50 more wrong and no 4+ loss.
+  Require no overall loss on shuffled arrivals
+  exceeding 0.25. Check both schedules against
+  the hard-label and replay controls. For a
+  practical follow-up also require at least 25%
+  less CPU for updates than warm full replay
+  and no more than 0.50 points overall and 1.00
+  at 4+ lost against it and ridge. Treat the
+  larger memory as exploratory. Separate the
+  cost of frequent refits from that of serving
+  the final policy. Prefix `d28bd`.
+  2026-12-29 Pacific.
