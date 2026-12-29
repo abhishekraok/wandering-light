@@ -198,3 +198,115 @@ representation through these responses.
   family. Use the observed transfer to choose
   where to test execution costs. No dev or test.
   Prefix `d28cy`, 2026-12-29 Pacific.
+
+## Equal answers can hide different priorities
+
+[Catalogue comparison](../reports/learning-value-20261221/ordering-inputs.png).
+**Keep the distinction between the input and its
+response.** For a Python procedure that squares
+the maximum, both −3 and 3 give 9 in isolation.
+Pairing each with 2 produces 4 and 9 respectively.
+Treating singleton answers as the state destroys
+exactly the information the learner needs. A
+fixed ordering on the original inputs can keep it.
+
+| Output | Fixed input keys | Also output keys | Any consistent fixed rule | Learned |
+|---|---:|---:|---:|---:|
+| Stack list | 48.72% | 48.72% | 48.72% | 50.64% |
+| Python numbers to sequence | 27.14% | 27.14% | 27.14% | 20.00% |
+| Python text to sequence | 45.39% | 49.65% | 52.48% | 51.77% |
+| Stack integer | 39.52% | 40.32% | 40.32% | 39.52% |
+| Python numbers to integer | 38.10% | 38.10% | 38.10% | 27.78% |
+| Python text to integer | 42.19% | 42.19% | 42.19% | 42.19% |
+
+* Each method keeps the earlier local learner
+  where training accepted it. The fixed learner
+  uses the first rule that passed training. The
+  third column gives hindsight credit for any
+  training-consistent catalogue rule. The extra
+  Python number gains mostly involve an extremum
+  followed by a transformation such as squaring,
+  taking the magnitude or finding the bit length.
+  On text sequences the fixed choice alone gained
+  0.71 points and learning alone gained 2.84.
+* **Stack list responses are the exception.**
+  Some procedures move one group of items to the
+  front while preserving their relative order,
+  possibly after reversing traversal. These
+  partitions account for 30.00% of the extra
+  learned recoveries over local on stack lists.
+  No fixed choice in the stated catalogue
+  reproduces them. In every other population
+  that share is 0.00%. A catalogue with a learned
+  partition key could change this conclusion.
+* Same teachers and test streams. The fixed rules
+  require just singleton queries to extend the
+  alphabet. See `d28cy-frozen.json`,
+  `d28cy-results.json`, `d28cy.log` and
+  `launch/d28cygrid.py`, `launch/d28cylib.py`.
+  2026-12-29 Pacific.
+
+## Before learning a hidden priority
+
+Can the learner recover an extremum even if
+it cannot directly observe the ordering? When
+the two possible outputs differ we can tell
+which item won. Otherwise the comparison is
+hidden. [Bipartite sorting](https://arxiv.org/abs/2211.04601)
+poses a related restriction when there are two
+classes. Here infer the classes and all observable
+comparisons from the teacher. Do not pass the
+learner the natural order of its inputs.
+
+1. For a teacher returning a scalar or a sequence,
+   label each symbol by its singleton response.
+   For this trial consider teachers with no empty
+   response on a singleton. Require that every
+   pair chooses one of its members and both orders
+   agree. Between raw items with different labels
+   add an edge from the losing item to the winner.
+   Require acyclicity. Any topological order now
+   respects all observed comparisons. Merge
+   adjacent items with equal labels in that order.
+   They need no distinction unless a third item
+   of another label lies between them. Compute a
+   summary as the maximum learned class and read
+   out its label. This makes the learned operation
+   associative for all inputs.
+2. Keep all training decisions of the earlier
+   local and pair rules. Try the new model on
+   remaining teachers. Check every training
+   prefix, then freeze the choice. Rebuild ranks
+   from singleton and pair responses alone on
+   the wider alphabet. Verify all relations,
+   label changes, grouping and recovery on the
+   same complete streams. Compare to a rule that
+   requires one priority per distinct output,
+   a random priority on the inputs and the
+   [first consistent catalogue](#equal-answers-can-hide-different-priorities).
+   Include a simple control which explicitly
+   chooses the minimum or maximum **input** and
+   returns its observed singleton response.
+3. Add an independent controlled test. Randomly
+   rename the inputs, vary the hidden order and
+   coarsen the outputs. Include alternating
+   labels, repeated blocks and randomly assigned
+   labels. Verify on every pair and new longer
+   sequences against a known priority, including
+   a test with deliberately cyclic responses
+   that must fail. Use arbitrary permutations to
+   check that the learned comparisons survive
+   changes to the names. No score on a new
+   synthesis task.
+4. Predict gains of at least 5 points on both
+   Python number populations over the previous
+   learner, with 95% confirmation of the additions.
+   On these original populations expect the
+   simple input control to explain most of the
+   gain. Require full recovery on the controlled
+   family, with a gap over that control and the
+   visible-output model, before investigating
+   the cost of learning hidden orders. The next
+   question would be how few comparisons the
+   learner needs. No dev or locked test. Prefix
+   `d28cz`. 2026-12-29 Pacific.

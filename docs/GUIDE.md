@@ -1691,6 +1691,7 @@ for a historical replay.
 | [Reuse whole loops across callers](../hypotheses/traced-selective-reuse.md#whole-loops-transfer-across-actions-more-easily-than-time) | `d28cv-results.json` | `d28cvgrid.py`, `d28cvcreate.py`, `d28cvloop.hpp`, `d28cvcheck.cpp` |
 | [Combine exact shortcuts](../hypotheses/traced-selective-reuse.md#the-two-shortcuts-add-up-to-a-small-saving) | `d28cw-results.json` | `d28cwgrid.py`, `d28cwcreate.py`, `d28cwcheck.cpp` |
 | [Infer grouping-independent order from programs](../hypotheses/traced-learning-orders.md#pairwise-order-recovers-more-programs-on-both-machines) | `d28cx-frozen.json`, `d28cx-results.json` | `d28cxgrid.py`, `d28cxlaw.py`, `d28cxproof.py` |
+| [Can fixed order explain the gains?](../hypotheses/traced-learning-orders.md#equal-answers-can-hide-different-priorities) | `d28cy-results.json`, `d28cy-frozen.json` | `d28cygrid.py`, `d28cylib.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
