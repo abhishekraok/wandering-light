@@ -184,3 +184,50 @@ total budget than learning once and deploying at 400k.
   training system. A cheaper teacher that requires no grades
   remains a separate control. Prefix `d28n`. No dev or test
   in this study. 2026-12-28 Pacific.
+
+## Same dev answers with less verification work
+
+![Selective verification on the complete dev job](../reports/learning-value-20261221/selective-verification.png)
+
+**Use `--selective-verification` in offline practice.**
+With both scheduling options already enabled, the complete
+job fell by **10.08% CPU and 8.46% elapsed**. Across repeats
+the reductions ranged from 9.64% to 10.66% for CPU and
+7.58% to 8.78% for elapsed. The switch changes how the learner
+gets its feedback. It preserves the ordinary deployment
+grader.
+
+| Step | Ordinary CPU s | Selective CPU s | Ordinary elapsed s | Selective elapsed s |
+|---|---:|---:|---:|---:|
+| Practice and fit | 81.96 | 62.90 | 15.13 | 12.74 |
+| Deployment and grading | 100.37 | 100.79 | 13.80 | 13.79 |
+| Complete job | **182.36** | **163.97** | **28.93** | **26.48** |
+
+Each entry is a median. Fitting the same learner after
+selective checks saved 23.26% CPU and 15.81% elapsed across
+practice and fitting together. As well as deciding whether
+to keep the submission, the public command records success
+on the visible pairs. Counting uncertainty in either decision
+puts 1.66% of submitted programs through some Python checks,
+up from 1.60% for the overall decision alone.
+
+The independent checks confirmed the original training and
+deployment rows apart from time fields. The learned arrays
+were identical, including failure estimates, as were the
+functions. Thus dev solve rate remains **67.50%**, 4+
+43.67%, wrong 22.33%. This verifies a saving on an already
+measured deployment. It establishes no new solve gain.
+
+**Warm builds matter.** Compiling the additional probe to
+a discard destination separately took 1.79 CPU seconds and
+1.87 seconds elapsed in the median. A fresh compile eats most
+of the wall time saving for a single job. Cache builds when
+comparing repeat use. The paired timings include warm build
+lookup. The extra regrading audits sit outside the timings.
+
+Use the [guide](../docs/GUIDE.md#resume-the-traced-learning-experiments)
+and the [public implementation](../experiments/traced_fragments/verification.py).
+Evidence under `checkpoints/learning-value-20261221/` includes
+`d28m-results.json`, `d28k-provisional.json`,
+`launch/d28public.py`, `launch/d28mgrid.py` and
+`launch/plot-selective-verification.py`. 2026-12-28 Pacific.

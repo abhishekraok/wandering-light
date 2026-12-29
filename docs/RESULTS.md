@@ -548,6 +548,15 @@ adding functions is uncertain [−0.34, 2.45].
 Both comparisons pay for practice where used.
 [Figure](../reports/learning-value-20261221/verified-work-dev.png)
 
+[Selective verification during practice](../hypotheses/traced-selective-verification.md#same-dev-answers-with-less-verification-work)
+preserves **67.50%** and the same fitted arrays with
+**10.08% less CPU and 8.46% less elapsed** on top of
+both scheduling changes. These are whole-job timings
+with native builds cached. Python had to check at least
+one pair for 1.66% of practice submissions. The ordinary
+grader still scored every deployment.
+[Figure](../reports/learning-value-20261221/selective-verification.png)
+
 ### Learning from submissions during use
 
 On traced training streams excluded from initial practice,

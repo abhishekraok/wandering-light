@@ -134,7 +134,11 @@ answers rise from 17.17% to 22.33%. A second
 similar deployment would use up the CPU saving.
 [Using both scheduling options](../hypotheses/traced-refining-examples.md#the-verified-learner-keeps-6750-on-dev-at-lower-cost)
 saves 18.17% CPU and 15.41% elapsed with the
-same decisions. For repeated use or long searches compare to the [corrected learner](../hypotheses/traced-counterexample-teacher.md#what-changes-with-a-long-deployment-budget)
+same decisions. Then add [selective verification](../hypotheses/traced-selective-verification.md#same-dev-answers-with-less-verification-work)
+only to offline practice. With builds cached,
+this saves another 10.08% CPU and 8.46% elapsed
+for the complete job with the same learned model.
+For repeated use or long searches compare to the [corrected learner](../hypotheses/traced-counterexample-teacher.md#what-changes-with-a-long-deployment-budget)
 at 69.50%. For learning from visible requests alone use
 [25k practice and 100k deployment](../hypotheses/traced-practice-horizon.md#functions-help-a-learner-trained-from-requests-alone-on-dev)
 at 64.50% with the cheaper index, or [extend to 125k](../hypotheses/traced-refining-examples.md#cheaper-backward-requests-also-transfer-to-dev)
