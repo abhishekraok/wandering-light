@@ -178,3 +178,112 @@ failures is a diagnostic on this inventory.
   repetition before attributing value to disagreement.
   No dev or locked test. Prefix `d28ek`.
   2026-12-29 Pacific.
+
+## Vary lengths and repeat inputs with uncommon responses
+
+![Choosing tests for program replacements](../reports/learning-value-20261221/testing-lengths-and-rare-responses.png)
+
+**A simple testing rule passed on all three
+domains.** Ask every input for its answer alone.
+Repeat items whose answers are uncommon. Spend
+the longer checks on varied lengths. At the same
+symbol allowance this gave 100.00% precision on
+every training draw through length 32. Drawing
+lengths randomly gave the same scores. The
+method still needs a comparison that charges for
+learning, including all of the rejected proposals.
+
+For example, a procedure that returns one plus
+the number of occurrences of a particular symbol
+can look like a maximum until that symbol appears
+twice. It has an unusual answer alone. The extra
+model estimates the constant to subtract on each
+addition from a single pair and requires consistency
+with the rest. In this example it subtracts one.
+
+| Programs | Fixed length precision | Varied precision | Confirmed coverage | Coverage with offset | Precision with offset through 64 |
+|---|---:|---:|---:|---:|---:|
+| Python text | 92.59% | 100.00% | 36.59% | 41.95% | 100.00% |
+| Python numbers | 86.54% | 100.00% | 22.96% | 30.10% | 100.00% |
+| Stack | 99.08% | 100.00% | 38.57% | 42.50% | 97.48% |
+
+* The first four columns stop at length 32.
+  Precision is the fraction of replacements
+  passing every check. Coverage counts successes
+  as a fraction of **all** programs. On longer
+  streams some stack procedures stopped answering.
+  This affected 1.07% of the whole stack inventory
+  among those with replacements. No proposed
+  replacement disagreed with an available answer
+  in this condition.
+* With the offset and spread of lengths, queries
+  that maximized disagreement tied repeating inputs
+  with rare answers. The latter used 3.05%, 2.24%
+  and 2.46% of the questions needed to ask every
+  singleton and ordered pair, or 4.59%, 2.89% and
+  3.33% of the symbols. Leaving all pairs random
+  reduced precision to 94.19% on text and 98.88%
+  on stack. Without the offset, disagreement
+  achieved only 96.15% on text.
+* Reproduced the first training draw of the earlier
+  learner, including decisions and query digests.
+  The varied lengths omitted 15. Random lengths
+  used independent uniform draws conditioned on
+  the same total. Actual bills count distinct
+  queries after early exits. Checked the frozen
+  choices on all pairs, the previous panel and
+  fresh prefixes of random, repeated and alternating
+  inputs. These are checks on the same procedures
+  that motivated the changes. They neither prove
+  equivalence nor measure the original synthesis
+  solve rate. See `d28ek-frozen.json`,
+  `d28ek-results.json`, `launch/d28eklaw.py`
+  and `launch/d28ekgrid.py`. 2026-12-29 Pacific.
+
+## Before timing replacements without preselection
+
+Does it pay to identify a simpler computation
+when the original program may not admit one?
+
+* Keep the entire frozen population used above.
+  Run the same warmed teacher interface as in
+  [the earlier timing test](traced-learning-orders.md#learning-pays-for-repeated-prefix-requests).
+  Use independently generated width 16 streams
+  in batches of 64. Serve every prefix or just the
+  last answer. Charge for one or eight batches.
+  Include forming prefixes, conversions and
+  materializing the outputs. Compare complete
+  outputs to direct execution, counting any
+  disagreement or change in missingness against
+  the learner. Keep direct failures in the bill.
+* Compare batched direct calls to varied lengths
+  with uncommon repeats and the original choice
+  of replacements. Also time the same learner
+  with the constant offset and a simpler control
+  with neither the offset nor the hidden priority.
+  Give that control the same natural input and
+  output ordering hypotheses. Fall back to direct
+  calls on refusals. No access to implementation
+  during identification. Include every query,
+  all per-program fitting and all validation.
+  Time the teacher and learner with the same
+  warmed worker convention, outside caller input
+  generation, startup and independent checking.
+  Identify afresh in each job, with the first
+  training order and fresh shuffles. Verify the
+  first draw against the earlier decisions.
+* Expect the longer prefix job to save time.
+  Require exact agreement across draws, including
+  all available responses. Use median elapsed and
+  CPU over four rotations. For a useful replacement
+  system require at least 10% saving on both clocks
+  over direct in a domain. For extra complexity
+  require a further 5% over the simpler learner
+  at the same accuracy. Show the short jobs and
+  final-only requests too. Keep track of the
+  fraction of execution time on programs we can
+  actually replace. If a useful method emerges
+  check transfer to unseen compositions before
+  considering deployment. No dev or locked test.
+  Prefix `d28en` in `checkpoints/learning-value-20261221/`.
+  2026-12-29 Pacific.

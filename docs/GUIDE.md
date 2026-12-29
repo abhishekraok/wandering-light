@@ -1794,6 +1794,7 @@ for a historical replay.
 | [Learn changes to previous answers](../hypotheses/traced-learning-to-read-answers.md#predicting-increments-recovers-more-text-routines) | `d28eh-frozen.json`, `d28eh-results.json` | `d28ehfix.py`, `d28ehexpr.py` |
 | [Deploy libraries that reward different arguments](../hypotheses/traced-choosing-composable-functions.md#extra-compression-mainly-helped-where-both-policies-succeeded) | `d28el-results.json`, `d28el-where.json` | `d28elgrid.py`, `d28elwhy.py` |
 | [Charge the early fit and evaluate on excluded sources](../hypotheses/traced-learning-before-finishing-practice.md#an-intermediate-fit-saves-attempts-but-takes-longer) | `d28em-screen.json`, `d28em-where.json` | `d28emteach.py`, `d28emfix.py`, `d28emverify.py`, `d28emwhy.py` |
+| [Identify replacements on varied lengths](../hypotheses/traced-testing-replacements.md#vary-lengths-and-repeat-inputs-with-uncommon-responses) | `d28ek-frozen.json`, `d28ek-results.json` | `d28ekgrid.py`, `d28eklaw.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
