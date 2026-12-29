@@ -59,3 +59,64 @@ combination of higher-order synthesis with learned functions.
   live selection. No test or dev. Evidence under
   `checkpoints/learning-value-20261221/`, prefix
   `d28e`. 2026-12-28 Pacific.
+
+## Potential is concentrated on apparent solutions
+
+| Tune reference | Solved | Potential gain | Needs a readout | Needs learning | Gain on misses | Prefer shortest loop whenever it fits |
+|---|---:|---:|---:|---:|---:|---:|
+| 10k | 71.82% | 4.47 | 3.78 | 3.09 | 1.03 | 66.32% |
+| 10k, length 4+ | 61.06% | 4.42 | 3.54 | 2.65 | 1.77 | 57.52% |
+| 100k | 74.91% | 3.78 | 3.44 | 3.09 | 0.34 | 68.04% |
+| 100k, length 4+ | 67.26% | 2.65 | 2.65 | 2.65 | 0.00 | 61.06% |
+
+Gains in **percentage points with perfect choice** in the retained
+proposal set. The new programs matched visible examples on 56.36%
+of requests and included a verified answer on 45.70%. At 100k
+the additional answers included 1.03 points where all recoveries
+used a learned body and 2.41 where all used a learned readout.
+These can overlap. The only successful new routes on 4+ used
+both a readout and some learning. On 27.49% overall a wrong
+loop could replace a right 100k answer. Selecting the shortest
+loop and using it only on misses gained 0.34 points.
+
+This passes the opportunity threshold. It says nothing yet
+about **needing a loop**. A learned function may work by itself
+or ignore part of a computation. The diagnostic search was far
+too expensive to deploy. Independently replayed the old answers
+and all retained proposals. All reported matches fit the shown
+examples. Expanded-code checks covered shared, indexed, aligned
+and plain maps. See `d28e-offers.json`, `d28e-grade.json`,
+`launch/{d28e,d28eval,lmpbatch}.py` and `launch/lmp-src/probe.cpp`.
+
+## Before deleting the loop and trying a chooser
+
+* Use the identical dictionary and visible inputs. Try the
+  readout on the original sequence alone, including sequences
+  computed by one original unary operation on a number. Also
+  allow one ordinary primitive or learned function on compatible
+  raw inputs, with or without one further unary operation.
+  This stronger control already has the primitive maps. No
+  extra mapping of learned functions. Check all new fits on
+  visible examples before evaluating grades. Retain the shortest
+  eight in each group of route and origin as before.
+* Describe which gains remain outside this control, including
+  on 4+, and separate the control's own contribution. Enough
+  to design a specialized loop search would be at least half
+  a point exclusive at 100k and a positive contribution at 4+.
+  Otherwise pursue direct recombination if it has that much
+  room of its own.
+* Compare a simple chooser on the cached candidates, separately
+  for each pool and their union. Take its shortest verified-visible
+  program on a miss. Overrule an earlier answer only for a
+  program **strictly shorter** in expanded length. Also try
+  at most 75% or 50% as long, retaining the old program on ties,
+  and only filling misses. Break candidate ties by their recorded
+  path, direct pool first. Compare to allowing only the original
+  primitives in each pool. Measure solves, length 4+, wrong and
+  paired 95% intervals resampling sources on training tune only.
+  This is an exploratory choice informed by the shorter programs
+  at successful rescues. Require half a point on average at 10k
+  and 100k, neither cap negative, a positive change on 4+ and
+  no more than half a point more wrong at 100k before a live
+  implementation. Check cost in the next step. Prefix `d28f`.
+  2026-12-28 Pacific.
