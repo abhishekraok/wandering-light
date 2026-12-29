@@ -17,6 +17,7 @@ from pathlib import Path
 import numpy as np
 
 from experiments.learned_words.run import provenance, sha256, tuning
+from experiments.price_fit import fit_weights
 from experiments.relational_features import relations
 from experiments.search_prices import prices
 from wandering_light.stack_machine import Int, Lst, MachineError, parse_stack
@@ -237,17 +238,31 @@ def extend_rows(rows, tasks, paths, words, *, submitted=False):
     return weighted, len(extra), mass / total
 
 
+def _matrices(rows, words):
+    x = np.stack([features(t.inputs, t.outputs) for t, _ in rows])
+    y = np.array([[c[w.name] for w in words] for _, c in rows], dtype=np.float64)
+    center, scale = x.mean(0), np.maximum(x.std(0), 0.25)
+    return (x - center) / scale, y, center, scale
+
+
+def fit_pcg(rows, words, regularization):
+    x, y, center, scale = _matrices(rows, words)
+    prior = np.log((y.sum(0) + 1) / (y.sum() + len(words)))
+    return {
+        "prior": prior,
+        "weight": fit_weights(x, y, prior, regularization),
+        "center": center,
+        "scale": scale,
+    }
+
+
 def fit(rows, words, regularization):
     import torch
 
     torch.set_num_threads(1)
     torch.manual_seed(0)
-    x = np.stack([features(t.inputs, t.outputs) for t, _ in rows])
-    y = torch.tensor(
-        [[counts[w.name] for w in words] for _, counts in rows], dtype=torch.float64
-    )
-    center, scale = x.mean(0), np.maximum(x.std(0), 0.25)
-    x = torch.from_numpy((x - center) / scale)
+    x, y, center, scale = _matrices(rows, words)
+    x, y = torch.from_numpy(x), torch.from_numpy(y)
     prior = torch.log((y.sum(0) + 1) / (y.sum() + len(words)))
     weight = torch.zeros(
         (x.shape[1], len(words)), dtype=torch.float64, requires_grad=True
@@ -360,6 +375,12 @@ def main():
     parser.add_argument("rows", type=Path, nargs="+")
     parser.add_argument("--reg", type=float, default=16)
     parser.add_argument(
+        "--optimizer",
+        choices=("lbfgs", "pcg"),
+        default="lbfgs",
+        help="fit with PyTorch L-BFGS or 40 preconditioned conjugate gradient steps in NumPy",
+    )
+    parser.add_argument(
         "--family", help="restrict the training harvest to one traced source family"
     )
     parser.add_argument(
@@ -392,6 +413,8 @@ def main():
         help="share of work on unused pairs to filter when a profile is supplied",
     )
     args = parser.parse_args()
+    if args.optimizer == "pcg" and args.reg <= 0:
+        parser.error("--optimizer pcg requires positive --reg")
     if not 0 <= args.skip_fraction <= 1:
         parser.error("--skip-fraction must be in [0,1]")
     submitted = args.feedback == "submitted"
@@ -441,7 +464,8 @@ def main():
             extended_tasks=added,
             reweight=reweight,
         )
-    model = fit(rows, words, args.reg)
+    fit_model = fit_pcg if args.optimizer == "pcg" else fit
+    model = fit_model(rows, words, args.reg)
     if args.work_profile:
         measured = work.read(
             args.work_profile,

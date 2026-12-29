@@ -271,6 +271,23 @@ Use the ordinary `audit` command on the training rows
 to check agreement. Leave deployment and its grading
 unchanged.
 
+To try the [preconditioned fit](../hypotheses/traced-fitting-search-prices.md#the-quicker-fit-preserved-every-submitted-program)
+on the same training rows, use a new model path.
+
+```bash
+fragment_run policy "$train" "$out/once-pcg.npz" "$out/once.rows.jsonl" \
+  --lift --library-size 96 --optimizer pcg
+```
+
+Pass `--model "$out/once-pcg.npz"` to the deployment
+command and use a separate result path. The fit uses
+40 nonlinear conjugate gradient steps with NumPy
+and requires positive `--reg` (default 16). Keep
+the single-threaded BLAS settings in `fragment_run`.
+The objective and file format match the default
+`--optimizer lbfgs`. Individual rounded prices can
+differ.
+
 For the [smaller end-to-end comparison](../hypotheses/traced-selective-verification.md#a-shorter-dev-job-improves-from-6350-to-6583)
 keep 100k attempts in practice for both variants. In
 the dev command use `--attempts 50000` with the ordinary

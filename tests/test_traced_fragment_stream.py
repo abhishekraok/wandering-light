@@ -316,7 +316,9 @@ def test_final_fit_can_ignore_grades(tmp_path, monkeypatch, limit):
     policy.main()
     with np.load(out) as model:
         assert "failure" not in model.files
-        assert json.loads(str(model["metadata"]))["config"]["feedback"] == "submitted"
+        config = json.loads(str(model["metadata"]))["config"]
+        assert config["feedback"] == "submitted"
+        assert config["optimizer"] == "lbfgs"
         with pytest.raises(ValueError, match="risk pricing"):
             Policy(vocabulary(), model, strength=1, condition=1, risk=1)
 
