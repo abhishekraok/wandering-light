@@ -498,3 +498,70 @@ See `launch/wne.py`, `launch/wnecheck.py`,
 `wne-frozen.json`, `wne-results.json`,
 `wne-freeze.log` and `wne-validate.log`.
 2026-12-27 Pacific.
+
+## Before teaching a procedure how its answer changes
+
+The [readout](#simple-arithmetic-accounts-for-all-transfer-to-python)
+tried to reproduce a program from the answers of other
+programs running on the same input. Imagine a routine
+that adds each new running maximum to a total. The
+current maximum cannot tell us that total, but it
+tells us **how much to add**. Can a pupil acquire a
+new streaming algorithm by learning a small change
+to make to its own previous answer?
+
+This takes inspiration from [derivatives of
+computations](https://inc-lc.github.io/resources/pldi14-ilc-author-final.pdf).
+The learner sees no source code. It has to infer
+the change from examples and maintain a new scalar.
+Unlike [summaries based on nearby items](traced-learning-local-changes.md),
+it can observe states that depend on an entire prefix.
+
+* Use the same scalar target programs, stack exclusions
+  and Python transfer as the feature comparison above.
+  Include every teacher. Use its identification panel
+  with every nonempty prefix and all single items in
+  the domain. Ask each target the same questions in
+  every condition. If a teacher fails to answer any,
+  reject the replacement. For the first item allow
+  the same lookup table of its answers in every method.
+  No more teacher calls in the learned procedure.
+* Try a single arithmetic expression of the previous
+  study, adding equality and less than. Fit on every
+  subsequent transition. Offer the original fixed
+  features, fixed plus learned, and the earlier fixed
+  arithmetic expansion matched for distinct features
+  on that earlier panel. Check which features are
+  distinct now. Try reading the incoming state alone,
+  also the state before the new item, and both plus
+  the answer on the new item alone. Compare predicting
+  the answer directly to predicting the increment
+  and adding it to the previous answer. Also try a
+  single operation on the previous answer and a
+  current or previous feature or the answer for
+  the new item. Prefer direct readout, that single
+  operation, then addition of a predicted change.
+  Include a fixed baseline using only constants, the
+  incoming item and the teacher's answer on it.
+* Compare the contribution of the last option beyond
+  the first two using the same inputs. Compare to
+  omitting the current states to check reliance on new
+  calls. Hold each decision fixed before testing free
+  rollout at every prefix on fresh ordinary, constant
+  and alternating streams. Require complete agreement
+  for recovery, including defined teacher responses.
+  Include a separate accounting of rejections due to
+  teacher failures. Audit the resulting updates against
+  the teaching observations. Compare within the same
+  partitions, keeping repetitions together.
+* Predict at least three points of extra recovery
+  from learning the increment in one domain, with
+  98% agreement on new acceptances. Require at least
+  three points over the expanded fixed bank to claim
+  useful transfer from other programs. If arithmetic
+  explains the gain, identify the effective summary
+  before trying more complex programs. Only consider
+  a speed comparison for a reliable gain. No claim
+  on synthesis tasks. No dev or locked test. Prefix
+  `d28eh` under `checkpoints/learning-value-20261221/`.
+  2026-12-29 Pacific.

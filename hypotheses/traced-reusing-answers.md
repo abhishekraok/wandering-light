@@ -297,3 +297,56 @@ before accounting for any overhead. No new
 solver or grades. See `launch/kma.py`,
 `kma-projection.log` and `kma-report.json`.
 2026-12-27 Pacific.
+
+## Before updating the cost of a shared search during learning
+
+The [earlier projection](#the-questions-share-data-but-rarely-share-expensive-search)
+put an optimistic 7.85% CPU saving below the 10%
+threshold for changing the solver. The denominator
+included expensive grading and fitting. Now we have
+[selective verification](traced-selective-verification.md)
+and a [faster fit](traced-fitting-search-prices.md).
+Does this change the decision? The learner might also
+use a single discovery to solve several different
+problems on the same table. Keep this separate from
+deployment where the questions change the order of
+operations.
+
+* Project the same upper limit on the verified
+  one-pass learner with 100k attempts, from the
+  actual training logs and PCG costs. Use full
+  practice and the source complements. Check
+  archive membership and prior grading. Look at
+  identical sequences of inputs presented to
+  the engine, at the original displayed order,
+  and at the same input-only ordering as above.
+  The latter two require changing the current
+  order, which depends on output lengths.
+  No hidden values or source IDs in the grouping.
+* As before allocate the search CPU in proportion
+  to forward and backward attempts. Charge one
+  maximum forward cost per group plus every
+  individual backward cost. Also estimate the
+  benefit of sharing **only among forward misses**
+  and of limiting sharing to expensive requests
+  spending at least 50k forward attempts. Both
+  are diagnostic. Misses and eventual cost are
+  unknown at the start. Check schedule savings
+  on eight workers, practice CPU including the fit
+  and total CPU including a 100k deployment on the excluded
+  training groups.
+  No grades used to choose questions. Report
+  medians over the archived timings. Assume no
+  overhead, identical solution choices and
+  unchanged costs after reordering.
+* Predict a larger effect on practice CPU. Keep
+  the old threshold for the input-only order of
+  10% potential CPU and 5% on scheduled search.
+  For live work require both on full practice
+  and on the combined source complements. If the
+  savings are comparable or the gain disappears
+  on including the fit, leave searches independent.
+  No changes to the measured solver or any new
+  dev or test runs. Evidence under
+  `checkpoints/learning-value-20261221/`, prefix
+  `d28eg`. 2026-12-29 Pacific.

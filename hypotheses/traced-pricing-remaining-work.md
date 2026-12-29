@@ -144,3 +144,64 @@ the work to find a correct answer.
   included in training and controls have extra work
   covering both clocks. Keep dev and test closed.
   Prefix `d28ec`. 2026-12-29 Pacific.
+
+## Before pricing old solutions on the current problem
+
+A second way of forecasting what is left uses
+**the order of this particular search**. Suppose
+an earlier program reads x and adds one. If similar
+programs would already have been tried on today's
+question, reduce their influence now. That same
+program can remain plausible on a different problem
+where addition costs more.
+
+* Use the unchanged trajectories of the preceding
+  experiment at 100k. Take the actual next cost layer
+  after 8,192 forward proposals on each still open
+  request. Ignore later information when forming
+  predictions. Reconstruct every verified program
+  on the practice complement in the deployed
+  vocabulary. Sum the prices for the present
+  request, including input reads. Keep programs
+  that would cost at least as much as the next
+  layer. Check the price calculation against
+  actual forward solutions, and keep backward
+  completions separate.
+* For each action estimate how likely a program
+  containing it is to remain. Count occurrences.
+  Add eight pseudo-observations at the overall
+  surviving fraction of actions. Add the log
+  ratio to that fraction to the current logits.
+  Use no change when no actions remain. Include
+  half strength. This is a forecast using old
+  expressions. They may use different arguments
+  and need not be runnable here.
+* Compare the previous late residual, softer
+  probabilities, estimating the same ratio using
+  the old program's own question, and a shuffle
+  of old programs. Shuffle occurrences within
+  compressed action count bands (one, two,
+  at least three) preserving each program's input reads
+  and number of other actions. This retains much
+  of the mechanical preference for expensive
+  actions caused by scoring only late answers.
+  As another control use the new question's prices
+  but average the survival fraction within each
+  distinct operation price. This control pools
+  evidence about which actions remain at that price.
+* Report change in log loss on late forward solutions
+  overall and at 4+, and on all late solutions,
+  including backward steps. Also predict actions in
+  independently collected solutions of the untrained
+  search on the same late questions. Pair by excluded
+  source. A price signal might look very good simply
+  because we selected the answers by cost. Require
+  a 0.5% forward loss reduction, no 4+ loss and a
+  further 0.25% over both shuffle and price pooling
+  to test it live. Prefer full then half. Treat a
+  reversal on independent solutions as evidence for
+  search-specific selection. No solve claim until
+  live tests include the cost of prediction. No dev
+  or locked test. Prefix `d28ei` in
+  `checkpoints/learning-value-20261221/`.
+  2026-12-29 Pacific.
