@@ -306,3 +306,52 @@ timing and solve criteria on the 100k job to recommend
 the new fit. At 400k require the same solve and error
 bounds and lower medians on both clocks. Prefix
 `d28ax`. 2026-12-29 Pacific.
+
+## The quicker fit gives the same programs on traced dev
+
+![Time savings with the public optimizer](../reports/learning-value-20261221/dev-price-fit.png)
+
+Use [`--optimizer pcg`](../docs/GUIDE.md#fit-action-prices-with-preconditioned-conjugate-gradients)
+for a fresh one-pass fit at these budgets. **Every
+submitted program and abstention was unchanged**.
+Including practice and grading, 100k deployment
+saved 3.51% CPU and 18.02% elapsed. At 400k the
+savings were 1.90% and 11.72%. Both comparisons
+met their criteria. Leave the search limits
+unchanged for the jobs tested here.
+
+| Budget on traced dev | Solve | 4+ | Wrong | CPU saved | Elapsed saved |
+|---|---:|---:|---:|---:|---:|
+| L-BFGS, 100k | 65.83% | 41.00% | 19.33% | — | — |
+| PCG, 100k | 65.83% | 41.00% | 19.33% | 3.51% | 18.02% |
+| PCG, 110k | 65.83% | 41.00% | 19.83% | 0.43% | 15.72% |
+| PCG, 125k | 65.83% | 41.00% | 20.00% | −2.92% | 13.28% |
+| L-BFGS, 400k | 67.50% | 43.67% | 22.33% | — | — |
+| PCG, 400k | 67.50% | 43.67% | 22.33% | 1.90% | 11.72% |
+
+Fitting saved 67.43% CPU and 67.55% elapsed.
+Practice plus fitting saved 4.66% and 24.67%.
+The advantage shrinks as deployment grows. At
+400k, deployment on its own saved 0.21% CPU
+and 0.14% elapsed. Credit the optimizer with
+cheaper training. Price differences changed
+the attempt count on 2.50% and 3.17% of requests
+at the short and long limits respectively.
+
+The 110k option fit the smaller reference in
+every order, with CPU to spare ranging from
+0.06% to 1.25%. It gave the same successes and
+0.50 points [0.00, 1.16] more wrong. More search
+has not earned a recommendation here.
+
+Full training complement, previously used dev,
+warm builds and single-threaded numerical kernels.
+All archived default decisions and practice rows
+matched. The research and public PCG weights agreed.
+All grades replayed. The 400k fixed comparison
+uses its own rotated deployment timings. The
+separate 400k timing in the short-job ladder is
+only for establishing a crossing. The locked test
+remains unused. See `launch/d28axgrid.py`,
+`launch/d28awgrid.py`, `d28ax-frozen.json`,
+`d28ax-results.json` and `d28ax.log`. 2026-12-29 Pacific.

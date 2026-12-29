@@ -568,6 +568,16 @@ at 200k gives 65.33%. The differences between these
 learners are uncertain.
 [Figure](../reports/learning-value-20261221/selective-budget-dev.png)
 
+The [preconditioned price fit](../hypotheses/traced-fitting-search-prices.md#the-quicker-fit-gives-the-same-programs-on-traced-dev)
+gave identical submissions on both traced dev jobs.
+At 100k it preserved **65.83%** with 3.51% less
+CPU and 18.02% less elapsed. At 400k it preserved
+**67.50%** with 1.90% less CPU and 11.72% less
+elapsed. Both include practice and grading. Spending
+the savings on 110k left solves unchanged and
+increased wrong answers from 19.33% to 19.83%.
+[Figure](../reports/learning-value-20261221/dev-price-fit.png)
+
 [Learning when to accept an early answer](../hypotheses/traced-pricing-answers.md#the-predictor-saves-deployment-time-on-dev-and-preserves-the-same-successes)
 on a separate 200k dev comparison preserved the same
 67.00% successes while saving 12.08% CPU and 11.78%

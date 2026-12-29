@@ -131,6 +131,12 @@ use 100k practice with selective verification and
 to 65.83% at lower cost than ordinary verification
 and 50k deployment. Wrong goes from 17.83% to 19.33%.
 The advantage over the other learners is uncertain.
+**Use [`--optimizer pcg`](../hypotheses/traced-fitting-search-prices.md#the-quicker-fit-gives-the-same-programs-on-traced-dev)
+for a new one-pass fit.** This preserved every
+submission and cut total CPU by 3.51% and elapsed
+by 18.02% at 100k. At 400k it saved 1.90% and
+11.72%. At 110k it kept 65.83% with more errors.
+Keep the old limits. See the [command](GUIDE.md#fit-action-prices-with-preconditioned-conjugate-gradients).
 
 For a larger single traced dev deployment the [verified pass](../hypotheses/traced-counterexample-teacher.md#reinvesting-practice-savings-on-traced-dev)
 reaches 67.50% at the short reference budget.
@@ -250,7 +256,7 @@ added 4.80 points on lists over simple controls.
 The rules had 88.64% precision under resource
 limits. Keep proposed shortcuts out of deployment.
 
-**Check the quicker fit on traced dev.**
+**Use the new optimizer for cheaper training.**
 [Using counts to set the size of an update](../hypotheses/traced-fitting-search-prices.md#counting-each-action-makes-a-difference-to-the-optimizer)
 matched 99.971% of converged prices at 40 steps
 and 100.00% at 80. [At 40 steps](../hypotheses/traced-fitting-search-prices.md#the-quicker-fit-preserved-every-submitted-program)
@@ -259,7 +265,8 @@ with identical submissions on excluded sources.
 [The public command](../hypotheses/traced-fitting-search-prices.md#the-public-fit-preserves-submissions-and-cuts-elapsed-time)
 saved 3.27% CPU and 20.61% elapsed across the
 complete 100k job. Extending to 110k fit but
-kept 75.74% solves. [Check both dev limits](../hypotheses/traced-fitting-search-prices.md#before-checking-the-new-public-fit-on-dev).
+kept 75.74% solves. The dev savings above are
+from a fresh measurement of the complete jobs.
 
 [Updating without old questions](../hypotheses/traced-adapting-from-predictions.md#the-incoming-batch-can-stand-in-for-earlier-questions)
 cut divergence from full retraining by 79.53%

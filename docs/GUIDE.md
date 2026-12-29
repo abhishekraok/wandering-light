@@ -271,7 +271,9 @@ Use the ordinary `audit` command on the training rows
 to check agreement. Leave deployment and its grading
 unchanged.
 
-To try the [preconditioned fit](../hypotheses/traced-fitting-search-prices.md#the-quicker-fit-preserved-every-submitted-program)
+#### Fit action prices with preconditioned conjugate gradients
+
+To try the [preconditioned fit](../hypotheses/traced-fitting-search-prices.md#the-quicker-fit-gives-the-same-programs-on-traced-dev)
 on the same training rows, use a new model path.
 
 ```bash
@@ -287,6 +289,8 @@ the single-threaded BLAS settings in `fragment_run`.
 The objective and file format match the default
 `--optimizer lbfgs`. Individual rounded prices can
 differ.
+
+#### Compare the costs of complete training jobs
 
 For the [smaller end-to-end comparison](../hypotheses/traced-selective-verification.md#a-shorter-dev-job-improves-from-6350-to-6583)
 keep 100k attempts in practice for both variants. In
@@ -1600,6 +1604,7 @@ for a historical replay.
 | [Fitting from cold and prepared data](../hypotheses/traced-fitting-search-prices.md#the-quicker-fit-preserved-every-submitted-program) | `d28av-results.json` | `d28aventry.py`, `d28avgrid.py`, `d28auopt.py` |
 | [The public price fit including all costs](../hypotheses/traced-fitting-search-prices.md#the-public-fit-preserves-submissions-and-cuts-elapsed-time) | `d28aw-frozen.json`, `d28aw-results.json` | `d28awgrid.py` |
 | [Using incoming requests in place of old ones](../hypotheses/traced-adapting-from-predictions.md#the-incoming-batch-can-stand-in-for-earlier-questions) | `d28ay-results.json` | `d28aycore.py`, `d28aygrid.py`, `d28ayopt.py` |
+| [Public price fit on both dev jobs](../hypotheses/traced-fitting-search-prices.md#the-quicker-fit-gives-the-same-programs-on-traced-dev) | `d28ax-frozen.json`, `d28ax-results.json` | `d28axgrid.py`, `d28awgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
