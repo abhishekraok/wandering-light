@@ -1669,6 +1669,7 @@ for a historical replay.
 | [Public search allocation](../hypotheses/traced-compute-allocation.md#public-allocation-reproduces-the-choices-but-misses-budget-in-one-order) | `d28bz-bills.json`, `d28bz-results.json` | `d28bzgrid.py`, `d28bzscore.py`, `d28bzprobe.py` |
 | [Frozen allocation on dev](../hypotheses/traced-compute-allocation.md#the-practice-cutoff-does-not-improve-traced-dev) | `d28ca-bills.json`, `d28ca-results.json` | `d28cagrid.py` |
 | [Allocation in practice](../hypotheses/traced-predicting-practice-value.md#extending-inexpensive-practice-at-50k-kept-the-later-solve-rate) | `d28cb-bills.json`, `d28cb-results.json` | `d28cbgrid.py` |
+| [Transfer of search allocation](../hypotheses/traced-compute-allocation.md#a-large-extension-fails-to-transfer-to-typed-lists) | `d28cc-results.json` | `d28cclive.py`, `d28cccheck.py`, `d28ccgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

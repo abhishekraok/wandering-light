@@ -1024,3 +1024,117 @@ to allow four times the original effort.
   use no future requests and learn new prices
   from only the resulting successes.
   No dev or test. Prefix `d28cc`. 2026-12-29 Pacific.
+
+## A large extension fails to transfer to typed lists
+
+**Cheap CPU helped relative to a lottery, but
+the best uniform controls did better on typed
+lists.** On the original goals, extending the
+cheapest quarter reached 38.41%. The mix of
+fixed budgets at the same measured cost gave
+38.81%. With changed goals these were 36.99%
+and 37.66%. On stack the corresponding solver
+rates were 76.08% and 75.93%. The typed solver
+executes every attempted operation, so counting
+them all cannot distinguish which search to extend.
+
+The table gives differences in percentage points
+against the best mixture of fixed limits within
+both summed search clocks. Each rule extends the
+specified quarter of unfinished searches unless
+marked as hindsight. The 95% intervals resample
+sources with the fitted histories, cutoffs and
+mixture weights fixed.
+
+| Rule | Stack | Typed original | Typed changed |
+|---|---:|---:|---:|
+| Least CPU | +0.15 [−0.08, +0.42] | −0.40 [−0.96, +0.14] | −0.67 [−1.27, −0.07] |
+| Fewest states | 0.00 [−0.30, +0.33] | −0.58 [−1.23, +0.05] | −0.33 [−1.00, +0.34] |
+| Most states | +0.09 [−0.26, +0.43] | −2.43 [−3.07, −1.79] | −2.16 [−2.78, −1.55] |
+| Most states per CPU second | +0.27 [+0.01, +0.57] | −0.90 [−1.43, −0.38] | −0.87 [−1.43, −0.30] |
+| Lowest next price | +0.07 [−0.22, +0.38] | −1.32 [−1.91, −0.74] | −1.14 [−1.73, −0.56] |
+| Random in expectation | −0.04 [−0.25, +0.15] | −1.50 [−1.90, −1.11] | −1.40 [−1.85, −0.97] |
+| With hindsight | +1.50 [+1.00, +2.06] | +8.42 [+7.47, +9.39] | +8.49 [+7.55, +9.48] |
+
+* Prioritizing searches that discovered more
+  states per second gave +0.27 on stack and
+  −0.90 and −0.87 on typed lists. Even the sign
+  of the effect of finding few states differed
+  at 4+. The fewest-state rule lost 0.62 on
+  stack and gained 0.18 and 0.71 on typed lists.
+  On stack the existing execution cutoff in
+  replay gave +0.42 [0.11, 0.79] at a quarter.
+* None of the rules cleared the bar on both
+  typed streams at any tested fraction. At
+  75%, lowest CPU gained 0.41 [−0.06, 0.88]
+  on original goals but lost 0.13 [−0.66, 0.41]
+  on changed goals. The big gap to hindsight
+  suggests a different question. Does sending
+  some requests straight to four times the
+  original budget waste cheap intermediate gains
+  on the others?
+* Every typed policy update, solution and
+  call count matched the original uninterrupted
+  run. Independent path replay agreed. A hit
+  here means agreement on the given list.
+  The related goal sets reuse input roots.
+  The comparison holds the original learning
+  history fixed, uses batch quantiles and
+  interpolates fractional ties in expectation.
+  The controlling terminal exited early. The
+  service finished, verified all jobs and
+  recorded a successful exit.
+
+[Figure](../reports/learning-value-20261221/cross-machine-budgets.png).
+See `launch/d28cclive.py`, `launch/d28ccgrid.py`,
+`launch/d28cccheck.py`, `d28cc-results.json`,
+`d28cc.log` and `study-d28cc.log`.
+2026-12-29 Pacific.
+
+## Before spreading the budget over intermediate limits
+
+Suppose the probability of success rises by
+roughly the same amount for every doubling of
+attempts. With cost per attempt estimated from
+an early prefix, equating the expected gain per
+second gives each request the same **time**.
+The [marginal value principle](https://proceedings.mlr.press/v306/wan26p.html)
+motivates the comparison. The logarithmic
+approximation here is a hypothesis to test.
+
+* Use the same excluded stack and typed discovery
+  histories. Extend from the same checkpoints.
+  Give a request with median prefix CPU twice
+  its initial limit. Scale this total cap
+  inversely with prefix CPU. Clip at the initial
+  and maximum limits. Interpolate in expectation
+  between adjacent recorded caps to avoid
+  rounding a prediction into a preference for
+  one limit. Calibrate medians on remaining
+  requests within each order and fold. These
+  batch calculations are diagnostic.
+* Compare the first large jump, matching the
+  expected total of assigned caps with a binary
+  decision extending cheap requests. Also try
+  only half the size of a log adjustment and
+  the reverse direction. On stack compare the
+  actual execution count to CPU. Include
+  1.5 and 3 times the initial limit as checks.
+  Use the best mixture of any two uniform caps
+  within summed search CPU and time, pairing by
+  source as above. Report changes in accuracy
+  and extra computation per late success.
+* Predict higher solve rate with gradual
+  adjustment than a jump in both typed streams.
+  Require at least +0.20 points versus matched
+  uniform mixtures, no 4+ loss and lower cost
+  per additional success than the jump on both
+  typed streams to study a live version. Require
+  the matched margin and no 4+ loss also on
+  stack for a claim of transfer. Focus on the
+  primary doubling. Do not pass off the chosen
+  time as a learned value of a solution. The
+  strongest alternative is that opportunities
+  for extra successes differ across searches.
+  No dev or test. Prefix `d28ce`.
+  2026-12-29 Pacific.
