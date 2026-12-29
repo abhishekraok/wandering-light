@@ -1671,6 +1671,7 @@ for a historical replay.
 | [Allocation in practice](../hypotheses/traced-predicting-practice-value.md#extending-inexpensive-practice-at-50k-kept-the-later-solve-rate) | `d28cb-bills.json`, `d28cb-results.json` | `d28cbgrid.py` |
 | [Transfer of search allocation](../hypotheses/traced-compute-allocation.md#a-large-extension-fails-to-transfer-to-typed-lists) | `d28cc-results.json` | `d28cclive.py`, `d28cccheck.py`, `d28ccgrid.py` |
 | [Gradual search limits](../hypotheses/traced-compute-allocation.md#spreading-out-the-allowance-helps-typed-lists) | `d28ce-results.json` | `d28cebase.py`, `d28cegrid.py` |
+| [Learning from incomplete histories](../hypotheses/traced-learning-from-stopped-searches.md#accounting-for-early-stops-helps-but-cuts-off-later-learning) | `d28cg-results.json` | `d28cgrate.py`, `d28cggrid.py`, `d28cgdata.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
