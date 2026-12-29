@@ -1819,6 +1819,7 @@ for a historical replay.
 | [Choosing a solution by execution cost](../hypotheses/traced-regularizing-by-computation.md#faster-explanations-can-lose-correct-answers) | `d28ey-results.json`, `d28ey-detail.json` | `d28eygrid.py`, `d28eyscore.py`, `d28eydetail.py` |
 | [Replacing programs with shared input conversion](../hypotheses/traced-testing-replacements.md#shared-inputs-narrow-the-gain) | `d28ex-results.json` | `d28excell.py`, `d28exgrid.py`, `lmpbatch.py` |
 | [Inferring components separately](../hypotheses/traced-factorizing-answers.md#fixed-components-help-more-on-tune-than-on-excluded-sources) | `d28ez-frozen.json`, `d28ez-grades.json`, `d28ez-results.json` | `d28ezparts.py`, `d28ezgrid.py`, `d28ezsum.py` |
+| [Learning a condition from disagreements](../hypotheses/traced-combining-partial-solutions.md#label-only-the-choices-that-matter) | `d28ew-results.json` | `d28ewgrid.py`, `d28ewsum.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

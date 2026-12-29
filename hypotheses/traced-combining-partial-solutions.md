@@ -155,3 +155,94 @@ trained solver as new questions. Begin where
   No tuning the defaults to task content.
   Evidence prefix `d28ew` under the existing
   checkpoint directory. 2026-12-29 Pacific.
+
+## Label only the choices that matter
+
+![Gains beyond whole and indexed controls](../reports/learning-value-20261221/learning-an-exception.png)
+
+**Try the smaller search live.** Teaching the
+correction with just the disagreements, then
+learning a condition, recovered 0.39% of all
+requests on excluded training sources. Requiring
+the condition to predict every disagreement
+recovered 0.19%. Neither version recovered
+anything on tune after the controls.
+
+| Attempts per question and prices | Strict only | Either | Wrong | 4+ gain | Perfect choice |
+|---|---:|---:|---:|---:|---:|
+| 10k learned | 0.19% | 0.39% | 0.44% | 0.84% | 0.97% |
+| 10k fixed | 0.29% | 0.29% | 0.34% | 0.70% | 1.75% |
+| 100k learned | 0.24% | 0.34% | 1.22% | 0.70% | 1.02% |
+| 100k fixed | 0.29% | 0.49% | 1.12% | 0.98% | 2.24% |
+
+* The first columns give additional correct or
+  wrong submissions as shares of the full group
+  (4+ within that band). Only try a conditional
+  where ordinary 100k search, the learned indexed
+  solver and fitting the parts without a condition
+  all left the task unanswered. On eligible tasks
+  the latter controls used the row's budget and
+  learned prices throughout, even for comparisons
+  against fixed prices. All used the learned
+  vocabulary. No correction for cost here.
+* Perfect choice lets us repair any earlier wrong
+  answer too. At 10k with learned prices, 0.34%
+  of requests needed the relaxed labels for this
+  gain. Perfect selection across prices and budgets
+  could add 2.29 points beyond the union of both
+  learned control budgets, 2.75 on tune. Look for
+  an inexpensive signal that a repair will help.
+* Against the actual [10% reserve](traced-solving-inferred-questions.md#a-small-reserve-pays-on-excluded-sources)
+  on excluded sources, 10k learned questions
+  could add 0.29 points solved and 0.15 wrong
+  on lists, 0.10 solved and 0.29 wrong on
+  scalars, measured over all requests. That
+  decomposition is exploratory.
+* Verified scalar and map assembly including an
+  undefined unused branch. Froze the candidates
+  before independent replay and checked the
+  overlapping indexed answers against the earlier
+  recurrence study. See `d28ew-frozen.json`,
+  `d28ew-grades.json`, `d28ew-results.json`,
+  `d28ewtoy.log`, `launch/d28ewparts.py`,
+  `launch/d28ewgrid.py` and `launch/d28ewsum.py`
+  under `checkpoints/learning-value-20261221/`.
+  Registration `d2359b49`. 2026-12-29 Pacific.
+
+## Before paying for a second rule
+
+Does learning from the exceptions leave a gain
+after charging for finding the programs, deciding
+where they apply, and checking the final answer?
+
+* Freeze the same one-pass models. Use 100k
+  search with the 10% indexed reserve. After
+  a miss only, try 10k learned questions as
+  above. Also restrict this to list output,
+  require strict labels only, or keep the
+  vocabulary but use fixed prices on the extra
+  questions. Aim to preserve exactly the
+  selections in the frozen diagnostic. Any
+  shortcut in checking visible candidates must
+  preserve the first fit here. Include the
+  ordinary grader, replay every submission
+  independently, and count every subcall.
+* First screen on all excluded training sources.
+  Advance gains of at least 0.25 points overall,
+  positive on 4+, with at most 0.50 more wrong.
+  Compare the survivors with ordinary search
+  and the 10% reserve alone. Take medians of
+  rotated complete deployments. For each
+  control take the first budget covering both
+  clocks, starting at 100k, then 105k, 110k,
+  125k, 150k, 200k and doubling if needed.
+  Include the common cost of practice and fit.
+* Expect the list restriction to buy the most
+  gain per second. Use the same thresholds
+  against the covered 10% control and ask that
+  both solve and 4+ also beat covered ordinary.
+  Pick the largest gain over the covered 10%
+  control, breaking ties by fewer wrong and
+  then less CPU. Register before moving to
+  reused dev. No test. Evidence prefix `d28fb`.
+  2026-12-29 Pacific.
