@@ -291,3 +291,111 @@ the entire improvement.
   to save another 2% on both clocks.
   No traced dev or test. Prefix `d28fu`.
   2026-12-29 Pacific.
+
+## Learning the loop pays on repeated stack prefixes
+
+![Discovery and execution costs by workload](../reports/learning-value-20261221/paying-for-loops.png)
+
+**The full loop saved 21.67% CPU and 21.82%
+elapsed time for the repeated stack workload.**
+Every answer and refusal matched direct execution.
+The first batch alone cost 4.02% more CPU. Both
+final-only workloads and repeated text prefixes
+were cheaper to execute directly.
+
+| Every stack prefix | First batch CPU s | First elapsed s | Discovery CPU s | Use CPU s | Full CPU s | Full elapsed s |
+|---|---:|---:|---:|---:|---:|---:|
+| Original bank | 1.663 | 1.750 | 0.001 | 13.565 | 13.565 | 14.217 |
+| Fixed output rules | 1.986 | 2.080 | 0.416 | 13.149 | 13.556 | 14.191 |
+| Simple loop | 1.766 | 1.851 | 0.471 | 10.377 | 10.849 | 11.367 |
+| Full loop | 1.730 | 1.811 | 0.463 | 10.161 | 10.625 | 11.115 |
+
+* On the full stack prefix job the savings
+  exceeded 20% on each clock in each rotation
+  against the original and fixed alternatives.
+  The full loop saved 2.07% CPU and 2.21%
+  elapsed over the simple loop by medians,
+  clearing the extra margin narrowly. It led
+  every time, by as little as 0.34% CPU and
+  0.32% elapsed. Three quarters of its stack
+  replacements read the entire sequence in
+  one direction with one response per input.
+  Compare to learning from singletons next.
+* The fixed arm allows constant items repeated
+  according to an affine length rule, as well
+  as fixed outputs and short exceptions. The
+  `direct` field in the evidence is the simple
+  loop. All programs eligible for replacement
+  had the same choices as in the short probe
+  experiment. No previous decision was available
+  to a timed child process.
+
+| Workload with full loop | CPU change for use only | CPU change with learning | Elapsed change with learning |
+|---|---:|---:|---:|
+| Stack prefixes | −25.09% | −21.67% | −21.82% |
+| Stack final | −22.53% | +11.42% | +11.52% |
+| Text prefixes | −3.36% | +23.36% | +23.38% |
+| Text final | −16.82% | +260.17% | +260.32% |
+
+* Each entry compares medians against the
+  corresponding interpreter on the same programs.
+  Component medians need not add. Short timings
+  for text are noisy. Even the fixed arm, which
+  installed no text shortcuts, had lower use
+  cost for final answers. No text speed claim.
+* The native bank shared each batch of stacks.
+  Python used batched typed execution and
+  ordinary string, byte and list results.
+  Compared per-program digests of representations
+  after each batch. A failed teacher invocation
+  stayed a refusal. The terminal disconnected
+  while the isolated job continued to a successful
+  exit and wrote the complete comparison.
+  The intervening registration and alignment
+  result changed only documentation and a figure.
+* Registration `3ca81219`. See `d28fu-results.json`,
+  `d28fu.log`, `d28fu.time`, `launch/d28fucell.py`
+  and `launch/d28fugrid.py`. 2026-12-29 Pacific.
+
+## Before comparing the loops with singleton demonstrations
+
+A program that turns each symbol into a
+sequence and concatenates the results can be
+learned by querying singletons. Even recovering
+a more general layout may add little. Use
+the [contrast and repeat learner](traced-testing-replacements.md#shared-inputs-narrow-the-gain)
+as the cheaper alternative. It also considers
+the two ends and simple order statistics.
+
+* Repeat on the original stack sequence
+  programs and the [different programs](traced-testing-replacements.md#new-programs-allow-fewer-replacements)
+  from later searches. Use all sequence outputs
+  in each inventory with no preselection.
+  Run ordinary shared execution, the existing
+  singleton learner, the full loop and the two
+  in sequence with the loop attempted only on
+  singleton rejection. Use the previous separate
+  probe implementation of the singleton learner
+  with its original broad validation questions.
+  Only the loop learner is restricted to lengths
+  through 8 at training time.
+* Pay for training on each rotation, then
+  evaluate mixed streams through length 16 as
+  above on fresh seeds. Repeat the dispatch
+  test after each symbol for the same workload.
+  Rotate all methods. Require matching outputs
+  and refusals for every replacement. Refit the
+  rules outside timing and also check on fresh
+  random, periodic, constant and run inputs
+  through length 32. Distinguish disagreement
+  from a missing teacher answer. No discovery
+  may use the checks.
+* Predict at least 5% savings over original
+  execution on each clock in the new inventory.
+  Credit layout learning beyond the singleton
+  rule only for at least 3% additional savings
+  on both clocks, positive in each rotation
+  on both collections with full agreement.
+  Report coverage beyond the singleton method.
+  No dev or test access. Prefix `d28fw`.
+  2026-12-29 Pacific.
