@@ -55,3 +55,92 @@ the search that produced the candidate is still live?
   it survives. No dev or locked test. Main checkout
   `checkpoints/learning-value-20261221/`, prefix
   `d28dv`. 2026-12-29 Pacific.
+
+## Continuing through an error solves more practice problems
+
+![Revising an answer during untrained search](../reports/learning-value-20261221/revising-practice.png)
+
+**More training solutions did not yield a better policy.**
+The primary method recovered 22.10% of initially wrong
+forward answers within their original search budgets.
+Practice rose to 72.77% from 69.80%. Only 0.44 points
+of the 2.97-point gain came from questions of length 4+.
+After refitting on all verified solutions, solve rates
+on tune fell at both limits. No transfer run or dev use.
+
+| Further proposals allowed | Practice | Δ attempts | Δ training CPU | Δ training elapsed | Tune 10k | Tune 100k | Wrong at 100k |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| None, selective verification | 69.80% | — | — | — | 71.82% | 74.91% | 17.87% |
+| 512 | 71.65% | +0.19% | +3.41% | +3.46% | 71.48% | 74.91% | 18.21% |
+| 4,096 | 72.77% | +1.37% | +2.46% | +2.75% | 70.79% | 74.57% | 18.21% |
+| 32k | 74.09% | +8.72% | +8.05% | +7.47% | 71.48% | 75.26% | 17.87% |
+
+* Training costs include the fit. Single timings, including
+  checks of every candidate. Turning off continuation in the
+  revised solver cost 0.42% more CPU and 0.34% more elapsed.
+  Ordinary full Python grading instead of selective verification
+  cost 31.48% and 24.56% more. Both reproduced the baseline
+  weights, programs and work. All original first proposals and
+  independently replayed grades match. No verification labels
+  entered deployment.
+* **94.87%** of the later wrong candidates in the primary
+  comparison fail on the first example that had disproved
+  the original answer. This includes evaluation failures.
+  At the shorter and longer limits the shares were 93.62%
+  and 94.53%. The opportunity is to reuse that single piece
+  of feedback when verifying later candidates.
+* A source check matched a longer identifier and stopped
+  before timing. Narrowed it. The first audit treated the
+  union of the disjoint practice and tune requests as required
+  of every run. Audited the populations separately on the same
+  timed runs. See `d28dv-results.json`, `d28dv.log`,
+  `d28dvfix.log`, `d28dvsplit.log`, `audit-d28dv-mine.json`,
+  `audit-d28dv-tune.json`, `launch/d28dvdriver.py`,
+  `launch/d28dvlive.py`, `launch/d28dvcell.sh` and
+  `launch/d28dvsplit.py`. 2026-12-29 Pacific.
+
+## Before returning evidence with a rejection
+
+A student that can execute programs can reuse a
+**specific failure**. It can check the next proposal
+against that failure before asking a more expensive
+teacher. How many teacher calls can it save? Does that
+help when the verifier is cheap? Here verification
+returns either a bit or a bit plus one labeled pair.
+This separates the cost of the interaction from the
+length of a search. The pair reveals more information.
+
+* Replay the recorded sequence of practice proposals for
+  the 4,096 continuation, with short and long as robustness
+  checks. No further synthesis is needed to identify
+  the outcome at a teacher call limit. The order of
+  enumeration and all decisions up to stopping are
+  independent of such a limit. A candidate passing the
+  displayed examples may ask the teacher once for a
+  verdict. Stop immediately on a verified answer or on
+  reaching the interaction allowance after a rejection.
+  Include original submissions and terminal joins in both
+  downstream totals. No review for a search with no answer.
+* Compare a verdict alone to remembering the first failing
+  example, the latest failure returned by the oracle, or
+  all returned failures on this problem. A control receives
+  one random held-back training pair after a rejection
+  (seed zero, without replacement until exhausted). Also
+  give it memory for all reveals. The learner can check
+  any returned example on its own. Keep a previous witness
+  only within its question. No access to hidden tests
+  on deployment. Check unlimited feedback and caps of one,
+  two, three, four and eight queries per question. Report
+  verified practice solves overall, fraction of all possible
+  **corrections** retained, and reduction in paid verdicts.
+* Require at least 90% of recoverable corrections using only
+  two queries per question, at least ten points above both
+  blind and random feedback on those corrections, or a
+  reduction of 35% in verdicts with all original corrections
+  retained, at least ten points better than random feedback.
+  Pair by generating source. Allow the primary comparison
+  of remembering all failures to qualify on either test.
+  Before claiming any CPU benefit, time the complete loop
+  with both a native verifier and the ordinary Python grader,
+  including witness construction and student executions.
+  No dev or test. Prefix `d28dw`. 2026-12-29 Pacific.

@@ -1750,6 +1750,7 @@ for a historical replay.
 | [Matching examples](../hypotheses/traced-predicting-new-examples.md#the-question-alone-teaches-a-competitive-matcher) | `d28ds-results.json` | `d28dsgrid.py`, `d28dsfit.py` |
 | [Table growth](../hypotheses/traced-learning-table-growth.md#growing-the-tables-takes-too-little-of-the-job) | `d28dt-data.json`, `d28dt-results.json` | `d28dtgrid.py`, `d28dtplan.py` |
 | [Weighting by agreement](../hypotheses/traced-helpful-gradients.md#equal-weights-predict-actions-better) | `d28du-results.json` | `d28dugrid.py`, `d28duprep.py`, `d28dufit.py` |
+| [Continuing after rejection](../hypotheses/traced-revising-practice.md#continuing-through-an-error-solves-more-practice-problems) | `d28dv-results.json` | `d28dvsplit.py`, `d28dvdriver.py`, `d28dvlive.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
