@@ -273,10 +273,12 @@ cut divergence from full retraining by 79.53%
 over averaging the weights. The learner asks its
 previous policy to predict actions on the incoming
 requests and keeps the new weights near the old.
-[Small updates match replay at 72.82%](../hypotheses/traced-adapting-from-predictions.md#small-updates-matched-solves-with-less-fitting)
-on excluded sources. They save 62.65% of fit CPU
-over replay from old weights. Charge storage and
-encoding before recommending them. Full updates
+[Small updates match replay at 72.82%](../hypotheses/traced-adapting-from-predictions.md#a-small-update-saves-storage-but-has-no-clear-solve-advantage)
+on excluded sources, with 70.57% smaller saved
+state than double-precision replay. Encoding and
+saving reduce the CPU advantage to 36.63% for
+the update and 0.52% with deployment. Skipping
+practice and buying search gives 72.80%. Full updates
 trailed the simpler ridge learner by 0.54 points.
 [Repeated updates](../hypotheses/traced-adapting-from-predictions.md#an-approximate-teacher-passes-its-mistakes-forward)
 pushed the probability gap from replay to 16.29%
@@ -296,8 +298,10 @@ on 0.026% of prices. [Learning a smaller feature
 basis](../hypotheses/traced-learning-a-basis.md#agreement-across-sources-predicts-actions-in-a-new-vocabulary)
 from agreement across independent sources saved
 73.25% of weights at the cost of 1.44% extra
-log loss. [Test the curvature adjustment](../hypotheses/traced-learning-a-basis.md#before-charging-a-direction-for-correlation)
-before deploying it.
+log loss. [Accounting for correlated features](../hypotheses/traced-learning-a-basis.md#accounting-for-correlated-features-narrows-the-loss-gap)
+reduced this gap to 0.44%. [Check solves and
+cost](../hypotheses/traced-learning-a-basis.md#before-searching-with-a-small-learned-representation)
+with and without the source information.
 
 **Keep the learned prices as the control.** On
 [training tune](../hypotheses/traced-pricing-by-intervention.md#the-original-prices-already-separate-useful-functions-on-tune),

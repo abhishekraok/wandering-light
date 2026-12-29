@@ -687,3 +687,55 @@ at both precisions. No timing or solve claim.
 See `d28be-results.json`, `d28be.log`,
 `launch/d28becore.py` and `launch/d28begrid.py`.
 2026-12-29 Pacific.
+
+## A small update saves storage but has no clear solve advantage
+
+![Timing an update and using the resulting learner](../reports/learning-value-20261221/small-update-service.png)
+
+**At 100k, learning from the new requests alone
+with a weight anchor and prediction matching tied
+warm replay at 72.82%.** The checkpoint was
+70.57% smaller. Including read, encode and save,
+the update used 36.63% less CPU and 35.87% less
+elapsed. With deployment the savings fell to
+0.52% and 4.89%. Both learners solved 56.32%
+at 4+. The new update produced 19.24% wrong,
+warm replay 19.26%.
+
+| Within both clocks | Limit | Solve | 4+ | Wrong | Prediction matching's lead in points [95%] |
+|---|---:|---:|---:|---:|---:|
+| Predict on incoming requests | 100k | 72.82% | 56.32% | 19.24% | — |
+| Warm replay | 75k | 72.36% | 55.62% | 19.07% | +0.46 [0.17, 0.78] |
+| Average weights | 100k | 72.77% | 56.32% | 19.39% | +0.05 [−0.30, 0.39] |
+| Ridge | 75k | 72.89% | 55.90% | 18.75% | −0.07 [−0.72, 0.56] |
+| Do nothing | 100k | 72.67% | 56.25% | 19.43% | +0.15 [−0.17, 0.47] |
+| Skip dedicated practice too | 110k | 72.80% | 56.39% | 19.41% | +0.02 [−0.29, 0.34] |
+
+The learner passes the **storage** screen. Do not
+credit it with extra solves over replay. At 90k
+replay exceeded the elapsed limit by just 0.92%.
+At the same 100k limit ridge solved 73.19% with
+higher deployment costs. The extra mistakes
+against affordable ridge are near the allowance,
++0.49 points [−0.15, +1.13]. Even simple averaging
+has the same checkpoint size, gets very close on
+solves and fits faster.
+
+These are incremental costs after initial training.
+Practice results are available in the first
+comparison. Collecting them separately added
+7.33% CPU and 14.70% elapsed to the update and
+deployment bill. The last comparison allows the
+unchanged learner to spend that too. Costs are
+medians across rotated orders on each clock.
+Programs repeated exactly, including the earlier
+100k decisions. All deployment grades replayed.
+The paired intervals condition on the frozen
+limits. The storage comparison uses uncompressed
+double-precision features. [Fewer bytes per
+feature](#signed-changes-reproduce-refitting-when-all-requests-remain)
+could make ordinary replay more competitive.
+See `d28bc-frozen.json`, `d28bc-results.json`,
+`d28bc.log`, `launch/d28bcupdate.py`,
+`launch/d28bcservice.py` and `launch/d28bcgrid.py`.
+2026-12-29 Pacific.

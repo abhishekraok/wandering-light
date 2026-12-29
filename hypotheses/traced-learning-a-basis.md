@@ -184,3 +184,97 @@ practice, so this is an approximation.
   on fresh practice. Distinguish readout capacity
   from having to fit a basis in the first place.
   Prefix `d28bg`. 2026-12-29 Pacific.
+
+## Accounting for correlated features narrows the loss gap
+
+![Correlation adjustment](../reports/learning-value-20261221/curvature-basis.png)
+
+**The rank 32 basis trained on the original
+operations is within 0.44% of full log loss
+after the language changes.** Correcting for
+correlations reduced loss by 0.99% [0.72%, 1.26%]
+versus unnormalized agreement. Excluding the
+self terms still mattered, by 0.63% [0.35%, 0.90%].
+The advantage over principal components of the
+raw features rose to 2.83% [2.31%, 3.35%].
+The storage saving stays at **73.25%** including
+the projection. This qualifies for a solve test.
+
+| Rank 32 direction choice | Extra log loss | Extra at 4+ | Extra on new functions | Top action used |
+|---|---:|---:|---:|---:|
+| Agreement alone | 1.44% | 0.77% | 1.18% | 39.29% |
+| Correct just the diagonal | 1.59% | 0.84% | 1.26% | 39.29% |
+| Correct twice | 4.33% | 2.99% | 11.56% | 38.80% |
+| Correct once, keep self terms | 1.07% | 0.31% | 1.52% | 38.80% |
+| Correct once across sources | 0.44% | −0.29% | 1.46% | 40.27% |
+| Singular vectors of a fitted policy | 0.95% | 0.43% | 2.51% | 38.73% |
+
+The extra loss relative to full has interval
+[−0.15%, 1.01%]. Predictions for the new
+functions alone still lose 1.46%. Rank 64 is
+interesting for a different reason. Its overall
+loss was **0.58% lower** than the loss of the full
+fit. The original and corrected bases were
+computed from the same programs. The generalized
+eigen-equations, previous results and rounded
+prices checked out. The singular-vector alternative
+also qualifies but requires an earlier full fit.
+All measurements here condition on successful
+practice paths. See `d28bg-results.json`,
+`d28bg.log`, `launch/d28bgcore.py` and
+`launch/d28bggrid.py`. 2026-12-29 Pacific.
+
+## Before searching with a small learned representation
+
+Do the directions that transfer between action
+sets still work when mistakes can change the
+search? The agreement term used the training
+sources to group related examples. Check how much
+those groups helped by also treating **each
+request as a separate source**. This simpler
+calculation needs no information beyond the
+observations and search decisions.
+
+* Train on the same verified 100k practice folds
+  using the equivalent `d28aw` archive. Check
+  the full weights, learned calls, action prices
+  and decisions against that archive. Compare
+  the curvature-corrected basis across sources
+  at rank 32 with the individual-request version,
+  keeping all self terms, unnormalized agreement,
+  input PCA, singular vectors of a full primitive
+  fit and the public full-width fit. Check rank
+  64 across sources as exploratory. Freeze the
+  choice of basis before adding the library.
+  No group information at deployment. Store and
+  multiply the factors separately, and check against
+  the dense product.
+* Time the complete fit in a fresh process,
+  including constructing the basis, new vocabulary,
+  labels and model file. Then time an ordinary
+  deployment at 100k on excluded sources, separate
+  processes with the same warm builds. Independent
+  grade audit and paired 95% intervals by source.
+  Report the change in saved weights and the file
+  on disk, plus costs with and without the shared
+  practice. Use single timings only to decide
+  whether to repeat. Check agreement with the
+  original solve claims at the same limit.
+* Expect the primary basis to lose at most 0.50
+  points overall and 1.00 at 4+, add at most
+  0.50 wrong, save at least 50% of saved model
+  bytes and use at most 3% more for fitting plus
+  search on either clock. Expect a positive solve
+  difference over PCA. For a repeat require
+  these storage, cost and solve margins against
+  full, plus the same solve margins against the
+  simpler projections. Apply the same criteria
+  to the variant without source identities. To
+  attribute a solve advantage to the agreement
+  calculation require positive paired lower bounds
+  over PCA and keeping all self terms. Prefer the
+  version without source IDs if both qualify.
+  Do not claim a gain at fixed compute without
+  rotated orders and giving cheaper alternatives
+  extra search. Prefix `d28bh`. No tune, dev or
+  locked test. 2026-12-29 Pacific.
