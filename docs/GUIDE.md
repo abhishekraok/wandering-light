@@ -1614,6 +1614,9 @@ for a historical replay.
 | [Correcting for feature correlation](../hypotheses/traced-learning-a-basis.md#accounting-for-correlated-features-narrows-the-loss-gap) | `d28bg-results.json` | `d28bgcore.py`, `d28bggrid.py` |
 | [Search after a stream of updates](../hypotheses/traced-adapting-from-predictions.md#a-small-memory-improves-on-replaying-the-same-requests) | `d28bd-fits.json`, `d28bd-results.json` | `d28bdcore.py`, `d28bdgrid.py` |
 | [Transferring a basis between languages](../hypotheses/traced-learning-a-basis.md#a-stack-basis-predicts-typed-actions-better-than-input-pca) | `d28bir-results.json` | `d28bircore.py`, `d28birgrid.py`, `cxforecast.py`, `d28bhentry.py` |
+| [Small policies after practice](../hypotheses/traced-learning-a-basis.md#a-small-fitted-basis-nearly-ties-the-full-search-policy) | `d28bh-results.json` | `d28bhgrid.py`, `d28bhentry.py`, `d28bhentry.sh` |
+| [Checkpoint precision](../hypotheses/traced-learning-a-basis.md#rounding-the-full-model-also-saves-half-the-file) | `d28bj-results.json` | `d28bjgrid.py` |
+| [Compressing a growing policy](../hypotheses/traced-learning-a-basis.md#choosing-the-basis-early-loses-predictive-information) | `d28bk-results.json` | `d28bkgrid.py`, `d28bkcore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

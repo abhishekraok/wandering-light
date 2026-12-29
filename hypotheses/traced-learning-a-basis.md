@@ -530,3 +530,196 @@ effect where search actually runs out of time.
   fixed-compute claim. Reused discovery only.
   No tune, dev, typed transfer evaluation or
   locked test. Prefix `d28bl`. 2026-12-29 Pacific.
+
+## A small fitted basis nearly ties the full search policy
+
+**Keep testing the version that needs no source
+identities.** It solved 75.79% versus 75.74% on
+the full representation. Without normalizing
+by curvature, matching directions across sources
+gave only 75.30%. These are paired excluded
+training sources at 100k practice and deployment,
+with a frozen basis preceding the new calls.
+
+| How the directions were chosen | Solve | 4+ | Wrong | Fit CPU saved | Fit and search CPU saved |
+|---|---:|---:|---:|---:|---:|
+| Full policy | 75.74% | 61.52% | 17.29% | 0.00% | 0.00% |
+| Across sources | 75.89% | 61.38% | 17.34% | 11.94% | 3.25% |
+| Across requests | 75.79% | 60.96% | 17.44% | 13.46% | 2.68% |
+| Keep self terms | 75.55% | 61.52% | 17.49% | 14.77% | 3.36% |
+| Across sources without curvature | 75.30% | 60.67% | 17.63% | 15.13% | 1.81% |
+| Singular vectors of primitive fit | 75.50% | 61.24% | 17.78% | −13.03% | 0.72% |
+| PCA of inputs | 75.30% | 60.53% | 17.58% | 16.01% | 1.34% |
+| Across sources at rank 64 | 75.79% | 61.24% | 17.68% | 9.10% | 2.77% |
+
+* Both rank 32 fits met the repeat criteria.
+  Across requests the change over full was
+  +0.05 points [−0.63, 0.72] overall and −0.56
+  [−1.81, 0.59] on 4+. Across sources it was
+  +0.15 [−0.58, 0.86] and −0.14 [−1.54, 1.23].
+  The change over input PCA was +0.49 [−0.15,
+  1.12] and +0.58 [−0.10, 1.24] respectively.
+  Both intervals against keeping self terms
+  also include zero. Only the source comparison
+  with and without curvature has a clear sign
+  for that single change, +0.58 [0.05, 1.12].
+  The intervals are unadjusted.
+* Across requests the file shrank 52.21%,
+  the fit took 14.25% less elapsed and the fit
+  plus deployment took 4.87% less elapsed.
+  Including the common practice reduces the
+  savings to 1.06% CPU and 2.21% elapsed. Single
+  timings with warm builds. The [public
+  fit](traced-fitting-search-prices.md) gave
+  identical predictions, learned calls and
+  answers to its archive. A separate construction
+  agreed with the learned subspaces. The stored
+  factors and their dense product gave identical
+  rounded prices. All policies passed regrading.
+
+[Figure](../reports/learning-value-20261221/compact-search.png).
+See `launch/d28bhentry.py`, `launch/d28bhentry.sh`,
+`launch/d28bhgrid.py`, `d28bh-results.json` and
+`d28bh.log` in `checkpoints/learning-value-20261221/`.
+2026-12-29 Pacific.
+
+## Rounding the full model also saves half the file
+
+**Use the same precision in storage comparisons.**
+A dense matrix saved in half precision was already
+slightly smaller on disk than the double-precision
+factored model. A learned basis still reduces the
+number of weights required after decoding. It also
+changes which actions the policy prefers.
+
+| Saved model | File saved | Matrix bytes saved | Prices matching own double | Prices matching dense double |
+|---|---:|---:|---:|---:|
+| Dense, half | 53.31% | 75.00% | 99.980% | 99.980% |
+| Dense, int8 | 61.98% | 87.25% | 99.227% | 99.227% |
+| Across requests, double | 52.02% | 73.25% | 100.000% | 44.959% |
+| Across requests, half | 66.28% | 93.31% | 99.968% | 44.961% |
+| Across requests, int8 | 68.38% | 96.38% | 99.042% | 44.986% |
+| Across sources, half | 66.24% | 93.31% | 99.940% | 43.103% |
+
+The reference is the dense double-precision
+file with the same storage metadata. Model
+definitions, prior and input normalization
+were unchanged. Relative to **dense half**,
+the per-request half model saved 27.79% of the
+file. Even unrounded, the per-request model
+shifted probability by 16.36% in total variation.
+An equivalent solve rate can hide a substantial
+change of strategy. Int8 beat the predicted size
+target, using 79.19% of the double file with
+source directions. Measure solves after decoding
+before adopting either representation.
+
+See `launch/d28bjgrid.py`, `d28bj-results.json`
+and `d28bj.log` beside the previous results.
+All predictions were checked after reloading
+and against the ordinary per-request scoring
+path. 2026-12-29 Pacific.
+
+## Choosing the basis early loses predictive information
+
+**Keep the full features while the policy is
+still learning.** Converting the statistics to
+a new basis agreed with replaying the projected
+prefix from scratch. Choosing that basis after
+the second batch lost too much information about
+the later requests. Here the loss is on subsequent
+primitive actions at the original 50k allowance
+in the ungraded stream.
+
+| Representation | Peak saved | Final saved | Extra log loss | Extra at 4+ |
+|---|---:|---:|---:|---:|
+| Full at half precision | 74.38% | 74.38% | −0.01% | −0.01% |
+| Across requests, rank 32 | 66.50% | 82.94% | 6.82% | 5.75% |
+| Keep self terms | 66.50% | 82.94% | 7.13% | 5.69% |
+| Shuffle paths | 66.50% | 82.94% | 10.05% | 7.93% |
+| Random | 66.50% | 82.94% | 9.34% | 7.24% |
+| Input PCA | 66.50% | 82.94% | 7.55% | 5.97% |
+| Across requests, rank 64 | 65.88% | 66.12% | 4.03% | 3.32% |
+| Input PCA, rank 64 | 65.88% | 66.12% | 2.69% | 2.13% |
+
+Learning from search helped at rank 32. It
+reduced loss by 0.68% [0.43%, 0.94%] over
+PCA, 2.93% [2.62%, 3.26%] over shuffling
+and 0.29% [0.08%, 0.50%] over retaining self
+terms. But even rank 64 missed the margin and
+trailed PCA. Rounding the original statistics
+between updates came within 0.02% of the
+original loss. This is a useful control for
+a learner that must pause, save and resume.
+
+The peak counts numerical state between updates.
+We charged the observations to estimate the
+basis through the second boundary. At that
+point those cost an extra 19.23% over the
+statistics alone. The half-precision control
+rounded and restored the Gram matrix, action
+and candidate sums, accounting for their
+packed size. There is no saving claimed in
+resident process memory. The full model
+matched its archived state and every projected
+library tracked the original candidates. All
+methods saw the same later submissions. No live
+search claim.
+
+[Figure](../reports/learning-value-20261221/early-projection.png).
+See `launch/d28bkcore.py`, `launch/d28bkgrid.py`,
+`d28bk-results.json` and `d28bk.log` in
+`checkpoints/learning-value-20261221/`.
+2026-12-29 Pacific.
+
+## Before repeating the compact learner at equal precision
+
+Does a small basis fit faster often enough to
+matter at the scale of an entire practice and
+deployment? Prefer the version without source
+IDs. The earlier grouped comparison was close
+and required extra knowledge of the generator.
+
+* Same excluded folds, 100k verified one-pass
+  practice and 100k deployment, fresh processes,
+  warm builds. Charge the original selective
+  practice once to each learner, using the
+  matching rotated repetitions from the
+  [public optimizer comparison](traced-fitting-search-prices.md).
+  Repeat all fits and deployments in rotated
+  orders. Include file writes and decoding
+  to double precision. Compare median sums of
+  fold costs on CPU and elapsed. Also check
+  whether the conclusion holds in each order
+  and with practice excluded.
+* Compare the full policy with per-request
+  agreement at rank 32. Store both in half
+  precision. Include the ordinary double fit,
+  input PCA and retaining self terms, the last
+  two at rank 32 and half precision. Check
+  every model against the original weights
+  after rounding, compare the prices and
+  independently regrade submissions.
+* Starting from each median job at 100k, give
+  cheaper methods extra deployment at 105k,
+  110k, 125k, 150k, then double until the cost
+  covers the more expensive method on both
+  clocks. Use the largest uninterrupted affordable
+  increase. Freeze this choice by cost before
+  comparing solves. Pair by source with orders
+  together. Report if timings cross or move by
+  less than the variation between repetitions.
+* Expect at least 10% less fit CPU, 25% less
+  file space and 70% less weight storage after
+  decoding versus dense half. For a dev check
+  require the storage margins, at least 5%
+  less fit CPU in the median, no more than 1%
+  extra median cost on either clock for the
+  complete job at 100k, and at most 0.50 points
+  lost overall, 1.00 at 4+ and 0.50 added wrong
+  versus dense at either precision and the
+  same-size controls at affordable limits.
+  Require positive lower bounds over the simpler
+  bases before crediting agreement with more
+  solves. No dev in this comparison. Prefix
+  `d28bm`. 2026-12-29 Pacific.

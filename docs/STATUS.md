@@ -301,9 +301,15 @@ basis](../hypotheses/traced-learning-a-basis.md#agreement-across-sources-predict
 from agreement across independent sources saved
 73.25% of weights at the cost of 1.44% extra
 log loss. [Accounting for correlated features](../hypotheses/traced-learning-a-basis.md#accounting-for-correlated-features-narrows-the-loss-gap)
-reduced this gap to 0.44%. [Check solves and
-cost](../hypotheses/traced-learning-a-basis.md#before-searching-with-a-small-learned-representation)
-with and without the source information. [The stack
+reduced this gap to 0.44%. [In search](../hypotheses/traced-learning-a-basis.md#a-small-fitted-basis-nearly-ties-the-full-search-policy)
+the version without source IDs reached 75.79%
+vs 75.74% for the full fit. [Half precision](../hypotheses/traced-learning-a-basis.md#rounding-the-full-model-also-saves-half-the-file)
+already saved 53.31% of file bytes and preserved
+99.98% of prices. [Repeat at equal precision](../hypotheses/traced-learning-a-basis.md#before-repeating-the-compact-learner-at-equal-precision).
+[Early compression](../hypotheses/traced-learning-a-basis.md#choosing-the-basis-early-loses-predictive-information)
+during online learning cost 6.82% in action loss.
+Round the full statistics first when memory is
+tight. [The stack
 features transferred](../hypotheses/traced-learning-a-basis.md#a-stack-basis-predicts-typed-actions-better-than-input-pca)
 to typed lists with 0.50% and 0.67% lower action
 loss than PCA. The reverse failed. Learning
