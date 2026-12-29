@@ -135,3 +135,83 @@ programs that the shorter search could have discovered.
   limit to a live cost comparison. Otherwise investigate
   where late ideas first appeared. No tune, dev or test.
   Prefix `d28r`. 2026-12-28 Pacific.
+
+## A short search can teach more than the start of a long one
+
+**Use the real 25k practice for the next comparison.** It
+passed the earlier screen on 34.80% of recorded attempts.
+In a long search, the backwards phase starts after most of
+the budget has been spent on forward work. A short search
+still gets that alternative route.
+
+| Practice | Attempts | Solved in practice | Frequency benefit | With library | Actions saved | Calls retained |
+|---|---:|---:|---:|---:|---:|---:|
+| Stop observing at 25k | 35.03% | 56.16% | 99.26% | 97.57% | 74.19% | 71.16% |
+| Run at 25k | 34.80% | 64.98% | 99.81% | 99.31% | **98.09%** | **87.78%** |
+| Stop observing at 50k | 59.51% | 59.62% | 99.36% | 98.21% | 83.14% | 79.97% |
+| Run at 50k | 59.12% | 67.17% | 99.98% | 100.07% | 100.88% | 96.85% |
+| Full 100k | 100.00% | 69.80% | 100.00% | 100.00% | 100.00% | 100.00% |
+
+The final four columns use the full run's benefit as above.
+The actual 25k run spent 60.96 CPU s and 18.86 elapsed s
+on practice and fitting summed over folds. At 50k this was
+87.16 and 22.52. Single measurements. The public training
+command used selective verification. Every practice grade
+checked independently.
+
+* Of the solutions found after 25k, 52.50% came from
+  backward joins. The shorter search solved 80.95% of
+  those requests, with the identical program on 72.11%
+  of them. It also solved 45.11% of the late forward
+  group. At 50k, the corresponding recovery rates were
+  93.20% and 37.10%.
+* Restoring each kind of late solution in both possible
+  orders attributes 61.14% of the lost calls and 73.01%
+  of the lost compression at 25k to joined solutions.
+  At 50k the shares rise to 77.67% and 93.04%.
+  These are contributions to rediscovering a definition.
+  Alternative ways to solve the same task can still exist.
+* Of the calls missing in the 25k snapshot, 19.65% had no
+  earlier support. For the other 80.35% the definition had
+  already appeared but had not yet saved enough to justify
+  its length. In the actual 25k run, 22.68% were absent,
+  72.16% weakly supported and 5.15% displaced by other
+  definitions.
+
+See `d28r-results.json`, `launch/d28rgrid.py` and
+`launch/d28qfix.py`. No fresh deployment here.
+
+## Before testing shorter practice at a fixed job cost
+
+* Train the same verified learner at 25k on each complement.
+  Use all the scheduling options from [the recent comparison](traced-selective-verification.md#verification-savings-buy-solves-on-excluded-sources),
+  the same backward fraction, no correction, selective
+  verification, 96 invented functions, one batch fit and
+  ordinary grading on deployment. Verify the full practice
+  and fit against the screening run. Time in fresh processes
+  and use the established repeated 100k practice plus
+  **150k deployment** on excluded sources as reference.
+  Also remeasure its deployment to check cost drift.
+* At equal 150k search, measure the cost and accuracy loss
+  of shorter practice. Try 200k, 250k, 300k, 350k, 400k,
+  500k, 600k and double further to exceed both costs.
+  Use medians of full bills over orders. Require every
+  repeat also to fit on both clocks for the primary cap.
+  Check that it fits against both the earlier jobs and
+  the refreshed deployment bills. Report the median choice,
+  error rates, 4+ and source-paired 95% intervals. Freeze
+  choices on costs alone. Regrade all submissions.
+* Predict trimming practice hurts at equal attempts but
+  the last strictly affordable deployment beats the
+  reference. Proceed to the smaller dev job for at least
+  +0.20 points with positive lower bound, nonnegative 4+
+  change and at most 1.50 points extra wrong. Also consider
+  a pure savings result if a predeclared **200k** limit
+  saves at least 10% on both clocks, stays above −0.50
+  points at the paired lower bound and loses at most 0.5
+  points at 4+. Distinguish the two criteria. This is a
+  test of the accuracy of the existing learner with less
+  practice. A matched forward-only practice control would
+  be needed to claim a specific benefit from keeping the
+  second search method. Prefix `d28t`. No tune, dev or test.
+  2026-12-28 Pacific.
