@@ -88,7 +88,7 @@ We averaged all verified versus rejected pairs within each question
 and counted ties as 50%. Each path pays the negative log probability
 of its operations plus 1.5 per input read, half the usual integer cost
 scale before rounding. Both paths expand back to the same trees as
-in the [archived choices](traced-joint-actions.md) after rewriting
+in the [archived choices](traced-behavioural-evidence.md#upper-bound) after rewriting
 in the fitted vocabulary. Only the correct and incorrect paths of
 the **same** question compete.
 
