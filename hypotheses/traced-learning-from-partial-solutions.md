@@ -177,3 +177,69 @@ the 75k control. Replay checks passed for every cell.
 See `launch/cover-local.sh`, `audit-lx.json`, `lx-proof.json`.
 The CPU cost measured at equal attempts also argues for
 ways to use partial results without a restart.
+
+## Before changing priorities without restarting
+
+A [false shortcut](traced-learning-orders.md#random-validation-confuses-counting-with-presence)
+can match most examples just because they are
+common. A program predicting a hard example might
+be more informative than one matching several
+easy ones. Try estimating which examples **the
+current search** finds hard. Can the solver
+learn from its partial successes without losing
+the work that produced them?
+
+* Use the [one-pass practice policy](traced-selective-verification.md)
+  at 100k from `d28ax0-pcg`. On training tune
+  only, keep its functions, cached calls, type
+  delays, lazy columns and 10% backward allowance.
+  Once, at the next cost boundary after at least
+  256 forward attempts, inspect the computed
+  columns already kept by the solver. No eager
+  work or restart. For each subset of questions
+  answered correctly, keep the first cheapest
+  fragment that answers exactly that subset.
+* Score a subset by summing the negative log
+  fraction of columns matching each of its
+  answers. Add one to numerator and denominator.
+  Credit all operations in its witness tree if
+  the subset is tied for best positive score.
+  Make the same calculation after cyclically
+  shifting the desired outputs, including a
+  separate estimate of frequency. Favor only
+  operations credited on the real goal but
+  absent from the shifted winners. Compare
+  against using the number of matches as the
+  score, dropping the contrast, and favoring
+  the shifted winners alone. Also try a later
+  update at 4096 for both contrasted methods.
+* Bring favored applications forward by up to
+  four price units. Keep the initial price of
+  every computed or pending result. Require a
+  minimum operation price of three, and ensure
+  that no new consumer could need an operand
+  before it is available under the original
+  delays. On changing the price, try every
+  newly due combination, once and in order.
+  Keep the original backward priorities. Check
+  disabled parity with stock, promotion with
+  a small independent enumeration, charges and
+  independent grading. Every job pays for its
+  own adaptation.
+* Expect a larger effect early. Test 10k and
+  100k attempts. Require at least half a point
+  higher mean solve rate over the two budgets
+  with no loss overall or at 4+ on either, or
+  at least 5% CPU and elapsed savings on a
+  deployment without a solve loss at either
+  cap. Prefer early surprise, early cardinality,
+  then the corresponding late rules, then
+  uncontrasted surprise. Require a gain over
+  shifted-only before attributing it to the
+  answers, and compare to cardinality before
+  crediting surprise. If promising, rotate
+  timings, extend the cheaper control to cover
+  both clocks and test refits on excluded
+  sources including all practice and fitting.
+  No dev or locked test. Prefix `d28dg`,
+  2026-12-29 Pacific.
