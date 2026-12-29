@@ -273,3 +273,97 @@ The explicit contrast has stopped.
   against a full relabeling control. No dev
   or locked test. Prefix `d28co`.
   2026-12-29 Pacific.
+
+## Keeping the failed path explains the better predictions
+
+**No extra output is needed here.** Associating
+each wrong answer's operations with the original
+request lowered action loss on excluded verified
+solutions by 1.69% [1.30%, 2.10%]. At 4+ the
+saving was 2.06% [1.37%, 2.79%]. The advantage
+of providing the program's actual output instead
+was −0.004% [−0.079%, 0.072%]. The simpler
+method passes the prediction screen. Selection
+barely moved.
+
+| Extra lesson | Action loss change | 4+ loss change | Recognize goal | Correct on disagreements | Overall selection |
+|---|---:|---:|---:|---:|---:|
+| No failures | — | — | 60.14% | 82.37% | 75.60% |
+| Achieved | −1.69% | −2.07% | 62.39% | 82.59% | 75.65% |
+| Shown pairs alone | −1.69% | −2.06% | 61.83% | 82.14% | 75.55% |
+| Intended | −1.63% | −2.07% | 62.11% | 82.59% | 75.65% |
+| Repeat first shown pair | −1.68% | −2.05% | 62.39% | 82.14% | 75.55% |
+| Shuffle paths | +0.58% | +0.42% | 59.01% | 82.14% | 75.55% |
+| Extra verified samples | +0.01% | +0.19% | 62.11% | 83.04% | 75.74% |
+| All errors, unit weight | −1.70% | −2.05% | 61.55% | 82.14% | 75.55% |
+| All errors, raw counts | −1.46% | −1.87% | 58.73% | 81.70% | 75.45% |
+
+* Achieved reduced loss by only 0.057%
+  [−0.015%, 0.130%] against intended. Keeping
+  even the wrong paths lacking a concrete
+  counterexample saved 1.70% [1.31%, 2.11%]
+  against ignoring failures. Unlike the
+  extra-output controls, this just needs the
+  labels and paths the learner already has.
+  The verified library and input normalization
+  are the same for every fit.
+* Repricing the available candidates with
+  the matched visible control changed selection
+  by −0.05 points [−0.34, 0.24] overall.
+  A search could also change which programs
+  are discovered. That needs a live comparison.
+* The first runner stopped at the reproduction
+  check due to an omitted directory import.
+  Reran with the import corrected. All earlier
+  reference decisions and achieved-goal scores
+  reproduced. Intervals resample by generating
+  source with the action denominator shared
+  in each draw.
+
+[Figure](../reports/learning-value-20261221/keeping-failed-paths.png).
+See `launch/d28cogrid.py`, `d28co.log`,
+`launch/d28cofix.py`, `launch/d28cncore.py`,
+`d28cofix.log` and `d28co-results.json`.
+2026-12-29 Pacific.
+
+## Before retaining failed paths in a live search
+
+**Can the price learner use failed programs
+to change which solutions it finds?** Fit
+on the full mining portion, without tune.
+Keep the verified library and one-pass practice,
+PCG fit, all scheduling flags, examples and
+verified priors from the last diagnostic. As
+primary give every rejected path with a priced
+action one vote distributed over its operations.
+This can be implemented without an extra
+interpreter call during training.
+
+* Compare with successes only, the matched
+  visible control, achieved output, the intended
+  output, shuffled assignment, replaying verified
+  successes and using raw action counts on all
+  submitted programs. Keep the same training
+  procedure and seed as above. Check the original
+  weights and reproduce previous 10k and 100k
+  tune deployments in the same runner. Grade
+  all results independently. Report 4+, wrong
+  answers and attempts to shared correct
+  submissions, also by cap. Use the command's
+  CPU and elapsed and the sum of search times
+  for screening. No fit-time claim.
+* Predict fewer attempts on the common
+  successes with higher 4+ recovery at 10k.
+  Advance the primary on at least a point
+  higher overall solve at one cap with better
+  4+, at most half a point lost at the other,
+  or at least 10% lower summed search CPU and
+  time at both with no solve loss. Compare
+  against the shuffled and replay controls
+  before attributing credit to discarded
+  programs. A survivor needs full training
+  and deployment charged on excluded sources,
+  giving the cheaper control more search
+  until both medians are covered. No dev or
+  locked test. Prefix `d28cp`.
+  2026-12-29 Pacific.
