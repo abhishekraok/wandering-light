@@ -351,3 +351,47 @@ a job smaller than the established 400k comparison.
   stays positive against its covering run with nonnegative 4+.
   Freeze the clock choices before scoring any differences.
   No test. Prefix `d28p`. 2026-12-28 Pacific.
+
+## Trajectories alone nearly tie the filtered learner
+
+![Reinvested time at shorter deployment limits](../reports/learning-value-20261221/reinvest-verification.png)
+
+**No clear winner between receiving labels and ignoring
+them.** Keeping all submissions in the same one-pass learner
+changed 22.07% of deployed programs at equal attempts.
+It recovered 1.95% of requests and lost 2.34% relative
+to selective verification. The net movement in solves
+was small in comparison.
+
+| Training and deployment | Solved | 4+ | Wrong | No answer | CPU s | Elapsed s |
+|---|---:|---:|---:|---:|---:|---:|
+| Selective 150k | 76.04% | 62.22% | 17.73% | 6.23% | 226.30 | 42.80 |
+| Ungraded 150k | 75.65% | 60.96% | 18.51% | 5.85% | 211.46 | 41.57 |
+| Ungraded 165k | 75.69% | 61.10% | 18.56% | 5.75% | 216.20 | 42.30 |
+| Ungraded 187.5k | 75.94% | 61.52% | 18.51% | 5.55% | 226.65 | 43.66 |
+
+* The last affordable ungraded run changed solve rate by
+  −0.34 points [−1.25, +0.57], 4+ by −1.12 [−3.08, +0.73]
+  and wrong by +0.83 [−0.09, +1.72]. It used 4.46% less
+  CPU and 1.17% less elapsed. Every repeat fit. The first
+  covering run differed by −0.10 points [−0.98, +0.79].
+  Its CPU margin varied from −0.10% to +0.16%. Neither
+  registered preference criterion passed.
+* Search during practice produced identical programs, work
+  and actions from the visible fields. The correctness
+  rate among those submissions, read from the verified
+  control after fitting, ranged from 78.51% to 80.25%
+  across folds. Learned definitions overlapped by 81.25%
+  to 88.54%, measured as a share of the verified library.
+* These are contrasts for the learner that discovers
+  functions **after** practice. The [online experiment](traced-learning-from-mistakes.md#rejected-programs-still-teach-useful-operations)
+  also found little overall gain from filtering. The
+  [gain from cheaper checks](#verification-savings-buy-solves-on-excluded-sources)
+  is for the same verified solver on an unchanged objective.
+
+No tune, dev or locked test here. Every deployment regraded
+and repeated identically. Evidence in the campaign directory
+includes `d28o-frozen.json`, `d28o-results.json`,
+`launch/d28ogrid.py`, `launch/d28oentry.py`,
+`launch/d28ofit.py` and `launch/plot-reinvest-verification.py`.
+2026-12-28 Pacific.

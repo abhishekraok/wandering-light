@@ -149,6 +149,14 @@ training groups. The budgets differ. See the [run guide and evidence index](GUID
 
 ### What to change next
 
+At the smaller 50k job budget [reinvesting verification
+savings](../hypotheses/traced-selective-verification.md#verification-savings-buy-solves-on-excluded-sources)
+raised solves from 74.72% to 76.04% on excluded sources.
+[Learning from every submission](../hypotheses/traced-selective-verification.md#trajectories-alone-nearly-tie-the-filtered-learner)
+nearly tied when given extra search. A cheaper label is
+useful for the verified solver. Keep a control with no
+grading to test whether the extra information matters.
+
 **Keep the learned prices as the control.** On
 [training tune](../hypotheses/traced-pricing-by-intervention.md#the-original-prices-already-separate-useful-functions-on-tune),
 learning which individual functions to delay
