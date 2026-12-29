@@ -1913,6 +1913,7 @@ for a historical replay.
 | [Learning or longer search on reused dev](../hypotheses/traced-finding-an-output-transformation.md#prices-alone-tie-the-full-learner-on-reused-dev) | `d28gq-results.json`, `d28gq-pairs.json` | `d28gqgrid.py`, `d28gqpairs.py` |
 | [Remove predictable calls](../hypotheses/traced-keeping-new-functions.md#predictable-functions-still-deserve-shortcuts) | `d28gr-results.json` | `d28grgrid.py` |
 | [Training labels beyond the callable set](../hypotheses/traced-training-with-extra-functions.md#half-the-calls-and-all-the-training-labels-pass-the-screen) | `d28gs-results.json` | `d28gsgrid.py` |
+| [Choose a shared basis of program answers](../hypotheses/traced-sparse-sets-of-answers.md#two-features-save-more-calls-than-a-better-order) | `d28gu-results.json` | `d28guverify.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

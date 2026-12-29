@@ -61,3 +61,81 @@ help to reconstruct others.
   dev or locked test. Prefix `d28gu` in
   `checkpoints/learning-value-20261221/`.
   2026-12-29 Pacific.
+
+## Two features save more calls than a better order
+
+![Predicting the other results in a shared batch](../reports/learning-value-20261221/learning-a-shared-basis.png)
+
+**Use the simpler plan for further diagnostics.**
+The most selective plan predicted 39.55% of
+functions, 11.84 points above the best one-feature
+plan but only 1.01 above combining earlier
+direct calls. That misses the two-point screen
+for paying to learn and execute a new schedule.
+
+* In supplied order, 23.17% of all functions
+  needed two or more inference steps in that
+  plan. Yet 38.54% were predictable just from
+  earlier direct calls and raw inputs. Reuse of
+  intermediate results inside a chosen plan is
+  weak evidence for needing that reuse. Choosing
+  the next call by how many answers it unlocked
+  added nothing over simply applying all available
+  rules first. After shuffling, the choice added
+  just 0.25 points.
+* All inferred results agreed on the fresh,
+  wider and stress inputs. Every argument's
+  complete output table passed. No arithmetic
+  fallback or independent disagreement check was
+  needed. This is finite evidence within the
+  probe interpreter. Agreement on undefined
+  calls includes its execution limits.
+* By original library, coverage with the
+  most selective method was 29.82%, 43.17%
+  and 43.75%. In aggregate it avoided 35.56%
+  of actual teacher calls when delivering every
+  output, versus 34.60% for the simpler direct
+  bank. Argument signatures differ in how many
+  fresh questions were available. This result
+  assumes equal call costs and omits the cost
+  of arithmetic and learning. No speed claim.
+* Verified each ordinary prefix against its
+  recorded learner. Registration `04e9e3b6`,
+  `d28gu-frozen.json`, `d28gu-grades.json`,
+  `d28gu-results.json`, `launch/d28guverify.py`,
+  `launch/d28gubank.py`, `launch/d28gurules.py`.
+  Training only. 2026-12-29 Pacific.
+
+## Before bounding what any schedule could save
+
+A plan may fail to save more calls because it
+chooses badly or because the observations did
+not suggest useful rules. These can be separated
+without searching every order.
+
+* Represent each discovered equation
+  `c y = a x + b z + d` as a row with
+  coefficient c on y and negative coefficients
+  on the dependencies. Ignore offsets and free
+  inputs. Order columns by evaluation order.
+  For every inferred function take the row
+  that was used. Within the inferred columns
+  this submatrix is triangular with nonzero
+  diagonal. Thus each saved call requires an
+  independent row. The rational rank of the
+  complete set of candidate rows upper-bounds
+  skips in any acyclic schedule using these
+  rules. This argument uses the dependencies
+  alone, including for list-valued functions.
+* Rebuild the graph from the original first
+  panels, check their digests, and compute rank
+  exactly. Verify the bound against both frozen
+  orders and a synthetic case where the bound
+  is loose. Report the gap as a share of all
+  programs and of potential savings. Predict
+  at most one percentage point headroom above
+  the greedy plan. A larger bound would warrant
+  a direct check of the remaining freedom. This
+  applies only to the frozen rule family. No
+  probe of new programs or timed trial.
+  Prefix `d28gw`. 2026-12-29 Pacific.
