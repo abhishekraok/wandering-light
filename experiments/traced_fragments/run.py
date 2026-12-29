@@ -579,6 +579,11 @@ def main():
     )
     parser.add_argument("--model", type=Path)
     parser.add_argument(
+        "--library-prefix",
+        type=int,
+        help="allow the first N learned functions while retaining all trained prices",
+    )
+    parser.add_argument(
         "--record-work",
         type=Path,
         help="save work by operation pair during lazy mining",
@@ -985,6 +990,9 @@ def main():
         parser.error("--skip-solved only applies to mining")
     if not 0 <= args.joins <= 1:
         parser.error("--joins must be a fraction in [0, 1]")
+    prefix = getattr(args, "library_prefix", None)
+    if prefix is not None and (args.model is None or prefix < 0):
+        parser.error("--library-prefix requires --model and a nonnegative limit")
     if args.risk and args.model is None:
         parser.error("--risk requires a fitted policy")
     if args.attempts < 1:
@@ -1001,7 +1009,8 @@ def main():
             model = dict(f)
         meta["model_sha256"] = sha256(args.model)
         meta["training"] = json.loads(str(model["metadata"]))
-        words.extend(learned_words(meta["training"].get("extra", [])))
+        # Policy still normalizes over the full model and aligns actions by name.
+        words.extend(learned_words(meta["training"].get("extra", [])[:prefix]))
     options = {}
     maximum = getattr(args, "extend_to", None)
     history = getattr(args, "extension_history", None)

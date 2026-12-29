@@ -335,6 +335,24 @@ fragment_run run "$train" "$out/reserve-fit.json" --slice tune --attempts 100000
   --model "$out/once-pcg.npz" --indexed --indexed-reserve 10 --affine
 ```
 
+#### Limit the callable library after training
+
+To [train with all labels and call only the top half](../hypotheses/traced-training-with-extra-functions.md#half-the-calls-and-all-the-training-labels-pass-the-screen),
+use the same model and set `--library-prefix 48` at deployment.
+
+```bash
+fragment_run run "$train" "$out/half-calls.json" --slice tune --attempts 100000 \
+  --lift --joins .1 --lazy --cache-calls --refine-joins --delay-by-type \
+  --model "$out/once-pcg.npz" --library-prefix 48 --indexed --indexed-reserve 10 --affine
+```
+
+The limit counts learned definitions in checkpoint order.
+The one-pass fit above ranks them by estimated compression
+savings. Other training methods can use a different order.
+Original actions stay available. Zero hides every learned
+definition. Omitting the flag keeps them all. The model
+still prices actions over its entire trained vocabulary.
+
 #### Repair a partial answer inside the same attempt limit
 
 [Strict repair](../hypotheses/traced-learning-from-partial-solutions.md#repair-transfers-to-excluded-sources-within-a-narrow-cost-margin)

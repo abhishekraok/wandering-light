@@ -157,6 +157,55 @@ def test_profile_does_not_confuse_independent_names(tmp_path):
     assert work.read(profile, [original, x]).all()
 
 
+@pytest.mark.parametrize("prefix", [None, 0, 1, 2, 5])
+def test_library_prefix_limits_calls_without_repricing(tmp_path, monkeypatch, prefix):
+    base = vocabulary()
+    learned = [
+        word._replace(name=f"learn-{i}")
+        for i, word in enumerate(selected("inc", "neg"))
+    ]
+    meta = {
+        "word_names": [w.name for w in base + learned],
+        "extra": [{"word": w} for w in learned],
+    }
+    path = tmp_path / "prices.npz"
+    # The last word carries most of the probability, even when unavailable.
+    prior = np.zeros(len(base) + len(learned))
+    prior[-1] = 9
+    model = {"metadata": json.dumps(meta), "prior": prior}
+    np.savez(path, **model)
+    args = ["run", "data", "out", "--slice", "tune", "--attempts", "100"]
+    args.extend(["--model", str(path), "--condition", "0"])
+    if prefix is not None:
+        args.extend(["--library-prefix", str(prefix)])
+    monkeypatch.setattr(run.sys, "argv", args)
+
+    class InspectedError(Exception):
+        pass
+
+    def inspect(words, loaded, **kwargs):
+        assert words == base + learned[:prefix]
+        full = policy.Policy(base + learned, model, **kwargs)
+        limited = policy.Policy(words, loaded, **kwargs)
+        assert limited((), ()) == full((), ())[: len(words)]
+        raise InspectedError
+
+    monkeypatch.setattr(run, "Policy", inspect)
+    with pytest.raises(InspectedError):
+        run.main()
+
+
+@pytest.mark.parametrize("flags", [["0"], ["-1", "--model", "prices.npz"]])
+def test_library_prefix_requires_model_and_nonnegative_limit(
+    monkeypatch, capsys, flags
+):
+    args = ["run", "data", "out", "--slice", "tune", "--attempts", "100"]
+    monkeypatch.setattr(run.sys, "argv", [*args, "--library-prefix", *flags])
+    with pytest.raises(SystemExit):
+        run.main()
+    assert "--library-prefix requires" in capsys.readouterr().err
+
+
 def test_profile_collects_only_real_training_inputs(tmp_path, monkeypatch):
     payload = tmp_path / "payload"
     payload.touch()
