@@ -187,3 +187,138 @@ own operations. It has no labeled demonstrations.
   inferring and fitting. No claim of earning
   that cost here. Training only, no dev or locked
   test. Prefix `d28fj`. 2026-12-29 Pacific.
+
+## Simple frequencies transfer more of the search order
+
+![Recovered prediction gains from anonymous examples](../reports/learning-value-20261221/learning-with-hidden-actions.png)
+
+**Advance both a single observation and all
+observations to fresh search.** The learner
+receives an unordered collection of local
+inputs and outputs for each solved request.
+It runs its own operations to find those
+that could account for each observation.
+Distributing ambiguous credit according to
+aggregate frequency works better than using
+the context of the whole request during that
+step. Every final model sees the request.
+
+| Observation | Unique action | Equal votes | Task updates | Frequency updates | First compatible |
+|---|---:|---:|---:|---:|---:|
+| Operand types | 0.00% | −73.40% | −73.40% | −73.40% | −313.90% |
+| One example | 51.31% | 74.87% | 86.63% | **89.04%** | 80.71% |
+| Half the examples | 80.56% | 93.28% | 93.45% | **97.25%** | 97.91% |
+| All examples | 88.50% | 95.21% | 95.31% | **97.98%** | 99.01% |
+
+* The last four columns measure retention of
+  an improvement in **prediction**. Counting
+  named actions gives the 0% reference.
+  Conditioning those same names on the task
+  reduces log loss by 24.96%, the 100% reference.
+  A negative value is worse than counting alone.
+  With one example, frequency updates reduce
+  loss by 22.22%, retaining 89.04% [86.97%,
+  91.07%]. With all, loss falls 24.45%, retaining
+  97.98% [97.17%, 98.75%]. The corresponding
+  retentions for 4+ are 82.98% and 97.62%.
+* On one example, task updates improve
+  retention by 11.76 points [9.62, 13.83]
+  over equal votes but fall 2.41 [0.83, 4.04]
+  behind frequency updates. On all examples
+  the gain over equal votes is 0.10 points
+  [−0.71, 0.87] and the loss against frequency
+  updates is 2.66 [1.89, 3.52]. The first
+  compatible choice has access to a shared
+  vocabulary order. With full observations it
+  assigns 99.68% of training mass to the
+  original action. This may reflect shared
+  tie breaking. Randomize that order in a
+  follow-up.
+* With single examples, task updates assign
+  **more** training mass to the original action
+  than frequency updates, 80.37% vs 76.12%.
+  Equal votes assign 66.70%. The corresponding
+  full-panel figures are 95.75%, 96.97% and
+  94.04%. On excluded questions the top action
+  is right 23.32% with names, 22.17% with
+  single observations and frequency updates,
+  23.24% with all. For predicting any compatible
+  full-panel action, those settings reduce loss
+  over counting by 25.00%, 23.22% and 25.09%.
+* This test supplies operation boundaries,
+  operand order and successful demonstrations
+  on the same machine. It drops reads and
+  includes constant outputs. The original
+  action was always among the allowed choices.
+  Every match used for learning was checked
+  against ordinary execution. The first report
+  tried to get a reference length from an input
+  with that information removed. The corrected
+  report uses the archived evaluation band for
+  analysis only. No solve or timing claim yet.
+  See `d28fj-observed.json`, `d28fj-truth.json`,
+  `d28fj-results.json`, `launch/d28fjobserve.py`,
+  `launch/d28fjchecked.py` and `d28fjfit.log`.
+  Registration `cf042026`. 2026-12-29 Pacific.
+
+## Before using the inferred order in a new search
+
+Do observations buy the same search skill as
+seeing the operations? What do they cost?
+
+* Repeat on the excluded sources with a fresh
+  demonstration order. Use the existing fixed
+  100k selective practice on each complement.
+  For each verified request draw the observed
+  example with seed 1 and shuffle all local
+  steps. Supply the full original question.
+  Write the anonymous observations separately
+  from any program or name. Train the predictor
+  from that file alone. Use the same matching
+  interpreter as above. Check execution and
+  targets separately after the fit.
+* Primary comparison with names is a single
+  observation with three frequency updates.
+  Include full observations with frequency
+  updates, one with equal votes, operand
+  types only, and one choosing the first
+  compatible action under a shared **random**
+  permutation of the vocabulary. Replicate
+  the first-available rule on full observations
+  with the same permutation. Include the
+  original fixed prices. Same primitive actions,
+  no learned calls, current solver with call
+  cache and 10% joins. All learner fits have
+  the standard PCG and price settings.
+* Freeze the models and deploy each once at
+  100k on the disjoint sources. Also test
+  10k for the fixed, named and both frequency
+  models. Verify source exclusions and grade
+  independently. Report wrong answers, paired
+  source intervals and 4+ results. Compare
+  with the ordinary one-pass job including
+  reusable functions for perspective. No
+  training tune, dev or locked test.
+* Predict recovery of at least 75% of the
+  named gain in solves over fixed prices on
+  the primary budget and 90% with all
+  observations. Require a positive lower
+  paired bound over fixed, a lead over
+  types only and positive 4+ over fixed.
+  Compare frequency allocation to equal
+  votes and the random first choice before
+  crediting the updates. If the named
+  advantage is below one point, treat its
+  retention as inconclusive.
+* Record practice, demonstration production,
+  interpretation, fitting and deployment on
+  both clocks. No speed credit for omitting
+  the teacher, the checks built into ordinary
+  grading or the matcher. These first costs
+  are indicative. Before claiming an efficiency
+  gain, repeat timing and give the cheaper
+  control more search until both CPU and
+  elapsed are covered. Where the teacher has
+  no action names to share, the test of
+  transfer matters independently of cost.
+  Prefix `d28fk`. 2026-12-29 Pacific.
