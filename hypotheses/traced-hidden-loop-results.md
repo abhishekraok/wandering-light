@@ -177,3 +177,61 @@ Include separate direct and loop choices to measure cost.
   on top of learned behavior. Any claim about learning to route
   calls needs a separate comparison. No dev or locked test.
   Prefix `d28g`.
+
+## The fallback spends more than the gain is worth
+
+| First budget and fallback | Solve | CPU added | Elapsed added | Covered by | Ordinary solve | Paired change, points |
+|---|---:|---:|---:|---:|---:|---:|
+| 10k, both | 73.54% | 29.98% | 28.18% | 40k | 74.23% | −0.69 [−2.63, 1.24] |
+| 10k, loops | 72.85% | 23.02% | 25.94% | 40k | 74.23% | −1.37 [−3.55, 0.71] |
+| 10k, direct | 72.85% | 6.02% | 10.14% | 20k | 72.85% | 0.00 [−1.68, 1.72] |
+| 100k, both | 75.26% | 9.22% | 11.61% | 150k | 75.60% | −0.34 [−1.52, 0.72] |
+| 100k, loops | 75.26% | 6.09% | 7.39% | 125k | 75.60% | −0.34 [−1.52, 0.72] |
+| 100k, direct | 74.91% | 3.93% | 6.71% | 125k | 75.60% | −0.69 [−1.75, 0.00] |
+
+Extra time is relative to the first budget. The 10k combined
+cost fell between the ordinary 20k and 40k jobs. The registered
+grid is coarse. At 10k direct had a 1.77 point advantage on
+4+ over 20k and wrong fell from 16.84% to 15.81%, yet the
+overall solve tie missed the criterion. No extension of this
+version. Every decision repeated, matches the saved choice
+and passed independent regrading. An initial preflight stopped
+on a ctypes output-array type error before matching. Declaring
+the row stride fixed the call.
+
+See `d28gpre.log`, `d28gpre2-parity.json`, `d28g-results.json`,
+`launch/{d28gcc.cpp,d28gentry.py,d28ggrid.py,d28timed.py,d28build.py,d28gcheck.py}`.
+2026-12-28 Pacific.
+
+## Before learning which continuations can succeed
+
+The expensive step need not compute a complete sequence
+of intermediate results. On one example, once we apply every
+possible readout to a value, we know *all* readouts that can
+still work when another computation reaches the same value.
+Remember the surviving continuations, even when none survive.
+Drop a candidate as soon as the set empties. This summarizes
+a search by what is still worth doing. It needs no grades
+and all answers still require full replay.
+
+* Compare the eager union at 10k to screening one example
+  at a time without reuse, sharing the first example's
+  surviving readouts, and sharing with the cheapest available
+  operands first. For the latter rank by the total list
+  size of the operands, retaining the original order for ties.
+  Allow one cache per example when the first example varies.
+  Always use the same original vocabulary. Preserve any
+  success of the main search. Verify the programs against
+  eager composition and the archived proposals. Record the
+  share of calls avoided and the full cost. Repeated queries
+  hitting the same intermediate are useful even when **no**
+  readout matches it. Expect at least half the fallback's
+  calls to disappear. Test the cost of making the choice.
+* Use training tune only. Same rotation, audit, warm build
+  and covering rung rule as above. Primary candidate is the
+  cheaper operand order with memory, followed by first-example
+  memory then screening alone. Require identical decisions,
+  at least half a point more solves over the first covering
+  ordinary policy, nonnegative on 4+ and at most half a point
+  more wrong. Only a success advances to the excluded folds.
+  Prefix `d28h`. 2026-12-28 Pacific.
