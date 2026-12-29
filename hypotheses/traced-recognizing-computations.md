@@ -562,3 +562,84 @@ beyond matching the one-step transitions?
   against longer fixed search or practice.
   Training only. Prefix `d28fm`.
   2026-12-29 Pacific.
+
+## One-step lessons help short search at equal attempts
+
+![Mixing the first predictions with fixed prices](../reports/learning-value-20261221/one-step-training.png)
+
+**Check the cost of learning from matching
+one operation on the inputs alone.** With a
+half-strength blend it gained 2.68 points
+[1.55, 3.82] at 10k and lost 0.05 [−1.15, 1.05]
+at 100k. Wrong answers also rose. There is no clear
+benefit from other goals at these prices.
+
+| Training | 10k | 4+ | 100k | 4+ | Wrong at 100k |
+|---|---:|---:|---:|---:|---:|
+| Fixed prices | 60.20% | 35.96% | 69.80% | 51.83% | 18.36% |
+| Original inputs | 58.50% | 37.92% | 66.83% | 49.16% | 22.31% |
+| Other goals, shifted | 58.69% | 38.20% | 66.78% | 49.02% | 22.41% |
+| Other goals, aligned | 59.77% | 39.04% | 66.49% | 47.89% | 22.84% |
+| Aligned, equal votes | 59.67% | 38.48% | 66.39% | 48.17% | 22.99% |
+| Aligned, counts alone | 57.92% | 35.39% | 67.41% | 49.44% | 21.14% |
+| Half strength, inputs | 62.88% | 41.29% | 69.75% | 52.39% | 20.26% |
+| Half strength, shifted | 62.79% | 41.43% | 69.90% | 52.39% | 20.31% |
+| Half strength, aligned | 62.79% | 41.99% | 69.80% | 52.53% | 20.46% |
+| Names from ordinary practice | 70.24% | 51.97% | 74.18% | 58.57% | 18.85% |
+
+* At full strength the aligned policy lost
+  3.31 points [−4.88, −1.76] vs fixed at
+  100k. It beat the input-only model by 1.27
+  [0.24, 2.33] at 10k but changed by −0.34
+  [−1.40, 0.71] at 100k. At half strength
+  the corresponding differences are −0.10
+  [−0.88, 0.68] and 0.05 [−0.74, 0.84].
+* At 10k the blended input-only policy spent
+  13.86% fewer attempts than fixed but cost
+  34.10% more deployment CPU and 29.72% more
+  elapsed. Wrong submissions reached 16.22%
+  versus 14.52%. Deployment bills are single
+  measurements and exclude training. Repeated
+  fixed 100k decisions and work agree. Grades
+  were independently checked.
+* See `d28fm-bills.json`, `d28fm-results.json`
+  and `launch/d28fmgrid.py`. Registration
+  `aa015d98`. 2026-12-29 Pacific.
+
+## Before paying for the training demonstrations
+
+The simplest cheap learner cleared the
+short-search screen. The [earlier short
+teacher](traced-fast-bootstrap.md#single-pass-results-outside-the-fitting-groups)
+lost to spending the time on longer search.
+Check the same question with **no teacher**
+beyond applying each primitive once per
+choice of operands.
+
+* Reproduce the input-only frequency fit
+  using a native matcher, full visible panels,
+  no other goals. Reconcile every accepted
+  transition with the checked archive. Use
+  a fresh fit for each excluded source group
+  and verify all solver outcomes and attempts
+  against half strength at 10k. Include parsing,
+  matching, updates, PCG, search and grading
+  in the bill. Exclude compilation after warming
+  the same versions for all cells and extra
+  independent regrading for both solvers.
+* Give fixed prices 10k, 12.5k, 15k, 17.5k,
+  20k, 25k, 30k, 40k, 50k then double until
+  CPU and elapsed both cover the trained
+  job. Compare at the first covering budget.
+  Also check strict dominance at a smaller
+  fixed budget. Use a single timing screen.
+  Repeat in rotating order before any positive
+  conclusion or if the result depends on a
+  timing difference under 5%. Reuse the
+  existing solver, same controls and data as
+  above. Predict a loss after buying search.
+  A gain of 0.50 points or more with positive
+  lower paired bound and better 4+ merits
+  further comparison with the shortest practice
+  learner. No dev or test. Prefix `d28fo`.
+  2026-12-29 Pacific.
