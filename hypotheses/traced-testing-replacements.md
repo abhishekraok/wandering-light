@@ -761,3 +761,59 @@ programs that were replaced saved only 12.45%.
 * See `d28ex-results.json`, `d28ex.log`,
   `launch/d28exgrid.py`, `launch/d28excell.py`
   and `launch/lmpbatch.py`. 2026-12-29 Pacific.
+
+## Before grouping repeats into one computation
+
+The separator missed a count that varied even
+when the same extreme value won. What if the
+state kept **groups of equal items**? Learn how
+the response to a group changes when the same
+item occurs again. Then combine the summaries.
+This draws on [list homomorphisms](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/8DB1295DC8EB3C4942FB635C439B016E/S0956796800001908a.pdf/div-class-title-functional-pearls-div.pdf).
+The state can contain counts and order in
+addition to the current answer.
+
+* Retain the simple contrast and repetition
+  method through a first fit. On a refusal,
+  consider the items or groups of equal items
+  in order of first or last occurrence or in
+  increasing or decreasing input or singleton
+  response order. Return one group's result
+  or combine groups by sum, extrema or
+  concatenation. Keep a control that only
+  sorts the original items and combines their
+  singleton responses. Also try a single copy
+  per group.
+* Let the augmented learner see each item
+  alone and doubled. For numbers extrapolate
+  the difference for each additional copy.
+  For sequences learn a repeated prefix or
+  suffix edit that adds to the answer. Use
+  grouping by item. Give each nontrivial
+  proposal the same visible validation checks
+  as before, plus repetitions with another
+  symbol on either side and inside a pair.
+  Keep those probes fixed across group
+  methods. Use a predetermined first valid
+  rule. Require exact replay of all observations.
+  No program code or grades for identification.
+* Use old and new teachers in all three domains
+  with the four shuffles in the transfer timing
+  study. Verify against the previous decisions
+  and use fresh panels and every ordered pair
+  through 32, with 64 as separate stress.
+  Also check both directions of duplicate probes
+  with a different item. Track errors, refusals,
+  queries and the share of direct prefix CPU
+  spent on recovered programs when recorded.
+  Report the incremental results with earlier
+  methods preserved. No dev or test.
+* Expect learning the change on repetition to
+  be most useful for integer responses. Require
+  at least 3 points of new coverage or 5 points
+  of additional direct CPU share on new teachers
+  with 100% precision on the new proposals in
+  every rotation through 32 before timing.
+  Credit learning repetition only for a gain
+  beyond sorting and a single copy per group.
+  Prefix `d28fa`. 2026-12-29 Pacific.
