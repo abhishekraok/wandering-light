@@ -338,10 +338,13 @@ reduced solves from 75.69% to 73.21%. Among
 the inferred risk rarely identified the changed
 step. [Comparing siblings](../hypotheses/traced-credit-from-outcomes.md#earlier-steps-only-look-informative-against-their-ancestors)
 removed the apparent value of earlier steps.
-[Generate ambiguous alternatives](../hypotheses/traced-resolving-ambiguity.md)
-by hiding the examples on which similar
-operations disagree. Check both directions
-of an ambiguity before learning a preference.
+[Ambiguous steps](../hypotheses/traced-resolving-ambiguity.md#ambiguity-is-easy-to-generate-and-less-common-in-real-repairs)
+arose on 91.70% of verified requests when
+examples distinguishing the operations were
+hidden. Actual one-step replacements can
+gain just 0.68 points. [Test recognition from
+context](../hypotheses/traced-resolving-ambiguity.md#before-teaching-the-learner-to-recognize-a-substitution)
+on pairs that occur in both directions.
 
 **Keep the learned prices as the control.** On
 [training tune](../hypotheses/traced-pricing-by-intervention.md#the-original-prices-already-separate-useful-functions-on-tune),

@@ -76,3 +76,113 @@ to improve an actual search.
   or new searches. Prefix `d28bt` in
   `checkpoints/learning-value-20261221/`.
   2026-12-29 Pacific.
+
+## Ambiguity is easy to generate and less common in real repairs
+
+**Try learning from the synthetic choices.**
+91.70% of verified requests and 83.13% of
+primitive applications with operands admitted
+a rival. It agrees on part of the panel and
+disagrees on another defined result. On 49.48%
+of the generated comparisons both directions
+of that substitution occurred on other training
+sources. The fraction with both directions
+in **both** the fitting and scoring portions
+was 36.96%, 34.67% and 33.48% on the respective
+exclusions. This permits checking context while
+balancing which operation was the original.
+
+| Natural replacements at 50k | Original solves | Can replace | Possible gain, points | Risk | Share of prior opportunity |
+|---|---:|---:|---:|---:|---:|
+| Excluded sources | 75.69% | 18.95% | +0.68 | 2.53% | 35.00% |
+| Excluded 4+ | 60.96% | 21.35% | +0.42 | 2.25% | 23.08% |
+| Training tune | 73.88% | 14.43% | +0.34 | 3.09% | 20.00% |
+| Training tune 4+ | 64.60% | 13.27% | +0.00 | 0.88% | 0.00% |
+
+* Risk counts all requests on which a
+  replacement could spoil a correct answer.
+  Compared with [unrestricted substitutions
+  of the same arity](traced-alternative-fragments.md#resolving-the-screening-discrepancy),
+  requiring matching operand types and exact
+  local results removes most of the opportunity
+  and still leaves more risk than potential
+  gains. Policies cannot add solves at 4+ on
+  tune using only these alternatives.
+* The verified practice paths and their labels
+  matched across archives. Every original
+  operation reproduced its results. The bounded
+  probe returned no value for 22.36% of rival
+  applications, including invalid executions.
+  Those did not count as differences. The
+  ordinary interpreter checked every agreement
+  and disagreement used in a comparison. The
+  replacement archive matched its graded record.
+
+[Figure](../reports/learning-value-20261221/ambiguity-coverage.png).
+See `launch/d28btcore.py`, `launch/d28btgrid.py`,
+`d28bt-results.json` and `d28bt.log` in
+`checkpoints/learning-value-20261221/`.
+2026-12-29 Pacific.
+
+## Before teaching the learner to recognize a substitution
+
+Can the rest of a computation tell the learner
+which of two indistinguishable operations was
+intended? Train on the generated examples above.
+For each choice show only the examples with
+identical results for the rival actions. Hide all
+other observations, including their positions and
+the fraction retained. Never use the original
+program or source identifiers as features.
+
+* Fit a linear score for each operation. Predict
+  a preference using the score difference. Use
+  [anonymous features](../experiments/relational_features.py)
+  of the local application, those of the full
+  problem, and the relation of the operation's
+  result to the goal. Include whether this is
+  the last operation. Standardize on training
+  contrasts only, with scale floored at 0.25.
+  Fit pairwise logistic loss with quadratic
+  penalty 16, one unit of training weight per
+  site across its alternatives. Include a bias
+  per operation. Give ties half credit.
+* Compare the combined features with the local
+  observations alone, the outer context alone,
+  just the biases, choosing the more frequent
+  operation in verified paths, and shuffling
+  all contextual features within unordered
+  action pairs (seed 0). Compare to predicting
+  the original action against the full vocabulary
+  on the **same masked panels**, with matched
+  weights and penalty. This separates the
+  learning rule from the use of more observations.
+* Primary measure on excluded sources is
+  balanced accuracy. Retain unordered pairs
+  with both directions in fitting and scoring,
+  give the two directions equal weight within
+  each pair and average across pairs and folds.
+  Report accuracy on all comparisons too.
+  Give 95% intervals by source and by unordered
+  pair, freezing the weights before resampling.
+  Predict at least 55% balanced accuracy for
+  the combined learner with a positive lower
+  bound over biases and shuffling. Credit
+  outer context only for an improvement over
+  local conditioning. Compare conditional
+  likelihood with full prediction separately.
+* Transfer every frozen fit to the eligible
+  natural alternatives. Choose the rival with
+  the largest positive logit advantage over
+  the current action. Also try requiring odds
+  above nine as a conservative rule. Retain
+  the original on ties. Refit on all mining
+  sources for the training tune replication.
+  Expect no clear solve improvement with this
+  little headroom. Proceed to live search only
+  with at least 0.25 points, a positive lower
+  bound and no 4+ loss on excluded sources,
+  and no loss overall on tune. No dev or test.
+  The cost of generating examples is outside
+  this initial test. Prefix `d28bu`.
+  2026-12-29 Pacific.
