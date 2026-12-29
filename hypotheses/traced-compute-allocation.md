@@ -909,3 +909,118 @@ the dev result. This dev set has been used before.
   An individual request can use the maximum
   even when average cost is low. No locked test.
   Prefix `d28ca`. 2026-12-29 Pacific.
+
+## The practice cutoff does not improve traced dev
+
+**Keep uniform search as the reference.** On
+reused `stack_pbe_traced_v1` dev, the cutoff
+learned in practice reached 66.00% versus
+66.17% at 150k. Both median clocks fell. The
+solve difference was −0.17 points [−0.76, 0.35],
+with 0.00 [−1.00, 1.00] on 4+. The simpler
+fixed rule matched the overall solve rate at
+lower cost and made more incorrect submissions.
+Neither shows a reliable gain over mixing
+uniform limits at matched cost.
+
+| Reused traced dev | Solve | 4+ | Wrong | CPU s | Elapsed s | CPU vs 150k | Elapsed vs 150k |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Uniform 100k | 65.83% | 41.00% | 19.33% | 103.49 | 16.16 | −11.07% | −9.78% |
+| Uniform 125k | 65.83% | 41.00% | 20.00% | 110.59 | 17.09 | −4.97% | −4.56% |
+| Uniform 150k | 66.17% | 41.33% | 20.33% | 116.37 | 17.91 | +0.00% | +0.00% |
+| Uniform 175k | 66.17% | 41.33% | 20.50% | 122.08 | 18.52 | +4.91% | +3.41% |
+| Uniform 200k | 66.67% | 42.33% | 21.00% | 129.22 | 19.47 | +11.04% | +8.70% |
+| Uniform 250k | 67.00% | 43.00% | 20.83% | 140.22 | 21.12 | +20.50% | +17.94% |
+| Uniform 400k | 67.50% | 43.67% | 22.33% | 174.59 | 26.00 | +50.03% | +45.19% |
+| Lower quartile from practice | 66.00% | 41.33% | 20.00% | 111.20 | 17.31 | −4.44% | −3.36% |
+| Fixed half | 66.17% | 41.67% | 20.50% | 112.55 | 17.35 | −3.28% | −3.12% |
+
+* The practice cutoff extended 25.00% of
+  unfinished searches, 6.83% of all requests.
+  Relative to 150k it spent 10.70% more attempts
+  on 16.17% fewer executions. CPU fell 3.91–4.86%
+  and elapsed 2.21–3.73% across orders. The
+  best uniform solve rate within its bill was
+  65.83% at both 100k and 125k. The first cap
+  covering it was 150k. A mixture giving 29.97%
+  of requests 200k and the rest 100k in expectation
+  reached 66.08%, leaving −0.08 [−0.43, 0.36]
+  overall and −0.07 [−0.73, 0.81] on 4+.
+* The fixed rule extended 29.27% of unfinished
+  searches and 8.00% of all requests. Its CPU
+  savings were 2.84–4.74% and elapsed savings
+  1.94–4.26%. It tied 150k with an interval
+  [−0.67, 0.68], gaining 0.33 [−0.73, 1.55]
+  at 4+. Its best affordable mixture used
+  35.22% at 200k and the rest at 100k, reaching
+  66.13%. The fixed rule gained 0.04
+  [−0.37, 0.55] there. These intervals pair
+  by generating program at fixed choices and
+  measured prices. Timing orders repeat the
+  same requests. An extended search may use
+  400k on an individual request.
+* The full practice, learned functions, weights
+  and original deployments at 100k and 400k
+  reproduced. Both schedulers matched every
+  direct route. Independent regrading agreed.
+  No adjustment on dev. The [experimental options](../docs/GUIDE.md#give-inexpensive-searches-more-attempts)
+  remain available. The locked test stayed closed.
+
+[Figure](../reports/learning-value-20261221/frozen-allowance.png).
+See `d28ca-bills.json`, `d28ca-results.json`,
+`d28ca.log` and `launch/d28cagrid.py`.
+2026-12-29 Pacific.
+
+## Before transferring a rule for allocating work across machines
+
+**Does inexpensive mean easy to execute, or is the
+number of distinct states what matters?** In the
+typed list language every proposed transition
+already costs a primitive call. A cutoff on the
+fraction that actually execute cannot distinguish
+requests. Compare signals available when searching
+in either language. The decision remains whether
+to allow four times the original effort.
+
+* On stack use the recorded excluded-source
+  [forward checkpoints](#cheap-executions-identify-better-extensions-than-the-next-price)
+  at 90k attempts, with both backward endings.
+  On typed lists use both discovery streams, the
+  [compact queue](traced-unfinished-requests.md#sharing-the-faster-queue-with-the-control-changes-the-conclusion),
+  ordinary online price learning, three orders
+  and 1,024 calls. Replay the uninterrupted search,
+  recording CPU, wall, next priority and the
+  number of distinct states at 256 calls. Record
+  cost also at 384, 512, 640, 768 and 896. Check
+  every original submission, call count and fit.
+  Replay returned paths independently. In typed
+  lists the target is a hit on the supplied list.
+  No unseen-output grade is available there.
+* Extend the 25% of unfinished searches using
+  the least prefix CPU. Also compare fewer and
+  more retained states, more new states per CPU
+  second, lowest next priority and random
+  allocation in expectation. Repeat at 50% and
+  75%. Handle ties fractionally. The reference
+  is the best mixture of two uniform limits
+  fitting both summed solver CPU and summed wall.
+  Give source-paired uncertainty conditional on
+  the frozen policy histories and weights, grouping
+  the typed runs by input root. Treat the changed
+  goals as a sensitivity check on similar roots.
+* A gain of 0.20 points with no 4+ loss over
+  the matched mixture on both typed sets warrants
+  learning a cutoff on earlier requests. Require
+  the same result on excluded stack sources to
+  call the rule transferable. Separately report
+  whether it beats a cost-only decision. Prefer
+  the CPU rule, then the simplest passing rule
+  at the primary fraction, before alternatives.
+  Include the ideal decision with hindsight to
+  quantify opportunity. This first comparison
+  uses the batch for quantiles and preserves
+  earlier 1,024-call lessons, so it cannot show
+  a live gain. A live test must pay for learning,
+  use no future requests and learn new prices
+  from only the resulting successes.
+  No dev or test. Prefix `d28cc`. 2026-12-29 Pacific.

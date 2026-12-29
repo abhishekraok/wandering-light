@@ -135,7 +135,7 @@ it solves 67.50%. These are different budgets on a reused dev set.
 
 | Open question | Next discriminating comparison |
 |---|---|
-| Which search deserves more time? | Check the frozen [public allocation](../hypotheses/traced-compute-allocation.md#public-allocation-reproduces-the-choices-but-misses-budget-in-one-order) on dev. On excluded sources the median fits 150k, with one order over budget. Try the fixed half rule on [practice](../hypotheses/traced-predicting-practice-value.md#before-using-a-budget-rule-to-acquire-experience) to test what the solver learns per unit of work. |
+| Which search deserves more time? | Keep uniform deployment. The [learned cutoff](../hypotheses/traced-compute-allocation.md#the-practice-cutoff-does-not-improve-traced-dev) got 66.00% vs 66.17% at 150k on reused dev. Try the fixed half rule on [practice](../hypotheses/traced-predicting-practice-value.md#before-using-a-budget-rule-to-acquire-experience) and check [which measurements transfer](../hypotheses/traced-compute-allocation.md#before-transferring-a-rule-for-allocating-work-across-machines). |
 | Can a learned strategy travel? | Try a successful scheduling rule on [typed lists](../experiments/typed_prices.py). Use the cost of executing the operations in that environment. Compare direct transfer, local calibration and fixed compute on every request. [Transfer of a feature basis](../hypotheses/traced-learning-a-basis.md#better-forecasts-did-not-transfer-to-live-search) improved forecasts while losing solves. |
 | Can a solver invent an efficient algorithm? | [Predictive state](../hypotheses/traced-learning-predictive-state.md#repair-preserves-the-speedup-on-stack-and-text) learns what a running computation needs to remember. Vary rare interactions at a fixed sequence length. Compare which past mistakes lead to useful new tests against random tests with the same validation. Charge discovery and measure savings across all routines. |
 
@@ -165,7 +165,13 @@ gave 76.38% vs 76.01% in replay. [Live allocation](../hypotheses/traced-compute-
 reached 76.38% vs 76.04% at 150k with only
 0.10% less elapsed. The solve difference is
 uncertain. A fixed rule solved slightly more
-but ran over budget.
+but ran over budget. The [frozen dev comparison](../hypotheses/traced-compute-allocation.md#the-practice-cutoff-does-not-improve-traced-dev)
+found 66.00% with a threshold from practice versus 66.17%
+at 150k. A fixed rule matched that solve rate, saved
+3.28% CPU and 3.12% elapsed, and increased incorrect
+submissions from 20.33% to 20.50%. Keep the uniform
+limits above.
+
 **Use [`--optimizer pcg`](../hypotheses/traced-fitting-search-prices.md#the-quicker-fit-gives-the-same-programs-on-traced-dev)
 for a new one-pass fit.** This preserved every
 submission and cut total CPU by 3.51% and elapsed
