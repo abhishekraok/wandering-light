@@ -1747,6 +1747,7 @@ for a historical replay.
 | [Intermediate prediction](../hypotheses/traced-predicting-new-examples.md#prediction-recognizes-an-intermediate-result) | `d28dp-results.json`, `vr1-value.json` | `d28dpgrid.py` |
 | [Fresh intermediate results](../hypotheses/traced-predicting-new-examples.md#prediction-works-on-new-search-traces-but-order-also-predicts-use) | `d28dq-checked.json`, `d28dq-scores.json`, `d28dq-results.json` | `d28dqgrid.py`, `d28dqprep.py`, `d28dqscores.py`, `d28dqreport.py` |
 | [Discovery order](../hypotheses/traced-predicting-new-examples.md#the-predictor-survives-balancing-but-a-compact-imitation-loses-the-gain) | `d28dr-results.json` | `d28drbase.py`, `d28drfit.py`, `d28drgrid.py` |
+| [Matching examples](../hypotheses/traced-predicting-new-examples.md#the-question-alone-teaches-a-competitive-matcher) | `d28ds-results.json` | `d28dsgrid.py`, `d28dsfit.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

@@ -818,3 +818,45 @@ between them may say which changes matter.
   a positive bound over learning from all
   arguments. No dev, tune or locked test.
   Prefix `d28ds`, 2026-12-29 Pacific.
+
+## The question alone teaches a competitive matcher
+
+![Matching an answer with its input](../reports/learning-value-20261221/who-teaches-matching.png)
+
+The short comparison learned to recognize
+correspondence. **Seeing which arguments search
+used added no clear value.** With discovery order
+balanced, the gain over using every argument on
+every request was −0.17 points [−1.17, 0.81].
+The score also missed the fixed comparison
+criterion. No larger menu test.
+
+| Recognize a computation in the solution | Natural order mix | Balanced | Balanced 4+ |
+|---|---:|---:|---:|
+| Fixed exact value and size | 58.23% | 56.31% | 57.15% |
+| Fixed neighboring changes | 74.54% | 73.01% | 65.23% |
+| Learn from arguments read | 77.01% | 74.97% | 71.77% |
+| All arguments without search | 77.22% | 75.14% | 72.04% |
+| Rotate scoring targets | 50.94% | 50.72% | 50.38% |
+| Randomize training signs | 54.74% | 54.65% | 55.44% |
+| Direct fit to intermediate use | 75.81% | 73.25% | 68.56% |
+| All cyclic mismatches | 77.36% | 75.29% | 70.84% |
+| Consistency alone | 67.69% | 68.36% | 67.91% |
+| Equality alone | 62.64% | 60.78% | 65.41% |
+| Add existing comparison features | 79.90% | 76.82% | 73.54% |
+
+The primary gain over fixed neighboring changes
+was 1.95 points [−2.00, 5.90], over rotating
+the targets 24.25 [18.79, 29.64]. The original
+reverse predictor led it by 4.02 points
+[0.52, 7.59]. Adding all the earlier comparison
+features beat fixed changes by 3.80 [0.13, 7.47]
+but includes tests for specific operations and
+lacks its own matched comparison without search.
+Intervals pair by source. The no-search control
+needs the shown requests only to fit. All methods
+are scored on the same choices collected from
+actual searches. No claim about solve rates.
+See `launch/d28dsfit.py`, `launch/d28dsgrid.py`,
+`d28ds-results.json` and `d28ds.log`.
+2026-12-29 Pacific.
