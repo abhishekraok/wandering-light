@@ -1867,6 +1867,7 @@ for a historical replay.
 | [Fitting a final transformation to existing results](../hypotheses/traced-finding-an-output-transformation.md#most-of-the-gain-in-changing-units-is-available-from-raw-inputs) | `d28gg-archive.json`, `d28gg-results.json` | `d28ggcollect.py`, `d28ggreplay.py`, `d28ggscore.py` |
 | [Fitting two results using proportional remainders](../hypotheses/traced-finding-an-output-transformation.md#combining-columns-finds-correct-answers-and-more-mistakes) | `d28gh-results.json` | `d28ghfit.py`, `d28ghgrid.py`, `d28ghscore.py` |
 | [Distinguishing reliable combinations](../hypotheses/traced-finding-an-output-transformation.md#limiting-the-price-of-a-pair-works-as-well-as-refitting-without-each-example) | `d28gi-results.json` | `d28gigrid.py`, `d28giscore.py` |
+| [Charge for fitting final formulas](../hypotheses/traced-finding-an-output-transformation.md#a-cheap-final-formula-beats-longer-search-on-excluded-sources) | `d28gj-results.json`, `d28gjx2-results.json` | `d28gjgrid.py`, `d28gjx2diff.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

@@ -395,3 +395,99 @@ still omit the cost of the new search.
   separately, here each request is independent.
   No dev or locked test in this comparison.
   Prefix `d28gj`. 2026-12-29 Pacific.
+
+## A cheap final formula beats longer search on excluded sources
+
+![Solves and costs after charging all stages](../reports/learning-value-20261221/cost-of-combining-columns.png)
+
+**Advance only the combination with a 10%
+indexed reserve.** At 100k it solved 76.86%
+versus 76.47% at 105k without fitting the
+formula, +0.39 points [0.05, 0.77]. It also
+improved 4+ by 0.42 points and added 0.24
+points of wrong submissions. At the same
+100k the extra work cost 0.54% CPU and 0.46%
+elapsed on the full bill.
+
+| 100k solver with fit | Covering comparison | Solve gain in points [95% interval] | Change on 4+ | Change in wrong | CPU | Elapsed |
+|---|---|---:|---:|---:|---:|---:|
+| 10% reserve | Ordinary 105k | +1.12 [0.61, 1.67] | +2.11 | +0.44 | −0.59% | −0.41% |
+| 10% reserve | 10% at 105k | +0.39 [0.05, 0.77] | +0.42 | +0.24 | −1.24% | −1.06% |
+| 10% reserve | 50% at 110k | +0.73 [0.29, 1.22] | +0.98 | +0.15 | −0.28% | −0.23% |
+| Ordinary | Ordinary 105k | +0.88 [0.48, 1.32] | +1.40 | +0.15 | −1.92% | −1.56% |
+| Ordinary | 10% at 100k | +0.24 [−0.24, 0.73] | −0.14 | −0.10 | −0.80% | −0.71% |
+| Ordinary | 50% at 105k | +0.49 [−0.05, 1.05] | +0.42 | −0.15 | −0.88% | −0.91% |
+
+* The indexed combination saved 0.90% to
+  2.02% CPU and 0.55% to 1.62% elapsed
+  across rotations against 10% at 105k.
+  Against the other controls individual
+  rotations can favor either on time.
+  The comparisons use the sum over exclusions,
+  then the median for each clock. Intervals
+  resample whole sources. Choosing the price
+  rule on these sources makes this exploratory.
+* The first pilot misread the plan layout,
+  the next failed to summarize missing action
+  names. Fixed both before timing. The third
+  matched the 76.29% tune replay. Both live
+  solvers and the build with fitting disabled
+  reproduced 100% of the expected submissions
+  and original search counters. Independent
+  grading and all repeat checks passed.
+* Synthetic comparisons under the undefined
+  behavior sanitizer agreed with the Python
+  reference on 96.07% of cases. If the first
+  list consisted only of fixed ends, the fitter
+  anchored the line at an item in the suffix.
+  Using the first actual middle item restored
+  100% agreement, including signs, division,
+  broadcasting, empty lists and large integers.
+  Skip pair fitting below four flattened items,
+  where the support condition is impossible.
+  Those fixes came **after** timing. No change
+  to an observed decision was needed to match
+  the reference on the actual comparison.
+* Registration `8b9a5f6d`, `d28gj3-pilot-parity.json`,
+  `d28gj-parity.json`, `d28gj-timings.json`,
+  `d28gj-results.json`, `d28gjx-results.json`,
+  `d28gjx2-results.json`, `launch/d28gjgrid.py`,
+  `launch/d28gjbase.py`, `launch/d28gj.hpp`,
+  `launch/d28gjdecoder.py`, `launch/d28gjx.cpp`,
+  `launch/d28gjx2.hpp`, `launch/d28gjdiff.py`,
+  `launch/d28gjx2diff.py`. 2026-12-29 Pacific.
+
+## Before testing the frozen combination on dev
+
+* Fix the empty first middle segment as
+  above. Require agreement with the reference
+  on all the synthetic cases, then recheck
+  actual programs and search counters against
+  the timed indexed combination on the
+  excluded training sources. Investigate
+  any discrepancy before dev. Keep the
+  10% reserve and the same price cap.
+* With the same one-pass, 96-function PCG
+  policy from [the shorter fit](traced-fitting-search-prices.md#the-quicker-fit-gives-the-same-programs-on-traced-dev),
+  evaluate on the **reused** traced dev split.
+  Freeze at 100k. Compare ordinary, 10%
+  reserve and 50% reserve separately at 100k
+  and their first budgets covering the new
+  solver on both CPU and elapsed. Use the same
+  rising budgets as above. Same training,
+  grading, three rotations, independent replay,
+  timing and paired interval rules. Keep
+  ordinary submissions at the same 10% reserve
+  unchanged, also check search counters. No
+  sharing across tasks or tuning on dev.
+* Expect an improvement of at least 0.25 points
+  over the strongest covering control, positive
+  on 4+ and at most 0.50 points more wrong.
+  Distinguish an improvement with a positive
+  lower bound from an uncertain gain. To justify
+  maintaining a new optional solver require that
+  improvement in the point estimates, and no
+  regression against any control in solves at
+  equal attempts. A miss ends this dev comparison.
+  Keep the locked test closed. Prefix `d28gk`,
+  2026-12-29 Pacific.
