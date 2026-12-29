@@ -329,3 +329,78 @@ programs it helps discover reach the next learner.
   CPU and elapsed with lower bounds above −0.50
   overall and −1.00 at 4+. No tune, dev or test.
   Prefix `d28af`. 2026-12-28 Pacific.
+
+## The temporary guide solves more and teaches less
+
+**Fewer attempts hid more expensive work.** One
+temporary ridge update raised practice coverage from
+70.04% to 71.51% and reduced attempts by 16.13%.
+Practice itself took 19.39% more CPU and 21.96%
+more elapsed. Including the fit and deployment, the
+increases were 12.73% and 12.08%.
+
+| Practice guide | Practice on later groups | Deployment solves | 4+ steps | Wrong |
+|---|---:|---:|---:|---:|
+| Keep initial prices | 69.61% | 76.42% | 62.92% | 18.07% |
+| Update after 25% | 71.55% | 75.65% | 61.24% | 18.85% |
+
+On the later groups, 23.60% of submitted programs
+changed, counting absence as a distinct outcome.
+The guide gained 4.59% of requests and lost 2.65%.
+It made 21.43% fewer attempts but spent 26.22% more
+CPU in the recorded search calls. The changes on
+excluded groups were −0.78 points [−1.51, −0.05]
+overall, −1.69 [−3.08, −0.28] at 4+ and +0.78
+[0.05, 1.53] wrong. These are paired source intervals
+with one practice order. The pilot missed both
+criteria. No further orders or frequency control.
+
+Verified first-stage behavior, group separation, the
+temporary estimator and its action frequencies. Final
+answers were audited normally. The initial audit of
+provisional answers reported missing grades exactly on
+requests with no proposal. The corrected driver replays
+each actual proposal independently. All grades matched.
+It kept the completed practice and fit.
+`d28af-pilot.json`, `d28af.log`, `d28affix.log`,
+`launch/d28afentry.py`, `launch/d28afgrid.py` and
+`launch/d28affix.py`. 2026-12-29 Pacific.
+
+## Before separating new successes from changed solutions
+
+Better practice coverage produced a worse learner.
+A predictor can make its own earlier choices even
+more likely in later discoveries. Does the change
+come from different tasks or from different solutions
+to the **same** tasks?
+
+* Hold the single order fixed. Reproduce both `d28z`
+  and `d28af` models from their verified histories.
+  Cross which history supplies the learned dictionary
+  with which supplies the pricing examples. Keep the
+  ordinary compression rule and learner at every cell.
+* With the initial solver's dictionary fixed, cross
+  which problems were solved and which solution is used
+  on problems solved by both. Keep every unique success
+  on its original side. Also try retaining every success,
+  preferring the initial solver where both succeeded.
+  The union has extra supervision and extra search. It
+  is a diagnostic only. Use 200k deployment with the
+  same scheduling and independent regrading. Decompose
+  each gap by averaging the two orders of substitution,
+  pairing sources across choices. Report solve and wrong
+  rates, 4+ and the interaction.
+* Check if the guided answers have a shorter code under
+  the temporary guide on changed shared successes, and
+  whether costs under the original prices move the other
+  way. Inspect changes in executions and CPU per attempt
+  as a check on the computational interpretation.
+* Expect a larger loss at 4+ from changing how to solve
+  shared problems than from changing coverage. Require a
+  negative upper 95% bound for that effect to motivate
+  controlling self-imitation. Prefer a cheap second
+  chance on failures only if the union improves on
+  the fixed guide by at least 0.50 points overall or
+  1.00 at 4+, without a drop in the other. No deployment
+  cost or independent confirmation claim. No tune, dev
+  or test. Prefix `d28ah`. 2026-12-29 Pacific.
