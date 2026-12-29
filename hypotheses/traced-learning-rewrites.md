@@ -307,3 +307,95 @@ discovered rule. No application to more answers.
   of this archive and include the shift control
   again. No dev, tune or test. Prefix `d28as`.
   2026-12-29 Pacific.
+
+## Varying the numbers recovers a family of shortcuts
+
+![From an instance to a rule](../reports/learning-value-20261221/parameter-families.png)
+
+From a match at 8 and 9 the learner inferred
+`a(x−y) + (a+1)y = ax + y`. Starting instead from
+the other coefficient it found the predecessor.
+It also changed a filter for integers ≥ a to one
+for integers > a−1. All proposed changes agreed
+on new inputs and new parameter values, including
+failures. The learner only had opaque unary operations.
+
+| Confirmed change per rule and choice of parameter | All | Excluding argument swaps |
+|---|---:|---:|
+| Tie equal values | 82.76% | 37.50% |
+| Shift all by the same amount | 89.66% | 62.50% |
+| Learn what else to change | 93.10% | 75.00% |
+| Union of tying and shifting | 93.10% | 75.00% |
+
+The gain over shifting alone came from leaving
+the literal 1 fixed when varying the divisor in
+`1 + div(x,2) = inc(div(x,2))`. Every gain over
+tying came from a unit shift. The union is a
+descriptive ceiling over the simple controls.
+Counting both orientations of the first law and
+having inspected these examples make the pilot
+especially weak as evidence for a general method.
+The check for a broader experiment passed.
+See `launch/d28asgrid.py`, `d28as-fit.json`,
+`d28as-results.json` and `d28as.log`. 2026-12-29 Pacific.
+
+## Before asking which parameterized calls can collapse into one
+
+Look for a law of the form
+`A(B(x,a),b) = C(x,f(a,b))`. If it works for a
+large input x, the learner can replace whole passes
+over the input by combining the parameters. This
+is related to [Hydra](https://2024.splashcon.org/details/splash-2024-oopsla/27/Hydra-Generalizing-Peephole-Optimizations-with-Program-Synthesis),
+which synthesizes generalizations of compiler
+optimizations and verifies them. Our procedure
+can only run queries. It has no formal semantics
+of the individual operations.
+
+* Use all binary operations in the lifted base
+  vocabulary taking an integer last and preserving
+  the type of the first input, detected by execution.
+  Separate scalar and list problems. At a=2, b=3
+  find every triple agreeing for a literal c from
+  the vocabulary, including failures, requiring
+  variation over x. Keep each triple once with all
+  of its matching literals. This gives a common
+  denominator **before** any map is learned.
+* Run interventions on the square −1 through 5.
+  Use integers −12 through 12, the empty list,
+  singleton and repeated-value lists, rising and
+  falling sequences and random short lists over
+  these integers, seed 0. Require agreement on
+  every cell, variation with x, and changes with
+  both parameters on common defined inputs. Use
+  ordinary bounded calls with fresh fuel per
+  operation. Try each binary integer operation
+  in both orders as f. Require an integer on
+  the whole square, with a matching literal at
+  the anchor. Break ties by length, name, order.
+  Also try projecting either parameter or keeping
+  c fixed, all affine shifts from an anchor with
+  coefficients −1, 0 or 1, and copying an operation
+  from the triple where applicable. Report gains
+  beyond their union. This includes shifting
+  by either parameter as in the pilot.
+* Freeze before challenges on a disjoint parameter
+  grid (−7, −4, −2, 6, 7, 9, 11) with integers of
+  magnitude 13 to 40 and fresh lists up to length
+  40 drawn over −40 through 40. Include simple
+  lists, seed 1. Require the same coverage and
+  perfect agreement, including failures. Audit
+  predicted laws with the ordinary bounded Python
+  machine. Give no credit for a rule with a
+  disagreement. Show failures and separate total
+  laws on the tested domain from partial ones.
+* Predict the learned map will add at least five
+  percentage points in confirmed coverage beyond
+  the simple controls on lists and achieve 90%
+  or better precision on both domains. If so,
+  study the benefit and cost when **repeated**
+  calls need to be composed. First check reach
+  on ordinary solutions. Keep an explicit
+  synthetic test separate for infrequent laws.
+  Otherwise inspect counterexamples before going
+  further. No tune, dev or test. Evidence prefix
+  `d28at`. 2026-12-29 Pacific.

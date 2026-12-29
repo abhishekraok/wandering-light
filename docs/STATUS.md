@@ -242,8 +242,10 @@ solutions were still correct in new contexts. [Starting tests with short program
 caught 85.71% of the regressions. Shuffling the
 second argument did just as well. Keep ordinary
 calls and include simple inputs in future checks.
-[Try varying constants together](../hypotheses/traced-learning-rewrites.md#before-learning-which-constants-have-to-change-together)
-to find when a shortcut generalizes.
+[Varying constants together](../hypotheses/traced-learning-rewrites.md#varying-the-numbers-recovers-a-family-of-shortcuts)
+recovered a family of arithmetic shortcuts. Tying
+or shifting constants explained all the transfers.
+[Test combining the parameters of successive calls](../hypotheses/traced-learning-rewrites.md#before-asking-which-parameterized-calls-can-collapse-into-one).
 
 **Keep the learned prices as the control.** On
 [training tune](../hypotheses/traced-pricing-by-intervention.md#the-original-prices-already-separate-useful-functions-on-tune),
