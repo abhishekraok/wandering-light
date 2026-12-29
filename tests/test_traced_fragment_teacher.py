@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from experiments.traced_fragments import audit, policy, run
+from experiments.traced_fragments import audit, policy, run, verification
 from experiments.traced_fragments.words import vocabulary
 
 
@@ -285,3 +285,85 @@ def test_verified_stream_teaches_only_after_full_success(monkeypatch):
     assert next(events)["first"]["solved"] is False and not seen
     list(events)
     assert seen == [(data, corrected)]
+
+
+@pytest.mark.parametrize("split", ["tune", "all", "world-dev"])
+def test_selective_verification_is_training_only(monkeypatch, split, capsys):
+    monkeypatch.setattr(
+        run.sys,
+        "argv",
+        [
+            "run",
+            "input",
+            "output",
+            "--slice",
+            split,
+            "--attempts",
+            "20",
+            "--selective-verification",
+        ],
+    )
+    with pytest.raises(SystemExit):
+        run.main()
+    assert "--slice mine" in capsys.readouterr().err
+
+
+def test_practice_labels_respect_shown_pairs_and_keep_training_private():
+    data = task()
+    for body in [("dup", "add"), ("dup", "mul"), ("drop",), (), ("invalid",)]:
+        graded = run.grade(body, data, empty_is_identity=True)
+        assert verification.label(body, data) == (graded.shown, graded.solved)
+    data.inputs = data.outputs = ("( 1 2 )",)
+    data.held_out_inputs = data.held_out_outputs = ("3",)
+    assert verification.label((), data) == (True, True)
+    data.outputs = ("1 2",)
+    assert verification.label((), data) == (False, False)
+
+    for split, name in [
+        ("dev", data.behaviour),
+        ("train", next(str(i) for i in range(100) if run.tuning(str(i)))),
+    ]:
+        with pytest.raises(ValueError, match="outside tune"):
+            verification.label((), SimpleNamespace(split=split, behaviour=name))
+
+
+def test_only_unresolved_required_pairs_need_slow_checks(monkeypatch):
+    from wandering_light.stack_machine import Int
+
+    outputs = [Int(4), None, Int(16)]
+    seen = []
+    monkeypatch.setattr(verification, "checker", lambda: lambda p, xs: outputs)
+
+    def slow(program, x, y):
+        seen.append((x, y))
+        return run._matches(program, x, y)
+
+    monkeypatch.setattr(verification, "_matches", slow)
+    data = task()
+    body = ("dup", "mul")
+    assert verification.label(body, data) == (True, True)
+    assert seen == [("3", "9")]
+    seen.clear()
+    # A completed mismatch already rejects this answer.
+    outputs[2] = Int(15)
+    assert verification.label(body, data) == (True, False)
+    assert not seen
+    # Still resolve the shown label even if a withheld example failed.
+    outputs[0] = None
+    assert verification.label(body, data) == (True, False)
+    assert seen == [("2", "4")]
+
+
+def test_practice_only_changes_the_source_of_training_feedback(monkeypatch, teacher):
+    data, _, _ = teacher
+    run.CONFIG.selective_verification = True
+    run.CONFIG.attempts = 4
+    monkeypatch.setattr(
+        run,
+        "SOLVER",
+        SimpleNamespace(solve=lambda *args, **kw: naive_fit(("dup", "add"))),
+    )
+    monkeypatch.setattr(run, "grade", lambda *a, **kw: pytest.fail("ordinary grade"))
+    row = run.solve_one(data)
+    assert row["shown"] and not row["solved"]
+    assert row["program"] == ("dup", "add")

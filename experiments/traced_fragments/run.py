@@ -36,7 +36,7 @@ from wandering_light.stack_machine import run_body
 from wandering_light.stack_pbe import load
 from wandering_light.stack_pbe_eval import _matches, grade
 
-from . import inverses, stream, work
+from . import inverses, stream, verification, work
 from .indexed import list_output, solve_indexed
 from .library import learned_words
 from .policy import Policy
@@ -291,7 +291,10 @@ def solve_one(task):
             signal.signal(signal.SIGALRM, _alarm)
             signal.alarm(GRADE_SECONDS)
             try:
-                score = grade(row["program"], task, empty_is_identity=True)
+                if getattr(CONFIG, "selective_verification", False):
+                    score = verification.label(row["program"], task)
+                else:
+                    score = grade(row["program"], task, empty_is_identity=True)
                 if CONFIG.slice == "mine":
                     for i, c in enumerate(candidates):
                         label = (
@@ -569,6 +572,12 @@ def main():
         action="store_true",
         help="challenge mining fits with held-out training pairs. Streams require --feedback verified",
     )
+    parser.add_argument(
+        "--selective-verification",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help="label training answers with the search VM and use Python for unresolved pairs",
+    )
     parser.add_argument("--fits", type=int, default=1)
     parser.add_argument("--ranker", type=Path)
     parser.add_argument(
@@ -795,6 +804,11 @@ def main():
             "--counterexamples requires --slice mine and first-fit search without "
             "--indexed, --solve-ms, --trace or --effect"
         )
+    selective = getattr(args, "selective_verification", False)
+    if selective and (args.slice != "mine" or args.fits != 1 or online):
+        parser.error(
+            "--selective-verification requires --slice mine and --fits 1 without a stream"
+        )
     if args.record_work and (args.slice != "mine" or not args.lazy):
         parser.error("--record-work needs --slice mine and --lazy")
     if getattr(args, "early_joins", False) and (
@@ -958,7 +972,10 @@ def main():
         meta["world_dev_sha256"] = sha256(dev_split.MANIFEST)
     elif args.slice != "all":
         tasks = [t for t in tasks if tuning(t.behaviour) == (args.slice == "tune")]
-    if args.counterexamples or args.record_work:
+    if selective:
+        verification.checker()  # Compile once before forking the practice workers.
+        meta["training_labels"] = "bounded probe with ordinary checks on unknown pairs"
+    if args.counterexamples or args.record_work or selective:
         tasks = [t for t in tasks if t.split == "train"]
     if args.skip_solved:
         seen = set()
@@ -1046,7 +1063,9 @@ def main():
         if summary["tasks"]
         else "no tasks"
     )
-    if "first_summary" in meta:
+    if selective:
+        print(files["summary"], "training labels", rate)
+    elif "first_summary" in meta:
         first = meta["first_summary"]
         initial = (
             f"{first['solved'] / first['tasks']:.2%}" if first["tasks"] else "no tasks"

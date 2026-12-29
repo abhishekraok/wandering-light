@@ -104,3 +104,51 @@ decisions in `d28k-results.json`, and `launch/d28k.py` and
   on both and an advantage over simple early stopping for a
   follow-up on how to use the savings. No changes to deployment,
   no dev or test. Prefix `d28l`. 2026-12-28 Pacific.
+
+## Selective checks cut the cost of learning
+
+| Source of training labels | CPU seconds | Elapsed seconds | CPU change | Elapsed change |
+|---|---:|---:|---:|---:|
+| Ordinary | 81.60 | 15.09 | — | — |
+| Stop at a mismatch | 77.94 | 14.62 | −4.49% | −3.09% |
+| Defer ambiguous programs | 65.72 | 13.01 | −19.46% | −13.78% |
+| Defer just the necessary pairs | **64.18** | **12.73** | **−21.35%** | **−15.63%** |
+
+These are medians of practice **plus fitting**, including
+startup with cached native builds. Every submitted program
+agreed on shown and overall correctness with a separate
+ordinary replay. All non-time fields of all rows matched
+the original, as did the functions and the fitted arrays.
+The conditional policy still trains on exactly the verified
+solutions. The gain mostly comes from cheaply certifying
+programs that pass. Rejecting failures early helps much less.
+
+See `d28l-results.json`, `audit-d28l0.json`,
+`audit-d28l1.json`, `audit-d28l2.json` and
+`launch/d28lgrid.py`, `launch/d28lentry.py` under
+`checkpoints/learning-value-20261221/`.
+
+## Before repeating the complete job through the public command
+
+* Freeze the existing 100k practice, 96-function fit, both
+  scheduling options and 400k traced dev deployment.
+  Compare ordinary practice to the new training-only
+  [selective verification](../experiments/traced_fragments/verification.py).
+  Unlike the pilot, initialize the probe once before the fork.
+  Neither the teacher nor the solver receives new examples.
+  Keep ordinary grading throughout deployment. No search
+  or model choice based on dev. No locked test.
+* Use fresh processes, alternate order over repeats, include
+  the cost of learning once plus one deployment and its
+  grading. Compare medians and the range over repeats on both
+  clocks. As before, use warm native builds. Separately
+  report the incremental compile time on a cold build.
+  Independently regrade all practice and deployment results.
+  Check every search decision and fitted array against the
+  original. The dev set has been used before.
+* Expect identical 67.50% and a drop of at least 5% in
+  both times. Require parity for an efficiency claim.
+  If this works, test spending the savings on search at
+  shorter budgets where ordinary search still improves.
+  Earlier reports found [little benefit at 400k and above](traced-refining-examples.md#both-scheduling-changes-pay-for-the-verified-learner).
+  Prefix `d28m`. 2026-12-28 Pacific.

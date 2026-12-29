@@ -260,6 +260,17 @@ The first price-only limit covering both clocks was
 500k. Fixed search needed 1.25M. Keep the learner
 with functions at 400k.
 
+For [selective verification](../hypotheses/traced-selective-verification.md)
+add `--selective-verification` only to the offline
+`--slice mine` run with one fit. This checks training
+programs on the same pairs as before. It asks the ordinary
+interpreter about unresolved examples when the answer can
+still affect the training label. The fast interpreter
+has tighter bounds and its results are provisional.
+Use the ordinary `audit` command on the training rows
+to check agreement. Leave deployment and its grading
+unchanged.
+
 For the [short comparison with identical scheduling](../hypotheses/traced-refining-examples.md#one-pass-still-wins-the-short-job-with-the-same-scheduler),
 run the one-pass recipe with both options as above. Use
 the following corrected control with the same variables
