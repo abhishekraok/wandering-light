@@ -368,8 +368,11 @@ frequencies alone.
    the final update. At 4+ steps, 57.91% became
    58.99%. Learning from all submissions during
    practice and keeping verified first answers for
-   deployment reached 58.90%. Test whether this
-   simpler method still helps after paying for practice.
+   deployment reached 58.90%. [Price the complete
+   job](../hypotheses/traced-feedback-and-discovery.md#extra-search-outweighs-filtering-only-at-the-end).
+   Learning only from correct answers throughout
+   with extra search won overall 75.14% to 74.20%
+   on excluded sources. Keep the simpler estimator.
    [Substituting alternatives from the same search](../hypotheses/traced-alternative-fragments.md#equal-columns-hide-some-better-programs)
    and [judging two searches](../hypotheses/traced-agreement-across-searches.md#even-a-good-judge-would-struggle-to-buy-half-a-point)
    leave little room for gains. [Learning from

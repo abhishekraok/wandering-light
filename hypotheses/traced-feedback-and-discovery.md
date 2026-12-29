@@ -145,3 +145,52 @@ training feedback only. Evidence in `d28s-fits.json`,
   If the 4+ gain alone survives against both, check the
   transfer mechanism on a different practice schedule.
   No tune, dev or test. Prefix `d28u`. 2026-12-28 Pacific.
+
+## Extra search outweighs filtering only at the end
+
+![Using separate estimates for practice and deployment](../reports/learning-value-20261221/delayed-filtering.png)
+
+**Keep the simpler learner.** Separating the two estimates
+helped 4+ problems at equal attempts. At the first limits
+covering both clocks the earlier 4+ gains disappeared and
+immediate filtering solved more. No transfer or dev run.
+
+| During practice | Deploy | Solved | 4+ steps | Wrong | CPU change | Elapsed change |
+|---|---:|---:|---:|---:|---:|---:|
+| Filter only at end | 50k | 74.20% | 58.90% | 17.00% | Reference | Reference |
+| Filter immediately | 50k | 74.12% | 57.91% | 17.10% | −1.62% | −1.73% |
+| Filter immediately | 75k | **75.14%** | 59.74% | 17.18% | +3.43% | +0.31% |
+| Ungraded | 50k | 73.63% | 57.96% | 17.89% | −4.32% | −2.25% |
+| Ungraded | 75k | 74.31% | 59.36% | 18.04% | +0.73% | −0.13% |
+| Ungraded | 100k | 74.62% | 59.74% | 18.33% | +5.69% | +1.94% |
+
+At 75k, immediate filtering led by +0.94 points [0.46,
+1.45]. Its elapsed premium was small, but both costs
+covered the reference in every repeat. The ungraded
+learner at 75k nearly matched the bill. Delaying the
+filter changed solves by −0.11 [−0.61, 0.39] and wrong
+by −1.04 [−1.54, −0.57] against that run. Against the
+covering 100k the changes were −0.42 [−1.01, 0.17] and
+−1.33 [−1.90, −0.80]. Intervals are paired by source.
+The covering comparison gives the control extra work
+on a discrete grid. It does not establish the exact
+ordering with identical CPU seconds.
+
+Every learner used the same historical training-group
+order. The ungraded solver used just the visible examples
+given that order. Both graded variants used selective
+verification in practice. The delayed learner shared
+features and the discovery of templates between estimators,
+storing a median 4.54 MB of numerical statistics at the
+end against 2.70 MB for immediate filtering and 1.87 MB
+ungraded. This excludes Python objects and search memory.
+Each variant reproduced the archived targets, arrays,
+definitions and same-limit deployment answers. Independent
+regrading agreed.
+
+The first `d28u` driver exhausted the result iterator
+while reading the grades and stopped in the initial batch.
+`launch/d28u2entry.py` forwards each result as it arrives.
+All timings use fresh runs in `d28u2`. See `d28u.log`,
+`d28u2.log`, `d28u2-frozen.json`, `d28u2-results.json`
+and `launch/d28u2grid.py`. 2026-12-28 Pacific.
