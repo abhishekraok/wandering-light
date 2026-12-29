@@ -1864,6 +1864,7 @@ for a historical replay.
 | [How chosen examples expose likely mistakes](../hypotheses/traced-teaching-intent.md#original-examples-rarely-look-more-deliberate-than-their-neighbors) | `d28gd-results.json` | `d28gdgrid.py`, `d28gdscore.py` |
 | [Inferring a teacher’s intended program](../hypotheses/traced-teaching-intent.md#some-teaching-intent-transfers-without-sharing-the-same-mistakes) | `d28ge-results.json` | `d28gegrid.py` |
 | [Scaling the cost of a call by the request](../hypotheses/traced-pricing-execution.md#scaling-a-call-limit-by-the-request-misses-expensive-solutions) | `d28gf-learn.json`, `d28gf-results.json` | `d28gflearn.py`, `d28gffix.py`, `d28gfgrid.py` |
+| [Fitting a final transformation to existing results](../hypotheses/traced-finding-an-output-transformation.md#most-of-the-gain-in-changing-units-is-available-from-raw-inputs) | `d28gg-archive.json`, `d28gg-results.json` | `d28ggcollect.py`, `d28ggreplay.py`, `d28ggscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
