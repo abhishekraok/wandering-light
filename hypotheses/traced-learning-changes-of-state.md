@@ -357,3 +357,65 @@ branch on the answer has no such restriction.
   Include both successful and abandoned
   screens in costs. No dev or test. Prefix
   `d28hl`. 2026-12-29 Pacific.
+
+## The smaller problem can certify that learning will fail
+
+![State limits and discovery work](../reports/learning-value-20261221/learning-when-to-stop-discovery.png)
+
+**Try learning first on a small alphabet.** This
+saved 54.49% of queried symbols on stack and
+67.75% on Python numbers. Every decision and
+learned machine stayed unchanged. Even when
+only the proof matters, learning by following
+a wrong prediction helped. The fixed table
+saved 18.96% and 27.31% respectively.
+
+| Among rejected procedures | Proof of excess states | Stopped early | Queries saved over all procedures |
+|---|---:|---:|---:|
+| Stack fixed probes | 50.78% | 70.57% | 26.29% |
+| Stack adaptive | 56.77% | 93.75% | 53.16% |
+| Numbers fixed probes | 61.32% | 61.32% | 27.45% |
+| Numbers adaptive | 90.09% | 90.09% | 64.06% |
+
+Early stops also include a missing response.
+For a proof require different edits on shared
+continuations for more histories than the
+state budget admits, in every direction tested.
+Independently re-queried and verified all such
+witnesses. The adaptive learner recognized the
+controlled counter exceeding the limit without
+rejecting simple accumulation. Inconclusive
+checks fell back to ordinary discovery. Means
+over the same draws. No timing inference yet.
+Registration `23f05445`, `d28hl-frozen.json`,
+`d28hl-results.json`, `launch/d28hlcert.py`
+and `launch/d28hlgrid.py`. 2026-12-29 Pacific.
+
+## Before timing an early proof
+
+Time learning with the adaptive certificate,
+the fixed grid and the previous full method
+on new stack and numeric procedures. Reuse
+the same setup as the [prefix job](#learning-the-state-costs-most-of-what-it-saves),
+including bank construction on stack. Time
+all queries, unproductive screens, validation,
+installation and refusals. Verify the exact
+final program tables and positions in the bank
+against each earlier timed cell. Keep the
+original independent acquisition function for
+the baseline. Alternate orders, one fresh
+worker per cell, two cycles of the same four
+draws. Check proof witnesses outside timing.
+
+Since execution does not change, substitute
+each setup cost into the **same** measured
+execution per draw and report this explicitly
+as a projection. Expect at least 20% lower
+median CPU and elapsed for discovery on both
+systems. Require that and faster discovery
+on every draw in both cycles to claim savings.
+Before a new live service comparison require
+projected savings of 5% on both clocks and
+a smaller cost than the catalogue on that
+domain. No dev or test. Prefix `d28hm`.
+2026-12-29 Pacific.
