@@ -198,6 +198,13 @@ compare to preferring short answers and accepting
 all with extra search. For a single job keep waiting. Next, reverse the
 folds and measure [reuse on distinct sets of requests](../hypotheses/traced-pricing-answers.md#before-measuring-reuse-on-distinct-workloads).
 
+[Length and pairing information](../hypotheses/traced-pricing-answers.md#two-numbers-predict-mistakes-and-miss-some-good-exits)
+predict errors at 82.10% AUC against 84.82% for
+the full rule. [Transferring the weights to Python](../hypotheses/traced-pricing-answers.md#an-error-in-python-need-not-be-repairable)
+gave 63.99% AUC and no clear advantage when
+selecting answers to check. Evaluate what the
+learner can repair as well as what it can detect.
+
 [Reusing entire programs during practice](../hypotheses/traced-episodic-memory.md#complete-answers-recur-mainly-on-cheap-requests)
 could serve 10.25% of requests but save only 1.70% of
 search CPU even with free selection. [A temporary

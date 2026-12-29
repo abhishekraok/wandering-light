@@ -717,3 +717,51 @@ repairable errors.
   present. It cannot improve an ordinary traced score
   by asking for hidden examples. No tune, dev or
   locked test. Prefix `d28al`. 2026-12-29 Pacific.
+
+## An error in Python need not be repairable
+
+![Error ranking and the value of asking for help](../reports/learning-value-20261221/transfer-stopping.png)
+
+With the same requests to the teacher, transferring
+the learned rule gained **0.91 points [−0.18, 2.25]**
+over random and 0.76 [0.00, 1.89] over the fixed
+balance. The error AUC was 63.99%, short of 65%.
+Information alone reached 64.98% after repair.
+Every teaching target had assessment data. No
+timing follow-up.
+
+| Rule | Questions | Errors queried | Available repairs made | Extra calls | Solved |
+|---|---:|---:|---:|---:|---:|
+| Never ask | 0.00% | 0.00% | 0.00% | 0.00% | 62.63% |
+| Stack coefficients | 30.00% | 42.82% | 51.39% | 5.05% | 64.90% |
+| Fixed balance | 30.00% | 46.10% | 38.89% | 4.70% | 64.14% |
+| Longer program | 30.00% | 53.84% | 27.27% | 1.36% | 63.86% |
+| Less pairing information | 30.00% | 43.44% | 52.78% | 5.09% | 64.98% |
+| Random | 30.00% | 30.00% | 30.00% | 2.12% | 63.99% |
+| Random at equal calls | 64.06% | 64.06% | 64.06% | 5.05% | 65.62% |
+| Longer at equal calls | 79.66% | 78.47% | 72.74% | 5.05% | 66.13% |
+| Always ask | 100.00% | 100.00% | 100.00% | 7.08% | 67.17% |
+
+Questions are the share of submitted answers checked.
+Errors queried measures whether a wrong answer was
+selected, even when both replies failed to expose
+the error. Repairs measure the share of the gain from
+always asking, averaged over orders. Choosing long
+programs reached many errors but made few repairs.
+Extra calls are incremental primitive applications
+relative to the original search. Random at equal
+calls won by 0.73 points [−0.49, 2.10] using more
+teacher replies, an uncertain lead. No single rule
+wins both comparisons. The calls comparison uses
+costs observed after the fact.
+
+The first analysis charged a full application of a
+candidate even when it failed partway through a check.
+The correction counts executed calls and also keeps
+free ties in the covering comparison. Replaying both
+produced identical decisions, answers, grades and
+proposal counts. These untimed replays used low
+priority on separate logical CPUs while the repeated
+deployment study was running. See `d28al-results.json`,
+`d28alcheck-results.json`, `launch/d28algrid.py` and
+`launch/d28alcheck.py`. 2026-12-29 Pacific.
