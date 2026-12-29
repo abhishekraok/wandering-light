@@ -1830,6 +1830,7 @@ for a historical replay.
 | [Recognizing operations by their effects](../hypotheses/traced-recognizing-computations.md#the-individual-operations-are-predictable) | `d28fi-results.json` | `d28figrid.py` |
 | [Learning from unnamed steps](../hypotheses/traced-recognizing-computations.md#simple-frequencies-transfer-more-of-the-search-order) | `d28fj-results.json` | `d28fjobserve.py`, `d28fjchecked.py` |
 | [Solving after observing changes](../hypotheses/traced-recognizing-computations.md#unnamed-demonstrations-can-teach-the-search-order) | `d28fk-results.json`, `d28fk-bills.json` | `d28fklesson.py`, `d28fkgrid.py`, `d28fksum.py` |
+| [Learning from other questions](../hypotheses/traced-recognizing-computations.md#other-goals-predict-the-ending-better-than-the-whole-solution) | `d28fl-frozen.json`, `d28fl-results.json` | `d28flsearch.py`, `d28flsum.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

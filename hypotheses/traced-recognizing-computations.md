@@ -463,3 +463,102 @@ benefit without asking for a program first?
   training problem enters either observation
   model. Training only, no dev or test.
   Prefix `d28fl`. 2026-12-29 Pacific.
+
+## Other goals predict the ending better than the whole solution
+
+![Visible responses used as local operands](../reports/learning-value-20261221/other-goals-as-observations.png)
+
+**Using another question's answer as a possible
+operand raises the share of goals explainable
+in one step from 15.88% to 33.27%.** The
+learner received no program or feedback. On
+excluded sources the extra observations helped
+predict the last step in particular. Across
+the whole solution, counting operations from
+ordinary practice still beats this learner.
+
+| Source of lessons | Coverage | All steps | All, 4+ | Last | Last, 4+ |
+|---|---:|---:|---:|---:|---:|
+| Verified forward answers by 128 attempts | 10.62% | −20.53% | −38.92% | 14.58% | 7.85% |
+| Verified forward answers by 512 attempts | 21.63% | 30.02% | −4.98% | 55.58% | 27.20% |
+| Inputs only | 15.88% | −31.33% | −36.29% | 30.84% | 21.01% |
+| Other goals, shifted | 16.07% | −32.39% | −37.13% | 30.91% | 20.59% |
+| Other goals, aligned | 33.27% | −23.57% | −35.54% | 69.63% | 71.36% |
+| Aligned with equal votes | 33.27% | −19.29% | −30.01% | 72.24% | 73.89% |
+| Aligned, learn frequencies alone | 33.27% | −52.79% | −55.24% | −12.54% | −15.20% |
+
+* Recovery is defined as in the previous
+  [prediction check](#simple-frequencies-transfer-more-of-the-search-order).
+  At 100% the named model cuts loss by 24.96%
+  on all operations and 36.48% on final ones
+  relative to the marginal of the same model.
+  The scored answers are the same for every
+  method. Direct reads carry no loss.
+* Another goal was available on 41.72% of
+  practice requests. Against using original
+  inputs alone, recovery rose 7.76 points
+  [2.88, 12.52] on all operations and 38.79
+  [32.92, 44.86] on final ones. On longer
+  programs the respective changes are 0.75
+  [−9.37, 10.21] and 50.34 [37.72, 63.90].
+  Against shifted goals, recovery rose 8.82
+  points overall and 1.59 on longer programs.
+  The point estimates clear the search screen,
+  with little margin at 4+. Input-only
+  training misses its separate screen.
+* Matched each operation on the entire
+  visible panel, replayed the matches with
+  the ordinary interpreter and froze all
+  observation policies before consulting old
+  practice. Other goals need not be solvable.
+  No deployment claim follows from this.
+  The short teachers use the original forward
+  prefix and free verification. Evidence
+  `d28fl-frozen.json`, `d28fl-results.json`,
+  `launch/d28flsearch.py`, `launch/d28flsum.py`.
+  Registration `a9436095`. 2026-12-29 Pacific.
+
+## Before testing a solver that learns from related questions
+
+Do examples of what people ask for improve the
+first search, with no search for training labels
+beyond matching the one-step transitions?
+
+* Deploy the frozen models on the excluded
+  training sources. Use the same primitive
+  vocabulary, lazy solver, call cache and
+  10% joins as in the demonstration experiment.
+  The deployed policy receives only the
+  current request. No other goal is available
+  at deployment. Compare aligned, rotated and
+  input-only observations with frequency
+  updates, equal votes on aligned examples,
+  and just the marginal of the aligned model.
+* At 10k and 100k keep the same fixed prices
+  and the named primitive policy as reference.
+  Primary is the aligned predictor at full
+  strength and 100k. Also blend each of the
+  three frequency-updated conditional policies
+  halfway toward fixed prices. This may help
+  when a model knows about likely final steps
+  but less about what to do in the middle.
+  Recheck the fixed reference at 100k. Verify
+  independent grades, exclusions and model
+  digests. Report paired source intervals,
+  4+ and wrong answers.
+* Expect at least one point over fixed at
+  100k and a positive change on 4+. Credit
+  aligned observations if they add at least
+  0.50 points over both input-only and rotated
+  at the same strength, and have the same
+  sign over both at 10k. Carry a qualifying
+  model or its half-strength counterpart into
+  a costed run. Also check a generic cheap
+  learner if it gains at least two points over
+  fixed at either budget with 4+ improving,
+  without a one-point loss at the other.
+  This comparison excludes training cost.
+  Time matching and fitting before any claim
+  against longer fixed search or practice.
+  Training only. Prefix `d28fm`.
+  2026-12-29 Pacific.
