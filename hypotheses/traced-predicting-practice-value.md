@@ -269,3 +269,128 @@ source.
   with rotations together. No tune, dev or
   locked test. Prefix `d28cd`.
   2026-12-29 Pacific.
+
+## Cheaper practice pays for a longer deployment
+
+**Take the 50k extension rule to a frozen dev
+comparison.** With 175k attempts per deployment
+request it saved 6.95% CPU and 6.31% elapsed
+for the whole job. On excluded training sources
+it gained 0.29 points [−0.19, 0.78] overall and
+0.56 [−0.42, 1.62] at 4+. This passes the
+cost criterion. The solve advantage remains
+uncertain. Wrong submissions rose 0.24 points.
+
+| Practice | Deployment | Solved | 4+ | Wrong | CPU vs reference | Elapsed vs reference |
+|---|---:|---:|---:|---:|---:|---:|
+| Uniform 100k | 150k | 76.04% | 62.22% | 17.73% | — | — |
+| Extend 50k | 150k | 76.13% | 62.22% | 17.68% | −8.64% | −6.78% |
+| Extend 50k | 175k | 76.33% | 62.78% | 17.97% | −6.95% | −6.31% |
+| Uniform 25k | 350k | 75.60% | 60.81% | 19.14% | −3.60% | −3.66% |
+| Uniform 50k | 250k | 76.08% | 61.80% | 18.41% | −3.45% | −3.50% |
+| Lottery | 200k | 76.02% | 62.08% | 18.33% | −1.76% | −1.01% |
+
+* The adaptive rule gives a practice search
+  100k attempts if it reaches the 45k forward
+  decision with at most 22,500 executions.
+  The lottery chooses 100k half the time before
+  starting. Both otherwise stop at 50k. We
+  relearned the library and prices for every
+  complement, using selective verification and
+  PCG. The adaptive practice and learned models
+  reproduced the pilot. All deployments use
+  uniform search and ordinary grading.
+* At the highest consecutive affordable limits,
+  adaptive gained 0.24 points [−0.30, 0.82]
+  over uniform 50k, 0.73 [−0.10, 1.57] over
+  uniform 25k and 0.31 [−0.16, 0.81] over
+  the lottery. At 4+ the gains were 0.98
+  [−0.28, 2.34], 1.97 [0.29, 3.68] and
+  0.70 [−0.37, 1.85]. The intervals resample
+  generating programs across all orders. They
+  do not cover training or timing variability.
+* The first limits covering both reference clocks
+  were 200k for adaptive (76.47%), 300k after
+  50k practice (76.38%), 400k after 25k (75.69%)
+  and 250k after the lottery (76.41%). With
+  each learner allowed its strongest affordable
+  mixture of two deployment limits, those rates
+  were 76.44%, 76.30%, 75.65% and 76.20%.
+  The difference against the best shorter
+  uniform practice falls to 0.14 points
+  [−0.42, 0.72]. These are mixtures in expectation
+  at measured prices, selected with outcomes
+  available. The main table used timing alone
+  to choose budgets.
+* At 175k adaptive saved 6.74% to 7.06% CPU
+  and 6.03% to 6.41% elapsed across paired orders.
+  Requiring both clocks in every order would
+  change only the lottery, from 200k to 175k.
+  Timing used fresh processes and warm builds.
+  During parts of this run a low-priority analysis
+  or synthetic learner used a separate core.
+  Common machine load may still affect timing.
+* An initial audit mistook the stream seed for
+  the lottery seed. The driver now records the
+  assignment seed in a separate receipt and
+  reconstructs every assignment. Each mixed
+  search matched its uninterrupted control.
+  The detached job finished with a successful
+  receipt. All recorded timings were retained,
+  all outputs independently regraded.
+
+[Figure](../reports/learning-value-20261221/cheaper-practice.png).
+The failed check is in `d28cd.log` and
+`launch/d28cdgrid.py`. See `launch/d28cdfix.py`,
+`launch/d28cdentry.py`, `launch/d28cdcell.sh`,
+`launch/d28cdscore.py`, `d28cdfix.log`,
+`d28cd-train.json`, `d28cd00-lottery-draws.json`,
+`d28cd-bills.json` and `d28cd-results.json`.
+2026-12-29 Pacific.
+
+## Before moving cheaper practice to traced dev
+
+**Freeze the training recipe and the way we
+allocate its budget before seeing dev.** Repeat
+the 50k adaptive practice decision with 175k
+uniform deployment as primary, compared to full
+100k practice with 150k deployment. Keep a
+secondary read at the common 150k cap. Refit on
+the full mining partition excluding tune. Use
+96 learned functions, PCG, lifted words, cached
+calls, lazy evaluation, both join refinements,
+10% backward reserve and selective verification
+only on practice. The dev set has been used in
+other comparisons.
+
+* Include 50k uniform practice and the same
+  pre-request lottery at 50%. Measure 150k,
+  175k, 200k, 225k, 250k, 300k, 350k, 400k
+  and doublings as needed for each alternative
+  until both reference clocks are covered.
+  Always include 175k for adaptive. As before
+  add 125k and 100k if necessary. Use prices
+  alone for extending the measurement grid.
+  Repeat the frozen comparison in three
+  rotations, new processes with warm builds.
+  Recheck every mixed practice history against
+  its uniform control, independently regrade
+  all requests and reproduce the earlier
+  reference model.
+* Predict at least 5% lower median CPU and
+  elapsed across practice, fitting, deployment
+  and grading, with no loss overall or on 4+.
+  Report wrong answers, variation by order,
+  and paired intervals grouping by program
+  source. Require the predicted savings and
+  no solve loss for an efficiency recommendation.
+  For a solve improvement require a positive
+  paired lower 95% bound within both clocks
+  with no 4+ loss. To recommend the decision
+  rule also require beating the affordable
+  50k and lottery controls without a 4+ loss.
+  Report highest consecutive affordable caps,
+  covering caps and matched mixtures as secondary
+  comparisons. Do not change the procedure after
+  looking at dev. No locked test. Prefix
+  `d28cl`. 2026-12-29 Pacific.
