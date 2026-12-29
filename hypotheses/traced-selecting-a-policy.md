@@ -56,3 +56,57 @@ likely is easier.
   about the differences without a second search.
   Prefix `d28bn` in `checkpoints/learning-value-20261221/`.
   2026-12-29 Pacific.
+
+## Confidence does not resolve the disagreements
+
+**Most of the opportunity requires replacing
+an apparent solution.** A perfect choice between
+the full and compact policies could recover
+1.07 points [0.63, 1.56]. Choosing by stability,
+entropy or disagreement recovered none. No
+live router warranted.
+
+| Choose before spending 100k | Solved | 4+ |
+|---|---:|---:|
+| Full policy | 75.74% | 61.52% |
+| Per-request rank 32 | 75.79% | 60.96% |
+| More stable predictions | 75.79% | 60.81% |
+| Less stable predictions | 75.74% | 61.66% |
+| Lower entropy | 75.79% | 61.24% |
+| Higher entropy | 75.74% | 61.24% |
+| Compact if disagreement in top quarter | 75.74% | 61.52% |
+| Perfect choice | 76.86% | 62.36% |
+
+* The policies disagreed about submitting at
+  all on 0.58% of requests. On 11.35% they
+  returned different programs. Only 15.88% of
+  those conflicts changed correctness. Relative
+  to full, the small model solved a different
+  1.12% while losing 1.07%. Of the possible
+  improvement over the small model, 86.36%
+  requires replacing a visible fit. Reopening
+  only abstentions can gain at most 0.15 points.
+* Disagreement in predictions had 56.99% AUC
+  for a change in correctness. Just 59.09% of
+  the possible gains over the smaller policy
+  were above the median disagreement. At 4+
+  the perfect choice could improve on the
+  **full** policy by 0.84 points. Input PCA
+  as the other policy lowered the overall
+  opportunity to 0.63 [0.30, 1.00] over full.
+* This comparison gives the selector all fits
+  free and replays the archived programs.
+  Neither the extra fit nor the cost of prediction
+  could rescue this approach. The more important
+  question is what makes one plausible answer
+  better than another. Start with the [earlier
+  shared searches](traced-behavioural-evidence.md#headroom-in-the-same-chart)
+  where there was considerably more headroom.
+
+[Figure](../reports/learning-value-20261221/choosing-the-search.png).
+The price computation saw visible examples and
+stored matrices only, before loading the already
+audited outcomes from the excluded training folds.
+See `launch/d28bngrid.py`, `d28bn-results.json`
+and `d28bn.log` in `checkpoints/learning-value-20261221/`.
+2026-12-29 Pacific.

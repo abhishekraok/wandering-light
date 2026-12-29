@@ -320,9 +320,15 @@ loss than PCA. The reverse failed. Learning
 directions locally worked better on each machine.
 [Live transfer](../hypotheses/traced-learning-a-basis.md#better-forecasts-did-not-transfer-to-live-search)
 lost 1.10 and 0.98 points to ridge. Keep ridge
-on typed lists. On stack, [check whether we can
-choose between the compact and full models](../hypotheses/traced-selecting-a-policy.md)
-before committing any search time.
+on typed lists. A [soft preference for those
+directions](../hypotheses/traced-learning-a-basis.md#a-soft-preference-helps-new-actions-alone)
+reduced loss on new calls by 1.40% but left
+overall loss unchanged. On stack a [perfect
+choice between the models](../hypotheses/traced-selecting-a-policy.md#confidence-does-not-resolve-the-disagreements)
+could gain 1.07 points. Of that, 86.36% requires
+replacing an apparent solution. Neither entropy
+nor stability chose reliably. Revisit judgments
+on conflicting answers from a shared search.
 
 **Keep the learned prices as the control.** On
 [training tune](../hypotheses/traced-pricing-by-intervention.md#the-original-prices-already-separate-useful-functions-on-tune),

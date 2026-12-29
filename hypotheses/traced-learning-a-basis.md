@@ -943,3 +943,43 @@ history and a different request distribution.
   is weak evidence and cannot establish transfer
   to the locked test. No further tuning here.
   Prefix `d28bp`. 2026-12-29 Pacific.
+
+## A soft preference helps new actions alone
+
+**Keep the ordinary metric for the full path.**
+Learning a metric from the primitive actions
+predicted the new calls better. Overall log
+loss was unchanged with the cheap estimate
+and worse with the full fit.
+
+| Change in excluded log loss, less is better | All | 4+ | New actions |
+|---|---:|---:|---:|
+| From the initial quadratic step | +0.06% | +0.88% | −1.40% |
+| From a full primitive fit | +0.67% | +1.48% | −1.38% |
+| Initial step without the identity mixture | +1.51% | +2.82% | −0.79% |
+| Initial spectrum, random directions | +0.63% | +0.76% | +0.88% |
+| Initial spectrum, shuffled paths | +1.46% | +1.67% | +0.27% |
+| Initial spectrum, input PCA directions | +2.67% | +3.24% | +0.34% |
+| Use penalty 8 throughout the final fit | +1.11% | +1.93% | −0.46% |
+| Use penalty 32 throughout the final fit | +1.32% | +0.42% | +3.66% |
+| Keep 64 agreement directions | −0.58% | −0.96% | +0.23% |
+
+On the new actions alone, the reduction for
+the initial step was 1.40% [0.66%, 2.17%].
+On the whole path the change in loss was
++0.06% [−0.35%, 0.46%]. With the same spectrum
+the metric improved over random directions by
+0.57% [0.08%, 1.06%] and over shuffling by
+1.39% [1.08%, 1.70%]. This isolates a contribution
+from learning. It does not justify an additional
+fit or search.
+
+The score after folding the metric into the
+weights matched the score using separate
+multiplications. Both the full and rank 64
+reference losses matched the earlier records.
+[Figure](../reports/learning-value-20261221/favoring-directions.png).
+See `launch/d28bocore.py`, `launch/d28bogrid.py`,
+`d28bo-results.json` and `d28bo.log` in
+`checkpoints/learning-value-20261221/`.
+2026-12-29 Pacific.
