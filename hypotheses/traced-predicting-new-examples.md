@@ -468,3 +468,56 @@ reproduced. Every new response used from the
 archive was checked. Mining data only.
 See `launch/d28dogrid.py`, `d28do-results.json`
 and `d28do.log`. 2026-12-29 Pacific.
+
+## Before recognizing progress with a prediction test
+
+If a value z is a useful intermediate, should
+it help predict the targets y? The [paired
+lessons](#a-lesson-from-two-good-programs-fails-on-real-disagreements)
+learned a score without labels for intermediate
+work. Try applying it to a computation while
+the visible pairs can still resolve the choice.
+
+* Use the [earlier comparisons between
+  intermediate results](traced-learning-input-dependencies.md#an-input-predictor-recognizes-useful-work-midway-through-a-solution).
+  Rebuild the same positive and rival columns.
+  Use the stored 10k search, training mining
+  sources only. Retain its same-price subset
+  as primary and report the full comparison,
+  direct and deeper operands. These labels say
+  which results went into the discovered answer.
+  A different solution could use other results.
+* For a proposed column z, hold out two examples
+  at a time. Show the remaining z to y pairs
+  as the context. Give the frozen judge the two
+  missing y values and ask for the correct one
+  for each held-out z. Score a column by the
+  mean margin favoring correct assignments
+  over swaps. Use neighboring examples including
+  wraparound to keep cost linear. Count a zero
+  with no context. Test the reverse direction,
+  the sum, and compare with the same procedure
+  after rotating targets by one. Also test
+  preferring a column related to the original
+  inputs rather than the target. Match judge
+  folds to every anchor group.
+* Repeat the supervised input-use and directly
+  trained baselines. Check gains from a small
+  linear combination of the prediction margins
+  and the previous evidence with cross-fitting.
+  Keep one unit of weight per request and pair
+  intervals by program source. No examples
+  from the evaluated request enter a fitted
+  predictor. The old search that collected the
+  comparisons used the whole mining portion.
+  This is a diagnostic with no search or
+  timing claim.
+* Predict at least 60% accuracy on same-price
+  pairs for the forward direction with lower
+  bound over chance and a gain over rotated
+  targets. Try to make the score cheap enough
+  to use in search only if it beats the original
+  input-use model or adds at least 1 point
+  to the directly trained model, with positive
+  lower bound on the gain. No tune, dev or
+  locked test. Prefix `d28dp`. 2026-12-29 Pacific.
