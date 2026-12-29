@@ -130,7 +130,11 @@ use 100k practice with selective verification and
 100k deployment. With warm builds this raises 63.50%
 to 65.83% at lower cost than ordinary verification
 and 50k deployment. Wrong goes from 17.83% to 19.33%.
-The advantage over the other learners is uncertain.
+The advantage over the other learners is uncertain. For a longer
+deployment, [extending cheap searches](../hypotheses/traced-compute-allocation.md#cheap-executions-identify-better-extensions-than-the-next-price)
+in replay gave 76.33% vs 75.91% at matched
+search cost. Check a cutoff from practice
+before live use.
 **Use [`--optimizer pcg`](../hypotheses/traced-fitting-search-prices.md#the-quicker-fit-gives-the-same-programs-on-traced-dev)
 for a new one-pass fit.** This preserved every
 submission and cut total CPU by 3.51% and elapsed

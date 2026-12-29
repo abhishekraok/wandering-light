@@ -482,3 +482,113 @@ equal columns and runs a backward pass.
   Prefix `d28bw` in
   `checkpoints/learning-value-20261221/`.
   2026-12-29 Pacific.
+
+## Cheap executions identify better extensions than the next price
+
+**Try measuring work directly.** The next
+program's learned price did poorly. Extending
+the cheapest 25% of remaining searches by
+**number of executions** gave 76.33% against
+75.91% using the best mix of fixed budgets on
+both search clocks. The difference is +0.42
+points [0.11, 0.79] by generating program with
+the selected weights held fixed. At 4+ it gave
+62.36% versus 61.88%. This is a screening result
+selected among several comparisons.
+
+| Excluded sources | Solve | 4+ | Wrong | CPU vs 400k | Summed time vs 400k | Gain over matched mix, points |
+|---|---:|---:|---:|---:|---:|---:|
+| 100k | 75.74% | 61.52% | 17.29% | 35.04% | 35.11% | |
+| 125k | 75.89% | 61.94% | 17.54% | 41.40% | 41.49% | |
+| 200k | 76.38% | 62.92% | 18.02% | 59.06% | 59.14% | |
+| 400k | 77.30% | 64.04% | 18.07% | 100.00% | 100.00% | |
+| Extend 25% by lowest next price | 76.12% | 61.77% | 17.49% | 46.63% | 46.68% | +0.07 |
+| Extend 25% by price adjusted for CPU | 76.07% | 61.66% | 17.51% | 44.11% | 44.17% | +0.09 |
+| Extend 25% by lowest CPU | 76.08% | 61.94% | 17.41% | 42.24% | 42.30% | +0.15 |
+| Extend 25% by fewest executions | 76.33% | 62.36% | 17.24% | 41.27% | 41.33% | +0.42 |
+| Extend 50% by fewest executions | 76.57% | 62.92% | 17.46% | 54.50% | 54.55% | +0.32 |
+| Extend 75% by fewest executions | 76.96% | 63.62% | 17.68% | 71.32% | 71.35% | +0.31 |
+| Extend 75% by lowest CPU | 76.99% | 63.62% | 17.87% | 70.61% | 70.71% | +0.36 |
+| Perfect information | 77.35% | 64.04% | 16.71% | 39.06% | 39.14% | +1.50 |
+
+* At 100k unanswered requests consume 42.15%
+  of search CPU, incorrect answers 20.74%.
+  At 400k they consume 39.14% and 24.73%.
+  These are separate medians over orders.
+  15.15% of requests reached the decision.
+  Always extending adds solves on 1.61% and
+  costs solves on 0.05% of all requests.
+* The cheapest 25% by executions capture
+  36.36% of the additional solves. Extending
+  25% uniformly gets 76.13% while consuming
+  51.25% of 400k CPU. The reverse price gives
+  76.15% at 52.60%. The largest gain over the
+  matched mix from adjusting price for CPU is
+  0.12 points. Pricing a candidate for one
+  request gives little evidence about how to
+  prioritize that request over others.
+* Every prefix matched the corresponding
+  early solutions and the remaining routes
+  spent at least that much forward work.
+  Independent grading passed. The initial
+  script assumed disabled refinement would
+  be present in the config. Resumed treating
+  the omitted flag as false. The comparison
+  uses search clocks from the archived routes,
+  with no charge for the diagnostic replays.
+  It requires the batch to set a threshold.
+  There is no live or whole-job claim here.
+
+[Figure](../reports/learning-value-20261221/extend-by-work.png).
+See `launch/d28bwprefix2.py`, `launch/d28bwcompare.py`,
+`d28bw.log`, `d28bwprefix2.log`, `d28bw-prefix.json`
+and `d28bw-results.json`. 2026-12-29 Pacific.
+
+## Before learning an execution allowance from practice
+
+**Decide on one request at a time.** The rule
+above needs observations on evaluation requests
+other than the one being answered. Replace it
+with a threshold from the very first search in
+practice, before fitting prices or adding functions.
+
+* Primary rule. Use the 25th percentile of
+  executions on the practice requests still
+  unfinished after 90k forward attempts. Compare
+  to a threshold available from the same practice
+  run without any recording change, the 25th
+  percentile of **final** executions including
+  joins on requests that used their full forward
+  allowance. Use the lower empirical quantile.
+  At or below that threshold, extend the search
+  from 100k to 400k. Keep the original policy,
+  search prefix and backward fraction. Repeat
+  at the median and 75th percentile to check
+  sensitivity to distribution shift.
+* As a fixed baseline allow one actual execution
+  per proposal, independent of practice. Compare
+  to extending a random fraction in expectation,
+  with the same matched mixture as before. Try
+  a threshold on prefix CPU at the same quantiles.
+  Learn every threshold on the complement of each
+  scoring source. Estimate the prefix observations
+  once per mining request from a common forward
+  replay, checking the original fit-independent
+  practice logs. Do not charge another search
+  just to record a statistic. A live timing study
+  must record it in place. Give uncertainty by
+  resampling the generating programs with the
+  rules and comparisons held fixed.
+* I expect a shift from practice to deployment.
+  Require a gain of 0.20 points over the best
+  uniform mixture with no loss on 4+, or no
+  overall loss relative to 400k with 10% CPU
+  and time savings for a live comparison.
+  Prefer final counts if they satisfy the screen
+  and their gain is within 0.10 points of
+  recording the prefix. Include the fixed rule
+  if competitive, whether or not practice helps.
+  A live comparison must cover the cost of
+  learning and scheduling and avoid using
+  information from future requests. No dev
+  or test. Prefix `d28bx`. 2026-12-29 Pacific.
