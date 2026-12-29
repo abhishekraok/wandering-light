@@ -1687,6 +1687,7 @@ for a historical replay.
 | [Smoothing on excluded sources](../hypotheses/traced-relative-feedback.md#the-smoothing-gain-disappears-on-excluded-sources) | `d28cr-results.json` | `d28crgrid.py`, `d28cncore.py` |
 | [Transductive output judge](../hypotheses/traced-predicting-new-examples.md#a-judge-trained-on-first-errors-fails-on-competing-solutions) | `d28cs-results.json` | `d28csgrid.py`, `d28csdata.py`, `d28csjudge.py` |
 | [Which errors enter the comparison](../hypotheses/traced-predicting-new-examples.md#first-errors-teach-a-preference-for-later-answers) | `d28ct-results.json`, `d28cs-results.json` | `d28ctgrid.py` |
+| [Record constant computations online](../hypotheses/traced-optimizing-inventions.md#remembering-constant-computations-preserves-the-solutions) | `d28cu-results.json` | `d28cugrid.py`, `d28cucreate.py`, `d28cufold.hpp`, `d28cucheck.cpp` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

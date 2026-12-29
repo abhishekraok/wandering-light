@@ -442,3 +442,46 @@ determine whether a value is constant.
   a better policy. No dev or locked test.
   Prefix `d28cu` in `checkpoints/learning-value-20261221/`.
   2026-12-29 Pacific.
+
+## Remembering constant computations preserves the solutions
+
+[Timing figure](../reports/learning-value-20261221/learning-constants.png).
+**The gain is small and varies across rotations.**
+On the first actual call, track the top part of the
+stack built entirely from literals. Replace closed
+subcomputations by a push with their original fuel
+cost. Include nested work that takes place on
+isolated stacks. A changed argument can reuse that
+result. No program-specific patterns.
+
+| Change vs ordinary execution on tune | 10k CPU | 10k elapsed | 100k solver CPU | 100k CPU | 100k elapsed |
+|---|---:|---:|---:|---:|---:|
+| Private build, disabled | −0.58% | +0.18% | +0.44% | −0.43% | +2.28% |
+| Primitives only | −0.95% | −1.17% | 0.00% | −2.64% | −0.85% |
+| Include isolated calls | −1.16% | −1.96% | −5.17% | −4.77% | −1.44% |
+| Wait until eighth execution | −0.87% | +1.09% | −0.54% | +1.40% | +1.65% |
+
+Ratios of medians using monotonic elapsed time.
+CPU includes deployment setup and grading except
+in the solver column. Practice and fitting common.
+For the early shortcut, comparing 100k CPU within
+each rotation gives +6.29%, −4.77% and −1.78%.
+Neither method reaches 5% on both deployment clocks.
+Keep the public solver unchanged.
+
+* Search paths, work counters and independently
+  replayed grades agree with stock throughout.
+  Tune solve rates stay at 71.82% and 74.91%.
+* Checked every library action with varying
+  arguments and additional synthetic stack and fuel
+  limits, including failures, with the inner cache
+  on and off. No output or fuel mismatches. There
+  were 44.82% fewer prepared steps across that **test**
+  including long sequences of synthetic constants.
+  This is unrelated to the frequency of those steps
+  in search.
+* See `d28cu-results.json`, `d28cu.log` and
+  `launch/d28cugrid.py`, `launch/d28cucreate.py`,
+  `launch/d28cufold.hpp`, `launch/d28cucheck.cpp`
+  and `launch/d28cu-src/` in the same directory.
+  2026-12-29 Pacific.
