@@ -1608,6 +1608,8 @@ for a historical replay.
 | [Searching with the updated policy](../hypotheses/traced-adapting-from-predictions.md#small-updates-matched-solves-with-less-fitting) | `d28az-results.json`, `d28az-fits.json` | `d28azgrid.py`, `d28azfit.py`, `d28azopt.py` |
 | [Error over repeated updates](../hypotheses/traced-adapting-from-predictions.md#an-approximate-teacher-passes-its-mistakes-forward) | `d28ba-results.json` | `d28bacore.py`, `d28bagrid.py` |
 | [Matching on earlier requests](../hypotheses/traced-adapting-from-predictions.md#a-few-old-questions-reduce-drift) | `d28bb-results.json` | `d28bbcore.py`, `d28bbgrid.py` |
+| [Updating from changes in old programs](../hypotheses/traced-adapting-from-predictions.md#signed-changes-reproduce-refitting-when-all-requests-remain) | `d28be-results.json` | `d28becore.py`, `d28begrid.py` |
+| [Learning a feature basis](../hypotheses/traced-learning-a-basis.md#agreement-across-sources-predicts-actions-in-a-new-vocabulary) | `d28bf-results.json` | `d28bfgrid.py`, `d28bfcore.py`, `d28basis.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

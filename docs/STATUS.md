@@ -288,6 +288,16 @@ extra memory was 24.88% of model size. [Check
 how this changes solves](../hypotheses/traced-adapting-from-predictions.md#before-solving-after-many-updates)
 against replay, ridge and a learner given the
 same memory plus the original labels.
+[Signed edits](../hypotheses/traced-adapting-from-predictions.md#signed-changes-reproduce-refitting-when-all-requests-remain)
+reconstruct the update when programs are shortened
+by new functions. First try saving all features
+at half precision. At 96 functions this disagreed
+on 0.026% of prices. [Learning a smaller feature
+basis](../hypotheses/traced-learning-a-basis.md#agreement-across-sources-predicts-actions-in-a-new-vocabulary)
+from agreement across independent sources saved
+73.25% of weights at the cost of 1.44% extra
+log loss. [Test the curvature adjustment](../hypotheses/traced-learning-a-basis.md#before-charging-a-direction-for-correlation)
+before deploying it.
 
 **Keep the learned prices as the control.** On
 [training tune](../hypotheses/traced-pricing-by-intervention.md#the-original-prices-already-separate-useful-functions-on-tune),

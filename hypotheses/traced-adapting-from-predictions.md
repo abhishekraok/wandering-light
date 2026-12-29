@@ -629,3 +629,61 @@ which programs changed.
   A speed claim needs timed discovery and search.
   No grades on excluded requests, tune, dev or
   test. Prefix `d28be`. 2026-12-29 Pacific.
+
+## Signed changes reproduce refitting when all requests remain
+
+![What changes when a new function replaces primitive actions](../reports/learning-value-20261221/signed-edits.png)
+
+**The gradient identity held. The limited-memory
+update missed the criterion.** Given the previous
+policy, the old inputs with masses and the edits,
+the new policy reproduced **100%** of rounded prices
+at both library sizes. The largest discrepancy in
+the gradient identity was below 1.1 × 10⁻¹³. The
+optimization gap bounds stayed below 1.1 × 10⁻¹²
+per action. Generating the edits still uses the
+old programs. This is a statement about the
+information needed **after** rewriting them.
+
+| Input to the update | Total variation, 24 functions | 96 functions |
+|---|---:|---:|
+| Original weights, new columns zero | 16.36% | 27.43% |
+| Inherit from constituents | 14.20% | 23.83% |
+| Sampled hard replay | 40.62% | 35.65% |
+| Sampled hard replay rescaled | 44.58% | 37.46% |
+| Clip and renormalize | 11.63% | 18.67% |
+| Keep signed changes | 15.36% | 15.28% |
+| Use the edited inputs alone as proxies | 9.80% | 12.42% |
+| Full replay with half-precision features | 0.009% | 0.009% |
+
+With 96 new functions the fraction of rewritten
+solutions ranged from 41.48% to 42.89% by fold.
+At least 98.99% of rewritten rows had a negative
+entry. Keeping signs lowered divergence by 12.28%
+versus clipping, below the 20% target. It lowered
+divergence by 48.37% versus inheritance. At 24
+functions clipping won and even inheritance was
+better than keeping the signs. Estimating the
+missing mass with the edited inputs themselves
+worked better at both sizes. This suggests sampling
+too few other inputs can do more harm than using
+a biased sample with support where the update
+is largest.
+
+**Check simple storage choices first.** At 96
+functions sampling saved 42.85% of numerical
+memory if all features are doubles and 27.73% if
+all are stored as half precision. But full replay
+with half precision took 32.39% less than the
+sampled update with doubles and disagreed on
+only 0.026% of prices. Both include a
+double-precision serving model. Edits use 16-bit
+indices and signed changes, 32-bit offsets and
+16-bit original masses. Half precision here means
+storage only, with the original feature scaling
+and double-precision arithmetic during the refit.
+The sampled update retains the same requests
+at both precisions. No timing or solve claim.
+See `d28be-results.json`, `d28be.log`,
+`launch/d28becore.py` and `launch/d28begrid.py`.
+2026-12-29 Pacific.

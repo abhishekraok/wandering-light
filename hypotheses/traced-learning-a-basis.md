@@ -94,3 +94,93 @@ interpret it as an unbiased population estimate.
 * No tune, dev or locked test. Prefix `d28bf` in
   `checkpoints/learning-value-20261221/`.
   2026-12-29 Pacific.
+
+## Agreement across sources predicts actions in a new vocabulary
+
+![Prediction error and representation size](../reports/learning-value-20261221/learning-a-basis.png)
+
+**The signal transfers. The small model still
+misses the accuracy target.** At rank 32, using
+different sources' agreement on the original
+actions improved log loss by 1.86% [1.46%, 2.25%]
+over PCA, 8.19% [7.34%, 9.09%] over random and
+0.46% [0.20%, 0.72%] over the same gradients
+including self terms. The first and last effects
+also held when learning the basis after adding
+the new functions. Source-paired 95% intervals.
+
+| Rank 32 basis | Extra log loss | Extra at 4+ | Extra on new functions | Top action used |
+|---|---:|---:|---:|---:|
+| Random | 10.50% | 7.55% | 16.46% | 30.77% |
+| Input PCA | 3.36% | 1.87% | 2.45% | 35.87% |
+| Original actions, with self terms | 1.91% | 0.88% | 1.59% | 37.82% |
+| Original actions, across sources | 1.44% | 0.77% | 1.18% | 39.29% |
+| New vocabulary, with self terms | 2.35% | 1.38% | 1.62% | 37.26% |
+| New vocabulary, across sources | 1.59% | 1.05% | 1.04% | 38.73% |
+| All features | — | — | — | 41.38% |
+
+Here “top action used” asks whether the highest
+probability operation occurs anywhere in the
+solution, excluding paths without priced actions.
+The projection and linear readout together use
+73.25% fewer entries. The 1.44% extra loss
+[0.96%, 1.93%] misses the 1% goal. At rank 64 the
+loss gap fell to 0.26% and storage savings fell
+to 46.51%, below the 50% requirement. No solve
+comparison qualified. The storage figures cover
+the weights including the projection. Every arm
+also uses the same standardization, action prior
+and definitions. These estimates assume serving
+in factored form.
+
+The full fit reproduced the saved PCG weights.
+Direct group sums, projection equivalence and
+price checks passed. Each basis uses only the
+corresponding training complement. See
+`d28bf-results.json`, `d28bf.log`,
+`launch/d28bfcore.py`, `launch/d28bfgrid.py`
+and `launch/d28basis.py`. 2026-12-29 Pacific.
+
+## Before charging a direction for correlation
+
+The gradient score can reward repeatedly describing
+the same thing. Normalize by the curvature along
+a direction v in feature space. At a uniform
+action distribution the initial softmax curvature
+is proportional to
+
+    vᵀ H v      with H = ∑ n x xᵀ + λ K I
+
+for any zero-sum unit change across K actions.
+This suggests ranking by vᵀ M v divided by
+vᵀ H v. The initial policy is nonuniform in
+practice, so this is an approximation.
+
+* Use the same data, unchanged splits, solver,
+  log loss, pricing checks and regularization.
+  Keep the primitive actions as the **only**
+  supervision for the shared feature directions.
+  Use the leading generalized eigenvectors of
+  (M, H). Orthonormalize the resulting subspace
+  in Euclidean coordinates before refitting.
+  Do not change the norm penalty. Check the
+  eigen-equations and the ordinary unnormalized
+  directions against the previous study.
+* Compare retaining self terms, using just the
+  diagonal of H, and passing the original score
+  through H⁻¹ on **both** sides. Also use the
+  leading left singular vectors from a full price
+  fit on the original labels as a competitor
+  with extra training cost. Check the plain
+  input and random baselines from above.
+* Same rank 32 and same accuracy and storage
+  targets as above. Expect at least 0.50% lower
+  log loss than unnormalized agreement, with a
+  positive paired lower bound. For a solve test
+  require the original screen and a positive
+  paired improvement over unnormalized agreement.
+  Also check 16 and 64 for scale. If an alternative
+  passes instead, allow a separate confirmation
+  on fresh practice. Distinguish readout capacity
+  from having to fit a basis in the first place.
+  Prefix `d28bg`. 2026-12-29 Pacific.
