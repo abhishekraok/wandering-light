@@ -219,7 +219,11 @@ on later requests. [Changing the solved set and
 changing answers on shared successes](../hypotheses/traced-feedback-and-discovery.md#the-temporary-guide-favors-paths-that-it-already-likes)
 each explained about half the 4+ loss under the
 initial dictionary. Keep the original practice guide.
-Test [prices that include execution work](../hypotheses/traced-pricing-execution.md).
+[Pricing each operation by its observed work](../hypotheses/traced-pricing-execution.md#paying-attention-to-execution-saves-time-and-loses-longer-solutions)
+cut deployment CPU by 15.40% but lost 1.12 points
+at 4+. Ordering those costs by code length did
+at least as well on time. Check [whether costs are
+predictable for a particular request](../hypotheses/traced-pricing-execution.md#before-predicting-how-the-price-of-an-action-changes-with-the-request).
 
 [Learning cheaper implementations by example](../hypotheses/traced-learning-rewrites.md#a-fresh-panel-misses-errors-that-new-callers-expose)
 found arithmetic shortcuts. All substitutions passed

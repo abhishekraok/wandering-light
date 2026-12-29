@@ -1573,6 +1573,7 @@ for a historical replay.
 | [Learning substitutions by imitating practice programs](../hypotheses/traced-learning-rewrites.md#a-fresh-panel-misses-errors-that-new-callers-expose) | `d28am-rules.json`, `d28am-results.json` | `d28amlearn.py`, `d28amtest.py` |
 | [Generating related tests](../hypotheses/traced-learning-rewrites.md#cheap-inputs-expose-the-failures-that-random-probes-missed) | `d28an-probes.json`, `d28an-results.json` | `d28angrid.py` |
 | [Practice followed by distinct deployments](../hypotheses/traced-pricing-answers.md#reuse-saves-time-and-matches-solves-after-reinvestment) | `d28ai-pilot.json`, `d28ai-frozen.json`, `d28ai-results.json` | `d28aicore.py`, `d28aigrid.py` |
+| [Charging for measured execution work](../hypotheses/traced-pricing-execution.md#paying-attention-to-execution-saves-time-and-loses-longer-solutions) | `d28aj-results.json` | `d28ajgrid.py`, `d28ajentry.py`, `d28ajnative.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
