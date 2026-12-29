@@ -1799,6 +1799,7 @@ for a historical replay.
 | [Time replacements on the full inventory](../hypotheses/traced-testing-replacements.md#learning-a-replacement-pays-on-repeated-prefixes) | `d28en-results.json` | `d28enlaw.py`, `d28encell.py`, `d28engrid.py` |
 | [Test both orders and repetitions](../hypotheses/traced-testing-replacements.md#asking-about-both-orders-fixes-the-text-error) | `d28ep-results.json`, `d28ep-frozen.json` | `d28eplaw.py`, `d28epwitness.py`, `d28epgrid.py` |
 | [Learn a sequence from preceding outputs](../hypotheses/traced-learning-a-recurrence.md#extra-answers-ignored-the-previous-state) | `d28eq-frozen.json`, `d28eq-results.json`, `d28eq-where.json` | `d28eqloop.py`, `d28eqgrid.py`, `d28eqwhy.py` |
+| [Reserve 10% for an inferred question](../hypotheses/traced-solving-inferred-questions.md#a-small-reserve-pays-on-excluded-sources) | `d28es-screen.json`, `d28et-results.json`, `d28eta-sensitivity.json` | `d28esgrid.py`, `d28etgrid.py`, `d28etaudit.py` at `1a0a117c` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

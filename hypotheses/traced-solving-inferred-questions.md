@@ -298,3 +298,90 @@ not test this combination on excluded sources.
   or locked test in this stage. Prefix
   `d28es` under `checkpoints/learning-value-20261221/`.
   2026-12-29 Pacific.
+
+## A small reserve pays on excluded sources
+
+![Costs and price controls for an inferred question](../reports/learning-value-20261221/reserve-for-inferred-questions.png)
+
+**Test 10% on dev.** Reserve it only on
+requests for lists. When direct search fails,
+try a filter or a length and an item rule
+and check the assembled program. Against
+ordinary 105k, the first limit covering
+both median times, this gave +0.63 points
+[0.24, 1.07] overall and +1.54 [0.55, 2.66]
+on 4+ with +0.24 [−0.05, 0.54] wrong.
+These are 95% intervals paired by source.
+Most of the gain survives without asking
+the model to set fresh prices on the new
+questions.
+
+| Method at 100k | Solved | 4+ | Wrong | Deployment CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|
+| Ordinary | 75.74% | 61.52% | 17.29% | reference | reference |
+| Reserve 50% | 76.08% | 62.36% | 17.78% | −2.86% | −3.12% |
+| Reserve 10%, fixed prices inside | 76.23% | 62.64% | 17.58% | +1.01% | +0.89% |
+| Reserve 10%, original prices inside | 76.28% | 62.78% | 17.54% | +1.74% | +1.85% |
+| Reserve 10%, price each question | 76.38% | 63.06% | 17.68% | +1.97% | +1.71% |
+| Keep 100k and add another 10k | 76.52% | 63.34% | 17.63% | +4.42% | +4.13% |
+
+* The table is the initial screen. All
+  alternatives passed. Repricing led fixed
+  prices by 0.15 points [0.00, 0.34] and
+  keeping the first prices by 0.10 [−0.10,
+  0.29]. Both intervals include zero. All
+  methods shared learned functions and the
+  first price prediction. The 10% reserve
+  gained 0.78% and lost 0.15% of requests
+  against ordinary search. Its 0.29 point
+  lead over 50% at equal limits may shrink
+  if we spend the time saved by 50%.
+* In the repeated comparison, 10% at 100k
+  used 0.71% more CPU and 0.68% more elapsed
+  than ordinary 100k including the common
+  verified practice and fit. It used 0.19%
+  less CPU and 0.11% less elapsed than ordinary
+  105k, with 5.52% fewer attempts. Both clocks
+  were covered in every rotation. The margin
+  is small. Ordinary 105k solved 75.74%
+  with 17.44% wrong. All repeated rows agreed
+  apart from timings. Independently replayed
+  submissions. No dev or test.
+* In `checkpoints/learning-value-20261221/`
+  see `d28es-screen.json`, `d28et-timings.json`,
+  `d28et-results.json`, `d28eta-sensitivity.json`,
+  `launch/d28esrun.py`, `launch/d28esgrid.py`,
+  `launch/d28etgrid.py` and `launch/d28etaudit.py`.
+  The private driver uses the loop at `1a0a117c`.
+  2026-12-29 Pacific.
+
+## Before trying the reserve on dev
+
+* Freeze the one-pass PCG policy from
+  [the shorter fit](traced-fitting-search-prices.md#the-quicker-fit-gives-the-same-programs-on-traced-dev)
+  with the same verified practice, scheduler
+  and 100k deployment. Check the public switch
+  against the screened 10% and 50% decisions
+  on all excluded sources first. Keep the
+  original default. No parameter selection on dev.
+* On reused traced dev compare the 10% reserve
+  to ordinary search and the current 50% reserve,
+  both at 100k and at the first covering cost.
+  Rotate the order across three deployments.
+  Price by median CPU and elapsed including grading
+  and the identical practice and fit. For each
+  cheaper comparison allow 105k, 110k, 125k, 150k,
+  200k then doubling until both times cover the
+  treatment. Choose by time alone. Require replay,
+  matching decisions across repeats and complete
+  coverage. Report 95% intervals paired by source.
+* Expect at least +0.25 points versus ordinary at
+  covering cost with a positive difference on 4+
+  and no more than half a point of added errors.
+  Prefer the existing 50% over 10% if it costs
+  less and trails by at most 0.10 points at
+  100k, or if it ties or leads at its covering
+  cost with no more than half a point of extra
+  errors. Treat an uncertain gain as provisional.
+  Leave the locked test closed. Prefix `d28eu`,
+  2026-12-29 Pacific.
