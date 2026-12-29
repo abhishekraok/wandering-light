@@ -607,6 +607,15 @@ less elapsed including practice. Wrong rose from
 [−0.34, 1.38] is uncertain. Keep it optional.
 [Figure](../reports/learning-value-20261221/reserve-on-dev.png)
 
+[Sharing an earlier answer within a batch](../hypotheses/traced-reusing-answers.md#sharing-misses-the-target-on-traced-dev)
+at 100k with the 10% reserve reached **66.83%** on
+reused dev versus 66.67% independently at 125k.
+The 0.17-point gain [−0.65, 1.07] missed the target.
+Sharing saved 4.92% CPU and 0.64% elapsed. It needs
+other visible requests on the same inputs. Keep
+independent evaluation as the reference.
+[Figure](../reports/learning-value-20261221/sharing-on-dev.png)
+
 [Learning when to accept an early answer](../hypotheses/traced-pricing-answers.md#the-predictor-saves-deployment-time-on-dev-and-preserves-the-same-successes)
 on a separate 200k dev comparison preserved the same
 67.00% successes while saving 12.08% CPU and 11.78%

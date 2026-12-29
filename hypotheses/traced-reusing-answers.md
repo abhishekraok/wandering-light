@@ -668,3 +668,114 @@ learner and 10% indexed reserve.
   The separate independent result stands.
   Leave the locked test closed. Prefix
   `d28fq`. 2026-12-29 Pacific.
+
+## Sharing misses the target on traced dev
+
+![Sharing earlier answers in a batch on dev](../reports/learning-value-20261221/sharing-on-dev.png)
+
+**Keep independent search as the reference.**
+With the 10% indexed reserve on reused dev,
+the batch method gained 0.17 points [−0.65,
+1.07] at covered cost. This misses the predicted
+0.25 points and is consistent with no benefit.
+The gain at 4+ was 0.33 [−1.29, 2.24]. Wrong
+submissions changed by −0.67 [−1.75, 0.33].
+
+| Solver | Solved | 4+ | Wrong | Deploy CPU s | Elapsed s | Total CPU s | Elapsed s |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Independent 100k | 66.33% | 41.67% | 19.83% | 36.95 | 5.18 | 98.31 | 15.07 |
+| Independent 105k | 66.67% | 42.33% | 19.83% | 37.83 | 5.30 | 99.18 | 15.19 |
+| Independent 110k | 66.67% | 42.33% | 19.83% | 38.94 | 5.49 | 100.29 | 15.37 |
+| Shared 100k | 66.83% | 42.67% | 19.67% | 37.22 | 5.76 | 98.58 | 15.65 |
+| Independent 125k | 66.67% | 42.33% | 20.33% | 42.32 | 5.86 | 103.68 | 15.75 |
+| Independent 150k | 66.83% | 42.33% | 20.67% | 47.92 | 6.68 | 109.27 | 16.57 |
+
+* The first covering independent limit of
+  125k covered both clocks in every rotation.
+  Sharing used 4.92% less total CPU and 0.64%
+  less total elapsed. At 150k the difference
+  in solve rate was 0.00 points [−0.87, 0.98].
+  The matcher added 0.19% to attempts and
+  0.20% to executions over independent 100k.
+  Dispatching related groups together and
+  waiting to grade all answers also cost time.
+* 33.17% of requests had related inputs.
+  None of these crossed generating sources,
+  so combining connected sources left the
+  intervals unchanged. 16.50% of all requests
+  could use an earlier donor and 4.83%
+  actually did. On related questions the
+  solve rate at 100k went from 45.73% to
+  47.24%. The rest stayed at 76.56%, with
+  identical programs. The change overall was
+  +0.50 points [0.00, 1.33] at equal limits.
+* The explicit [batch option](../docs/GUIDE.md#solve-traced-tasks-with-learned-stack-fragment-costs)
+  `--share-answers` uses [frozen independent
+  programs](../experiments/traced_fragments/sharing.py)
+  and the [same interpreter](../experiments/traced_fragments/sharing.hpp).
+  On excluded training groups it reproduced
+  every screened choice, operand, count of
+  attempts and executions, and grade.
+  On dev all repeats matched and submissions
+  passed independent replay. A loop variable
+  overwrote the table during aggregation.
+  Reran the summary on the original timings
+  and grades. No dev tuning or locked test.
+* Registration `618428f4`, command `a0f7bb74`.
+  See `d28fqc-checked.json`, `d28fq-frozen.json`,
+  `d28fq-results.json`, `launch/d28fqcheck.py`,
+  `launch/d28fqgrid.py` and `launch/d28fqreview.py`.
+  2026-12-29 Pacific.
+
+## Before trying independently selected goals on another machine
+
+Does sharing reflect structure beyond a common
+trace? Take the [two discovery streams on typed
+lists](search-learning-across-machines.md#what-counting-alone-explains).
+They use the smallest and largest task digests at
+the same starting value. These are distinct
+destinations, selected without asking for a
+shared computation. Here success is equality on
+a supplied list. There is no unseen-example test.
+The answer to reuse is a path of unary functions.
+A new path can fill a miss but cannot repair an
+apparent success.
+
+* Check the archived 512-call [independent
+  learners](traced-compute-allocation.md#the-live-typed-learner-does-not-clear-both-controls).
+  Keep each fit separate, including after the
+  first search. Pair original and changed goals
+  only by equal input state, and only within
+  shuffle seed. Allow transfer to an unsolved
+  request when its peer found a program in
+  fewer calls. Try each type-compatible operation
+  ending in the requested type, stopping at the
+  first full match. Verify the complete path.
+  Charge every execution, including failures.
+* Separately try a short search of 64 calls
+  starting from the other answer using
+  uniform costs and the type bound, and a
+  matched 64-call continuation of independent
+  search. Report a full 576-call independent
+  learner as a stronger control. Also use a
+  path from a different root matched on input
+  and destination types and path length, with
+  cyclic shifts within those groups. Apply that
+  path to the current input first. Measure how
+  much depends on having the right peer.
+* Pair by input across orders and directions.
+  Retain the original workloads including
+  unmatched requests. Check replay of every
+  path, the archived fits and total calls.
+  Separate certified distance 4+ and the two
+  directions. Predict direct reuse adds less
+  than 0.25 points here. Advance to live cost
+  if either method improves by at least 0.25
+  points overall with positive 4+, positive
+  paired lower bound over no reuse and at
+  least 0.10 points over its unrelated control.
+  For the 64-call method require at least
+  0.10 points over matched continuation too.
+  These screens do not measure end-to-end
+  time. No traced data, validation or test.
+  Prefix `d28fr`. 2026-12-29 Pacific.
