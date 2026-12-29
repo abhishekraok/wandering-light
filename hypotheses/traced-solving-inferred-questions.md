@@ -433,3 +433,57 @@ The default remains ordinary search.
   `d28ax-results.json`, `launch/d28eucheck.py`
   and `launch/d28eugrid.py`. Code `ca31e1e4`.
   2026-12-29 Pacific.
+
+## Before using a learned layout to align two sequences
+
+The [short loops](traced-learning-positions.md#short-examples-can-teach-longer-layouts)
+predict where to read an item when the teacher
+answers questions. Can the same class of rules
+help infer a subproblem from **only** a few
+displayed examples? For example, if every answer
+starts one position later, the aligned items
+may teach the same function in every row.
+Check opportunity before implementing a solver.
+
+* Use the same requests as the [recurrence
+  experiment](traced-learning-a-recurrence.md#extra-answers-ignored-the-previous-state),
+  on tune and separately on excluded training
+  sources. Compare ordinary 100k and the union
+  of ordinary, indexed and independent item
+  solutions from that experiment. Use the
+  displayed lengths as given. For each list
+  input try direct indexing without wrap,
+  reading from either end, advancing forwards,
+  backwards or holding still, reading each
+  symbol once, twice or three times, and offsets
+  from −4 to 4 with wraparound. Test the layouts
+  actually found on stack and text as a separate
+  descriptive comparison. Those loops had
+  access to full practice, so draw no inference
+  about source exclusion from that comparison.
+* Require that a single function of a read item
+  could explain every output item in all rows.
+  Try the same condition with an extra integer
+  argument, with output position and with the
+  preceding neighbor of the input as separate
+  variants. Allow any such function, with no
+  implementation cost or limit on output length.
+  Check copies alone too. Separately look for
+  evidence of reuse, requiring a varying result
+  and at least half of the output items explained
+  by an identical argument in **another row**.
+  Compare with the same check after shuffling
+  the items of each answer, independently in
+  every row. Freeze eligibility before grades.
+* Predict at least half a point of room on
+  otherwise blank requests for a varying,
+  supported item transformation outside direct
+  indexing, with more support than after
+  shuffling. Require both on excluded sources
+  and positive opportunity on tune before
+  trying to implement it. Distinguish blank
+  answers from replacements which would need
+  a way to reject a visible solution. No dev
+  or locked test. Prefix `d28fv` in
+  `checkpoints/learning-value-20261221/`.
+  2026-12-29 Pacific.
