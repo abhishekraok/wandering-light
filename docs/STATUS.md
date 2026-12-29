@@ -360,6 +360,11 @@ work was easier to predict than the effect on
 solves. Look for supervision that distinguishes
 conflicting answers on new problems. Do not pay
 for extra randomized practice for this rule.
+[Learning separate prices to finish and to reuse](../hypotheses/traced-learning-when-to-finish.md#a-cheaper-route-to-shared-successes-saves-little-overall)
+cut attempts by 19.64% on shared successes at
+100k on tune. They represented just 23.35% of
+original search CPU. Overall CPU barely changed
+and 74.91% became 74.57%. Keep one price.
 
 [Pairing inputs and outputs](../hypotheses/traced-pairing-evidence.md#predicting-the-actions-better-did-not-improve-search)
 helped predict practice actions slightly and didn't improve

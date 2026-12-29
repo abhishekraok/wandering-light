@@ -81,3 +81,56 @@ with merging and backward jumps.
   test. Prefix `d28bv` under
   `checkpoints/learning-value-20261221/`.
   2026-12-29 Pacific.
+
+## A cheaper route to shared successes saves little overall
+
+**Keep one price per step.** At 100k, fitting both
+roles separately saves 19.64% of attempts and
+11.95% of search CPU on the requests where both
+the original and that variant succeed. The same
+comparison at 4+ saves 25.16% of attempts and
+21.37% of CPU. But shared successes account for
+just 23.35% of original search CPU overall.
+The separate fits gain on 1.37% of requests and
+lose on 1.72%. They leave total CPU nearly
+unchanged even before charging for fitting.
+
+| Training tune | 10k solve | 4+ | Wrong | 100k solve | 4+ | Wrong |
+|---|---:|---:|---:|---:|---:|---:|
+| Original | 71.82% | 61.06% | 15.81% | 74.91% | 67.26% | 17.87% |
+| Both roles from counts | 72.16% | 61.06% | 15.46% | 74.91% | 66.37% | 17.87% |
+| Shuffle rates within type | 71.48% | 59.29% | 15.81% | 75.26% | 67.26% | 17.18% |
+| Adjust endings | 72.51% | 61.06% | 15.12% | 75.26% | 67.26% | 17.18% |
+| Adjust reuse | 71.82% | 61.06% | 15.81% | 75.26% | 67.26% | 17.53% |
+| Separate predictors | 70.79% | 61.06% | 16.84% | 74.57% | 69.03% | 17.87% |
+
+| Change at 100k | Attempts on common successes | All attempts | Executions | Search CPU | Summed time |
+|---|---:|---:|---:|---:|---:|
+| Both roles from counts | −3.57% | −0.20% | −2.27% | −3.93% | −4.18% |
+| Shuffle rates within type | +0.61% | +1.05% | −0.32% | −2.43% | −2.24% |
+| Adjust endings | −2.37% | −1.12% | −1.82% | −1.42% | −0.55% |
+| Adjust reuse | −1.66% | +0.00% | −1.62% | +1.25% | +1.24% |
+| Separate predictors | −19.64% | −0.42% | −3.49% | −0.16% | −0.00% |
+
+* The common successes depend on the comparison.
+  At 10k the largest CPU and time savings were
+  6.89% and 7.02% from adjusting endings. Single
+  timings. No variant met the solve or time screen.
+  The 100k gains from changing one role matched
+  shuffling, which also gave the same 4+ result.
+* The first synthetic check omitted the required
+  backward allowance. Correcting that invocation
+  passed the scheduling checks. The unchanged
+  costs reproduced every decision, execution
+  count and submission at both caps. All
+  independent regrades agreed. The standard
+  PCG fit matched the practice archive exactly.
+
+[Figure](../reports/learning-value-20261221/end-or-reuse.png).
+See `launch/d28bvsrc2.py`, `launch/d28bvfit.py`,
+`launch/d28bvlive.py`, `launch/d28bvcell.sh`,
+`launch/d28bvgrid.py`, `d28bvsmoke.log`,
+`d28bvcheck.log`, `d28bv-results.json`,
+`d28bv100000-direct.rows.jsonl` and
+`d28bv100000-stock.rows.jsonl`.
+2026-12-29 Pacific.

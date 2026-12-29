@@ -1627,6 +1627,7 @@ for a historical replay.
 | [Position and credit](../hypotheses/traced-credit-from-outcomes.md#earlier-steps-only-look-informative-against-their-ancestors) | `d28bs-results.json` | `d28bsgrid.py`, `d28brfix.py` |
 | [Ambiguous steps](../hypotheses/traced-resolving-ambiguity.md#ambiguity-is-easy-to-generate-and-less-common-in-real-repairs) | `d28bt-results.json` | `d28btgrid.py`, `d28btcore.py` |
 | [Choosing among ambiguous steps](../hypotheses/traced-resolving-ambiguity.md#context-helps-identify-the-original-step-but-switching-loses-ground) | `d28bu-results.json` | `d28bugrid.py`, `d28bucore.py` |
+| [End or reuse](../hypotheses/traced-learning-when-to-finish.md#a-cheaper-route-to-shared-successes-saves-little-overall) | `d28bv-results.json` | `d28bvgrid.py`, `d28bvsrc2.py`, `d28bvfit.py`, `d28bvlive.py`, `d28bvcell.sh` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
