@@ -472,3 +472,120 @@ back toward a marginal distribution.
   Pay for learning and search on excluded
   sources before considering dev. No locked
   test. Prefix `d28cq`. 2026-12-29 Pacific.
+
+## Training on the mean action distribution helps on tune
+
+**Test the mean target on excluded programs.**
+The initial shuffle did not replicate. Fresh
+permutations averaged −0.03 points [−1.16, 1.15]
+versus verified training. Fitting the expected
+loss over permutations gained 1.03 points
+[0.18, 2.05] on average over both caps and
+reduced wrong submissions by 0.69 points.
+The effect need not be specific to failures.
+Moving the same mass to successful requests
+tied the visible version on average.
+
+| Smoothing target and location | 10k solve | 4+ | Wrong | 100k solve | 4+ | Wrong |
+|---|---:|---:|---:|---:|---:|---:|
+| None | 71.82% | 61.06% | 15.81% | 74.91% | 67.26% | 17.87% |
+| Initial shuffle | 72.51% | 61.06% | 15.81% | 75.95% | 69.03% | 16.84% |
+| Mean across fresh shuffles | 71.27% | 59.65% | 16.43% | 75.40% | 68.50% | 17.32% |
+| Mean target, achieved goals | 72.85% | 61.95% | 15.12% | 75.95% | 69.03% | 17.18% |
+| Mean target, visible requests | 72.51% | 61.06% | 15.46% | 75.95% | 69.03% | 17.18% |
+| Verified prior on failures | 71.82% | 60.18% | 16.15% | 76.29% | 69.03% | 16.84% |
+| Mean target on successes | 72.16% | 60.18% | 15.46% | 76.29% | 69.03% | 16.84% |
+| Global scaling | 71.13% | 60.18% | 16.84% | 74.91% | 68.14% | 17.53% |
+
+* Fresh permutations ranged from 70.79% to
+  71.82% at 10k and 74.91% to 75.60% at
+  100k. The chance of changing the submitted
+  program relative to the reference averaged
+  6.46% and 7.77%. The expected loss is
+  ordinary cross-entropy on successes plus
+  one extra distribution per eligible rejection.
+  Every such distribution is the average of
+  the normalized counts from the wrong programs.
+  It is the objective that is averaged before
+  fitting. The fresh permutation row averages
+  outcomes after separate fits.
+* The primary expectation fit beat fresh shuffles
+  by 1.07 points [0.25, 1.99] and global scaling
+  by 1.37 [0.35, 2.63]. Against the same target
+  on successes it gained only 0.17 [−0.78, 1.02].
+  Using just visible requests gained 0.86 points
+  [0.17, 1.85] over the original. Compared
+  with applying those targets on successes
+  it gained 0.00 [−0.90, 0.74]. No evidence
+  yet for the location of the extra lessons.
+* The visible rule raised mean entropy relative
+  to baseline by 12.88% on failed requests
+  and 7.37% on verified requests. Scaling the
+  original weights to 85.68% raised them by
+  9.02% and 10.93%. Earlier submissions,
+  attempts and fits reproduced, and all
+  grades replayed. Intervals pair by generator
+  with budgets and draws together. Training
+  tune has been used repeatedly. No claim
+  about cost or generalization.
+
+[Figure](../reports/learning-value-20261221/uncertain-after-error.png).
+See `launch/d28cqgrid.py`, `d28cq-results.json`
+and `d28cq.log`. The wall-clock timer on one
+shuffled control jumped. The monotonic receipt
+used by the driver recorded 1.78 s. This study
+did not use timing to choose a learner.
+2026-12-29 Pacific.
+
+## Before testing the softened policies on excluded sources
+
+Test whether the improvement on training tune
+holds when every policy has a different library
+and vocabulary. Use the 100k verified practice
+complements from the public fit, with selective
+verification, one-pass prices, PCG and 96
+functions. Reconstruct each practice fit. Only
+its own extra training pairs can supply achieved
+outputs and only to that method.
+
+* Keep both fixed attempts, 10k and 100k,
+  ordinary cache and lazy scheduling, lifted
+  actions, join refinements and a 10% reserve.
+  Regrade separately. Use the same expected
+  target for the achieved request as primary.
+  Also test the visible rule, the verified prior
+  on failures, the failed-path average on
+  successes and per-fold global reduction of
+  logits as before. Add a control requiring
+  no operations from wrong paths. Put the
+  verified prior on verified requests at
+  the same total extra mass. This tests
+  ordinary smoothing alone. Check the
+  full distributions against the earlier
+  procedure where applicable.
+* Predict a smaller positive solve gain.
+  Pair by generating program and keep the
+  budgets together. Report incorrect answers
+  and work on shared successes. First test
+  transfer on the nominal budgets with one
+  timing per cell. Require mean solve at
+  least 0.30 points above the original, no
+  loss on either limit, a positive average
+  4+ change and no increase in average
+  wrong answers before paying for the full
+  timing comparison. Follow the primary,
+  the visible version and the verified
+  prior on failures in that order. Also
+  measure a simpler smoothing control if
+  it meets the same test. Do not credit
+  a strategy specific to mistakes until
+  it beats that control.
+* Any survivor needs fresh training and
+  deployment timings including the price
+  of the extra questions. Cover the more
+  expensive method on CPU and elapsed with
+  extra search, and require a positive paired
+  lower 95% solve bound at covered cost
+  with no loss at 4+ before considering dev.
+  No locked test. Prefix `d28cr`.
+  2026-12-29 Pacific.
