@@ -134,3 +134,51 @@ by replaying the original operation.
   10% of total fuel outside ordinary whole-loop
   caching at 100k to motivate new work. No dev
   or locked test. Prefix `d28ha`. 2026-12-29 Pacific.
+
+## Full states meet too late to save much work
+
+![Fuel reached by matching continuations and large steps](../reports/learning-value-20261221/when-calculations-meet.png)
+
+**Skip the live cache.** At 100k, matching
+the remaining calculation across functions
+reached 2.39% of execution fuel. Matching
+within each function reached 0.93%. For
+a minimum saving of 16 units these fell to
+1.63% and 0.47%. Checking only at the
+first loop reached 0.68%, checking at every
+loop 1.28%.
+
+* Individual steps reached 29.54%, with
+  1.43% of total fuel also covered by a
+  continuation. Of total fuel, 6.71% lay in
+  repeated steps outside the previous trace
+  of binary calls. Whole loops accounted
+  for 20.29% of total fuel. [Caching these
+  loops](traced-selective-reuse.md#whole-loops-transfer-across-actions-more-easily-than-time)
+  already showed how little time this saves.
+  The remaining 9.26% includes 2.86% pushing
+  quotations already prepared at setup and
+  6.40% executing a quotation below a
+  protected value. Neither screen passed.
+* At 25k, all continuations reached 2.26%
+  and within-function ones 0.81%. For the
+  larger charges these were 1.53% and 0.40%.
+  Repeated steps reached 29.91%, with 8.53%
+  outside loops and 1.36% overlapping
+  continuations. All shares here use the full
+  outer fuel bill after transition hits. These
+  include charges already avoided in the VM.
+* In a private copy, reconstructed immutable
+  states from their contents on every outer
+  instruction. Exact instruction identity includes
+  its precomputed value and cost. Every hit
+  agreed on remaining fuel cost and output.
+  Full charges and the earlier unclassified
+  shares matched request by request, along
+  with every program, work counter and grade.
+  Training tune remained at 74.91% at 100k
+  and 73.54% at 25k.
+* Registration `b9f34dc5`. See `d28ha-results.json`,
+  `launch/d28hagrid.py`, `launch/d28hacreate.py`,
+  `launch/d28hastage.hpp`, `launch/d28haentry.py`
+  and `launch/d28hacell.sh`. 2026-12-29 Pacific.

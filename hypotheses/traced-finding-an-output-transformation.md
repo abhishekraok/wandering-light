@@ -976,3 +976,59 @@ already tied on solves at 98.92% CPU and
   `d28gq-results.json`, `d28gq-pairs.json`,
   `launch/d28gqgrid.py`, `launch/d28gqpairs.py`.
   2026-12-29 Pacific.
+
+## Before looking for the missing term in a sum
+
+A method that fits two computed features misses
+expressions like **x + 2y − z** when none of
+their sums appear in search. Try guessing one
+term from the values that the learned solver
+found cheaply. Its coefficient can remain
+unknown. With that term fixed, finding the
+other two takes the same kind of matching as
+[the two-column fit](#before-matching-two-columns-by-their-unexplained-variation).
+
+* For each guessed column remove the span of
+  the constant, the target and the guess from
+  every other column. In exact integer arithmetic
+  use independent rows to eliminate one coordinate
+  at a time. Match proportional nonzero remainders
+  by their signed primitive direction. Fit only
+  full rank triples with nonzero contributions
+  from all three features. Reject fewer than
+  five distinct observed triples. Compare to
+  exhaustive solution on synthetic charts before
+  truncation. Keep the cheapest eight distinct
+  directions per bucket after removing the constant
+  and guess. Scalar broadcast and list features
+  compete separately as in the pair fit.
+* On the previous training charts after the
+  two-column fit with the twice-price limit,
+  keep all existing answers. Use the eight
+  cheapest distinct feature directions as guesses.
+  Compare reading raw inputs, one cheapest guess,
+  four, and eight random directions (seed 0).
+  Keep the solver's cost for every feature.
+  Add the previous operation and parameter fees
+  for both sums, coefficients, offset, denominator
+  and mapping over lists. Prefer the cheapest fit.
+  Compare the previous twice-price ceiling with
+  2.5 times, three times, no ceiling and requiring
+  integer coefficients. Primary is 2.5 times
+  the highest column price. Verify shown cases,
+  freeze proposals, then independently regrade.
+* Predict that more terms increase overfitting.
+  To pay for a live version require at least
+  0.25 points over the earlier fit on excluded
+  training sources with 10% indexed reserve,
+  a positive gain on 4+ and at least as many
+  added successes as errors. Also report ordinary
+  search on excluded and training tune.
+  Require a gain over raw and random for credit
+  to choosing a term by learned prices. These
+  controls share the learned chart. If no rule
+  passes but perfect selection among retained
+  proposals adds half a point with the reserve,
+  consider learning to choose among them. No
+  dev or locked test. Prefix `d28hb` in the same
+  directory. 2026-12-29 Pacific.
