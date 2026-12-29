@@ -546,3 +546,86 @@ requests arrive together.
   cost of frequent refits from that of serving
   the final policy. Prefix `d28bd`.
   2026-12-29 Pacific.
+
+## Before changing the language of the lessons
+
+Suppose the policy already learned from programs
+written with the original operations. The learner
+invents a new function. Old programs become shorter,
+so **the same experience now calls for a different
+policy**. Can we absorb just the edits? This takes the
+[gradient reconstruction idea](https://arxiv.org/abs/2106.08769)
+above to a change in both action set and length.
+
+Append zero columns to the old weights U, old action
+counts y and old probabilities q. In particular,
+put no prior probability on a newly invented action
+in q. Let d be the change in action counts when
+an old path is rewritten. With n the original mass,
+define the target
+
+    t = n q + d.
+
+Fit with the new frequency offsets and penalty
+center U. **Keep negative entries.** If a function
+replaces an unexpected operation, its debit to
+that operation can exceed the probability the
+teacher assigned it. A row contributes
+
+    sum(t) logsumexp(z) − tᵀ z
+
+at the new logits z. The curvature only depends
+on the new length, sum(t), which is nonnegative.
+The penalized fit remains strongly convex. At
+every candidate weight the difference from the
+ordinary refit gradient is the old gradient
+residual, up to sign. Only the change to a row's
+action counts is needed. We still have to know
+which programs changed.
+
+* Use the same verified 100k training archive
+  (`d28aw`) in each complement. Use ordinary
+  [compression](../experiments/traced_fragments/library.py)
+  at library size 96 and check 24 for smaller
+  changes. Keep the old coordinates, penalty 16
+  and gap tolerance from the previous study.
+  Check the gradient off the optimum and the
+  prices against a joint hard-label fit. Report
+  the frequency of edits and signed targets.
+* For a limited memory, supply the features,
+  original mass and sparse edits of **affected**
+  rows. For the rest give a random reservoir of
+  features and masses up to 25% of the old
+  numerical model, seeds 0, 1 and 2. Rescale the
+  unchanged mass to its known total. Compare to
+  full reconstruction and mixing in the edited
+  features as proxies for all unchanged requests
+  with no reservoir. Charge all retained
+  information, including the edits. Use no old
+  action sequences in the update. Discovery
+  itself uses the archived paths.
+* Give the controls the new pooled frequencies.
+  Try clipping negative targets to zero and
+  renormalizing each row, and actually revealing
+  the complete hard labels of the changed rows
+  and reservoir to an ordinary replay learner.
+  Also keep the old weights with new columns
+  either zero or initialized to the mean of
+  constituent weights. See [the earlier inheritance
+  test](traced-pricing-compositions.md#adding-calls-to-frozen-prices-does-less-than-refitting).
+* Expect at least 99.99% agreement on rounded
+  prices for full reconstruction and at least
+  20% lower divergence with signs retained than
+  with clipping at size 96. For a search follow-up,
+  require at least 20% lower divergence than the
+  best ordinary replay or frozen control as well,
+  lower price disagreement and a majority of
+  paired wins. Require fewer retained numerical
+  bytes than the old policy with full compact
+  replay. Check whether low-precision storage
+  changes the decision. Record probability
+  distances on excluded requests only. This
+  compares information needed by the update.
+  A speed claim needs timed discovery and search.
+  No grades on excluded requests, tune, dev or
+  test. Prefix `d28be`. 2026-12-29 Pacific.
