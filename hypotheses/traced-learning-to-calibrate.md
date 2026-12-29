@@ -166,3 +166,42 @@ appropriate diagonal of H for each operation.
   the best, fixed before common before nonlinear.
   No dev or locked test. Prefix `d28hf`.
   2026-12-29 Pacific.
+
+## Accounting for action frequency closes little of the gap
+
+![Per-action curvature in place of a common covariance](../reports/learning-value-20261221/shrinking-by-action-frequency.png)
+
+**Keep the full logistic fit.** After
+calibrating the first quadratic step by
+removing each request's own label, action
+log loss exceeded the full fit by 2.99%
+[2.41%, 3.59%], down from 3.16% for
+shared shrinkage. The remaining gap
+on learned operations fell from 3.39%
+to 2.36%. On 4+ it fell from 3.65% to
+2.82%. Mean rounded price was 2.56%
+above the full fit.
+
+* A half step without calibration gave
+  5.75% excess log loss, a unit step
+  24.08%. Fitting one slope and the prior
+  weight gave 5.83%. Using each request's
+  own labels while fitting the nonlinear
+  rule gave 13.27%. The benefit of leaving
+  them out survives this change in the fast
+  model. No variant met the live target.
+* The comparison used the fixed predictor
+  inputs, verifying the original gradient
+  equation and directly refitting selected
+  scores on excluded-source training data.
+  Tested every removed request and action
+  on synthetic data with repeated inputs,
+  identical features, unused operations,
+  unique occurrences and empty labels.
+  All checks passed. Intervals resample by
+  source conditional on those fits. No timing,
+  dev or test.
+* Registration `469e52f0`. Evidence in
+  `d28hf-frozen.json`, `d28hf-results.json`,
+  `launch/d28hfridge.py`, `launch/d28hfgrid.py`
+  and `launch/d28hecal.py`. 2026-12-29 Pacific.

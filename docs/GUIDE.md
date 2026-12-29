@@ -1925,6 +1925,7 @@ for a historical replay.
 | [Features from forecasts](../hypotheses/traced-learning-from-activations.md#more-accurate-search-at-the-longer-limit-despite-worse-action-predictions) | `d28hc-features.json`, `d28hc-results.json` | `d28hcgrid.py`, `d28hclayer.py` |
 | [Transfer of forecast features](../hypotheses/traced-learning-from-activations.md#keeping-the-linear-part-loses-the-tune-advantage) | `d28hd-results.json` | `d28hdgrid.py`, `d28hdctrl.py` |
 | [Calibrating without each label](../hypotheses/traced-learning-to-calibrate.md#removing-the-label-recovers-part-of-the-gap) | `d28he-results.json` | `d28hecal.py`, `d28hegrid.py`, `d28hefix.py` |
+| [Shrinkage by action frequency](../hypotheses/traced-learning-to-calibrate.md#accounting-for-action-frequency-closes-little-of-the-gap) | `d28hf-results.json` | `d28hfgrid.py`, `d28hfridge.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
