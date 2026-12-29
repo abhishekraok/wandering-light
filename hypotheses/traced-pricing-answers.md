@@ -285,3 +285,63 @@ charge the entire job before using it.
   repeating. This tests a new live rule on familiar
   sources. No tune, dev or test. Prefix `d28ac`.
   2026-12-28 Pacific.
+
+## Live acceptance with a cutoff learned on training proposals
+
+**It worked on arrival, with almost no elapsed time to
+spare.** In the pilot the error rule accepted 65.08% of
+proposals, saved 21.05% of deployment attempts and kept
+76.47% solves. All live choices, answers, charges in
+attempts and independent grades matched replay. Both
+cutoffs passed the screen. Changes in whole-job time
+include separate fits of the cutoff or predictor.
+
+| At 200k | Accepted | Solved | 4+ steps | Wrong | CPU saved | Elapsed saved |
+|---|---:|---:|---:|---:|---:|---:|
+| No early check | — | 76.42% | 62.92% | 18.07% | Reference | Reference |
+| Always accept | 100.00% | 76.08% | 61.94% | 18.36% | 8.65% | 6.03% |
+| Prefer short programs | 46.56% | 76.38% | 62.64% | 18.07% | 2.91% | 0.12% |
+| Predict error | 65.08% | 76.47% | 62.92% | 17.97% | 4.91% | 0.05% |
+
+Predicting mistakes gained 0.29 points [0.08, 0.52]
+over random acceptance at matched expected attempts,
+0.39 [0.10, 0.73] over accepting everything, 0.10
+[−0.10, 0.29] over length and 0.05 [−0.10, 0.24]
+over end-only. Against the original 150k learner it
+gained 0.44 [−0.10, 0.99]. These are the same excluded
+sources used for screening. Repeating the timings
+will not narrow the uncertainty in solves.
+`d28ac-pilot.json`, `d28ac.log`, `launch/d28acgrid.py`,
+`launch/d28acrule.py`, `launch/d28acentry.py` and
+`launch/nativez.py`. 2026-12-28 Pacific.
+
+## Before reinvesting the savings from predicting mistakes
+
+* Repeat the 200k pilot across the remaining orders.
+  Reuse its first order, with the same practice and
+  separately timed fits. Rotate the order of the live
+  strategies. Measure warm builds. Pair by generating
+  source, treating repeats as timings of the same answers.
+* Use the 200k end-only deployment of `d28z` as primary
+  whole-job budget and the original 150k `d28n` as a
+  second budget. For each live rule also try 175k if
+  200k misses either budget, then 225k, 250k, 275k,
+  300k, 350k, 400k and double until each exceeds both
+  budgets on both clocks, medians and every repeat. If
+  necessary try 150k and halve until affordable. Freeze
+  the largest cap fitting median CPU and elapsed and the
+  one fitting every order as well before scoring new
+  deployments. Use the latter for decisions. Check each
+  control also at the first cap covering the corresponding
+  learned job on both clocks. Audit grades, actual
+  decisions and repeat stability.
+* Expect a CPU advantage at 200k and, given the pilot,
+  doubt that the separate fit will pay for 250k. Advance
+  to a frozen dev test for a gain of 0.20 points with
+  positive lower bound against end-only or savings of
+  5% on both clocks with lower bounds above −0.50
+  overall and −1.00 at 4+. Require no point loss overall
+  against both live controls at their own affordable
+  caps. If elapsed is limiting, test fitting in the same
+  pass as learning the policy. No dev or test yet.
+  Prefix `d28ad`. 2026-12-28 Pacific.
