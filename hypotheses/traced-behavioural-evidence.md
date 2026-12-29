@@ -544,3 +544,57 @@ speaker intended](https://papers.nips.cc/paper/2020/file/99c83c904d0d64fbef50d91
   locked test. Prefix `d28eo` in
   `checkpoints/learning-value-20261221/`.
   2026-12-29 Pacific.
+
+## The local domain seldom distinguishes competing answers
+
+![The domain comparison and learned choices](../reports/learning-value-20261221/local-and-global-domains.png)
+
+**Keep the original order.** Adding the log
+ratio of local to background success moved
+75.69% to 75.74% on excluded sources. The
+difference was +0.05 percentage points
+[−0.15, 0.25] and 4+ fell from 60.96% to
+60.81%. Tune went from 73.88% to 73.54%.
+This misses the target before paying for any
+extra search or probes.
+
+| Score | Solved | Fixed | Spoiled | Right in a pair | Tune |
+|---|---:|---:|---:|---:|---:|
+| Original | 75.69% | — | — | 81.03% | 73.88% |
+| Add local relative to background | 75.74% | 0.15% | 0.10% | 81.25% | 73.54% |
+| Add local | 75.74% | 0.05% | 0.00% | 81.14% | 73.88% |
+| Add preference for narrow domain | 75.79% | 0.19% | 0.10% | 81.47% | 73.54% |
+| Ratio alone | 72.92% | 0.49% | 3.26% | 47.54% | 71.48% |
+| Learned from work | 74.53% | 1.27% | 2.44% | 77.79% | 71.82% |
+| Learned from both | 74.33% | 1.46% | 2.83% | 77.12% | 72.51% |
+| Add learned domain terms | 75.74% | 0.05% | 0.00% | 81.25% | 73.54% |
+
+* **There were choices.** The wider window gave
+  alternatives on 65.17% of the excluded questions.
+  The panels were usable on 98.21% of those.
+  Choosing perfectly could reach 79.44% overall.
+  The new score changed programs on just 0.49%.
+  In the shorter window it gained 0.15 points
+  and tied at 4+. It still lost 0.34 on tune.
+* **The evidence was weak.** Compare the first
+  correct and first wrong alternatives, with
+  half credit on tied scores. Among those pairs,
+  the ratio by itself distinguished only 23.21%
+  and chose correctly on 39.42% of those. Local
+  success alone distinguished 12.05% and was
+  right on 72.22% of those. The preference for
+  a narrow domain distinguished 22.10% and was
+  right on 25.25%. The original score already
+  distinguished 91.96% of those pairs.
+* The full model learned a positive coefficient
+  on local log success and a negative one on
+  background log success in every fit. A
+  direction that predicts successful submissions
+  in untrained practice may not distinguish
+  alternatives found by a stronger solver.
+  Conditions overlap and the traces have been
+  used repeatedly. Fixed and spoiled refer to
+  shares of all excluded problems. See
+  `d28eo-frozen.json`, `d28eo-results.json`,
+  `launch/d28eodom.py` and `launch/d28eogrid.py`
+  in the campaign directory. 2026-12-29 Pacific.
