@@ -196,3 +196,57 @@ decisions made before the outcomes arrived?
   an advantage for learning the slope. No dev
   or locked test. Prefix `d28ch`.
   2026-12-29 Pacific.
+
+## Recalibration restores exposure but does not beat cost alone
+
+**Most of the missing evidence came back simply
+by changing the reference for predicted rates.**
+With a common adjustment for cost, using the mean
+request as the reference raised the fraction of
+available log search time observed from 14.36% to
+45.07% on original goals and 20.87% to 48.21% on
+changed goals. Learning how large an adjustment
+to trust also reduced forecasting error, but left
+no reliable gain over adjusting for CPU alone.
+
+| Typed list replay | Original hit | Gain in points | Changed hit | Gain in points |
+|---|---:|---:|---:|---:|
+| Cost alone | 40.35% | +0.26 | 39.22% | +0.38 |
+| Original pooled reference | 37.64% | +0.02 | 36.99% | −0.05 |
+| Mean request, full slope | 40.76% | +0.10 | 39.45% | −0.37 |
+| Fixed half slope | 40.62% | +0.20 | 39.52% | +0.18 |
+| Learn slope from earlier forecasts | 40.53% | +0.21 | 39.38% | +0.32 |
+| Learn from prefix features only | 40.37% | +0.22 | 39.41% | +0.35 |
+| Shuffle rate model's training labels | 40.30% | +0.20 | 39.33% | +0.41 |
+| Learn with full earlier histories | 40.57% | +0.47 | 39.41% | +0.50 |
+
+* Learning the slope gave 46.97% and 48.13%
+  exposure. Immediate stops fell to 13.14% and
+  10.02%. Mean fitted slopes were 0.28 and
+  0.19. Log loss on full later outcomes changed
+  −0.29% and +0.54% against the same pooled
+  cost-only predictor. Full slope increased it
+  9.02% and 9.49%. The forecast improvement
+  over the pooled predictor was inconsistent.
+* The gains in the table use each rule's best
+  affordable uniform mixture. Differences of
+  gains against cost alone were −0.05 points
+  [−0.35, 0.26] and −0.06 [−0.29, 0.18].
+  Against full slope they were +0.11
+  [−0.28, 0.50] and +0.70 [0.29, 1.12].
+  Against a fixed half they were +0.01
+  [−0.27, 0.29] and +0.14 [−0.16, 0.44].
+  No method qualified for a live trial.
+* Intervals pair by input root with allocation
+  histories held fixed. The two controls reproduced
+  their previous rates and costs. An independent
+  scalar check recovered the penalized likelihood
+  optimum on a symmetric example. Same recorded
+  action prices, interpolation and timing caveats
+  as before. The analysis ran on a separate core
+  during the practice comparison.
+
+[Figure](../reports/learning-value-20261221/calibrating-search.png).
+See `d28ch-results.json`, `d28ch.log`,
+`launch/d28chmodel.py` and `launch/d28chgrid.py`.
+2026-12-29 Pacific.
