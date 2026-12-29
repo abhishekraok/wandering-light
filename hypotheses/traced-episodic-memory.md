@@ -305,3 +305,39 @@ search. It is possible that only cheap solutions recur.
   of all requests. Otherwise use prices for generalization.
   No later deployment, dev or test. Prefix `d28ag`.
   2026-12-28 Pacific.
+
+## Complete answers recur mainly on cheap requests
+
+![Reuse and early learning during practice](../reports/learning-value-20261221/practice-shortcuts.png)
+
+**Even immediate, free, perfect reuse would displace
+only 1.70% of recorded search CPU.** It covers 10.25%
+of requests, including a possible 1.01 points of extra
+practice coverage. Most reuse is of the exact same
+program. No paid follow-up passed the screen.
+
+| When to share verified programs | Same answer | Any correct reuse | Extra coverage | Attempts saved | Search CPU saved |
+|---|---:|---:|---:|---:|---:|
+| Freeze after first 25% | 3.45% | 4.38% | +0.45 points | 0.79% | 0.71% |
+| After 12.5%, 25% and 50% | 5.82% | 7.19% | +0.75 points | 1.21% | 1.13% |
+| After every group | 8.50% | 10.25% | +1.01 points | 1.84% | 1.70% |
+
+Even with continuous updates, on requests lasting past
+20k attempts, reuse covers just 2.03%, including 0.40
+points of new coverage, at 0.82% of that subset's
+search CPU. Exact matches cover 1.41% there. Over the
+entire workload, exact matches alone could save 1.37%
+of attempts and 1.31% of search CPU. The more generous
+CPU estimate ranged from 1.28% to 2.39% across orders
+and folds. No check remained unresolved. All known
+exact matches replayed.
+
+These are projections before lookup cost, with the
+original stream of programs available after each
+group even when reuse might change it. They count
+the time previously spent looking for a program.
+They exclude learning, verification and any change
+in future solutions. This leaves scope for sharing
+parts of a computation or ideas for solving a new
+problem. `d28ag-results.json`, `d28ag.log`,
+`launch/d28aggrid.py` and `launch/plot-practice-shortcuts.py`. 2026-12-29 Pacific.

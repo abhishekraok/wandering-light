@@ -487,3 +487,56 @@ control. No dev or test.
 `d28ae-frozen.json`, `d28ae-results.json`, `d28ae.log`,
 `launch/d28aefit.py`, `launch/d28aegrid.py` and
 `launch/plot-live-decisions.py`. 2026-12-29 Pacific.
+
+## Before measuring reuse on distinct workloads
+
+The [shared fit](#sharing-the-fit-buys-more-search-by-a-narrow-margin)
+predicted a saving when used twice. Repeating exactly
+the same requests could just reward memorization.
+Reverse the training split to test on **different**
+requests. This also tests transfer from fewer examples.
+
+* Train an independent learner on each single source
+  fold and deploy it separately on each of the other
+  folds. Keep every generating source together. No
+  updates at deployment. Every request is served by
+  different learners that excluded it. Average their
+  results per request and pair by generating program
+  for 95% intervals. Timing repeats share outcomes.
+  The source groups were used for earlier research.
+  This is a change of training volume and reuse within
+  training data, not a fresh evaluation set.
+* Use the same 100k practice with verified exits and
+  the same shared fit including all fixed settings.
+  Check that the practice traces agree with the old
+  independent search on the same requests. Charge one
+  practice and fit per learner plus all its deployments.
+  At 200k compare end-only, accepting everything, length
+  and the error rule. Verify the same learned policy
+  across choices and the exact threshold from training.
+  Recompute decisions from shown examples and regrade
+  all final submissions independently.
+* Predict lower error than always accepting, at least
+  5% savings of whole-job CPU and elapsed vs end-only
+  and at most 0.20 points lost overall and 0.50 at 4+
+  at 200k. First time one complete order. Require at
+  least 3% savings on both clocks, those accuracy
+  margins and no loss against accepting everything
+  for repeats. If passed, repeat the same 200k jobs
+  and try 225k, 250k, 275k, 300k, 350k, 400k and double
+  until each alternative covers end-only on medians
+  and all repeats for both clocks. If needed reduce
+  to 175k then 150k and halve. Freeze the largest
+  affordable choices before examining new outcomes.
+* For repeated inference require 5% lower median
+  cost on both clocks at 200k, cheaper in every
+  order, lower bounds above −0.50 overall and −1.00
+  at 4+, and no overall point loss against length or
+  always accepting at their own affordable limits.
+  Alternatively a gain of 0.20 points with a positive
+  lower bound at affordable cost and no 4+ loss would
+  also justify follow-up. Require a positive bound
+  against both live controls at covering costs to
+  attribute a solve advantage to learning. Keep any
+  transfer test separate. Prefix `d28ai`. No dev
+  or locked test. 2026-12-29 Pacific.

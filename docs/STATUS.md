@@ -195,7 +195,16 @@ against 76.42% for waiting. The 0.195-point gain fell
 short of the 0.20 target and 250k exceeded the faster
 reference's elapsed time by 0.86%. For repeated use,
 compare to preferring short answers and accepting
-all with extra search. For a single job keep waiting.
+all with extra search. For a single job keep waiting. Next, reverse the
+folds and measure [reuse on distinct sets of requests](../hypotheses/traced-pricing-answers.md#before-measuring-reuse-on-distinct-workloads).
+
+[Reusing entire programs during practice](../hypotheses/traced-episodic-memory.md#complete-answers-recur-mainly-on-cheap-requests)
+could serve 10.25% of requests but save only 1.70% of
+search CPU even with free selection. [A temporary
+price update](../hypotheses/traced-feedback-and-discovery.md#the-temporary-guide-solves-more-and-teaches-less)
+raised practice solves to 71.51% on fewer attempts,
+spent 19.39% more practice CPU and lost 0.78 points
+on later requests. Keep the original practice guide.
 
 **Keep the learned prices as the control.** On
 [training tune](../hypotheses/traced-pricing-by-intervention.md#the-original-prices-already-separate-useful-functions-on-tune),
