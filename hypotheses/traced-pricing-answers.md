@@ -142,3 +142,60 @@ record and then assumed changing probe order could never
 drop a fit. Corrected both assumptions before analysis.
 See `launch/{complete-joins-jc.sh,complete-joins-jdv.sh,joinchoice.py,joinchoice-src/,jctest.py}`,
 `{jc,jdv}{10,50}-proof.json` and `jc-selected.json`.
+
+## Before learning which early exits would lose a solve
+
+[Checking provisional answers during practice](traced-when-to-stop-practice.md#verification-rescued-every-displaced-practice-solution)
+gives a free training signal about continuing computation.
+The teacher can observe **a loss avoided**. An early answer
+is wrong and the resumed search solves the problem. An
+early wrong answer followed by another error provides a
+different lesson. A verified early success cannot become
+more correct. The teacher never needs to search past it
+to label this event. It also cannot see when waiting
+would spoil an early success.
+
+This tests one-sided supervision for [learning to defer](https://papers.neurips.cc/paper_files/paper/2022/file/bc8f76d9caadd48f77025b1c889d2e2d-Paper-Conference.pdf).
+[Earlier predictors](traced-synthesizing-inverses.md#does-the-same-answer-come-back)
+used correctness or future agreement at repeated checks.
+Here the labels come from a cheaper policy than the one
+that will use the decision. The fitted prices and new
+functions shift the distribution of early answers.
+
+* Fit on the actual training complement of each
+  `d28z` solver. Compare ridge predictions of a loss
+  avoided and of an early mistake. Use log lengths of
+  the question and candidate, token diversity, output
+  repetition, primitive operation counts in the expanded
+  program and ordinary request features. Exclude all
+  training-only metadata, source identity and grades from
+  prediction. Hold the deployment solver frozen.
+* On excluded sources observe the same provisional answer
+  at 20% of the forward budget and **both** possible
+  continuations. Run the early-exit solver and a second
+  copy which always resumes, keeping identical charges
+  for the check. Verify the provisional path, continued
+  work and regrade both independently. Compare the actual
+  end-only solver without the extra check too. Use 200k
+  as primary and 150k as sensitivity. No feedback at
+  deployment. In this screen simulate acceptance from
+  these records. No CPU or elapsed savings claim.
+* Within each excluded fold accept the 70% of early
+  proposals with the lowest predicted risk. Also report
+  50% and 90%, shorter programs first, accepting all,
+  and random acceptance at the same expected attempts
+  saved. Compare the share of harmful exits caught, the
+  share of helpful exits lost, attempts and overall and
+  4+ solves. Use paired 95% intervals on generating
+  sources for fixed choices.
+* Expect predicting a loss avoided to catch more harmful
+  exits than predicting mistakes. For live confirmation
+  require the primary policy to save 10% of attempts
+  against end-only, lose at most 0.10 points overall
+  and 0.25 at 4+, and gain at least 0.10 over matched
+  random with no loss over predicting mistakes and
+  preferring shorter programs. Check the direction at
+  150k. Require a positive lower bound against random
+  before claiming value from learning. No tune, dev
+  or locked test. Evidence prefix `d28ab` under
+  `checkpoints/learning-value-20261221/`. 2026-12-28 Pacific.

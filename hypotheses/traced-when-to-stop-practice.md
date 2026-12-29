@@ -482,3 +482,35 @@ vector and reused all checked timings. See `d28z.log`,
 the proposed action path. Training feedback stays in the
 Python worker and the search state remains live in the
 native solver. Deployment is unchanged. 2026-12-28 Pacific.
+
+## More search after verifying early answers
+
+**A reliable saving and an uncertain gain.** Practice
+and fitting saved 15.59% CPU and 11.91% elapsed. The
+complete job then paid for 200k deployment in every
+repeat. Solves changed by +0.39 points [−0.15, 0.95],
+4+ by +0.70 [−0.28, 1.70] and wrong by +0.34 [−0.20,
+0.89]. Intervals are paired by program source.
+
+| Deployment | Solved | 4+ steps | Wrong | CPU change | Elapsed change |
+|---|---:|---:|---:|---:|---:|
+| Original 150k | 76.04% | 62.22% | 17.73% | Reference | Reference |
+| 150k | 76.13% | 62.36% | 17.92% | −9.77% | −8.71% |
+| 200k | 76.42% | 62.92% | 18.07% | −3.25% | −3.71% |
+| 225k | 76.47% | 63.06% | 18.17% | +0.02% | −1.71% |
+
+At 225k the CPU median barely missed the original bill
+and barely fit the refreshed bill. At 200k each repeat
+saved 2.59–3.46% CPU and 3.29–4.01% elapsed relative to
+the original. Using the refreshed reference, median
+savings were 3.27% CPU and 3.55% elapsed. The next
+250k covered both costs and reached 76.57%. Practice
+decisions and fits repeated exactly. Builds were warm.
+This is a private training experiment.
+
+Neither criterion for dev passed. The interval at 200k
+included zero. At 150k the lower bound at 4+
+was −0.73 points, below the −0.50 savings threshold.
+`d28z-frozen.json`, `d28z-results.json`,
+`d28zfix.log`, `launch/d28zfix.py` and
+`launch/d28ygrid.py`. 2026-12-28 Pacific.

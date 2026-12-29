@@ -178,9 +178,12 @@ library. [Predicting returns before searching](../hypotheses/traced-predicting-p
 missed the recovery target. [Checking a proposed
 early exit](../hypotheses/traced-when-to-stop-practice.md#verification-rescued-every-displaced-practice-solution)
 retained every practice solution on 83.42% of the
-attempts. Compare the complete job. On a refutation,
-test giving the learner a counterexample before it
-repeats the same mistake.
+attempts. [Reinvesting the saving](../hypotheses/traced-when-to-stop-practice.md#more-search-after-verifying-early-answers)
+reached 76.42% against 76.04% on excluded sources
+with 3.25% less CPU and 3.71% less elapsed. The
+difference in solves is uncertain. Test two uses of
+the feedback. Supply a counterexample on rejection
+and learn to predict which early exits cost a solve.
 
 **Keep the learned prices as the control.** On
 [training tune](../hypotheses/traced-pricing-by-intervention.md#the-original-prices-already-separate-useful-functions-on-tune),
