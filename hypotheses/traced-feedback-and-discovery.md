@@ -277,3 +277,55 @@ Checked which extra pair the learner saw, all work
 charges and final grades. See `d28aa-results.json`,
 `d28aa.log`, `launch/d28aagrid.py` and
 `launch/d28aaentry.py`. 2026-12-28 Pacific.
+
+## Before letting an early learner change the cost of practice
+
+Can a temporary predictor earn its cost by helping
+to gather experience, even if the final solver discards
+it? [Earlier online collection](traced-stream-learning.md#does-a-frozen-learner-transfer)
+tied fixed search at 50k after a common verified refit.
+Here use a **single** update from verified paths early
+in the pass. Test whether the distribution of work can
+change while the experience remains useful at 100k.
+This takes the interaction between search and learning
+from [Expert Iteration](https://arxiv.org/abs/1705.08439).
+The temporary predictor has a short life. Only the
+programs it helps discover reach the next learner.
+
+* Use the same verified 100k practice as `d28z`, with
+  the same early check and a single search per task.
+  Group by the existing training source split, shuffle
+  groups with each order, and learn from the first
+  25% of groups. Never update between requests from
+  the same group. No source, difficulty, solution or
+  hidden example is an input to pricing. Use the
+  original fixed vocabulary and a single ridge update
+  from verified paths. Set prices on the remaining
+  requests using that estimate. No second update or
+  function induction during practice.
+* Discard the temporary predictor. Fit exactly the
+  original verified library and prices on the combined
+  discovery log. Use fixed request order for the final
+  fit so a different sum order cannot help. Deploy
+  end-only at 200k. Compare to the unchanged `d28z`
+  practice and deployment. Audit feedback, update
+  chronology, paired answers and charges. Count the
+  early predictor and process boundaries. Report
+  practice success, changed solutions and work on
+  the later groups separately. Predict better coverage
+  and a drop of 10% in practice CPU but little change
+  in the accuracy of the deployed solver.
+* Pilot order 0 on all excluded training folds. Repeat
+  the remaining orders if total CPU and elapsed are
+  lower, solve loss at most 0.25 points overall and
+  0.50 on 4+, or for a gain of 0.50 points with no 4+
+  loss and at most 5% more cost on either clock.
+  In that case include a frequency-only version of
+  the update to test the importance of conditioning.
+  For a survivor, register the price grid before
+  reinvesting. Require positive lower bound by source
+  and positive 4+ change at covered cost before dev
+  for a solve claim. For efficiency require 5% less
+  CPU and elapsed with lower bounds above −0.50
+  overall and −1.00 at 4+. No tune, dev or test.
+  Prefix `d28af`. 2026-12-28 Pacific.
