@@ -747,3 +747,56 @@ call on exactly the same arguments.
   for this screen. Any advance needs repeated
   timing on excluded sources. No dev or locked
   test. Prefix `d28dm`, 2026-12-29 Pacific.
+
+## Many edits repeat a failure but few repeat costly work
+
+![Learning exclusions](../reports/learning-value-20261221/remembering-failed-edits.png)
+
+**Stop here.** Exclusions recover attempts, but
+the transition memo already recovers most of
+the underlying execution cost. The new attempts
+pay for new computations. Flexible at 100k
+reached 244.32% more positions than before and
+solved the same fraction. Whole deployment cost
+rose by 7.58% CPU and 6.07% elapsed.
+
+| Tune policy | Excluded at 10k | Solve at 10k | Excluded at 100k | Solve at 100k |
+|---|---:|---:|---:|---:|
+| Ordinary +25% | — | 72.16% | — | 75.60% |
+| Ordinary +50% | — | 72.51% | — | 75.60% |
+| Strict | — | 72.85% | — | 75.26% |
+| Last failure | 10.55% | 72.85% | 11.05% | 75.26% |
+| Table, strict | 50.01% | 72.85% | 62.20% | 75.26% |
+| Flexible | — | 72.16% | — | 74.91% |
+| Last failure | 8.10% | 72.16% | 8.84% | 74.91% |
+| Table, flexible | 65.29% | 72.16% | 72.75% | 74.91% |
+| Strict then flexible | — | 72.51% | — | 74.91% |
+| Table, both | 59.31% | 72.85% | 69.48% | 75.26% |
+
+The combined search gained 0.34 points at each
+limit with extra errors of 1.03 and 0.34 points.
+It tied strict. At 10k, ordinary +25% covered
+both clocks of every table policy. At 100k the
+first covering extension was +25% for strict
+and +50% otherwise. With a table, strict tested
+11.47% and 40.25% fewer replacements but only
+saved 2.24% CPU and 1.06% elapsed at 10k.
+At 100k CPU rose by 0.37% and elapsed fell
+by 0.53%. Single warm timings. The clock used
+for decisions is monotonic. The separate wall
+clock in the time log jumped during the 125k
+control.
+
+Counting filtered repeats against the same
+attempt limit preserved every choice and
+reduced 100k flexible replays by 59.00%. Extra
+VM executions changed from 3.99% to 3.97%
+relative to ordinary search. Bounded storage
+checks full identities and forgets by position.
+All no-memory decisions matched the first
+limited experiment. Every grade and search limit
+checked. See `d28dm-results.json`, `d28dm.log`,
+`d28dm100000-125.monotonic.json`,
+`launch/d28dmgrid.py`, `launch/d28dmdriver.py`,
+`launch/d28dmnative.hpp`, `launch/d28dmlive.py`
+and `launch/d28dmcell.sh`. 2026-12-29 Pacific.

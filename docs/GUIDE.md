@@ -1741,6 +1741,7 @@ for a historical replay.
 | [Repair after excluding training sources](../hypotheses/traced-learning-from-partial-solutions.md#repair-transfers-to-excluded-sources-within-a-narrow-cost-margin) | `d28dj-frozen.json`, `d28dj-results.json`, `d28dj-diag.json` | `d28djgrid.py`, `d28djdiag.py` |
 | [Public repair](../hypotheses/traced-learning-from-partial-solutions.md#the-repair-command-reproduces-the-source-comparison) | `d28dk-results.json`, `d28dk-frozen.json` | `d28dkgrid.py` |
 | [Dev repair](../hypotheses/traced-learning-from-partial-solutions.md#the-solve-gain-on-dev-is-uncertain) | `d28dl-results.json`, `d28dl-frozen.json` | `d28dlgrid.py` |
+| [Remembering failed edits](../hypotheses/traced-learning-from-partial-solutions.md#many-edits-repeat-a-failure-but-few-repeat-costly-work) | `d28dm-results.json` | `d28dmgrid.py`, `d28dmnative.hpp` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
