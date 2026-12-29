@@ -195,8 +195,12 @@ against 76.42% for waiting. The 0.195-point gain fell
 short of the 0.20 target and 250k exceeded the faster
 reference's elapsed time by 0.86%. For repeated use,
 compare to preferring short answers and accepting
-all with extra search. For a single job keep waiting. Next, reverse the
-folds and measure [reuse on distinct sets of requests](../hypotheses/traced-pricing-answers.md#before-measuring-reuse-on-distinct-workloads).
+all with extra search. [In a repeated deployment](../hypotheses/traced-pricing-answers.md#reuse-saves-time-and-matches-solves-after-reinvestment)
+with less practice, 250k matched 74.60% with 5.66%
+less CPU and 4.40% less elapsed. Wrong rose from
+19.05% to 19.26%. No clear gain over the alternatives
+at covering cost. [Check transfer with full practice](../hypotheses/traced-pricing-answers.md#before-checking-transfer-to-one-full-dev-deployment)
+before changing the recommendation for a single job.
 
 [Length and pairing information](../hypotheses/traced-pricing-answers.md#two-numbers-predict-mistakes-and-miss-some-good-exits)
 predict errors at 82.10% AUC against 84.82% for
@@ -220,9 +224,10 @@ Test [prices that include execution work](../hypotheses/traced-pricing-execution
 [Learning cheaper implementations by example](../hypotheses/traced-learning-rewrites.md#a-fresh-panel-misses-errors-that-new-callers-expose)
 found arithmetic shortcuts. All substitutions passed
 fresh synthetic examples. Only 95.51% of rewritten
-solutions were still correct in new contexts. Keep
-ordinary calls. Test [related inputs](../hypotheses/traced-learning-rewrites.md#before-generating-related-inputs-to-challenge-a-learned-rule)
-to challenge speculative changes.
+solutions were still correct in new contexts. [Starting tests with short programs](../hypotheses/traced-learning-rewrites.md#cheap-inputs-expose-the-failures-that-random-probes-missed)
+caught 85.71% of the regressions. Shuffling the
+second argument did just as well. Keep ordinary
+calls and include simple inputs in future checks.
 
 **Keep the learned prices as the control.** On
 [training tune](../hypotheses/traced-pricing-by-intervention.md#the-original-prices-already-separate-useful-functions-on-tune),

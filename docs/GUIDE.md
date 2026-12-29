@@ -1571,6 +1571,8 @@ for a historical replay.
 | [Changing the solved set or the path to a solution](../hypotheses/traced-feedback-and-discovery.md#the-temporary-guide-favors-paths-that-it-already-likes) | `d28ah-results.json`, `d28ah-fits.json` | `d28ahfit.py`, `d28ahgrid.py` |
 | [Compact error predictor](../hypotheses/traced-pricing-answers.md#two-numbers-predict-mistakes-and-miss-some-good-exits) and [requesting examples in Python](../hypotheses/traced-pricing-answers.md#an-error-in-python-need-not-be-repairable) | `d28ak-results.json`, `d28alcheck-results.json` | `d28akgrid.py`, `d28algrid.py`, `d28alcheck.py` |
 | [Learning substitutions by imitating practice programs](../hypotheses/traced-learning-rewrites.md#a-fresh-panel-misses-errors-that-new-callers-expose) | `d28am-rules.json`, `d28am-results.json` | `d28amlearn.py`, `d28amtest.py` |
+| [Generating related tests](../hypotheses/traced-learning-rewrites.md#cheap-inputs-expose-the-failures-that-random-probes-missed) | `d28an-probes.json`, `d28an-results.json` | `d28angrid.py` |
+| [Practice followed by distinct deployments](../hypotheses/traced-pricing-answers.md#reuse-saves-time-and-matches-solves-after-reinvestment) | `d28ai-pilot.json`, `d28ai-frozen.json`, `d28ai-results.json` | `d28aicore.py`, `d28aigrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

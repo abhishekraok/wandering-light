@@ -209,3 +209,47 @@ arithmetic operation beyond the available signatures.
   data. Even a perfect result cannot establish an
   equivalence or a traced solve gain. No dev or test.
   Prefix `d28an`. 2026-12-29 Pacific.
+
+## Cheap inputs expose the failures that random probes missed
+
+![Related and independent inputs as tests of substitutions](../reports/learning-value-20261221/short-program-tests.png)
+
+**The smallest computations found 85.71% of the
+regressions.** Shuffling the second argument preserved
+this entire benefit. The empty list alone challenged
+several rules. For instance `len(x) − 1` gives
+−1 but `len(tail(x))` fails on that input. A newly
+sampled panel of the same kind as discovery did
+little. Sampling uniformly from the new generator's
+outputs missed every error.
+
+| Extra probes | Rules refuted | Binary rules refuted | Original answers still correct | Fuel saved |
+|---|---:|---:|---:|---:|
+| Original generator | 0.41% | 0.77% | 98.67% | 1.39% |
+| Independent from new generator | 0.00% | 0.00% | 98.67% | 1.39% |
+| Early rounds, shuffled | 9.59% | 6.54% | 99.81% | 1.02% |
+| Early rounds, connected | 10.82% | 8.85% | 99.81% | 1.01% |
+
+The table averages the full allowance over generator
+seeds. At a quarter of that allowance connected
+probes already gave 99.81% and saved 1.02% of fuel.
+There were no newly broken answers. At full allowance
+the connected probes retained 72.82% of the initial
+fuel saving. They caught 81.54% of all refuted rules
+pooled across the experiment, against 72.31% with
+shuffling. Every reported disagreement was also
+found by the Python machine.
+
+The pair `([4,4], 4)` disproves both treating
+removal of one occurrence as removal of every
+occurrence and dropping deduplication before
+counting matches. Connected inputs exposed these
+where the other generators missed them. But the
+advantage over shuffling on binary rules tied on
+one seed. That misses the consistency criterion.
+No further tables. The data originally motivated
+these controls, and a wrong answer remains.
+Do not infer correct substitutes from agreement
+on these examples. See `d28an-probes.json`,
+`d28an-results.json`, `launch/d28angrid.py` and
+`d28angrid.log`. 2026-12-29 Pacific.

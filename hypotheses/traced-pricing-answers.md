@@ -765,3 +765,107 @@ priority on separate logical CPUs while the repeated
 deployment study was running. See `d28al-results.json`,
 `d28alcheck-results.json`, `launch/d28algrid.py` and
 `launch/d28alcheck.py`. 2026-12-29 Pacific.
+
+## Reuse saves time and matches solves after reinvestment
+
+![Time and behavior when the same learner answers different requests](../reports/learning-value-20261221/two-deployments.png)
+
+**The efficiency criterion passed.** Reusing the
+predictor at 200k saved 12.66% CPU and 10.06% elapsed
+including training. Even the smallest savings in an
+individual order were 11.92% and 9.16%. Deployment
+alone saved 16.08% and 15.33%. The 95% intervals for
+the change in solves against waiting were
+[−0.44, 0.05] overall and [−0.88, 0.20] at 4+.
+This allows a small loss.
+
+| Rule at its largest affordable limit | Solved | 4+ steps | Wrong | CPU saved | Elapsed saved |
+|---|---:|---:|---:|---:|---:|
+| Wait, 200k | 74.60% | 59.69% | 19.05% | — | — |
+| Always accept, 275k | 74.26% | 59.06% | 19.80% | 4.15% | 2.79% |
+| Length, 200k | 74.38% | 59.34% | 19.12% | 8.30% | 5.94% |
+| Predict mistakes, 250k | 74.60% | 59.41% | 19.26% | 5.66% | 4.40% |
+
+All affordable limits were the same under the median
+and the stricter every-order requirement. At 250k
+the predictor matched waiting, a difference of
+0.00 points [−0.26, 0.26]. The change was −0.28
+[−0.79, 0.21] at 4+. Wrong answers increased by
+0.22 [−0.02, 0.46]. The margin over always accepting
+was 0.34 [0.07, 0.64] at its affordable limit but
+0.27 [−0.05, 0.59] at 300k covering the predictor's
+cost. Against length at its covering 225k it was
+0.10 [−0.12, 0.32]. No demonstrated solve gain
+from learning the stopping decision.
+
+The fit, thresholds and independent checks of
+practice and deployment passed. Time repeats
+produced identical submissions and work. Some
+low-priority, single-threaded replay used separate
+logical CPUs during the timing sweep. Nearby
+limits occasionally cost less despite more search.
+The smaller training set precludes comparing these
+scores directly with the earlier learners.
+See `d28ai-frozen.json`, `d28ai-results.json`,
+`launch/d28aicore.py`, `launch/d28aigrid.py` and
+`d28aigrid.log`. 2026-12-29 Pacific.
+
+## Before checking transfer to one full dev deployment
+
+More practice can improve the solver while diluting
+the value of cheaper inference. Check both costs on
+the previously used traced dev workload. The
+[repeated deployment study](#reuse-saves-time-and-matches-solves-after-reinvestment)
+passed the efficiency screen. This larger learner
+also tests whether its decisions survive a change in
+the mix of easy and hard questions.
+
+* Fit on the entire usual mining split. Keep tune
+  out of the fit. Use 100k practice with verified
+  exits, 96 learned operations and the shared fit.
+  Keep the error predictor, length and unconditional
+  acceptance exactly as on training sources. Run a
+  separate end-only deployment of the same policy.
+  No verifier, supplied grade or feedback during
+  a deployed search. Recompute decisions from visible
+  data and regrade independently. Confirm the same
+  model and outcomes across timing orders.
+* Primary reference is waiting for the end with
+  a 200k limit after the same practice. Compare at
+  200k and at the largest affordable limit. Also
+  assess the [public learner at the smaller job budget](traced-selective-verification.md#a-shorter-dev-job-improves-from-6350-to-6583)
+  with 100k practice and 100k deployment, without
+  early decisions during either stage. Use fresh
+  timings and verify parity with its published
+  answers. This secondary comparison is between
+  complete procedures. The end-only arm with
+  verified practice separates the effect of the
+  deployment decision.
+* Use warm builds, rotating orders, fresh processes
+  and the previous clock accounting. At both budgets
+  charge practice, fitting and one deployment, including
+  ordinary evaluation. Use the 25k grid from 100k to
+  300k, 350k, 400k and double thereafter. Decrease to
+  75k, 50k, 25k and halve if necessary. For each
+  alternative find the last rung within both median
+  clocks, the last also within every timing repeat
+  and the first covering both clocks in every repeat.
+  Use the stricter affordable point. Check 250k for
+  the predictor even if outside the budget. Freeze
+  all limits from bills alone before looking at rates.
+  Separately give the marginal cost of deployment.
+  Pair outcomes by generating program, grouping timing
+  repeats. Report wrong answers and 4+.
+* Predict at least 8% lower deployment CPU and
+  elapsed at 200k with at most 0.50 points lost
+  overall and 1.00 on 4+. For an efficiency
+  recommendation require at least 5% savings on
+  both **whole-job** clocks, cheaper in every order
+  and lower paired 95% bounds above those loss limits.
+  A solve improvement needs a positive paired lower
+  bound within budget and no 4+ loss. Credit learning
+  the stopping decision for a solve gain only if
+  it also beats waiting, length and accepting all
+  at costs covering the learner's chosen job.
+  No tuning using dev outcomes or locked test.
+  Prefix `d28ao`. 2026-12-29 Pacific.
