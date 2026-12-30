@@ -354,3 +354,115 @@ or a learned model.
   No timing or new solve claim, dev or
   locked test. Prefix `d28il`.
   2026-12-29 Pacific.
+
+## Reusable Python learner
+
+![The two ambiguous answers from the runnable example](../reports/learning-value-20261221/shared-choice-example.png)
+
+[Run the example](../docs/GUIDE.md#learn-shared-functions-from-final-answers)
+or see [the learner](../experiments/shared_choices.py)
+and [tests](../tests/test_shared_choices.py).
+Give a name to each shared function and supply
+its candidate implementations. A caller supplies
+the inputs and expected final result. The learner
+updates the menus, keeps the constraints that
+could still matter, and returns resolved functions
+for ordinary direct use.
+
+* The public propagation code reproduced 100%
+  of menu updates, resolved choices, retained
+  callers and stored edge totals at every prefix
+  in both conditions. Recomputed the native
+  graphs using the public learner's menus.
+  Every graph and work counter matched.
+* Separately checked the Python front end
+  on the 59.73% of single-example questions
+  originally taking at most 1k applications.
+  With the same bounded operations it rebuilt
+  100% of graphs and application counts.
+  Unit tests include rejection, contradictions
+  in earlier callers, multiple arguments,
+  repeated names, exponential alternatives
+  and comparison to exhaustive assignments.
+* The original Python interpreter and native
+  search differ. A prime filter used 7,123 fuel,
+  past the native per-operation limit of 2,048.
+  A follow-up with the higher interpreter limit
+  timed out and remains incomplete. Enforcing
+  the native fuel limit up front in Python gave
+  99.65% identical graphs and 97.20% identical
+  application counts. Excluding out-of-range
+  integer results from factorial and powers
+  reconciled all remaining **graph** disagreements
+  in a targeted check. This does not establish
+  general interpreter equivalence. No change to
+  either search or grading.
+* Code `86249309`, registration `fc8683e1`.
+  See `d28il-results.json`, `d28il-bounded.json`,
+  `d28il-probe.json`, `d28il.log`, `d28ilpython.log`,
+  `launch/d28ilreplay.py`, `launch/d28ildiag.py`,
+  `launch/d28ilpython.py`, `launch/d28ilbounded.py`,
+  `launch/d28ilprobe.py` and `launch/d28ilconfirm.py`.
+  2026-12-29 Pacific.
+
+## Before teaching a solver with the shared functions
+
+How much of a search strategy can the
+system transfer after resolving anonymous
+functions? Stable identifiers are extra
+information during practice. **At deployment
+the system must write a program from scratch.**
+Look for a cheaper alternative to the
+[anonymous teacher with a full panel](traced-learning-coupled-choices.md#almost-the-whole-solve-gain-survives-hiding-the-computation).
+
+* Reuse the same source exclusions and
+  verified 100k practice. Supply the original
+  question for price features, but just the
+  first seeded example to constrain the
+  operations. Keep types, wiring and stable
+  opaque IDs. Use the same permutation of
+  examples as that full-panel comparison.
+  Allow only 1k matching attempts per program.
+  Use all program lengths. Ignore incomplete
+  matches. Restrict each new search by
+  the current menus. Revisit callers using
+  the public propagation code. Discard
+  uninformative constraints.
+* At the end, recover programs with a
+  unique implementation at every site.
+  Even an initially incomplete demonstration
+  can be read if later evidence resolves
+  every call. Fit ordinary primitive prices
+  on those complete programs. Compare the
+  same procedure using only the current
+  menus and one that does not share
+  identities, giving joint frequency credit
+  to independently completed graphs. Also
+  induce the ordinary library of up to
+  96 functions from the recovered programs.
+  Include fixed prices, named prices and
+  a library learned from known names.
+* Freeze before checking labels. Verify
+  the reconstruction of each resolved
+  program and perform fresh synthesis
+  at 10k and 100k on excluded groups.
+  Reproduce earlier controls, audit
+  submissions, pair differences by
+  generating source, and include wrong
+  submissions and 4+ separately. Include
+  practice, teaching, matching, fitting,
+  deployment and ordinary grading.
+* At 100k expect the shared teacher to
+  keep at least 85% of the solve gain
+  from known names, improve by at least
+  a point over independent matching and
+  use at least 10% less CPU and elapsed
+  than learning from full panels. Ask
+  whether a library keeps 80% of the
+  extra gain of the original library.
+  Charge shared work once per arm.
+  These are single timing screens. Require
+  repetition and a longer search covering
+  both clocks for an equal-compute claim.
+  Prefix `d28im`, seed 894191. No dev or
+  locked test. 2026-12-29 Pacific.

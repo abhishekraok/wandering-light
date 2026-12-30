@@ -2103,6 +2103,7 @@ for a historical replay.
 | [Learn shared operations from ambiguous calls](../hypotheses/traced-learning-shared-choices.md#ambiguous-calls-together-recover-whole-programs) | `d28ii-frozen.json`, `d28ii-results.json` | `d28iigrid.py` |
 | [Use earlier calls to avoid repeated inference](../hypotheses/traced-learning-shared-choices.md#earlier-calls-remove-nearly-all-of-the-matching-work) | `d28ij-frozen.json`, `d28ij-results.json` | `d28ijgrid.py`, `d28ijscore.py` |
 | [Forget a caller after all combinations work](../hypotheses/traced-learning-shared-choices.md#forget-callers-that-admit-all-remaining-choices) | `d28ik-frozen.json`, `d28ik-results.json` | `d28ikgrid.py`, `d28ikscore.py` |
+| [Check the reusable learner](../hypotheses/traced-learning-shared-choices.md#reusable-python-learner) | `d28il-results.json` | `d28ilbounded.py`, `d28ilprobe.py`, `d28ilconfirm.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
