@@ -217,3 +217,63 @@ the original programs makes learning unnecessary.
   failure. No claim about an unknown workload,
   original solver accuracy or unbounded length.
   Prefix `d28pw`. 2026-12-30 Pacific.
+
+## Before learning from answers the caller already needs
+
+Separate teaching can cost more than all the
+saved work. In the first timing rotation, service
+alone saved roughly a quarter of CPU on the
+later Python groups. Paying for discovery erased
+the savings. On stack, even the service stage
+saved less than the target. While those repeats
+finish, register a different learning protocol
+for Python. It is useful only if it survives
+new workloads without mistakes.
+
+* Use a new service stream with seed 815217
+  and the same mixture of requests, limits and
+  batch interface. Start with **no demonstrations**.
+  Run everything directly for the first batch
+  and learn the earlier and joint plans from
+  exactly those requests. The learner sees
+  the input and output types and values.
+  No invented questions. Count every operation
+  in observing the replies, computing the
+  plan and serving the remaining requests.
+  Keep separate fresh processes with warm
+  imports, rotate methods and compare both
+  clocks over three orders. Compare ordinary
+  calls, prefix reuse with code access, and
+  learned joint and ordered reuse with and
+  without access to code at execution.
+* Try a cheaper joint fit using only the
+  first eighth of the initial batch to
+  propose the plan. Check each proposed edge
+  on the remainder before using it. On failure
+  use the direct call in its place. Never
+  skip a call on the initial batch. Fit nothing
+  on the later requests. Track fallbacks and
+  the share of original calls actually saved
+  on the complete workload. Independently
+  compare every output and refusal against
+  the same external interface as before.
+* Use the two later Python inventories.
+  Before recommending a method, replay its
+  discovery on another independent stream
+  (seed 815218, then 815219), including
+  deployment through four times the former
+  wide discovery workload. Time only the
+  primary workload. First consider joint
+  learning with the full initial batch. If
+  it fails, consider the screened fit then
+  ordered reuse. For any recommendation
+  require exact agreement on all streams,
+  a median saving of at least 10% over
+  ordinary calls on both clocks and a
+  saving on each rotation at the long
+  horizon. Report shorter horizons too.
+  As before require 2% for planning over
+  ordered reuse and 5% over direct prefix
+  sharing when code is available. No stack
+  accuracy or speed claim from this. Prefix
+  `d28py`. 2026-12-30 Pacific.
