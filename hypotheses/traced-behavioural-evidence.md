@@ -739,3 +739,75 @@ used. No training from evaluation grades.
   hiding answers, seek a better source of
   comparisons. No dev or test. Prefix
   `d28hv`, same seed. 2026-12-29 Pacific.
+
+## Learned prices and a final preference can help together
+
+![Matched short searches with the frozen judge](../reports/learning-value-20261221/judging-with-better-prices.png)
+
+**The sign reversal does not follow from
+learning prices.** At the same 10k cap on
+ordinary excluded questions, changing prices
+alone gained 10.03 points [8.39, 11.70].
+Reranking their proposals added 0.54 points
+[0.05, 1.06] and improved 4+ from 37.50%
+to 38.76%. That last gain needs a cost check.
+On tune the same rule lost 0.34 points
+[−1.57, 0.73].
+
+| Evidence | Prices | First fit | Reranked | Earlier wins on mixed pairs | Judge wins on mixed pairs |
+|---|---|---:|---:|---:|---:|
+| Half | Fixed | 47.25% | 48.22% | 60.89% | 70.31% |
+| Half | Learned | 55.19% | 56.45% | 59.36% | 70.38% |
+| Full | Fixed | 49.68% | 49.93% | 67.07% | 72.17% |
+| Full | Learned | 59.72% | 60.25% | 61.67% | 66.78% |
+| Tune | Fixed | 45.02% | 45.36% | 73.17% | 75.24% |
+| Tune | Learned | 56.70% | 56.36% | 62.02% | 63.59% |
+
+* The first four rows use excluded training
+  sources. The fixed half-exercise decisions,
+  programs and labels reproduced exactly.
+  Holding the shown examples fixed, the effect
+  of learning prices on the reranking gain
+  was +0.29 points [−0.38, 0.96] with half the
+  evidence and +0.29 [−0.24, 0.82] with all
+  of it. The original negative result also
+  changed the vocabulary, search allowance
+  and solver.
+* Every submission replayed on the shown
+  subset. The frozen judge sees no grades on
+  its evaluation requests. The learned prices
+  came from the earlier model trained outside
+  each fold and were projected to the same
+  primitive menu. No joins or learned functions.
+  Rounding is independent across columns.
+  Registration `caa6bd13`, `launch/d28hvgrid.py`,
+  `launch/d28hvscore.py`, `d28hv-frozen.json`,
+  `d28hv-checked.json` and `d28hv-results.json`.
+  2026-12-29 Pacific.
+
+## Before charging for each additional answer
+
+On excluded training sources only, time the
+learned-price 10k reranker against first fit on
+the same full requests. Both start with the
+same fitted prices and prepared inputs. Charge
+price inference, search, materializing returned
+programs and decisions. Warm the native build.
+Run each timed cell in a new process with a
+single thread, three trials in rotated order.
+Verify decisions against the earlier archive
+and score longer controls independently.
+
+Compare first fit at 10k, 12.5k and 20k. If
+the smaller increase already pays for more
+solves within both clocks, stop there. Else
+check 15k, 25k and 35k if needed to cover
+the reranker. Require the solve advantage to
+survive at least the highest affordable rung
+on CPU and elapsed, including a positive
+paired lower bound, to proceed. The preference
+learner's separate exercise collection and
+fitting are extra. If inference alone loses,
+further charging them can only make the case
+weaker. Expect the control to win. No dev
+or test. Prefix `d28hw`. 2026-12-29 Pacific.
