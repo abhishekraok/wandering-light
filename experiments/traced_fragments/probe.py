@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ctypes as ct
+import random
 from functools import cache
 from pathlib import Path
 
@@ -106,3 +107,83 @@ class Probe:
                 for offset in indices
             )
         return result
+
+
+def _values():
+    # Exercise projections on nested and mixed lists, including later positions.
+    rng = random.Random(0)
+    integers = [Int(i) for i in (0, 1, 2, -1, 3, -3, 5, 6, 8, 10)]
+
+    def value(x):
+        return Lst(tuple(map(value, x))) if isinstance(x, list) else Int(x)
+
+    lists = [
+        value(xs)
+        for xs in (
+            [],
+            [0],
+            [1],
+            [3, -3],
+            [0, 0],
+            [3, 1, 2, 2],
+            [-1, 2, 7, 0, 4, 1],
+            [[]],
+            [[1]],
+            [[0, 1], [2, 3]],
+            [[0], []],
+            [[], 2],
+            [1, [1]],
+        )
+    ]
+
+    def draw():
+        return rng.choice(integers)
+
+    for n in (1, 2, 3, 4, 5, 6, 7, 9):
+        lists.append(Lst(tuple(draw() for _ in range(n))))
+        lists.append(Lst(tuple(Lst((draw(), draw())) for _ in range(n))))
+        lists.append(Lst(tuple(draw() if j % 2 else Lst((draw(),)) for j in range(n))))
+    return {"i": integers, "l": lists}
+
+
+def _examples(args, pool):
+    if not args:
+        return [()]
+    xs = pool[args[0]]
+    if len(args) == 1:
+        return [(x,) for x in xs]
+    # Cover each argument in each slot without paying for their product.
+    rng = random.Random(7)
+    ys = pool[args[1]]
+    pairs = [(x, rng.choice(ys)) for x in xs] + [(rng.choice(xs), y) for y in ys]
+    if args[0] == args[1]:
+        pairs.extend(zip(xs, ys, strict=True))
+    else:
+        for x in (Int(0), Int(1), Int(4)):
+            for y in pool["l"][2::5]:
+                pairs.append((y, x) if args[0] == "l" else (x, y))
+    return sorted(set(pairs), key=repr)
+
+
+def predict_result_kinds(words):
+    """Guess integer (1), list (2) or unknown (0) from synthetic calls.
+
+    The prediction can miss exceptional inputs. Use it for speculative
+    scheduling only. A successful program still needs full verification.
+    """
+    probe = Probe()
+    pool = _values()
+    panels = {args: _examples(args, pool) for args in {w.args for w in words}}
+    kinds = []
+    for w in words:
+        results = probe(w.body, panels[w.args])
+        valid = [v for v in results if v is not None]
+        if len(valid) < (4 if w.args else 1):
+            kinds.append(0)
+        elif all(isinstance(v, Int) for v in valid):
+            kinds.append(1)
+        elif all(isinstance(v, Lst) for v in valid):
+            kinds.append(2)
+        else:
+            kinds.append(0)
+    return kinds

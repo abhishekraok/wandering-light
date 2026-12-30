@@ -12,6 +12,7 @@ import json
 import math
 import sys
 from collections import Counter
+from functools import cache
 from pathlib import Path
 
 import numpy as np
@@ -23,7 +24,7 @@ from experiments.search_prices import prices
 from wandering_light.stack_machine import Int, Lst, MachineError, parse_stack
 from wandering_light.stack_pbe import BASIS, load
 
-from . import work
+from . import stopping, work
 from .library import compress_paths, counts, learned_words
 from .words import vocabulary
 
@@ -238,15 +239,16 @@ def extend_rows(rows, tasks, paths, words, *, submitted=False):
     return weighted, len(extra), mass / total
 
 
-def _matrices(rows, words):
-    x = np.stack([features(t.inputs, t.outputs) for t, _ in rows])
+def _matrices(rows, words, encode=None):
+    encode = encode or features
+    x = np.stack([encode(t.inputs, t.outputs) for t, _ in rows])
     y = np.array([[c[w.name] for w in words] for _, c in rows], dtype=np.float64)
     center, scale = x.mean(0), np.maximum(x.std(0), 0.25)
     return (x - center) / scale, y, center, scale
 
 
-def fit_pcg(rows, words, regularization):
-    x, y, center, scale = _matrices(rows, words)
+def fit_pcg(rows, words, regularization, *, encode=None):
+    x, y, center, scale = _matrices(rows, words, encode)
     prior = np.log((y.sum(0) + 1) / (y.sum() + len(words)))
     return {
         "prior": prior,
@@ -256,12 +258,12 @@ def fit_pcg(rows, words, regularization):
     }
 
 
-def fit(rows, words, regularization):
+def fit(rows, words, regularization, *, encode=None):
     import torch
 
     torch.set_num_threads(1)
     torch.manual_seed(0)
-    x, y, center, scale = _matrices(rows, words)
+    x, y, center, scale = _matrices(rows, words, encode)
     x, y = torch.from_numpy(x), torch.from_numpy(y)
     prior = torch.log((y.sum(0) + 1) / (y.sum() + len(words)))
     weight = torch.zeros(
@@ -389,6 +391,12 @@ def main():
         default="verified",
         help="learn from verified solutions or all submitted paths without grades",
     )
+    parser.add_argument(
+        "--fit-stopping",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help="also predict errors from --verify-early practice proposals",
+    )
     parser.add_argument("--hindsight", action="store_true")
     parser.add_argument("--lift", action="store_true")
     parser.add_argument(
@@ -465,7 +473,18 @@ def main():
             reweight=reweight,
         )
     fit_model = fit_pcg if args.optimizer == "pcg" else fit
-    model = fit_model(rows, words, args.reg)
+    if getattr(args, "fit_stopping", False):
+        if submitted:
+            parser.error("--fit-stopping requires verified practice labels")
+        # Share the shown-pair representation, including across both fits.
+        encode = cache(features)
+        model = fit_model(rows, words, args.reg, encode=encode)
+        try:
+            model.update(stopping.fit(tasks, args.rows, encode))
+        except ValueError as exc:
+            parser.error(str(exc))
+    else:
+        model = fit_model(rows, words, args.reg)
     if args.work_profile:
         measured = work.read(
             args.work_profile,

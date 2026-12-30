@@ -23,6 +23,7 @@ from .words import expand_path, vocabulary
 
 UINT = ct.c_uint
 PTR = ct.POINTER(UINT)
+_Accept = ct.CFUNCTYPE(ct.c_int, PTR, UINT)
 PATH_LIMIT = 128
 MAX_FITS = 64
 N_EFFECTS = 24  # EffectIndex in effect.hpp
@@ -104,7 +105,7 @@ def engine():
     opcode.argtypes = (UINT,)
     opcode.restype = ct.c_char_p
     opcodes = {opcode(i).decode("ascii"): i for i in range(len(MARK_OPS))}
-    search = library.fragment_search_v12
+    search = library.fragment_search_v13
     search.argtypes = (
         ct.POINTER(ct.c_int64),
         ct.c_size_t,
@@ -142,6 +143,8 @@ def engine():
         UINT,
         ct.c_uint64,
         ct.POINTER(OutputFit),
+        ct.POINTER(ct.c_uint8),
+        _Accept,
     )
     search.restype = ct.c_int
     library.fragment_memory_new.argtypes = ()
@@ -265,6 +268,7 @@ class Solver:
         early_joins=False,
         refine_joins=False,
         delay_by_type=False,
+        probe_types=False,
         extension: tuple[int, int] | None = None,
         repair: bool = False,
     ):
@@ -275,6 +279,9 @@ class Solver:
 
         repair sets aside one fifth of the attempts for replacing a subtree
         in a partial answer after ordinary search, including joins, fails.
+
+        probe_types guesses result kinds before search. A wrong prediction
+        can miss a solution. Costs and answers still use actual executions.
 
         Each inverse is (word index, unknown argument index, input types,
         mark-28 body, price). Indices refer to operands from deepest first.
@@ -303,6 +310,25 @@ class Solver:
         self.search, self.opcodes = engine()
         self.words = vocabulary() if words is None else words
         self._menu = _Menu(self.words)
+        self.predictions = None
+        if probe_types:
+            if (
+                not lazy
+                or profile
+                or blocked is not None
+                or inverses is not None
+                or extension is not None
+                or repair
+            ):
+                raise ValueError(
+                    "type probes require lazy search without profiling, masks, "
+                    "custom joins, extension or repair"
+                )
+            from .probe import predict_result_kinds
+
+            self.predictions = (ct.c_uint8 * len(self.words))(
+                *predict_result_kinds(self.words)
+            )
         shape = (len(self.words), 2, len(self.words))
         if profile and not lazy:
             raise ValueError("work profiles require lazy screening")
@@ -380,6 +406,7 @@ class Solver:
         memory: SearchMemory | None = None,
         callers: list[CallSite] | None = None,
         output_fit: OutputFit | None = None,
+        accept_early=None,
     ):
         """Find a fit, optionally using SearchMemory for a retry on the same examples.
 
@@ -388,6 +415,8 @@ class Solver:
         implements the missing operation. Use site.fill(program) to insert it.
         The fits limit counts proposals before whole-program replay.
         With callers, attempts=0 validates the invocation without proposing a body.
+        When early joins are enabled, accept_early(program, actions) can decline
+        the early proposal. Search resumes with the probe attempts charged.
         """
         start_ns = time.monotonic_ns()
         if not 1 <= len(inputs) <= 16 or len(inputs) != len(outputs):
@@ -446,8 +475,12 @@ class Solver:
             raise ValueError("early joins need an attempt-based join reserve")
         if self.refine_joins and (not joins or forward_fraction is not None):
             raise ValueError("refining joins requires an attempt-based join reserve")
-        if self.delay_by_type and forward_fraction is not None:
+        if (
+            self.delay_by_type or self.predictions is not None
+        ) and forward_fraction is not None:
             raise ValueError("type delays are incompatible with timed joins")
+        if accept_early is not None and not self.early_joins:
+            raise ValueError("accept_early requires early joins")
         if self.repair and forward_fraction is not None:
             raise ValueError("repair requires an attempt-based join budget")
         repair_budget = attempts // 5 if self.repair else 0
@@ -466,6 +499,21 @@ class Solver:
         if len(costs) != len(self.words) or any(not 1 <= c <= 160 for c in costs):
             raise ValueError("one cost in [1,160] per word")
         wire = encode_examples(inputs, outputs, self.opcodes)
+        decide = _Accept()
+        failure = None
+        if accept_early is not None:
+            # ctypes cannot propagate Python exceptions through the C++ call.
+            # Return immediately, then raise once the native frame has unwound.
+            @_Accept
+            def decide(indices, n):
+                nonlocal failure
+                try:
+                    program, actions = expand_path(indices[:n], self.words, wire[0])
+                    return int(bool(accept_early(program, actions)))
+                except BaseException as exc:
+                    failure = exc
+                    return 1
+
         path = (UINT * PATH_LIMIT)()
         stats = (ct.c_uint64 * 18)()
         slots = (Fit * fits)() if fits > 1 else None
@@ -525,10 +573,14 @@ class Solver:
                     0 if sites is None else len(sites),
                     repair_budget,
                     output_fit,
+                    self.predictions,
+                    decide,
                 )
         finally:
             if memory is not None:
                 memory._busy = False
+        if failure is not None:
+            raise failure
         term = {
             -1: "exhausted",
             -2: "error",

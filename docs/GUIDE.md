@@ -335,6 +335,65 @@ fragment_run run "$train" "$out/reserve-fit.json" --slice tune --attempts 100000
   --model "$out/once-pcg.npz" --indexed --indexed-reserve 10 --affine
 ```
 
+#### Learn when to accept an early answer
+
+Try the [learned stopping rule](../hypotheses/traced-pricing-answers.md#prediction-saves-time-at-200k-on-dev-and-misses-the-smaller-budget)
+from the `wandering-light` root with the variables and
+`fragment_run` above. Use fresh paths for each run.
+
+```bash
+fragment_run run "$train" "$out/early.json" --slice mine --attempts 100000 \
+  --lift --joins .1 --lazy --cache-calls --refine-joins --delay-by-type \
+  --probe-types --early-joins --selective-verification --verify-early
+fragment_run policy "$train" "$out/early.npz" "$out/early.rows.jsonl" \
+  --lift --library-size 96 --optimizer pcg --fit-stopping
+fragment_run run "$train" "$out/early-tune.json" --slice tune --attempts 200000 \
+  --lift --joins .1 --lazy --cache-calls --refine-joins --delay-by-type \
+  --model "$out/early.npz" --early-joins --predict-early
+fragment_run run "$train" "$out/wait-tune.json" --slice tune --attempts 200000 \
+  --lift --joins .1 --lazy --cache-calls --refine-joins --delay-by-type \
+  --model "$out/early.npz"
+fragment_run audit "$train" "$out/early-check.json" \
+  "$out/early.json" "$out/early-tune.json" "$out/wait-tune.json"
+```
+
+* `--probe-types` predicts which calls produce
+  integers or lists using synthetic examples.
+  A group predicted to yield the wrong kind for
+  the answer pays for its attempts but waits
+  until another operation can use it. A surprise
+  can cost a solution. Uncertain groups run
+  normally. The summary lists `predicted_kinds`
+  in vocabulary order (0 unknown, 1 integer,
+  2 list). To try just the type probes, remove
+  both early flags in practice and omit
+  `--fit-stopping`. Use the waiting deployment.
+* `--verify-early` checks the first early join
+  in verified practice. Search resumes on rejection
+  with the same remaining allowance. The check
+  and proposal appear under `checked_exit`.
+  `--fit-stopping` uses these labels to fit a
+  ridge regression predicting error from the
+  shown question and proposed program. The price
+  model and stopping coefficients share a file.
+  Older price checkpoints still work for ordinary
+  search.
+* `--predict-early` uses a threshold fitted to
+  accept the lowest-risk 70% of training proposals.
+  The actual acceptance rate can differ. The row
+  records the proposal, score and choice as
+  `decision` when a proposal was available. No
+  grading example enters that choice. The waiting
+  control uses the same price model and gives up
+  the early join entirely. With `--early-joins`
+  alone, search accepts its first early solution.
+* Use single offline lazy searches with positive
+  attempt-based joins for both early flags. Keep
+  the probe option separate from profiling,
+  masks, repairs, custom inverses or budget
+  extensions. Time the whole job in fresh
+  processes, including the verification and fit.
+
 #### Estimate a change in search effort
 
 With a correct **forward** solution, estimate how long the same computation

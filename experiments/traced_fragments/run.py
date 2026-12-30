@@ -36,10 +36,10 @@ from wandering_light.stack_machine import run_body
 from wandering_light.stack_pbe import load
 from wandering_light.stack_pbe_eval import _matches, grade
 
-from . import affine, inverses, stream, verification, work
+from . import affine, inverses, stopping, stream, verification, work
 from .indexed import list_output, solve_indexed
 from .library import learned_words
-from .policy import Policy
+from .policy import Policy, features
 from .rank import pick
 from .search import (
     OutputFit,
@@ -179,9 +179,55 @@ def _metadata(task):
     }
 
 
+def _early_decision(task, row):
+    if getattr(CONFIG, "verify_early", False):
+        if CONFIG.slice != "mine" or task.split != "train" or tuning(task.behaviour):
+            raise ValueError("early verification is for training requests only")
+        row["checked_exit"] = None
+
+        def check(program, actions):
+            run_body.cache_clear()
+            signal.signal(signal.SIGALRM, _alarm)
+            signal.alarm(GRADE_SECONDS)
+            try:
+                label = verification.label(program, task)
+            finally:
+                signal.alarm(0)
+                run_body.cache_clear()
+            row["checked_exit"] = {
+                "program": program,
+                "actions": actions,
+                "shown": label.shown,
+                "solved": label.solved,
+            }
+            return label.solved
+
+        return check
+
+    if getattr(CONFIG, "predict_early", False):
+        inputs, outputs = task.inputs, task.outputs
+
+        def predict(program, actions):
+            score, commit = stopping.decide(
+                POLICY.model, inputs, outputs, program, features
+            )
+            row["decision"] = {
+                "program": program,
+                "actions": actions,
+                "score": score,
+                "commit": bool(commit),
+            }
+            return commit
+
+        return predict
+    return None
+
+
 def solve_one(task, *, submit_only=False):
     ungraded = submit_only or getattr(CONFIG, "feedback", None) == "ungraded"
     if ungraded:
+        if getattr(CONFIG, "verify_early", False):
+            raise ValueError("ungraded search cannot verify early proposals")
         if getattr(CONFIG, "counterexamples", False):
             raise ValueError("ungraded search cannot request counterexamples")
         row = {
@@ -243,6 +289,7 @@ def solve_one(task, *, submit_only=False):
                     trace=CONFIG.trace,
                     effect=EFFECT,
                     output_fit=proposal,
+                    accept_early=_early_decision(task, row),
                 )
             )
         if decompose and (
@@ -312,7 +359,12 @@ def solve_one(task, *, submit_only=False):
             signal.signal(signal.SIGALRM, _alarm)
             signal.alarm(GRADE_SECONDS)
             try:
-                if getattr(CONFIG, "selective_verification", False):
+                checked = row.get("checked_exit")
+                if checked and checked["program"] == row["program"]:
+                    score = verification.PracticeLabel(
+                        checked["shown"], checked["solved"]
+                    )
+                elif getattr(CONFIG, "selective_verification", False):
                     score = verification.label(row["program"], task)
                 else:
                     score = grade(row["program"], task, empty_is_identity=True)
@@ -613,6 +665,18 @@ def main():
         help="extend at or below this many executions before the backward pass",
     )
     parser.add_argument(
+        "--verify-early",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help="during practice, resume search after a rejected early proposal",
+    )
+    parser.add_argument(
+        "--predict-early",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help="accept early proposals using a model trained with --fit-stopping",
+    )
+    parser.add_argument(
         "--early-joins",
         action="store_true",
         default=argparse.SUPPRESS,
@@ -629,6 +693,12 @@ def main():
         action="store_true",
         default=argparse.SUPPRESS,
         help="finish lazy proposals when their type can first be used",
+    )
+    parser.add_argument(
+        "--probe-types",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help="delay groups based on synthetic calls before lazy search (can miss answers)",
     )
     parser.add_argument(
         "--refine-joins",
@@ -950,6 +1020,24 @@ def main():
         parser.error(
             "--selective-verification requires --slice mine and --fits 1 without a stream"
         )
+    verify = getattr(args, "verify_early", False)
+    predict = getattr(args, "predict_early", False)
+    if verify or predict:
+        if (
+            not getattr(args, "early_joins", False)
+            or online
+            or args.indexed
+            or args.counterexamples
+            or getattr(args, "affine", False)
+            or share
+        ):
+            parser.error(
+                "early decisions require --early-joins on a single offline search"
+            )
+        if verify and not selective:
+            parser.error("--verify-early requires --selective-verification in practice")
+        if predict and (not args.model or args.slice == "mine"):
+            parser.error("--predict-early requires --model outside practice")
     if args.record_work and (args.slice != "mine" or not args.lazy):
         parser.error("--record-work needs --slice mine and --lazy")
     if getattr(args, "early_joins", False) and (
@@ -1007,6 +1095,8 @@ def main():
     if args.model:
         with np.load(args.model) as f:
             model = dict(f)
+        if predict and "stop_limit" not in model:
+            parser.error("--predict-early needs a model trained with --fit-stopping")
         meta["model_sha256"] = sha256(args.model)
         meta["training"] = json.loads(str(model["metadata"]))
         # Policy still normalizes over the full model and aligns actions by name.
@@ -1056,7 +1146,7 @@ def main():
     if getattr(args, "early_joins", False):
         options["early_joins"] = True
         meta["early_joins"] = (
-            "early_join_attempts are included in join_attempts. early_joined means any native "
+            "early_join_attempts are included in join_attempts. early_joined means any accepted "
             "early hit, including subcalls superseded by indexed replay or correction."
         )
     if getattr(args, "refine_joins", False):
@@ -1069,7 +1159,16 @@ def main():
             "repair_attempts count eligible replacements within attempts. "
             "repair_scans include filtered candidates. repaired marks a returned repair."
         )
-    solver = Solver(words, lazy=args.lazy, **options)
+    if getattr(args, "probe_types", False):
+        if online or args.timed_joins:
+            parser.error("--probe-types needs offline search without timed joins")
+        options["probe_types"] = True
+    try:
+        solver = Solver(words, lazy=args.lazy, **options)
+    except ValueError as exc:
+        parser.error(str(exc))
+    if getattr(args, "probe_types", False):
+        meta["predicted_kinds"] = list(solver.predictions)
     policy = Policy(
         solver.words,
         model,

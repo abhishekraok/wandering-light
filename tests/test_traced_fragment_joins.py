@@ -36,7 +36,9 @@ def test_join_and_native_deadline_share_the_clock_after_encoding(
     calls = []
 
     def capture(*args):
-        forward, blocked, work, sites, count, repair, output_fit = args[-7:]
+        forward, blocked, work, sites, count, repair, output_fit = args[-9:-2]
+        predictions, accept = args[-2:]
+        assert predictions is None and not accept
         assert output_fit is None
         assert repair == 0
         assert sites is None and count == 0
@@ -266,3 +268,41 @@ def test_early_join_guards_and_disabled_output():
     tiny = solver.solve(*args, attempts=10, joins=0.5)
     assert tiny.pop("early_join_attempts") == 0 and not tiny.pop("early_joined")
     assert tiny == plain
+
+
+@pytest.mark.parametrize("probe", [False, True])
+def test_early_decision_accept_reject_and_exception(probe):
+    data = (("7 11", "22 43"), ("19", "66"))
+    opts = {"attempts": 103, "joins": 0.5}
+    s = Solver(
+        [INC, ADD] + [LITERAL] * 15,
+        lazy=True,
+        cache_calls=True,
+        early_joins=True,
+        probe_types=probe,
+    )
+    eager = s.solve(*data, **opts)
+    assert eager["early_joined"]
+    proposals = []
+
+    def decline(program, actions):
+        proposals.append((program, actions))
+        return False
+
+    later = s.solve(*data, **opts, accept_early=decline)
+    assert proposals == [(eager["program"], eager["actions"])]
+    assert not later["early_joined"]
+    assert later["early_join_attempts"] == eager["early_join_attempts"]
+    assert later["early_join_attempts"] <= later["join_attempts"] <= 51
+    assert eager["attempts"] < later["attempts"] <= 103
+    assert_replays(later, *data)
+
+    def fail(*args):
+        raise RuntimeError("bad judge")
+
+    with pytest.raises(RuntimeError, match="bad judge"):
+        s.solve(*data, **opts, accept_early=fail)
+    assert s.solve(*data, **opts, accept_early=lambda *args: True) == eager
+    assert s.solve(*data, **opts) == eager
+    with pytest.raises(ValueError, match="early joins"):
+        Solver([INC]).solve(*data, **opts, accept_early=decline)

@@ -367,3 +367,113 @@ def test_practice_only_changes_the_source_of_training_feedback(monkeypatch, teac
     row = run.solve_one(data)
     assert row["shown"] and not row["solved"]
     assert row["program"] == ("dup", "add")
+
+
+@pytest.mark.parametrize(
+    ("flags", "message"),
+    [
+        ("--slice mine --verify-early", "--early-joins"),
+        ("--slice tune --early-joins --verify-early", "--selective-verification"),
+        ("--slice mine --early-joins --verify-early", "--selective-verification"),
+        ("--slice tune --early-joins --predict-early", "--model"),
+        (
+            "--slice mine --model not-read.npz --early-joins --predict-early",
+            "outside practice",
+        ),
+        (
+            "--slice tune --model not-read.npz --early-joins --predict-early --indexed",
+            "single offline",
+        ),
+    ],
+)
+def test_early_decision_flags_keep_practice_separate(
+    monkeypatch, flags, message, capsys
+):
+    args = ["run", "input", "output", "--attempts", "100", "--lazy", "--joins", "0.1"]
+    monkeypatch.setattr(run.sys, "argv", args + flags.split())
+    with pytest.raises(SystemExit):
+        run.main()
+    assert message in capsys.readouterr().err.split("error:")[-1]
+
+
+def test_only_practice_can_verify_and_does_not_grade_acceptance_twice(
+    monkeypatch, teacher
+):
+    data, _, _ = teacher
+    cfg = run.CONFIG
+    cfg.selective_verification = True
+    cfg.verify_early = True
+    cfg.counterexamples = False
+    cfg.fits = 1
+    cfg.timed_joins = cfg.trace = False
+    checked = []
+    wrong = ("dup", "add")
+    right = ("dup", "mul")
+
+    def answer(*args, accept_early, **kwargs):
+        assert not accept_early(wrong, wrong)
+        return naive_fit(right)
+
+    def validate(program, t):
+        checked.append(program)
+        return verification.PracticeLabel(True, program == right)
+
+    monkeypatch.setattr(verification, "label", validate)
+    monkeypatch.setattr(run, "SOLVER", SimpleNamespace(solve=answer))
+    result = run.solve_one(data)
+    assert checked == [wrong, right]
+    assert not result["checked_exit"]["solved"] and result["solved"]
+
+    def hit(*args, accept_early, **kwargs):
+        assert accept_early(right, right)
+        return naive_fit(right)
+
+    checked.clear()
+    run.SOLVER.solve = hit
+    result = run.solve_one(data)
+    assert result["solved"] and checked == [right]
+    with pytest.raises(ValueError, match="ungraded"):
+        run.solve_one(data, submit_only=True)
+    data.behaviour = next(str(i) for i in range(1000) if run.tuning(str(i)))
+    assert "training requests only" in run.solve_one(data)["termination"]
+    data.behaviour = mining_names(1)[0]
+    data.split = "dev"
+    assert "training requests only" in run.solve_one(data)["termination"]
+    assert checked == [right]
+
+
+def test_learned_decision_needs_only_visible_inputs(tmp_path, monkeypatch):
+    from experiments.traced_fragments import stopping
+
+    a, b, c = mining_names(3)
+    tasks = [
+        SimpleNamespace(behaviour=k, split=split, inputs=("2",), outputs=("4",))
+        for k, split in [(a, "train"), (b, "train"), (c, "dev")]
+    ]
+
+    def row(key, correct):
+        program = ["dup", "mul" if correct else "add"]
+        return {
+            "behaviour": key,
+            "checked_exit": {"program": program, "solved": correct},
+        }
+
+    path = tmp_path / "decisions.jsonl"
+    rows = [row(a, True), row(b, False), row(c, False)]
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    model = stopping.fit(tasks, [path], policy.features)
+    assert model["stop_offset"] == 0.5
+    monkeypatch.setattr(run, "CONFIG", SimpleNamespace(predict_early=True))
+    monkeypatch.setattr(run, "POLICY", SimpleNamespace(model=model))
+    monkeypatch.setattr(
+        verification, "label", lambda *a: pytest.fail("saw deployment labels")
+    )
+    shown = SimpleNamespace(inputs=("2",), outputs=("4",))
+    for r in rows[:2]:
+        trial = r["checked_exit"]
+        result = {}
+        decide = run._early_decision(shown, result)
+        assert bool(decide(trial["program"], ())) == trial["solved"]
+        assert result["decision"]["commit"] == trial["solved"]
+    with pytest.raises(ValueError, match="no early labels"):
+        stopping.fit(tasks[-1:], [path], policy.features)

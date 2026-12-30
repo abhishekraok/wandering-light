@@ -117,3 +117,63 @@ def test_delay_requires_lazy_search_without_a_join_clock():
     solver = Solver([INC], lazy=True, delay_by_type=True)
     with pytest.raises(ValueError, match="timed joins"):
         solver.solve(("1",), ("2",), attempts=20, joins=0.5, forward_fraction=0.5)
+
+
+def test_probe_ignores_names_and_leaves_polymorphic_words_unscheduled():
+    from experiments.traced_fragments.probe import predict_result_kinds
+    from experiments.traced_fragments.words import vocabulary
+
+    words = {w.name: w for w in vocabulary()}
+    ops = [TAIL._replace(name="number"), SUM._replace(name="list"), ADD]
+    ops.extend(words[name] for name in ("head", "fourth", "fifth"))
+    ops.append(Word("never", "i", 1, ("drop",), False))
+    assert predict_result_kinds(ops) == [2, 1, 1, 0, 0, 0, 0]
+
+
+@pytest.mark.parametrize("by_type", [False, True])
+@pytest.mark.parametrize("commutes", [False, True])
+def test_probe_charges_partial_products_and_expands_them_when_consumed(
+    by_type, commutes
+):
+    words = [
+        ADD._replace(cost=1, commutes=commutes),
+        Word("wrap", "i", 4, ("nil", "swap", "cons"), False),
+    ]
+    opts = {"lazy": True, "delay_by_type": by_type}
+    ordinary = Solver(words, **opts)
+    predicted = Solver(words, probe_types=True, **opts)
+    shown = ("2 3", "4 7"), ("(5)", "(11)")
+    for limit in range(1, 4):
+        expected = ordinary.solve(*shown, attempts=limit)
+        actual = predicted.solve(*shown, attempts=limit)
+        assert actual["attempts"] == expected["attempts"] == limit
+        assert actual["termination"] == expected["termination"] == "budget"
+        assert actual["executions"] < expected["executions"]
+    row, _ = compare(ordinary, predicted, *shown, attempts=100)
+    assert row["actions"][-2:] == ("add", "wrap")
+
+
+def test_probe_keeps_integers_for_pair_join():
+    words = [
+        INC._replace(cost=1),
+        Word("pair", "ii", 30, ("nil", "swap", "cons", "swap", "cons"), False),
+    ]
+    opts = {"lazy": True, "delay_by_type": True, "refine_joins": True}
+    row, _ = compare(
+        Solver(words, **opts),
+        Solver(words, probe_types=True, **opts),
+        ("7 11", "22 43"),
+        ("(8 12)", "(23 44)"),
+        attempts=5,
+        joins=0.6,
+    )
+    assert row["joined"]
+
+
+def test_probe_requires_ordinary_lazy_schedule():
+    for opts in ({}, {"lazy": True, "inverses": []}, {"lazy": True, "profile": True}):
+        with pytest.raises(ValueError, match="type probes"):
+            Solver([TAIL], probe_types=True, **opts)
+    solver = Solver([TAIL], lazy=True, probe_types=True)
+    with pytest.raises(ValueError, match="timed joins"):
+        solver.solve(("(1 2)",), ("(2)",), attempts=10, joins=0.5, forward_fraction=0.5)

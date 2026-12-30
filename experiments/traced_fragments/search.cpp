@@ -32,7 +32,7 @@ struct Retained {
 struct Spec {
     unsigned start, count, left, right, commutes;
 };
-// Nullable array in fragment_search_v12, in the same order as the wire pairs.
+// Nullable array in fragment_search_v13, in the same order as the wire pairs.
 // left is the deepest argument; right is zero for unary sites.
 struct CallSite {
     const std::uint8_t* before;
@@ -51,6 +51,7 @@ struct Move {
     unsigned left, right, commutes;
     Inverse inverse;
     unsigned code;  // Menu-independent identity for the retained transition table.
+    unsigned delayed;  // Predicted result kind for a deferred group, or zero.
 };
 
 Inverse inverse_for(Action body, const Spec& s) {
@@ -90,7 +91,7 @@ struct Pending {
     const Fragment* prefix;
     const Fragment* suffix;
     unsigned word;
-    Id first;
+    Id first;  // bad marks a whole product, identified by its first operands.
     unsigned cost;
     bool completed = false;
     Pending* next = nullptr;
@@ -130,24 +131,28 @@ struct Fit {
     std::uint64_t attempts;
 };
 
+using Accept = int (*)(const unsigned*, unsigned);
+
 class Search {
 public:
     Search(Retained& state, Deadline& deadline, unsigned n, std::uint64_t budget,
            std::uint64_t reserved, const Extension* extension, Stats& stats, std::span<Fit> fits,
            const double* effect, Contrast* contrasts, Clock::time_point join_after,
            bool lazy, bool cache_calls, bool refine, const std::uint8_t* blocked, std::uint64_t* work,
-           bool synthesized, std::span<const InverseSpec> inverses, Action inverse_data)
+           bool synthesized, std::span<const InverseSpec> inverses, Action inverse_data,
+           Accept accept)
         : vm(state.vm), deadline(deadline), run(vm, deadline, cache_calls), n(n), limit(budget-reserved),
           reserved(reserved), extension(extension), stats(stats), fits(fits), effect(effect), contrasts(contrasts),
           join_after(join_after), blocked(blocked), work(work),
           synthesized(synthesized), inverses(inverses), inverse_data(inverse_data),
-          pending(lazy ? std::make_unique<PendingLayers>() : nullptr), refine_joins(refine), memo(state.memo) {}
+          pending(lazy ? std::make_unique<PendingLayers>() : nullptr), refine_joins(refine), memo(state.memo), accept(accept) {}
 
     void fit_output(OutputFit& fit) const { Affine(vm, n, fit).fit(target, bank); }
 
     int solve(WireReader<FragmentVM>& reader, unsigned nw, const Spec* specs,
               Action data, const unsigned* costs, unsigned* out, bool early_joins, const unsigned* ids,
-              const CallSite* sites, bool delay_by_type, std::uint64_t repair_budget) {
+              const CallSite* sites, bool delay_by_type, std::uint64_t repair_budget,
+              const std::uint8_t* predictions) {
         const auto ordinary = limit + reserved;
         std::array<Column, max_stack_height> inputs{};
         unsigned height = 0;
@@ -175,8 +180,10 @@ public:
         }
         if (!reader.finished()) throw std::invalid_argument("extra examples");
         if (sites && !limit) return -6;  // Validate a cached invocation only.
+        const unsigned need = predictions ? needed_kind() : 0;
         for (unsigned i = 0; i < nw; ++i) {
             const auto& s = specs[i];
+            const unsigned guess = need && s.left ? predictions[i] : 0;
             if (s.start > data.size() || !s.count || s.count > data.size()-s.start ||
                 s.left > 2 || s.right > 2 || (!s.left && s.right) ||
                 !costs[i] || costs[i] > max_cost) return -2;
@@ -185,7 +192,7 @@ public:
             if (code >= 2 * max_actions) return -2;
             moves.push_back({run.prepare(body), s.left, s.right, s.commutes,
                              reserved && !synthesized ? inverse_for(body, s) : Inverse::none,
-                             code});
+                             code, guess != need ? guess : 0});
         }
         for (const auto& spec : inverses) if (!valid_inverse(spec)) return -2;
         if (early_joins && reserved / 5 >= 2) {
@@ -339,7 +346,15 @@ private:
             throw;
         }
         stats.early_join_attempts = stats.join_attempts;
-        if (stats.early_joined) return true;  // Keep the winner's operands alive.
+        if (stats.early_joined) {
+            if (!accept) return true;
+            unsigned path[path_limit];
+            const auto length = emit(winner, path, path_limit);
+            if (accept(path, length)) return true;
+            // Resume as for a miss, charging all probes including this hit.
+            stats.early_joined = stats.joined = stats.fits = 0;
+            winner = Fragment{};
+        }
 
         buckets.clear();
         branches.clear();
@@ -469,6 +484,74 @@ private:
         return true;
     }
 
+    // A backward query for an integer pair can still ask for integers.
+    // Stay eager if the targets disagree or both kinds could finish a join.
+    unsigned needed_kind() const {
+        unsigned kind = 0;
+        bool pair = reserved;
+        for (unsigned i = 0; i < n; ++i) {
+            const auto& v = vm.values[target[i]];
+            unsigned k = v.kind == Kind::integer ? 1 : v.kind == Kind::list ? 2 : 0;
+            if (!k || (i && k != kind)) return 0;
+            kind = k;
+            if (pair && (k != 2 || v.length != 2 || vm.values[v.head].kind != Kind::integer ||
+                         vm.values[vm.values[v.tail].head].kind != Kind::integer)) pair = false;
+        }
+        return pair ? 0 : kind;
+    }
+
+    // The first elements identify complete operand layers. By the time a
+    // consumer sees a layer, all its operands of that kind have been promoted.
+    // Charge the ordinary attempts now, even if no consumer ever appears.
+    bool postpone(unsigned w, unsigned left, unsigned right = 0) {
+        const auto& m = moves[w];
+        const auto& xs = layers[left][m.left];
+        if (xs.empty()) return true;
+        std::uint64_t count = xs.size();
+        const Fragment* b = nullptr;
+        if (right) {
+            const auto& ys = layers[right][m.right];
+            if (ys.empty()) return true;
+            b = ys.front();
+            if (!m.commutes) count *= ys.size();
+            else if (&xs == &ys) count = count * (count + 1) / 2;
+            else if (xs.front()->ordinal > ys.back()->ordinal) return true;
+            else if (xs.back()->ordinal < b->ordinal) count *= ys.size();
+            else return false;  // Interleaved ordinals need the ordinary loop.
+        }
+        // Visit the early join at exactly its ordinary attempt boundary.
+        if (stats.attempts < checkpoint && count >= checkpoint - stats.attempts) return false;
+        deadline.tick();
+        const auto paid = std::min(limit - stats.attempts, count);
+        stats.attempts += paid;
+        if (paid < count) throw BudgetSpent{};
+        (*pending)[current].push_back({xs.front(), b, w, bad, current});
+        return true;
+    }
+
+    void expand_group(const Pending& group) {
+        const auto& m = moves[group.word];
+        auto complete_one = [&](const Fragment* a, const Fragment* b) {
+            deadline.tick();
+            auto p = group;
+            p.prefix = a;
+            p.suffix = b;
+            p.first = evaluate(p.word, a, b, 0);
+            if (p.first == bad) return;
+            // A surprise of the other kind missed its own promotion boundary.
+            // Never append it to a layer that could have been consumed already.
+            const auto& v = vm.values[p.first];
+            const auto kind = m.delayed == 1 ? Kind::integer : Kind::list;
+            if (v.kind == kind && v.depth <= 2) materialize(p, false);
+        };
+        for (auto a : layers[group.prefix->cost][m.left]) {
+            if (!group.suffix) complete_one(a, nullptr);
+            else for (auto b : layers[group.suffix->cost][m.right]) {
+                if (!m.commutes || a->ordinal <= b->ordinal) complete_one(a, b);
+            }
+        }
+    }
+
     bool forward(const unsigned* costs, bool delay_by_type) {
         const auto delay = first_use(costs, delay_by_type);
         const auto fast = std::min(delay[1], delay[2]);
@@ -491,6 +574,7 @@ private:
                 if (!m.left) {
                     if (rest == 0 && apply(w, nullptr, nullptr)) return true;
                 } else if (!m.right) {
+                    if (m.delayed && postpone(w, rest)) continue;
                     for (auto a : layers[rest][m.left]) {
                         if (apply(w, a, nullptr)) return true;
                     }
@@ -498,6 +582,7 @@ private:
                     for (unsigned k = 1; k < rest; ++k) {
                         const auto& rhs = layers[rest-k][m.right];
                         if (rhs.empty()) continue;
+                        if (m.delayed && postpone(w, k, rest-k)) continue;
                         for (auto a : layers[k][m.left]) {
                             for (auto b : rhs) {
                                 if (m.commutes && a->ordinal > b->ordinal) continue;
@@ -606,6 +691,7 @@ private:
             for (auto& layer : std::views::reverse(*pending)) {
                 for (auto& p : std::views::reverse(layer)) {
                     deadline.tick();
+                    if (p.first == bad) continue;
                     if (p.first >= buckets.size()) buckets.resize(p.first + 1);
                     p.next = buckets[p.first];
                     buckets[p.first] = &p;
@@ -845,7 +931,7 @@ private:
                 if (!exhausted && can_complete_pending()) {
                     for (auto& p : (*pending)[layer]) {
                         deadline.tick();
-                        if (vm.values[p.first].kind != kind) continue;
+                        if (p.first == bad || vm.values[p.first].kind != kind) continue;
                         if (auto a = materialize(p, true)) visit(a);
                         if (exhausted) break;
                     }
@@ -1076,11 +1162,17 @@ private:
             deadline.tick();
             if (j % 16 == 0 && join_after != Clock::time_point::max() &&
                 Clock::now() >= join_after) throw BudgetSpent{};
-            if (only && vm.values[proposals[j].first].kind != *only) {
-                if (j != remaining) proposals[remaining] = proposals[j];
+            auto& p = proposals[j];
+            const bool grouped = p.first == bad;
+            const auto kind = grouped ? (moves[p.word].delayed == 1 ? Kind::integer : Kind::list)
+                                      : vm.values[p.first].kind;
+            if (only && kind != *only) {
+                if (j != remaining) proposals[remaining] = p;
                 ++remaining;
+            } else if (grouped) {
+                expand_group(p);
             } else {
-                materialize(proposals[j], false);
+                materialize(p, false);
             }
         }
         if (remaining) proposals.resize(remaining);
@@ -1162,6 +1254,7 @@ private:
     std::array<Layer, max_cost+1> layers;
     IdTable seen;
     IdTable& memo;
+    Accept accept;
     std::vector<Caller> callers;
 };
 }  // namespace
@@ -1182,7 +1275,7 @@ extern "C" void fragment_memory_info(const Retained* p, std::uint64_t* result) n
     result[2] = p->vm.values.storage_bytes() + p->memo.storage_bytes();
 }
 
-extern "C" int fragment_search_v12(const std::int64_t* wire, std::size_t length, unsigned n,
+extern "C" int fragment_search_v13(const std::int64_t* wire, std::size_t length, unsigned n,
         unsigned nw, const Spec* specs, const std::uint8_t* data, std::size_t size,
         const unsigned* costs, std::uint64_t budget, std::uint64_t reserved, std::int64_t timeout_ns,
         unsigned* program, Stats* stats, Fit* fits, unsigned fit_capacity,
@@ -1193,7 +1286,10 @@ extern "C" int fragment_search_v12(const std::int64_t* wire, std::size_t length,
         unsigned early_joins, unsigned refine_joins, const Extension* extension,
         std::int64_t join_after_ns, const std::uint8_t* blocked,
         std::uint64_t* work, const CallSite* sites, unsigned site_count, std::uint64_t repair_budget,
-        OutputFit* fit) {
+        OutputFit* fit, const std::uint8_t* predictions, Accept accept) {
+    if (accept && !early_joins) return -2;
+    if (predictions && (!lazy || extension || blocked || synthesized || work ||
+                        repair_budget || join_after_ns >= 0)) return -2;
     if (repair_budget && (!lazy || extension || join_after_ns >= 0 || budget > UINT64_MAX - repair_budget))
         return -2;
     // lazy = 0 eager, 1 common delay, 2 per-kind delay.
@@ -1232,9 +1328,9 @@ extern "C" int fragment_search_v12(const std::int64_t* wire, std::size_t length,
         WireReader reader(wire, length, state->vm, deadline);
         Search search(*state, deadline, n, budget, reserved, extension, *stats, {fits, fit_capacity},
                       effect, contrasts, join_after, lazy, cache_calls, refine_joins, blocked, work,
-                      synthesized, {inverses, inverse_count}, {inverse_data, inverse_size});
+                      synthesized, {inverses, inverse_count}, {inverse_data, inverse_size}, accept);
         int status = search.solve(reader, nw, specs, Action(data, size), costs, program,
-                                  early_joins, ids, sites, lazy == 2, repair_budget);
+                                  early_joins, ids, sites, lazy == 2, repair_budget, predictions);
         if (fit && (status == -1 || status == -6)) search.fit_output(*fit);
         return status;
     } catch (const DeadlineReached&) { return -3; }
