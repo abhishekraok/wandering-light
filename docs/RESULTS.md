@@ -757,6 +757,11 @@ elapsed vs simultaneous ordinary on medians. This time
 the full job exceeded both historical clocks by over
 10%. Letting a student finish practice saved time
 but solved 67.33% even after spending the savings.
+A [surcharge learned from input reads](../hypotheses/traced-pricing-tree-inputs.md#the-surcharge-ties-the-original-learner-on-reused-dev)
+tied **67.83%** at 150k on reused dev, using 2.75%
+less CPU and 1.97% less elapsed than original 175k.
+At equal attempts it cost more on both clocks.
+[Figure](../reports/learning-value-20261221/paying-for-reads-on-traced-dev.png)
 
 **When to stop.** On reused traced dev at 200k,
 [predicting early exits on dev](../hypotheses/traced-pricing-answers.md#prediction-saves-time-at-200k-on-dev-and-misses-the-smaller-budget)

@@ -324,3 +324,47 @@ and 0.79% more elapsed. The half charge lost
   separation and independent replay. No locked
   test, no further selection from dev outcomes.
   Prefix `d28rd`. 2026-12-30 Pacific.
+
+## The surcharge ties the original learner on reused dev
+
+![The measured deployment on traced dev](../reports/learning-value-20261221/paying-for-reads-on-traced-dev.png)
+
+**Keep the original procedure.** With full practice
+and the learned action surcharge, 150k attempts
+fit every rotation of the original 175k budget.
+Both solved **67.83%**. The change was 0.00
+points [−0.84, +0.83]. At 4+ the change was
++0.33 [−0.72, +1.55]. Wrong answers fell
+0.33 points [−1.35, +0.70]. This fails the
+positive overall improvement criterion.
+
+| Rule | Limit | Solve | 4+ | Wrong | Work | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Original | 175k | 67.83% | 43.67% | 20.67% | 100.00% | 100.00% | 100.00% |
+| Surcharge | 175k | 67.83% | 44.00% | 20.50% | 98.82% | 100.52% | 100.97% |
+| Surcharge | 162.5k | 67.83% | 44.00% | 20.33% | 92.83% | 99.91% | 100.03% |
+| Surcharge | 150k | 67.83% | 44.00% | 20.33% | 86.23% | 97.25% | 98.03% |
+
+* Work compares total deployment attempts. CPU
+  and elapsed compare medians of whole jobs with
+  practice, fitting and verification charged.
+  Reducing the allowance saved 2.75% CPU and
+  1.97% elapsed at 150k relative to ordinary 175k.
+  The 162.5k point missed the elapsed limit by
+  0.03%. The tie is insensitive to that crossing.
+  At the same 175k allowance the surcharge cost
+  more on both clocks. The timing difference at
+  150k therefore cannot be credited to learning
+  the surcharge alone.
+* Chose by cost before reading scores. Matched
+  the original 175k decisions, checked source
+  exclusion, practice, fitted prices, stopping,
+  repeat agreement and independent grades. The
+  locked test stayed closed. Registered in
+  `88451146`. See `d28rd-training.json`,
+  `d28rd-frozen.json`, `d28rd-results.json`,
+  `launch/d28rdgrid.py`, `launch/d28rdscore.py`,
+  `launch/d28rcgrid.py`, `launch/d28rcscore.py`,
+  `launch/d28rbfit.py`, `launch/d28rbentry.py`
+  and `launch/plot-paying-for-reads-on-traced-dev.py`.
+  2026-12-30 Pacific.
