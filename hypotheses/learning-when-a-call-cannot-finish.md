@@ -154,3 +154,102 @@ successful executions in that prefix.
   These are discovery streams with shared roots
   across destinations. No stack or test tasks.
   Prefix `d28ql`. 2026-12-30 Pacific.
+
+## Remembered mismatches improve forward search at lower cost
+
+![Learning when to defer on changed destinations](../reports/learning-value-20261221/paying-for-remembered-mismatches.png)
+
+**Use the rule in forward search.** The advantage
+over the first ordinary limit covering CPU and
+elapsed was 2.00 points [1.45, 2.57] on the original
+typed stream and 1.68 [1.10, 2.29] with changed
+destinations. On 4+ the gains were 1.65 [0.98, 2.35]
+and 1.52 [0.86, 2.21]. Differences were positive in
+every order, ranging from 1.38 to 2.45 points and
+1.54 to 1.97 respectively overall.
+
+| Targets | Method | Limit | Solve | 4+ | CPU | Elapsed |
+|---|---|---:|---:|---:|---:|---:|
+| Original | Ordinary | 256 | 35.00% | 4.34% | 82.89% | 86.06% |
+| Original | Ordinary | 288 | 36.15% | 5.15% | 91.89% | 94.53% |
+| Original | Ordinary | 320 | 36.91% | 5.99% | 100.00% | 100.00% |
+| Original | Delay | 256 | 38.92% | 7.64% | 94.51% | 97.27% |
+| Changed | Ordinary | 256 | 34.02% | 3.35% | 85.82% | 87.16% |
+| Changed | Ordinary | 288 | 35.12% | 4.13% | 94.89% | 94.35% |
+| Changed | Ordinary | 320 | 35.69% | 4.57% | 100.00% | 100.00% |
+| Changed | Delay | 256 | 37.38% | 6.09% | 97.58% | 98.75% |
+
+* The starting inputs recur across target streams.
+  Start learning from scratch on each. Rates average
+  over the registered orders. Intervals pair by input
+  root. The clocks are medians of full jobs, each
+  relative to the ordinary 320 limit in its stream.
+  The elapsed advantage on changed destinations is
+  just 1.25%. Timing variability could change which
+  limit pays. Spending less at 288 already loses by
+  more. The effect at a matched limit is larger.
+* **With learned inverses, stay with ordinary search.**
+  The initial forward check passed at 39.36% vs
+  37.98% [+0.69, +2.07 points]. With inverses the
+  analogous comparison was 41.54% vs 42.82% [−2.13,
+  −0.48 points], with 12.26% vs 14.11% at 4+.
+  At 288 the ordinary method with inverses solved
+  41.22% at 96.64% CPU and 96.19% elapsed of delay.
+  No second stream with inverses in this experiment.
+* The separate processes paid for the first batch,
+  all table construction, fitting, predictions,
+  execution and solution replay. At the same
+  limit with inverses the initial batch took
+  13.22% more search CPU and subsequent requests
+  took 11.94% more, including lookups. A second
+  audit replayed answers and reconstructed every
+  learning update. Grouped execution matched the
+  earlier pilot's programs and call counts.
+* Registered in `34998a62`. See `d28ql-frozen.json`,
+  `d28ql-results.json`, `d28qlrep-frozen.json`,
+  `d28qlrep-results.json`, `launch/d28qlcore.py`,
+  `launch/d28qlentry.py`, `launch/d28qlgrid.py`,
+  `launch/d28qlscore.py`, `launch/d28qlrepgrid.py`,
+  `launch/d28qlrepscore.py` and
+  `launch/plot-paying-for-remembered-mismatches.py`.
+  2026-12-30 Pacific.
+
+## Before waiting to look up a state
+
+Enumeration creates nodes with a minimum
+price higher than any price the solver will
+reach. Delay the work of splitting calls
+at these nodes. Check the original decisions
+before extending the test.
+
+* At a new state queue only a request at its
+  cheapest type bound. On reaching it, determine
+  which actions the item table can postpone.
+  Schedule the remaining groups then. Maintain
+  the original tie order by the position where
+  the state was first queued, including a new
+  position on a cheaper arrival. Compare against
+  calling the same procedure with an empty table
+  and the ordinary public solver. Reuse the
+  grouped implementation as an additional check.
+  No change to observations or the price learned
+  from them.
+* Expect the time saved on unused states to
+  offset the cost of a second queue. Repeat the
+  original order with inverses at 256 first.
+  Match the grouped programs and calls including
+  learning in the first 12.5%. Use fresh process
+  bills including fitting and verification.
+  Give both controls the same 12.5%, 25%, 50%,
+  100%, then doubling ladder as needed to cover
+  both clocks, chosen on timing alone. Measure
+  whether CPU and elapsed fall relative to
+  eager lookup. If the solver gains at least
+  0.50 points with no 4+ loss over both
+  covering baselines, repeat on both streams
+  under the preceding criteria. Otherwise keep
+  the change only if it also saves both clocks
+  in forward search after repeating. A faster
+  ordinary queue merits a separate comparison.
+  No dev or test. Prefix `d28qm`.
+  2026-12-30 Pacific.

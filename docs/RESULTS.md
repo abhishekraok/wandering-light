@@ -466,6 +466,23 @@ operations closes the gap with 25% more attempts. Dev transfer is open.
 
 [Figure](../reports/learning-value-20261221/inverse-scope.png) · [Comparisons and limits](../hypotheses/traced-synthesizing-inverses.md#does-the-learner-need-the-extra-inverse-operations) · [Future work](STATUS.md#future-work)
 
+## Learning when to postpone a call
+
+A typed solver can remember how a function
+acted on an individual item in an earlier
+request. If the same item now needs a different
+answer, that call could still help but it needs
+another step. [Waiting to try it](../hypotheses/learning-when-a-call-cannot-finish.md#remembered-mismatches-improve-forward-search-at-lower-cost)
+improved forward search from 36.91% to 38.92%,
+with 5.49% less CPU and 2.73% less elapsed time.
+On changed destinations it improved 35.69% to
+37.38%, with 2.42% and 1.25% less respectively.
+The learner started fresh in each stream. Both
+comparisons include learning and checking.
+The first comparison **with learned inverses**
+favored spending more on search, 42.82% vs
+41.54%. [Full cost comparison](../reports/learning-value-20261221/paying-for-remembered-mismatches.png).
+
 ## Learning to work backward from wasted search
 
 **Keeping track of which actions undo each other improves

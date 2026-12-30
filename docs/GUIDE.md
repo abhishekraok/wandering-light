@@ -3019,6 +3019,7 @@ for a historical replay.
 | [Charging for planning](../hypotheses/traced-learning-abstract-executions.md#more-search-beats-the-planner-after-charging-for-it) | `d28qi-training.json`, `d28qi-frozen.json`, `d28qi-results.json` | `d28qifit.py`, `d28qientry.py`, `d28qigrid.py`, `d28qiscore.py` |
 | [Learning when a call cannot finish](../hypotheses/learning-when-a-call-cannot-finish.md#a-single-item-can-rule-out-a-final-call) | `d28qk-frozen.json`, `d28qk-results.json`, `d28qk-undocheck.json` | `d28qkcore.py`, `d28qkgrid.py`, `d28qkscore.py` |
 | [Replacing the tree with read counts](../hypotheses/traced-learning-abstract-executions.md#counting-reads-leaves-little-of-the-planning-gain) | `d28qj-frozen.json`, `d28qj-results.json` | `d28qjcore.py`, `d28qjgrid.py`, `d28qjscore.py` |
+| [Paying for the mismatch table](../hypotheses/learning-when-a-call-cannot-finish.md#remembered-mismatches-improve-forward-search-at-lower-cost) | `d28ql-results.json`, `d28qlrep-results.json` | `d28qlcore.py`, `d28qlentry.py`, `d28qlgrid.py`, `d28qlscore.py`, `d28qlrepgrid.py`, `d28qlrepscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
