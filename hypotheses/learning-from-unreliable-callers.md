@@ -876,3 +876,115 @@ and `d28szscore.py`.
   savings from skipping unchanged callers.
   Training only. No further speed claim for
   a full solver. Prefix `d28ta`, 2026-12-30 Pacific.
+
+## Better guesses help solve new requests
+
+![Solve rate on new sources](../reports/learning-value-20261221/one-pair-teaches-a-solver.png)
+
+**One desired pair per submitted training
+program was enough to retain 84.15% of
+the verified learner's gain over fixed search
+at 100k.** Revising the first guesses raised
+solves from 73.71% to **74.80%**, up 1.09 points
+[0.53, 1.66]. On programs of four or more
+steps the gain was 2.11 [0.98, 3.30]. At
+10k it gained 1.53 [0.91, 2.18] overall.
+All draws improved at both limits.
+
+* Price training saw only that one desired
+  pair even when it contradicted the program.
+  The revised learner gained 5.00 [3.65, 6.38]
+  over fixed search at 100k and 8.70
+  [7.19, 10.26] at 10k. At 100k it gave
+  18.17% wrong answers vs 18.67% before
+  revision and 18.36% without learning.
+  Of its invented functions, 99.42% matched
+  those learned with true names, up from
+  91.90% before revision.
+* **Keep the short search over 10k matching.**
+  It solved 74.80% vs 74.64%, up 0.16
+  [−0.18, 0.50]. Revealing the names instead
+  solved 75.11%, a further gain of 0.31
+  [0.05, 0.60]. Trusting names with all the
+  original examples solved 75.21%. Filtering
+  those programs with full training grades
+  solved 75.74%. The one-pair student still
+  used 1.68% more deployment executions than
+  that verified learner. The full controls
+  also permit copy-only programs.
+* Checking the reconstructed program on the
+  available pair before using it to teach
+  prices kept 87.49% of programs. Changes
+  of 0.06 [−0.34, 0.48] at 100k and 0.41
+  [−0.02, 0.85] at 10k missed the target.
+  Wrong answers fell 0.60 [0.16, 1.05] at
+  10k. Checking the true names alone also
+  missed the solve target.
+* Froze anonymous models before opening the
+  key for the controls. Reproduced the original
+  practice paths from the key, every control
+  decision and the verified grades. The launch
+  terminal exited early but the supervised
+  deployment finished. Replayed every submitted
+  answer independently. Intervals are 95%
+  paired by generating source over reused
+  training exclusions. No dev or test. These
+  limits cover deployment attempts, with
+  training still to charge. Registration
+  `53859d8e`, 2026-12-30 Pacific.
+
+See `checkpoints/learning-value-20261221/` for
+`d28sy-trained.json`, `d28sy-frozen.json`,
+`d28sy-results.json`, `d28sy.log`,
+`d28sygrid.log`, `study-d28sygrid.log`,
+`d28syscore.log` and under `launch/` see
+`d28syfit.py`, `d28sygrid.py` and `d28syscore.py`.
+
+## Before paying for discovery through deployment
+
+* Start from ordinary fixed 100k practice on
+  the same source exclusions. Run without
+  grades. Check that every practice proposal
+  matches the earlier search. Supply exactly
+  the typed wiring, stable anonymous names
+  and a single fresh desired pair. Use the
+  same seeds as before for the bindings.
+  For the new timing, draw the pair in
+  **the order of the training complement**
+  to avoid using other sources even when
+  drawing examples. Keep programs with at
+  least one real operation. Train on all
+  reconstructed paths without filtering.
+* Use repeated changes without an initial
+  search, eight passes maximum, updating
+  callers in parallel. Repeat all phases in
+  fresh processes. Include practice, creating
+  lessons, all checks, inventing a library,
+  learning prices, 100k deployment and grading.
+  Verify the assignments and work against
+  serial execution after freezing. Audit
+  submissions independently outside both timers.
+* Compare to spending the entire bill on
+  fixed search from scratch. Start at 650k
+  based on the earlier [call profiles](traced-learning-from-call-counts.md#learning-from-profiles-beats-longer-search-at-covered-cost)
+  and step up by 100k until both clocks cover
+  learning. Double if still short above 1M.
+  If both costs have more than 10% margin
+  at 650k, also check 550k. Use the least
+  tested covering limit. Compare median sums
+  across folds over rotated seeds 941270,
+  941271 and 941272. Choose by cost alone
+  before reading grades. Average within each
+  request across seeds, pair 95% intervals
+  by source and include wrong answers, 4+
+  and variation across seeds.
+* Seek at least half a percentage point
+  overall over longer search with a positive
+  change on 4+ and no additional wrong answers.
+  Require a positive lower bound for a clear
+  gain. This measures the value of learning
+  vs spending on more attempts. With access
+  to the original code and examples the
+  verified learner remains the stronger
+  reference. Reused training only, no dev
+  or test. Prefix `d28tc`, 2026-12-30 Pacific.
