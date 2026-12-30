@@ -158,3 +158,43 @@ the original trained model.
   and then best mean qualifying gain.
   No dev or test. Seed 941253. Prefix
   `d28sr`. 2026-12-30 Pacific.
+
+## Sensitivity does not single out a better operation
+
+![Changing prices when a single example matters](../reports/learning-value-20261221/operation-prices-and-sensitivity.png)
+
+**Keep the original prices.** At 200k the
+variance penalty changed 30.04% of prices
+and lost 0.19 points [−0.68, +0.29] overall
+and 0.42 [−1.26, +0.42] on 4+. It repaired
+0.54% of requests but spoiled 0.68%. It
+also filled 0.05% with correct answers
+and lost 0.10% to blanks.
+
+* At 10k the penalty gained 0.19 points
+  [−0.35, +0.75]. At 50k it lost 0.24
+  [−0.73, +0.24]. In both cases repairs
+  exactly balanced spoilage and the rest
+  came from changes in unanswered requests.
+* Shrinking the conditional shift separately
+  by operation reached 72.43% at 10k with
+  wrong answers down 0.78 points [0.15,
+  1.41]. Uniform shrinkage tied on solves
+  and took fewer executions. At 200k
+  shrinking separately tied the original
+  77.30% but increased executions by 4.09%
+  and lost 1.26 points on 4+. No timing
+  comparison justified.
+* Verified estimates against direct deletion
+  on the original requests. Checked ordinary
+  weights, choices and grades. Same source
+  exclusions and 95% paired intervals as
+  above. Frequencies grouped in quarters
+  per arity for the shuffle. Registration
+  `328c5c1c`. 2026-12-30 Pacific.
+
+See `checkpoints/learning-value-20261221/`
+for `d28sr-frozen.json`, `d28sr-results.json`,
+`d28sr.log`, `d28srscore.log`,
+`launch/d28srcore.py`, `launch/d28srgrid.py`
+and `launch/d28srscore.py`.
