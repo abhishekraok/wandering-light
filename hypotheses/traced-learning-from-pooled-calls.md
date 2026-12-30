@@ -201,3 +201,70 @@ similar groups as the sole primary learner.
   still wins when fixed search spends the
   whole training budget too. No dev or locked
   test. Prefix `d28lt`. 2026-12-30 Pacific.
+
+## Even division preserved most of the solve gain
+
+![What batch counts teach the solver](../reports/learning-value-20261221/solving-from-batch-totals.png)
+
+**The batch tells the learner where to search.**
+Fit on the mean features of similar requests
+with their total action counts. On new sources,
+solves rose from 69.80% to **73.24%**.
+This preserves **78.52%** of the gain from
+individual counts. Dividing each total evenly
+among the members preserved **90.00%**.
+Neither grouped method came within a point
+of full supervision on the harder problems.
+
+| Information given to the learner | Solved | 4+ solved | Wrong | Gain retained |
+|---|---:|---:|---:|---:|
+| Fixed search | 69.80% | 51.83% | 18.36% | 0.00% |
+| Global frequencies | 70.63% | 53.79% | 19.14% | 18.89% |
+| Mean of a similar group | 73.24% | 56.79% | 19.08% | 78.52% |
+| Mean of a random group | 72.17% | 55.38% | 19.19% | 54.07% |
+| Reallocate within random groups | 73.00% | 55.85% | 19.01% | 72.96% |
+| Mean of a wider similar group | 72.79% | 55.95% | 19.03% | 68.15% |
+| Even division within similar groups | 73.75% | 57.26% | 18.72% | 90.00% |
+| Individual counts | 74.18% | 58.57% | 18.85% | 100.00% |
+
+* Similar means gained 3.44 points [+2.15,
+  +4.74] over fixed, 2.61 [+1.54, +3.71]
+  over global and 1.07 [+0.42, +1.73] over
+  random means. Solves ranged from 72.82%
+  to 73.55% across orders. The gain over
+  reallocating random totals was uncertain
+  at 0.24 points [−0.45, +0.93]. Shuffled
+  totals solved 67.66% and giving a single
+  representative's actual counts 68.87%.
+* Means lost 1.78 points [−2.97, −0.61]
+  to individual counts at 4+, missing the
+  registered threshold. The secondary even
+  division gained 0.50 points [+0.11, +0.91]
+  over means overall but lost 1.31 points
+  [−2.59, −0.05] to individual counts at 4+.
+  The action prediction comparison favored
+  means slightly. Keep individual supervision
+  when available. No longer fixed comparison.
+* With practice, preparing the totals, fitting
+  and deployment through grading, the mean
+  learner took 207.54 CPU seconds and 32.19
+  elapsed. Full counts took 204.19 and 31.71.
+  Preparation and fitting alone took 2.69
+  and 2.94 versus 2.59 and 2.80. Descriptive
+  medians of summed fold clocks with shared
+  original practice. No evidence of cost savings.
+* Same 100k attempts in each phase, fixed
+  vocabulary and training exclusions. Width 8
+  or 32 in wider groups. Each request gets
+  its average outcome across orders before
+  pairing 95% intervals by source. Verified
+  preparation, matching parameters on refit,
+  coverage, repeated controls and program
+  grades independently. No dev or locked test.
+* Registration `37daafb9`. Under
+  `checkpoints/learning-value-20261221/` see
+  `d28lt-results.json`, `d28lt-bills.json`,
+  `d28lt.log`, `d28lt-cells.log`,
+  `launch/d28ltgrid.py`, `launch/d28lspool.py`
+  and `launch/d28lsteach.py`.
+  2026-12-30 Pacific.

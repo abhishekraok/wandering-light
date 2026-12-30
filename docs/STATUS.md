@@ -148,7 +148,7 @@ dev for a frozen comparison. The locked test remains closed.
 | Direction | Next experiment | Key control |
 |---|---|---|
 | Solve more at a fixed cost | [Restore prices and functions](../hypotheses/traced-recovering-operations.md#before-discarding-the-practice-archive) or [start with synthetic tests alone](../hypotheses/traced-recovering-operations.md#before-paying-for-a-teacher-with-no-practice-history) after losing operations. | Drop unusable calls, practice from scratch and try the restored calls without task practice. |
-| Learn from less supervision | [Solve from operation counts across batches](../hypotheses/traced-learning-from-pooled-calls.md#before-solving-from-the-group-means). Group similar requests, then treat the group as a single lesson. | Random groups, global frequencies and separate counts for each program. |
+| Learn from less supervision | When only [batch totals](../hypotheses/traced-learning-from-pooled-calls.md#even-division-preserved-most-of-the-solve-gain) are available, test grouping requests by the actions predicted from earlier batches. | Use the same number of groups. Compare with even division among neighbors chosen from request features alone. |
 | Decide what to observe | Choose whether to ask about a [missing input connection](GUIDE.md#choose-a-lesson-from-current-knowledge) based on how often the learner will call the function. | Withhold later requests when making the decision. |
 | Make learned programs cheaper | [Learn which arguments make a call fail](../hypotheses/traced-learning-domains.md#before-asking-which-arguments-prevent-a-successful-call) before running that call on new data. | Change one argument of a successful call. Compare to random partners and measure missed solutions. |
 | Generalize beyond the stack | Test [learned changes of state](GUIDE.md#learn-a-state-from-changes-in-an-answer) when the caller requests only some prefixes. Charge for asking the teacher. | Direct calls and a shared cache on both stack and Python. |
@@ -261,6 +261,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [With types and all costs](../hypotheses/traced-learning-from-call-counts.md#learning-from-profiles-beats-longer-search-at-covered-cost), the library reached 75.26% versus 73.70% with longer fixed search while saving 18.04% CPU and 3.72% elapsed. Keep names and wiring when available (75.74%).
 * [Try the learner](GUIDE.md#learn-from-unordered-call-profiles).
 * [Grouping similar requests](../hypotheses/traced-learning-from-pooled-calls.md#grouping-similar-requests-preserves-most-of-the-predictive-gain) before counting actions retained 77.43% of the predictive improvement from per-request counts at width 8.
+* [Solving with grouped counts](../hypotheses/traced-learning-from-pooled-calls.md#even-division-preserved-most-of-the-solve-gain) kept 78.52% of the solve gain using group means and 90.00% with even division. Both lost over a point at 4+. Keep individual counts when available.
 
 </details>
 
