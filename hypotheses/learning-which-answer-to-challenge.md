@@ -193,3 +193,112 @@ and did not choose either answer.
   confirm on separate training tune before
   further changes. No dev or test. Prefix
   `d28sh`. 2026-12-30 Pacific.
+
+## The choice improves only on shorter programs
+
+![Comparing the answers by a common price](../reports/learning-value-20261221/comparing-search-answers-at-common-prices.png)
+
+**Stop before a live comparison of these
+methods.** Changing to a shared reference
+learned from practice frequencies gained
+0.39 points [−0.15, 0.93] at 200k, lost
+0.14 on 4+ and lost 0.15 overall at 50k.
+Averaging over all the policies at 200k
+repaired 0.44% of all requests without any
+regressions, but it changed no longer solves.
+The largest gains arose on short programs.
+
+| All reviewers available at 200k, 5% target | Repair | Spoil | Solve change in points [95%] | 4+ change |
+|---|---:|---:|---:|---:|
+| Predict using the initial prices | 0.83% | 0.29% | +0.54 [0.10, 1.03] | −0.14 |
+| Initial prices alone | 0.78% | 0.19% | +0.58 [0.15, 1.05] | −0.14 |
+| Frequency prices alone | 0.97% | 0.49% | +0.49 [−0.10, 1.07] | +0.14 |
+| Predicted error | 0.93% | 0.34% | +0.58 [0.10, 1.10] | 0.00 |
+| Fewer executions | 0.29% | 0.00% | +0.29 [0.10, 0.54] | 0.00 |
+| Fewer actions | 0.44% | 0.19% | +0.24 [−0.15, 0.68] | +0.14 |
+
+* No single reviewer passed either. The model
+  that reduced the weight on affordable lessons
+  gave 1.12 points of opportunity. At the same
+  5% target, choosing its answer by marginal
+  action prices alone gained 0.54 points
+  [0.05, 1.03] and tied on 4+. The model
+  replacing the probabilities of whole groups
+  of operations gained 0.39 [0.15, 0.68]
+  with initial prices at the 10% target,
+  including +0.28 on 4+. These are selected
+  diagnostics and the intervals by source
+  do not account for selection.
+* Checked all earlier selections, shared
+  switching decisions, solve rates and
+  work. Registration `97134c24`, evidence
+  `d28sh-frozen.json`, `d28sh-results.json`,
+  `launch/d28shgrid.py`, `launch/d28shscore.py`
+  and `launch/plot-comparing-search-answers-at-common-prices.py`.
+  Training exclusions only, 2026-12-30 Pacific.
+
+## Before questioning a solution with the learner that found it
+
+Can the same learner generate a useful
+counterproposal **without fitting another
+model**? The action score combines a frequency
+from practice with an adjustment from the
+displayed inputs and outputs. If the first
+answer relied heavily on that adjustment,
+weaken it. If the learner found the first
+answer in spite of that adjustment, try
+strengthening it. This uses a log probability
+contrast as in [contrastive decoding](https://aclanthology.org/2023.acl-long.687/),
+applied to a search policy. It makes no
+assumption that one strength is always better.
+
+* Use the 100k practice, 200k deployment
+  solver on the same training exclusions.
+  Freeze the ordinary policy, learned
+  vocabulary and first answers. Score the
+  same supported paths as before. Reprice
+  each at half and at 1.5 times the conditional
+  logit adjustment. Normalize and round as
+  usual. Prefer the one with the greater
+  increase in the log search volume for the
+  existing answer. Skip if neither increases
+  the estimate. Try zero and double separately
+  and as a pair, and the two fixed strengths
+  separately. Compare reversing the direction
+  and a random direction keeping the primary
+  invitations. Break ties toward weaker advice.
+* Also try making the decisions in the
+  first program directly more expensive,
+  inspired by [diverse solutions](https://abnerguzman.com/publications/bygs_eccv12.pdf).
+  Charge each used operation an extra
+  ceil(4 / number of operations) units,
+  excluding reads. Keep relative prices
+  elsewhere unchanged. Check the same
+  penalty on random operations of matching
+  arity. Also try choosing the direction
+  from the price of the path alone. Reconcile
+  unchanged searches against stored answers.
+* Only accept a **strictly earlier** solution.
+  Try at most the lesser of 2% of the original
+  limit and one attempt fewer than the first
+  search. Use forward search on the original
+  question. No extra checks on blank submissions.
+  Keep the first answer on no reply. Measure 0.5%
+  and 5% caps separately. Also check demanding
+  a factor of two fewer attempts. Among strictly earlier answers, check also
+  preferring fewer executions, lower initial
+  price or lower estimated risk from the
+  same practice stopping model. Compare work
+  and the perfect choice on the same answers.
+  No savings assumed for sharing executions.
+* Expect the directional choice to beat
+  picking one strength. At 2%, seek 0.50
+  points over the first answer, a positive
+  paired lower bound at 95%, gains for 4+
+  and at most 10% extra attempts and executions.
+  Confirm any qualifying method on separate
+  training tune before timing. Continue with
+  a judge only for over a point of headroom.
+  Grade independently after freezing switches.
+  No dev or test. Prefix `d28si`.
+  2026-12-30 Pacific.
