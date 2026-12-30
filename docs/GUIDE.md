@@ -1521,6 +1521,51 @@ prices transfer. Train stopping or risk
 estimates separately. [The transfer study](../hypotheses/traced-recovering-operations.md#the-policy-and-tests-work-without-the-practice-archive)
 used uniform initial costs on both machines.
 
+#### Recognize a call without its name
+
+Build a [query plan](../experiments/diagnostic_queries.py)
+from earlier responses on each signature. Use it after
+losing the old machine. From the `wandering-light` root,
+try an unfamiliar function that first looks like a match.
+
+```bash
+uv run python - <<'PY'
+from experiments.diagnostic_queries import build_plans
+
+sig = (int,)
+panel = [(x,) for x in (-2, -1, 0, 1, 2)]
+old = {"magnitude": abs, "negate": lambda x: -x, "double": lambda x: x * 2}
+rows = {name: [fn(*args) for args in panel] for name, fn in old.items()}
+plan = build_plans({sig: panel}, {sig: rows}, strategy="compose")[sig]
+
+# Only the responses of the new function are visible to the planner.
+assert plan.identify(lambda args: abs(*args)).candidates == ("magnitude",)
+
+def square(args):
+    return args[0] ** 2
+
+assert plan.identify(square, checks=0).candidates == ("magnitude",)
+assert not plan.identify(square).candidates
+PY
+```
+
+Inputs are tuples of hashable values. Encode a failed
+call as `None`. Pass `kind=` to supply your own type
+labels. Each query tries to minimize the expected
+number of remaining names under a uniform prior.
+`checks=0` stops when the remaining names agree
+on the entire panel. The default adds up to two
+checks. `Match.asked` records the panel indices.
+A match on these inputs can fail elsewhere.
+
+The default strategy, `"diverse"`, tries inputs with
+many different responses. `"compose"` uses recorded
+calls to simulate alternatives. An unknown intermediate
+value gives no evidence. [The better strategy varied
+by machine](../hypotheses/traced-identifying-a-changed-machine.md#old-response-tables-teach-challenges-on-a-different-machine).
+The planner keeps every surviving name. Binding one
+of them to executable code is a separate decision.
+
 #### Learn to combine two answers
 
 For a function of a list, can we combine its answers
