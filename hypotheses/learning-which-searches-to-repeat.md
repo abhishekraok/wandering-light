@@ -206,3 +206,114 @@ comes entirely from choosing the subset.
   No change to the plan for the stack timing.
   No dev or test. Prefix `d28sd`.
   2026-12-30 Pacific.
+
+## The selection rule transfers to typed chains
+
+![Spending the evaluation budget on typed search](../reports/learning-value-20261221/active-comparisons-on-typed-chains.png)
+
+**Keep using grades and work.** Against uniform
+sampling at equal expected calls, the variance
+of the estimated solve difference between
+fitting rules fell 68.80% and 56.27%. Holding
+expected requests equal instead, it fell
+68.82% and 56.29%. Simulated ordering accuracy
+rose from 84.22% to 92.24% and from 77.29%
+to 86.63%. These streams share inputs and
+use fixed histories during evaluation.
+
+| Reduction at equal expected calls | First | Second |
+|---|---:|---:|
+| Fitting rules, target 5% | 57.87% | 46.25% |
+| Fitting rules, target 20% | 68.80% | 56.27% |
+| Fitting rules, target 50% | 81.05% | 70.82% |
+| Shuffled types, target 20% | 62.53% | 63.70% |
+| Single score, fitting rules, target 20% | 66.91% | 54.21% |
+
+* Allocation on vote variance alone beat
+  the learned rule slightly on the shuffled
+  comparisons. Treating calls as equally
+  expensive across requests was also
+  competitive on these streams. At the
+  20% request target it used 22.36% and
+  21.83% of calls for the regular comparisons.
+  For the stack this simpler rule was weaker.
+  These are estimates of precision for a given
+  workload. Time remains to be measured.
+* Verified the old and new paths, matched the
+  earlier full solve rates and checked fixed
+  allocation costs. The initial report sized
+  the request fractions by the comparisons
+  even for a single policy. This stopped
+  aggregation before any results. Corrected
+  the vector lengths without changing the
+  schedule. In the stack comparison the two
+  widths were equal and all entries identical.
+* Registered in `d0b5d7d4`. See
+  `d28sd-frozen.json`, `d28sd-results.json`,
+  `launch/d28sdgrid.py`, `launch/d28sdfix.py`,
+  `launch/d28sdvariance.py` and
+  `launch/plot-active-comparisons-on-typed-chains.py`.
+  No tune, dev or test. 2026-12-30 Pacific.
+
+## Before stabilizing the amount of work
+
+Independent selection can spend too much
+on a particular draw. Order requests by past
+mean work. Use [ordered pivotal
+sampling](https://arxiv.org/abs/1211.5442)
+at exactly the inclusion probabilities just
+tested. Compare the learned rule and uniform,
+also with a shuffled ordering (seed 0).
+
+Take the next two fractional inclusion weights
+u and v. Move to a random endpoint of the
+line with that sum in the unit square,
+preserving both expectations. At least one
+weight becomes zero or one. Carry the other
+one forward if fractional. Round the last
+fractional weight at random. Every prefix
+of the order gets its expected size rounded
+up or down. Sort **decreasing** by predicted
+cost. Summing prefix differences times drops
+in cost bounds the discrepancy in planned
+work by the maximum individual cost. Actual
+costs can change with the new policy.
+
+* Compute exact variances for any fixed marks
+  z on the selected units. Each step's change
+  in the weighted sum has conditional mean
+  zero and variance min(uv, (1−u)(1−v))
+  times the squared difference in marks.
+  Track the first two moments of the remaining
+  unit's mark to average over its identity.
+  Check by exhaustive enumeration on small
+  problems. Verify the prefix and weighted
+  work bounds on simulated schedules, also
+  with probability one and noninteger totals.
+* Use the previous frozen inclusion probabilities,
+  old work and graded outcomes on both machines.
+  Compare to the exact independent calculations.
+  Report the standard deviation of the share of
+  **actual** executions, attempts and primitive
+  calls for pairs of new policies. Compare
+  the variance of the estimated solve difference
+  on the same pair (marks equal individual
+  differences divided by inclusion probability).
+  Pool by summing variances before ratios.
+  Also check using known grades alone
+  to correct the estimate for individual scores.
+  Check the earlier independent calculations
+  against the original summaries.
+* At 20% expect the ordered design to cut
+  standard deviation of actual execution
+  share at least 25% vs independent draws
+  for each stack limit and of actual call
+  share on both typed streams. Require no
+  more than 5% higher paired variance in
+  each and gains over uniform sampling.
+  Inspect stress cases, 5% and 50%.
+  Use ordered sampling for timing if it
+  passes. Otherwise keep the independent
+  design and report realized costs. No tune,
+  dev or test. Prefix `d28se`.
+  2026-12-30 Pacific.
