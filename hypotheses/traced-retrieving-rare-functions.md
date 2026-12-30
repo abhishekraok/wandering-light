@@ -265,3 +265,59 @@ calls were learned?
   Pair budgets within source. No dev or
   locked test. Prefix `d28oe`.
   2026-12-30 Pacific.
+
+## Executing the rare functions made little difference
+
+![Learned from one demonstration](../reports/learning-value-20261221/what-rare-calls-contribute.png)
+
+**Keep ordinary selection.** Giving each
+pattern [one extra use](traced-first-prices.md#the-split-bonus-behaves-like-independent-noise)
+then hiding the single-request functions at
+deployment lost only 0.10 solve points
+[−0.12, +0.32]. At a wider capacity, adding
+these functions beat adding repeated patterns
+by 0.75 points [+0.20, +1.33]. But it led
+the original library by an uncertain 0.34
+[−0.10, +0.81] and trailed it on 4+.
+
+| Selection and use | Solved | 4+ solved | Wrong | VM calls |
+|---|---:|---:|---:|---:|
+| Ordinary | 76.94% | 63.97% | 18.14% | reference |
+| One extra use | 77.42% | 63.62% | 17.78% | −0.20% |
+| Hide rare functions after fitting | 77.33% | 63.76% | 17.92% | −0.86% |
+| Remove before fitting | 77.33% | **64.33%** | 17.95% | −1.90% |
+| Restore at fixed price | 77.25% | 64.19% | 17.90% | +3.52% |
+| Refill with repeated patterns | 76.86% | 64.04% | 18.31% | −1.29% |
+| Wider, add rare functions | 77.28% | 63.48% | **17.71%** | +1.70% |
+| Wider, add repeated patterns | 76.52% | 62.50% | 18.63% | +1.84% |
+
+* Opening the rare calls after fitting
+  changed a miss to a success on 0.22% of
+  requests and lost a success on 0.12%.
+  A rare call appeared beside another
+  non-copy operation in 77.78% of these
+  wins. That is 0.17% of all requests.
+  With a fixed price, restoring the calls
+  after excluding them from fitting changed
+  solves by −0.07 points [−0.27, +0.15].
+* Among wider libraries the one with rare
+  calls made fewer mistakes by 0.93 points
+  [0.35, 1.52]. Only 6.78% of wins against
+  widening with repeated patterns showed a
+  rare function in the recorded actions.
+  Changing the vocabulary also affects
+  training and search order. That comparison
+  cannot isolate direct execution. Neither
+  wider menu justified a timing run.
+* Verified the same normalizer and prices
+  under removal, retained the prior fitting
+  assignments, reproduced the controls and
+  checked grades separately. The terminal
+  watcher ended early. The capped service
+  finished all audits. Intervals pair by
+  generating source at 95%, averaging 100k
+  and 200k. No dev or test. Registration
+  `08add9e8`. In `checkpoints/learning-value-20261221/`
+  see `d28oe-results.json`, `d28oe.log`,
+  `d28oe-cells.log` and `launch/d28oegrid.py`.
+  2026-12-30 Pacific.

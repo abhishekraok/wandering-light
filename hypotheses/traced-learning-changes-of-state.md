@@ -1410,3 +1410,38 @@ on each order and batch.
   separate practice. Expect the first clear
   gain by halfway on both machines.
   Prefix `d28og`. 2026-12-30 Pacific.
+
+## Before making the learner for requested answers reusable
+
+Provide the simplest learned update as an
+experiment module. An observer has the
+answers already produced on the caller's
+prefixes. It can make a small number of
+deliberate checks and decline to replace
+a procedure. Queries and refusals belong
+to the caller. Expose no program IDs,
+reference answers or stack-specific logic.
+
+* Provide a plan reusable over functions
+  that saw the same histories. Recover
+  contributions from differences and
+  selectors, including either end of a
+  tuple. Complete missing singleton data
+  and use [short and long contrasts](#a-short-test-and-a-long-reversal-caught-the-false-updates).
+  Include incremental execution and decline
+  on unfamiliar items. Unknown or inconsistent
+  observations must not silently produce
+  an answer. Document that the check can
+  miss a counterexample.
+* Require parity in proposed checks,
+  acceptance, contributions and predictions
+  with the research method on the archived
+  cohorts and fresh draws in `d28ob`, all
+  alphabets and both interpreters. Check
+  the independent audit on the resulting
+  machines. Exercise refusals, new symbols,
+  unsupported and inconsistent replies,
+  and replay of the guide example.
+  Stop on divergence and report it.
+  No timing transfer without a new timing
+  check. Prefix `d28oh`. 2026-12-30 Pacific.

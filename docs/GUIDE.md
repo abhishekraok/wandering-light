@@ -2779,6 +2779,7 @@ for a historical replay.
 | [Fresh splits](../hypotheses/traced-first-prices.md#the-split-bonus-behaves-like-independent-noise) | `d28oa-results.json` | `d28oagrid.py` |
 | [Following the same argument across examples](../hypotheses/traced-roles-across-examples.md#preserving-roles-changes-the-single-input-solves) | `d28oc-results.json` | `d28ocgrid.py`, `d28ocentry.py`, `d28occell.sh` |
 | [Timing the new learner](../hypotheses/traced-learning-changes-of-state.md#the-first-direct-answers-pay-for-learning-at-different-rates) | `d28od-results.json` | `d28odgrid.py`, `d28odcell.py` |
+| [Hiding single-demonstration functions](../hypotheses/traced-retrieving-rare-functions.md#executing-the-rare-functions-made-little-difference) | `d28oe-results.json` | `d28oegrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
