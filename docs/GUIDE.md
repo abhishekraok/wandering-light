@@ -2897,6 +2897,7 @@ for a historical replay.
 | [Paying for student practice](../hypotheses/traced-sampling-deep-practice.md#changing-teachers-saves-time-with-a-loss-on-longer-problems) | `d28pa-training.json`, `d28pa-frozen.json`, `d28pa-results.json`, `d28pafix.log` | `d28paentry.py`, `d28pagrid.py`, `d28pafix.py` |
 | [Disabling the first inventions](../hypotheses/traced-inventing-small-functions.md#earlier-inventions-change-which-lessons-survive) | `d28pb-fits.json`, `d28pb-deployed.json`, `d28pb-results.json` | `d28pbgrid.py`, `d28pbcell.sh`, `d28pbscore.py` |
 | [Changing teachers on typed lists](../hypotheses/search-learning-across-machines.md#a-short-student-restart-loses-on-typed-lists) | `d28pc-results.json`, `d28pc.log` | `d28pcgrid.py` |
+| [Deferring invention](../hypotheses/traced-sampling-deep-practice.md#a-simpler-intermediate-learner-loses-useful-lessons) | `d28pd-fits.json`, `d28pd-results.json`, `d28pd.log` | `d28pdgrid.py`, `d28oyfix.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

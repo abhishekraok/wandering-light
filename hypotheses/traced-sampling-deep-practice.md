@@ -861,3 +861,60 @@ deployment commands unchanged.
   on a gain in accuracy here. No tune, dev
   or test in this repetition. Prefix `d28pe`.
   2026-12-30 Pacific.
+
+## A simpler intermediate learner loses useful lessons
+
+![Changing what the temporary learner can fit](../reports/learning-value-20261221/an-intermediate-teacher-without-inventions.png)
+
+**Keep invention during practice.** Applying
+[the common ridge update](search-learning-across-machines.md#a-short-student-restart-loses-on-typed-lists)
+to the original operations recovered 23.66%
+of unfinished practice. It lost 0.71 points
+[−1.33, −0.10] on later requests against
+the student with a library, and 1.40
+[−2.89, 0.00] at 4+. It also ran 4.59%
+more operations in the student. It missed
+the screen for timing.
+
+| Learner during the restart | Recovered | Solved later | 4+ | Wrong |
+|---|---:|---:|---:|---:|
+| No restart | 0.00% | 76.06% | 61.24% | 18.78% |
+| Action frequency | 3.87% | 76.16% | 61.94% | 18.68% |
+| Ridge on question features | 23.66% | 76.45% | 62.29% | 18.53% |
+| PCG on original operations | 24.86% | 76.50% | 62.22% | 18.46% |
+| PCG and learned functions | 26.80% | 77.16% | 63.69% | 17.85% |
+| Original full practice | 24.49% | 76.94% | 63.97% | 18.14% |
+
+* PCG fits the conditional price model by
+  preconditioned conjugate gradients. On
+  the same original vocabulary PCG and
+  ridge were close, +0.05 points for PCG
+  [−0.48, +0.58]. Ridge improved on counts
+  by 0.29 [−0.43, +1.01]. Only a small
+  fraction of the difference in practice
+  recovery showed up in later solves.
+* Adding functions during the PCG fit gained
+  **0.66 points [+0.05, +1.29]** overall,
+  1.47 [+0.07, +2.97] on 4+, and reduced
+  wrong answers by 0.61 [−1.22, −0.02].
+  This includes learning different prices
+  for original actions. [Fixing those prices](traced-inventing-small-functions.md#earlier-inventions-change-which-lessons-survive)
+  gave a less certain overall result on the
+  same training sources. These are related
+  comparisons, with no independent replication.
+* Every final solver rebuilt the library and
+  used the same fit and search procedure.
+  Averages use 100k and 200k, with 95%
+  intervals by source. Replayed programs
+  and grades, checked prices, stopping,
+  excluded sources and archived controls.
+  Full practice recovery comes from [the
+  earlier comparison](#the-early-learner-solves-more-unfinished-requests-but-predicts-little-of-the-update).
+  No time, tune, dev or test claim.
+  Registration `c21dfa6f`. See
+  `checkpoints/learning-value-20261221/` for
+  `d28pd.log`, `d28pd-fits.json`,
+  `d28pd-results.json`, `d28oy-results.json`,
+  `launch/d28pdgrid.py`, `launch/d28oyfix.py`,
+  `launch/d28oxgrid.py` and `launch/d28nigrid.py`.
+  2026-12-30 Pacific.
