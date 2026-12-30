@@ -676,6 +676,11 @@ fits final formulas. Waiting on early answers reaches
 67.67% at its own covered limit. The extra questions
 give the clearest gain relative to direct prediction.
 [Figure](../reports/learning-value-20261221/more-solves-in-a-short-traced-job.png)
+The [public commands](GUIDE.md#learn-when-to-accept-an-early-answer)
+[reproduced every program](../hypotheses/traced-pricing-answers.md#public-commands-reproduce-the-combined-solver)
+and saved 4.12% CPU and 3.28% elapsed against the simultaneous
+ordinary run. Medians fit the tighter historical budget.
+One repeat exceeded historical CPU by 0.04%.
 
 **When to stop.** On reused traced dev at 200k,
 [predicting early exits on dev](../hypotheses/traced-pricing-answers.md#prediction-saves-time-at-200k-on-dev-and-misses-the-smaller-budget)

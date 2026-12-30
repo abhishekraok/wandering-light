@@ -1716,3 +1716,45 @@ behavior unchanged.
   timing miss limits the cost claim. No further
   selection on dev. Locked test closed. Prefix
   `d28mj`. 2026-12-30 Pacific.
+
+## Public commands reproduce the combined solver
+
+![Combined solver on two timing references](../reports/learning-value-20261221/reproducing-the-short-job-with-public-commands.png)
+
+**The [public procedure](../docs/GUIDE.md#learn-when-to-accept-an-early-answer)
+reproduced 100% of the decisions, programs and
+grades.** The simultaneous comparison again
+fits both clocks in every repeat. Against the
+tighter historical budget the medians fit, with
+one 0.04% CPU overrun in an individual repeat.
+
+| Reused dev | Solved | Wrong | CPU vs current | Elapsed vs current | CPU vs history | Elapsed vs history |
+|---|---:|---:|---:|---:|---:|---:|
+| Ordinary 100k | 65.83% | 19.33% | reference | reference | +3.19% | +0.97% |
+| Direct prediction 175k | 66.50% | 20.33% | −4.09% | −2.62% | −1.03% | −1.68% |
+| Extra questions, wait 150k | 67.67% | 21.00% | −4.01% | −3.24% | −0.95% | −2.30% |
+| Extra questions, predict 175k | **67.83%** | 20.67% | **−4.12%** | **−3.28%** | **−1.06%** | **−2.35%** |
+
+* Fitting and deployment are both fresh. Verified
+  identical practice, learned functions, parameters,
+  decisions, effort and complete rows apart from
+  timings against `d28mg`. Recomputed the fit and
+  decisions, checked source separation and
+  independently replayed grades. This is a
+  reproduction on the same dev questions.
+  The paired intervals above still apply.
+* At 175k with both extras the smallest savings
+  against the simultaneous ordinary job were
+  2.41% CPU and 1.72% elapsed. Waiting fit the
+  simultaneous budget in every repeat too. Direct
+  prediction exceeded it by up to 1.15% CPU and
+  1.55% elapsed. Timings include grading and
+  assume cached native builds.
+* Registration `14fc2a46`, implementation
+  `5896fd23`. Limits frozen, locked test closed.
+  See `checkpoints/learning-value-20261221/` for
+  `d28mj-cells.json`, `d28mj-results.json`,
+  `d28mj.log`, `launch/d28mjgrid.py`,
+  `launch/d28mggrid.py`, `launch/d28mfcheck.py`,
+  `launch/d28lpgrid.py` and `launch/d28lpfit.py`.
+  2026-12-30 Pacific.

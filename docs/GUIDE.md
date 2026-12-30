@@ -2640,6 +2640,7 @@ for a historical replay.
 | [Combined solver on traced dev](../hypotheses/traced-pricing-answers.md#the-short-job-improves-from-6583-to-6783-on-reused-dev) | `d28mg-training.json`, `d28mg-frozen.json`, `d28mg-results.json` | `d28mggrid.py`, `d28mgcheck.py`, `d28mfentry.py` |
 | [Paying once for unfamiliar calls](../hypotheses/traced-nested-languages.md#a-shared-charge-rarely-gets-shared) | `d28mh-cells.json`, `d28mh-results.json` | `d28mhgrid.py`, `d28mhentry.py`, `d28mhcreate.py` |
 | [Identifying calls without names](../hypotheses/traced-identifying-a-changed-machine.md#a-few-adaptive-tests-recognize-familiar-behavior) | `d28mi-results.json` | `d28miidentify.py`, `d28migrid.py` |
+| [Reproducing the short job](../hypotheses/traced-pricing-answers.md#public-commands-reproduce-the-combined-solver) | `d28mj-cells.json`, `d28mj-results.json` | `d28mjgrid.py`, `d28lpgrid.py`, `d28mfcheck.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
