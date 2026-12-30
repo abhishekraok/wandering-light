@@ -66,3 +66,61 @@ worth giving.
   sources. Compare at paid limits there before
   claiming any advantage. Prefix `d28lh`.
   2026-12-29 Pacific.
+
+## The solver recovered the interface but still needed search advice
+
+![Learning a menu from scratch](../reports/learning-value-20261221/learning-a-menu-from-scratch.png)
+
+**Practice works after the solver discovers
+how to use anonymous calls.** With
+the discovered interface, training raised tune
+solves from 60.82% to 69.07%, a gain of 8.25
+points [+3.18, +13.31]. The price of practice
+is substantial. This compares at equal search
+limits. It does not establish a gain at equal
+total cost.
+
+| Starting information | Practice | Tune before training | Tune after training | 4+ after | Wrong after |
+|---|---:|---:|---:|---:|---:|
+| Expert | 69.90% | 67.70% | 74.57% | 67.26% | 18.90% |
+| Declarations and equal prices | 62.01% | 60.82% | 71.48% | 62.83% | 21.31% |
+| Discovery and equal prices | 62.98% | 60.82% | 69.07% | 59.29% | 21.65% |
+
+* Before any requests, the learner recovered
+  100% of input signatures and 100% of
+  declared symmetries. It also detected that
+  the equality predicate could take its inputs
+  in either order. Every predicted symmetry
+  agreed on the independent product of inputs.
+  The machine's real operation bodies were
+  available to the interpreter and compiler.
+  The learner used its own calling conventions
+  and inverse proposals.
+* Forward search after the same learning scored
+  68.04%, with 57.52% on 4+ and 17.53% wrong.
+  Using learned backward steps added only 1.03
+  points [−0.35, +2.64]. The combined procedure
+  still lost 2.41 points [−4.73, −0.33] to
+  starting with declarations and handwritten
+  inverses. It saved 18.36% CPU and 7.93% elapsed
+  against that control. Differences in practice
+  as well as deployment can contribute to the
+  gap. The same discovery and training cost
+  45.76% more CPU and 70.49% more elapsed than
+  when also given expert prices. Keep the
+  expert control. Skip the proposed confirmation.
+* One shuffle, tune only. Paired 95% intervals
+  by source with the interface held fixed.
+  Type and swap checks, inverse alignment,
+  action availability and independent regrading
+  passed. The supplied operations, synthetic
+  value families and question features are
+  still specific to this system.
+* Registration `29316ec3`. In
+  `checkpoints/learning-value-20261221/`
+  see `d28lh-discovery.json`, `d28lh-results.json`,
+  `d28lh.log`, `launch/d28lhgrid.py`,
+  `launch/d28lhdiscover.py`, `launch/d28lhentry.py`,
+  `launch/d28lhcell.sh`, `launch/d28ksprobe.py`,
+  `launch/intrinsic.py` and `launch/projectdisc.py`.
+  2026-12-29 Pacific.
