@@ -2035,6 +2035,7 @@ for a historical replay.
 | [Checking proposed cache keys](../hypotheses/traced-learning-cache-keys.md#checking-a-learned-key-can-cost-more-than-it-saves) | `d28hy-results.json`, `d28hy-diagnostic.json` | `d28hygrid.py`, `d28hypool.py`, `d28hydetail.py` |
 | [Predicting the work after a cache hit](../hypotheses/traced-learning-cache-keys.md#a-learned-difference-predicts-the-remaining-work) | `d28hz-results.json`, `d28hz-witness.json` | `d28hzgrid.py`, `d28hzfit.py`, `d28hzwitness.py` |
 | [Availability of learned keys in search](../hypotheses/traced-learning-cache-keys.md#few-learned-keys-arrive-in-time-to-help-search) | `d28ia-results.json` | `d28iafix.py`, `d28iabuild.py`, `d28iafixed.hpp` |
+| [Learning only the unexplained part](../hypotheses/traced-learning-a-residual.md#a-single-correction-rarely-recovers-a-missing-answer) | `d28ib-results.json` | `d28ibgrid.py`, `d28ibunits.py`, `d28ibscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

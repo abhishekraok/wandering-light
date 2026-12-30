@@ -56,3 +56,43 @@ expressions in the current search.
   or 0.50 possible overall, before live work.
   Prefix `d28ib`, existing archive and pairing
   seeds. No dev or locked test. 2026-12-29 Pacific.
+
+## A single correction rarely recovers a missing answer
+
+![The cost of loosening the evidence for a threshold correction](../reports/learning-value-20261221/learning-the-unexplained-part.png)
+
+**The extra 0.05 points on excluded sources
+needed only the input itself.** A correct rule
+kept each item below 11 and subtracted 5
+otherwise. Even perfect selection among the
+retained corrections reached only 0.10 extra
+points on indexed search, and none on tune.
+Stop before timing.
+
+| Correction on remaining blanks | Ordinary | Indexed | Indexed wrong | Tune | Tune wrong |
+|---|---:|---:|---:|---:|---:|
+| Leave blank | 76.62% | 76.86% | 17.88% | 76.29% | 18.21% |
+| Require support and price limit | 76.67% | 76.91% | 17.88% | 76.29% | 19.24% |
+| Remove price limit | 76.77% | 76.96% | 18.22% | 76.29% | 19.59% |
+| Allow any perfect fit | 76.77% | 76.96% | 18.51% | 76.29% | 19.59% |
+
+* The indexed change with both limits had
+  a paired 95% interval of [0.00, 0.15] points.
+  Using the test alone found no new correct
+  answers. All gains here were for list
+  outputs. Lifting the price limit admitted
+  an expression that halved each input with
+  integer division, then added 128 whenever
+  the result reached 64.
+* Search for a split was by the subset it
+  selects. Keep the cheapest different test
+  when excluding the feature itself, then
+  compare with using the same expression
+  once. A binary list expression uses zip
+  and map. A scalar can produce a singleton.
+  Checked signed arithmetic, alignment, branch
+  boundaries and independent execution.
+* Registration `b22a86ee`. See `d28ib-frozen.json`,
+  `d28ib-checked.json`, `d28ib-results.json`,
+  `launch/d28ibgrid.py`, `launch/d28ibunits.py`
+  and `launch/d28ibscore.py`. 2026-12-29 Pacific.
