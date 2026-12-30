@@ -1390,3 +1390,115 @@ carry over to these new calls?
   comparison before considering a dev run.
   No dev or locked test here. Prefix
   `d28lx`. 2026-12-30 Pacific.
+
+## More solves from the extra questions alone
+
+![Learning when to accept a subanswer](../reports/learning-value-20261221/using-early-exits-on-subquestions.png)
+
+**Wait on generated subquestions.** Predicting
+on every subquestion changed 0.00% of the
+submitted programs and grades at both limits
+on training tune. The combination of the
+reserve for indexed list problems and the
+final formula added **1.72 points** over
+direct prediction at both limits. The extra
+answers warrant a full cost comparison.
+
+| Strategy after verified exits in practice | Solved at 100k | Solved at 200k | 4+ at 200k | Wrong at 200k |
+|---|---:|---:|---:|---:|
+| Direct, wait | 75.26% | 75.60% | 68.14% | 17.18% |
+| Direct, accept every early fit | 74.23% | 74.91% | 67.26% | 17.87% |
+| Direct, predict | 75.26% | 75.60% | 68.14% | 17.18% |
+| Combined search, wait | 76.98% | 77.32% | 69.03% | 17.87% |
+| Combined search, accept every early fit | 76.29% | 76.63% | 68.14% | 18.56% |
+| Combined, predict on original request | 76.98% | 77.32% | 69.03% | 17.87% |
+| Combined, predict on all questions | 76.98% | 77.32% | 69.03% | 17.87% |
+
+* At 100k the ordinary learner with selective
+  practice and no early checks solved 74.91%,
+  with 67.26% on 4+ and 17.87% wrong. The
+  combined predictor at 200k gained 2.41
+  points and 1.77 at 4+, with the same wrong
+  rate. These comparisons have no cost claim.
+* Among all requests the generated searches
+  offered an early answer on 1.03% at 100k
+  and 0.69% at 200k. The learner took it on
+  0.34% and 0.69% respectively. At 100k this
+  missed the 0.5% threshold for making a
+  claim about distinct acceptances. At 200k
+  the predictor took every early subanswer.
+  Work or search records differed from waiting
+  inside the subquestions on 4.12% and 3.44%.
+  These include checking without taking.
+  There is no evidence for a better answer
+  from predicting within a subquestion.
+* Separate replay declining every early
+  proposal tied waiting on solves. Recovered
+  the unmodified direct predictor, checked
+  the score, tie break, decision and effort
+  budget of every recorded search, compared
+  initial calls with accepting or declining
+  and independently regraded final programs.
+  The terminal disconnected during the final
+  comparison. The capped service completed
+  both audits, the result and its timing
+  record with successful exit. No dev or
+  locked test.
+* Registration `8d01c756`. Under
+  `checkpoints/learning-value-20261221/` see
+  `d28lx-cells.json`, `d28lx-results.json`,
+  `d28lx.log`, `study-d28lx.log`, `d28lx.time`,
+  `launch/d28lxentry.py` and
+  `launch/d28lxgrid.py`. 2026-12-30 Pacific.
+
+## Before paying for early exits and extra questions
+
+**Do early exits leave room for more useful
+questions?** On excluded training sources
+measure what the complete learner can afford
+after paying for its own practice. Retain
+the original prices in practice. The
+[experiment changing them as well](traced-learning-while-practising.md#before-learning-what-to-practice-and-when-to-stop-together)
+is separate.
+
+* Compare ordinary 100k selective practice
+  and 100k deployment against verified early
+  exits with type probes during practice,
+  96 inventions and PCG, predicting only on
+  the original request. Keep 10% joins, a
+  10% reserve for indexed questions and
+  the final formula. Match the frozen tune
+  programs including the subquestion rule.
+  Check decisions, held-out sources and
+  per-request attempts. Regrade independently.
+* Controls with the same faster practice
+  are direct prediction without the extra
+  questions, and extra questions without
+  prediction. The latter omits training the
+  stopping rule. Fit all policies from the
+  same practice answers and charge the
+  appropriate whole job for each.
+* Sum over folds then take medians in rotated
+  orders, including practice, fitting,
+  deployment and grading. For each strategy
+  start at 200k. If both clocks fit the ordinary
+  100k bill, try 225k, 250k, 300k and further
+  increments of 50k to the first miss.
+  Otherwise try 175k, 150k, 125k, 100k
+  and halve to the first success. Choose the
+  largest affordable measured limit before
+  scoring. Report also whether each order
+  fits. Use a fresh process per cell.
+* Advance the combined predictor to reused
+  dev if it gains at least one point versus
+  the ordinary job with a positive lower 95%
+  bound paired by generating source, improves
+  at 4+, adds under two points wrong and
+  beats direct prediction by at least a
+  quarter point. Credit a separate solve gain
+  to early prediction only if it also beats
+  waiting with a positive paired lower bound.
+  Otherwise keep the simpler control as a
+  candidate. No dev or locked test in this
+  comparison. Prefix `d28mf`.
+  2026-12-30 Pacific.

@@ -147,7 +147,7 @@ dev for a frozen comparison. The locked test remains closed.
 
 | Direction | Next experiment | Key control |
 |---|---|---|
-| Solve more at a fixed cost | [Move a trained policy using tests](../hypotheses/traced-recovering-operations.md#before-moving-the-policy-using-the-public-learner) or [start with tests alone](../hypotheses/traced-recovering-operations.md#before-paying-for-a-teacher-with-no-practice-history) after losing operations. | Compare to dropping calls, practicing from scratch and rebuilding without task practice. |
+| Solve more at a fixed cost | [Spend the savings on extra questions](../hypotheses/traced-pricing-answers.md#before-paying-for-early-exits-and-extra-questions) with a decision on the original request alone. | Direct prediction and extra questions without early decisions. |
 | Learn from less supervision | When only [batch totals](../hypotheses/traced-learning-from-pooled-calls.md#even-division-preserved-most-of-the-solve-gain) are available, test grouping requests by the actions predicted from earlier batches. | Use the same number of groups. Compare with even division among neighbors chosen from request features alone. |
 | Decide what to observe | Choose whether to ask about a [missing input connection](GUIDE.md#choose-a-lesson-from-current-knowledge) based on how often the learner will call the function. | Withhold later requests when making the decision. |
 | Make learned programs cheaper | [Combine learning what to practice with learning when to stop](../hypotheses/traced-learning-while-practising.md#before-learning-what-to-practice-and-when-to-stop-together) on the intact machine. | Static prices, counts alone and the simpler length correction. |
@@ -170,6 +170,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Learning when to stop](../hypotheses/traced-pricing-answers.md#a-learned-early-exit-fits-twice-the-limit-and-gains-three-quarters-of-a-point) with delayed practice improved 75.74% to 76.47% on exclusions and saved 6.68% CPU and 3.70% elapsed. The simpler exit rules were competitive.
 * [Predicting early exits on dev](../hypotheses/traced-pricing-answers.md#prediction-saves-time-at-200k-on-dev-and-misses-the-smaller-budget) saved 6.73% CPU and 5.38% elapsed at 200k for 67.00% solved, with no clear advantage over ordinary 100k within the smaller budget.
 * [Public commands](../hypotheses/traced-pricing-answers.md#public-commands-reproduce-the-answers-and-most-of-the-savings) kept those answers and saved 6.31% CPU and 4.20% elapsed. Probing alone in practice at 100k retained 65.83% solved at 8.97% less CPU and 6.94% less elapsed.
+* [Asking extra questions with the predictor](../hypotheses/traced-pricing-answers.md#more-solves-from-the-extra-questions-alone) reached 77.32% versus 75.60% on training tune at 200k. Predicting on the generated questions changed 0.00% of final answers.
 
 </details>
 
@@ -252,6 +253,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Practicing again after repair](../hypotheses/traced-recovering-operations.md#fresh-practice-with-rebuilt-operations-solves-the-most) reached 65.20% versus 60.29% starting over on fresh changes, saving 16.56% CPU and 5.62% elapsed after the change. Reusing solutions cost less and solved 63.41%. The full prior search exceeds the budget.
 * [Only counting unfamiliar wins](../hypotheses/traced-recovering-operations.md#new-combinations-after-rebuilding-and-practicing-again) left a 3.56 point advantage [+2.12, +5.30] over a full restart on those same decisions.
 * [Keeping a policy and synthetic tests](../hypotheses/traced-recovering-operations.md#the-policy-and-tests-work-without-the-practice-archive) restored 63.53% solved versus 55.61% dropping broken calls and 63.41% retraining from the archive. The whole package took 96.66% of the space of a policy plus the archive.
+* [Check portable prices and calls](../hypotheses/traced-recovering-operations.md#before-moving-the-policy-using-the-public-learner) and then [test a teacher with no task history](../hypotheses/traced-recovering-operations.md#before-paying-for-a-teacher-with-no-practice-history).
 * The [public transfer learner](GUIDE.md#keep-learned-calls-when-operations-disappear) recovered identical policies.
 
 </details>

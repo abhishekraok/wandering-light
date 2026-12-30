@@ -2562,6 +2562,7 @@ for a historical replay.
 | [Changing one argument](../hypotheses/traced-learning-domains.md#additional-probes-catch-fewer-valid-inputs-but-still-flag-answers) | `d28lv-results.json`, `d28lv-practice-panel.json`, `d28lv-deploy-panel.json` | `d28lvprobe.py`, `d28lvcreate.py`, `d28lvgrid.py` |
 | [Early practice](../hypotheses/traced-learning-domains.md#practice-refutes-mistakes-but-leaves-little-work-to-avoid) | `d28mc-results.json`, `d28mc-observe-panel.json`, `d28mc-test-panel.json` | `d28mcgrid.py`, `d28mccreate.py`, `d28mcentry.py` |
 | [Keeping a policy and synthetic tests](../hypotheses/traced-recovering-operations.md#the-policy-and-tests-work-without-the-practice-archive) | `d28lw-frozen.json`, `d28lw-results.json` | `d28lwpack.py`, `d28lwport.py`, `d28lwgrid.py`, `d28lwchecked.py` |
+| [Asking extra questions with the predictor](../hypotheses/traced-pricing-answers.md#more-solves-from-the-extra-questions-alone) | `d28lx-cells.json`, `d28lx-results.json` | `d28lxentry.py`, `d28lxgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
