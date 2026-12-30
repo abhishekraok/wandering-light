@@ -154,7 +154,7 @@ dev for a frozen comparison. The locked test remains closed.
 | Direction | Next experiment | Key control |
 |---|---|---|
 | Solve more at a fixed cost | Start from [the combined procedure](GUIDE.md#learn-when-to-accept-an-early-answer). Learn from practice which plausible answers deserve more search. | Clear the [whole-job comparison](../hypotheses/traced-pricing-answers.md#public-commands-reproduce-the-combined-solver) against waiting and direct prediction, tracking wrong answers too. |
-| Learn from less supervision | [Solve with overlapping group totals](../hypotheses/traced-learning-from-pooled-calls.md#before-solving-with-overlapping-totals) on unseen sources. | Compare even shares, refitting and individual counts. Check 4+ solves and wrong answers. Charge extra bytes and teacher work in any efficiency claim. |
+| Learn from less supervision | [Solve using totals chosen for the model](../hypotheses/traced-learning-from-pooled-calls.md#before-solving-from-feature-totals). | Compare against the [three partitions](../hypotheses/traced-learning-from-pooled-calls.md#overlap-keeps-most-of-the-gain-and-misses-longer-programs) and a shuffle. The teacher spends more compressed bytes than individual counts. |
 | Decide what to observe | Choose whether to ask about a [missing input connection](GUIDE.md#choose-a-lesson-from-current-knowledge) based on how often the learner will call the function. | Withhold later requests when making the decision. |
 | Make learned programs cheaper | [Keep the same initial lessons](../hypotheses/traced-learning-while-practising.md#cheaper-practice-lost-too-much-at-the-shorter-limit) and predict the value of buying more from later improvement on separate requests. | Match the additional compute against learning from the cheapest solves. |
 | Generalize beyond the stack | Test [learned changes of state](GUIDE.md#learn-a-state-from-changes-in-an-answer) when the caller requests only some prefixes. Charge for asking the teacher. | Direct calls and a shared cache on both stack and Python. |
@@ -291,6 +291,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Choosing groups from earlier feedback](../hypotheses/traced-learning-from-pooled-calls.md#a-pilot-loses-valuable-neighbors) lost 3.11 points of the predictive improvement retained. Splitting the pool for the pilot cost more than the new information added.
 * [Crossing batch totals](../hypotheses/traced-learning-from-pooled-calls.md#overlap-improves-prediction-with-few-exact-assignments) raised retained predictive gain from 80.76% to 87.79% with the same counter storage. Compressed reports cost 196.60% as much.
 * [Choosing totals to match the model](../hypotheses/traced-learning-from-pooled-calls.md#choose-groups-for-the-features-the-learner-uses) kept 93.23% of the predictive gain but cost 213.86% of compressed individual bytes. Shuffled questions retained 26.03%.
+* [Solving with overlapping totals](../hypotheses/traced-learning-from-pooled-calls.md#overlap-keeps-most-of-the-gain-and-misses-longer-programs) kept 96.30% of the solve gain overall. On 4+ the learner lost 1.45 points to individual counts. Even division was competitive.
 
 </details>
 

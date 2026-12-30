@@ -705,3 +705,52 @@ Even successful retention leaves an
 expensive teacher. No timing claim,
 dev or locked test. Prefix `d28mx`.
 2026-12-30 Pacific.
+
+## Overlap keeps most of the gain and misses longer programs
+
+![Solves on new program sources with the same number of counters](../reports/learning-value-20261221/solving-from-intersecting-groups.png)
+
+**Use even division for a simple learner of
+batch totals.** The best point estimate with
+overlap was 74.02% solved, keeping 96.30% of
+the gain from individual counts. Its advantage
+over even division was uncertain and the latter
+took about half the compressed bytes. When
+available, keep individual counts for the
+longer problems.
+
+| Teaching signal | Solved | Solved on 4+ | Wrong | Solve gain kept |
+|---|---:|---:|---:|---:|
+| Fixed search | 69.80% | 51.83% | 18.36% | 0.00% |
+| Global frequencies | 70.63% | 53.79% | 19.14% | 18.89% |
+| Disjoint, even division | 73.75% | 57.26% | 18.72% | 90.00% |
+| Disjoint, refit | 73.55% | 57.21% | 18.95% | 85.56% |
+| Similar and crossed | 73.88% | 57.26% | 18.61% | 92.96% |
+| Similar and random twice | 74.02% | 57.12% | 18.64% | 96.30% |
+| Individual counts | 74.18% | 58.57% | 18.85% | 100.00% |
+
+* With two partitions, solves gained 4.08
+  points [+2.80, +5.38] over fixed. Compared
+  with even division the gain was 0.13
+  [−0.35, +0.62] and against refitting it was
+  0.32 [−0.19, +0.85]. Against individual
+  counts, the loss on 4+ was 1.31 points
+  [0.09, 2.54]. Wrong answers changed by
+  −0.24 points [−0.83, +0.34] overall.
+* With three partitions the changes in solves
+  were +0.28 [−0.26, +0.81] against division
+  and −0.16 [−0.75, +0.42] against individual
+  counts. On 4+ the latter gap grew to −1.45
+  [−2.66, −0.28]. Paired 95% by generating
+  source after averaging over orders. Neither
+  rule clears the solve screen.
+* Regenerated all new policies solely from
+  reports. Recovered previous scores, verified
+  exclusions and regraded every deployment.
+  Same 100k attempt limit, no timing, dev or
+  locked test. Registered in `d061a1a7`. See
+  `checkpoints/learning-value-20261221/` for
+  `d28mv-results.json`, `d28mv.log`,
+  `d28mv-cells.log`, `launch/d28mvgrid.py`,
+  `launch/d28ltgrid.py`, `launch/d28mugrid.py`
+  and `launch/d28mncell.sh`. 2026-12-30 Pacific.
