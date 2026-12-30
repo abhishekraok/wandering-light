@@ -2642,6 +2642,7 @@ for a historical replay.
 | [Identifying calls without names](../hypotheses/traced-identifying-a-changed-machine.md#a-few-adaptive-tests-recognize-familiar-behavior) | `d28mi-results.json` | `d28miidentify.py`, `d28migrid.py` |
 | [Reproducing the short job](../hypotheses/traced-pricing-answers.md#public-commands-reproduce-the-combined-solver) | `d28mj-cells.json`, `d28mj-results.json` | `d28mjgrid.py`, `d28lpgrid.py`, `d28mfcheck.py` |
 | [Near matches and mistakes](../hypotheses/traced-agreement-across-searches.md#near-matches-predict-mistakes-on-new-problems) | `d28ml-cells.json`, `d28ml-results.json` | `d28mlcreate.py`, `d28mlentry.py`, `d28mlgrid.py`, `d28mlscore.py` |
+| [Reviewing the riskiest answers](../hypotheses/traced-agreement-across-searches.md#selecting-likely-errors-buys-expensive-reviews) | `d28mm-results.json` | `d28mmchecked.py`, `d28mlscore.py`, `d28ffgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

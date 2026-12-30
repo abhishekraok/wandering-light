@@ -909,3 +909,105 @@ to requests that already have an answer.
   Otherwise turn to learning during practice.
   No dev or test. Prefix `d28mm`.
   2026-12-30 Pacific.
+
+## Selecting likely errors buys expensive reviews
+
+![Which mistakes are affordable to review](../reports/learning-value-20261221/mistakes-are-expensive-to-revisit.png)
+
+**Keep the first answer at this budget.** Sending
+the riskiest 10% of submissions to the original
+solver found a group with 60.71% errors. Replacing
+a program when the same confidence rule liked the
+challenger better raised solves from 77.35% to
+77.50%, +0.15 points [−0.24, +0.54]. Review alone
+cost **23.80% more attempts** and 18.24% more
+search CPU. The limit was 10% extra attempts.
+
+| Which 10% go to the original solver | Error there | Repaired | Spoiled | Extra attempts |
+|---|---:|---:|---:|---:|
+| Random | 23.47% | 0.29% | 0.19% | 9.90% |
+| Most attempts | 49.49% | 0.54% | 0.24% | 31.16% |
+| Earlier confidence rule | 58.67% | 0.49% | 0.54% | 22.46% |
+| Also near matches | 63.27% | 0.49% | 0.34% | 22.84% |
+| All observations | 60.71% | 0.49% | 0.34% | 23.80% |
+
+* Repairs and regressions use all requests.
+  At the primary routing choice, taking the
+  earlier answer by attempts gained 0.34
+  points [+0.10, +0.64]. Perfect choice
+  gained 0.54. Both still require the costly
+  second search. Reviewing only 5% with all
+  observations took 13.92% extra attempts
+  for at most 0.34 points. At 20% the cost
+  rose to 35.26% more attempts.
+* Among choices costing up to 10% extra attempts,
+  perfect choice reached at most +0.44 points.
+  The 10% random draw with a separately trained,
+  corrected solver gained 0.29 points [+0.10,
+  +0.54] for 5.46% more attempts. The interval
+  conditions on that draw. Reviewing **all**
+  submissions with the same decision gained
+  0.44 points. Independent 10% sampling thus
+  buys about 0.04 points in expectation. This
+  control also omits the corrected model's
+  additional practice. Skip live review.
+* Confirmed identical confidence estimates and
+  checked the alternatives against the earlier
+  independent grades on excluded training
+  sources. Intervals are paired 95% by source.
+  The first audit expected a shown result on
+  unanswered requests and stopped. Accepted
+  the absent field only where the independent
+  result was also missing. No dev or test.
+  Registration `b8b7111b`. See
+  `checkpoints/learning-value-20261221/` for
+  `d28mm-results.json`, `d28mm.log`,
+  `d28mmchecked.log`, `launch/d28mmgrid.py`,
+  `launch/d28mmchecked.py`, `launch/d28mlscore.py`
+  and `launch/d28ffgrid.py`. 2026-12-30 Pacific.
+
+## Before letting an ungraded learner ignore doubtful lessons
+
+A rival fitting all but one displayed example
+is often a warning. Can this substitute for
+external feedback during practice? Earlier
+[checks by withholding examples](traced-counterexample-teacher.md#the-filter-works-on-training-examples)
+also filtered out errors, with a cost in
+examples available to search.
+
+* On the same training folds use ordinary
+  fixed practice at 100k. Omit early exits.
+  Use the entire visible question to collect
+  the program and competitors. Freeze the
+  information for the learner before checking
+  which programs were correct. Keep a
+  submission only when no other retained
+  result matched all but one example.
+  Compare to keeping every submission,
+  discarding a random set of equal size
+  (seeds 31637, 44771 and 67933) and
+  discarding the most expensive by attempts
+  until the same share remains. Use earlier
+  submissions first in ties. Include actual
+  verification as a reference.
+* Use the same PCG fit, 96 learned functions
+  and direct 100k deployment as the ordinary
+  learner. Keep all graded rows out of the
+  ungraded fit. Check equivalent original
+  search, retained lesson quality, exact
+  reproduction of the verified learner,
+  model contents and grades. Measure later
+  action log loss on verified paths in the
+  original vocabulary under base-only fits
+  to isolate a change in supervision.
+* Predict more accurate lessons and a better
+  fit than random selection. Require a gain
+  of half a point over keeping all submissions
+  at a positive paired lower 95% bound by
+  generating source, no loss on 4+ and no
+  increase in wrong answers to try timing the
+  whole procedure. Require a lead on solves
+  over both selection controls. This is an
+  excluded-source screen. Time is outside
+  the comparison. No dev or test. Prefix
+  `d28mn`. 2026-12-30 Pacific.
