@@ -2942,6 +2942,7 @@ for a historical replay.
 | [Which requests get solved](../hypotheses/search-learning-across-machines.md#a-bias-in-which-requests-get-solved-can-survive-retraining) | `d28ph-results.json`, `d28phs-fits.json`, `d28phs-results.json` | `d28phcore.py`, `d28phtyped.py`, `d28phstack.py` |
 | [Rechecking the expression effect](../hypotheses/traced-inventing-small-functions.md#the-expression-effect-did-not-replicate-on-separate-sources) | `d28pg-fits.json`, `d28pg-original.json`, `d28pg-tune.json`, `d28pg-results.json` | `d28pggrid.py`, `d28pgscore.py` |
 | [Shorter practice on reused dev](../hypotheses/traced-sampling-deep-practice.md#full-practice-still-leads-on-reused-dev) | `d28pi-training.json`, `d28pi-frozen.json`, `d28pi-results.json` | `d28pigrid.py`, `d28picheck.py` |
+| [Discounting calls favored by the student](../hypotheses/search-learning-across-machines.md#the-price-change-identifies-the-solver-better-than-it-guides-learning) | `d28pj-results.json`, `d28pjs-fits.json`, `d28pjs-results.json` | `d28pjcore.py`, `d28pjtyped.py`, `d28pjstack.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

@@ -929,3 +929,63 @@ go to the right requests?
   conditional on earlier fits, with no time
   claim. No dev or locked test. Prefix
   `d28pk`. 2026-12-30 Pacific.
+
+## The price change identifies the solver better than it guides learning
+
+![Discounting lessons favored by the student](../reports/learning-value-20261221/discounting-the-students-favorite-operations.png)
+
+**A small gain on typed lists, none on stack.**
+When comparing a student-only practice
+success to a teacher-only success, the first
+had a larger average drop in operation price
+95.89% of the time on typed lists and 81.53%
+on stack, with ties split. Discounting these
+lessons in retraining gained 0.28 points
+[+0.04, +0.52] on typed lists and lost 0.19
+[−0.56, +0.15] on stack. The effect of
+targeting the right lessons remains unclear.
+
+| Weight for late lessons | Typed A | Typed B | Pooled | Typed 4+ | Stack | Stack 4+ | Stack wrong |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Ordinary | 41.28% | 40.21% | 40.74% | 10.61% | 77.16% | 63.69% | 17.85% |
+| Discount favored calls | 41.62% | 40.43% | 41.02% | 10.88% | 76.96% | 63.48% | 17.92% |
+| Favor them further | 41.06% | 40.16% | 40.61% | 10.65% | 76.96% | 63.27% | 18.02% |
+| Shuffle the discount | 41.41% | 40.37% | 40.89% | 10.81% | 77.13% | 63.41% | 17.80% |
+
+* Typed lists passed the initial screen.
+  Discounting beat the opposite sign by +0.41
+  [+0.12, +0.70] but led the shuffle by only
+  +0.13 [−0.12, +0.37]. The solve change
+  over ordinary training was +0.35
+  [+0.03, +0.66] on the original destination,
+  +0.21 [−0.13, +0.56] on the alternative
+  and +0.27 [−0.04, +0.60] on pooled 4+.
+  [Test fresh destinations](#before-testing-the-discount-on-fresh-goals)
+  before crediting targeted weights.
+* Pooled squared Hellinger distance to the
+  teacher's late operation frequencies dropped
+  8.18% on typed lists but rose 1.49% for the
+  alternative destination alone. It rose
+  1.92% on stack, where neither selection
+  nor expression showed a clear loss in the
+  [preceding study](#a-bias-in-which-requests-get-solved-can-survive-retraining).
+  On stack the change vs shuffle was −0.17
+  [−0.57, +0.22] and vs the opposite sign
+  0.00 [−0.51, +0.51]. Keep ordinary weights.
+* Used both histories for diagnosis only.
+  Weights require the student's own late
+  successes and the prices that found them.
+  Kept the total weight of late actions
+  constant. Reconstructed ordinary fits,
+  checked separation and replayed submitted
+  solutions. Paired 95% intervals group
+  budgets and fits by input root or generating
+  source. No time claim, tune, dev or test.
+  Registration `1e80aea5`. In
+  `checkpoints/learning-value-20261221/`
+  see `d28pj-results.json`, `d28pjs-fits.json`,
+  `d28pjs-results.json`, `d28pj.log`,
+  `d28pjs.log`, `launch/d28pjcore.py`,
+  `launch/d28pjtyped.py`, `launch/d28pjstack.py`,
+  `launch/d28phcore.py` and `launch/d28oyfix.py`.
+  2026-12-30 Pacific.
