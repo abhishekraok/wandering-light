@@ -2366,6 +2366,7 @@ for a historical replay.
 | [Test extra arguments in new searches](../hypotheses/traced-generalizing-arguments.md#the-generalizations-find-wins-and-disturb-other-answers) | `d28kr-fit.json`, `d28kr-runs.json`, `d28kr-results.json` | `d28krfit.py`, `d28krgrid.py`, `d28krscore.py` |
 | [Track the work of indistinguishable arguments](../hypotheses/traced-preserving-distinctions.md#a-conflict-delays-many-attempts-and-few-executions) | `d28kp-results.json` | `d28kpgrid.py`, `d28kpcreate.py`, `d28kpsurvey.hpp`, `d28kpprime.py`, `d28kpentry.py`, `d28kpcell.sh` |
 | [Probing before practice](../hypotheses/traced-delaying-families-of-calls.md#probing-before-practice-makes-the-first-search-cheaper) | `d28ks-panel.json`, `d28ks-checks.json`, `d28ks-results.json` | `d28ksprobe.py`, `d28ksgrid.py`, `d28ksentry.py`, `d28kscell.sh` |
+| [Spending the probe savings](../hypotheses/traced-delaying-families-of-calls.md#extra-search-gains-less-than-a-quarter-point) | `d28kt-bills.json`, `d28kt-results.json` | `d28ktgrid.py`, `d28ksgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

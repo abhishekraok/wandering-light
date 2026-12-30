@@ -259,3 +259,88 @@ answers when deciding what to delay.
   never based on solve results. No dev or
   locked test here. Prefix `d28kt`.
   2026-12-29 Pacific.
+
+## Extra search gains less than a quarter point
+
+![What a cheaper first search can buy](../reports/learning-value-20261221/spending-the-probe-savings.png)
+
+**Keep the measured saving. The solve gain
+missed the target.** The limit chosen by cost
+gave +0.244 points [0.00, +0.53] against the
+ordinary learner, below +0.25. It had only
+0.008% median elapsed room. At 4+ it gained
+0.56 points [+0.14, +1.14]. At the limit
+fitting every repeat, the overall gain fell
+to 0.15 points [−0.05, +0.38] and the 4+ gain
+to 0.42 points [0.00, +0.97].
+
+| Practice | Deployment | Solved | 4+ | Wrong | Total CPU | Total elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| Ordinary | 100k | 75.74% | 61.52% | 17.29% | base | base |
+| Probed | 100k | 75.74% | 61.52% | 17.29% | −7.44% | −5.02% |
+| Probed | 112.5k | 75.79% | 61.66% | 17.54% | −5.59% | −3.44% |
+| Probed | 125k | 75.89% | 61.94% | 17.54% | −3.12% | −1.43% |
+| Probed | 137.5k | 75.99% | 62.08% | 17.58% | −1.21% | −0.008% |
+| Probed | 150k | 76.04% | 62.22% | 17.73% | +1.00% | +1.76% |
+
+* Excluded training sources in turn. At 100k
+  the same practice actions, answers, attempts,
+  grades, library and prices cost 12.27% less
+  CPU and 9.24% less elapsed during practice,
+  including probes. No observed prediction
+  errors in ordinary practice. At equal limits
+  every deployment decision matched. The table
+  charges practice, fitting, deployment and
+  grading. Rotated, repeated timings with
+  warm builds. Independent regrading passed.
+* The interval is a paired 95% bootstrap by
+  generating program. Previous experiments had
+  already used some of these limits. Extra
+  deployment time raised incorrect submissions
+  too. The 150k row cleared the solve threshold
+  but went over both budgets. Keep this version
+  off dev. Test whether the same information
+  can also save time on deployment.
+* Registration `c6306deb`. See `d28kt-bills.json`
+  for choices fixed by cost, `d28kt-results.json`,
+  `d28kt.log`, `launch/d28ktgrid.py` and the
+  practice scripts above. 2026-12-29 Pacific.
+
+## Before using the first observations twice
+
+A function invented after practice can inherit a
+prediction from the operation that produces its
+answer. Can the learner reuse what it already
+paid to observe, even for new operations?
+
+* Reuse the verified fits and charge the recorded
+  practice and PCG costs above. Use the probed
+  learner's table confirmed by the digest from
+  each corresponding practice process. Look up
+  the outermost operation of each new definition
+  without testing any new calls. Carry unknowns
+  through. Charge loading and transferring this
+  information in each fresh deployment process.
+* On the same exclusions run ordinary search and
+  grouped delays at 100k and 150k. Compare to
+  retaining only the base table at 150k. Check
+  every predicted kind on observed successful
+  calls in a separate ordinary 150k audit.
+  Compare calls avoided, decisions, attempts
+  and grades. Regrade independently. This is a
+  timing and transfer question with known scores.
+* At 150k expect the inherited schedule to save
+  at least 3% of deployment CPU and elapsed
+  versus ordinary search. Expect at least 1%
+  on each beyond just retaining base predictions.
+  Compare the whole job at 150k with ordinary
+  practice and deployment at 100k. Report
+  medians and each repeat. Require the whole
+  job to fit both median clocks, the earlier
+  0.25 point target without a loss at 4+,
+  identical same-limit decisions and no observed
+  type errors before a public dev test. Prefer
+  the simpler base table if it also meets those
+  requirements and inheritance misses its 1%
+  target. No dev or locked test. Prefix
+  `d28kv`. 2026-12-29 Pacific.
