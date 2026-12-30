@@ -653,3 +653,21 @@ end to end.
   query costs and changes in answers. No
   timing, dev or locked test. Prefix `d28nm`.
   2026-12-30 Pacific.
+
+## Incomplete grade on a machine with extra calls
+
+The no-check deployment for draw 990683
+on fold 1 reached the grading safety limit
+on `kodcode-Apps_13483_C@3`. The program was
+returned but remains ungraded. Keep the
+incomplete evidence. Apply the [registered
+common exclusion](#before-moving-a-policy-onto-a-machine-with-new-functions)
+to every deployment. Use the smaller payload
+in the affected unfinished comparison and
+check agreement on all completed rows of the
+interrupted run. Keep all practice and
+discovery unchanged. Coverage will be 99.95%.
+See `checkpoints/learning-value-20261221/`
+for `d28nmgrid.log`, `d28nm-990683-1-plain-out.json`
+and `d28nm-990683-1-plain-out.rows.jsonl`.
+2026-12-30 Pacific.
