@@ -2557,6 +2557,7 @@ for a historical replay.
 | [Group call totals by similarity](../hypotheses/traced-learning-from-pooled-calls.md#grouping-similar-requests-preserves-most-of-the-predictive-gain) | `d28ls-results.json` | `d28lsteach.py`, `d28lspool.py`, `d28lsgrid.py` |
 | [Rebuilding calls with the repository code](../hypotheses/traced-recovering-operations.md#rebuilding-calls-with-the-repository-code) | `d28lu-final-results.json` | `d28luconfirm.py` |
 | [Practicing again after repair](../hypotheses/traced-recovering-operations.md#fresh-practice-with-rebuilt-operations-solves-the-most) | `d28lr-bills.json`, `d28lr-caps.json`, `d28lr-results.json`, `d28ly-results.json` | `d28lrgrid.py`, `d28lrcaps.py`, `d28lygrid.py` |
+| [Only counting unfamiliar wins](../hypotheses/traced-recovering-operations.md#new-combinations-after-rebuilding-and-practicing-again) | `d28ma-results.json`, `d28lr-results.json`, `d28ly-results.json` | `d28magrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

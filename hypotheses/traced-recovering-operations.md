@@ -1403,3 +1403,106 @@ exposes it costs very little space.
   with retaining the alternative implementations
   found during rehearsal. No dev or locked test.
   Prefix `d28lz`. 2026-12-30 Pacific.
+
+## New combinations after rebuilding and practicing again
+
+![Solve differences counting only new assemblies](../reports/learning-value-20261221/fresh-practice-produces-new-combinations.png)
+
+**The advantage over both plain restarts
+survives excluding every familiar win.**
+Compared with a full restart, 80.02% of
+additional solves used a computation absent
+from both the original practice solutions and
+the fresh practice on rebuilt calls. Subtract
+all losses, including ones with familiar
+answers. The remaining gain is **3.56 points**
+[+2.12, +5.30] across all requests.
+
+| Rebuild and practice versus | All gains less losses | New to old practice | New to both histories | 95% for last difference |
+|---|---:|---:|---:|---:|
+| Restart at 100k | +4.90 | +3.65 | +3.56 | [+2.12, +5.30] |
+| Restart at 25k | +5.07 | +3.65 | +3.52 | [+1.83, +5.82] |
+| Reuse solutions after repair | +1.79 | +1.57 | +1.19 | [−0.21, +2.68] |
+
+* Differences in percentage points. Paired
+  resampling varies sources and machine changes
+  in the same draw. The stricter comparison
+  with reuse is uncertain. The shorter plain
+  restart took less elapsed time.
+* Versus restarting at 100k, 80.75% of the
+  wins used a rebuilt operation directly or
+  inside a learned function and 62.59% were
+  both unfamiliar and used such a call.
+  Versus reusing old solutions, only 27.60%
+  of the wins used a rebuilt operation.
+  The two strategies had the same repairs.
+* Exploratory comparison chosen after learning
+  which strategy won. Same earlier training
+  exclusions, exact ordered subtree test and
+  caveats. Verified the new practice paths by
+  re-expansion and recovered every earlier
+  estimate and interval on reuse. No search,
+  timing, dev or locked test in this analysis.
+* Registration `ef62446e`. See
+  `checkpoints/learning-value-20261221/`
+  for `d28ma-results.json`, `d28ma.log`,
+  `launch/d28magrid.py`, `d28lr-results.json`
+  and `d28ly-results.json`. 2026-12-30 Pacific.
+
+## Before paying for a teacher with no practice history
+
+**Can the pupil get the best result without
+ever gathering the original experience?**
+Give it examples of *all* the old operations.
+The teacher knows neither which calls are
+useful nor which ones will disappear.
+This is a transfer test on a restricted
+language with access to a source of lessons.
+
+* Use the same random loss of 20.59% of
+  available actions with fresh seeds 521317,
+  396833, 809707, 152251, 229393, 694349,
+  770303 and 990683. Same name correspondence
+  and argument types. Before each change
+  charge preparing and storing the full set
+  of synthetic demonstrations using
+  [the transfer learner](../experiments/traced_fragments/migrate.py).
+  No task solutions, expert prices, learned
+  parameters or backward rules. Reconstruct
+  each missing operation at up to 100k attempts.
+  The pupil can use only surviving operations
+  in the replacements.
+* Using the resulting menu, practice at 25k
+  and deploy at **150k**. Fit PCG and up to
+  96 inventions as before. Compare with the
+  reduced language at 25k practice and 200k
+  deployment and at 100k for both. Charge
+  teaching each time as though none of it
+  could be shared across jobs. Use the same
+  training exclusions. Compare also to using
+  the rebuilt menu without learning from any
+  practice tasks. Use 150k, 200k and 250k for
+  that control. Select the longest that fits
+  the ordinary 25k restart on both clocks
+  before inspecting grades. If none fits,
+  report the shortest as over budget.
+* Repeat in rotated order. Sum CPU and elapsed
+  over folds, average over machines and take
+  the median over orders. Require both clocks
+  to fit both plain restarts. Report each
+  paired order. Freeze costs before looking
+  at scores. Regrade independently, verify
+  replacements against the original tests,
+  check repeated choices and verify the fits.
+* Predict at least two points more solved and
+  positive 4+ against each plain restart,
+  with less than one extra point wrong and
+  positive 95% lower bounds for overall solving
+  resampling changes and generating sources
+  together. Claim a separate gain from practice
+  only if it beats the chosen no-practice
+  control with the same lower bound and
+  within the same 25k restart budget. Otherwise
+  keep the simpler method for that comparison.
+  No dev or locked test. Prefix `d28mb`.
+  2026-12-30 Pacific.
