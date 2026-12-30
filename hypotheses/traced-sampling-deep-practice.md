@@ -233,3 +233,78 @@ learning which operations to try.
   against sampling for the alternatives. No
   deployment or time claim. No tune, dev or
   locked test. Prefix `d28iy`, 2026-12-29 Pacific.
+
+## Selecting for the whole set passes an approximate comparison
+
+![Allocating the second stage of search](../reports/learning-value-20261221/planning-deep-practice.png)
+
+**Test this on real solves.** Targeting uncertainty
+across all practice requests kept 56.77% of late
+lessons at 69.15% of full attempts. The policy came
+12.29% closer to full practice by KL divergence,
+closing 13.05% of the excess log loss overall and
+12.09% at 4+. Early labels got slightly worse. The
+overall improvement in log loss itself was only 0.11%.
+
+| Plan | Attempts | Late kept | KL saved | Gap closed overall | At 4+ |
+|---|---:|---:|---:|---:|---:|
+| Random half | 67.39% | 51.74% | 5.93% | −2.54% | −20.27% |
+| Half within pairs | 67.69% | 49.81% | 5.00% | 7.18% | −9.21% |
+| Fixed initial scores | 64.47% | 48.50% | −5.16% | −20.73% | −49.39% |
+| Greedy for own uncertainty | 71.31% | 57.52% | 2.31% | 16.45% | 30.82% |
+| Greedy for the whole set | 69.15% | 56.77% | 12.29% | 13.05% | 12.09% |
+
+* The rightmost columns compare with earlier
+  random continuation interpolated at matched
+  expected attempts. A fresh random half also
+  gained on KL and lost on long solutions,
+  so the reference matters. Selecting by each
+  question's own uncertainty did best on 4+
+  after paying more.
+* Updated the covariance and variance reduction
+  in place and verified against direct inversions
+  along the way. Every plan and score used only
+  the visible practice questions. The objective
+  is a linear approximation to action prediction.
+  An early answer still uses a selection slot.
+* Registration `c76045d3`. See `d28iy-results.json`,
+  `launch/d28iydesign.py`, `launch/d28iyfit.py`
+  and `d28iy.log`. 2026-12-29 Pacific.
+
+## Before matching the continued work and testing solves
+
+* Freeze the plan targeting the whole practice
+  set, the uniform early checkpoint, full practice,
+  and the early library from the preceding experiment.
+  Draw new random orders for continuing searches.
+  Within each practice fold let a random order spend
+  the **same additional attempts** as the frozen
+  design. Charge each continuation at its actual
+  recorded cost, independent of success. Include
+  the first continuation crossing the limit in
+  the primary control. Check the policy readout
+  without it too. This uses full histories only
+  to match effort, an evaluation control. No
+  external information for the plan.
+* Recheck changes in KL and held-source log loss
+  at 4+ and overall. Compare with own uncertainty
+  as a secondary reference at its original cost.
+  Run new 100k deployments on excluded training
+  sources using these weights, ordinary scheduling,
+  10% joins and independent regrading. Check the
+  price arrays used for deployment. Report the
+  seed range and paired differences by generating
+  program, averaging over random controls before
+  bootstrapping. Also check the difference in
+  attempts from an extra continuation.
+* Predict at least 5% lower KL against covering
+  random practice with a smaller log loss gap
+  on 4+ problems, and a gain of 0.25 solve points
+  with no loss on long problems. Require the
+  solve gain and improvement in prediction to
+  try the plan live. Check that full practice
+  helps over early alone. Replaying practice
+  saves time here, so this cannot establish
+  whole-job efficiency. All grading stays on
+  training data away from tune, dev and test.
+  Prefix `d28iz`, 2026-12-29 Pacific.
