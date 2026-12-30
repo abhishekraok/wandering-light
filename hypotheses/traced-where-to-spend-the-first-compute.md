@@ -547,3 +547,104 @@ the previous Python tasks too.
   learner as the reference when the paths
   are available. Reused training exclusions
   only. Prefix `d28kc`. 2026-12-29 Pacific.
+
+## The recovery transfers but the full cost advantage is uncertain
+
+![Paying for the entire learner](../reports/learning-value-20261221/paying-for-the-lesson-order.png)
+
+**Fixed search at 700k solved 73.94%.
+The counts learner at 100k solved 75.06%**
+on excluded training sources. Its advantage
+of 1.12 percentage points [−0.24, 2.52]
+missed the positive lower bound. It used
+20.96% less CPU and 5.63% less elapsed
+including practice, collecting observations,
+discovery, reconstruction, fitting, deployment
+and grading. Wrong answers fell from 20.12%
+to 18.27%.
+
+* The fresh tie order reached 75.11% with
+  18.22% wrong, saving 20.91% CPU and 4.44%
+  elapsed. Its advantage over fixed was 1.17
+  points [−0.19, 2.57]. At 4+ the comparisons
+  were 60.96% and 60.81% versus 58.43%.
+  The larger allowance made the tie order
+  much less consequential here.
+* **Keep programs when available.** The
+  original learner used all successful
+  programs, including single calls. It
+  reached 75.74% with 17.29% wrong. At the
+  same 700k reference the advantage was
+  1.80 points [0.49, 3.13]. CPU was 23.75%
+  lower and elapsed 13.16% lower. This
+  fixed limit was chosen to cover the counts
+  learners, so it is a conservative comparison
+  for the original.
+* Fixed 650k covered the original tie order
+  but fell 0.75% short on elapsed against
+  the fresh order. Chose the first limit
+  covering both by medians of summed bills
+  before grading. Charged earlier repeated
+  full practice, regenerated the anonymous
+  profiles and repeated all subsequent stages.
+  Independent grades. Source-paired 95%
+  intervals. The [public scheduler](../docs/GUIDE.md#choose-a-lesson-from-current-knowledge)
+  reproduced the research dictionaries,
+  reconstructions and models, as well as
+  every earlier decision and proof on Python.
+* Registration `57465924`. See
+  `d28kc-bills.json`, `d28kc-results.json`,
+  `launch/d28kcteach.py`, `launch/d28kclearn.py`,
+  `launch/d28kcgrid.py`, `launch/d28kcscore.py`,
+  `d28kc.log` and `d28kcscore.log` in the
+  same directory. 2026-12-29 Pacific.
+
+## Before choosing when to ask for another example
+
+A lesson can make its own next example cheap.
+The [staged evaluator](traced-learning-coupled-choices.md#each-example-makes-the-next-cheaper-to-check)
+tested that idea with the wiring given.
+Now even the inputs to each function and
+the logical order of calls are unknown.
+The first answer can constrain both.
+
+* Keep only multi-call lessons and order by
+  the fewest remaining combinations. Use the
+  same pool, early limits and 20% cap. Compare
+  one example per program in each pass with
+  taking the next example immediately while
+  a name remains ambiguous. Charge 10k or
+  1k **per program**, keeping the early
+  allowance only while the early budget lasts.
+  Keep all partial deductions from finished
+  charts. A timeout supplies no new evidence.
+* Cross both schedules with two ways of
+  combining evidence. One intersects possible
+  names, allowing the next example to have
+  different wiring. The other carries forward
+  exactly the surviving explanations including
+  which inputs were read and how calls were
+  connected. Refine each surviving value by
+  the possible results of those derivations
+  on the next input. Reuse the shared names
+  across programs, including the current
+  narrowing. Compare processing the entire
+  vector at once and charge every individual
+  example execution in all conditions.
+* Verify small trees by independent enumeration
+  and compare refinement against eager execution
+  under identical menus. Check all original
+  choices after freezing. Require the independent
+  pass order to reproduce the earlier prefix.
+  Keep the original and shuffled tie orders
+  and add 894194 and 894195. Inspect 5%,
+  10% and 20% of the pool and total CPU.
+  Measure recovery only by completed work.
+* Seek a ten-point gain for immediate
+  refinement at 10% versus independent passes,
+  at least two points over asking immediately
+  but allowing rewiring, and no more than a
+  one-point loss at 20%. If the effects are
+  similar, prefer the simpler rule. Reused
+  stack training exclusions only. Prefix
+  `d28kd`. 2026-12-29 Pacific.

@@ -23,6 +23,52 @@ types throughout. This measures translation on training
 workloads. [Costs and controls](../hypotheses/traced-teaching-between-machines.md#a-course-pays-for-itself-on-one-translation-job)
 and [an example](../reports/learning-value-20261221/teaching-between-machines.png).
 
+## Learning search from unordered call counts
+
+**Partial answers can make the next search much
+cheaper.** A learner knew how to run candidate
+functions. Practice showed only inputs, final
+answers and how often each anonymous function
+ran. Names were consistent across programs.
+The teacher supplied successful examples from
+search and no connections, signatures or
+intermediate values. The comparison omits single-call lessons.
+
+| Excluded calls identified after spending 10% of the pool | Short programs first | Fewest remaining combinations first |
+|---|---:|---:|
+| Stack programs | 1.29% | 86.11% |
+| Python functions | 58.01% | 96.30% |
+
+[Reorder after each answer](../hypotheses/traced-where-to-spend-the-first-compute.md#the-fewest-remaining-combinations-first)
+as it rules out implementations in other
+programs. Both learners skip profiles whose
+calls are already known. A pool allows 1k
+attempts per eligible profile on average.
+On the stack, [passing only certain
+answers](../hypotheses/traced-where-to-spend-the-first-compute.md#uncertain-answers-carry-much-of-the-benefit)
+left most calls unidentified in the original
+length order. On Python the benefit of
+[partial evidence](../hypotheses/traced-where-to-spend-the-first-compute.md#early-spending-transfers-to-python-with-a-smaller-role-for-ambiguity)
+was mostly cheaper inference.
+
+**Synthesis on new requests.** At a 20%
+discovery limit, reconstructing programs
+and learning reusable functions gave
+[75.06% versus 72.63% in length order](../hypotheses/traced-where-to-spend-the-first-compute.md#choosing-lessons-improves-synthesis-under-a-discovery-limit).
+The solver saw no profiles at deployment.
+After [paying for all stages](../hypotheses/traced-where-to-spend-the-first-compute.md#the-recovery-transfers-but-the-full-cost-advantage-is-uncertain),
+longer fixed search reached 73.94%.
+The counts learner used 20.96% less CPU and
+5.63% less elapsed, with an uncertain solve
+gain of 1.12 percentage points [−0.24, 2.52].
+The original learner with names and wiring
+reached 75.74% for less work.
+These are reused training exclusions on
+`stack_pbe_traced_v1`. Keep the original programs
+when available. The learner assumes the true
+implementation belongs to each menu. See
+[the Python example](GUIDE.md#choose-a-lesson-from-current-knowledge).
+
 ## Predicting the next answers as a form of memory
 
 On list procedures collected from ungraded search,
