@@ -70,3 +70,78 @@ search, and an exact label only on a subset.
   compute before any efficiency claims.
   Prefix `d28iw` in `checkpoints/learning-value-20261221/`
   in the main checkout. 2026-12-29 Pacific.
+
+## Inverse weighting helps on late problems and hurts the full policy
+
+![Comparing what a sample of longer searches teaches](../reports/learning-value-20261221/sampling-deep-practice.png)
+
+**Give observed lessons equal weight for
+now.** At 50% continuation, doubling late
+weights reduced excess loss on other late
+solutions from 4.11% to 3.24%. It increased
+KL divergence from the full policy by 16.41%
+against equal weighting. Every draw went
+in that direction. At 25% and 75% continuation
+the corresponding increases were 22.86%
+and 6.87%. The halfway adjustment recovered
+more rounded prices yet also missed both
+targets at 50%.
+
+| Weights at 50% | KL recovered | Price agreement | All loss | Early loss | Late loss | 4+ loss |
+|---|---:|---:|---:|---:|---:|---:|
+| Equal | 62.71% | 74.79% | +0.89% | +0.33% | +4.11% | +1.00% |
+| Halfway | 61.63% | 77.58% | +0.98% | +0.54% | +3.49% | +1.02% |
+| Inverse | 56.60% | 74.57% | +1.17% | +0.80% | +3.24% | +1.16% |
+| Shuffled | 56.65% | 75.71% | +1.08% | +0.50% | +4.39% | +1.24% |
+
+* KL recovered is the reduction in divergence
+  from the full fit relative to using early
+  answers alone. Prices and KL average equally
+  across folds. Loss is excess held-source
+  action log loss versus full practice,
+  pooling action occurrences before averaging
+  draws. The early library is fixed within
+  each fold. Rebuilt every full rounded price
+  with the ordinary learner. Checked the
+  overlaps and early decisions.
+* The teacher solved 63.57% early and 70.04%
+  in all. Stopping early used 35.09% of
+  attempts. Continuing half the time saves
+  32.45% in expectation and retained 95.43%
+  of verified lessons on average. Real time
+  and solve rate after fitting remain unmeasured.
+* Registration `255bf7de`. See `d28iw-results.json`,
+  `launch/d28iwarchive.py`, `launch/d28iwcontrol.py`,
+  `launch/d28iwfit.py`, `d28iwcontrol.log` and
+  `d28iw.log`. 2026-12-29 Pacific.
+
+## Before separating shared statistics from conditional lessons
+
+The same random sample supplied an action
+frequency, a distribution of solved questions
+and lessons about which action to use in a
+specific context. The last has many more
+parameters. Could the learner correct only
+its shared statistics?
+
+* At 50% continuation, reuse the fixed libraries
+  and draws above. Withhold the same sources.
+  Cross ordinary or inverse weights for the
+  frequency prior, feature center and scale,
+  and conditional loss. Fit the same PCG model.
+  Also adjust just the prior after fitting or
+  project the correction onto the total weight
+  alone, to isolate the change in effective
+  regularization. Check both original endpoints.
+* Predict that a corrected prior with unweighted
+  conditional training will reduce KL to the full
+  learner. Check it with either normalization.
+  Use paired comparisons on the same draws.
+  Require at least 5% less KL and a reduction
+  of at least 25% in excess loss at 4+ relative
+  to ordinary sampling, without increasing
+  overall loss, before paying for new searches.
+  In particular, check for gains that survive
+  on early and late solutions separately.
+  No changes to the teacher, tune, dev or test.
+  Evidence prefix `d28ix`. 2026-12-29 Pacific.
