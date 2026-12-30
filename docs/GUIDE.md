@@ -2850,6 +2850,7 @@ for a historical replay.
 | [Comparing behavior after an edit](../hypotheses/traced-alternative-fragments.md#seeing-a-disagreement-still-leaves-the-choice-unresolved) | `d28oq-features.json`, `d28oq-decisions.json`, `d28oq-results.json` | `d28oqgrid.py`, `d28oqfit.py`, `d28oqscore.py` |
 | [Using an edit as a lesson](../hypotheses/traced-alternative-fragments.md#more-verified-repairs-improve-practice-but-not-transfer) | `d28os-results.json` | `d28osgrid.py`, `d28nigrid.py` |
 | [Merging rules across input ranges](../hypotheses/traced-merging-updates.md#matching-local-operations-is-insufficient-on-mixed-inputs) | `d28ot-frozen.json`, `d28ot-results.json` | `d28otgrid.py`, `d28otscore.py` |
+| [Allowing equivalent update rules](../hypotheses/traced-merging-updates.md#equivalent-local-rules-recover-every-correct-joint-rule-on-this-panel) | `d28ou-frozen.json`, `d28ou-results.json` | `d28ougrid.py`, `d28oucore.py`, `d28ouscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

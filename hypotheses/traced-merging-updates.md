@@ -197,3 +197,94 @@ no assumption that a teacher is in it.
   prefer the simpler equivalence check. Test
   no dev or locked set. Prefix `d28ou`.
   2026-12-30 Pacific.
+
+## Equivalent local rules recover every correct joint rule on this panel
+
+![Comparing operation names and equivalent local programs](../reports/learning-value-20261221/merging-by-equivalence.png)
+
+**Match what the rules do.** After independent
+learning, allow each local program to choose
+any [equivalent implementation](#before-merging-the-possible-meanings-of-a-rule).
+Take one compatible with both. Then check
+interactions between their two input sets.
+This recovered 100% of the joint learner's
+correct rules with 100% accuracy on the
+mixed stress panel. On the split by sign,
+Python retention rose from 70.00% to 100%.
+
+| Joint successes retained after checks | Match names | Singleton tables | Equivalent rules | Correct coverage |
+|---|---:|---:|---:|---:|
+| Stack, ordinary | 94.20% | 95.65% | 100.00% | 18.40% |
+| Stack, irregular | 95.65% | 97.10% | 100.00% | 18.40% |
+| Python, ordinary | 90.00% | 100.00% | 100.00% | 16.67% |
+| Python, irregular | 90.00% | 100.00% | 100.00% | 16.67% |
+
+* **The simpler rule suffices.** Among pairs
+  of installed rules, 4.17% to 4.20% of stack
+  pairs and 9.09% of Python pairs allowed
+  multiple names. None gave distinct merged
+  predictions within the shared set of
+  implementations. Asking distinguishing
+  questions never changed the result. In
+  contrast, keeping just singleton tables
+  and asking about disagreements lost stack
+  coverage, even when requiring preservation
+  afterward.
+* Equivalence preserves all local answers.
+  It cannot establish that the whole program
+  agrees with the teacher. Without validation,
+  only 97.18% and 97.87% of stack merges and
+  90.91% on Python passed the mixed audit.
+  This is why the learner must test how the
+  two input sets interact. Even passing the
+  audit is finite evidence.
+* With the local programs already available,
+  validation took 6.70% to 6.93% of the
+  calls and 12.77% to 13.01% of the symbols
+  of fresh joint practice. If the caller
+  needed the joint histories anyway, the
+  shares of **additional** checks were
+  90.77% to 96.62% of calls and 98.67%
+  to 108.74% of symbols. No speed claim.
+* Checked local equivalence against all
+  pairs and exhaustively compared short
+  sequences on small integer and tuple
+  tables. Repeated the earlier audit with
+  all new choices frozen and reproduced the
+  name-matching controls. No dev or locked
+  test. Registration `beb0348b`. See
+  `checkpoints/learning-value-20261221/`
+  for `d28ou.log`, `d28ou-frozen.json`,
+  `d28ouscore.log`, `d28ou-results.json`,
+  `launch/d28oucore.py`, `launch/d28ougrid.py`,
+  `launch/d28ouscore.py` and `launch/d28otscore.py`.
+  2026-12-30 Pacific.
+
+## Before making exact local preservation reusable
+
+Implement a small checked merge for the
+[public learner](../experiments/traced_fragments/prefix_updates.py).
+Accept nonempty, disjoint sets of ordered
+symbols and preserve the old programs.
+Decline on incompatible operations or
+distinct ways to extend them to the union.
+Keep the same seeded cross-checks. A single
+teacher callback can answer a batch of tests.
+A refusal or a mismatch rejects the merge.
+
+* Compare with every frozen pair from the
+  preceding result. Require identical decisions,
+  probes, cost in calls and symbols, operations
+  and tables. Check previous outputs and
+  refusal on unknown symbols. Require agreement
+  throughout the independent panel by matching
+  the audited implementations. Test genuine
+  global ambiguity, empty contributions, ordered
+  selectors, summation, tuple concatenation,
+  malformed replies and a teacher outside
+  the family. No change to the original
+  learner or to search.
+* Include a runnable example. This is a
+  reproducibility and correctness check.
+  No speed or solve-rate claim. Prefix
+  `d28ov`. 2026-12-30 Pacific.
