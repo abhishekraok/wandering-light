@@ -485,3 +485,88 @@ combined attempts.
   a passing rule to a fresh live cost screen.
   No dev or locked test. Prefix `d28ne`.
   2026-12-30 Pacific.
+
+## Correcting failed answers for prices alone misses the target
+
+![Correction costs and solve rates over search limits](../reports/learning-value-20261221/using-corrections-only-for-prices.png)
+
+**Keep ordinary 100k practice.** Correcting
+wrong answers on a different exam brought
+verified lessons from 67.36% to 73.45%.
+Using the corrections only for prices left
+average solves at 76.46%. On the longer
+problems it recovered the half-depth loss,
+tying ordinary 100k at 68.58%.
+
+| Procedure | Verified practice | Practice executions | Tune 100k | Tune 200k | Average | 4+ average | Wrong | Deployment executions |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Original 100k | 70.04% | 100.00% | 76.98% | 77.32% | 77.15% | 68.58% | 17.87% | 100.00% |
+| Original 50k | 67.36% | 64.76% | 76.29% | 76.63% | 76.46% | 67.70% | 18.90% | 104.43% |
+| Diverse 50k | 71.65% | 70.92% | 76.63% | 77.32% | 76.98% | 68.14% | 18.04% | 111.89% |
+| Correct prices | 73.45% | 85.50% | 75.95% | 76.98% | 76.46% | 68.58% | 18.90% | 102.15% |
+| Also relearn functions | 73.45% | 85.50% | 75.60% | 76.29% | 75.95% | 67.26% | 19.07% | 103.90% |
+| Uniform correction | 73.21% | 89.02% | 75.95% | 76.63% | 76.29% | 68.14% | 19.07% | 100.69% |
+| Also retry blanks | 73.45% | 117.91% | 75.95% | 76.98% | 76.46% | 68.58% | 18.90% | 102.15% |
+
+* Starting with original 50k, a wrong answer
+  triggered a retry on 17.63% of practice.
+  Retrying all failures raised that share to
+  32.64% without further verified lessons.
+  Correcting prices alone changed tune solves
+  by 0.00 points [−1.32, +1.25] against 50k,
+  −0.69 [−2.06, +0.48] against 100k and +0.52
+  [−0.82, +1.99] against also relearning
+  functions. Paired 95% by generating source.
+  The last contrast does not establish a
+  benefit for the separation.
+* Replayed independent runs at 50k, keeping
+  the verified first path when present.
+  Relative execution counts charge the retry
+  only when requested. Checked both
+  teachers against the original exams, price fits,
+  expansions, selections, exclusions, stop
+  decisions and grades. No timing, dev or
+  locked test. Registered in `38f7ac20`.
+  See `checkpoints/learning-value-20261221/`
+  for `d28ne-results.json`, `d28ne.log`,
+  `d28na-cells.json`, `launch/d28negrid.py`,
+  `launch/d28nccross.py`, `launch/d28naread.py`
+  and `launch/d28navgrid.py`. 2026-12-30 Pacific.
+
+## Before separating corrections from discarded lessons
+
+**Does it matter which lessons disappear?**
+In the [two full practice runs](#a-different-exam-helps-prices-but-hurts-function-selection-on-tune)
+changing the price evidence alone gave a
+positive estimate. In the cheaper trial
+adding successes after an error did little.
+There is also a depth difference. Try to
+resolve the discrepancy before making
+another practice rule.
+
+* Keep original functions and stopping from
+  100k practice. Starting with its verified
+  paths, add verified successes unique to
+  diversity, drop those unique to original,
+  or substitute the diverse path on common
+  successes. Try all combinations. Keep
+  practice order, recompress under the same
+  definitions and refit prices as above.
+  Reproduce both endpoints. Check path
+  expansions, exclusions, grades and stop
+  decisions. Score on training tune at the
+  same 100k and 200k deployment limits.
+* Decompose the earlier change by averaging
+  the marginal effect of each intervention
+  over all possible orders. Pair by source,
+  with both limits together. Also report
+  each effect alone. Expect adding successes
+  to explain less than half the average gain
+  and removal to supply the largest part.
+  Look for a cheaper approximation only if
+  an isolated change gains at least half
+  a point, the order average is positive
+  and 4+ holds on average. This is a
+  diagnostic using both exams. No timing,
+  dev or locked test. Prefix `d28nf`.
+  2026-12-30 Pacific.
