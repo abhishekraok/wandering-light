@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import random
 from dataclasses import dataclass, replace
+from functools import cache
 
 from wandering_light.stack_machine import Int, Lst, parse_stack
 from wandering_light.stack_pbe import BASIS
@@ -24,29 +25,38 @@ class Demonstration(Lesson):
     cost: int
 
 
+@cache
+def _panel(args):
+    """Stable input order for teaching and decoding stored demonstrations."""
+    seed = 894232
+    initial = _examples(args, _values())
+    seen = set(initial)
+    extra = [x for x in _examples(args, _values(seed), seed) if x not in seen]
+    return tuple(initial + extra), len(initial)
+
+
+def _answers(word, probe):
+    stacks, _ = _panel(word.args)
+    outputs = probe(word.body, list(stacks))
+    return [(i, y) for i, y in enumerate(outputs) if isinstance(y, (Int, Lst))]
+
+
+def _lesson(name, args, cost, answers, rng):
+    stacks, boundary = _panel(args)
+    pairs = tuple((stacks[i], y) for i, y in answers)
+    n = sum(i < boundary for i, _ in answers)
+    shown = tuple(rng.sample(range(n), min(8, n)))
+    return Demonstration(name, args, pairs, shown, cost)
+
+
 def demonstrate(missing, *, seed=40477):
     """Ask for successful calls on two panels. Reserve the second for checking."""
     probe = Probe()
     rng = random.Random(seed)
-    challenge_seed = 894232
-    training, checks = _values(), _values(challenge_seed)
     result = []
     for word in sorted(missing, key=lambda w: w.name):
-        initial = _examples(word.args, training)
-        seen = set(initial)
-        extra = [
-            x for x in _examples(word.args, checks, challenge_seed) if x not in seen
-        ]
-        stacks = initial + extra
-        outputs = probe(word.body, stacks)
-        pairs = tuple(
-            (x, y)
-            for x, y in zip(stacks, outputs, strict=True)
-            if isinstance(y, (Int, Lst))
-        )
-        n = sum(x in seen for x, _ in pairs)
-        shown = tuple(rng.sample(range(n), min(8, n)))
-        result.append(Demonstration(word.name, word.args, pairs, shown, word.cost))
+        answers = _answers(word, probe)
+        result.append(_lesson(word.name, word.args, word.cost, answers, rng))
     return result
 
 

@@ -1451,6 +1451,61 @@ on the original shown examples, both with the
 new calls and with their definitions substituted.
 A failed check leaves that program out of the fit.
 
+#### Keep learned prices without keeping practice tasks
+
+Use the [portable policy](../experiments/traced_fragments/portable.py)
+with a standard conditional model from
+[the one-pass learner](#run-the-one-pass-learner-on-training-tune).
+From the `wandering-light` root, with the same
+`$out` and a fresh destination file, try a
+machine with no increment operation.
+
+```bash
+systemd-run --user --scope -p MemoryMax=12G -p MemorySwapMax=0 -- uv run python - "$out" <<'PY'
+import sys
+from pathlib import Path
+from experiments.traced_fragments import policy, portable
+from experiments.traced_fragments.search import Solver
+from experiments.traced_fragments.words import vocabulary
+
+folder = Path(sys.argv[1])
+target = folder / "portable.npz"
+base = vocabulary(lift=True)
+portable.save(target, folder / "learner.npz", base)
+
+# From here on, only the file and the surviving operations are needed.
+available = [w for w in base if w.name != "inc"]
+menu, model, repairs = portable.restore(target, available, attempts=100_000)
+cost = policy.Policy(menu, model, strength=1, condition=True)
+solver = Solver(menu, lazy=True, cache_calls=True, delay_by_type=True)
+inputs, outputs = ("3", "-1", "6"), ("4", "0", "7")
+answer = solver.solve(inputs, outputs, costs=cost(inputs, outputs), attempts=100_000)
+print(answer["program"])
+PY
+```
+
+Give `save` the original base menu in fitted
+order. The file keeps price arrays, references
+to operations in invented functions and
+synthetic test answers. The default assumes
+some operations never appeared in training.
+It omits tests for operations tied at the
+minimum prior unless an active function uses
+them. Set `examples="all"` for a dense model
+or `"none"` to store only the policy.
+
+Use the same example generator and keep
+surviving names and semantics stable. To skip
+repair use `repair=False`. Each attempted
+replacement has its own budget. Check
+`repairs[name].word` for success. Missing
+dependencies remove a function from the
+returned menu and model together. Keep these
+in the returned order. Only the standard
+prices transfer. Train stopping or risk
+estimates separately. [The transfer study](../hypotheses/traced-recovering-operations.md#the-policy-and-tests-work-without-the-practice-archive)
+used uniform initial costs on both machines.
+
 #### Learn to combine two answers
 
 For a function of a list, can we combine its answers
