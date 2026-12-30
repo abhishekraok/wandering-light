@@ -2957,6 +2957,7 @@ for a historical replay.
 | [Diagnosing a change through callers](../hypotheses/traced-learning-from-caller-tests.md#a-good-fixed-order-recovers-every-changed-binding) | `d28pz-frozen.json`, `d28pz-results.json` | `d28pzgrid.py`, `d28pzdecision.py`, `d28pzscore.py` |
 | [Paying for shared answers](../hypotheses/traced-planning-shared-answers.md#buying-demonstrations-separately-erases-the-savings-on-every-machine) | `d28pw-frozen.json`, `d28pw-reference.json`, `d28pw-results.json` | `d28pwgrid.py`, `d28pwcell.py`, `d28pwserve.py`, `d28pwscore.py` |
 | [Searching for disagreement](../hypotheses/traced-search-for-disagreement.md#the-next-ordinary-candidate-offers-more-room-to-improve) | `d28px-frozen.json`, `d28px-results.json` | `d28pxgrid.py`, `d28pxcore.py`, `d28pxscore.py` |
+| [Learning from paid answers](../hypotheses/traced-planning-shared-answers.md#learning-on-the-first-batch-saves-cpu-on-numbers-and-fails-a-text-replay) | `d28py-frozen.json`, `d28py-reference.json`, `d28py-results.json` | `d28pygrid.py`, `d28pycell.py`, `d28pyserve.py`, `d28pyscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

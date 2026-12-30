@@ -338,3 +338,127 @@ original teacher, outside timing. See
 `launch/d28pwscore.py` under
 `checkpoints/learning-value-20261221/`.
 2026-12-30 Pacific.
+
+## Learning on the first batch saves CPU on numbers and fails a text replay
+
+![Paid CPU by horizon and exact agreement across streams](../reports/learning-value-20261221/learn-from-the-first-batch.png)
+
+**The demonstration cost is avoidable.** With
+only the answers to ordinary requests, joint
+reuse saved 21.45% CPU and 21.64% elapsed on
+the long numerical workload. It saved at
+least 21.11% on each clock in every rotation.
+All numerical outputs matched on all streams.
+The simpler ordered rule is competitive.
+It saved 20.84% and 20.86%. Planning missed
+the 2% target over that rule on both groups.
+
+| Method | Group | CPU 1× | CPU 4× | CPU 16× | Elapsed 16× | Calls saved at 16× | Worst exact |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Joint | Numbers | 113.60% | 84.98% | 78.55% | 78.36% | 28.20% | 100% |
+| Earlier | Numbers | 109.85% | 84.79% | 79.16% | 79.14% | 28.20% | 100% |
+| Screened | Numbers | 85.37% | 81.10% | 80.92% | 80.91% | 24.88% | 100% |
+| Code | Numbers | 42.11% | 40.56% | 41.87% | 41.84% | — | 100% |
+| Joint | Text | 210.75% | 113.82% | 88.69% | 88.29% | 24.88% | 97.22% |
+| Earlier | Text | 207.24% | 112.29% | 88.92% | 88.45% | 22.11% | 97.22% |
+| Screened | Text | 102.98% | 88.44% | 84.54% | 84.54% | 24.88% | 97.22% |
+| Code | Text | 67.90% | 66.95% | 63.31% | 63.33% | — | 100% |
+
+Times include fitting and delivery relative to
+direct evaluation, using median clocks on the
+primary stream. Worst exact is the smallest
+share of programs matching every result on
+any stream. All paid outputs on the timed
+stream passed independent checks. Code sharing
+saves internal steps. Adding learning to it
+never saved the required 5% on both clocks.
+The screened version saved 3.73% CPU and 3.25%
+elapsed over prefix sharing for numbers at 16×
+and cost extra time on text.
+
+**The risk in trusting accidental equivalence.**
+All learned text policies failed the same
+additional replay. The first batch supported
+predicting one result by squaring another.
+The parent computes the bit length of the
+squared byte length plus one. The target
+squares the bit length of the squared character
+length. Even with ASCII these disagree for a
+single character. The learner returned 4
+instead of 1. On that replay the error rate
+was only 0.0395% of outputs. That still rules
+out using this plan to replace calls. Agreement
+on streams of common and wider symbols within
+ASCII does not license extrapolation to Unicode.
+
+For the numerical learner the screened fit
+cut setup CPU from 0.039 s to 0.006 s and
+saved time even at the short horizon. The
+evidence is for these small Python inventories
+and batch workloads. No synthesis or stack
+speedup follows.
+
+Registered at `5b8ce42d`. See
+`checkpoints/learning-value-20261221/` for
+`d28py-frozen.json`, `d28py-reference.json`,
+`d28py-results.json`, `d28py-text-815219-checks.json`,
+`launch/d28pygrid.py`, `launch/d28pycell.py`,
+`launch/d28pyserve.py` and `launch/d28pyscore.py`.
+2026-12-30 Pacific.
+
+## Before challenging a shortcut with shorter inputs
+
+Can the system discover a false shortcut
+with a cheap intervention? The failed text
+replay suggested truncation. A competing
+explanation is simply buying more checks.
+Use **both** the later Python programs
+and the earlier independent inventory,
+restricting both to integer and string
+results. No code or path information in
+selection. No claims beyond those types.
+
+* Fit the screened joint rule from the
+  first ordinary batch. For each proposed
+  dependency check the original source and
+  target on a shared extra panel. Keep only
+  proposed edges that still agree on every
+  value with no missing result. Charge all
+  additional calls. Compare no panel,
+  drawing ordinary examples from a fresh
+  stream, and taking prefixes of the longest
+  examples of the first batch. For prefixes
+  cycle through lengths 1, 2, 4 and 8. Take
+  16 checks per procedure in both cases.
+  Compute the original full table for all
+  checks. Do not fit again after removal.
+* Use the same service distribution with
+  fresh seeds 819201 through 819216.
+  For every seed check agreement on a
+  fresh stream four times the size of
+  the former wide discovery workload.
+  Separately shift to a narrower first
+  batch of plain inputs with lengths
+  8 to 16 and the old small alphabet,
+  then the same varied workload. Exclude
+  exact duplicates of either synthetic
+  panel from the common scoring workload.
+  Record how much was excluded. Report exact plans,
+  erroneous outputs, and net calls
+  including all screening. Include
+  errors that arise only via a parent.
+* Predict truncation will beat random
+  checks on the shifted workloads. Require
+  exact agreement in both conditions on
+  the later inventories and net savings
+  of at least 15% on both groups to
+  time the rule. Require at least a
+  50% drop in failed plans against
+  random where errors occur to credit
+  the intervention. Evaluate the older
+  inventory separately to check how much
+  depends on the programs, including
+  refusal behavior. Fresh seeds test the
+  method on new inputs, not new machines.
+  No dev or test. Prefix `d28qa`.
+  2026-12-30 Pacific.
