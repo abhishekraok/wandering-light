@@ -1487,3 +1487,107 @@ a poor search order.
   translation or the shorter search also
   qualifies, test it too. No timing, dev or
   locked test. Prefix `d28nn`. 2026-12-30 Pacific.
+
+## The old policy predicts how to use an unfamiliar function
+
+![Predicting new calls without seeing their definitions](../reports/learning-value-20261221/when-to-call-an-unfamiliar-function.png)
+
+**Ask the old policy about the new function's
+examples.** Treat them as a problem. The old
+policy assigns a probability to each familiar
+action. Give the new call their average weight
+vector, weighted by those probabilities. This
+retained **94.14%** of the ranking advantage
+over chance from knowing the code. It took no
+search for an implementation.
+
+| Conditional price source | Same-type rank | 4+ rank | Top ten | Loss change |
+|---|---:|---:|---:|---:|
+| None | 50.00% | 50.00% | 10.42% | 0.00% |
+| Match the examples | 77.47% | 73.05% | 50.72% | −12.10% |
+| Explain within 2k attempts | 70.02% | 64.08% | 47.97% | −15.41% |
+| Explain within 25k attempts | 78.39% | 75.13% | 57.53% | −23.68% |
+| Average familiar actions | 80.74% | 77.99% | 57.62% | −20.67% |
+| Read actual code | 82.65% | 82.14% | 63.98% | −27.91% |
+| Shuffle the averages | 48.02% | 51.81% | 18.64% | −1.64% |
+| Shuffle 25k explanations | 48.62% | 47.71% | 18.76% | +6.93% |
+| Shuffle 2k explanations | 48.91% | 48.38% | 18.35% | +5.32% |
+
+* Same-type rank is the probability of
+  beating another new call with the same
+  input signature, splitting ties. Averaging
+  beat direct matching by 3.27 points
+  [+1.55, +5.02] and its shuffle by 32.72
+  [+29.03, +36.42]. The difference from true
+  code was −1.91 [−3.91, +0.04]. At 4+ the
+  gap from true code was −4.15 [−7.96, −0.35].
+  Intervals pair generating sources at 95%.
+  Loss is mean negative log probability among
+  new calls relative to no context.
+* Searching for a program at 25k beat direct
+  matching by 0.92 points [−2.20, +4.05].
+  The shorter search fell behind by 7.45.
+  Only averaging passed the live criterion.
+  The longer search did better on loss.
+  It explained 74.65% of functions. Of these,
+  86.05% matched the true primitive counts.
+  Across fresh successful calls 99.77% of
+  values agreed. At 2k those figures were
+  32.64%, 76.60% and 98.43%.
+* The provider and old policy learned from
+  the same practice sources. The provider
+  kept the code and counts. We predicted
+  use in its recoding of independent static
+  solutions. 24.26% of held-out requests
+  had a verified solution calling an invention.
+  Same-type comparisons covered 98.57% of
+  these call occurrences. Checked original
+  fits, exclusions, repeated labels, expanded
+  trees, demonstrations and inherited scores.
+  No solve-rate, timing, dev or locked test
+  claim.
+* Registered in `82aa300d`. See
+  `checkpoints/learning-value-20261221/` for
+  `d28nn-results.json`, `d28nn.log`,
+  `d28nn-0-fit.npz` and other folds,
+  `launch/d28nncore.py`, `launch/d28nngrid.py`,
+  `launch/d28lqcheck.py` and `launch/newcalls.py`.
+  2026-12-30 Pacific.
+
+## Before solving new requests with the averaged weights
+
+* Deploy [the predictor](#the-old-policy-predicts-how-to-use-an-unfamiliar-function)
+  at 100k and 200k attempts on the same
+  held-out training sources. Keep the original
+  displayed examples, search, prediction of
+  early exits, joins, indexed and affine
+  completions. Run the real new functions in
+  shuffled order. Only the provider needs the
+  implementation. The new weight estimator
+  sees the frozen base model and successful
+  examples. Verify every weight and independently
+  regrade.
+* Compare the old model alone with adding
+  the functions. Use no context, the averaged
+  weights, shuffled averages within signature,
+  matching examples and actual code. Give each
+  new call the ordinary initial price 13 as a
+  log score of −6.5 before normalizing with
+  the old ones. Also test using the ordinary
+  fixed price without normalizing the old
+  actions again. Report the original joint
+  training reference with its own word order.
+* Predict that averaging improves solves by
+  at least half a point on average versus no
+  context and beats shuffling and matching.
+  For timing require a positive paired 95%
+  lower bound over no context, a lead over
+  both other controls, fixed prices and the
+  old menu, no average loss at 4+ versus no
+  context, under half a point more wrong and
+  at most 5% more VM executions. Separate
+  wins using new functions and whether they
+  appear inside a larger solution. This
+  compares attempts. No timing, dev or
+  locked test. Prefix `d28no`.
+  2026-12-30 Pacific.
