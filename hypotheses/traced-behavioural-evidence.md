@@ -653,3 +653,89 @@ to a different solver on full questions?
   search. Do not treat a preference score as
   a solve gain. No dev or test. Prefix `d28hu`
   in the same directory. 2026-12-29 Pacific.
+
+## Hiding examples teaches a preference that loses on ordinary questions
+
+![Preference on hidden examples and ordinary questions](../reports/learning-value-20261221/learning-to-rank-from-subsets.png)
+
+Training only on the examples restored after
+search raises success on new exercises by
+**0.52 points [0.18, 0.88]**. Choosing between
+the original solver's answers instead loses
+**0.49 [−0.93, −0.09]** on excluded sources.
+First fit remains the default.
+
+| Rerank in replay | Hide one | Show half | Ordinary, excluded | Ordinary, tune |
+|---|---:|---:|---:|---:|
+| Keep first | 56.28% | 47.25% | 75.69% | 73.88% |
+| All features | 56.36% | 48.22% | 75.21% | 73.54% |
+| Remove order and prices | 56.23% | 48.05% | 75.30% | 71.82% |
+| Operation names only | 56.11% | 47.54% | 73.02% | 70.45% |
+| Shape and support with order and prices | 56.28% | 47.42% | 75.50% | 73.88% |
+| Train on hiding one only | 56.28% | 47.86% | 75.55% | 74.91% |
+| Train on showing half only | 56.38% | 48.42% | 75.35% | 73.88% |
+| Randomize preferences | 55.38% | 43.79% | 72.58% | 69.42% |
+| Require a logit advantage of one | 56.26% | 47.61% | 75.74% | 73.88% |
+| Perfect choice | 57.87% | 54.68% | 79.44% | 78.35% |
+
+* Hiding one example produced a contrast
+  on 5.82% of practice searches. Showing half
+  produced one on 21.77%. All replayed on
+  the subset used for search. When two fits
+  differed in correctness the ranker favored
+  the right one 70.12% of the time on held-out
+  exercises. On ordinary excluded questions it
+  still preferred 64.93% of correct alternatives
+  but **rescued 0.24% and spoiled 0.73%** of
+  first answers. The first answer is a strong
+  competitor. On 4+ it fell from 60.96% to
+  60.53%. Restricting ordinary alternatives to
+  512 extra attempts gave 75.26% on excluded
+  sources and 73.88% on tune.
+* Labels for fitting were acquired by a fixed
+  solver. The ordinary archive used a learned
+  solver at a larger allowance with the entire
+  question. These differences are confounded.
+  No timing or dev case. Registration
+  `45578783`, `launch/d28humine.py`,
+  `launch/d28hufit.py`, `launch/d28huscore.py`,
+  `d28hu-mine.json`, `d28hu-frozen.json`
+  and `d28hu-results.json`. 2026-12-29 Pacific.
+
+## Before separating the change in search from the change in evidence
+
+Cross the two changes on excluded sources
+and on tune. Hold vocabulary, attempts,
+candidate limit and solver fixed. Freeze
+the previous judge, including the folds it
+used. No training from evaluation grades.
+
+* Use the exact practice solver with full
+  questions at 10k, and compare it to full
+  questions with learned prices only, from
+  the [one-pass models](traced-revising-practice.md).
+  Apply those prices by operation name on the
+  same fixed vocabulary, without learned
+  functions. Fit prices only outside the
+  source fold and outside tune. Use the
+  displayed subset for all price inputs.
+* On excluded sources also replay the half
+  exercises with and without learned prices.
+  Check the fixed cells against the previous
+  archive. Score ordinary answers with the
+  independent grader. Do not count a failed
+  search or an answerless question as a
+  preference. Keep all questions for solves.
+  Check mixed pair accuracy for simply
+  preferring earlier fits as a control.
+* Predict less gain under learned prices even
+  on the same exercise. If the full fixed
+  solver gains at least 0.50 points on both
+  splits, compare directly training action
+  prices with that gain. Require positive
+  change on 4+ and a positive lower bound
+  on excluded sources with learned prices to
+  pursue timing. If success depends on
+  hiding answers, seek a better source of
+  comparisons. No dev or test. Prefix
+  `d28hv`, same seed. 2026-12-29 Pacific.

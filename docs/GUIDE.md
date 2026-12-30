@@ -2028,6 +2028,7 @@ for a historical replay.
 | [Checking cycles beyond the training magnitudes](../hypotheses/traced-programming-state-transitions.md#longer-confirmation-loses-correct-programs) | `d28hr-frozen.json`, `d28hr-results.json`, `d28hr-witness.json` | `d28hrrules.py`, `d28hrfix.py`, `d28hrtrace.py` |
 | [Jump directly to unseen integer inputs](../hypotheses/traced-programming-state-transitions.md#direct-jumps-reproduce-the-learned-cycles) | `d28hs-results.json` | `d28hsreplay.py` |
 | [Sparse evidence for cycles](../hypotheses/traced-finding-an-output-transformation.md#sparse-examples-give-little-evidence-for-a-cycle) | `d28ht-frozen.json`, `d28ht-checked.json`, `d28ht-results.json` | `d28htunits.py`, `d28htfix.py`, `d28htscore.py` |
+| [Learn a preference by restoring examples](../hypotheses/traced-behavioural-evidence.md#hiding-examples-teaches-a-preference-that-loses-on-ordinary-questions) | `d28hu-mine.json`, `d28hu-frozen.json`, `d28hu-results.json` | `d28humine.py`, `d28hufit.py`, `d28huscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
