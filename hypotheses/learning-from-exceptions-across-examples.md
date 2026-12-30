@@ -106,3 +106,55 @@ See `checkpoints/learning-value-20261221/` for
 and `d28sqscore.log`. The final code is in
 `launch/d28sqdata.py`, `launch/d28sqrepeat.py`
 and `launch/d28sqscore.py`.
+
+## Before charging for depending on one example
+
+The observed changes could matter more for
+some operations than for others. Suppose a
+relation appears to favor an operation. Is
+that cheap price stable if we ignore a single
+example? Test if this sensitivity helps
+decide **which operations** to buy. The
+[previous stability penalty](traced-consistent-views.md)
+applied one covariance in training. Here
+each answer uses its own evidence, with
+the original trained model.
+
+* For each operation evaluate the learned
+  log probability on the whole question and
+  with each example omitted. Let v be the
+  [jackknife variance](https://www.math.ucdavis.edu/~saito/data/ONR15/thomson-chave_jackknifed-error.pdf#page=7)
+  of those log prices, the mean squared
+  deviation across the omissions multiplied
+  by the number of pairs minus one. Use
+  zero for a singleton. Treat this as a
+  sensitivity measure. Examples may be
+  dependent. It need not be calibrated.
+* As primary, subtract half of v capped
+  at a penalty of two from each full log
+  probability. This is the increase in log
+  expected work if inverse probability
+  measures work and log probability varies
+  normally, before capping and renormalizing.
+  Compare the opposite sign, a shuffled
+  penalty within arity and prior frequency
+  groups, the lowest log probability among
+  all views and the mean probability of the
+  omissions. Also try shrinking only the
+  conditional logit shift by 1/(1+v), or
+  by the same factor averaged under the
+  unmodified probabilities. Normalize, round
+  and charge reads as usual. All displayed
+  examples are still constraints.
+* Same practice folds, solver, averaging,
+  baselines and timing screen as above.
+  Compare broken successes with repairs,
+  separate from blanks. Check the variance
+  against direct deletions and measure
+  changes in prices. No refit for a change
+  in evidence within a question. For timing
+  require a lead over the shuffle and global
+  shrinkage too, preferring the primary
+  and then best mean qualifying gain.
+  No dev or test. Seed 941253. Prefix
+  `d28sr`. 2026-12-30 Pacific.
