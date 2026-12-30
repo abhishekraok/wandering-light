@@ -1690,3 +1690,69 @@ old actions displaced by these new calls?
   extra wrong. This diagnoses a model, without
   timing or dev or locked tests.
   Prefix `d28nq`. 2026-12-30 Pacific.
+
+## Before identifying an invention from somebody else's search
+
+In [the first comparison](#the-old-policy-predicts-how-to-use-an-unfamiliar-function)
+both learners saw the same successful requests.
+The [earlier merger](traced-merging-skills.md#pooling-knowledge-helps-existing-specialists)
+could compare expressions. Now separate their
+experience and hide the provider's definitions.
+Can the receiving learner recognize unfamiliar
+calls **as parts of its own past solutions**?
+
+* Use the same excluded generating sources
+  as independent evaluation. Give one of the
+  remaining folds to a provider and the other
+  to a receiver. Try both directions. Start
+  with the same verified first-pass search
+  at 100k. This search is independent per
+  request. Check identical paths where the
+  earlier archives overlap. Keep the receiver's
+  search history and the provider's functions
+  separate. No provider frequencies, bodies,
+  names, caller traces or requests in matching.
+  Reveal argument signatures, keep the ordinary
+  argument order and shuffle handles using
+  seed 368047 plus the fold identifiers.
+* The provider exports its usual induced
+  library up to size 96. The receiver collects
+  up to 384 templates from its own solutions
+  that could shorten a path. Rank first by
+  local support then by saved actions per use,
+  breaking ties by the expression. Include
+  templates seen once. Use the transfer panel
+  and [adaptive identification](../experiments/diagnostic_queries.py)
+  with no argument reversal. Try no checks,
+  two checks and full-panel lookup. When
+  assigning a local pattern, take the first
+  matching handle. Compare to matching the
+  true pattern, including when the local
+  catalogue cut it off. Measure panel cost
+  for external calls separately from local
+  observation, false acceptance versus the
+  panel and misses against exact syntax.
+* Recode the receiver's successful solutions
+  with each matching rule. Check how often
+  their labels agree with recoding by syntax,
+  especially on solutions that used a new
+  call. Also test every changed expression
+  on the original displayed inputs and the
+  receiver's independent grading inputs using
+  the real provider behind the handle. Missing
+  results remain incomplete. This tests the
+  consequences of mistaken identification.
+  Never use grades to change a binding.
+* Predict recovery of at least half of exact
+  uses on the receiver's solutions by two
+  checks, with at most 1% failures among
+  recoded solutions and less than 10% of the
+  full external queries. On independent scoring
+  sources check what fraction of syntactically
+  reusable calls could be charged to at least
+  one past receiver use. Require at least half
+  for a live transfer. Also report recovery by
+  the full panel, the local vocabulary alone
+  and a permutation of handles within type.
+  No timing or live search yet. No dev or
+  locked test. Prefix `d28nr`. 2026-12-30 Pacific.
