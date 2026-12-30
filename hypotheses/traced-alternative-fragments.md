@@ -411,3 +411,122 @@ that break a correct answer.
   then price the extra edits, probes, grading
   and fitting. No dev or locked test.
   Prefix `d28oq`. 2026-12-30 Pacific.
+
+## Seeing a disagreement still leaves the choice unresolved
+
+![Visibility of repairs and outcomes of the behavioral judges](../reports/learning-value-20261221/which-disagreements-could-repair-a-program.png)
+
+**Keep the first answer and stop extending
+this judge.** The new inputs revealed 74.19%
+of possible repairs by cheap substitution and
+81.58% of possible losses. Comparing how the
+two programs responded yielded 76.52%,
+−0.05 points [−0.34, +0.24] versus keeping
+the first, and −0.39 [−0.88, +0.10] versus
+using the edit and operation counts.
+
+| Choice within 32 substitution attempts | Solved | 4+ | Wrong | Repaired | Spoiled |
+|---|---:|---:|---:|---:|---:|
+| First answer | 76.57% | 63.06% | 17.97% | 0.00% | 0.00% |
+| Edit and counts | 76.91% | 63.06% | 17.63% | 0.78% | 0.44% |
+| Require a disagreement too | 76.77% | 62.92% | 17.78% | 0.49% | 0.29% |
+| Refit on disagreements | 76.67% | 63.20% | 17.88% | 0.15% | 0.05% |
+| Also compare output properties | 76.67% | 63.20% | 17.88% | 0.19% | 0.10% |
+| Behavior alone | 76.62% | 63.06% | 17.92% | 0.05% | 0.00% |
+| Edit, counts and behavior | 76.52% | 62.92% | 18.02% | 0.24% | 0.29% |
+| Randomize behavioral signs in practice | 76.72% | 63.06% | 17.83% | 0.24% | 0.10% |
+
+* Repairs and spoils are shares of all
+  requests. A perfect judge restricted to
+  visible disagreements could have repaired
+  1.12%. Using only the first four probes
+  exposed 54.84% of the possible repairs
+  and 55.26% of the possible losses. The
+  full model with this restriction tied the
+  first answer at 76.57%.
+* Allowing insertions gave 76.04% with
+  behavioral evidence. Increasing attempts
+  to 256 gave 76.38% with substitutions,
+  75.60% with all edits, −0.97 points
+  [−1.54, −0.44] against keeping the first.
+  These menus retain up to 16 fits per family.
+  The ceiling in the [earlier audit](#adding-a-missing-operation-exposes-more-possible-repairs)
+  also included later fits.
+* Changed integer leaves and list membership
+  or order, and exchanged one argument between
+  examples. Asked both programs the same
+  questions. Checked concrete replies on all
+  shown inputs. Refusals precluded switching
+  on new evidence. Confirmed feature sign
+  reversal, source separation, scorer reload,
+  eligibility of every selection and parity
+  with the earlier counts-only decisions.
+  Froze choices before joining replayed grades.
+  No deployment cost comparison, dev or test.
+* Registration `e1ace889`. Under
+  `checkpoints/learning-value-20261221/` see
+  `d28oq.log`, `d28oq-features.json`,
+  `d28oqfit.log`, `d28oq-decisions.json`,
+  `d28oqscore.log`, `d28oq-results.json`,
+  `launch/d28oqgrid.py`, `launch/d28oqcore.py`,
+  `launch/d28oqfit.py`, `launch/d28oqmodel.py`
+  and `launch/d28oqscore.py`. 2026-12-30 Pacific.
+
+## Before using a verified edit to teach the next search
+
+The [chooser](#seeing-a-disagreement-still-leaves-the-choice-unresolved)
+failed. During practice the solver can
+ask its verifier. If changing one call
+fixes a wrong answer, should the next
+search learn the whole solution, or focus
+on what changed?
+
+* Keep the same fixed-search 100k practice,
+  verified early exits, excluded source
+  folds, library and stopping rule as
+  [retrying on other examples](traced-teaching-with-fewer-examples.md#a-retry-pays-for-more-lessons-but-misses-on-long-programs).
+  Teach only from verified original answers
+  and the [practice edits](#a-judge-of-single-edits-barely-changes-the-solve-rate)
+  of wrong original answers. A failed
+  practice program already fits the shown
+  examples. Start with a substitution, then
+  unary insertion, binary insertion and
+  deletion. Take the first verified choice
+  in that order, with the same 256 attempts
+  and 16 fits per family. Preserve the
+  original problem as input to the learner.
+* Primary comparison teaches whole repaired
+  programs. Also try only the first 32
+  attempts per family, and using repairs
+  in library selection too. With the original
+  library, recode both paths and separately
+  teach only the positive difference in call
+  counts. Compare to the common counts alone
+  and to the whole computation obtained by
+  the [diverse retry](traced-teaching-with-fewer-examples.md#before-paying-for-a-second-exam-inside-one-practice-job).
+  Preserve absolute count weights, fit with
+  the ordinary PCG learner at penalty 16.
+  Measure overlap and gains from taking the
+  retry where editing fails. Recheck program
+  reconstruction and teacher grades.
+* Use combined search at 100k and 200k on
+  every excluded training fold. Reproduce the
+  first-answer and retry controls. Include
+  all questions. Pair by generating source,
+  averaging the limits. Compare changes in
+  solves, 4+ and wrong submissions, and the
+  amount of practice covered. The comparison
+  is about transfer at a fixed deployment
+  limit. It does not pay the practice or
+  verification bill yet.
+* Expect whole repairs to improve over ordinary
+  practice, especially for longer answers.
+  Advance a repair rule for paid comparison
+  for at least 0.50 points gained on average,
+  a positive 95% lower bound over ordinary,
+  positive 4+, no increase in wrong answers
+  and no loss at either limit. Require
+  improvement over retrying on other examples
+  before attributing value to the edit route.
+  No dev or locked test. Prefix `d28os`.
+  2026-12-30 Pacific.
