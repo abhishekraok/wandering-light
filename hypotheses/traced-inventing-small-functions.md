@@ -1033,3 +1033,51 @@ interesting result for longer programs.
   `d28pbscore.log`, `launch/d28pbgrid.py`,
   `launch/d28pbcell.sh`, `launch/d28pbscore.py`
   and `launch/d28oyfix.py`. 2026-12-30 Pacific.
+
+## Before asking which part of a changed expression transfers
+
+In [the intervention](#earlier-inventions-change-which-lessons-survive),
+the same successes expressed differently
+helped longer problems. A different answer
+can change both what becomes callable and
+how often each operation occurs in training.
+Which change carried the effect?
+
+* Keep the archived training complements and
+  their four students. Check the earlier
+  expression effect on a separate set of
+  generating sources, training tune. These
+  sources have been used in other studies,
+  but had no role in this intervention or
+  the fits. Check grouping against the corpus.
+  Do not use dev or test.
+* For each set of requests that were solved,
+  compare the two ways of expressing shared
+  successes as before. Freeze the learned
+  functions from each version, re-encode
+  either set of answers using either set of
+  functions, then relearn the prices. The
+  function effect includes its consequences
+  for how unchanged answers are encoded.
+  Holding functions fixed isolates the price
+  effect of the different training paths.
+  Verify reconstruction of the original
+  libraries, fits, paths and decisions.
+* Average the marginal changes over the other
+  factor and both sets of solved requests.
+  Require them to sum to the total expression
+  effect. Check both the original excluded
+  training sources and the separate tune
+  sources. Evaluate the same 100k and 200k
+  solver. Pair by generating source with all
+  limits and fits together. Independently
+  grade new deployments.
+* Expect a positive change on 4+ on tune and
+  a larger effect of changing the functions
+  than of changing only the prices. Require
+  a positive lower 95% bound on tune to claim
+  replication of the 4+ effect, and one on
+  the corresponding component to attribute
+  it. Also report overall and wrong answers.
+  Equal attempts, no timing claim. Prefix
+  `d28pg`. 2026-12-30 Pacific.
