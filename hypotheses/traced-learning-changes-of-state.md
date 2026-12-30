@@ -1563,3 +1563,44 @@ and 37.5% on stack.
   `d28og-results.json`, `d28og.log`,
   `launch/d28oggrid.py` and
   `launch/d28odcell.py`. 2026-12-30 Pacific.
+
+## Before attributing the extra cost of the public learner
+
+On Python numbers the [public learning plan](#replaying-the-reusable-prefix-learner)
+used 2.66% more CPU and 2.56% more elapsed
+than the research implementation, larger
+than the 0.34% and 0.28% control gaps. The
+stack run is still underway. Measure the
+parts that differ before changing code.
+
+* Use the same orders and ordinary alphabets,
+  recorded prefix replies and fresh teacher
+  calls to construct a replay. Freeze all
+  transcripts. Time fitting and testing with
+  the same replies in memory, separately
+  from using the installed rules on the rest
+  of the dense workload. Check selections,
+  queries, answers and refusals with the
+  preceding runs. Use CPU and monotonic elapsed
+  medians per order with balanced rotations,
+  changing direction on alternate orders.
+  Time an identical public control.
+* Include the research implementation, public
+  method and a different batch evaluator for
+  the same rules. On a known probe compute
+  only the final value. On a request dispatch
+  once on the operation and use scans. Keep
+  refusal on unseen items, including those
+  that could not change the answer. Keep
+  the incremental interface. Test each change
+  on its own stage.
+* Expect most of the excess cost to come
+  from serving. Choose a change only with 20%
+  savings on both clocks for that component
+  against both public controls across both
+  interpreters and a gain projected over 0.5%
+  of a full job on at least one. Otherwise
+  leave the module simple. This attribution
+  excludes actual teacher time, direct service
+  and setup. Validate any speed claim on the
+  whole job. Prefix `d28ok`. 2026-12-30 Pacific.
