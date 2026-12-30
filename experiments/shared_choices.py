@@ -9,8 +9,65 @@ a singleton is sound, but some globally impossible choices can remain.
 
 from collections import defaultdict
 from dataclasses import dataclass
+from heapq import heappop, heappush
 from itertools import combinations, product
-from math import prod
+from math import factorial, prod
+
+
+def _check_counts(counts):
+    if not counts or any(type(n) is not int or n < 1 for n in counts.values()):
+        raise ValueError("expected positive integer call counts")
+
+
+def lesson_order(profiles, options):
+    """Yield profile indices, trying the fewest remaining combinations first.
+
+    Supply {name: count} mappings and a function like Choices.options.
+    Update the learner between iterations. Options may only shrink. Each
+    profile is tried at most once. Skip it if all its names are now known.
+    Assume consistent answers. Skipped profiles are never validated.
+
+    A profile with n calls gets a score of n! times the product of the
+    remaining menu sizes at the n sites. This ignores types, repeated values
+    and the cost of different ways to connect the arguments. Input order
+    breaks ties.
+    """
+    profiles = list(profiles)
+    uses = defaultdict(set)
+    for j, counts in enumerate(profiles):
+        _check_counts(counts)
+        for name in counts:
+            uses[name].add(j)
+
+    sizes = {name: len(options(name)) for name in uses}
+    queue = []
+    pending = set(range(len(profiles)))
+
+    def update(indices):
+        for j in indices:
+            counts = profiles[j]
+            ways = prod(sizes[name] ** n for name, n in counts.items())
+            if ways == 1:
+                pending.remove(j)
+            else:
+                heappush(queue, (factorial(sum(counts.values())) * ways, j))
+
+    update(pending.copy())
+    while queue:
+        # Scores only decrease. A refreshed entry will always come before
+        # its stale predecessor. Entries for finished lessons can be ignored.
+        _, j = heappop(queue)
+        if j not in pending:
+            continue
+        pending.remove(j)
+        yield j
+        changed = set()
+        for name, old in sizes.items():
+            size = len(options(name))
+            if size != old:
+                sizes[name] = size
+                changed.update(uses[name])
+        update(changed & pending)
 
 
 class Call:
@@ -171,8 +228,7 @@ class Choices:
         As with observe_profile(), use short profiles and return the number of
         attempted applications. Exhausting the limit leaves all choices intact.
         """
-        if not counts or any(type(n) is not int or n < 1 for n in counts.values()):
-            raise ValueError("expected positive integer call counts")
+        _check_counts(counts)
         names, menus = [], []
         for name, count in counts.items():
             by_arity = defaultdict(list)

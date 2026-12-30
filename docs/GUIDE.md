@@ -1850,6 +1850,45 @@ apply. In particular, a timeout discards the
 entire observation. [Expensive early lessons](../hypotheses/traced-learning-from-call-counts.md#an-expensive-lesson-can-lower-total-work)
 can reduce work later on.
 
+#### Choose a lesson from current knowledge
+
+Use `lesson_order` with the current candidate
+sets. It yields an index, then checks for
+changes before choosing again. In this
+example the last lesson identifies `a`.
+The first then identifies `b`, so the learner
+can skip the middle one. Run from the
+`wandering-light` root.
+
+```bash
+uv run python - <<'PY'
+from operator import mul
+from experiments.shared_choices import Choices, lesson_order
+
+def step(x):
+    return x + 1
+
+arities = {step: 1, mul: 2}
+learner = Choices({"a": arities, "b": arities})
+profiles = [{"a": 1, "b": 1}, {"b": 2}, {"a": 1}]
+answers = [10, 27, 4]
+used = []
+for j in lesson_order(profiles, learner.options):
+    learner.observe_counts(profiles[j], [3], answers[j], arities=arities)
+    used.append(j)
+assert used == [2, 0]
+assert learner.resolved() == {"a": step, "b": mul}
+PY
+```
+
+The score multiplies the possible call orders
+by the number of candidate assignments, counting
+each occurrence separately. Smaller comes first.
+Ties follow the input order. Use consistent
+observations since skipped lessons cannot
+detect contradictions. See [the comparison on
+two machines](../hypotheses/traced-where-to-spend-the-first-compute.md#the-fewest-remaining-combinations-first).
+
 #### Resume the traced learning experiments
 
 The [future work list](STATUS.md#future-work) links the predictions
@@ -2260,6 +2299,7 @@ for a historical replay.
 | [Vary the uncertainty passed to later searches](../hypotheses/traced-where-to-spend-the-first-compute.md#uncertain-answers-carry-much-of-the-benefit) | `d28jy-results.json` | `d28jylearn.py`, `d28jyscore.py` |
 | [Transfer to unary Python functions](../hypotheses/traced-where-to-spend-the-first-compute.md#early-spending-transfers-to-python-with-a-smaller-role-for-ambiguity) | `d28jz-results.json` | `d28jzteach.py`, `d28jzlearn.py`, `d28jzscore.py` |
 | [Choose lessons by remaining combinations](../hypotheses/traced-where-to-spend-the-first-compute.md#the-fewest-remaining-combinations-first) | `d28ka-results.json` | `d28kacurriculum.py`, `d28kalearn.py`, `d28kascore.py` |
+| [Use a partial dictionary to teach synthesis](../hypotheses/traced-where-to-spend-the-first-compute.md#choosing-lessons-improves-synthesis-under-a-discovery-limit) | `d28kb-bills.json`, `d28kb-results.json` | `d28kbteach.py`, `d28kbmatched.py`, `d28kblearn.py`, `d28kbgrid.py`, `d28kbscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

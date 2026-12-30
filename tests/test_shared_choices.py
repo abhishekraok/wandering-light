@@ -1,9 +1,10 @@
 from itertools import product
+from math import factorial, prod
 from operator import add, and_, mul, neg, pos, sub, xor
 
 import pytest
 
-from experiments.shared_choices import Call, Choices
+from experiments.shared_choices import Call, Choices, lesson_order
 
 
 def up(x):
@@ -260,3 +261,44 @@ def test_count_limits_and_invalid_profiles_leave_choices_unchanged():
     assert model.options("f") == arities.keys()
     assert model.observe_counts({"f": 1}, [], True, arities=arities) == 1
     assert model.resolved() == {"f": yes}
+
+
+def test_order_updates_after_a_lesson_and_skips_known_profiles():
+    arities = {up: 1, mul: 2}
+    learner = Choices({"a": arities, "b": arities})
+    profiles = [{"a": 1, "b": 1}, {"b": 2}, {"a": 1}]
+    answers = [10, 27, 4]
+    used = []
+    for j in lesson_order(profiles, learner.options):
+        learner.observe_counts(profiles[j], [3], answers[j], arities=arities)
+        used.append(j)
+    assert used == [2, 0]
+    assert learner.resolved() == {"a": up, "b": mul}
+
+
+def test_order_matches_rescoring_pending_lessons_even_for_nonlocal_changes():
+    profiles = [{"b": 2}, {"a": 2}, {"a": 1, "b": 1}] + [
+        {"a": a, "b": b, "c": c} for a, b, c in product(range(1, 4), repeat=3)
+    ]
+    sizes = {"a": 16, "b": 5, "c": 8}
+
+    def rank(j):
+        counts = profiles[j]
+        return factorial(sum(counts.values())) * prod(
+            sizes[k] ** n for k, n in counts.items()
+        )
+
+    pending = list(range(len(profiles)))
+    for i, j in enumerate(lesson_order(profiles, lambda k: range(sizes[k]))):
+        pending = [k for k in pending if any(sizes[x] > 1 for x in profiles[k])]
+        assert j == min(pending, key=rank)
+        pending.remove(j)
+        if i == 0:
+            sizes["c"] = 1
+        if i == 2:
+            sizes["a"] = 2
+            sizes["b"] = 1
+    assert not pending
+    assert not list(lesson_order([], sizes.get))
+    with pytest.raises(ValueError):
+        list(lesson_order([{"a": 0}], sizes.get))

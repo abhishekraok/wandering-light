@@ -450,3 +450,100 @@ or price fitting.
   spending all costs on longer fixed search.
   No dev or locked test. Prefix `d28kb`.
   2026-12-29 Pacific.
+
+## Choosing lessons improves synthesis under a discovery limit
+
+![New synthesis from a limited discovery phase](../reports/learning-value-20261221/synthesis-after-early-lessons.png)
+
+**Picking the fewest combinations first
+raised solves from 65.55% to 74.14% with
+10% of the application pool for discovery**
+on excluded training sources.
+The source-paired gain was 8.58 percentage
+points [7.14, 10.08] and 13.10 points
+[10.47, 15.82] at 4+. Both learners saw only
+opaque counts and visible examples. Neither
+received signatures, wiring or single-call
+lessons. At deployment they had no profiles
+and the same 100k search limit.
+
+* In the fresh tie order the new rule
+  identified 68.48% of excluded calls and
+  solved 72.87% versus 64.83% in length
+  order. It identified 86.11% and solved
+  74.56% across the earlier tie orders.
+  The 10% cutoff is sensitive to ties.
+* Raising the limit to 20% in the original
+  order gave 75.06% versus 72.63% in length
+  order, +2.44 points [1.46, 3.47].
+  The new rule spent just 12.03% of the
+  pool on discovery, then another 8.51%
+  of that size on reconnecting programs.
+  Recovery reached 95.05% of excluded
+  calls. It reconstructed 95.26% of eligible
+  programs and gave 18.27% wrong answers
+  on new synthesis.
+* With original names and wiring on the
+  same eligible programs, solves reached
+  75.16%. The difference for the new rule
+  was −0.10 points [−0.82, 0.63]. It used
+  3.82% more CPU and 9.25% more elapsed.
+  Including simple lessons gave 75.01%
+  from the earlier counts learner and
+  75.74% from the original programs.
+* At 10% even fixed search at 69.80%
+  beat the poorly informed length learner.
+  The new order also used 23.83% less
+  CPU and 19.38% less elapsed end to end
+  than that learner. Timings are descriptive.
+  Replayed dictionaries against earlier
+  prefixes where available. Checked all
+  trained models and regraded independently.
+  Averaged across tie orders before pairing
+  by source. 95% intervals.
+* Registration `ee1c39b8`. See
+  `d28kb-bills.json`, `d28kb-results.json`,
+  `launch/d28kbteach.py`, `launch/d28kbmatched.py`,
+  `launch/d28kblearn.py`, `launch/d28kbgrid.py`,
+  `launch/d28kbscore.py`, `d28kb.log` and
+  `d28kbscore.log` in the same directory.
+  2026-12-29 Pacific.
+
+## Before paying for discovery and reconstruction
+
+Is there still a gain if the learner gets no
+signatures or simple examples and fixed search
+can spend the entire training budget? Move the
+simpler ordering into the standalone Python
+learner. Use the public ordering with the
+native evaluator for the stack. Check it on
+the previous Python tasks too.
+
+* Freeze the 20% discovery allowance and
+  1k applications per profile for recovering
+  connections. Repeat with the original
+  order and the fresh tie seed 894193.
+  Train only on the multi-call profiles.
+  Charge all practice, including tasks later
+  dropped, all observation generation,
+  inference, compression, fitting and search
+  with grading. Reuse the repeated measured
+  practice. Refit and deploy with 100k
+  attempts, rotating with fixed search and
+  the learner with the original programs.
+* Begin fixed search at 650k, then 700k,
+  750k, 800k, 900k, 1M and double until it
+  covers both orders of the counts learner.
+  If 650k covers by over 10% on both clocks
+  also check 600k. Take the smallest covering
+  limit tested. Use medians of summed costs
+  and freeze the limit before grades. Check
+  identical models and all independent grades.
+* Seek at least half a point over fixed search
+  for the original order with a positive
+  paired lower bound and no loss on 4+.
+  Expect the fresh tie order to stay within
+  half a point. Keep the original program
+  learner as the reference when the paths
+  are available. Reused training exclusions
+  only. Prefix `d28kc`. 2026-12-29 Pacific.
