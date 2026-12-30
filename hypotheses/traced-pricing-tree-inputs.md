@@ -163,3 +163,85 @@ limits. Removing it entirely missed the screen.
   the covering limit to advance to training tune.
   Prefer the half charge if both pass. No dev
   or test. Prefix `d28rb`. 2026-12-30 Pacific.
+
+## Both price rules fit on median time
+
+![Comparing input prices at measured cost](../reports/learning-value-20261221/charging-for-input-pricing.png)
+
+**Advance the half charge first.** On excluded
+training sources at 10k it gained 0.73 points
+[0.15, 1.32] overall and 1.69 [0.56, 2.89] at
+4+. It used less CPU and elapsed in every order.
+The learned surcharge met the advance criterion
+on medians with +0.63 points [0.10, 1.19] and
++0.98 [0.00, 2.10] respectively. These repeat
+the earlier decisions on the same problems.
+
+| Price | Limit | Solve | 4+ | Wrong | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| Ordinary | 8k | 71.75% | 53.23% | 15.73% | 97.23% | 98.30% |
+| Ordinary | 9k | 71.94% | 53.37% | 15.83% | 99.28% | 99.77% |
+| Ordinary | 9.5k | 71.99% | 53.51% | 15.93% | 99.01% | 99.34% |
+| Ordinary | 10k | 72.04% | 53.51% | 16.07% | 100.00% | 100.00% |
+| Half charge | 10k | 72.77% | 55.20% | 16.07% | 99.15% | 99.09% |
+| Learned surcharge | 10k | 72.67% | 54.49% | 15.88% | 99.83% | 99.86% |
+
+* Whole jobs relative to ordinary 10k including
+  practice, fitting, deployment and verification.
+  The shared ordinary fit was used directly for
+  the half charge. The surcharge got a separate
+  fit measuring input reads from the node counts.
+  Across rotations, half charge CPU savings ranged
+  from 0.10% to 1.47%, elapsed from 0.30% to
+  0.97%. The surcharge ranged from 0.17% CPU
+  saved to 0.27% extra and 0.45% elapsed saved
+  to 0.06% extra. Avoid claims of a speedup.
+* Ordinary 9k cost more than 9.5k. Using the
+  registered clock rule the half charge gained
+  0.83 points [0.25, 1.41] over the first covering
+  limit of 9k and 1.02 [0.40, 1.66] over the
+  affordable 8k. The surcharge gained 0.68 [0.15,
+  1.25] over the affordable 9.5k. Ordinary
+  10k is the strongest covering control for both.
+* Checked training, read frequency, prices,
+  stopping decisions, charges and independent
+  grades. Registered in `a0b2d5ce`. See
+  `d28rb-training.json`, `d28rb-frozen.json`,
+  `d28rb-results.json`, `launch/d28rbfit.py`,
+  `launch/d28rbentry.py`, `launch/d28rbcell.sh`,
+  `launch/d28rbgrid.py`, `launch/d28rbscore.py`
+  and `launch/plot-charging-for-input-pricing.py`.
+  2026-12-30 Pacific.
+
+## Before repeating on training tune
+
+* Freeze the half charge as primary. Repeat with
+  the learned surcharge as a separate comparison.
+  Use the standard training tune, excluding its
+  requests from practice and fitting. Confirm that
+  parents are disjoint. Train on all remaining
+  practice with the same 20k procedure. Check
+  agreement with the earlier fit before comparing
+  deployments at 10k and 50k. Also try full 100k
+  practice at the current 175k short deployment
+  limit to see whether the effect persists at
+  greater depth. Keep the combined solver fixed.
+* Expect more solves at 10k, especially on 4+.
+  The differences at longer limits may vanish.
+  Rotate fresh processes for estimates of median
+  CPU and elapsed, pairing practice within each
+  comparison. Check repeat agreement, actual read
+  frequency, stopping decisions and grades. Give
+  paired intervals by parent. Report same-cap
+  costs here. Use a new comparison by both clocks
+  on dev if warranted.
+* For either the short practice at 10k or the full
+  practice at 175k, proceed to a frozen comparison
+  on reused dev for a positive solve change and
+  no 4+ loss at that setting. Prefer the half charge
+  if both rules pass a given test. Do not select
+  on the intermediate 50k check. Dev comparisons
+  must give the cheaper method extra search where
+  possible and pay for all learning and grading.
+  No dev or test here. Prefix `d28rc`.
+  2026-12-30 Pacific.
