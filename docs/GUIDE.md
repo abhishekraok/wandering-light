@@ -516,6 +516,48 @@ each tree using the target library and returns log attempts, floored at zero.
 Use the [estimates for coarse comparisons](../hypotheses/traced-predicting-search-changes.md#reprice-the-computation-when-the-language-changes).
 They cannot tell which unsolved requests will become solvable.
 
+#### Compare solvers with a partial rerun
+
+If you have already graded other solvers on the same requests,
+[use their errors to choose what to repeat](../hypotheses/learning-which-searches-to-repeat.md).
+Run from the `wandering-light` root.
+
+```bash
+uv run python - <<'PY'
+import numpy as np
+from experiments.search_evaluation import sample
+
+# Toy histories with one request per row and one old solver per column.
+old = np.tile([[1, 1, 1], [1, 0, 0], [0, 1, 0], [0, 0, 0]], (50, 1))
+work = np.tile([[1, 1, 2], [5, 4, 6], [9, 7, 7], [9, 9, 9]], (50, 1))
+draw = sample(old, work, 0.20, rng=np.random.default_rng(0))
+
+# In a live comparison, run both solvers on draw.indices in this order.
+i = draw.indices
+grades = np.column_stack((i % 4 < 2, (i % 4 == 0) | (i % 3 == 0)))
+a, b = draw.estimate(grades)
+print(f"Estimated solve rates {a:.2%} and {b:.2%}")
+print(f"Estimated change {(b - a) * 100:+.2f} percentage points")
+PY
+```
+
+Use binary grades and nonnegative costs such as executions.
+Keep each row aligned with the same request. The sampler
+predicts where solvers will disagree and pairs requests of
+similar cost. Set `uniform=True` for the same ordering with
+constant probabilities. The target caps expected requests
+and predicted work. Actual work and runtime can exceed it.
+
+Freeze the new policies before drawing. Give them the same
+subset, with fresh evaluations for every selected request.
+The [estimator](../experiments/search_evaluation.py) adds
+the mean of the old predictions and a weighted correction
+from observed errors. The shared prediction cancels for
+a difference. The result is unbiased over draws on this
+fixed set and can exceed the usual percentage range.
+Clipping, stopping early or choosing a winner from these
+results can introduce bias. Confirm choices separately.
+
 #### Limit the callable library after training
 
 To [train with all labels and call only the top half](../hypotheses/traced-training-with-extra-functions.md#half-the-calls-and-all-the-training-labels-pass-the-screen),
@@ -3064,6 +3106,7 @@ for a historical replay.
 | [Choose searches to repeat](../hypotheses/learning-which-searches-to-repeat.md#old-grades-and-execution-counts-suffice-for-active-evaluation) | `d28sc-results.json` | `d28sclib.py`, `d28scgrid.py`, `d28scscore.py` |
 | [Sampling on typed chains](../hypotheses/learning-which-searches-to-repeat.md#the-selection-rule-transfers-to-typed-chains) | `d28sd-results.json` | `d28sdgrid.py`, `d28sdvariance.py`, `d28sdfix.py` |
 | [Balancing the cost of comparisons](../hypotheses/learning-which-searches-to-repeat.md#ordering-by-past-work-stabilizes-actual-work) | `d28se-results.json` | `d28segrid.py`, `d28sepivot.py` |
+| [Live cost of comparing policies](../hypotheses/learning-which-searches-to-repeat.md#comparing-new-solvers-costs-less-for-the-precision) | `d28sf-frozen.json`, `d28sf-results.json` | `d28sfgrid.py`, `d28sffix.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

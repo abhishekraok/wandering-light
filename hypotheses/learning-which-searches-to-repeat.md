@@ -411,3 +411,61 @@ screen. This tests runtime on the same data.
   acquiring the data or making new models.
   The solve rate stays fixed. No tune, dev
   or test. Prefix `d28sf`. 2026-12-30 Pacific.
+
+## Comparing new solvers costs less for the precision
+
+![Measuring the cost of a new comparison](../reports/learning-value-20261221/cost-of-comparing-solvers.png)
+
+**Use the [sampling rule](../docs/GUIDE.md#compare-solvers-with-a-partial-rerun)
+for an initial comparison when relevant
+search history exists.** The 20% learned
+plan gave 29.41% less variance in paired
+solve differences than uniform at 22.5%,
+the first target covering both median costs.
+CPU was 2.89% lower and elapsed was 2.43%
+lower. In same-seed repeats the savings
+ranged from 1.66% to 5.00% on CPU and
+1.16% to 4.50% on elapsed.
+
+| Relative to ordered uniform at | Paired variance | Pooling prices | Weighting lessons | Regularization | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| 20% | −38.91% | −29.62% | −28.20% | −77.99% | +9.00% | +9.45% |
+| 22.5% | −29.41% | −19.46% | −15.81% | −74.86% | −2.89% | −2.43% |
+| 25% | −19.92% | −8.07% | −5.31% | −71.31% | −11.04% | −10.79% |
+
+* At the same request target the learned
+  plan used 21.37% of attempts vs 20.09%,
+  even though executions came close at
+  19.94% vs 19.76%. Measure runtime before
+  choosing a workload. Planning used 0.06%
+  of the learned job's CPU. CPU and elapsed
+  include starting workers, communication,
+  sampling, pricing, fresh searches, grading
+  and estimation. They exclude collecting
+  histories, fitting candidates, loading and
+  logging. The actual timing panel had mean
+  absolute error 0.43 percentage points on
+  pair differences vs 0.56 for uniform at
+  22.5%. Use the exact variance above for
+  comparing precision across possible draws.
+* The exact pooled standard deviation fell
+  from 0.699 to 0.587 percentage points.
+  A small apparent improvement in solves
+  still needs confirmation. The estimand
+  is the difference on a fixed panel at a
+  fixed 50k search limit. Using a selected
+  winner as the next baseline on the same
+  draw can introduce bias. Repeated comparisons
+  also do not provide new source groups.
+* The [public NumPy implementation](../experiments/search_evaluation.py)
+  (`52226e10`) matched every frozen probability
+  on both machines. All timed programs, grades,
+  attempts and execution counts matched the
+  stack archive. The first audit stopped at
+  a missing digest import. Fixed it and audited
+  the same jobs. No tune, dev or test.
+* Registration `774e4da8`. See `d28sf-frozen.json`,
+  `d28sf-results.json`, `launch/d28sfgrid.py`,
+  `launch/d28sffix.py` and
+  `launch/plot-cost-of-comparing-solvers.py`.
+  2026-12-30 Pacific.

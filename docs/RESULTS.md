@@ -115,6 +115,30 @@ That difference is uncertain. Keeping the
 original practice programs gave 75.74%
 and cost less. [Try the first inference step](GUIDE.md#identify-operations-from-batch-totals).
 
+## Learning which searches to repeat
+
+**Once other solvers have run, a more precise
+comparison can cost less.** Predict where new
+solvers will disagree from the errors made
+when one old solver predicts another. Sample
+more of these requests together, then correct
+the estimate of the solve difference for the
+unequal inclusion probabilities. Pairing by
+old work keeps the cost steadier.
+
+On excluded training sources of `stack_pbe_traced_v1`
+at 50k attempts this gave [29.41% less variance
+in solve differences](../hypotheses/learning-which-searches-to-repeat.md#comparing-new-solvers-costs-less-for-the-precision)
+than ordered uniform sampling. CPU fell 2.89% and
+elapsed fell 2.43%, including fresh search and
+grading. At the same request target the learned
+method cost more. We compared 20% against 22.5%
+to cover both clocks. The earlier results and
+candidate models were in memory. The precision
+gain [also held for typed chains](../hypotheses/learning-which-searches-to-repeat.md#ordering-by-past-work-stabilizes-actual-work)
+at matched request targets. [Use for screening](GUIDE.md#compare-solvers-with-a-partial-rerun).
+The solve rates themselves are unchanged.
+
 ## Predicting the next answers as a form of memory
 
 On list procedures collected from ungraded search,
