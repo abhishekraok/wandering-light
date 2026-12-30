@@ -3107,6 +3107,7 @@ for a historical replay.
 | [Sampling on typed chains](../hypotheses/learning-which-searches-to-repeat.md#the-selection-rule-transfers-to-typed-chains) | `d28sd-results.json` | `d28sdgrid.py`, `d28sdvariance.py`, `d28sdfix.py` |
 | [Balancing the cost of comparisons](../hypotheses/learning-which-searches-to-repeat.md#ordering-by-past-work-stabilizes-actual-work) | `d28se-results.json` | `d28segrid.py`, `d28sepivot.py` |
 | [Live cost of comparing policies](../hypotheses/learning-which-searches-to-repeat.md#comparing-new-solvers-costs-less-for-the-precision) | `d28sf-frozen.json`, `d28sf-results.json` | `d28sfgrid.py`, `d28sffix.py` |
+| [Choosing a challenger](../hypotheses/learning-which-answer-to-challenge.md#repricing-the-first-answer-finds-cheaper-disagreements) | `d28sg-frozen.json`, `d28sg-results.json` | `d28sggrid.py`, `d28sgfix.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
