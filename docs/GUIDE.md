@@ -3026,6 +3026,7 @@ for a historical replay.
 | [The reusable typed solver](../hypotheses/traced-preserving-distinctions.md#the-public-solver-preserves-every-search-decision) | `d28qp-frozen.json`, `d28qp-results.json` | `d28qporiginal.py`, `d28qpentry.py`, `d28qpgrid.py`, `d28qpscore.py` |
 | [Dropping arguments after a blank](../hypotheses/traced-choosing-arguments.md#easier-questions-help-more-after-a-short-search-misses) | `d28qq-frozen.json`, `d28qq-results.json` | `d28qqcore.py`, `variable_fit.py`, `d28qqgrid.py`, `d28qqscore.py` |
 | [With backward search](../hypotheses/traced-choosing-arguments.md#backward-search-leaves-few-blanks-for-smaller-problems) | `d28qr-frozen.json`, `d28qr-results.json` | `d28qrgrid.py`, `d28qrscore.py` |
+| [Replacing answers after dropping inputs](../hypotheses/traced-choosing-arguments.md#the-right-replacement-often-reads-entirely-different-inputs) | `d28qs-frozen.json`, `d28qs-results.json` | `d28qsgrid.py`, `d28qsscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

@@ -218,3 +218,46 @@ read set entirely, or do the same work differently.
   points overall. Otherwise move on. All
   proposals paid in the preceding table, no new
   search. Prefix `d28qs`. 2026-12-30 Pacific.
+
+## The right replacement often reads entirely different inputs
+
+![Changes to the inputs read by a replacement](../reports/learning-value-20261221/which-arguments-change-in-a-repair.png)
+
+**Keep the direct program.** Choosing a cheaper
+answer under the original prices added 0.05
+points [−0.15, 0.25] and 0.10 [−0.10, 0.29].
+At 50k it corrected 0.15% of requests and spoiled
+0.05%. The cost of generating every view already
+makes this an unattractive trade.
+
+| Choose by | 10k | 4+ | 50k | 4+ |
+|---|---:|---:|---:|---:|
+| Keep direct | 72.04% | 53.51% | 75.11% | 59.41% |
+| Original prices | 72.09% | 53.65% | 75.21% | 59.69% |
+| Restricted to reads | 72.09% | 53.51% | 75.11% | 59.41% |
+| Unconditional prices | 71.99% | 53.51% | 75.01% | 59.55% |
+| Original plus read likelihood | 71.89% | 53.37% | 74.96% | 59.41% |
+| Restricted plus read likelihood | 71.89% | 53.51% | 74.91% | 59.41% |
+| Existing early error predictor | 71.12% | 52.67% | 73.65% | 58.01% |
+
+* At either limit, ordinary traces allowed a
+  correction on 1.56% of all requests. Only
+  0.49% admitted one with strictly fewer of
+  the original input reads. A disjoint set
+  of reads could correct 0.78%. At 50k those
+  alternatives also risked breaking 5.50%.
+  The only relation with a positive balance
+  in the worst case kept the same inputs,
+  with at most 0.19% repairable. Stop here.
+* Reused the combined solver's projections.
+  Excluded special final formulas and indexed
+  calls from replacement, and kept the
+  action prior if no inputs were read. Ties
+  preferred the original. Resampled by source
+  and replayed the submitted answers after
+  ranking. No extra search, dev or test.
+  Registered in `7415ffb1`. See
+  `d28qs-frozen.json`, `d28qs-results.json`,
+  `launch/d28qsgrid.py`, `launch/d28qsscore.py`
+  and `launch/plot-which-arguments-change-in-a-repair.py`.
+  2026-12-30 Pacific.
