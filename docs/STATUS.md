@@ -192,6 +192,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Correcting only price lessons](../hypotheses/traced-teaching-with-fewer-examples.md#correcting-failed-answers-for-prices-alone-misses-the-target) changed practice verification from 67.36% to 73.45% and tied average tune solves at 76.46%. Retrying blanks added nothing.
 * [Adding deep price lessons](../hypotheses/traced-teaching-with-fewer-examples.md#the-price-gain-comes-from-adding-lessons-and-changing-paths) improved tune from 77.15% to 78.18%. Keeping old successes mattered. This paid for both teachers.
 * [Short retries inside practice](../hypotheses/traced-teaching-with-fewer-examples.md#a-short-retry-adds-useful-lessons-inside-the-original-attempt-limit) raised average tune from 77.15% to 78.01%, adding 1.20% practice executions. The lower bound touches zero.
+* [New views of the same verified solution](../hypotheses/traced-consistent-views.md#a-new-view-of-a-verified-solution-misses-the-solve-threshold) reached 77.32% versus 77.15% on tune. Keep the original view. Extra practice pairs appear more useful for finding another solution.
 * [Paying once for unfamiliar calls](../hypotheses/traced-nested-languages.md#a-shared-charge-rarely-gets-shared) lowered tune solves from 77.32% to 75.26%. Only 0.93% of correct direct forward answers at ordinary prices would qualify for a discount.
 
 </details>

@@ -146,3 +146,52 @@ and programs from the same search?
   and matches or beats it, prefer the simpler
   replacement. No timing, dev or locked test.
   Prefix `d28nj`. 2026-12-30 Pacific.
+
+## A new view of a verified solution misses the solve threshold
+
+![New examples of the same program](../reports/learning-value-20261221/new-views-of-a-verified-program.png)
+
+**Keep the original request.** Splitting the
+weight of a verified path between its original
+and fresh examples gained 0.17 points on tune
+[−1.37, +1.77]. It beat both controls in the
+mean but missed the half point for a timed
+comparison. Replacing the original altogether
+fared worse.
+
+| Price fit | Solved at 100k | At 200k | Mean | Mean 4+ | Wrong | Calls vs original | Loss vs original |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Original | 76.98% | 77.32% | 77.15% | 68.58% | 17.87% | 0.00% | 0.00% |
+| Original and new | 76.98% | 77.66% | 77.32% | 69.03% | 17.53% | −1.04% | +0.80% |
+| New only | 76.63% | 76.98% | 76.80% | 68.58% | 17.87% | +0.70% | +7.69% |
+| All pairs in one view | 76.29% | 76.63% | 76.46% | 68.58% | 18.21% | −0.49% | +4.82% |
+| Original and resampled original | 76.63% | 77.32% | 76.98% | 69.03% | 17.87% | +5.66% | +0.16% |
+| Original and shuffled new | 76.29% | 76.98% | 76.63% | 66.81% | 17.87% | +4.28% | +14.10% |
+
+* New views drew uniformly without replacement
+  from all previously checked training pairs at
+  the displayed width. Shuffling assigned each
+  path another task's new view. Calls are VM
+  executions in deployment. For the split fit,
+  4+ changed by +0.44 points [−1.22, +2.73]
+  and wrong by −0.34 [−1.96, +1.23]. Intervals
+  pair generating sources at 95%.
+* Loss measures mean negative log probability
+  of priced calls from the original 200k
+  solutions. These labels are chosen by the
+  original policy. 97.78% of its successes
+  had a priced call. Copy and special completion
+  markers were outside the price fit. No
+  variant improved this diagnostic.
+* Checked eligibility, verified paths, priors,
+  standardization, target weight, fitted models,
+  stopping decisions and grades. Used the same
+  original displayed examples on every tune
+  run. No timing, dev or locked test.
+  Registered in `afbaa49c`. See
+  `checkpoints/learning-value-20261221/` for
+  `d28nj-results.json`, `d28nj.log`,
+  `d28na-cells.json`, `launch/d28njgrid.py`,
+  `launch/d28navgrid.py`, `launch/d28naread.py`,
+  `launch/d28negrid.py` and `launch/d28auopt.py`.
+  2026-12-30 Pacific.
