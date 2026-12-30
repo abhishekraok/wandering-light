@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 
 from experiments.search_prices import prices
-from experiments.traced_fragments import library, policy, portable
+from experiments.traced_fragments import library, policy, portable, rebind
 from experiments.traced_fragments.probe import Probe
 from experiments.traced_fragments.stream import Shown
 from experiments.traced_fragments.words import Word, vocabulary
@@ -96,3 +96,22 @@ def test_examples_optional_and_only_original_calls_can_be_supplied(tmp_path):
             portable.restore(path, menu)
     with pytest.raises(ValueError, match="fitted order"):
         portable.save(path, checkpoint, BASE[::-1])
+
+
+def test_restore_after_recognizing_anonymous_operations(tmp_path):
+    checkpoint, _, _ = fitted(tmp_path)
+    path = tmp_path / "portable.npz"
+    portable.save(path, checkpoint, BASE)
+    catalog = rebind.observe(BASE)
+    probe = Probe()
+    bound = catalog.bind(
+        {"new": "ii"},
+        lambda handle, args: probe(("add",), [args])[0],
+        lambda handle: ("add",),
+    )
+    assert bound.words == [WORDS["add"]]
+    got = portable.restore(path, bound.words, attempts=30)
+    expected = portable.restore(path, [WORDS["add"]], attempts=30)
+    assert got[0] == expected[0] and got[2] == expected[2]
+    for k, v in expected[1].items():
+        np.testing.assert_array_equal(got[1][k], v)

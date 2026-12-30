@@ -1566,6 +1566,53 @@ by machine](../hypotheses/traced-identifying-a-changed-machine.md#old-response-t
 The planner keeps every surviving name. Binding one
 of them to executable code is a separate decision.
 
+#### Move a stack policy when operations have new names
+
+Use [rebind](../experiments/traced_fragments/rebind.py)
+before [restoring the policy](#keep-learned-prices-without-keeping-practice-tasks).
+Run this example from the `wandering-light` root.
+
+```bash
+systemd-run --user --scope -p MemoryMax=12G -p MemorySwapMax=0 -- uv run python - <<'PY'
+from experiments.traced_fragments import rebind
+from experiments.traced_fragments.probe import Probe
+from experiments.traced_fragments.words import vocabulary
+
+old = [w for w in vocabulary() if w.name in {"add", "sub"}]
+catalog = rebind.observe(old)
+
+# Only the new machine knows what the handles do.
+code = {7: ("swap", "sub"), 3: ("add",)}
+vm = Probe()
+
+def call(handle, operands):
+    return vm(code[handle], [operands])[0]
+
+bound = catalog.bind({7: "ii", 3: "ii"}, call, code.__getitem__)
+assert bound.bindings == {"sub": (7, True), "add": (3, False)}
+assert [w.name for w in bound.words] == [w.name for w in old]
+PY
+```
+
+Observe the original base menu before losing access
+to it. The catalog retains descriptors and a test
+plan. Each new handle declares its argument types
+in stack order, with `i` for integer and `l` for
+list. A failed call returns `None`. The executor
+supplies code after matching. A true flag in
+`bindings` inserts a swap before that call.
+
+Pass `bound.words` to `portable.restore(path, bound.words)`
+if at least one operation matched. The first
+matching name wins by default. `aliases=True`
+keeps all consistent names, choosing the first
+handle per name. Inspect ties and query positions
+in `bound.matches`. For a known subset use
+`checks=0` to reproduce the [transfer
+comparison](../hypotheses/traced-identifying-a-changed-machine.md#a-learned-policy-survives-the-loss-of-operation-names).
+The default adds up to two checks. The tests
+cannot guarantee the same behavior on future inputs.
+
 #### Learn to combine two answers
 
 For a function of a list, can we combine its answers
