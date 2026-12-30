@@ -577,3 +577,115 @@ challenges for individual functions](traced-identifying-a-changed-machine.md#old
   domains with 16 checks and at least 15%
   fewer calls per job. No dev or test.
   Prefix `d28qb`. 2026-12-30 Pacific.
+
+## Earlier failures teach a numerical check that misses text mistakes
+
+![Accuracy of every proposed shortcut under input shift](../reports/learning-value-20261221/select-challenges-from-past-mistakes.png)
+
+**Keep the information about past errors.
+It leaves a blind spot.** On the shifted
+workload, using four checks chosen from
+old failures yielded 62.50% fully correct
+plans against 12.50% with random checks
+and 56.25% with the design spanning lengths,
+alphabets and forms. This meets both targets
+for another study. The gain comes entirely
+from numbers. The learned policy failed the
+target for timing.
+
+| With a narrow first batch | Numbers at 4 | Text at 4 | Mean at 1 | Mean at 4 | Mean at 16 | Net calls saved at 16 |
+|---|---:|---:|---:|---:|---:|---:|
+| Random | 0% | 25.00% | 0% | 12.50% | 81.25% | 22.22% |
+| Learn from earlier failures | 100% | 25.00% | 50.00% | 62.50% | 93.75% | 22.01% |
+| Vary length, values and pattern | 12.50% | 100% | 56.25% | 56.25% | 93.75% | 21.95% |
+| Extreme magnitudes at length limits | 0% | 62.50% | 0% | 31.25% | 100% | 21.84% |
+
+* Report the mean over tie orders and
+  starting batches with equal weight for
+  numbers and text. At the larger budget
+  with an ordinary start, exact rates were
+  98.05%, 98.05%, 100% and 100% respectively.
+  On shifted workloads the last method saved
+  23.16% of numerical and 20.52% of text
+  calls. The last column includes checking
+  **new** programs. Charging the historical
+  menu once per job cut the learner's saving
+  from 22.01% to 10.55%, even before pricing
+  previous proposals. Historical menu collection
+  and selection took 0.038 CPU seconds on
+  numbers and 0.019 on text.
+* Candidate checks ruled out 8.16% of distinct
+  earlier numerical relationships and 1.59%
+  of earlier text relationships. In each case
+  the first learned challenge covered 100%
+  of those rejections. On numbers all ties
+  resolved to the same input, a singleton of
+  magnitude 223. On text none selected a
+  singleton first. After the first check
+  the criterion supplied no more guidance.
+  A previously unseen type of failure matters
+  even when all prior failures are covered.
+* Confirmed every rejection set, greedy
+  maximum, decision, full answer and refusal.
+  The libraries have no common full paths
+  within these output types. Dropped menu
+  overlaps on 0.37% of numerical requests and
+  0.58% of text requests. Registration
+  `e595dd4f`. Evidence in
+  `checkpoints/learning-value-20261221/`,
+  `d28qb-orders.json`, `d28qb-frozen.json`,
+  `d28qb-results.json`, `launch/d28qbgrid.py`,
+  `launch/d28qbapply.py`, `launch/d28qbscore.py`.
+  2026-12-30 Pacific.
+
+## Before reserving checks for errors that have never occurred
+
+Old failures and systematic variety helped on
+opposite domains. Test the simplest combination.
+Spend the first challenge on the most old
+errors, then cover the input space as if there
+had been no history. The competing explanation
+is that the old failure taught a simple check
+that can be designed by hand in either domain.
+
+* Reuse the frozen checks and policies from
+  above. Add the combined order (skip repeats).
+  Also start with the design order's short
+  to long sequence of lengths, choosing unused
+  inputs with the largest absolute symbol at
+  that length. Break ties by the same random
+  order. Include the extreme policy alone,
+  unmodified design, random and learned checks.
+  Compare 1, 4 and 16 extra checks per program.
+* Use fresh starts and service streams, seeds
+  825001 through 825016. Keep the ordinary
+  and narrow starts. Add a third condition with
+  only constant or alternating inputs in the
+  first batch, otherwise drawn from the full
+  service distribution. The rest is unchanged.
+  Score on later Python programs as before.
+  Include cost in calls both with the learned
+  order available and charging old tests once.
+* Transfer the **same numerical questions**
+  to the later stack inventory. Preserve the
+  types and the refusal behavior of its teacher.
+  Test with the same starts and fresh requests
+  through one wide discovery workload. Measure
+  mistakes and the share of calls that can be
+  saved with the additional checks. Offline
+  simulation suffices if predictions and
+  fallbacks are replayed. No timing comparison
+  across machines.
+* Primary is the narrow start at four checks.
+  Expect full agreement on both Python groups
+  for the combination. Credit learning only
+  for a further five points of exact plans
+  over the best systematic alternative across
+  the changed starts. Timing requires every
+  output correct across all Python conditions
+  at 16 checks and at least 15% net calls saved
+  on each with the order available. Prefer
+  the systematic rule when tied. For stack
+  expect lower available savings and imperfect
+  transfer. Evaluate separately. No dev or
+  test. Prefix `d28qc`. 2026-12-30 Pacific.

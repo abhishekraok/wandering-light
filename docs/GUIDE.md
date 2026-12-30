@@ -2959,6 +2959,7 @@ for a historical replay.
 | [Searching for disagreement](../hypotheses/traced-search-for-disagreement.md#the-next-ordinary-candidate-offers-more-room-to-improve) | `d28px-frozen.json`, `d28px-results.json` | `d28pxgrid.py`, `d28pxcore.py`, `d28pxscore.py` |
 | [Learning from paid answers](../hypotheses/traced-planning-shared-answers.md#learning-on-the-first-batch-saves-cpu-on-numbers-and-fails-a-text-replay) | `d28py-frozen.json`, `d28py-reference.json`, `d28py-results.json` | `d28pygrid.py`, `d28pycell.py`, `d28pyserve.py`, `d28pyscore.py` |
 | [Short challenges](../hypotheses/traced-planning-shared-answers.md#short-challenges-solve-the-known-problem-and-fail-on-other-programs) | `d28qa-frozen.json`, `d28qa-results.json` | `d28qagrid.py`, `d28qascore.py` |
+| [Learning checks from old failures](../hypotheses/traced-planning-shared-answers.md#earlier-failures-teach-a-numerical-check-that-misses-text-mistakes) | `d28qb-orders.json`, `d28qb-frozen.json`, `d28qb-results.json` | `d28qbgrid.py`, `d28qbapply.py`, `d28qbscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
