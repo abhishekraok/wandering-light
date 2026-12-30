@@ -1031,3 +1031,74 @@ the default type predictions matched.
   `launch/d28lufail.py`, `launch/d28luchecked.py`,
   `launch/d28lufinal.py` and
   `launch/d28luconfirm.py`. 2026-12-30 Pacific.
+
+## Before discarding the practice archive
+
+What must an agent keep if the implementation
+of its language might disappear? A deployed
+policy already knows **how to compose calls and
+when to use them**. Add examples of what each
+call did. Once the original machine disappears,
+can the policy keep working on a smaller machine
+without any old request, solution trace or refit?
+
+[FormCraft](https://arxiv.org/abs/2610.19414)
+studies persistence by keeping acquired
+operations callable. Here even a component
+of a learned function may go missing.
+Use the [public learner](../experiments/traced_fragments/migrate.py)
+on a portable description made **before**
+knowing which calls will disappear.
+
+* Take the original 100k forward practice
+  policies on the same training folds, fit
+  with PCG and 96 inventions. Store price
+  parameters and definitions as trees of
+  references. Omit all executable bodies.
+  A smoothed prior above its floor reveals
+  a call used in a lesson. Include any
+  operations inside such calls. Store outputs
+  of the synthetic tests on this set, including
+  the reserved panel. Verify the recovered
+  set against the lessons only in the audit.
+  This construction needs a never-used label
+  or a known smoothing floor.
+* Give the learner that description and the
+  surviving menu. Keep call identities stable.
+  Ask for the same initial demonstrations and
+  add counterexamples from the stored tests
+  up to the previous limit of 100k attempts
+  per missing call. Rebuild every invention
+  whose dependencies now exist. Keep its
+  original price parameters. Normalize prices
+  over available calls. Test at 200k on the
+  same excluded sources and machine changes
+  registered for `d28lr`. No backward steps.
+* Compare dropping broken calls without repair,
+  retaining only the repaired base vocabulary
+  with the corresponding old price parameters,
+  keeping the whole restored vocabulary but
+  using global frequencies, and the earlier
+  archive transfer with retraining. Report
+  4+, wrong answers, a paired 95% interval
+  by source and another by machine. Check
+  dependencies by re-expansion and all grades
+  independently. Compare compressed bytes
+  for additional tests versus keeping an
+  archive of verified training programs and
+  shown pairs. Report total storage with the
+  policy as well. This measures representation
+  size, with no privacy guarantee.
+* Expect at least one point over dropping
+  calls, both lower bounds positive, and
+  within a point of using the archive with
+  at most one point extra wrong. Require
+  the tests to use less space than that
+  archive. Charge packaging, adaptation,
+  execution and grading. Also show cost
+  with earlier practice and training included.
+  Single timings for screening. A survivor
+  needs a repeated comparison at covered cost.
+  Register before seeing the `d28lr` score.
+  No dev or locked test. Prefix `d28lw`.
+  2026-12-30 Pacific.
