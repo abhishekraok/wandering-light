@@ -335,6 +335,37 @@ fragment_run run "$train" "$out/reserve-fit.json" --slice tune --attempts 100000
   --model "$out/once-pcg.npz" --indexed --indexed-reserve 10 --affine
 ```
 
+#### Estimate a change in search effort
+
+With a correct **forward** solution, estimate how long the same computation
+might take under new prices. From the `wandering-light` root, this example
+lowers the cost of a word and accounts for competition from cheaper programs.
+
+```bash
+uv run python - <<'PY'
+import numpy as np
+from experiments.traced_fragments.volume import forecast
+from experiments.traced_fragments.words import vocabulary
+
+words = vocabulary(lift=True)
+old = np.array([[w.cost for w in words]])
+new = np.array([[3 if w.name == "sum" else w.cost for w in words]])
+paths = [["copy-0", "sum", "inc"]]
+attempts = [1000]  # illustrative previous effort
+estimate = forecast(paths, attempts, [1], words, old, new)
+print(f"Estimated change {np.expm1(estimate[0] - np.log(attempts[0])):+.2%}")
+PY
+```
+
+Batch rows from a single pair of policies. The third argument is the
+number of inputs per request. Use the solver's rounded prices in
+vocabulary order, excluding input reads. If the learned libraries differ,
+pass their metadata lists as `source=old_extra, target=new_extra` and
+include their prices after the base words. The function rewrites
+each tree using the target library and returns log attempts, floored at zero.
+Use the [estimates for coarse comparisons](../hypotheses/traced-predicting-search-changes.md#reprice-the-computation-when-the-language-changes).
+They cannot tell which unsolved requests will become solvable.
+
 #### Limit the callable library after training
 
 To [train with all labels and call only the top half](../hypotheses/traced-training-with-extra-functions.md#half-the-calls-and-all-the-training-labels-pass-the-screen),
