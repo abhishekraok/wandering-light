@@ -1011,3 +1011,97 @@ examples available to search.
   excluded-source screen. Time is outside
   the comparison. No dev or test. Prefix
   `d28mn`. 2026-12-30 Pacific.
+
+## Cleaner practice lessons lose useful experience
+
+![Learning from filtered practice submissions](../reports/learning-value-20261221/selecting-practice-without-grades.png)
+
+**Keep the submissions when grades are
+unavailable.** Dropping programs with a rival
+that fit all but one example raised lesson
+accuracy from 79.17% to 84.19%. It removed
+8.23% of the correct lessons. The learner
+solved 74.57% versus 75.21% from keeping
+everything, −0.63 points [−1.38, +0.10].
+There is no case for paying to time it.
+
+| Which programs to keep | Kept | Correct among kept | Solved | 4+ solved | Wrong |
+|---|---:|---:|---:|---:|---:|
+| All submissions | 100.00% | 79.17% | 75.21% | 59.97% | 18.51% |
+| No near match | 86.30% | 84.19% | 74.57% | 58.57% | 18.66% |
+| Cheapest | 86.30% | 82.39% | 74.77% | 59.13% | 18.36% |
+| Random | 86.30% | 79.15% | 75.22% | 60.25% | 18.25% |
+| Verified | 79.17% | 100.00% | 75.74% | 61.52% | 17.29% |
+
+* On 4+ tasks the change was −1.40 points
+  [−3.04, +0.14] against all submissions
+  and −1.69 [−3.23, −0.22] against random
+  selection. Wrong answers rose by 0.15
+  points [−0.59, +0.89] against keeping
+  everything. Intervals are paired 95% by
+  generating source, with the random draws
+  averaged before resampling.
+* The action log loss on other verified
+  solutions increased 1.00% versus 1.13%
+  with random selection and 3.49% with
+  the cheapest. Verification also raised
+  loss by 1.52%, yet solved the most.
+  This readout concerns the primitive fit.
+  Search can use invented functions, and
+  other successful paths can exist.
+* Used visible examples alone for the new
+  search and froze all selections before
+  consulting practice grades. Reproduced
+  the original programs, the verified fit
+  and its deployments. Independently
+  regraded every condition. Excluded
+  training sources, 100k per search,
+  no timing, dev or locked test.
+  Registration `5a852c2b`. See
+  `checkpoints/learning-value-20261221/` for
+  `d28mn-ungraded.json`, `d28mn-results.json`,
+  `d28mnteach.log`, `d28mn.log`,
+  `launch/d28mnteach.py`, `launch/d28mngrid.py`,
+  `launch/d28mncell.sh`, `launch/d28mlentry.py`
+  and `launch/d28mlcreate.py`. 2026-12-30 Pacific.
+
+## Before buying grades for the ambiguous lessons
+
+The benefit of [learning from a mistake](traced-learning-from-mistakes.md#rejected-programs-still-teach-useful-operations)
+in isolation can disappear in a large collection
+of correct demonstrations. Which of the omitted
+programs explain the change above?
+
+* Use the same frozen selections and the same
+  fits and deployment. Keep unambiguous lessons.
+  Add back the **correct** ambiguous programs
+  only. This learner pays to check 13.70% of
+  submissions. Compare to paying for the same
+  share chosen randomly or by highest attempts
+  using the already frozen decisions. One
+  check returns the correctness of the submitted
+  program. No correction, extra examples or
+  retry. The other submissions retain full
+  weight. No other grades in those fits.
+* Also add back only the errors among ambiguous
+  programs. This diagnostic separates the
+  effect of retaining correct lessons from
+  that of retaining mistakes. Measure both
+  marginal changes with the other group
+  included and excluded. Compare loss on
+  verified actions and count the share of
+  occurrences and distinct actions lost in
+  each group. Reuse the full, filtered and
+  verified results above. Check original
+  decisions and independent grading.
+* Predict restoring the correct lessons buys
+  more solves than restoring mistakes. Credit
+  the choice of what to verify only if it
+  gains half a point over all submissions,
+  with a positive paired 95% lower bound,
+  no loss on 4+, no increase in wrong answers
+  and a lead over both equal budget controls.
+  Report the wrong answers separately. Price
+  in checks only. Training exclusions as before,
+  no dev or test. Prefix `d28mp`.
+  2026-12-30 Pacific.
