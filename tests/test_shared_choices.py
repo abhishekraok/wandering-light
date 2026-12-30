@@ -206,3 +206,57 @@ def test_profiles_keep_every_assignment_that_explains_some_wiring():
             assert {p[j] for p in possible} <= model.options(name)
         profile.reverse()
     assert model.resolved()
+
+
+def test_counts_revisit_a_profile_with_unknown_arities():
+    arities = {up: 1, mul: 2}
+    model = Choices({"a": arities, "b": arities})
+    model.observe_counts({"a": 1, "b": 1}, [3], 10, arities=arities)
+    assert not model.resolved()
+    model.observe_counts({"a": 2}, [3], 5, arities=arities)
+    assert model.resolved() == {"a": up, "b": mul}
+    assert not any(model._uses.values())
+
+
+def test_counts_admit_all_two_call_trees_with_mixed_arities():
+    def zero():
+        return 0
+
+    arities = {zero: 0, neg: 1, up: 1, sub: 2}
+    xs = [2, 5]
+
+    def answers(outer, inner):
+        for args in product(xs, repeat=arities[inner]):
+            child = inner(*args)
+            if arities[outer] == 1:
+                yield outer(child)
+            if arities[outer] == 2:
+                for x in xs:
+                    yield outer(child, x)
+                    yield outer(x, child)
+
+    expected = {}
+    for f, g in product(arities, repeat=2):
+        for y in answers(f, g):
+            expected.setdefault(y, set()).update((f, g))
+    for y, choices in expected.items():
+        model = Choices({"a": arities, "b": arities})
+        model.observe_counts({"b": 1, "a": 1}, xs, y, arities=arities)
+        assert model.options("a") == model.options("b") == choices
+
+
+def test_count_limits_and_invalid_profiles_leave_choices_unchanged():
+    arities = {yes: 0, neg: 1, mul: 2}
+    model = Choices({"f": arities})
+    for bad in ({}, {"f": 0}, {"f": -1}, {"f": True}, {"f": 1.5}):
+        with pytest.raises(ValueError):
+            model.observe_counts(bad, [4], 16, arities=arities)
+    with pytest.raises(ValueError):
+        model.observe_counts({"f": 1}, [4], 16, arities={**arities, mul: -1})
+    with pytest.raises(TimeoutError):
+        model.observe_counts({"f": 1}, [4], 16, arities=arities, limit=2)
+    with pytest.raises(ValueError):
+        model.observe_counts({"f": 1}, [4], 5, arities=arities)
+    assert model.options("f") == arities.keys()
+    assert model.observe_counts({"f": 1}, [], True, arities=arities) == 1
+    assert model.resolved() == {"f": yes}

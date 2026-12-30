@@ -68,12 +68,12 @@ class _Chart:
         self.attempts = self.last = 0
         self.edges = []
 
-    def apply(self, site, name, inputs, results):
+    def apply(self, site, functions, inputs, results):
         for args in product(*inputs):
             children = tuple(
                 values[arg] for values, arg in zip(inputs, args, strict=True)
             )
-            for fn in self.choices.options(name):
+            for fn in functions:
                 if self.limit is not None and self.attempts >= self.limit:
                     raise TimeoutError("candidate execution limit reached")
                 self.attempts += 1
@@ -133,7 +133,7 @@ class Choices:
             site = len(names)
             names.append(term.name)
             results = {}
-            chart.apply(site, term.name, inputs, results)
+            chart.apply(site, self.options(term.name), inputs, results)
             return results
 
         if not isinstance(call, Call):
@@ -157,24 +157,52 @@ class Choices:
         calls = tuple(calls)
         if not calls or any(type(n) is not int or n < 0 for _, n in calls):
             raise ValueError("expected calls with nonnegative integer arities")
+        names = [name for name, _ in calls]
+        menus = [{n: self.options(name)} for name, n in calls]
+        return self._unordered(names, menus, inputs, answer, limit)
+
+    def observe_counts(
+        self, counts, inputs, answer, *, arities, limit: int | None = None
+    ) -> int:
+        """Learn from {name: positive call count}, without signatures or wiring.
+
+        Supply the arity of each candidate function in the mapping arities.
+        Candidates for the same name can take different numbers of arguments.
+        As with observe_profile(), use short profiles and return the number of
+        attempted applications. Exhausting the limit leaves all choices intact.
+        """
+        if not counts or any(type(n) is not int or n < 1 for n in counts.values()):
+            raise ValueError("expected positive integer call counts")
+        names, menus = [], []
+        for name, count in counts.items():
+            by_arity = defaultdict(list)
+            for fn in self.options(name):
+                n = arities[fn]
+                if type(n) is not int or n < 0:
+                    raise ValueError("expected nonnegative integer arities")
+                by_arity[n].append(fn)
+            names.extend([name] * count)
+            menus.extend([by_arity] * count)
+        return self._unordered(names, menus, inputs, answer, limit)
+
+    def _unordered(self, names, menus, inputs, answer, limit):
         chart = _Chart(self, limit)
         results = {(): dict.fromkeys(inputs, 0)}
-        sites = tuple(range(len(calls)))
-        for size in range(1, len(calls) + 1):
+        sites = tuple(range(len(names)))
+        for size in range(1, len(sites) + 1):
             for subset in combinations(sites, size):
                 here = results[subset] = {}
                 for root in subset:
-                    name, arity = calls[root]
                     others = [s for s in subset if s != root]
-                    # Each other call belongs to exactly one argument subtree.
-                    for split in product(range(arity), repeat=len(others)):
-                        parts = [[] for _ in range(arity)]
-                        for s, side in zip(others, split, strict=True):
-                            parts[side].append(s)
-                        children = [results[tuple(part)] for part in parts]
-                        chart.apply(root, name, children, here)
+                    for arity, functions in menus[root].items():
+                        # Assign each other call to exactly one argument subtree.
+                        for split in product(range(arity), repeat=len(others)):
+                            parts = [[] for _ in range(arity)]
+                            for s, side in zip(others, split, strict=True):
+                                parts[side].append(s)
+                            children = [results[tuple(part)] for part in parts]
+                            chart.apply(root, functions, children, here)
 
-        names = [name for name, _ in calls]
         return chart.accept(names, results[sites], answer, wired=False)
 
     def _learn(self, new):

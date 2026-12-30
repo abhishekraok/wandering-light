@@ -144,3 +144,109 @@ uncertainty too?
   possibilities suffices for 85% recovery.
   No dev or locked test. Prefix `d28jy`.
   2026-12-29 Pacific.
+
+## Uncertain answers carry much of the benefit
+
+![Incomplete answers in search](../reports/learning-value-20261221/passing-incomplete-answers.png)
+
+**Only sending certain answers gave 18.27%
+recovery.** Continuously passing all restrictions
+gave 94.46% and used 61.48% fewer applications.
+Freezing early restrictions for the rest of
+search gave 34.91%. All learners received
+identical early evidence and could use every
+subsequent observation for final recognition.
+
+* The lead of full feedback was 76.19
+  percentage points over certain answers
+  alone and 59.55 over freezing. In the order
+  with no initially resolved names, passing
+  only certain answers still ended at 0.00%.
+  Frozen restrictions got 16.57%. Full updates
+  reached 93.87%.
+* Even allowing up to four choices in a
+  message gave only 62.05% recovery overall.
+  With up to eight, recovery reached 83.41%,
+  but varied from 61.29% to 94.56% across
+  orders. Sixteen covered most of the benefit
+  here. This threshold depends on the candidate
+  set, available work and length order. The
+  learner always kept every possibility when
+  a restriction was too broad to send.
+* Replayed the proposal restrictions from
+  the stored successful derivations and
+  verified every true choice. The full and
+  withheld controls reproduced all earlier
+  decisions and execution counts. The shared
+  budget covers attempted applications only.
+  Registration `1cb5ad8c`. See
+  `d28jy-results.json`, `launch/d28jylearn.py`,
+  `launch/d28jyscore.py`, `d28jy.log` and
+  `d28jyscore.log` in the same directory.
+  2026-12-29 Pacific.
+
+### Try it with Python functions
+
+[Choices.observe_counts](../docs/GUIDE.md#learn-when-only-invocation-counts-are-available)
+accepts a mapping of opaque names to counts.
+Provide the arity of each candidate, leaving
+open how many arguments were used at each
+call. It shares the subset search and atomic
+updates of the [profile learner](../experiments/shared_choices.py).
+[Tests](../tests/test_shared_choices.py)
+include an independent enumeration of short
+trees with mixed arities and a check that
+later evidence resolves a previously
+ambiguous caller. The measurements above
+used the native implementation.
+
+## Before changing the language
+
+Will partial answers let a learner recognize
+ordinary Python functions more cheaply?
+Test the same rule in the [typed-list
+setting](search-learning-across-machines.md#transfer-at-the-middle-budget).
+Calls are unary here. The learner knows how
+to execute the candidates. It receives no
+indication of which type of input an anonymous
+identifier expects. A long vector of input
+examples is available as one typed value.
+
+* Replay successful search paths from the
+  1,024-attempt solver in each discovery
+  stream, using the original order. Replace
+  names by a stable permutation and hide
+  order, intermediate values and all type
+  hints. Use only multi-call demonstrations
+  from the first stream. Hold out starts by
+  root across the streams. Test identification
+  on all successful calls in the other stream
+  at the excluded roots. Reveal only the input
+  vector and the teacher's actual final output
+  vector, including signs of zeros. Check the
+  observed outputs against the task goals.
+* Run [the Python learner](../experiments/shared_choices.py)
+  in length order. Count every candidate
+  application, including type rejections,
+  against the common pool of 1k per eligible
+  caller. Track calls that passed type checks
+  separately. Keep the same 10% allowance
+  schedule and uniform 1k or 10k local
+  limits. Compare full feedback, only certain
+  answers and holding all early evidence
+  back from proposals. Compare on the original
+  order and shuffle ties with seeds 894191
+  and 894192. Include a check with single-call
+  lessons and full feedback at uniform 1k. No changes to the limits after
+  seeing results.
+* Verify the recovery of known identities
+  only once all choices are frozen. Check
+  ambiguous menus against teacher functions.
+  Seek 60% recovery of excluded calls with
+  the 10% rule and a ten-point gain over
+  certainty alone. If absolute coverage is
+  low, distinguish names absent in practice
+  from exhaustion and ambiguity. These are reused
+  discovery streams with a different unit of
+  computation. No dev, test or stack
+  tuning. Prefix `d28jz`. 2026-12-29 Pacific.

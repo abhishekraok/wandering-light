@@ -1811,6 +1811,45 @@ candidate executions. Assigning calls to
 subtrees can itself take exponential work.
 See [what transfers from call counts](../hypotheses/traced-learning-from-call-counts.md).
 
+#### Learn when only invocation counts are available
+
+If a profiler records only how often each name
+appeared, supply arities for your candidate
+functions. The observation can omit even the
+number of arguments that each call used.
+
+Run this example from the `wandering-light` root.
+
+```bash
+uv run python - <<'PY'
+from operator import mul
+from experiments.shared_choices import Choices
+
+def step(x):
+    return x + 1
+
+arities = {step: 1, mul: 2}
+learner = Choices({"a": arities, "b": arities})
+learner.observe_counts({"a": 1, "b": 1}, [3], 10, arities=arities)
+assert not learner.resolved()
+learner.observe_counts({"a": 2}, [3], 5, arities=arities)
+assert learner.resolved() == {"a": step, "b": mul}
+PY
+```
+
+The result 10 is explained by adding one to
+the square of 3. Either name could be the
+multiplication. Calling `a` twice on 3 to
+get 5 identifies it as the increment, which
+also resolves `b` in the first observation.
+
+Use positive integer counts and nonnegative
+integer arities. The same restrictions as
+[profiles](#learn-from-unordered-call-profiles)
+apply. In particular, a timeout discards the
+entire observation. [Expensive early lessons](../hypotheses/traced-learning-from-call-counts.md#an-expensive-lesson-can-lower-total-work)
+can reduce work later on.
+
 #### Resume the traced learning experiments
 
 The [future work list](STATUS.md#future-work) links the predictions
@@ -2218,6 +2257,7 @@ for a historical replay.
 | [Hide every call signature](../hypotheses/traced-learning-from-call-counts.md#an-expensive-lesson-can-lower-total-work) | `d28jv-results.json` | `d28jvbag.cpp`, `d28jvengine.py`, `d28jvtoy.py`, `d28jvteach.py`, `d28jvlearn.py`, `d28jvscore.py` |
 | [Teach a solver with anonymous counts and answers](../hypotheses/traced-learning-from-call-counts.md#counts-and-answers-can-teach-a-solver) | `d28jw-bills.json`, `d28jw-results.json` | `d28jwteach.py`, `d28jwconnect.py`, `d28jwlearn.py`, `d28jwgrid.py`, `d28jwscore.py` |
 | [Pay for expensive discoveries early](../hypotheses/traced-where-to-spend-the-first-compute.md#early-evidence-helps-by-changing-later-search) | `d28jx-results.json` | `d28jxlearn.py`, `d28jxscore.py` |
+| [Vary the uncertainty passed to later searches](../hypotheses/traced-where-to-spend-the-first-compute.md#uncertain-answers-carry-much-of-the-benefit) | `d28jy-results.json` | `d28jylearn.py`, `d28jyscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
