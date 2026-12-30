@@ -54,3 +54,93 @@ remaining search?
   uniform 1k. If the learner needs more
   expensive lessons, examine how to choose
   them. Prefix `d28jx`. 2026-12-29 Pacific.
+
+## Early evidence helps by changing later search
+
+![Pay for expensive lessons early](../reports/learning-value-20261221/early-evidence-for-later-search.png)
+
+**The early answers identified only 1.68%
+of excluded calls.** Letting those answers
+restrict later searches raised final recovery
+to 94.46%. Holding the same evidence for
+final identification gave 1.68%. Every order
+gained over 91 percentage points from this
+feedback. The learner needed 35.49% of the
+application pool, compared with 100.00% for
+the held evidence. Each comparison excludes
+simple lessons with a single call.
+
+* With a larger allowance through the first
+  10% of work, all names were identified on
+  88.09% of excluded profiles. Recovery of
+  individual calls varied from 93.87% to
+  94.79% across orders. In one order the
+  learner identified **no name** in the
+  early phase at any exclusion and still
+  reached 93.87%. The other orders ended
+  their early phase at 2.10% and 2.93% on
+  excluded calls.
+* The learner spent 10.51% of the pool
+  early, including the last chart begun
+  before the threshold. Only 1.34% of
+  eligible programs used more than 1k.
+  CPU fell 68.51% relative to uniform 1k
+  in these runs. Uniform 1k exhausted
+  every chart. The 5% schedule averaged
+  62.68% recovery but varied from 0.00%
+  to over 94% between individual splits.
+* Allowing larger searches throughout
+  recovered 95.01% using 74.55% of the
+  pool. Without carrying earlier results
+  into any proposals, even the larger
+  allowance gave 26.34% and reached only
+  11.77% of eligible programs before running
+  out of work. Longer searches alone
+  explain little of the gain.
+* These are dictionary results on verified
+  teacher profiles, with no deployment yet.
+  Measured candidate applications. CPU covers
+  inference and bookkeeping in independent
+  processes. Checked the shared prefix
+  including all surviving derivations, every
+  assignment after freezing and the earlier
+  controls in the original order.
+  Registration `36f44627`. See
+  `d28jx-results.json`, `launch/d28jxlearn.py`,
+  `launch/d28jxscore.py`, `d28jx.log`,
+  `d28jxscore.log` and `d28jx` frozen records
+  in `checkpoints/learning-value-20261221/`.
+  2026-12-29 Pacific.
+
+## Before testing the value of partial knowledge
+
+Can a learner send just confident answers to
+the next search, or does it have to transmit
+uncertainty too?
+
+* Repeat the 10% schedule with the same early
+  searches and all orders. After the early
+  phase pass either every restriction, only
+  names with a single implementation, just
+  the frozen initial choices without further
+  updates to proposals, or nothing. Also
+  try passing a restriction only when it has
+  at most 2, 4, 8, 16, 32 or 64 alternatives.
+  These are nested information controls at
+  a given state, but the resulting trajectories
+  can differ. Never prune any alternative
+  merely for having low confidence.
+* Keep propagating all observations for final
+  recognition. Compare against the earlier
+  runs, verify each commitment and the exact
+  proposals allowed into later searches.
+  Use the same pool of applications,
+  eligible lessons and excluded callers.
+* Expect the complete feedback learner to
+  lead the certainty-only learner by at
+  least 30 percentage points on excluded
+  calls and the frozen learner by at least
+  15. Check whether passing at most four
+  possibilities suffices for 85% recovery.
+  No dev or locked test. Prefix `d28jy`.
+  2026-12-29 Pacific.
