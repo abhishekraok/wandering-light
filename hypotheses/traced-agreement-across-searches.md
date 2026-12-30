@@ -746,3 +746,60 @@ model arrays. All selected submissions replayed. See
 `jrr-early-results.json`, `jrr-extend-paid.json`,
 `jrr-extend-results.json`, `learning-to-revise.log` and
 `launch/plot-reconsidering-answers.py`. 2026-12-26 Pacific.
+
+## Before measuring accidental fits with the rest of the search
+
+**Can a learner predict which apparent solutions
+are coincidences by looking at the other results
+it already computed?** The earlier confidence rule
+measured how many ways outputs could be paired
+with inputs. Here estimate which pairings are
+plausible under the actual search. Related to
+[permuting class labels](https://www.jmlr.org/papers/v11/ojala10a.html).
+The search order depends on the real target
+and input examples need not be exchangeable.
+Use these observations as features only. There
+is no significance or error control guarantee.
+
+* Reproduce [the combined solver](traced-pricing-answers.md#more-questions-fit-the-same-budget-and-improve-solves)
+  on excluded training sources with the same
+  practice at 100k and deployment at 225k.
+  After direct search, use complete results
+  retained in the chart. For each input,
+  measure how often results match its answer
+  and the other answers. Count exact matches
+  after swapping two distinct targets, matches
+  except for one example and the closest
+  incomplete match. Use no new VM calls to
+  make these observations. Verify identical
+  search effort, decisions and programs
+  against `d28mf`. Use its independent
+  regrade. Check counts with a separate
+  implementation on short searches.
+* Fit the [earlier logistic rule](#a-visible-measure-of-ambiguity-improves-the-decision)
+  to graded practice submissions for each fold.
+  Compare the log of attempts, the program and
+  work features with permutation count and
+  compressed size, then add the chart measures.
+  Include marginal matches alone and near
+  matches alone as diagnostics. No grade from
+  the evaluated source enters training.
+* On all submissions report Brier score, ranking
+  of correct over incorrect and log loss.
+  Among all requests measure solves, errors
+  and the gain when a mistake costs as much as
+  a solve. Also check double and half penalties
+  and the error rate in the riskiest 10% of
+  submissions. Resample by generating program.
+  Advance with at least 1% less mean squared
+  error or half a point higher net value at
+  equal penalty than the complete earlier rule,
+  requiring a positive lower paired 95% bound
+  on that contrast.
+* A reliability gain needs a separate use that
+  actually improves solves, for instance by
+  assigning further search to likely mistakes.
+  An abstention earns no credit for solving.
+  This is a diagnostic, with time excluded.
+  No dev or test. Prefix `d28ml`. 2026-12-30
+  Pacific.
