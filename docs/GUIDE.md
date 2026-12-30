@@ -2313,6 +2313,7 @@ for a historical replay.
 | [When to repeat a lesson](../hypotheses/traced-where-to-spend-the-first-compute.md#follow-up-while-the-connections-are-still-available) | `d28kd-results.json` | `d28kdbag.cpp`, `d28kdengine.py`, `d28kdtoy.py`, `d28kdlearn.py`, `d28kdscore.py` |
 | [Choose narrower lessons first](../hypotheses/traced-where-to-spend-the-first-compute.md#fewer-possible-inputs-make-better-early-lessons) | `d28ke-results.json` | `d28kelearn.py`, `d28kescore.py` |
 | [Teach synthesis from narrow lessons](../hypotheses/traced-where-to-spend-the-first-compute.md#starting-with-narrow-inputs-improves-synthesis) | `d28kf-bills.json`, `d28kf-results.json`, `d28kf-public.json` | `d28kflearn.py`, `d28kfgrid.py`, `d28kfscore.py`, `d28kfpublic.py` |
+| [Discover contents of invented functions](../hypotheses/traced-learning-inside-new-functions.md#totals-can-identify-the-ingredients-of-an-invention) | `d28kg-results.json` | `d28kgteach.py`, `d28kgfit.py`, `d28kglearn.py`, `d28kgscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

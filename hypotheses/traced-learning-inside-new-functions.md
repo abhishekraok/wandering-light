@@ -84,3 +84,99 @@ open which order B used and what it read.
 Evidence under `checkpoints/learning-value-20261221/`
 in the main checkout, prefix `d28kg`.
 2026-12-29 Pacific.
+
+## Totals can identify the ingredients of an invention
+
+![Learning from batched counters](../reports/learning-value-20261221/learning-ingredients-from-totals.png)
+
+**Bounds alone identified 49.07% of the
+inventions, covering 63.69% of their later
+calls.** This missed both coverage targets
+with the counters batched in eights. Direct
+division and repeated subtraction both gave
+0.00% on these calls. Counting each program
+separately raised coverage to 85.86%, every
+later call to an invention that had appeared
+in these lessons. The learner read no
+examples or solutions.
+
+* Each batch gives an upper bound on how
+  often each named primitive occurs in a
+  function. In particular, an absent primitive
+  cannot occur at all. If the total exceeds
+  what all the other functions could use,
+  the difference raises a lower bound. Repeat
+  until nothing changes.
+* Removing programs that made a single
+  library call left only 78.47% of inventions
+  represented. With those programs included,
+  the batched comparison reached 92.48% of
+  all inventions and **99.58% of later calls**
+  against 99.75% from individual programs.
+  This condition also supplies more batches.
+  With larger groups of 32 both comparisons
+  fell to 0.00% on these calls.
+* Keeping only the sum across primitive
+  kinds identified even the **size** of an
+  invention for 0.00% of later calls in
+  batches of eight. The separate counters
+  carry useful information beyond cost.
+  Across shuffles without simple programs,
+  coverage varied from 59.49% to 65.86%.
+* Later calls are from correct solutions
+  by the original instructor on excluded
+  training sources. These are ingredient
+  counts, with order and argument use still
+  unknown. Rebuilt instructor fits, checked
+  bounds by small exhaustive tests and
+  verified every true count after freezing.
+  Registration `ebaa6c60`. See
+  `d28kg-results.json`, `launch/d28kgteach.py`,
+  `launch/d28kgfit.py`, `launch/d28kglearn.py`,
+  `launch/d28kgscore.py`, `d28kg.log`,
+  `d28kglearn.log` and `d28kgscore.log` in
+  the same directory. 2026-12-29 Pacific.
+
+## Before reasoning about several counters together
+
+The simple bounds treated every primitive
+independently. But a call must do something.
+Every function in this experiment contains
+at least one operation. This links the
+counters for different primitives. Also, an
+equality hidden across batches could settle
+a count that no single batch can settle.
+
+* Use the same counters and shuffles. Focus
+  on the groups of eight with no single-call
+  lessons. Repeat for groups of 32, and with
+  simple programs included. Verify all counts
+  and check against exhaustive toy problems.
+  As before count missing functions against
+  coverage. No additional observations.
+* Add just the condition that each function
+  uses at least one operation. Then explicitly
+  track how many extra calls each function
+  makes beyond the first. The excess work
+  per batch is known by subtraction. Impose
+  both the batch equations and the sum of
+  each function's ingredient counts.
+* Separately use exact linear elimination
+  on the unknown entries of each primitive
+  after the earlier bounds. Fix the variables
+  independent of any free variables. Try
+  elimination with the excess constraints as
+  well. Compare CPU including all deductions.
+  This identifies only forced values. It may
+  miss deductions combining several kinds of
+  evidence.
+* Seek 80% coverage of later calls with
+  groups of eight, or at least half the
+  calls with 32, before trying more changes
+  to this solver. Prefer the least expensive
+  variant within a point of the best on
+  the primary comparison. Use the individual
+  and all-program conditions to study code
+  recovery even if the harder cases remain
+  unresolved. Training only. Prefix `d28kh`.
+  2026-12-29 Pacific.
