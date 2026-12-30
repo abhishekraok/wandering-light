@@ -1829,3 +1829,55 @@ idea of selecting tests by [previous outcomes](traced-identifying-a-changed-mach
   claim. This is a replay with previously
   paid checks, no speed claim, dev or locked
   test. Prefix `d28oo`. 2026-12-30 Pacific.
+
+## Learning still pays after batching but the incremental gain varies
+
+![Balanced timing of the batch learner](../reports/learning-value-20261221/batch-prefix-evaluation.png)
+
+**The [public learner](../experiments/traced_fragments/prefix_updates.py)
+at `a20e2230` earned back its checks on
+both machines.** Its final median savings
+exceeded 5% against each direct control on
+both clocks. Batching itself had a smaller
+and less consistent effect.
+
+| Final savings | Stack CPU | Elapsed | Python CPU | Elapsed |
+|---|---:|---:|---:|---:|
+| vs direct | 9.48% | 9.49% | 8.26% | 8.23% |
+| vs direct repeat | 9.60% | 9.67% | 5.30% | 5.28% |
+| vs earlier public | 0.93% | 0.93% | −0.06% | −0.09% |
+| Direct repeat vs direct | −0.14% | −0.20% | 3.12% | 3.11% |
+
+* Minimum savings against either direct
+  control across orders were 8.27% CPU
+  and 8.26% elapsed on stack, 3.21% for
+  each on numbers. Including all startup
+  and paid probes, the first sustained lead
+  over both controls was at 25% on stack,
+  37.5% on numbers. Requiring 2 points more
+  than the duplicate gap delayed that to
+  37.5% and 75% respectively.
+* The gain over [the earlier learner](#the-original-public-learner-saved-time-on-both-machines)
+  exceeded the control gap at the end on
+  stack alone, opposite to the prediction.
+  Even there the worst order cost 2.21%
+  more CPU and 2.18% more elapsed. On
+  numbers the lead over the earlier learner
+  started at 6.17% CPU and 6.15% elapsed
+  and disappeared by the end. Retain the
+  simpler final-only calculation for checks.
+  Do not extrapolate its isolated timing to
+  the full job.
+* Used the original alphabet, all intermediate
+  answers, direct teaching and fallback. Checked
+  response digests, charges, decisions, the old
+  code against `96fdf7f0`, every position in
+  the rotations and disjoint time windows.
+  These workloads test learning to execute
+  programs. They do not measure solve rate.
+* Registration `bb189eb6`. In
+  `checkpoints/learning-value-20261221/` see
+  `d28om-results.json`, `d28om.log`,
+  `launch/d28omgrid.py`, `launch/d28omprior.py`,
+  `launch/d28omold.py`, `launch/d28oicell.py`
+  and `launch/d28odcell.py`. 2026-12-30 Pacific.

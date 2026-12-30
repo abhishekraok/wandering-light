@@ -2049,7 +2049,7 @@ PY
   to `run` for a batch of prefix answers.
   Iterators and the `step` API consume one
   item at a time. See the [batch checks](../hypotheses/traced-learning-changes-of-state.md#batch-serving-preserved-the-decisions-and-the-refusals)
-  and [initial public timings](../hypotheses/traced-learning-changes-of-state.md#the-original-public-learner-saved-time-on-both-machines).
+  and [whole-job timings](../hypotheses/traced-learning-changes-of-state.md#learning-still-pays-after-batching-but-the-incremental-gain-varies).
 
 #### Extend the machine to new integers
 
@@ -2844,6 +2844,7 @@ for a historical replay.
 | [Batch prefix evaluation](../hypotheses/traced-learning-changes-of-state.md#batch-serving-preserved-the-decisions-and-the-refusals) | `d28ol-results.json` | `d28olgrid.py` |
 | [Adding or changing a call](../hypotheses/traced-alternative-fragments.md#adding-a-missing-operation-exposes-more-possible-repairs) | `d28on-frozen.json`, `d28on-results.json` | `d28ongrid.py`, `d28onedit.py`, `d28onscore.py` |
 | [Learning to select a repair](../hypotheses/traced-alternative-fragments.md#a-judge-of-single-edits-barely-changes-the-solve-rate) | `d28op-lessons.json`, `d28op-decisions.json`, `d28op-results.json` | `d28oppractice.py`, `d28opmodel.py`, `d28opfit.py`, `d28opscore.py` |
+| [Timing the batch learner](../hypotheses/traced-learning-changes-of-state.md#learning-still-pays-after-batching-but-the-incremental-gain-varies) | `d28om-results.json` | `d28omgrid.py`, `d28omprior.py`, `d28oicell.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
