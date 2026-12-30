@@ -353,3 +353,53 @@ and [tests](../tests/test_traced_volume.py).
   `launch/d28jdcell.py`, `launch/d28jdgrid.py`,
   `launch/d28jdreplay.py`, `launch/d28jdrepeat.py`,
   `d28jd.log` and `d28jdrepeat.log`. 2026-12-29 Pacific.
+
+## Before using a rejected solution without a correction
+
+**Can the forecast help on an actual failure?**
+To use the earlier result a learner has to know
+a verified path. Many searches return a program
+that fits the examples and fails the check. Such
+a mistake can be known even when there is no
+[preferred alternative](traced-relative-feedback.md).
+Making the mistake more expensive might keep
+another student from repeating it, or just make
+room for a different failure.
+
+* Use the same independently graded students
+  trained with random continuations. First take
+  a wrong forward program from the early-only
+  policy. Then take a wrong forward program
+  from the fixed policy of the vocabulary study.
+  Include only positive-attempt returns. Never
+  consult a reference success. The first case
+  has matching vocabularies. In the second,
+  price the cheapest encoding of the old tree
+  with each new vocabulary.
+* On pairs of students where exactly one
+  repeats the expanded mistake, predict that
+  it has the lower log volume bound for that
+  path. The primary question is whether the
+  higher bound predicts the correct student
+  when exactly one solves. Include new wrong
+  answers and blanks and separate cases where
+  the loser repeated the mistake. Compare
+  raw action surprise, rounded cost and the
+  growth rate alone. Give ties 50%. Measure
+  coverage of all solve disagreements and
+  also the expected effect of choosing the
+  highest bound across students per request,
+  breaking ties uniformly. Use a uniform
+  choice if ineligible. Report conditional
+  and overall gains over uniform, and the
+  gain possible with perfect selection on
+  eligible problems. No selection costs or
+  benefit on unseen questions assumed.
+* Expect at least 70% pairwise on repetition.
+  Require 60% on solve changes with a positive
+  gain over chance at 95% by generating
+  program and a 0.25 point overall gain from
+  choosing, using the fixed reference, before
+  trying to learn from delaying mistakes.
+  No fitting, tune, dev or locked test.
+  Prefix `d28je`. 2026-12-29 Pacific.
