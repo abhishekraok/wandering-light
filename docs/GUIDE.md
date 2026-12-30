@@ -2158,6 +2158,7 @@ for a historical replay.
 | [Protecting past uses](../hypotheses/traced-learning-action-conditions.md#a-perfect-record-on-past-uses-is-weak-evidence) | `d28jg-results.json` | `d28jgfit.py` |
 | [Averaging possible conditions](../hypotheses/traced-learning-action-conditions.md#averaging-the-rules-recovers-a-small-improvement) | `d28jh-split.json` | `d28jhfit.py`, `d28jhscore.py`, `d28jhproof.py` |
 | [Learning successive conditions](../hypotheses/traced-learning-action-conditions.md#four-steps-help-a-little-and-too-many-hurt) | `d28ji-results.json` | `d28jifit.py` |
+| [Testing with arbitrary names](../hypotheses/traced-learning-when-values-are-names.md#renaming-elements-helps-on-a-narrow-set-of-mistakes) | `d28jj-results.json` | `d28jjexpanded.py`, `d28jjreference.py`, `d28jjpaired.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

@@ -68,3 +68,119 @@ observations from a run on arbitrary names.
   representation of a new problem.
   No dev or locked test. Seed 894204.
   Prefix `d28jj`. 2026-12-29 Pacific.
+
+## Renaming elements helps on a narrow set of mistakes
+
+![Choosing a program by relabeling](../reports/learning-value-20261221/answers-under-renaming.png)
+
+**A useful check when it changes correctness,
+too few opportunities to recommend it as a
+selector.** The primary rule was right on
+69.23% of changes in correctness, within
+a 4096-attempt window. It raised solve by
+0.24 points [−0.10, 0.59]. This misses the
+target before charging for looking at more
+answers. Even perfect choice when the first
+answer failed this check could add only
+0.44 points.
+
+| Choice | Training exclusions | Wrong | 4+ | Short window | Tune |
+|---|---:|---:|---:|---:|---:|
+| First | 75.69% | 16.46% | 60.96% | 75.69% | 73.88% |
+| Rename elements | 75.94% | 16.22% | 61.10% | 75.99% | 74.23% |
+| Name each position | 75.94% | 16.22% | 60.96% | 76.04% | 74.23% |
+| Preserve numeric order | 75.74% | 16.42% | 60.81% | 75.79% | 74.57% |
+| Include scalar inputs | 75.26% | 16.90% | 60.96% | 75.55% | 74.57% |
+| Require reading back names | 75.94% | 16.22% | 60.96% | 75.89% | 73.54% |
+| Require successful execution only | 75.65% | 16.51% | 60.96% | 75.69% | 73.88% |
+| Prefer a failed test | 73.94% | 18.22% | 60.25% | 74.72% | 72.85% |
+
+* Renaming changed the choice on 1.32% of
+  requests and got 77.78% right there. A
+  correct passing alternative existed for
+  10.42% of all unresolved requests including
+  blanks. Often the original mistake passed
+  too. The 512-attempt window did best with
+  a name per position (+0.34 points [0.09,
+  0.64]), tying on tune. Secondary comparison.
+* The initial synthetic test passed macro
+  names directly to the interpreter. Expanding
+  them fixed it. The fast probe then refused
+  0.55% of original submissions on at least
+  one shown example. Returned values always
+  matched. Replayed all submissions and
+  substitutions with the grading interpreter.
+  All original shown outputs reproduced.
+  No changed inputs used grading feedback.
+  The first contrast check caught reversed
+  subtraction. Recomputed with the indicated
+  rule minus the first fit.
+* Registration `d3c8d045`. See `d28jj-checks.json`,
+  `d28jj-results.json`, `launch/d28jjexpanded.py`,
+  `launch/d28jjreference.py`, `launch/d28jjpaired.py`,
+  `d28jj.log`, `d28jjtrial.log`,
+  `d28jjreference.log`, `d28jjscore.log`
+  and `d28jjpaired.log` in
+  `checkpoints/learning-value-20261221/`.
+  2026-12-29 Pacific.
+
+## Before synthesizing in a space of names
+
+Can a change of representation **create**
+correct answers missing from the existing
+search? If a list of votes maps to its most
+frequent element, the voters' names need carry
+no numerical information. Replace distinct
+elements with unrelated IDs, consistently
+across arguments of each example. Repeated
+examples with the same equality pattern can
+then become one constraint. Search has less
+evidence about arithmetic and can also learn
+the wrong problem.
+
+* Use the 100k one-pass PCG policies with
+  [the original learned library](traced-learning-shared-choices.md#recovered-functions-can-teach-a-solver-without-hints-at-deployment),
+  lazy execution and 10% joins on training
+  exclusions. Reproduce the original answers
+  and attempts. No indexed or affine stage.
+  Price on the original examples throughout.
+  Separate the grades from the choices.
+* Keep scalar arguments fixed. Per example
+  assign IDs to distinct list elements in
+  order of first use, drawing from a common
+  shuffled palette per request. If every
+  output leaf appears among those elements,
+  substitute its ID too. Otherwise try
+  leaving the goal invariant. Reject a
+  hypothesis if identical changed inputs
+  require different outputs. Prefer the
+  substitution if both work. Deduplicate
+  the synthetic examples and keep the
+  original search on ineligible inputs.
+* Compare using only the renamed examples,
+  appending those that fit the solver limit,
+  and appending just the one with the most
+  distinct elements. Also append increasing
+  renamings, or just repeat the original
+  constraints as a control. For the changed
+  examples alone, require replay on the
+  original shown examples before submission.
+  Treat a failed replay as abstention. Keep
+  the program itself in the evidence. Verify
+  all grades. Separately report where a new
+  answer fixes an error, fills a blank, or
+  displaces a correct program. Measure the
+  most this could add if the learner could
+  anticipate the right transformation.
+* Expect at least 1.00 point available
+  from an added naming constraint and a
+  positive net effect for appending just
+  one. Try learning when to impose a
+  constraint if the available union of
+  new solves across changed inputs reaches
+  1.00 point. Try a charged confirmation
+  for an unlearned rule if it gains 0.50
+  points and improves 4+. Single-run
+  opportunity check. No tuning, dev or
+  locked test. Seed 894204, prefix `d28jk`.
+  2026-12-29 Pacific.
