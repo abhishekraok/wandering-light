@@ -2448,6 +2448,7 @@ for a historical replay.
 | [Missing calls that block transfer](../hypotheses/traced-recovering-operations.md#recovering-more-names-can-restore-fewer-solutions) | `d28llfreq-results.json` | `d28llfreq.py` |
 | [Learning from final answers alone](../hypotheses/traced-recovering-operations.md#final-answers-taught-substitutions-useful-inside-other-programs) | `d28ln-frozen.json`, `d28ln-results.json` | `d28lnsnapshot.py`, `d28lnentry.py`, `d28lngrid.py`, `d28lnverify.py` |
 | [Teaching a counterexample](../hypotheses/traced-recovering-operations.md#teaching-a-counterexample-helped-more-than-prioritizing-repairs) | `d28lo-frozen.json`, `d28lo-results.json` | `d28lofit.py`, `d28locost.py`, `d28loreplay.py` |
+| [Public stopping rule](../hypotheses/traced-pricing-answers.md#public-commands-reproduce-the-answers-and-most-of-the-savings) | `d28lp-results.json` | `d28lpgrid.py`, `d28lpfit.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

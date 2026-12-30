@@ -1250,3 +1250,85 @@ checkpoint format unchanged when disabled.
   against saved references. Require the same
   answers as in the prototypes. No locked test.
   Prefix `d28lp`. 2026-12-30 Pacific.
+
+## Public commands reproduce the answers and most of the savings
+
+![Practice and deployment using the public solver](../reports/learning-value-20261221/early-stopping-with-the-public-solver.png)
+
+**The larger savings come during deployment.**
+At 200k predicting whether to take an early
+answer saved 11.00% CPU and 10.73% elapsed
+during deployment, keeping exactly the same
+**67.00%** solved as waiting. Wrong answers
+fell from 20.50% to 20.33%. Including all
+practice, fitting and grading, the savings
+were 6.31% CPU and 4.20% elapsed. Elapsed
+missed the 5% target in every repeat.
+
+| Savings at 200k | Whole CPU | Whole elapsed | Deploy CPU | Deploy elapsed |
+|---|---:|---:|---:|---:|
+| First | 5.92% | 4.45% | 11.00% | 10.73% |
+| Second | 6.79% | 4.87% | 12.72% | 11.75% |
+| Third | 5.83% | 3.90% | 11.24% | 9.92% |
+| From median times | 6.31% | 4.20% | 11.00% | 10.73% |
+
+**The simpler practice change pays at
+100k.** Probing for return types alone saved
+10.04% of executions in practice, 13.92%
+of practice CPU and 12.41% of practice elapsed.
+The fitted prices, learned functions and dev
+answers were identical. The whole job saved
+8.97% CPU and 6.94% elapsed relative to ordinary
+100k here. With verified early exits as well,
+practice executions fell 23.22%, CPU 20.29%
+and elapsed 18.57%. Practice solves moved
+from 69.80% to 70.04%. The inferred types
+are guesses that can delay useful operations.
+
+| Change against the tighter 100k budget | Solved | Wrong | CPU | Elapsed |
+|---|---:|---:|---:|---:|
+| Ordinary here | 65.83% | 19.33% | +3.30% | +2.13% |
+| Probe during practice | 65.83% | 19.33% | −5.96% | −4.95% |
+| Wait at 175k | 66.67% | 20.33% | +7.40% | +5.43% |
+| Predict at 175k | 66.50% | 20.33% | −0.29% | +0.19% |
+| Wait at 200k | 67.00% | 20.50% | +12.97% | +10.14% |
+| Predict at 200k | 67.00% | 20.33% | +5.85% | +5.52% |
+
+* Tighter of historical and new ordinary
+  100k costs per clock. Relative to the
+  corresponding tighter repeat, prediction
+  at 175k changed CPU and elapsed by
+  −3.56% and −2.38%, +0.27% and +1.10%,
+  +0.86% and +1.33%. At 200k the changes
+  were +0.17% and +0.50%, +6.44% and +6.47%,
+  +6.39% and +5.84%. Neither fits reliably.
+  The earlier paired 95% solve differences
+  against ordinary 100k still apply, +0.67
+  points [−0.52, +1.91] at 175k and +1.17
+  [0.00, +2.48] at 200k.
+* Used the same dev set and frozen choices.
+  Exact matches to the prototype for synthetic
+  type predictions, learned parameters, early
+  decisions, submitted programs, grades and
+  attempt charges. The predictor saw early
+  answers on 11.50% of requests at 200k and
+  took them on 7.83% of all requests. Practice
+  used labels. Deployment saw only shown
+  examples. Warm native builds, separate
+  processes, rotating order. Independent
+  regrading excluded from timing. No locked
+  test. The default remains unchanged.
+* [Public commands](../docs/GUIDE.md#learn-when-to-accept-an-early-answer)
+  in `b2269654`. The command tests first
+  exposed a stale mock argument position for
+  deadlines. Updated the mock. Lint and the
+  active traced tests passed. The optional
+  fetched-corpus test skipped in the worktree.
+  Checked the actual payload hashes and parent
+  separation separately.
+* Registration `aa055f00`. In
+  `checkpoints/learning-value-20261221/` see
+  `d28lp-results.json`, `d28lp.log`,
+  `d28lp-cells.log`, `d28lf-frozen.json`,
+  `launch/d28lpgrid.py` and `launch/d28lpfit.py`.
+  2026-12-30 Pacific.

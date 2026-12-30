@@ -674,6 +674,12 @@ budget, 175k with prediction solved 66.50%. Its
 advantage over 65.83% with ordinary learning is
 uncertain. Wrong answers rose from 19.33% to
 20.33%. [Comparison](../reports/learning-value-20261221/paying-for-early-answers-on-dev.png)
+The [public implementation](../hypotheses/traced-pricing-answers.md#public-commands-reproduce-the-answers-and-most-of-the-savings)
+reproduced every answer. At 200k the savings were
+11.00% CPU and 10.73% elapsed in deployment, 6.31%
+and 4.20% overall. At 100k, probing operation types
+during practice alone preserved 65.83% at 8.97% less
+CPU and 6.94% less elapsed overall.
 
 The [preconditioned price fit](../hypotheses/traced-fitting-search-prices.md#the-quicker-fit-gives-the-same-programs-on-traced-dev)
 gave identical submissions on both traced dev jobs.
