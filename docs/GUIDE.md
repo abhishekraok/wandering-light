@@ -2360,6 +2360,7 @@ for a historical replay.
 | [Use inferred functions to solve new tasks](../hypotheses/traced-learning-inside-new-functions.md#much-of-the-solve-gain-is-still-missing) | `d28kkb-results.json`, `d28kkb-bills.json`, `d28kkb-public.json` | `d28kkteach.py`, `d28kklearn2.py`, `d28kkgrid2.py`, `d28kkscore2.py`, `d28kkpubcheck.py` |
 | [Check why the inferred library trails](../hypotheses/traced-learning-inside-new-functions.md#many-losses-involve-a-function-with-just-two-possible-meanings) | `d28kl-results.json` | `d28klscore.py` |
 | [Use definitions that remain uncertain](../hypotheses/traced-learning-inside-new-functions.md#keeping-uncertain-functions-recovers-most-of-the-gap) | `d28km-results.json`, `d28km-bills.json` | `d28kmrecover.py`, `d28kmlearn.py`, `d28kmgrid.py`, `d28kmscore.py` |
+| [Check apparent aliases on new and actual arguments](../hypotheses/traced-learning-inside-new-functions.md#different-code-often-agrees-where-it-is-used) | `d28ko-results.json`, `d28koextra-cases.json` | `d28koscore.py`, `d28kocases.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

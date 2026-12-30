@@ -774,3 +774,63 @@ syntax could always give the same answer.
   Keep unused alternatives visible separately.
   No dev or locked test. Prefix `d28ko`.
   2026-12-29 Pacific.
+
+## Different code often agrees where it is used
+
+![Which alternative implementations behave alike](../reports/learning-value-20261221/where-functions-agree.png)
+
+**46.15% of the changed definitions used
+in correct answers matched on the whole
+new panel.** This falls short of half.
+On compatible signatures, the original
+function gave the same answer on 98.57%
+of the actual calls. These statements
+have different denominators.
+
+* The random draw used the intended syntax
+  for 35.80% of unresolved names. Against
+  giving the right choices, 96.92% of final
+  programs and 100.00% of solve decisions
+  agreed. Paired within each grouping.
+  Alternate choices appeared in 3.30% of
+  correct programs, including cases where
+  another name mapped to the same definition.
+  3.92% of the affected programs had such
+  a collision.
+* For used alternatives, 30.77% agreed
+  on joint successes but showed one-sided
+  failures on the new panel. Sorting before
+  removing duplicates failed on a list of
+  identical pairs. Deduplicating first left
+  a singleton and avoided the comparison.
+  With equal weight per distinct pair of
+  definitions, 50.00% matched across the
+  panel. There is no equivalence guarantee.
+* **A different function can fit a different
+  purpose.** On 5.13% of used alternatives
+  the values differed even on arguments in
+  successful programs. One proposal computed
+  `2x − 1` where the original function was
+  `2(x − 1)`. Search used the new function
+  after squaring its input. With correct
+  choices, it used the equivalent `(x+x) − 1`
+  after squaring.
+* 17.95% of used alternatives changed arity.
+  Tying their arguments matched the original
+  on this panel. Yet in 63.64% of uses, by
+  submission and changed name, the inputs
+  actually differed on some shown example.
+  This suggests [deliberately releasing
+  argument ties](traced-generalizing-arguments.md).
+* Counts by changed name, training exclusion
+  and grouping unless stated otherwise. For
+  compatible signatures, picked the argument
+  permutation minimizing disagreement on the
+  panel before testing the shown operands.
+  Equal failures counted as agreement, but
+  required a common success. Replayed affected
+  correct solutions. No feedback to search.
+  Registration `accc9a0d`. See `d28ko-results.json`,
+  `d28koextra-cases.json`, `launch/d28koscore.py`,
+  `launch/d28kocases.py`, `d28ko.log` and
+  `d28koextra.log`. 2026-12-29 Pacific.
