@@ -2039,6 +2039,7 @@ for a historical replay.
 | [Using all guesses to price verified ones](../hypotheses/traced-learning-from-plausibility.md#guidance-loses-at-the-shorter-budget) | `d28ic-results.json` | `d28icgrid.py`, `d28icfit.py` |
 | [Learning coupled choices](../hypotheses/traced-learning-coupled-choices.md#a-hidden-value-still-lets-an-answer-teach-two-choices) | `d28id-matches.json`, `d28id-results.json` | `d28idteach.py`, `d28idmatch.py`, `d28idcredit.py`, `d28idlearn.py`, `d28idscore.py` |
 | [Synthesis after paired demonstrations](../hypotheses/traced-learning-coupled-choices.md#most-of-the-solve-gain-survives-hiding-the-middle-value) | `d28ie-results.json` | `d28iegrid.py` |
+| [Credit through a whole program](../hypotheses/traced-learning-coupled-choices.md#most-of-the-prediction-gain-survives-hiding-every-intermediate-value) | `d28if-results.json` | `d28ifgrid.py`, `d28iftree.cpp`, `d28ifcredit.py`, `d28ifverify.py`, `d28ifscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

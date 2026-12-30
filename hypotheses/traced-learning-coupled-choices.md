@@ -287,3 +287,119 @@ only paths to the required final result.
   and teaching costs to claim efficiency.
   Seed 894191, prefix `d28if`. No dev or
   locked test. 2026-12-29 Pacific.
+
+## Most of the prediction gain survives hiding every intermediate value
+
+![Action prediction learned from whole programs without internal observations](../reports/learning-value-20261221/learning-from-a-wiring-diagram.png)
+
+**The learner kept 93.22% [91.04%, 95.24%]
+of the improvement from operation names
+using all external examples.** With a single
+example it kept 74.40% [71.06%, 77.86%].
+These are predictions of operations on new
+requests. The teacher supplied a typed tree
+of choices, including which inputs it reads.
+The student never saw operation names,
+literal choices or internal values.
+
+| Share of improvement over named frequencies | One | All | One, 4+ | All, 4+ |
+|---|---:|---:|---:|---:|
+| Uniform over valid programs | 51.74% | 90.42% | 34.59% | 87.01% |
+| Update independently at each site | 67.49% | 92.76% | 49.68% | 90.76% |
+| Update jointly | 74.40% | 93.22% | 62.11% | 90.90% |
+| Names for completed questions only | 96.92% | 95.17% | 97.14% | 94.32% |
+
+* For one example on multi-operation trees,
+  joint updates cut action loss by 2.01%
+  [1.64%, 2.39%] versus separate updates.
+  The change with all examples was a reduction
+  of 0.10% [−0.08%, 0.30%]. With one example
+  87.96% of completed multi-operation trees
+  allowed different assignments. With all
+  examples 36.67% did.
+* A value keeps a list of operations and
+  operand values that could have produced it.
+  Sum the weights of those alternatives. A
+  parent's vote splits proportionally across
+  them. Each alternative passes its share
+  to its operands. This computes the expected
+  operation counts without listing complete
+  programs.
+* Inference finished on 96.72% of questions
+  with one example and 92.88% with all.
+  Coverage of operation sites was 92.35%
+  and 84.61% respectively. Incomplete
+  questions supplied no votes. Every verified
+  question in an excluded group was scored.
+  Compared with the nominal product of menu
+  sizes, applications fell below half on
+  75.11% and 60.87% of completed multi-operation
+  trees. Total applications were 0.0023% and
+  0.0900% of that product summed across those
+  trees. This comparison includes early
+  failures and type checks. An efficient
+  enumerator can also skip work, and no CPU
+  advantage follows from these ratios.
+* All completed forests admitted the original
+  assignments. Reproduced the previous
+  singleton and pair sets, checked sums and
+  marginal votes by explicit enumeration of
+  small forests, checked directional derivatives
+  across the whole set, and reproduced the
+  earlier named prediction loss.
+* Registration `cfeec4ea`. See `d28if-anonymous.json`,
+  `d28if-forests.json`, `d28if-fit.json`,
+  `d28if-checked.json`, `d28if-results.json`,
+  `launch/d28ifgrid.py`, `launch/d28ifteach.py`,
+  `launch/d28ifmatch.py`, `launch/d28iftree.cpp`,
+  `launch/d28ifcredit.py`, `launch/d28iflearn.py`,
+  `launch/d28ifverify.py` and `launch/d28ifscore.py`.
+  2026-12-29 Pacific.
+
+## Before intersecting possible programs one example at a time
+
+Why pay for all rows while building a
+calculation the first answer will reject?
+Use an earlier answer as a constraint on
+what to try next. This is related to
+[refining the shown examples](traced-refining-examples.md).
+The difference here is that a value retains
+all ways it was produced, even when the
+computations agree completely on the first
+rows.
+
+* Begin with one external example. Prune
+  every derivation that cannot contribute
+  to the final answer. For each surviving
+  value, separately compute its possible
+  values on the remaining examples. Allow
+  only the productions and child states that
+  led to the original value. Never collapse
+  distinct earlier outcomes. Compare adding
+  all remaining rows at once to adding
+  one at a time with pruning after each.
+* Use the exact same wired questions, order,
+  VM and total 100k application budget. Charge
+  all passes including the initial graph. Run
+  direct all-example inference again in the
+  same instrumented implementation. Compare
+  coverage, total applications and individual
+  VM executions including incomplete questions.
+  Check every completed overlap for identical
+  accepted assignments by canonical graph,
+  and compare with the previous outcome.
+  Count any displaced completions separately.
+* Measure CPU and monotonic elapsed for
+  extracting the surviving graph, using fresh
+  processes and warm builds. Repeat a close
+  or promising timing in rotated orders.
+  Exclude common earlier practice and later
+  fitting. Seek 25% fewer executions, 15%
+  savings on both clocks and at least 95%
+  coverage. Check whether the improvement
+  reaches longer computations. Carry the
+  best qualifying method into a fresh
+  fit and solver, with all relevant costs
+  charged in a separate test. No dev or
+  test. Seed 894191, prefix `d28ig`.
+  2026-12-29 Pacific.
