@@ -1325,3 +1325,88 @@ where separate practice also passed.
   between the two controls. Keep accuracy
   on the other alphabets a separate question.
   Prefix `d28od`. 2026-12-30 Pacific.
+
+## The first direct answers pay for learning at different rates
+
+![Cumulative timing on dense demand](../reports/learning-value-20261221/when-requested-answers-pay.png)
+
+**By halfway through this workload the new
+learner saved time over both copies of direct
+execution.** At the end it beat separate
+practice on Python numbers by 6.61% CPU
+and 6.74% elapsed. Separate practice was
+faster on stack. This comparison uses only
+the original alphabet, on which both passed
+the [independent challenge](#a-short-test-and-a-long-reversal-caught-the-false-updates).
+
+| Savings over direct at the end | Stack CPU | Elapsed | Numbers CPU | Elapsed |
+|---|---:|---:|---:|---:|
+| Repeat direct | 1.87% | 1.86% | 1.97% | 2.07% |
+| Separate practice | 11.42% | 11.70% | 4.63% | 4.62% |
+| Learn on requested answers | 9.63% | 9.70% | 10.93% | 11.05% |
+
+* Over the second control, learning on
+  requested answers saved 7.91% and 7.99%
+  on stack, 9.14% and 9.17% on numbers.
+  Even the smallest final savings in an
+  order against either control were 5.94%
+  and 6.00% on stack and 3.54% and 3.55%
+  on Python. Versus separate practice the
+  new method took 2.01% more CPU and 2.26%
+  more elapsed on stack.
+* At 50% of demand the savings against
+  the first control were 8.48% and 8.86%
+  on stack, 9.99% and 9.82% on numbers.
+  On the very first batch the direct
+  controls differed by 8.49% and 8.57% on
+  stack and 13.53% and 13.85% on numbers.
+  This leaves the crossover uncertain.
+* Median cumulative costs include first
+  answers, new probes, fitting, conversions,
+  fallbacks and execution. Shared the random
+  order used to propose neighbors. Verified
+  selection and query charges against the
+  preceding experiment. Rotated strategies
+  after each batch on one separate core.
+  No overlap of timing intervals. Verified
+  every response including refusals. No
+  solver grades, dev or locked test.
+* Registration `c0043beb`. In
+  `checkpoints/learning-value-20261221/` see
+  `d28od-results.json`, `d28od.log`,
+  `launch/d28odgrid.py` and
+  `launch/d28odcell.py`. 2026-12-30 Pacific.
+
+## Before balancing the order of every timing pair
+
+[First-batch timing](#the-first-direct-answers-pay-for-learning-at-different-rates)
+varied too much between identical
+implementations. Previously the starting
+position moved by two places for each
+new stream order. Each learner therefore
+saw only half the positions at a particular
+stopping point. Balance this independently
+on each order and batch.
+
+* Keep the exact programs, requests,
+  implementation, CPU set, duplicate direct
+  control and shifts per batch. Run a complete
+  rotation of starting positions per stream
+  with fresh processes. Reverse the direction
+  on odd streams. Reproduce every selection,
+  answer digest and setup charge. Keep the
+  original results out of the new estimates.
+  Check that measured intervals never overlap.
+* For each stopping point sum the cumulative
+  costs across rotations within each stream,
+  then take the ratio of medians over streams.
+  Report the earliest point after which both
+  clocks are better than both controls and
+  stay ahead. Also require at least a 2%
+  margin beyond the contemporaneous control
+  gap at each remaining point for a reliable
+  crossover. Keep the previous criteria for
+  final savings and comparison against
+  separate practice. Expect the first clear
+  gain by halfway on both machines.
+  Prefix `d28og`. 2026-12-30 Pacific.
