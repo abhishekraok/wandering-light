@@ -198,3 +198,85 @@ account for [more of the bill in practice](traced-specializing-execution.md#the-
   Repeat on excluded sources with matched
   budgets before considering dev. No locked
   test. Prefix `d28ip`. 2026-12-29 Pacific.
+
+## Both combined rules retain the tune score
+
+![Learning the price of exploration](../reports/learning-value-20261221/charging-for-practice.png)
+
+**Test the savings at matched cost.** The
+rule using type counts and actual work saved
+22.64% of practice CPU. It lost 0.97 solve
+points during practice. Later the policies
+tied on training tune at 74.91%, difference
+interval [−2.29, +2.36] points. The simpler
+length rule tied too [−2.35, +2.37]. These
+estimates still allow material losses.
+
+| Practice rule | Practice solved | Tune solved | Tune 4+ | Wrong | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| Original | 69.80% | 74.91% | 67.26% | 17.87% | Same | Same |
+| Counts by type | 71.12% | 75.26% | 68.14% | 17.18% | +0.79% | +0.30% |
+| Actual work alone | 65.42% | 72.85% | 64.60% | 18.21% | −32.01% | −28.32% |
+| Counts and length | 70.09% | 74.91% | 67.26% | 17.18% | −15.80% | −13.77% |
+| Counts and actual work | 68.83% | 74.91% | 66.37% | 16.84% | −19.83% | −17.49% |
+
+* Training order zero. One timing per rule
+  including deployment. The length estimate
+  saved 17.37% of practice CPU. Charging
+  for work without using successful calls
+  lost 2.06 points on tune [−4.04, −0.34].
+  Its different normalization is a caveat.
+* Verified the initial cost observations
+  against the previous independent profile,
+  reconstructed the prices and fitted models
+  from the archives, checked original and
+  type-only decisions against the earlier
+  runs and regraded all attempts.
+* Registration `913312cc`. See
+  `d28ip-frozen.json`, `d28ip-results.json`,
+  `launch/d28ipgrid.py`, `launch/d28ipteach.py`,
+  `launch/d28ipentry.py`, `launch/d28ipcell.sh`,
+  `launch/d28ipcreate.py` and
+  `launch/d28ipread.py`. 2026-12-29 Pacific.
+
+## Before spending the savings on excluded sources
+
+* Repeat ordinary practice, counts with
+  measured cost (primary) and counts with
+  length. Add length alone using the same
+  normalization as counts and length, with
+  only the original prior. Start all rules
+  with the same original prices. Same 100k
+  practice, full fit and milestones. Each
+  training complement sees only its own
+  sources. Shuffle them with seeds 0, 1
+  and 2. Rotate timing order. Recheck the
+  practice updates and regrade both stages.
+* Compare 100k deployment for all. For each
+  alternative separately, also test 110k,
+  125k, 150k, 175k, 200k and then increments
+  of 50k until both total clocks cover ordinary
+  100k. Freeze by time alone. Pool folds
+  within each seed, then take medians. Use
+  the longest initial sequence under both
+  median costs. Report the stricter limit
+  affordable for every seed as well.
+* Predict at least 0.50 points gained on
+  excluded requests by spending the savings
+  with measured costs. Compare the two
+  acquisition rules with each other and
+  length alone. Resample by source, keeping
+  all seeds together. Prefer the simpler
+  method at a tie. Advance for more solves
+  if at least 0.50 points are gained over
+  ordinary, lower bound above zero, 4+
+  nondecreasing and wrong up at most one.
+  Also consider efficiency at 100k if each
+  clock falls 10% at the median, cheaper
+  every seed, solve estimate nondecreasing
+  with lower bound above −0.50 points,
+  4+ down at most 0.50 and wrong up at most
+  0.50. Require no cheaper control with
+  higher solve rate before a dev test.
+  No dev or locked test here. Prefix
+  `d28iq`. 2026-12-29 Pacific.
