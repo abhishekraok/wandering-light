@@ -1996,6 +1996,57 @@ the prefix answers for you.
   inputs. The time measurements used a separate
   research implementation.
 
+#### Learn from prefix answers already requested
+
+When a caller already needs every intermediate
+answer, [learn an update](../experiments/traced_fragments/prefix_updates.py)
+from those replies. Here a previous call
+returned the running sum of absolute values
+on each of two streams. Run from the
+`wandering-light` root.
+
+```bash
+uv run python - <<'PY'
+from experiments.traced_fragments.prefix_updates import PrefixPlan
+
+def ask(rows):
+    return [sum(abs(x) for x in row) for row in rows]
+
+plan = PrefixPlan(range(-3, 4), [(-2, 1, -2), (1, 0)], seed=7)
+rule = plan.learn([2, 3, 5, 1, 1], ask)
+assert rule is not None
+assert rule.run((2, -1, 3)) == (2, 3, 6)
+cursor = rule.step(rule.start(-2), 1)
+assert cursor[0] == 3
+assert rule.step(cursor, 4) is None
+PY
+```
+
+* Flatten the replies in stream order, then by
+  increasing prefix length. Leave out the empty
+  prefix. The learner tries selecting a symbol
+  by maximum, minimum, first or last position,
+  then adding an integer contribution or
+  concatenating tuples at either end. It tests
+  the first consistent proposal.
+* The callback receives a list of input tuples.
+  Return one final integer or tuple per input.
+  The plan asks about missing individual items,
+  then pairs with different contributions when
+  possible and [a long reversal](../hypotheses/traced-learning-changes-of-state.md#a-short-test-and-a-long-reversal-caught-the-false-updates).
+  Reuse a plan across teachers on the same
+  histories. Use a small alphabet of ordered,
+  hashable symbols. Stored preferences take quadratic
+  space in its size.
+* Use the original function when learning
+  returns `None`, a teacher declines a query or
+  a new item is outside the alphabet. A finite
+  check can still accept a wrong rule. Validate
+  on fresh inputs and lengths. Where mistakes
+  are unacceptable, keep checking the original.
+  The [timing study](../hypotheses/traced-learning-changes-of-state.md#the-first-direct-answers-pay-for-learning-at-different-rates)
+  used a separate implementation.
+
 #### Extend the machine to new integers
 
 If both inputs and answers are integers, learn
@@ -2780,6 +2831,7 @@ for a historical replay.
 | [Following the same argument across examples](../hypotheses/traced-roles-across-examples.md#preserving-roles-changes-the-single-input-solves) | `d28oc-results.json` | `d28ocgrid.py`, `d28ocentry.py`, `d28occell.sh` |
 | [Timing the new learner](../hypotheses/traced-learning-changes-of-state.md#the-first-direct-answers-pay-for-learning-at-different-rates) | `d28od-results.json` | `d28odgrid.py`, `d28odcell.py` |
 | [Hiding single-demonstration functions](../hypotheses/traced-retrieving-rare-functions.md#executing-the-rare-functions-made-little-difference) | `d28oe-results.json` | `d28oegrid.py` |
+| [Public prefix updates](../hypotheses/traced-learning-changes-of-state.md#replaying-the-reusable-prefix-learner) | `d28oh-results.json` | `d28ohgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

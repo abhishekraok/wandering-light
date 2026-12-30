@@ -1445,3 +1445,40 @@ reference answers or stack-specific logic.
   Stop on divergence and report it.
   No timing transfer without a new timing
   check. Prefix `d28oh`. 2026-12-30 Pacific.
+
+## Replaying the reusable prefix learner
+
+[PrefixPlan](../experiments/traced_fragments/prefix_updates.py)
+takes the histories a caller had to serve
+and their answers. Its only access to the
+teacher is by asking for the final answers
+on additional inputs. The [guide example](../docs/GUIDE.md#learn-from-prefix-answers-already-requested)
+shows the batch and incremental interfaces.
+
+| Machine | Installed on ordinary symbols | Scaled | Irregular | Fit and queries reproduced | Audit agreement |
+|---|---:|---:|---:|---:|---:|
+| Python numbers | 16.67% | 26.67% | 16.67% | 100% | 100% |
+| Stack programs | 18.40% | 20.80% | 18.40% | 100% | 100% |
+
+* Replayed the [short and long checks](#a-short-test-and-a-long-reversal-caught-the-false-updates)
+  across the original and fresh stream
+  orders. The proposals installed, their
+  contribution tables, refusals, queries in
+  order and charges matched the research
+  implementation exactly. Checked each
+  installed rule on its input histories.
+* For every installed rule, final answers
+  matched both the original teacher and a
+  separate implementation of the predicted
+  update on all ordered pairs of blocks
+  of lengths 1, 3, 8 and 16, and on new
+  ordinary, constant and alternating streams
+  through length 32. [Tests](../tests/test_traced_prefix_updates.py)
+  include an exception missed by all the
+  rule's checks. Keep the teacher available.
+  The [research timings](#the-first-direct-answers-pay-for-learning-at-different-rates)
+  do not establish the speed of this module.
+* Registration `6e720cb9`. In
+  `checkpoints/learning-value-20261221/` see
+  `d28oh-results.json`, `d28oh.log`,
+  `launch/d28ohgrid.py`. 2026-12-30 Pacific.
