@@ -76,3 +76,53 @@ with no completeness claim.
   sources and remeter the entire job.
   No dev or locked test. Prefix `d28mh`.
   2026-12-30 Pacific.
+
+## A shared charge rarely gets shared
+
+![Paying once or at every use of an unfamiliar operation](../reports/learning-value-20261221/paying-once-for-unfamiliar-operations.png)
+
+**Keep the original prices.** The premise of the test
+was that enough useful programs require several unlikely
+calls. At 150k under ordinary prices, 86.64% of the
+menu was outside the preferred set on average. Yet
+only **0.93%** of correct direct forward answers used
+multiple outside actions. Among incorrect forward
+answers the rate was **0.00%**. This measures programs
+found under the existing policy. Other programs may
+be missing from that distribution.
+
+| Extra questions | 50k solved | 150k solved | 4+ at 150k | Wrong at 150k |
+|---|---:|---:|---:|---:|
+| Original | 76.29% | 77.32% | 69.03% | 17.87% |
+| Pay once | 74.91% | 75.26% | 67.26% | 19.59% |
+| Pay each time | 74.91% | 75.26% | 67.26% | 19.59% |
+| Half each time | 76.63% | 76.63% | 68.14% | 18.56% |
+| Same set for all questions | 76.29% | 77.32% | 69.03% | 17.53% |
+| Shuffled membership | 76.63% | 77.32% | 69.03% | 17.87% |
+
+* The shared charge also lost in direct search
+  at 150k, 73.54% versus 75.26%. Paying every
+  time reached 73.20% and paying half reached
+  74.57%. Even a single outside call incurs
+  the full charge. The experiment does not isolate the
+  roles of tie breaking and retaining one
+  representative across languages.
+* At 150k with extra questions the shared
+  charge cost 0.36% less CPU and 0.30% less
+  elapsed than ordinary deployment. Using the
+  same set for all requests took 35.76% more CPU
+  and 192.41% more elapsed. The sum of recorded
+  search CPU stayed close to ordinary. Time
+  outside search is included and the reason
+  for this outlier is unresolved.
+* Verified against a slower scan at 10k, ordinary
+  search with no fee at 100k and independent
+  grading on repeated searches. Checked costs of
+  returned forward paths and attempt limits.
+  Training tune only. Stop before excluded sources
+  and dev. Registration `7d1f756d`. Evidence under
+  `checkpoints/learning-value-20261221/` in
+  `d28mh-cells.json`, `d28mh-results.json`,
+  `d28mh.log`, `launch/d28mhcreate.py`,
+  `launch/d28mhentry.py`, `launch/d28mhcell.sh`
+  and `launch/d28mhgrid.py`. 2026-12-30 Pacific.

@@ -176,6 +176,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Asking extra questions with the predictor](../hypotheses/traced-pricing-answers.md#more-solves-from-the-extra-questions-alone) reached 77.32% versus 75.60% on training tune at 200k. Predicting on the generated questions changed 0.00% of final answers.
 * [Extra questions at a measured limit](../hypotheses/traced-pricing-answers.md#more-questions-fit-the-same-budget-and-improve-solves) improved solves from 75.74% to 77.35% on excluded sources with 2.86% less CPU and 0.44% less elapsed. Waiting reached 77.11%.
 * [Combined solver on traced dev](../hypotheses/traced-pricing-answers.md#the-short-job-improves-from-6583-to-6783-on-reused-dev) raised 65.83% to 67.83% with 3.00% less CPU and 2.66% less elapsed on the tighter budget. Wrong answers rose from 19.33% to 20.67%. Waiting reached 67.67%.
+* [Paying once for unfamiliar calls](../hypotheses/traced-nested-languages.md#a-shared-charge-rarely-gets-shared) lowered tune solves from 77.32% to 75.26%. Only 0.93% of correct direct forward answers at ordinary prices would qualify for a discount.
 
 </details>
 
