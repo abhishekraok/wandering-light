@@ -550,3 +550,112 @@ observations are still unpaid.
   the cost or to change what gets learned.
   No dev or test. Prefix `d28qy`.
   2026-12-30 Pacific.
+
+## Brief observations still cost too much
+
+![Practice and deployment under the same clocks](../reports/learning-value-20261221/paying-for-brief-observations.png)
+
+**Keep the ordinary fit.** At 10k the gain of
+0.93 points repeated. At the largest ordinary
+limit affordable on both median clocks, the
+change from adding the correction was −0.54
+[−1.20, +0.10] overall and −0.98 [−2.29, +0.28]
+at 4+. The correction gave 0.44 points fewer
+wrong submissions [−1.07, +0.19]. At 30k, where
+both ordinary costs covered the corrected job,
+the correction lost 1.51 points [−2.32, −0.73]
+overall and 2.53 [−4.25, −0.95] at 4+.
+
+| Procedure | Attempts | Solve | 4+ | Wrong | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| Corrected | 10k | 72.97% | 55.62% | 16.07% | 100.00% | 100.00% |
+| Ordinary | 10k | 72.04% | 53.51% | 16.07% | 96.20% | 93.56% |
+| Ordinary | 11k | 72.53% | 54.49% | 16.12% | 96.70% | 93.62% |
+| Ordinary | 12.5k | 72.72% | 54.92% | 16.42% | 99.07% | 95.08% |
+| Ordinary | 15k | 73.50% | 56.60% | 16.51% | 98.83% | 95.26% |
+| Ordinary | 20k | 73.94% | 57.58% | 16.66% | 100.81% | 96.14% |
+| Ordinary | 25k | 74.23% | 57.72% | 17.15% | 104.16% | 99.08% |
+| Ordinary | 30k | 74.48% | 58.15% | 17.34% | 106.83% | 100.38% |
+
+* Observations raised fit CPU by 108.27% and
+  elapsed by 36.81%. Deploying at 10k saved
+  1.56% CPU and 1.57% elapsed. The whole job
+  still used 3.95% more CPU and 6.88% more
+  elapsed than ordinary 10k. Try sharing
+  observations before attempting to increase
+  the amount of work on individual problems.
+* The 15k control exceeded the CPU allowance by
+  1.46% in one rotation. As an extra sensitivity
+  check, the highest ordinary limit fitting every
+  rotation was 11k. The correction then gained
+  0.44 [−0.15, +1.04] overall and 1.12 [0.00,
+  2.25] at 4+. No reliable advantage. The 30k
+  elapsed crossing was also close.
+* Verified recorded call counts, learned prices,
+  stopping models and all practice decisions.
+  Deployed programs and charges at 10k matched
+  the earlier screen. Chose costs before scoring,
+  checked source exclusion and independently
+  regraded all cells. No dev or test.
+  Registered in `4148f1e6`. See
+  `d28qy-training.json`, `d28qy-frozen.json`,
+  `d28qy-results.json`, `d28qy-every.json`,
+  `launch/d28qylib.py`, `launch/d28qyfit.py`,
+  `launch/d28qygrid.py`, `launch/d28qyscore.py`,
+  `launch/d28qysens.py` and
+  `launch/plot-paying-for-brief-observations.py`.
+  2026-12-30 Pacific.
+
+## Before sharing observations between operations
+
+One program search produces a lesson about several
+operations. Can it also tell us how often a *different*
+operation will compete for the same resources? This
+would let us update all the prices while paying for
+fewer searches.
+
+* Stay on the same training folds with the 20k
+  learner. Reuse only the shown features already
+  computed when fitting the price model to verified
+  practice. For seeds 0, 1 and 2 sample 6.25% of
+  those requests uniformly without replacement.
+  Observe final calls at 64 attempts or first shown
+  fit, using the existing recordings. No extra grades.
+* For each operation on each sampled problem, its
+  target is its share of attempts there. Average
+  targets by rounded operation price alone, then
+  split by number of arguments, then by whether the
+  operation can be applied directly to the inputs.
+  For a finer group include two observations at its
+  coarser mean. Use zero at unseen prices. Normalize
+  over operations for each earlier request and fall
+  back to the original probabilities for zero mass.
+  Fit the correction at scale 1 on all verified
+  requests using these estimates. Compare the same
+  estimates with no conditional features in the
+  update, using just one offset per operation.
+* Compare with using the sample alone, both with
+  and without features. Scale contributions by the
+  inverse sampling rate. Include the original fit,
+  all verified observations and the earlier all-
+  practice update as references. Check recovery of
+  **price changes** by cosine similarity, separately
+  on the earlier requests and on unseen groups.
+  Also estimate total variation from the observed
+  shares on nonsampled requests with actual work.
+  I expect pooling by price and number of arguments
+  to recover more of the correction than updating
+  from the sample alone. Accuracy takes priority
+  over matching a particular correction.
+* Freeze and regrade combined search at 10k and 50k
+  on excluded training sources. Average seeds within
+  problems and pair by generating source. Require
+  ≥0.75 points overall at 10k on average with a
+  positive lower bound, positive 4+ change, positive
+  gain for every seed and at most 0.25 points lost
+  overall at 50k. Prefer the simplest qualifying
+  model, shared offset before conditional and
+  sample alone before pooling by price, arity and
+  accessibility. Use seed zero for timing and pay
+  for the observations. No dev or test here.
+  Prefix `d28qz`. 2026-12-30 Pacific.
