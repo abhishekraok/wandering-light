@@ -462,3 +462,118 @@ selection. No claims beyond those types.
   method on new inputs, not new machines.
   No dev or test. Prefix `d28qa`.
   2026-12-30 Pacific.
+
+## Short challenges solve the known problem and fail on other programs
+
+![Exact plans after equal numbers of extra checks](../reports/learning-value-20261221/challenge-with-short-inputs.png)
+
+**Do not time the prefix rule.** The later
+text procedures passed on every stream using
+short checks, even after changing the opening
+batch. Yet under that same change **every**
+numerical plan with prefix checks still
+contained a mistake. The earlier library
+exposes the problem even within text.
+
+| First batch | Inventory | No checks | Random | Short | Output error with short | Net calls saved with short |
+|---|---|---:|---:|---:|---:|---:|
+| Ordinary | Later numbers | 100% | 100% | 100% | 0% | 27.15% |
+| Ordinary | Later text | 68.75% | 68.75% | 100% | 0% | 23.59% |
+| Ordinary | Earlier numbers | 100% | 100% | 100% | 0% | 51.14% |
+| Ordinary | Earlier text | 100% | 100% | 100% | 0% | 35.27% |
+| Narrow | Later numbers | 0% | 81.25% | 0% | 1.1473% | 25.21% |
+| Narrow | Later text | 0% | 0% | 100% | 0% | 20.53% |
+| Narrow | Earlier numbers | 0% | 81.25% | 0% | 0.1885% | 50.24% |
+| Narrow | Earlier text | 0% | 100% | 0% | 0.2436% | 34.57% |
+
+* The first three percentages score **entire
+  plans**. Charge the first batch, extra panel
+  and any fallback. Savings on broken plans
+  illustrate exposure to mistakes. Views of
+  the same programs under new seeds measure
+  sensitivity to the first batch. The two
+  libraries share input operations, though
+  0% of the later paths match earlier paths
+  exactly within these result types.
+* A repeated string can seem invertible by
+  keeping each distinct character once, until
+  a number already has a repeated digit.
+  Prefixes of small arguments do little to
+  test that. In the narrow start, errors
+  inherited from other calls reached 0.5013%
+  of all later numerical outputs. On earlier
+  numbers, 0.0605% of predictions returned a
+  value where the interface refused, including
+  integers beyond its range. Count those too.
+  Random checks left 0.0274% and 0.0098%
+  output error on the respective numerical
+  inventories.
+* Removed direct overlaps with either panel
+  in both conditions from the common scoring
+  requests, 0.05% on numbers and 0.10% on
+  text. Verified the full tables against the
+  independent teacher, the screened fit and
+  the pruning decisions. No dev or test.
+  Registered at `2c719902`. See
+  `checkpoints/learning-value-20261221/`,
+  `d28qa-frozen.json`, `d28qa-results.json`,
+  `launch/d28qagrid.py`, `launch/d28qascore.py`.
+  2026-12-30 Pacific.
+
+## Before choosing challenges from mistakes of other programs
+
+Can the learner teach itself which checks to
+run? Use proposals on the **earlier** inventory
+from the previous comparison. No later programs
+or test outputs in learning. This studies
+transfer from failures of inferred relationships
+between programs, analogous to [learning
+challenges for individual functions](traced-identifying-a-changed-machine.md#old-response-tables-teach-challenges-on-a-different-machine).
+
+* For each input domain take the union of the
+  proposed dependencies before extra checks.
+  Include each distinct parent, transformation
+  and target once. Build a fixed menu of
+  ordinary and wider inputs with independent,
+  alternating and constant forms. Cross lengths
+  1, 2, 4, 8, 16 and 32 with both alphabets
+  and all forms. Include several fresh draws.
+  Use seed 822531. Preserve only distinct
+  inputs. Keep track of the cost of collecting
+  all answers. For each proposed link mark which
+  inputs refute it or yield a refusal. Choose
+  the input that rejects the most remaining
+  links greedily, break ties by seeded order.
+  When none remain, fill from the same order.
+  Freeze orders before looking at answers from
+  later programs. No later source code in
+  selection. Check that no complete path from
+  training is in the later inventory.
+* Test on the later inventory and new service
+  streams, seeds 822601 through 822616. Use
+  both ordinary and narrow starts as before.
+  Compare the same random order without
+  learning, a design spanning short to long
+  inputs and both alphabets and forms, and
+  prioritizing large absolute values at the
+  minimum and maximum lengths. All choose
+  from the same menu. Use 1, 4 and 16 extra
+  examples per procedure with the previous
+  first-batch learner. Use eight tie orders.
+  Exclude direct menu overlaps in the scored
+  stream. Check against direct answers including
+  refusals. Show savings after charging the
+  previous programs' menu calls separately
+  from the marginal job. No timing claim.
+* Predict the learned tests reach more exact
+  plans than uniform ordering under shift.
+  For further learning require an average
+  lift over random of at least 15 points
+  and over the designed panel of at least
+  5 points on the shifted condition at
+  four checks, averaging domains equally.
+  Before timing require 100% agreement on
+  ordinary and shifted workloads in both
+  domains with 16 checks and at least 15%
+  fewer calls per job. No dev or test.
+  Prefix `d28qb`. 2026-12-30 Pacific.
