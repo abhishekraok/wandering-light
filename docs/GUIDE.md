@@ -2894,6 +2894,7 @@ for a historical replay.
 | [Predicting late search updates](../hypotheses/traced-sampling-deep-practice.md#the-early-learner-solves-more-unfinished-requests-but-predicts-little-of-the-update) | `d28ox-proxy.json`, `d28ox-results.json` | `d28oxgrid.py`, `d28oxstats.py`, `d28oxscore.py` |
 | [Running short practice directly](../hypotheses/traced-sampling-deep-practice.md#ordinary-short-practice-reproduced-the-prefix) | `d28oz-results.json` | `d28ozgrid.py`, `d28ozcell.sh` |
 | [Letting the student finish practice](../hypotheses/traced-sampling-deep-practice.md#rebuilding-after-a-short-student-search-preserves-more-of-the-solve-rate) | `d28oy-fits.json`, `d28oy-results.json` | `d28oyfix.py`, `d28oxgrid.py`, `d28nogrid.py` |
+| [Paying for student practice](../hypotheses/traced-sampling-deep-practice.md#changing-teachers-saves-time-with-a-loss-on-longer-problems) | `d28pa-training.json`, `d28pa-frozen.json`, `d28pa-results.json`, `d28pafix.log` | `d28paentry.py`, `d28pagrid.py`, `d28pafix.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

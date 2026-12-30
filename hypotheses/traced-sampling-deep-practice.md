@@ -762,3 +762,102 @@ still includes invention.
   CPU and elapsed live before any cost
   conclusion. No tune, dev or locked test.
   Prefix `d28pd`. 2026-12-30 Pacific.
+
+## Changing teachers saves time with a loss on longer problems
+
+![Practice and whole job costs on excluded sources](../reports/learning-value-20261221/paying-for-the-student-during-practice.png)
+
+**The savings cleared the screen. The accuracy
+gain did not.** A 20k search followed by 10k
+from its own learner on unfinished requests
+saved **16.98% CPU and 7.09% elapsed** on
+the whole job at 200k. It solved 77.20%
+against 77.30% for full practice. At 4+
+it trailed by 1.12 points [−2.90, +0.58].
+The point estimate passed the 1.25 point
+limit. The interval allows a larger loss.
+
+| Practice | Deployment | Solved | 4+ | Wrong | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| Full 100k | 200k | 77.30% | 64.89% | 18.31% | budget | budget |
+| Stop at 20k | 200k | 76.42% | 61.94% | 19.00% | −25.45% | −21.93% |
+| Student, rebuild | 200k | 77.20% | 63.76% | 18.27% | −16.98% | −7.09% |
+| Stop at 20k | 350k | 76.91% | 62.92% | 18.95% | −4.95% | −4.16% |
+| Student, rebuild | 250k | **77.45%** | 64.04% | 18.12% | −10.47% | −1.37% |
+
+* At the largest covered medians, rebuilding
+  gained 0.15 points [−0.69, +0.97] against
+  full practice and 0.54 [−0.15, +1.22]
+  against stopping early. At 4+ the changes
+  were −0.84 [−2.59, +0.85] and +1.12
+  [−0.28, +2.59]. Simply buying more search
+  after the early stop lost 1.97 points
+  [−3.53, −0.43] at 4+ against full practice.
+  Intervals pair by generating source and
+  condition on these training fits.
+* Rebuilding took 55.24% of full practice
+  executions. Charging both fits, practice
+  saved 37.71% CPU and 13.81% elapsed. The
+  gains come from practice. Deployment at
+  200k cost 1.48% more CPU and 1.10% more
+  elapsed. A longer deployment can change
+  the comparison.
+* At 250k the smallest elapsed saving was
+  0.45%. At 275k the median overrun was
+  0.23%. The 350k early stop exceeded elapsed
+  by 0.52% in one order, while 300k fit every
+  order and also solved 76.91%. Other jobs ran
+  on separate logical CPUs. Repeat the close
+  timings before relying on the boundary.
+* Reproduced the archived lessons, parameters,
+  decisions, and 200k answers. After freezing
+  the limits the first audit expected an
+  acceptance field from the full teacher on
+  the short runs. Verified their actual first
+  proposal and grade instead. Rebuilt fits
+  and independently graded all runs without
+  redoing the timed work. Dev and test closed.
+  Registration `fcf6682a`. Under
+  `checkpoints/learning-value-20261221/` see
+  `d28patest-preflight.json`, `d28pa-training.json`,
+  `d28pa-frozen.json`, `d28pa-results.json`,
+  `d28pa.log`, `d28pafix.log`, `launch/d28paentry.py`,
+  `launch/d28pacell.sh`, `launch/d28papilot.py`,
+  `launch/d28pagrid.py`, `launch/d28pacheck.py`,
+  `launch/d28pafix.py` and `launch/d28mfcheck.py`.
+  2026-12-30 Pacific.
+
+## Before repeating the handoff with public code
+
+Implement the same 20k practice and 10k
+student as a training option. Run a fresh
+comparison with ordinary combined 100k
+practice. Leave the policy fit and
+deployment commands unchanged.
+
+* Require 100% agreement on practice lessons,
+  including the first decisions, work counts,
+  student programs and expanded actions,
+  learned dictionaries, prices and stopping
+  models. Verify every final answer and
+  independently replay the grades. Exclude
+  the same sources. Compare public answers
+  with the earlier ones at all common limits.
+* Pay for all searches, fits, verification
+  and grading. Warm the builds, rotate job
+  order, recompute practice each time. Compare
+  the student at 200k, 225k, 250k and 275k
+  with the 200k full reference. Include the
+  short prefix at 200k and 350k. Report median
+  sums by order and limits covered in every
+  repeat of both comparisons. Show the old
+  budgets too. Keep scores frozen. Test the
+  cost screen at 200k again, requiring at
+  least 5% CPU and elapsed savings on the
+  median with a saving in every repeat.
+* If there is agreement and this saving
+  persists, test the short procedure on dev
+  at a limit set by clocks alone. Do not rely
+  on a gain in accuracy here. No tune, dev
+  or test in this repetition. Prefix `d28pe`.
+  2026-12-30 Pacific.
