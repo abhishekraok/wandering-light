@@ -3056,6 +3056,7 @@ for a historical replay.
 | [Missing program structures](../hypotheses/learning-the-shape-of-a-solution.md#the-missing-structures-matter-more-than-input-names) | `d28ru-results.json` | `d28rugrid.py` |
 | [Generating a tree from the goal](../hypotheses/learning-the-shape-of-a-solution.md#learning-to-generate-the-tree-helps-before-filling-the-holes) | `d28rv-results.json`, `d28rv-frozen.json` | `d28rvgrid.py`, `d28rvfix.py`, `d28rvlib.py`, `d28rvcpp.cpp`, `d28rvscore.py` |
 | [Two prices in the combined solver](../hypotheses/traced-learning-when-to-finish.md#blending-roles-saves-executions-on-excluded-sources) | `d28rw-results.json` | `d28rwcost.py`, `d28rwrerun.py`, `d28rwgrade.py` |
+| [Penalties from repeatable updates](../hypotheses/traced-learning-a-basis.md#better-forecasts-from-agreement-and-more-short-solves-from-a-constant-penalty) | `d28rx-results.json` | `d28rxcore.py`, `d28rxgrid.py`, `d28rxscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

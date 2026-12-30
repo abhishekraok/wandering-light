@@ -1120,3 +1120,79 @@ also depend on the same data.
   tune, dev or locked test. Prefix `d28rx`
   in `checkpoints/learning-value-20261221/`.
   2026-12-30 Pacific.
+
+## Better forecasts from agreement and more short solves from a constant penalty
+
+![Adaptive versus constant regularization](../reports/learning-value-20261221/penalties-from-repeatable-updates.png)
+
+**Time penalty 32.** It qualified as a
+control in the short comparison, despite
+predicting actions worse. Its solve advantage
+over ordinary training was 0.63 points
+[0.05, 1.25] at 10k, −0.15 [−0.72, 0.43]
+at 50k and 0.34 [−0.15, 0.83] at 200k.
+The data do not establish an advantage over
+the adaptive penalty at 10k. The difference
+was 0.29 points [−0.20, 0.81]. These are
+paired 95% intervals by excluded source,
+without a correction for selection.
+
+| At 10k after 20k practice | Solves | 4+ | Wrong | Attempts vs ordinary | Executions vs ordinary |
+|---|---:|---:|---:|---:|---:|
+| Ordinary | 72.04% | 53.51% | 16.07% | 100.00% | 100.00% |
+| Agreement | 72.38% | 53.79% | 15.88% | 99.52% | 99.55% |
+| Include self | 72.38% | 53.93% | 15.73% | 99.84% | 99.72% |
+| Penalty 32 | 72.67% | 54.21% | 15.44% | 102.55% | 100.98% |
+
+* The agreement penalty lowered excluded log
+  loss by 0.47% [0.30%, 0.64%] with shorter
+  practice and 0.42% [0.27%, 0.57%] with
+  full practice. Keeping self terms recovered
+  most of the benefit at 0.43% and 0.37%.
+  Shuffling or sorting the learned variances
+  by input variance made both forecasts worse.
+  Penalty 32 raised loss by 1.59% and 1.41%.
+  This points toward studying the specific
+  search decisions that changed.
+* At 200k agreement beat sorted directions by
+  0.83 points [0.28, 1.41] and shuffled by
+  0.58 [0.15, 1.04], but tied penalty 32
+  and lost 0.14 points at 4+ vs ordinary.
+  No adaptive penalty qualified. Baseline
+  choices and work reproduced. Checked the
+  pair identity and fitted prices by changing
+  coordinates. All proposals were frozen and
+  independently graded. No tune, dev or test.
+* Registration `11556206`. See
+  `d28rx-frozen.json`, `d28rx-results.json`,
+  `launch/d28rxcore.py`, `launch/d28rxgrid.py`,
+  `launch/d28rxscore.py` and
+  `launch/plot-penalties-from-repeatable-updates.py`.
+  2026-12-30 Pacific.
+
+## Before charging for the scalar control
+
+* Repeat 20k practice and time the public
+  `--reg 32` fit followed by 10k deployment.
+  Compare the usual 16 at 10k, charging both
+  for identical practice, fitting, solving
+  and grading on the same excluded sources.
+  Use warm builds, fresh processes and
+  rotated order. Check the model, answers
+  and work against the penalty screen.
+* Use [the earlier timing
+  procedure](learning-for-a-search-budget.md#before-charging-for-the-new-loss).
+  Compare median sums across folds on both
+  clocks. From 10k try 10.25k, 10.5k, 11k,
+  12.5k, 15k, 20k, 25k, 30k, 40k, 50k then
+  double as needed. Decrease by 1k to 5k
+  then halve as needed. Freeze the first
+  limit covering penalty 32 on both clocks
+  and the largest affordable limit before
+  scoring. Check sensitivity across rotations.
+* Expect little timing difference. Require
+  at least 0.50 points over the covering
+  control with positive source-paired 95%
+  lower bound and positive 4+ change to
+  advance to training tune. No dev or test.
+  Prefix `d28rz`. 2026-12-30 Pacific.
