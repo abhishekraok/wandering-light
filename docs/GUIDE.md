@@ -2694,6 +2694,7 @@ for a historical replay.
 | [Composing saved responses](../hypotheses/traced-identifying-a-changed-machine.md#old-response-tables-teach-challenges-on-a-different-machine) | `d28mq-results.json`, `d28mr-results.json` | `d28mqchoose.py`, `d28mqgrid.py`, `d28mrgrid.py`, `d28mogrid.py` |
 | [The shared planner](../hypotheses/traced-identifying-a-changed-machine.md#the-shared-planner-reproduces-both-machines) | `d28ms-results.json`, `d28ms-alternate.json` | `d28msmatch.py`, `d28msorder.py`, [public example](#recognize-a-call-without-its-name) |
 | [Choosing groups from earlier feedback](../hypotheses/traced-learning-from-pooled-calls.md#a-pilot-loses-valuable-neighbors) | `d28mt-results.json` | `d28mtplan.py`, `d28mtgrid.py`, `d28lspool.py` |
+| [Crossing batch totals](../hypotheses/traced-learning-from-pooled-calls.md#overlap-improves-prediction-with-few-exact-assignments) | `d28mu-results.json` | `d28mugrid.py`, `d28muplan.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

@@ -443,3 +443,96 @@ requests are.
   generating-source analysis. No new task
   search, dev or locked test here. Prefix
   `d28mu`. 2026-12-30 Pacific.
+
+## Overlap improves prediction with few exact assignments
+
+![Action prediction from intersecting group totals](../reports/learning-value-20261221/crossing-batch-counts.png)
+
+**Ask about the same solutions in different
+groups.** With two partitions we could prove
+only 8.90% of the uses of operations and
+retain 83.13% of the predictive improvement
+from individual counts. Both predictions
+were high. Yet the gains over both disjoint
+controls cleared the threshold for a live test.
+
+| Grouping and assignment | Mass certified | Assigned correctly | Gain kept | Kept at 4+ | Compressed bytes |
+|---|---:|---:|---:|---:|---:|
+| Disjoint, divide | 0.00% | 30.58% | 76.61% | 78.16% | 44.97% |
+| Disjoint, refit | 0.00% | 39.35% | 80.76% | 80.08% | 44.97% |
+| Random then crossed | 6.90% | 33.16% | 49.58% | 53.61% | 74.75% |
+| Independent random | 7.48% | 33.58% | 49.96% | 54.37% | 74.96% |
+| Similar then crossed, minimum | 8.90% | 34.91% | 72.11% | 76.29% | 70.17% |
+| Similar then crossed, rescale | 8.90% | 45.92% | 83.13% | 87.63% | 70.17% |
+| Similar then random twice, rescale | 23.51% | 57.44% | 87.79% | 92.36% | 88.40% |
+
+* Gain kept measures reduction in action log
+  loss between the global and individual fits.
+  Two partitions with similar groups first
+  and rescaling gained 6.52 retention points
+  [+5.22, +7.85] over division and 2.36
+  [+0.50, +4.41] over refitting. At 4+ the
+  differences were 9.47 [+6.72, +12.30] and
+  7.55 [+3.75, +11.88]. The third partition
+  design gained 7.03 [+4.97, +9.25] over
+  refitting overall. Paired 95% by source
+  after averaging orders.
+* Certified mass is the sum of the lower
+  bounds as a share of actual uses. The
+  fraction of uses with both bounds equal
+  was 8.54% with the two proposed partitions
+  and 23.24% with three. Complete profiles
+  were fixed for 0.01% and 0.02% respectively.
+  Verified the intervals on exhaustive small
+  binary assignments and actual practice.
+  No bound failed. After rescaling, the
+  largest absolute discrepancy summed
+  within a partition averaged 0.26% and
+  0.22% of mass. Less than 0.01% of mass
+  fell outside the bounds. Using only
+  rescaled minima with three partitions
+  retained 70.07% of the predictive gain.
+* All methods send 12.46% of the individual
+  unsigned 16-bit counters. Bytes compare
+  zlib level 6 on the counts alone to
+  compressed individual counts. The crossed
+  reports cost 156.05% of disjoint bytes
+  and the three partitions cost 196.60%.
+  They also tally each use more often.
+  These comparisons assume shared features
+  and seed. No timing or solve claim.
+* Registration `eee82bac`. Recovered disjoint
+  fits and prior scores. Under
+  `checkpoints/learning-value-20261221/`
+  see `d28mu-results.json`, `d28mu.log`,
+  `launch/d28muplan.py`, `launch/d28mugrid.py`,
+  `launch/d28mtgrid.py`, `launch/d28lsteach.py`
+  and `launch/d28lspool.py`. 2026-12-30 Pacific.
+
+## Before solving with overlapping totals
+
+**Does the improvement in action prediction
+reach programs on new sources?** Keep the same
+100k practice and deployment limits, primitive
+vocabulary, exclusions and order seeds. Use the
+previous fixed, global, individual and even
+division deployments. Add the disjoint refit,
+two crossed partitions of which the first
+groups similar requests, and secondarily
+three partitions. Rescale the crossed estimates
+as above. Reconstruct the fits from group
+reports, check coverage and regrade all
+returned programs. Use the same paired
+95% intervals by source after averaging orders.
+
+Predict the two partitions retain at least 90%
+of the individual solve gain over fixed, come
+within a point of individual solves on 4+,
+and add at most half a point of wrong answers
+over individual overall. Credit overlap over
+division only for a gain of at least half a
+point with positive lower bound overall and
+no 4+ regression against either disjoint
+control. Track all arms, including losses.
+No timing claim. Separate cores, training
+sources only. Prefix `d28mv`. 2026-12-30 Pacific.
