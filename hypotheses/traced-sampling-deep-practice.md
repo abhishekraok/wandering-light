@@ -308,3 +308,48 @@ overall improvement in log loss itself was only 0.11%.
   whole-job efficiency. All grading stays on
   training data away from tune, dev and test.
   Prefix `d28iz`, 2026-12-29 Pacific.
+
+## The policy improves slightly and longer solves slip
+
+![Deep practice at matched effort](../reports/learning-value-20261221/planned-practice-and-solving.png)
+
+**Keep ordinary practice.** The plan for the whole
+set gained 0.18 points [−0.24, +0.61] compared with
+random continuations covering its cost in attempts.
+It lost 0.35 points [−1.27, +0.54] at 4+. Neither
+met the target. The full teacher gained 1.83 points
+[0.29, 3.37] on 4+ over stopping early. The
+extra lessons really did help there.
+
+| Practice | Attempts | Late kept | Solved | 4+ | Wrong |
+|---|---:|---:|---:|---:|---:|
+| Early check only | 35.09% | 0.00% | 74.77% | 58.99% | 17.68% |
+| Covering random | 69.27% | 54.09% | 75.08% | 59.90% | 17.68% |
+| Plan for whole set | 69.15% | 56.77% | 75.26% | 59.55% | 17.39% |
+| Plan for own uncertainty | 71.31% | 57.52% | 75.35% | 59.97% | 17.34% |
+| Full with early library | 100.00% | 100.00% | 75.40% | 60.81% | 17.68% |
+
+* With direct matching the estimated 12.29%
+  improvement in KL fell to 5.44%. Excess loss
+  at 4+ was 0.84% against 0.95% random. The
+  last random continuation raised the attempt
+  bill from 69.06% to 69.27% and left excess
+  loss at 4+ at 0.95%. Targeting own uncertainty
+  used more attempts and reduced KL by just
+  2.31% compared with that same control.
+* Random ranged from 74.82% to 75.40% overall
+  and 59.27% to 60.81% at 4+. Intervals pair
+  by generating program after averaging over
+  the random continuations. Recomputed the
+  plan and checked saved prices against the
+  public learner on every deployment request.
+  Independently regraded all deployments.
+  Replayed practice, so **no wall time claim**.
+  The early-only library differs from learning
+  functions on all successful searches.
+* Registration `ee40f571`. See `d28iz-frozen.json`,
+  `d28iz-fits.json`, `d28iz-deploy.json`,
+  `d28iz-results.json`, `launch/d28izplan.py`,
+  `launch/d28izgrid.py`, `launch/d28izscore.py`,
+  `d28iz.log` and `d28izscore.log`.
+  2026-12-29 Pacific.

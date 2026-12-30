@@ -2117,6 +2117,7 @@ for a historical replay.
 | [Sampling deep practice](../hypotheses/traced-sampling-deep-practice.md#inverse-weighting-helps-on-late-problems-and-hurts-the-full-policy) | `d28iw-results.json` | `d28iwfit.py` |
 | [Separating sampling corrections](../hypotheses/traced-sampling-deep-practice.md#the-conditional-update-accounts-for-most-of-the-divergence) | `d28ix-results.json` | `d28ixfit.py` |
 | [Choosing deeper searches](../hypotheses/traced-sampling-deep-practice.md#selecting-for-the-whole-set-passes-an-approximate-comparison) | `d28iy-results.json` | `d28iyfit.py` |
+| [Deeper practice and new solves](../hypotheses/traced-sampling-deep-practice.md#the-policy-improves-slightly-and-longer-solves-slip) | `d28iz-results.json` | `d28izgrid.py`, `d28izscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
