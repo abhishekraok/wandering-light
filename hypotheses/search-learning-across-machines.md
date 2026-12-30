@@ -525,3 +525,54 @@ exclude benefits from other ways to find new operations.
 All expanded solutions and training prefixes checked.
 See `launch/{typed-reuse-pilot.sh,typed-memo-cell.sh,typed-memo.py,memocheck.py}`,
 `dz-chains.json` and `dz0-1024-*.{json,rows.jsonl}`.
+
+## Before changing the teacher on typed lists
+
+The stack [student that finishes the easy teacher's work](traced-sampling-deep-practice.md#rebuilding-after-a-short-student-search-preserves-more-of-the-solve-rate)
+has access to inventions and checks on hidden
+examples. Does a change of teacher also work
+without either? Test just the schedule here.
+Typed lists have an explicit type graph, a
+different search and no held-out examples to
+grade. The check is execution against the
+requested outputs.
+
+* Use both existing discovery streams, with
+  the smallest and largest destination digests
+  for the same roots. Learn separately from
+  scratch on each. Split by root digest modulo
+  three. Exclude each fold from practice in
+  turn and only evaluate on that fold.
+  Distance and root are for evaluation and
+  splitting only.
+* Search with uniform primitive prices and
+  the type bound. Compare stopping at 256
+  calls, continuing to 384 or 1024, and
+  **restarting** unsuccessful 256 searches
+  with the type and relation learner fit on
+  the early successes. Give the student 128
+  calls, or 256 as a sensitivity check. No
+  inventions. Refit from all successful
+  paths, one per request. Execute each
+  returned path independently. Count failed
+  calls and repeated work. A verified early
+  answer stands.
+* Evaluate the fresh learner on excluded
+  roots at 256 and 1024. Average both budgets
+  and both streams, resampling the same roots
+  together. Show distance 4+ separately and
+  each stream. Compare the share of remaining
+  practice requests solved with 128 calls
+  with the teacher continuing to 384 and to
+  1024. Check a prefix against an independent
+  short run.
+* Expect the 128 student to beat the equal
+  limit continuation on the remaining requests
+  and retain transfer with at least 40% fewer
+  practice calls than 1024. Advance to timed
+  comparison if it also loses at most 0.25
+  points overall and 0.50 at 4+ versus 1024,
+  and beats stopping at 256. Report paired
+  95% intervals. A call screen alone cannot
+  establish a saving in time. No dev or test.
+  Prefix `d28pc`. 2026-12-30 Pacific.
