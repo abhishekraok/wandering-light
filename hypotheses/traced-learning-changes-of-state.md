@@ -1225,3 +1225,103 @@ is a reliable check?
   separated from discovery queries. Measure
   end-to-end cost before making any speed
   claim. Prefix `d28ob`. 2026-12-30 Pacific.
+
+## A short test and a long reversal caught the false updates
+
+![Length and partner interventions](../reports/learning-value-20261221/what-to-ask-after-serving-requests.png)
+
+**Run the short pair, then reverse it and
+repeat each member in a block.** Give each
+item a partner with a different nonempty
+response where possible. After completing
+missing singleton values this caught every
+observed error among the proposed rules.
+It kept 100% of the accurate programs
+replaced by separate practice, for stack
+and Python numbers. No timing claim yet.
+
+| Test on stack | Exact on original | On multiples of four | On irregular inputs | Setup calls | Setup symbols |
+|---|---:|---:|---:|---:|---:|
+| Separate practice | 100% | 95.41% | 95.83% | 100% | 100% |
+| Fill missing values | 97.10% | 95.41% | 93.88% | 1.72% | 0.74% |
+| Also sorted windows | 97.87% | 95.41% | 94.85% | 2.48% | 11.18% |
+| Shuffled neighbor, short pair | 99.19% | 95.41% | 94.85% | 20.98% | 17.21% |
+| Shuffled neighbor, short and long | 99.73% | 99.52% | 100% | 20.98% | 140.81% |
+| Different output, short pair | 99.46% | 95.41% | 94.85% | 20.98% | 17.21% |
+| Different output, short and long | **100%** | **100%** | **100%** | 20.98% | 140.81% |
+| Different output, long in both orders | 100% | 100% | 100% | 20.98% | 264.40% |
+
+* Setup relative to separate practice on
+  the original alphabet excludes serving
+  the requested initial 25% of a batch.
+  Counting input symbols reverses the
+  apparent advantage from counting calls.
+  The mixed method took 24.91% of the calls
+  and 157.03% of the symbols on numbers.
+  Every method passed on numbers. Shuffling
+  windows reproduced the sorted rates.
+* On fresh draws alone both mixed methods
+  passed 100% on all alphabets. Completing
+  just missing values left 95.83%, 94.55%
+  and 93.88% exact on stack respectively.
+  Separate practice passed 100%, 95.41%
+  and 95.83%. Mixed contrasts replaced
+  18.40%, 20.80% and 18.40% of programs,
+  respectively, across old and new draws.
+  The irregular alphabet also proved unsafe
+  for separate practice.
+* Reconstructed past proposals where
+  available. Checked the final answers on
+  all ordered pairs, two repeated blocks
+  with widths 3, 8 and 16, random streams,
+  alternating inputs and constants, including
+  failures. Accuracy here requires passing
+  that panel. Equivalence outside this panel
+  remains untested.
+* Registration `191488f6`. No solve score,
+  dev or test. In `checkpoints/learning-value-20261221/`
+  see `d28ob-results.json`, `d28ob.log`,
+  `launch/d28obgrid.py`, `launch/d28obcore.py`
+  and `launch/d28nzcore.py`. 2026-12-30 Pacific.
+
+## Before measuring how long the new learner needs
+
+Fewer queries can mean more input symbols.
+Does the learner that uses [short and long
+interventions](#a-short-test-and-a-long-reversal-caught-the-false-updates)
+earn back its discovery cost on a short
+workload? Compare on the original alphabet
+where separate practice also passed.
+
+* Use dense service at the fresh seed 68138115
+  as above. Serve the first 25% of the first
+  batch directly for the new learner, then
+  fit, complete its entries and run the mixed
+  output contrast. Share the random partner
+  orders across programs. Verify choices
+  and work against the previous audit. Compare
+  to direct execution, a duplicate direct
+  control and separate practice. Use the
+  same update execution for both learners.
+  Compare against the direct outputs and
+  refusals, including the first batch.
+* Rotate independent processes after every
+  batch as in [changing service](#learning-pays-on-top-of-a-selective-cache).
+  Charge discovery, the direct teaching
+  answers, queries, fitting, native model
+  preparation, fallback and execution.
+  Compare cumulative CPU and elapsed at
+  every stopping time up to eight batches
+  for each order and interpreter. No other
+  timed study on the same cores. Use the
+  ratio of median cumulative costs.
+* Predict breaking even over either direct
+  control by halfway through the schedule,
+  with at least 5% saved on both clocks
+  by the end, positive in every order.
+  Prefer the new method over separate
+  practice for speed only with at least
+  2% saved on both clocks beyond the gap
+  between the two controls. Keep accuracy
+  on the other alphabets a separate question.
+  Prefix `d28od`. 2026-12-30 Pacific.
