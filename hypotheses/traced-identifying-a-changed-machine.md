@@ -671,3 +671,60 @@ See `checkpoints/learning-value-20261221/`
 for `d28nmgrid.log`, `d28nm-990683-1-plain-out.json`
 and `d28nm-990683-1-plain-out.rows.jsonl`.
 2026-12-30 Pacific.
+
+## Two checks recover the lost solves
+
+![Checking a new operation](../reports/learning-value-20261221/checking-a-new-operation.png)
+
+**The public adapter kept 65.44% solved
+at 4.08% of the full panel's calls.**
+Taking a match at face value solved 62.08%.
+Two extra checks removed 83.47% of the
+incorrect bindings selected for use. The
+solve gain was **+3.36 points** [+1.92, +5.08]
+with paired 95% intervals across generating
+sources and machine draws. At 4+ it was
++4.99 [+2.66, +7.84]. Wrong submissions fell
+by 0.73 points [−1.30, −0.25].
+
+| How calls were identified | Panel calls | False accepts | Bad bindings | Solved | 4+ solved | Wrong |
+|---|---:|---:|---:|---:|---:|---:|
+| First match | 1.97% | 35.81% | 3.09% | 62.08% | 41.70% | 15.95% |
+| Two checks | 4.08% | 4.86% | 0.52% | **65.44%** | **46.68%** | 15.22% |
+| Full panel | 100.00% | 0.00% | 0.00% | 65.41% | 46.56% | 15.18% |
+| Before extra offers | — | — | — | 65.42% | 46.38% | 15.17% |
+
+* 14.38% of offers had no match on the full
+  panel. False accepts are among these
+  offers. Bad bindings are among selected
+  names. Returned actions directly named
+  a bad binding on 5.28% of requests with
+  the first match, 1.84% after checks. This
+  excludes indirect use inside learned calls.
+  Skipping checks for names already bound
+  gave identical bindings while saving just
+  1.69% of the checked method's calls.
+* Compared with the full panel the checks
+  gained 0.30% and lost 0.27% of requests,
+  a net +0.03 points [−0.31, +0.53].
+  On answers the full panel returned, 98.34%
+  of action sequences and 96.18% of expanded
+  programs matched with checks. Agreement
+  on the panel need not hold on other inputs.
+  These are call counts and matched forward
+  attempts. We did not time the whole job.
+* Verified the local learner's exclusions,
+  signatures, swapped arguments, probe
+  answers, selected bindings, demonstration
+  replay, repairs, prices and independent
+  grades. All complete rows of the
+  [interrupted run](#incomplete-grade-on-a-machine-with-extra-calls)
+  matched on rerun. Paired coverage 99.95%.
+  No dev or locked test. Registered in
+  `79a8ec64`, exclusion in `ec5466d1`.
+  See `checkpoints/learning-value-20261221/`
+  for `d28nm-views.json`, `d28nm-results.json`,
+  `d28nmpaired.log`, `launch/d28nmbind.py`,
+  `launch/d28nmgrid.py`, `launch/d28nmpaired.py`
+  and `launch/d28mkrestore.py`.
+  2026-12-30 Pacific.

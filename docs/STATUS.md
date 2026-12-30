@@ -290,6 +290,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [The shared planner](../hypotheses/traced-identifying-a-changed-machine.md#the-shared-planner-reproduces-both-machines) reproduced all queries on both machines. [Try the example](GUIDE.md#recognize-a-call-without-its-name).
 * [Moving a solver without operation names](../hypotheses/traced-identifying-a-changed-machine.md#a-learned-policy-survives-the-loss-of-operation-names) kept 99.96% of actions, solving 65.43% versus 65.42% with names. The handles had known input types and came from the old catalog.
 * [Binding the calls with the public code](../hypotheses/traced-identifying-a-changed-machine.md#the-public-adapter-reproduces-the-transferred-policies) reproduced 100% of the queries, bindings, repairs and prices. [Try it](GUIDE.md#move-a-stack-policy-when-operations-have-new-names).
+* [Checking a new operation](../hypotheses/traced-identifying-a-changed-machine.md#two-checks-recover-the-lost-solves) raised solve rate from 62.08% to 65.44% using 4.08% of the full panel’s calls. The full panel solved 65.41%.
 * The [public transfer learner](GUIDE.md#keep-learned-calls-when-operations-disappear) recovered identical policies.
 
 </details>
