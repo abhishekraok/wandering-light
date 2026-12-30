@@ -698,6 +698,12 @@ The [public commands](GUIDE.md#learn-when-to-accept-an-early-answer)
 and saved 4.12% CPU and 3.28% elapsed against the simultaneous
 ordinary run. Medians fit the tighter historical budget.
 One repeat exceeded historical CPU by 0.04%.
+A [later run with shorter practice as a control](../hypotheses/traced-sampling-deep-practice.md#full-practice-still-leads-on-reused-dev)
+again solved **67.83%**, saving 3.53% CPU and 2.39%
+elapsed vs simultaneous ordinary on medians. This time
+the full job exceeded both historical clocks by over
+10%. Letting a student finish practice saved time
+but solved 67.33% even after spending the savings.
 
 **When to stop.** On reused traced dev at 200k,
 [predicting early exits on dev](../hypotheses/traced-pricing-answers.md#prediction-saves-time-at-200k-on-dev-and-misses-the-smaller-budget)

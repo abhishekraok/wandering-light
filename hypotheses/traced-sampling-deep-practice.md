@@ -1028,3 +1028,73 @@ comparison on reused dev.
   limit for a robust gain. Keep the locked
   test closed. Prefix `d28pi`. 2026-12-30
   Pacific.
+
+## Full practice still leads on reused dev
+
+![Time and solve rate on dev with less practice](../reports/learning-value-20261221/shorter-practice-on-traced-dev.png)
+
+**Keep [full practice](../docs/GUIDE.md#learn-when-to-accept-an-early-answer).**
+The [student](../docs/GUIDE.md#let-a-student-finish-practice)
+saved 16.36% CPU and 6.79% elapsed at the
+same deployment limit. The 0.50 point loss
+exceeded the 0.25 point tolerance. Spending
+the savings on search did not recover it.
+The uncertainty still allows a gain.
+
+| Practice | Search | Solved | 4+ | Wrong | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| Full 100k | 175k | **67.83%** | **43.67%** | 20.67% | budget | budget |
+| Stop at 20k | 175k | 66.50% | 41.33% | 21.67% | −24.50% | −21.54% |
+| Student after 20k | 175k | 67.33% | 43.33% | 20.67% | −16.36% | −6.79% |
+| Stop at 20k | 300k | 67.17% | 43.00% | 22.50% | −2.32% | −2.96% |
+| Student after 20k | 200k | 67.33% | 43.33% | 21.00% | −11.37% | −1.86% |
+
+* At the same limit the student changed solves
+  by −0.50 points [−2.10, +1.04], 4+ by −0.33
+  [−2.76, +2.05] and wrong answers by 0.00
+  [−1.66, +1.66]. Practice including both
+  fits saved 38.73% CPU and 16.47% elapsed.
+* Both largest affordable limits fit every
+  contemporary repeat. At 200k the student
+  changed solves by −0.50 [−2.04, +1.00],
+  4+ by −0.33 [−2.54, +1.83] and wrong by
+  +0.33 [−1.27, +1.96]. At 300k stopping
+  early gave −0.67 [−1.92, +0.51], −0.67
+  [−2.65, +1.10] and +1.83 [+0.33, +3.43].
+  Student vs stopping early was +0.17
+  [−1.34, +1.65] overall and −1.50
+  [−3.18, +0.17] wrong. Intervals are paired
+  95% by source and do not cover choosing
+  research directions on a reused dev set.
+* **Timing varied across studies.** Full
+  practice and 175k saved 3.53% CPU and
+  2.39% elapsed vs ordinary 100k in this
+  run (65.83% solved, 19.33% wrong). One
+  repeat exceeded ordinary elapsed by 0.44%.
+  Against the tighter [historical budget](traced-pricing-answers.md#public-commands-reproduce-the-combined-solver)
+  the full job ran 10.21% and 10.85% over.
+  Other experiments used separate cores
+  for part of this study. Treat comparisons
+  to history with caution.
+* Under those tighter clocks student 150k
+  saved 15.30% CPU and 2.81% elapsed and fit
+  every order, with 67.33% solved, 43.33%
+  on 4+ and 20.00% wrong. Its +1.50 points
+  vs ordinary [−0.48, +3.53] remains unclear.
+  Stopping early fit 225k on medians (66.83%,
+  42.33%, 22.50%) and 200k in every order
+  (66.67%, 42.00%, 22.17%).
+* Reproduced both references, rebuilt fits
+  and checked practice, decisions, source
+  separation, repeated programs, cost and
+  independent grades. Timings include
+  verification and use cached builds.
+  Limits frozen before scoring. No locked
+  test. Registration `aa2d6568`. In
+  `checkpoints/learning-value-20261221/`
+  see `d28pi-training.json`, `d28pi-frozen.json`,
+  `d28pi-results.json`, `d28pi.log`,
+  `d28picheck.log`, `d28mj-results.json`,
+  `launch/d28pigrid.py`, `launch/d28picheck.py`,
+  `launch/d28pegrid.py` and `launch/d28pafix.py`.
+  2026-12-30 Pacific.

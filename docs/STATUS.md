@@ -136,7 +136,10 @@ at 175k solves **67.83%**. Wrong answers rise from
 19.33% to 20.67%. The [public procedure](GUIDE.md#learn-when-to-accept-an-early-answer)
 saved 4.12% CPU and 3.28% elapsed against ordinary 100k,
 with a [small overrun against history](../hypotheses/traced-pricing-answers.md#public-commands-reproduce-the-combined-solver)
-in one repeat. [At 400k](../hypotheses/traced-fitting-search-prices.md#the-quicker-fit-gives-the-same-programs-on-traced-dev)
+in one repeat. A [later comparison](../hypotheses/traced-sampling-deep-practice.md#full-practice-still-leads-on-reused-dev)
+saved 3.53% CPU and 2.39% elapsed against ordinary but exceeded
+both historical clocks by over 10%. Compare in the same run.
+[At 400k](../hypotheses/traced-fitting-search-prices.md#the-quicker-fit-gives-the-same-programs-on-traced-dev)
 it solves 67.50%. With the [larger budget](../hypotheses/traced-revising-practice.md#what-faster-training-buys-on-traced-dev), use 500k
 for one deployment at 67.67%. For long or repeated use compare
 three stages with corrections and 1M indexed search at 69.50%.
@@ -153,7 +156,7 @@ dev for a frozen comparison. The locked test remains closed.
 
 | Direction | Next experiment | Key control |
 |---|---|---|
-| Solve more at a fixed cost | Test [student practice](GUIDE.md#let-a-student-finish-practice) on reused dev at a limit chosen by both clocks. The [training repeat](../hypotheses/traced-sampling-deep-practice.md#public-student-practice-reproduced-the-lessons-and-saved-time) saved 16.66% CPU and 5.25% elapsed. | Compare with [full practice](GUIDE.md#learn-when-to-accept-an-early-answer) and stopping early. Retain the longer-program losses and compare with the older short budget. |
+| Solve more at a fixed cost | Keep [full practice](GUIDE.md#learn-when-to-accept-an-early-answer). Next test whether a learner can discover which *different* solutions are worth seeking before it tries a second search. | [Student practice](../hypotheses/traced-sampling-deep-practice.md#full-practice-still-leads-on-reused-dev) saved time but missed the accuracy tolerance on dev. Compare with uninterrupted practice and using that time at deployment. |
 | Learn from less supervision | [Disjoint totals](../hypotheses/traced-learning-from-pooled-calls.md#better-action-predictions-did-not-mean-better-solutions) kept 90.00% of the solve gain with 44.97% of the bytes. | Keep individual counts for long programs when available. Revisit compression only with a measure of which errors change the search order. |
 | Decide what to observe | Choose whether to ask about a [missing input connection](GUIDE.md#choose-a-lesson-from-current-knowledge) based on how often the learner will call the function. | Withhold later requests when making the decision. |
 | Make learned programs cheaper | Predict which computations will actually change after an update from comparable practice traces under each policy. | [Predicting whether a request supplied a correction](../hypotheses/traced-selecting-a-policy.md#correction-likelihood-predicts-a-lesson-better-than-its-use) failed to improve the choice. Separate fixes from newly broken successes and charge for duplicate practice. |
@@ -223,6 +226,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Letting the student finish practice](../hypotheses/traced-sampling-deep-practice.md#rebuilding-after-a-short-student-search-preserves-more-of-the-solve-rate) and rebuilding from verified solutions used 43.07% of full practice attempts. Transfer reached 77.16% versus 76.94% for full practice and 76.50% keeping the first library. Price both fits before adopting.
 * [Paying for student practice](../hypotheses/traced-sampling-deep-practice.md#changing-teachers-saves-time-with-a-loss-on-longer-problems) saved 16.98% CPU and 7.09% elapsed at 200k, solving 77.20% vs 77.30%. With the savings spent, 77.45% still trailed at 4+.
 * [Public student practice](../hypotheses/traced-sampling-deep-practice.md#public-student-practice-reproduced-the-lessons-and-saved-time) reproduced the answers at 200k and saved 16.66% CPU and 5.25% elapsed. 250k fit every order in both comparisons.
+* [Shorter practice on reused dev](../hypotheses/traced-sampling-deep-practice.md#full-practice-still-leads-on-reused-dev) saved 16.36% CPU and 6.79% elapsed with a student at 175k. Solves fell from 67.83% to 67.33%, even after spending the savings.
 * [Disabling the first inventions](../hypotheses/traced-inventing-small-functions.md#earlier-inventions-change-which-lessons-survive) while holding prices fixed reduced later solves from 77.16% to 76.60%, with an uncertain overall effect. Changing how shared successes were expressed gave an initial +0.84 points at 4+.
 * [Rechecking the expression effect](../hypotheses/traced-inventing-small-functions.md#the-expression-effect-did-not-replicate-on-separate-sources) on separate sources gave −0.07 points on 4+ [−1.30, +0.98]. Neither component replicated.
 * [Changing teachers on typed lists](../hypotheses/search-learning-across-machines.md#a-short-student-restart-loses-on-typed-lists) lost 0.85 points on new inputs. A learned restart recovered 3.61% of unfinished requests vs 3.78% by continuing.
