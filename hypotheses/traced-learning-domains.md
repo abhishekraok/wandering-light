@@ -272,3 +272,59 @@ exception for any operation.
   A failure would favor using the solver's
   examples for a different decision. Prefix
   `d28mc`. 2026-12-30 Pacific.
+
+## Practice refutes mistakes but leaves little work to avoid
+
+![Retractions and the cost of flagged programs](../reports/learning-value-20261221/retracting-rules-after-practice.png)
+
+**Ordinary practice exposed the false
+restrictions.** Use the first 10% of training
+sources in a random order to revoke rules
+whenever a call succeeds. On the remaining
+sources no retained computation or returned
+answer used a flagged call. Only **5.47%**
+of total forward fuel remained flagged.
+Learning from calls during practice alone
+gave the same observed safety and covered
+5.53% of fuel.
+
+| Flag calls on any example | Proposals | Executions | Fuel | Retained results | Answers |
+|---|---:|---:|---:|---:|---:|
+| Initial probes | 12.004% | 4.169% | 11.110% | 0.531% | 0.336% |
+| Extra probes can only revoke | 11.612% | 3.874% | 9.677% | 0.494% | 0.112% |
+| Extra probes can introduce rules | 11.760% | 3.994% | 10.335% | 0.506% | 0.561% |
+| Correct the latter from real calls | 10.958% | 2.969% | 5.465% | 0.000% | 0.000% |
+| Real calls alone | 10.973% | 2.982% | 5.530% | 0.000% | 0.000% |
+
+* These are percentages of the entire job.
+  Allow no saving during initial observation,
+  which covered 10.28% of requests. Among
+  subsequent requests alone, practice without
+  synthetic tests flagged 6.15% of fuel.
+  Checking just the first example reduced
+  this to 0.86%.
+* Count a rule against an argument property
+  when real calls failed on that property
+  and never succeeded. For the correction
+  variant, only remove rules when real calls
+  succeed. Both methods saw intermediate
+  calls without needing a final answer.
+  Verified that observed successes never
+  violated the learned restrictions in the
+  fitting period. Repeated recording with
+  both rules, checked matching call summaries,
+  solver decisions and work, and regraded
+  independently.
+* Stop before using the rules during search.
+  Neither reached 10% of fuel or executions.
+  This is an observer on a single split,
+  with no skipped calls, proof of correctness
+  or measured speedup. No tune, dev or locked
+  test.
+* Registration `0f80fbfb`. Under
+  `checkpoints/learning-value-20261221/`
+  see `d28mc-results.json`, `d28mc.log`,
+  `d28mc-observe-panel.json`, `d28mc-test-panel.json`,
+  `launch/d28mcgrid.py`, `launch/d28mccreate.py`,
+  `launch/d28mcentry.py` and `launch/d28mcguard.hpp`.
+  2026-12-30 Pacific.

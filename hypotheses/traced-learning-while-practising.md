@@ -337,3 +337,61 @@ practice, missing the positive lower bound.
   `launch/d28iqgrid.py`, `launch/d28iqteach.py`,
   `launch/d28iqcell.sh`, `launch/d28iqentry.py`
   and `launch/d28iqscore.py`. 2026-12-29 Pacific.
+
+## Before learning what to practice and when to stop together
+
+In the ordinary solver, the explorer pays
+to obtain lessons and the final solver pays
+to use them. [Verifying early answers](traced-pricing-answers.md#public-commands-reproduce-the-answers-and-most-of-the-savings)
+cuts costs in both. The useful early answers
+might be exactly the ones that [changing
+prices during practice](#learning-the-cost-buys-more-search-with-an-uncertain-solve-gain)
+would have made cheaper. **Do the two
+decisions still help together?**
+
+* Return to the intact machine. Use the same
+  count updates by input and output types
+  on solved tasks. Divide the resulting
+  frequencies by the square root of estimated
+  execution cost. Use the same initial prices,
+  source ordering seeds, updates, fuel
+  accounting, smoothing and 100k limit as
+  `d28iq`. Use the public type probes,
+  selective verification, early joins and
+  verified exits during practice. Learn prices,
+  96 functions and when to stop in one PCG
+  training job from the resulting practice.
+  Do not discount expensive calls separately
+  at deployment.
+* Compare learning when to stop alone, the
+  combination using the measured cost,
+  ignoring cost while updating counts,
+  and using only the original prior with
+  the length correction. Use the original
+  100k ordinary practice and deployment
+  without either intervention as the budget.
+  Keep the same batches and process overhead
+  for the changing practice policies. Check
+  the public stopping recipe for agreement.
+* On training tune measure 100k and 250k
+  deployment. Use the stopping decision on
+  direct questions only. Check learned costs,
+  verify early decisions, total charged work,
+  repeatability of fixed controls, training
+  exclusions and grades. Average over practice
+  orders. Include discovery, practice, model
+  fitting, search and grading. Costs on tune
+  are diagnostic because the deployment size
+  matters.
+* Predict that 100k with the combination
+  saves at least 8% CPU and elapsed versus
+  learning when to stop alone with no more
+  than half a point lost. Expect 250k to
+  fit both clocks against ordinary 100k
+  with at least half a point gained overall,
+  a gain at 4+ and under two points more
+  wrong. If both tests pass, proceed to a
+  whole-job comparison on excluded sources,
+  retaining the length control. No dev or
+  locked test here. Prefix `d28md`.
+  2026-12-30 Pacific.

@@ -2560,6 +2560,7 @@ for a historical replay.
 | [Only counting unfamiliar wins](../hypotheses/traced-recovering-operations.md#new-combinations-after-rebuilding-and-practicing-again) | `d28ma-results.json`, `d28lr-results.json`, `d28ly-results.json` | `d28magrid.py` |
 | [Solving with grouped counts](../hypotheses/traced-learning-from-pooled-calls.md#even-division-preserved-most-of-the-solve-gain) | `d28lt-bills.json`, `d28lt-results.json` | `d28ltgrid.py`, `d28lspool.py`, `d28lsteach.py` |
 | [Changing one argument](../hypotheses/traced-learning-domains.md#additional-probes-catch-fewer-valid-inputs-but-still-flag-answers) | `d28lv-results.json`, `d28lv-practice-panel.json`, `d28lv-deploy-panel.json` | `d28lvprobe.py`, `d28lvcreate.py`, `d28lvgrid.py` |
+| [Early practice](../hypotheses/traced-learning-domains.md#practice-refutes-mistakes-but-leaves-little-work-to-avoid) | `d28mc-results.json`, `d28mc-observe-panel.json`, `d28mc-test-panel.json` | `d28mcgrid.py`, `d28mccreate.py`, `d28mcentry.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
