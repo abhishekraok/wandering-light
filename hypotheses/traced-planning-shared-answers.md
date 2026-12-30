@@ -277,3 +277,64 @@ new workloads without mistakes.
   sharing when code is available. No stack
   accuracy or speed claim from this. Prefix
   `d28py`. 2026-12-30 Pacific.
+
+## Buying demonstrations separately erases the savings on every machine
+
+![Serving cost with and without acquiring demonstrations](../reports/learning-value-20261221/price-of-sharing-answers.png)
+
+**Keep direct service if the system has to
+collect the demonstrations. Share literal
+prefixes on Python when code is available.**
+Every measured method reproduced 100% of
+teacher outputs, including refusals. None
+needed fallback. At the longest workload
+joint learning cost more than direct service
+even on the numerical programs, where it
+replaced 28.33% of calls after setup.
+
+| Interface at 16× | Machine | Serving CPU alone | Total CPU | Total elapsed |
+|---|---|---:|---:|---:|
+| Earlier calls | Stack | 99.48% | 105.82% | 105.84% |
+| Joint | Stack | 96.97% | 103.19% | 103.21% |
+| Earlier calls | Numbers | 75.57% | 110.78% | 110.72% |
+| Joint | Numbers | 74.68% | 109.14% | 109.14% |
+| Code | Numbers | 40.71% | 40.71% | 40.72% |
+| Code and earlier calls | Numbers | 41.19% | 75.33% | 75.35% |
+| Code and joint | Numbers | 39.80% | 73.12% | 73.12% |
+| Earlier calls | Text | 79.10% | 185.84% | 185.85% |
+| Joint | Text | 75.42% | 186.11% | 186.10% |
+| Code | Text | 60.56% | 60.56% | 60.56% |
+| Code and earlier calls | Text | 57.26% | 168.21% | 168.24% |
+| Code and joint | Text | 58.69% | 168.62% | 169.08% |
+
+Times are ratios of medians to direct evaluation
+on each machine. At 16× the direct CPU times
+were 83.24 s for stack, 1.96 s for numbers and
+0.53 s for text. Even including discovery, the
+joint learner made only 99.05%, 77.92% and
+81.25% as many calls respectively. There is
+no uniform cost per call. The initial teacher
+interface also converts results into examples
+for the learner.
+
+At 1× and 4×, paid CPU for joint reuse was
+199.13% and 123.04% for stack, 640.76% and
+215.96% for numbers, and 1969.54% and 551.95%
+for text. Exact code sharing stayed below
+ordinary service in every rotation on both
+Python groups at 16×. Adding the learned plan
+to it cost an extra 79.60% and 178.44% CPU.
+Planning jointly beat the ordered learner by
+2.48% CPU and 2.49% elapsed on stack. Neither
+Python group cleared the planning threshold.
+
+Registered at `7bcf61c7`. Checked all refits
+and compared typed output digests from every
+batch with a separate replay against the
+original teacher, outside timing. See
+`d28pw-frozen.json`, `d28pw-reference.json`,
+`d28pw-results.json`, `launch/d28pwgrid.py`,
+`launch/d28pwcell.py`, `launch/d28pwserve.py` and
+`launch/d28pwscore.py` under
+`checkpoints/learning-value-20261221/`.
+2026-12-30 Pacific.
