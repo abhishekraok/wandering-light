@@ -171,3 +171,63 @@ cannot inspect its body to decide what it does.
   timing screen with no efficiency claim.
   Keep dev and the locked test closed.
   Prefix `d28mk`. 2026-12-30 Pacific.
+
+## Before letting the machine offer new operations
+
+**Can inexpensive challenges prevent a learner
+from attaching a familiar meaning to a new
+function?** The tree identifies a candidate
+once all other known candidates have been
+eliminated. It has no reason to check a
+prediction made by every surviving candidate.
+The [signature experiment](traced-discovering-signatures.md#old-operations-teach-a-short-test-for-new-ones)
+suggests we can learn good tests for functions
+the planner has never seen.
+
+* Plan from the same old calls as above. Generate
+  plausible alternatives by applying **one old
+  unary operation** to an input or the output of
+  an old call of positive arity. Respect inferred
+  input kinds and use the original query interface.
+  Retain distinct response vectors that would
+  fool the old tree and then disagree somewhere
+  on its panel. Learn which extra query at a
+  leaf would expose the most remaining impostors.
+  Stop on a mismatch. Break ties by panel order.
+  Fall back to an unused input with the most
+  distinct responses across the old candidates.
+* Compare no challenges, one and two more calls,
+  uniform random unused tests (32 orders),
+  picking the most diverse response column
+  alone, and exhaustive testing. For a simple
+  control prioritize valid calls on small
+  nonempty arguments. Test every familiar
+  nonconstant operation, and every invention
+  in the portable models, with both argument
+  orders on binary functions. All offers have
+  opaque handles. The planner cannot inspect
+  the invention, its source or its occurrence
+  in practice. Fix every rule before opening
+  the new results.
+* Deduplicate by signature and behavior across
+  the original and fresh panels. New means
+  **no** old match on the combined panel.
+  Measure acceptance of new behavior in error,
+  rejection of known behavior, the share of
+  exhaustive queries including recognition
+  and a check of the disjoint fresh panel
+  (seed 791837). Report errors still possible
+  with exhaustive tests. Score paired rules
+  on the same offers. Report planning work
+  separately from new calls. No runtime gain
+  follows from the number of queries alone.
+* Predict at least a 50% reduction in wrong
+  acceptances with two learned challenges
+  compared with no extra calls, no known
+  rejections, and at most 10% of exhaustive
+  calls across all offers. Prefer the learned
+  rule only for a further 20% reduction over
+  the best simple control at that allowance.
+  If cheap checks work, test a change outside
+  this vocabulary. No dev or locked test.
+  Prefix `d28mo`. 2026-12-30 Pacific.
