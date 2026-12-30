@@ -234,3 +234,84 @@ learned prices on excluded training sources.
   a forecast was possible. Keep training tune,
   dev and the locked test closed. Evidence
   prefix `d28jc`. 2026-12-29 Pacific.
+
+## Reprice the computation when the language changes
+
+![Repricing across vocabularies](../reports/learning-value-20261221/reprice-the-computation.png)
+
+**The effect survived a large change of strategy.**
+From fixed to learned prices on the same operations,
+transporting effort by the square root of the volume
+ratio reduced mean absolute log error on identical
+trees by 69.83% [68.66%, 71.02%]. Budget prediction
+errors fell from 9.58% to 3.29%, a 65.72% reduction
+[58.10%, 72.86%]. Using only path prices at the old
+growth rate gave 11.76% error. Using a fixed slope
+of one half gave 9.80%.
+
+| Strategy change | Reference coverage | Effort gain, same tree | Gain, all successful trees | Cutoff error, copy | Forecast |
+|---|---:|---:|---:|---:|---:|
+| Learn prices | 62.64% | +69.83% | +66.56% | 9.58% | 3.29% |
+| Restore fixed prices | 69.90% | +69.83% | +68.41% | 17.46% | 6.38% |
+| Learn prices and functions | 62.64% | +40.32% | +36.08% | 10.13% | 7.58% |
+| Also re-encode the path | 62.64% | +70.36% | +65.71% | 10.13% | 4.22% |
+| Add functions to a learner | 69.90% | −53.66% | −57.70% | 5.07% | 7.72% |
+| Also re-encode the path | 69.90% | +61.39% | +48.79% | 5.07% | 3.82% |
+| Remove functions and restore fixed prices | 71.12% | +70.42% | +61.61% | 19.18% | 9.30% |
+
+* Best used for rough budgets. On the shift
+  from fixed to learned prices just 18.79% of
+  same-tree predictions were within a factor
+  of 1.25. Copying gave 3.24%. All estimates
+  depend on having a correct prior answer.
+  They say little about which unsolved
+  problems a different strategy will unlock.
+* With a new vocabulary, minimize the cost
+  of the same computation using the new
+  calls. This changed 28.85% of reference
+  paths from fixed prices and 30.03% from
+  learned prices. First check stopped because
+  the tree builder orders children of declared
+  commutative operations. Compared expanded
+  trees using that convention. Every cheaper
+  rewrite also passed replay on all shown
+  and withheld inputs. No filtering of the
+  forecasts by replay.
+* Registration `f3df57a1`. See `d28jc-paths.json`,
+  `d28jc-results.json`, `d28jc-replay.json`,
+  `launch/d28jcdata.py`, `launch/d28jcgrid.py`,
+  `launch/d28jcreplay.py`, `d28jcgrid.log`
+  and `d28jcreplay.log`. 2026-12-29 Pacific.
+
+## Before making effort forecasts reusable
+
+* Implement the untyped volume calculation
+  for positive integer costs of nullary,
+  unary and binary operations. Keep the stack
+  adapter separate from that calculation.
+  Test the bound against small explicit tree
+  counts. Test changes of price, input
+  multiplicity and tied arguments in a
+  learned function. Reproduce the forecasts
+  for fixed to learned prices and for adding
+  functions to the fitted policy.
+* An earlier solution, action tables for both
+  policies and the input arities are given.
+  Measure making the predictions, including
+  re-encoding each original tree. Time the
+  ordinary solver on exactly the same requests
+  with those same prepared target prices. Keep
+  input encoding in the ordinary search path.
+  Include no external grading in either timing.
+  Check the actual search decisions and attempts
+  against the deployment records. Use fresh
+  processes with a warmed engine, alternating
+  order and the same CPU affinity. Report
+  the median on CPU and elapsed.
+* Expect at least 80% lower evaluation time
+  without any library changes, 50% with new
+  functions, and agreement to numerical
+  precision. This measures a tool for estimating
+  search effort during learning. It cannot find
+  a solution. No new grades, tune, dev or
+  locked test. Prefix `d28jd`. 2026-12-29 Pacific.
