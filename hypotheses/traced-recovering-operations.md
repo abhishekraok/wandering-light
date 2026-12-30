@@ -1637,3 +1637,74 @@ from the **new menu** of executable operations.
   cost comparison. No new solves, dev or
   locked test. Prefix `d28me`.
   2026-12-30 Pacific.
+
+## Rehearsing a loss teaches which examples to keep
+
+![Choosing examples by rehearsal](../reports/learning-value-20261221/remembering-the-examples-that-correct-a-mistake.png)
+
+**Keep mistakes from a rehearsal.** Temporarily
+hide an operation, try to rebuild it, and keep
+the examples that correct the learner. When
+a different combination of operations was
+later removed, this recovered **69.97%** of
+affected programs against **62.24%** for the
+same number of examples selected at random
+per operation. The gain was 7.73 points
+[+1.71, +15.50] across machine changes.
+Keeping all examples recovered 70.04%.
+
+| Lesson | Test space | Missing calls recovered | Affected programs working | Perfect on fresh tests |
+|---|---:|---:|---:|---:|
+| All examples | 100.00% | 59.37% | 70.04% | 100.00% |
+| Initial random | 37.73% | 46.04% | 59.91% | 100.00% |
+| Double the initial random | 49.77% | 53.89% | 64.26% | 100.00% |
+| Random at matched size | 39.21% | 50.26% | 62.24% | 100.00% |
+| Rehearsed, correcting mistakes | 38.77% | 58.98% | 69.97% | 100.00% |
+| Same examples shown immediately | 39.00% | 59.48% | 70.44% | 99.17% |
+
+* Corrective examples were needed for
+  27.04% of the calls during rehearsal.
+  Rehearsal beat doubling the random lesson
+  by 5.71 points [+0.67, +12.49] on affected
+  programs and trailed the complete set by
+  0.07 [−0.20, 0.00]. Paired 95% intervals
+  resample changes after averaging folds.
+  The same solver learns before and after.
+  Missing calls are those in use with tests.
+  A program must replay successfully on all
+  shown examples. No new task solves measured.
+* **Missed the 25% storage goal.** The
+  rehearsed examples alone took 14.46% of
+  the compressed space. With the validity
+  mask and answer digest they took 38.77%.
+  Space is relative to the original packed
+  examples, excluding weights and provenance.
+  The full set needs neither check stored.
+  The extra checks were also included in the
+  timing implementation for the full set.
+* The final check rejected 11.59% of
+  proposed repairs from rehearsal. Without
+  it 74.75% of affected programs replayed
+  but perfect agreement on fresh inputs fell
+  to 86.03% of nonconstant repairs. Even
+  after checking, repaired calls succeeded on
+  0.07% of new inputs where the original
+  failed. A finite test set specifies only
+  some successful calls.
+* Rehearsing on the saved panels took 8.66
+  CPU seconds and 9.20 elapsed across folds.
+  Average rebuilding time summed over folds
+  was 2.31 CPU and 2.49 elapsed versus 2.52
+  and 2.72 for the full set. These are single
+  timings without the original demonstration
+  generation, packing, replay or deployment.
+  Independently expanded the solutions and
+  replayed retained and full tests. Used a
+  disjoint panel for fresh checks. No dev
+  or locked test.
+* Registration `ef62446e`. In
+  `checkpoints/learning-value-20261221/` see
+  `d28lz-frozen.json`, `d28lz-results.json`,
+  `d28lz.log`, `launch/d28lzgrid.py`,
+  `launch/d28lzmem.py`, `launch/d28lzsolve.py`
+  and `launch/d28lqcheck.py`. 2026-12-30 Pacific.
