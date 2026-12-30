@@ -353,3 +353,73 @@ extra lessons really did help there.
   `launch/d28izgrid.py`, `launch/d28izscore.py`,
   `d28iz.log` and `d28izscore.log`.
   2026-12-29 Pacific.
+
+## Before using the early learner to predict an expensive lesson
+
+Can the learner itself supply a cheap version
+of a late discovery? Instead of scaling up the
+observed labels, scale up only **what the
+learner failed to predict**. This follows the
+idea of adjusting for predictor quality in
+[PPI++](https://arxiv.org/abs/2311.01453).
+The sampling and objective here differ.
+This first check asks whether the expensive
+part of a policy update is predictable at all.
+
+* Return to the [same training-only teacher](#before-fitting-with-randomly-continued-searches)
+  and earlier definition of an unfinished
+  search. After the early check learn 96
+  functions and fit PCG on the early successes
+  alone. Freeze that student. For every
+  unfinished practice request let it search
+  from scratch for 2k or 10k attempts. Compare
+  a fixed-price search with the same library
+  at 10k. Use the same shown examples as the
+  original search. Grade all new proposals
+  and check by independent replay. Compare
+  verified and all submitted paths as predictions.
+  No late observations teach the student.
+* For each unfinished request write Y for
+  the full teacher's verified action counts
+  in the early library, zero on failure.
+  Write U for the student's counts from its
+  own program. At fixed prices p and standardized
+  request x from the early learner, use the
+  outer product of x with (Y − sum(Y)p) as the log likelihood gradient.
+  Apply the same linear operation to U. Also
+  measure raw action counts. Exclude reads
+  as in the ordinary policy.
+* Call these two contributions g and h. With
+  independent 50% continuation indicators S,
+  estimate each by λh + 2S(g − λh). For fixed
+  λ this has mean g. The expected squared
+  error on their sum is the sum of squared
+  residual norms. Compare λ = 0, λ = 1,
+  the best pooled coefficient in [0,1] as
+  a diagnostic and a coefficient learned
+  on continued examples from the other half
+  of the practice sources. Evaluate that
+  last estimator on repeated complementary
+  draws, keeping each source together for
+  estimating the coefficient. Check exact
+  cancellation on complements at fixed λ
+  and compare to permuting predictions among
+  requests. No claim of minimum variance
+  or independence between overlapping folds.
+* Report pending solve rates, agreement in
+  actions, variance reduction, actual attempts
+  and total estimated error on gradients.
+  Expect the verified 10k student to save at
+  least 15% of gradient variance over inverse
+  weighting, improve over shuffling and save
+  more variance than the additional share
+  of continuation attempts it spends. To try
+  fitting, also require at least 10% lower
+  realized squared error with estimated λ
+  over inverse weighting. Then compare the
+  student alone, ordinary partially observed
+  learning and spending the attempts on more
+  teacher continuations. First check gradients,
+  no deployment cost or solve claim. No tune,
+  dev or locked test. Prefix `d28ox`.
+  2026-12-30 Pacific.
