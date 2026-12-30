@@ -82,3 +82,64 @@ to programs found by earlier searches.
   No new synthesis, tune, dev or test. Evidence
   in `checkpoints/learning-value-20261221/`,
   prefix `d28pz`. 2026-12-30 Pacific.
+
+## A good fixed order recovers every changed binding
+
+![Question costs and transfer to unseen callers](../reports/learning-value-20261221/diagnose-with-callers.png)
+
+**Keep the fixed order as a control.** With a
+common model predicting how whole programs respond
+to an exchange, selecting tests adaptively saved
+38.22% of questions over random informative tests,
+5.86% over balancing by operations mentioned, and
+6.54% over a greedy fixed order. It beat that last
+control in every source exclusion but missed the
+10% requirement. Stop here for this change model.
+
+| Test choice | Mean cost | Median cost | Identified early | All linked early | Affected linked early |
+|---|---:|---:|---:|---:|---:|
+| Random informative | 174.36% | 159.64% | 75.22% | 94.53% | 76.35% |
+| Greedy fixed order | 115.29% | 115.15% | 100% | 100% | 100% |
+| Balance use of handles | 114.45% | 105.53% | 100% | 100% | 100% |
+| Balance predicted failures | 107.73% | 98.70% | 100% | 100% | 100% |
+| Balance full answers | 55.90% | 43.82% | 100% | 100% | 100% |
+
+Cost measures questions through full separation as
+a share of the entropy in bits. Only the **mean**
+with binary responses has a lower bound of 100%.
+Compute each statistic within an exclusion and tie
+order, then average equally. All versions eventually
+separated under every policy. Early means twice the
+rounded-up binary information bound. The final
+column averages the share of affected excluded
+programs linked exactly under each change with
+affected callers. A tie between versions leaves
+every handle involved in any remaining exchange
+uncertain. The rates measure agreement of bindings,
+not execution on a new input. The model allows
+only the specified single exchange or no change.
+
+There is a reason to simulate callers. Among
+predictions involving exchanged operations only
+87.33% actually failed. Even the fixed order uses
+the simulated replies to rank tests and skips
+uninformative ones at query time. The initial
+replay retained 99.48% of eligible tests. Computing
+the predictions required changed executions on
+11.41% of the caller by version table and averaged
+0.28 CPU seconds and 0.30 elapsed seconds per
+exclusion. This excludes planning and checking.
+Seeing full answers cut questions by 48.11% against
+adaptive binary replies. When nothing changed the
+saving was only 0.81%. A successful old answer
+reveals little more than the pass bit.
+
+Registered at `2c94d88b`. After freezing decisions,
+replayed the tests in batches with exchanged
+definitions in the library and checked each choice
+and branch by counting separable pairs. Evidence in
+`checkpoints/learning-value-20261221/` includes
+`d28pz-frozen.json`, `d28pz-0-plans.json` and its
+peers, `d28pz-results.json`, `launch/d28pzgrid.py`,
+`launch/d28pzdecision.py` and `launch/d28pzscore.py`.
+Training only. 2026-12-30 Pacific.

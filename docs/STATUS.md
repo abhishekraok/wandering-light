@@ -326,6 +326,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Moving a solver without operation names](../hypotheses/traced-identifying-a-changed-machine.md#a-learned-policy-survives-the-loss-of-operation-names) kept 99.96% of actions, solving 65.43% versus 65.42% with names. The handles had known input types and came from the old catalog.
 * [Binding the calls with the public code](../hypotheses/traced-identifying-a-changed-machine.md#the-public-adapter-reproduces-the-transferred-policies) reproduced 100% of the queries, bindings, repairs and prices. [Try it](GUIDE.md#move-a-stack-policy-when-operations-have-new-names).
 * [Checking a new operation](../hypotheses/traced-identifying-a-changed-machine.md#two-checks-recover-the-lost-solves) raised solve rate from 62.08% to 65.44% using 4.08% of the full panel’s calls. The full panel solved 65.41%.
+* [Diagnosing a change through callers](../hypotheses/traced-learning-from-caller-tests.md#a-good-fixed-order-recovers-every-changed-binding) restored 100% of affected bindings from pass or fail under the single exchange model. Adaptive selection saved 38.22% of questions over random but only 6.54% over a greedy fixed order.
 * The [public transfer learner](GUIDE.md#keep-learned-calls-when-operations-disappear) recovered identical policies.
 
 </details>
