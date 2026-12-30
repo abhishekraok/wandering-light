@@ -389,3 +389,58 @@ solved. It still could not pay for 150k and
   `launch/d28kvgrid.py`, `launch/d28kvcell.sh`,
   `launch/d28kventry.py` and the original probes
   and fits above. 2026-12-29 Pacific.
+
+## Before deferring work and verifying early answers together
+
+Two general ways to avoid work during learning
+may overlap. A probe predicts that a whole
+family of calls cannot finish yet. A verifier
+can establish that the results are no longer
+needed. [Checking an early candidate](traced-when-to-stop-practice.md#more-search-after-verifying-early-answers)
+saved practice time and changed the lessons.
+Does delaying calls still help once the search
+ends earlier? The combination has to improve the
+final answers at the original cost.
+
+* On the same training exclusions fix practice
+  at 100k with selective verification. Fit the
+  same library and prices by PCG. Compare
+  ordinary practice, a single verified early
+  check, and that check with grouped delays.
+  Use the earlier measurements above for delays
+  alone. Every group spanning the check runs
+  individually. On a failed check resume the
+  live search. Probe at the start of each
+  combined run, with no access to examples.
+* Require the combined schedule to reproduce
+  all early decisions, feedback, final answers,
+  charges in attempts, library and prices of
+  the check alone. Audit the predicted types
+  on the undelayed calls. Regrade independently.
+  Measure repeated whole jobs with order
+  rotated. Charge practice, fitting, search
+  and grading. Exclude builds and audits.
+* Compare all three at 100k deployment with
+  the ordinary solver. The two new methods
+  should deploy the same model, so share and
+  charge the same deployment timings higher
+  up. Try 125k, 150k, 175k, 200k, 225k,
+  250k, 300k then double until both median
+  costs exceed the original budget for the
+  combination. Freeze the largest consecutive
+  affordable limit using only costs. Report
+  both medians and the choice fitting every
+  repeat. Pair outcomes by generating program.
+* Expect combined training to save at least
+  5% on each clock beyond checking alone
+  and fund at least 175k deployment. Advance
+  the combination only if it buys a higher
+  limit than the check alone across all repeats
+  and gains at least 0.50 points overall at that
+  limit with positive paired lower bound and
+  no loss at 4+ against the original. Report
+  wrong answers and what the check buys on
+  its own. Prior work used these same sources,
+  including some nearby limits. This is a test
+  of cost and complementarity. No dev or locked
+  test. Prefix `d28lc`. 2026-12-29 Pacific.

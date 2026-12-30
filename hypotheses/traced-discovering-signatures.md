@@ -540,3 +540,46 @@ uses help before trying them in search?
   solutions and time spent on new applications.
   No dev or locked test. Prefix `d28lb`.
   2026-12-29 Pacific.
+
+## Shorter demonstrations did not improve search
+
+![Search with new ways of calling old functions](../reports/learning-value-20261221/search-with-new-interfaces.png)
+
+**Keep the original menu.** Training identified
+useful new calls, but it did not make the extra
+branches pay for themselves in live search.
+The largest gain over ordinary prices was
+0.53 points on A at the smaller limit. That
+disappeared at the larger limit and was matched
+by shuffling prices.
+
+| Menu and prices | A 512 | A 1024 | B 512 | B 1024 |
+|---|---:|---:|---:|---:|
+| Ordinary | 44.04% | 48.62% | 37.77% | 43.09% |
+| Recompress original | 43.83% | 48.83% | 37.77% | 43.19% |
+| All distinct uses | 39.89% | 44.15% | 34.57% | 38.94% |
+| Uses from training | 43.51% | 48.19% | 37.77% | 42.98% |
+| Also learn prices | 44.57% | 48.40% | 37.55% | 43.09% |
+| Shuffle new prices | 44.57% | 48.51% | 37.55% | 42.87% |
+
+* Training used 16.33% and 15.65% of distinct
+  additions. With learned prices at 1024 calls
+  they consumed 7.68% and 6.14% of attempts.
+  They appeared in verified solutions for 6.60%
+  and 6.17% of all requests. Gains using the new
+  calls covered only 0.43% and 1.38%. Including
+  gains from other paths, the learner gained
+  0.64% and 1.60% and lost 0.85% and 1.60%.
+* Adding all distinct uses at that limit spent
+  28.22% and 26.90% of calls on the additions
+  and raised search CPU by 32.1% and 20.1%.
+  Learning prices on the smaller menu raised
+  CPU by 2.1% and 1.6%. Single timings, without
+  charging discovery. Every solution replayed.
+  No assessment input repeated a training input
+  within a stream. This is an expanded Python
+  program space on discovery data.
+* Registration `8a2a325b`. See
+  `launch/d28lbgrid.py`, `launch/d28lbcell.py`,
+  `d28lb.log` and `d28lb-results.json`.
+  2026-12-29 Pacific.

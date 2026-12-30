@@ -2373,6 +2373,7 @@ for a historical replay.
 | [A short test for input signatures](../hypotheses/traced-discovering-signatures.md#old-operations-teach-a-short-test-for-new-ones) | `d28ky-calls.json`, `d28ky-results.json` | `d28kyplan.py`, `d28kygrid.py` |
 | [Python transfer of input tests](../hypotheses/traced-discovering-signatures.md#python-exposes-more-working-inputs-than-declarations) | `d28kz-frozen.json`, `d28kz-results.json` | `d28kzgrid.py`, `d28kyplan.py` |
 | [Old code on new types](../hypotheses/traced-discovering-signatures.md#old-code-on-new-types-shortens-verified-programs) | `d28la-results.json`, `d28la1-paths.json`, `d28la2-paths.json` | `d28lafix.py`, `d28kzgrid.py` |
+| [Live search with new uses](../hypotheses/traced-discovering-signatures.md#shorter-demonstrations-did-not-improve-search) | `d28lb-results.json` | `d28lbgrid.py`, `d28lbcell.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
