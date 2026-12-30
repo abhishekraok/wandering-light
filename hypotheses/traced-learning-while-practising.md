@@ -395,3 +395,58 @@ decisions still help together?**
   retaining the length control. No dev or
   locked test here. Prefix `d28md`.
   2026-12-30 Pacific.
+
+## Cheaper practice lost too much at the shorter limit
+
+![Practice with both updates and early decisions](../reports/learning-value-20261221/paying-for-two-learning-rules.png)
+
+**Use the original prices during practice.**
+At 100k learning which actions were cheap
+saved 19.98% CPU and 12.29% elapsed versus
+learning when to stop alone. It also lost
+0.80 points, beyond the half point allowance.
+Increasing the deployment limit to 250k
+restored the average. The range across orders
+remained wide, 74.91% to 76.63% with cost
+updates versus 75.60% every time without them.
+
+| Rule with early exits | Practice | Tune at 100k | Tune at 250k | 4+ at 250k | Wrong at 250k |
+|---|---:|---:|---:|---:|---:|
+| Original | 70.04% | 75.26% | 75.60% | 68.14% | 17.18% |
+| Length | 69.59% | 73.88% | 74.80% | 68.44% | 18.21% |
+| Counts by type | 71.00% | 74.23% | 75.14% | 66.96% | 18.44% |
+| Counts and cost | 68.92% | 74.46% | 75.60% | 67.85% | 17.98% |
+
+* Against the ordinary 100k job without early
+  checks, 250k with cost updates gained 0.69
+  points from 74.91%, improved at 4+ from
+  67.26% and increased wrong answers from
+  17.87%. It used 30.78% less CPU and 20.57%
+  less elapsed, passing this part of the
+  screen. The score counts wrong answers as
+  a share of all requests. Medians include
+  practice, fitting, deployment and grading.
+  This cost balance depends on the amount
+  of deployment.
+* Maximizing practice solves alone would
+  pick the type counts. At 100k that gives
+  the weakest 4+ performance at 64.60%
+  versus 67.26% for original prices. A
+  useful follow-up would keep the early
+  lessons fixed and vary which additional
+  lessons to buy using estimates of their
+  value to a subsequent solver.
+* Independently reconstructed all price
+  updates from solved paths and execution
+  logs. Checked fixed controls against the
+  public solver, model arrays, exclusion,
+  attempts, verified practice decisions and
+  fitted deployment decisions. Regraded all
+  programs. Native builds warm. Training
+  tune only. No dev or locked test.
+* Registration `2e8268fd`. In
+  `checkpoints/learning-value-20261221/` see
+  `d28md-bills.json`, `d28md-results.json`,
+  `d28md.log`, `launch/d28mdcreate.py`,
+  `launch/d28mdentry.py`, `launch/d28iqteach.py`
+  and `launch/d28mdgrid.py`. 2026-12-30 Pacific.
