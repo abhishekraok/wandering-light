@@ -249,3 +249,80 @@ only the same small tables for all choices.
   half-sum procedures hold by induction.
 * Prefix `d28hr`. Seed 625917, fresh offset
   20000. No dev or test. 2026-12-29 Pacific.
+
+## Longer confirmation loses correct programs
+
+![Coverage and agreement with a wider teacher](../reports/learning-value-20261221/checking-a-late-cycle.png)
+
+Requiring as much confirmation as the length of
+the initial rule removed the bit-length errors
+but **lost 2.94 points on new stack**. This
+exceeds the registered allowance. Starting the
+cycle immediately cost more in both new domains.
+Keep the original rule with independent checks.
+
+| Verified through both panels | Original | Longer confirmation | No transient |
+|---|---:|---:|---:|
+| New stack | 20.59% | 17.65% | 14.71% |
+| New Python | 15.91% | 15.91% | 9.09% |
+| Earlier stack | 25.81% | 25.00% | 22.58% |
+| Earlier Python | 30.16% | 30.16% | 30.16% |
+
+* Up to magnitude 1024 the original offers on
+  both new inventories have **100.00%** verified
+  precision. In earlier stack, a teacher refused
+  on input 129 and elsewhere. This left 0.81%
+  unverified in each arm with no observed wrong
+  answers there. In earlier Python, precision
+  went from 95.00% to 100.00% under either
+  restriction.
+* A stronger check compares the machines from
+  different practice orders at **every reachable
+  pair of states** on the expanded alphabet,
+  including initial outputs. Agreement there
+  implies identical answers at every length.
+  It failed only for the bit-length errors.
+  Even the small pair (−1, 0) separates the
+  fits. Training order can reveal a mistake,
+  but shared mistakes remain possible. A
+  synthetic function counting inputs above 6
+  is indistinguishable from zero on all the
+  small lessons and fooled the stricter learner.
+* For the half-sum rules, the cycle also proves
+  generalization for the corresponding arithmetic
+  functions. The absolute-value rule repeats
+  the destinations every two steps on each
+  side and adds one to each emission. The signed
+  rule for parity repeats every four and adds
+  zero. We checked each residue and reachable
+  state against the running sum modulo two or
+  four, including initialization. Translating by
+  a period preserves these identities. Induction
+  on the input length gives equality for arbitrary
+  mathematical integers. This says nothing about
+  interpreter resource limits.
+* The first harness assumed equivalence across
+  practice orders and stopped. The retry kept
+  the frozen fits and recorded disagreement.
+  Registration `d06d4bdd`, `d28hr.log`,
+  `d28hr-frozen.json`, `d28hr-results.json`,
+  `d28hr-witness.json`, `launch/d28hrrules.py`,
+  `launch/d28hrgrid.py`, `launch/d28hrfix.py`
+  and `launch/d28hrtrace.py`. 2026-12-29 Pacific.
+
+## Before exposing integer extension
+
+Try a smaller implementation that jumps to
+the same position in a cycle and adds the net
+change times the number of periods. Keep the
+small machine intact and extend it to requested
+integers with no teacher calls. Require the
+original complete evidence rule, preserving
+negative jumps, transient steps and arbitrary
+state names. Check either sign of very large
+inputs, refusal on irregular data and known
+limits. Require identical acceptance decisions
+and tables across all frozen small machines
+and draws on −50 through 50 and −1024 through
+1024. No timing, dev or test claim. Prefix
+`d28hs`. 2026-12-29 Pacific.
