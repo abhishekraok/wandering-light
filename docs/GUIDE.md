@@ -2952,6 +2952,7 @@ for a historical replay.
 | [Checking close alternatives](../hypotheses/traced-asking-for-feedback.md#the-smallest-price-gap-is-a-strong-rule-for-using-scarce-replies) | `d28ps-results.json`, `d28ps-frozen.json` | `d28psgrid.py`, `d28pspick.py`, `d28psscore.py` |
 | [Planning shared answers](../hypotheses/traced-planning-shared-answers.md#a-few-simple-relationships-supply-many-of-the-python-answers) | `d28pt-results.json`, `d28pt-frozen.json`, `d28pt-links.json` | `d28ptgrid.py`, `d28ptcore.py`, `d28ptscore.py`, `d28ptlinks.py` |
 | [A smaller paid job](../hypotheses/traced-fast-bootstrap.md#short-practice-leads-inside-the-budget-but-misses-the-stronger-check) | `d28pq-results.json`, `d28pq-frozen.json` | `d28pqgrid.py`, `d28pqcheck.py` |
+| [Rounding the prices](../hypotheses/traced-rounding-search-prices.md#the-direction-of-the-rounding-error-matters-more-than-precision) | `d28pr-results.json`, `d28pr-frozen.json` | `d28prgrid.py`, `d28prcode.py`, `d28prscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
