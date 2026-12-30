@@ -717,3 +717,67 @@ control. No claim about CPU or elapsed.
   `launch/d28qzgrid.py`, `launch/d28qzscore.py` and
   `launch/plot-sharing-observations-across-calls.py`.
   2026-12-30 Pacific.
+
+## Before counting competitors without executing programs
+
+The [volume objective](traced-pricing-search-volume.md)
+counts **all** ordered trees through an asymptotic
+bound. Instead, simulate only the beginning of
+the search, at the actual integer prices. Every
+program with price c consists of a final operation
+of price p and operands of total price c − p.
+Multiplying counts of cheaper expressions gives
+the number of proposals for that operation. No
+additional execution is needed. Focus on competition
+for the initial budget, where the learner's choice
+of operations strongly influences the search.
+
+* Use only the questions already represented in
+  the verified 20k fit. For each, start with a
+  read per input at price three. Count complete
+  ordered expressions by price, allowing every
+  operation to produce a new value. Exclude reads
+  from the proposal count. Include the same
+  fraction of each tied operation at the final
+  price so the budget totals 64. Also try 4096.
+  Ignore pruning, failures, commutative symmetry,
+  merging equal values and early termination.
+  No probe executions, hidden answers or timing
+  features. This approximates *demand* for each
+  operation under the model itself.
+* Compare one undifferentiated class of operand
+  against splitting integer and list expressions.
+  Learn the output kind of each operation from
+  the slots it fills on compressed solutions,
+  including the goal. Distribute its count over
+  return kinds in those proportions, equally when
+  unobserved. Determine input and goal kinds from
+  the first displayed example. Compare randomly
+  permuting these return distributions among
+  operations with identical arguments at seed 0.
+  Also test giving every operation equal measure
+  at its price, without paying for any arguments.
+  Check small examples by independent enumeration.
+* Apply the same unit update to the price model
+  as for observed competitors on verified requests.
+  Include ordinary prices, that observed update,
+  and all-practice observations as references.
+  Report distance to the measured distributions,
+  price movement, combined search solve, 4+,
+  wrong and work at 10k and 50k on excluded sources.
+  Freeze before grading. Compare against earlier
+  measurements, with no new observations used in
+  the simulation.
+* Predict typed counts approximate the 64-attempt
+  competition better than untyped ones, especially
+  on problems with one input kind. Prioritize actual
+  solves. Time an unshuffled estimator if it gains
+  ≥0.50 points overall with a positive source-paired
+  95% lower bound and improved 4+ at either limit,
+  dropping at most 0.25 points at the other. Prefer
+  64 and the simplest qualifying model. To credit
+  learning types also require a lead over shuffling
+  and ignoring types. A change would still need to
+  pay for fitting, deployment and grading and transfer
+  to training tune. No dev or locked test. Prefix
+  `d28rg`. 2026-12-30 Pacific.
