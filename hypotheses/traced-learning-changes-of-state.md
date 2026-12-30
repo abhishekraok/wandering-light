@@ -952,3 +952,86 @@ simply by requesting intermediate answers?
   on both inventories. Prefer the earlier
   start if it passes. Calls need not predict
   time. Prefix `d28nw`. 2026-12-30 Pacific.
+
+## Requested answers teach the rules but miss rare failures
+
+![Learning from the answers a caller needs](../reports/learning-value-20261221/learning-from-requested-answers.png)
+
+**Do not replace a stack program from
+ordinary answers alone.** Both starts
+recovered 100% of the programs that active
+practice replaced. With the full initial
+batch, 98.92% of replacements on stack were
+exact throughout. A spurious first-item rule
+survived. Starting earlier also accepted a
+spurious minimum rule. Waiting removed some
+errors but kept others even on ordinary inputs.
+
+| Evidence | Stack calls saved | Exact rules | Python calls saved | Exact rules |
+|---|---:|---:|---:|---:|
+| Practice separately | 15.97% | 100% | 14.52% | 100% |
+| First 25% of a batch | 18.20% | 96.91% | 16.02% | 100% |
+| Whole initial batch | 16.26% | 98.92% | 14.53% | 100% |
+| Whole batch, keep just singletons after fitting | 16.10% | 98.92% | 14.47% | 100% |
+
+* Coverage after the whole batch reached
+  18.60% of stack programs and 16.67% on
+  numbers. On outputs assigned to an update,
+  agreement was 99.9947% on ordinary stack
+  requests, 100% on constant inputs and
+  99.9653% on alternating inputs of twice
+  the length. On numbers all answers agreed.
+  Counted each order separately. Stress
+  panels start from the same state after
+  serving all ordinary requests.
+* Consecutive answers can teach the value
+  associated with a symbol even when the
+  caller never asked about that symbol alone.
+  Keeping those values cut the additional
+  requests to fill gaps from 0.173% to 0.011%
+  of ordinary calls on stack, 0.118% to 0.050%
+  on numbers. Active practice used 2.43% and
+  2.14% outside the workload. The early
+  learner disabled 3.09% of its stack models
+  on inconsistencies. This did not catch all
+  false predictions. No timing or solve claim.
+* Registration `90b33dba`. In
+  `checkpoints/learning-value-20261221/` see
+  `d28nw-results.json`, `d28nw.log`,
+  `launch/d28nwgrid.py` and
+  `launch/d28nwcore.py`. 2026-12-30 Pacific.
+
+## Before challenging only the surviving proposals
+
+After the first quarter of a dense batch,
+most attempted replacements have already
+failed. Spend deliberate checks only on
+survivors. Does testing a symbol in more
+than one position earn its cost?
+
+* Use fresh requests with seed 68134615.
+  Keep the inventories, schedule and stress
+  tests from [passive fitting](#requested-answers-teach-the-rules-but-miss-rare-failures).
+  Repeat the early passive and separate
+  practice controls. For each proposed
+  operator ask for missing singleton entries
+  and check the existing entries against any
+  new evidence. Contrast this with also
+  checking each symbol next to its successor
+  in a randomly shuffled cycle. Each symbol
+  appears once in either position. Compare
+  to the same number of random pairs and
+  repeating each symbol. Disable failed
+  proposals and use the original program.
+  Count all setup, fallbacks and requests.
+* Expect a cycle to catch the bad rules.
+  For timing require complete agreement
+  including stress and refusals, at least
+  90% of active coverage and more calls
+  saved than active practice on both
+  inventories. Take singleton completion
+  alone if sufficient. Challenge the
+  survivor separately on exhaustive ordered
+  pairs and longer repeated blocks before
+  timing. Report misses. Prefix `d28nx`.
+  2026-12-30 Pacific.
