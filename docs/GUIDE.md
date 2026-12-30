@@ -3054,6 +3054,7 @@ for a historical replay.
 | [Predicting whole program sketches](../hypotheses/learning-the-shape-of-a-solution.md#repeated-sketches-recover-familiar-answers-early) | `d28rs-results.json`, `d28rs-frozen.json` | `d28rslib.py`, `d28rsgrid.py`, `d28rsscore.py` |
 | [Checking practice weights on tune](../hypotheses/learning-for-a-search-budget.md#the-short-search-gain-does-not-transfer-to-training-tune) | `d28rt-results.json`, `d28rt-frozen.json` | `d28rtfit.py`, `d28rtgrid.py`, `d28rtscore.py` |
 | [Missing program structures](../hypotheses/learning-the-shape-of-a-solution.md#the-missing-structures-matter-more-than-input-names) | `d28ru-results.json` | `d28rugrid.py` |
+| [Generating a tree from the goal](../hypotheses/learning-the-shape-of-a-solution.md#learning-to-generate-the-tree-helps-before-filling-the-holes) | `d28rv-results.json`, `d28rv-frozen.json` | `d28rvgrid.py`, `d28rvfix.py`, `d28rvlib.py`, `d28rvcpp.cpp`, `d28rvscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

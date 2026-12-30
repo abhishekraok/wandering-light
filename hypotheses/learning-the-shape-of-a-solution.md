@@ -291,3 +291,59 @@ can a small search over structures recover?
   lower bounds. Compare structure rank at 8
   too. No new solve claim, tune, dev or test.
   Prefix `d28rv`. 2026-12-30 Pacific.
+
+## Learning to generate the tree helps before filling the holes
+
+![Generating trees from a goal](../reports/learning-value-20261221/generating-trees-from-the-goal.png)
+
+**Keep the distinction between the final call
+and its inputs. Stop short of a solver that
+enumerates whole programs.** None of the
+learned rules recovered half the late structures
+by 64 guesses. At 100k practice, 26.67% of
+the late targets had the right structure within
+64, but just 0.95% had the right program within
+2048. Those late programs would be worth
+0.10 points over all requests, even with perfect
+selection.
+
+* With full practice, separating the final
+  call raised late structure coverage by 5.24
+  points [+0.50, +9.95] over sharing a model
+  with the inner calls. It beat frequencies by
+  12.38 [+7.41, +17.62] and shuffling by 7.62
+  [+2.82, +12.62]. Even for late structures
+  absent in practice, 17.71% were in the first
+  64, against 7.43% and 10.86%. At 20k practice
+  the respective overall late advantages were
+  5.88, 4.41 and 5.88 points. All three paired
+  95% intervals by source included zero there.
+* At 8 guesses, the learned rule put 8.82% and
+  2.86% of late trees within reach. Predicting
+  the size separately changed coverage at
+  64 by +2.94 and −1.43 points. Knowing the
+  true size helped, but complete programs at
+  2048 still only covered 13.24% and 1.90% of
+  late successes. Early targets were easier.
+  At 100k, the learned rule with a separate
+  final choice reproduced the earlier solution for
+  56.16% of all requests within 2048 guesses,
+  versus 50.56% for ordinary prices.
+* Computed the cheapest derivations by size
+  and return type, retaining multiplicities.
+  Compared to exhaustive enumeration on small
+  grammars. The size cap excluded no parsed
+  targets. Counting ties at the start left
+  the 100k learned rule's late rates unchanged
+  at 64 and 2048. No new solves, tune, dev or
+  test. The native cache rejected a new source
+  name before fitting. Used the system compiler
+  for that counter and froze the fits before
+  ranking.
+* Registered in `7d0f357b`. See
+  `d28rv-frozen.json`, `d28rv-results.json`,
+  `launch/d28rvgrid.py`, `launch/d28rvfix.py`,
+  `launch/d28rvlib.py`, `launch/d28rvcpp.cpp`,
+  `launch/d28rvscore.py` and
+  `launch/plot-generating-trees-from-the-goal.py`.
+  2026-12-30 Pacific.
