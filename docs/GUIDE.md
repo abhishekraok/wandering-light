@@ -2620,6 +2620,7 @@ for a historical replay.
 | [Asking extra questions with the predictor](../hypotheses/traced-pricing-answers.md#more-solves-from-the-extra-questions-alone) | `d28lx-cells.json`, `d28lx-results.json` | `d28lxentry.py`, `d28lxgrid.py` |
 | [Updating prices with early exits](../hypotheses/traced-learning-while-practising.md#cheaper-practice-lost-too-much-at-the-shorter-limit) | `d28md-bills.json`, `d28md-results.json` | `d28mdgrid.py`, `d28mdentry.py`, `d28iqteach.py` |
 | [Choosing examples by rehearsal](../hypotheses/traced-recovering-operations.md#rehearsing-a-loss-teaches-which-examples-to-keep) | `d28lz-frozen.json`, `d28lz-results.json` | `d28lzgrid.py`, `d28lzmem.py`, `d28lzsolve.py` |
+| [Reproduce a portable policy](../hypotheses/traced-recovering-operations.md#the-public-transfer-procedure-reproduces-the-saved-policy) | `d28me-results.json`, `d28lw-frozen.json` | `d28megrid.py`, `d28lwport.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

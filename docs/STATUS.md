@@ -255,7 +255,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Only counting unfamiliar wins](../hypotheses/traced-recovering-operations.md#new-combinations-after-rebuilding-and-practicing-again) left a 3.56 point advantage [+2.12, +5.30] over a full restart on those same decisions.
 * [Keeping a policy and synthetic tests](../hypotheses/traced-recovering-operations.md#the-policy-and-tests-work-without-the-practice-archive) restored 63.53% solved versus 55.61% dropping broken calls and 63.41% retraining from the archive. The whole package took 96.66% of the space of a policy plus the archive.
 * [Choosing examples by rehearsal](../hypotheses/traced-recovering-operations.md#rehearsing-a-loss-teaches-which-examples-to-keep) recovered 69.97% of affected programs versus 62.24% for size-matched random examples. Verification raised storage to 38.77% of the full tests.
-* [Check portable prices and calls](../hypotheses/traced-recovering-operations.md#before-moving-the-policy-using-the-public-learner) and then [test a teacher with no task history](../hypotheses/traced-recovering-operations.md#before-paying-for-a-teacher-with-no-practice-history).
+* [Public transfer](GUIDE.md#keep-learned-prices-without-keeping-practice-tasks) [reproduces 100% of prices](../hypotheses/traced-recovering-operations.md#the-public-transfer-procedure-reproduces-the-saved-policy). Next [test a teacher with no task history](../hypotheses/traced-recovering-operations.md#before-paying-for-a-teacher-with-no-practice-history).
 * The [public transfer learner](GUIDE.md#keep-learned-calls-when-operations-disappear) recovered identical policies.
 
 </details>

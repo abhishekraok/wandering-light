@@ -1708,3 +1708,48 @@ Keeping all examples recovered 70.04%.
   `d28lz.log`, `launch/d28lzgrid.py`,
   `launch/d28lzmem.py`, `launch/d28lzsolve.py`
   and `launch/d28lqcheck.py`. 2026-12-30 Pacific.
+
+## The public transfer procedure reproduces the saved policy
+
+![Replaying portable prices after changes to the machine](../reports/learning-value-20261221/replaying-the-portable-policy.png)
+
+**The learner can carry its prices and
+functions without the practice archive.**
+[Export and restore](../docs/GUIDE.md#keep-learned-prices-without-keeping-practice-tasks)
+matched **100%** of the prototype's prices
+on the excluded requests, both rebuilding
+missing calls and skipping repairs. Repair
+recovered 66.56% of missing operations that
+had tests, ranging from 58.04% to 73.20%
+over the frozen changes.
+
+* Checked the answers on each synthetic
+  panel, reconstructed programs, attempts,
+  failed repairs, function definitions,
+  menu order, parameters, unrounded prices
+  and final integer costs. Prices normalize
+  over available operations only. Retiring
+  a function does not renumber other calls.
+  The default omits tests for unused calls
+  assuming an unused operation at the
+  minimum prior. Use all tests if unsure.
+* This checks reproduction of the earlier
+  method, including the fast probe's
+  refusals. No new solves, dev, locked test
+  or timing claim. The menu must preserve
+  names, signatures and behavior of surviving
+  calls. A learned repair can disagree on
+  new inputs.
+* Lint, traced tests, price fitting tests
+  and the guide example with a fitted model
+  passed. The optional fetched-corpus test
+  skipped in the clean worktree. The initial
+  test fixture omitted zero counts and failed
+  before fitting. Fixed the fixture to use
+  the same counter as the learner.
+* Registration `5b3646a3`, [implementation](../experiments/traced_fragments/portable.py)
+  `ec18f825` and [tests](../tests/test_traced_portable.py).
+  Under `checkpoints/learning-value-20261221/`
+  see `d28me-results.json`, `d28me.log`,
+  `d28lw-frozen.json`, `launch/d28megrid.py`
+  and `launch/d28lwport.py`. 2026-12-30 Pacific.
