@@ -79,6 +79,25 @@ when available. The learner assumes the true
 implementation belongs to each menu. See
 [the Python example](GUIDE.md#choose-a-lesson-from-current-knowledge).
 
+**What if the functions themselves are
+unknown?** In a separate comparison the
+teacher supplied operation counts aggregated
+across batches, anonymous call counts per
+program and input-output examples. The
+learner [reconstructed possible functions](../hypotheses/traced-learning-inside-new-functions.md#even-the-function-definitions-can-be-learned-at-covered-cost)
+and shared training credit across the
+implementations that still fit. On excluded
+training sources it reached **75.35%** versus
+**73.70%** for longer fixed search, a gain
+of 1.66 points [0.30, 3.00] with 19.17%
+less CPU and 3.73% less elapsed including
+practice, learning and grading. Learning
+primitive prices from the counts alone and
+spending more time on search reached 74.62%.
+That difference is uncertain. Keeping the
+original practice programs gave 75.74%
+and cost less. [Try the first inference step](GUIDE.md#identify-operations-from-batch-totals).
+
 ## Predicting the next answers as a form of memory
 
 On list procedures collected from ungraded search,

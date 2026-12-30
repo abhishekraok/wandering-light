@@ -834,3 +834,64 @@ have different denominators.
   `d28koextra-cases.json`, `launch/d28koscore.py`,
   `launch/d28kocases.py`, `d28ko.log` and
   `d28koextra.log`. 2026-12-29 Pacific.
+
+## Even the function definitions can be learned at covered cost
+
+![Paying for both teacher and student](../reports/learning-value-20261221/full-cost-of-uncertain-functions.png)
+
+**75.35% solved versus 73.70% for longer
+fixed search.** Including the instructor's
+practice, the learner used 19.17% less CPU
+and 3.73% less elapsed. The comparison with
+longer search using the inferred ingredients
+alone remains uncertain overall. Keep the
+original programs when available.
+
+| Practice information | Deployment | Solved | 4+ steps | Wrong |
+|---|---:|---:|---:|---:|
+| None | 650k | 73.70% | 58.01% | 20.12% |
+| Ingredient votes alone | 100k | 74.09% | 58.43% | 18.80% |
+| Ingredient votes alone | 125k | 74.48% | 58.57% | 18.85% |
+| Ingredient votes alone | 150k | 74.62% | 58.85% | 18.95% |
+| Recover functions and split votes | 100k | 75.35% | 61.10% | 17.58% |
+| Repeat with different grouping | 100k | 75.21% | 60.67% | 17.83% |
+| Original programs | 100k | 75.74% | 61.52% | 17.29% |
+
+* Relative to the fixed solver the primary
+  gain was 1.66 points [0.30, 3.00] overall
+  and 3.09 [0.57, 5.61] at 4+. With batch
+  seed 894210, 1.51 [0.19, 2.86] overall
+  and 2.67 [0.14, 5.18] at 4+. With original
+  programs it was 2.05 [0.71, 3.39] overall,
+  saving 19.64% CPU and 8.33% elapsed.
+* Ingredient votes at 125k were 0.22% short
+  on elapsed. At 150k they covered the job.
+  The inferred library used 7.45% less CPU
+  and 3.36% less elapsed at a gain of 0.73
+  points [−0.30, 1.78] overall and 2.25
+  [0.27, 4.30] at 4+. The overall comparison
+  misses the criterion for attributing the
+  advantage to executable inventions.
+* Reused training sources excluded by
+  generating program. Intervals paired by
+  source. Median summed CPU and elapsed,
+  charging the repeated archived practice,
+  recording profiles, reconstruction, fit,
+  search and grading. Trials ran in separate
+  processes with rotated orders. Both
+  controls covered the primary learner on
+  both clocks in every corresponding repeat.
+  Fixed the covering limits before comparing
+  grades. Rechecked the observations, models,
+  search outcomes and independent replay.
+  The first analysis summed times in a
+  different order for longer ingredient runs.
+  Repeated it with the original grouping of
+  additions to check exact agreement.
+* Registration `accc9a0d`. See
+  `d28kn-bills.json`, `d28kn-results.json`,
+  `launch/d28knteach.py`, `launch/d28knlearn.py`,
+  `launch/d28kmrecover.py`, `launch/d28kngrid.py`,
+  `launch/d28knscore2.py`, `d28kn.log`,
+  `d28knscore.log` and `d28knscore2.log`.
+  No dev or locked test. 2026-12-29 Pacific.
