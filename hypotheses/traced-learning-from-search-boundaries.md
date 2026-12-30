@@ -659,3 +659,61 @@ fewer searches.
   accessibility. Use seed zero for timing and pay
   for the observations. No dev or test here.
   Prefix `d28qz`. 2026-12-30 Pacific.
+
+## Argument count predicts competition better than price alone
+
+![Estimating exposure from a sample](../reports/learning-value-20261221/sharing-observations-across-calls.png)
+
+**The cheaper estimate improved solves but missed
+the timing threshold.** Grouping by price and
+argument count gained 0.54 points [0.02, 1.08]
+overall and 1.31 [0.23, 2.45] at 4+ at 10k. At 50k
+these became +0.24 [−0.23, +0.73] and +1.40 [0.51,
+2.41]. Its advantage over directly using the same
+sample was uncertain overall at both limits.
+At 50k on 4+ it gained 0.94 [0.18, 1.76] over that
+control. No claim about CPU or elapsed.
+
+| Update | Similarity | 10k | 4+ | 50k | 4+ |
+|---|---:|---:|---:|---:|---:|
+| Ordinary | — | 72.04% | 53.51% | 75.11% | 59.41% |
+| Direct sample | 41.23% | 72.30% | 53.93% | 75.29% | 59.88% |
+| Price | -2.94% | 72.27% | 53.89% | 75.03% | 59.74% |
+| **Price and argument count** | 63.72% | 72.58% | 54.82% | 75.35% | 60.81% |
+| Also input availability | 65.20% | 72.45% | 54.54% | 75.34% | 60.72% |
+| Direct offsets | 35.41% | 72.32% | 54.17% | 74.78% | 59.88% |
+| Price offsets | -0.80% | 71.93% | 53.65% | 74.48% | 58.71% |
+| Argument count offsets | 35.37% | 72.27% | 54.63% | 74.54% | 59.27% |
+| Availability offsets | 35.99% | 72.53% | 54.96% | 74.64% | 59.50% |
+| All verified offsets | 38.91% | 72.63% | 54.78% | 74.87% | 60.11% |
+| All verified | 100.00% | 72.72% | 55.34% | 74.91% | 60.11% |
+| All practice | 75.46% | 72.97% | 55.62% | 75.35% | 60.81% |
+
+* Similarity is the cosine of rounded price changes
+  against the observed update on verified problems,
+  evaluated on excluded sources. On practice the
+  same comparison gave 40.60% with the sample,
+  −12.85% pooling by price alone, 62.67% with
+  argument count and 64.38% adding availability.
+  Total variation on other verified problems
+  fell from 52.36% for the original probabilities
+  to 51.69%, 44.25% and 43.73% for progressively
+  finer groups. A constant distribution from the
+  sample scored 79.48% total variation.
+* Observations used 3.28% of the attempts needed
+  to observe all practice for 64 attempts each.
+  The 10k solve rates with argument count were
+  72.63%, 72.58% and 72.53% across seeds.
+  Their average gain fell below 0.75 points.
+  The 10k and 50k wrong rates were 16.22%
+  and 17.73%. Deployment attempts fell 1.13%
+  and 3.40% respectively. Test [the implicit
+  cost of reading inputs](traced-pricing-tree-inputs.md).
+* Replayed the ordinary and all-practice references,
+  froze predictions, regraded and averaged seeds
+  per problem before resampling sources.
+  Registered in `3c647fd6`. See `d28qz-frozen.json`,
+  `d28qz-results.json`, `launch/d28qzfit.py`,
+  `launch/d28qzgrid.py`, `launch/d28qzscore.py` and
+  `launch/plot-sharing-observations-across-calls.py`.
+  2026-12-30 Pacific.
