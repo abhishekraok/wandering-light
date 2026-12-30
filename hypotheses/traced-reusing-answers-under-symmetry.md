@@ -265,3 +265,96 @@ supplies no code or traces.
   a test of learning a shared prior about
   possible exceptions. No new synthesis data.
   Prefix `d28jn`. 2026-12-29 Pacific.
+
+## Earlier programs anticipate numeric exceptions and miss spaces
+
+![Which symbols to challenge](../reports/learning-value-20261221/symbols-to-challenge.png)
+
+**Learned challenges succeed on stack and fail
+to travel.** Testing symbols often produced by
+other programs reduced later stack value errors
+by 100% relative to random challenges. The
+middle of the alphabet did just as well.
+The learned test missed spaces, leaving
+0.1861% wrong on later text versus 0.1239%
+with random challenges. Only testing every
+symbol caught all observed exceptions across
+domains, including refusals and length 64.
+
+* Earlier stack searches often produced
+  0, 1, 4, 9, 2, 6, 3 and 8 without the
+  input containing them. The extra checks on
+  these values cost 3.92% of initial discovery
+  calls on later stack, excluding learning
+  the ranking itself. Full coverage cost 46.55%
+  extra. On later Python text that rose to
+  226.17%. Functions like stripping spaces
+  looked like identity on the discovery
+  palette when it omitted space.
+* Counting only procedures correct on all
+  checks through length 32, savings on symbols
+  outside initial discovery held at 10.83%
+  for later stack. Additional checks can see
+  the test alphabet. At most 3.44% of those
+  stack requests also appeared as challenges.
+  The highest exact overlap anywhere was
+  5.15% on short text. No test stream
+  contributed answers to the cache.
+* Equal weight per discovery seed. Short
+  requests dominate the pooled value errors.
+  On the mixture without that panel, random
+  challenges left 0.0392% wrong on later stack.
+  These are selected procedures on bounded
+  inputs. Passing finite challenges gives
+  no guarantee of equivalence.
+* Registration `faba7ac3`. See
+  `d28jn-prior.json`, `d28jn-results.json`,
+  `launch/d28jnprior.py`, `launch/d28jngrid.py`
+  and `d28jn.log` in the same directory.
+  Each seed's frozen decisions and results
+  use its seed after the prefix.
+  2026-12-29 Pacific.
+
+## Before timing learning and reuse on a service stream
+
+Use the full alphabet challenge from the
+previous comparison. Can a black-box learner
+repay the teacher and decoder on ordinary
+requests? This measures repeated use of
+solutions independent of the cost to synthesize
+them in the first place.
+
+* Freeze the discovery configuration at seed
+  317112, which exposed both numeric and text
+  errors. Relearn from scratch in each cell.
+  Reproduce all decisions before interpreting
+  timings. Allow short-circuiting only when it
+  reproduces the registered choices.
+* Use fresh distinct requests of lengths 3
+  through 32, ordinary, repeating, perturbed
+  and from small subsets of the full alphabet.
+  Remove discovery and challenge inputs. Use
+  seed 598652. Start every procedure with an
+  empty cache. Measure cumulative cost through
+  1k and 4k requests per procedure. Continue
+  to 16k for later stack if it still costs
+  more at 4k, but execution alone saved at
+  least 5% on both clocks and the observed
+  rate predicts repayment by then. No
+  continuation on a disagreement.
+* Compare directly calling the same bounded
+  teacher on batches with learning, setting
+  up the cache and serving identical batches.
+  Use each procedure once in each collection,
+  including those without a rule. Count setup,
+  all probes and fallbacks, lookup and decoding.
+  Exclude process startup, input generation
+  and external checks including answer digests.
+  Compare CPU and elapsed, rotating order
+  across fresh processes. Check values and
+  refusals against the direct teacher.
+* Look for 5% savings net of learning on later
+  stack with agreement everywhere. Report
+  earlier stack and both Python collections
+  separately, even if slower. No use inside
+  synthesis. Prefix `d28jo`, 2026-12-29 Pacific.
