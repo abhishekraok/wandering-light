@@ -492,3 +492,81 @@ Kept the reference fixed, checked questions and grades
 again. See `launch/qaqgrid.py`, `launch/qaqverify.py`,
 `all-orders-on-budget.log`, `qaq-plan.json` and
 `qaq-audit.json`. 2026-12-27 Pacific.
+
+## Before asking a binary question about competing programs
+
+When the teacher rejects a program, what
+information does the student still need?
+[Learning from disagreement](https://collaborate.princeton.edu/en/publications/query-by-committee/)
+suggests asking about an input where the
+candidate programs make different predictions.
+The object here is exact recovery with a single
+question. There is a useful elementary bound.
+
+Given a distribution over **different response
+vectors** on a finite panel, a deterministic
+procedure getting one binary reply can return at
+most two vectors. Its chance of exact recovery
+is at most the combined mass of the two most
+probable vectors. That bound is attained by
+asking if the first is right at any position
+where it differs from the second. Return the
+first if yes, the second otherwise. The bound
+also holds after averaging over randomization.
+It need not bound partial accuracy or discovery
+outside the menu. Here the ranking comes from
+search, with no assumption that it matches true
+probabilities. When either of the first two is
+right the rule must recover it.
+
+* Reuse [the early learner](traced-sampling-deep-practice.md#ordinary-short-practice-reproduced-the-prefix)
+  fit on the training complements only.
+  Take **all** of its original 20k teacher's
+  visible fits rejected on a training holdout,
+  including forward answers that the public
+  handoff leaves alone. Run the same student
+  prices on the shown request alone. Allow
+  10k forward attempts and up to 64 fits.
+  Replay the full programs before further
+  use. Check 2k by truncation. Confirm the
+  first answer with ordinary forward search.
+* The learner knows the held-out training
+  **inputs**, its old answer and one wrong
+  verdict. Reject unavailable candidates
+  and any with the old response vector.
+  Group the rest by behavior on the panel,
+  in search order. Compare submitting the
+  first, separating the top two as above,
+  choosing the position splitting agreement
+  with the first as evenly as possible over
+  the distinct alternatives, and a random
+  position. For binary replies submit the
+  earliest survivor. Average random choices
+  exactly. Show menu coverage, the result
+  without the wrong verdict and the part
+  uniquely recovered by the question.
+* Also ask how far the teacher can go just
+  by naming the **first failed input** of
+  the old answer. Select the first alternative
+  that differs there. Compare revealing its
+  correct output and revealing an output
+  where the first two alternatives disagree,
+  or one at a random input. Include refusals
+  of the old program as failures. With no
+  surviving program record a miss. No question
+  needed to distinguish a singleton.
+* Grade separately and cluster by generating
+  source across all appearances and fits.
+  Expect at least 75% of the attainable
+  corrections from separating the top two
+  at 10k. To try learning from these answers
+  require a positive lower 95% bound over the
+  first surviving answer, at least 90% of the
+  correction rate of asking for a full output
+  at the separating position, and recovery on
+  at least 2% of **all** practice requests.
+  Require positive lower bounds over random
+  and balanced for a preference over each.
+  Price collection before any efficiency
+  claim. No tune, dev or test. Prefix `d28pm`.
+  2026-12-30 Pacific.
