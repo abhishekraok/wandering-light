@@ -53,3 +53,52 @@ The first test measures opportunity only.
   test. Prefix `d28io` under
   `checkpoints/learning-value-20261221/`
   in the main checkout. 2026-12-29 Pacific.
+
+## The expensive operations change after practice
+
+![Time inside expensive operations](../reports/learning-value-20261221/which-calls-take-time.png)
+
+**Skip specialization by operation name.**
+Ranking by fuel on practice beat counting
+misses by 7.66 percentage points of median
+deployment CPU for the top 10%. It reached only 12.91%,
+short of 20%. Even ranking by time in practice
+reached just 16.65%. The leader changed from
+generating a range to computing a power.
+
+| Selection | Top 5% | Top 10% |
+|---|---:|---:|
+| Cache misses | 2.02% | 5.25% |
+| Body length | 2.80% | 8.55% |
+| Fuel | 8.90% | 12.91% |
+| Sampled time | 9.81% | 16.65% |
+| Same timing, originals only | 16.89% | 23.49% |
+| Same timing, allow new functions | 16.89% | 24.42% |
+
+* Each cell is the median over sampler seeds.
+  For the top 10% by practice fuel, estimates
+  ranged from 12.54% to 13.21%. Choosing from
+  the deployment observations themselves is
+  optimistic. New functions accounted for
+  8.31% of CPU. All operations together took
+  45.21%, including 6.68% of total CPU on
+  failed calls and 1.64% using all the fuel.
+  Those last categories can overlap.
+* Clocked 3.125% of misses in expectation.
+  Profiling added 6.76% CPU in the median.
+  The numerator uses sampled thread time
+  including the effects of instrumentation.
+  The denominator uses ordinary job CPU.
+  On practice alone the top 10% by fuel
+  accounted for 35.58% of the **instrumented**
+  job. This suggests changing how the solver
+  explores during practice.
+* The profiled practice reproduced the
+  previous decisions and counters exactly.
+  New deployments and independent regrading
+  agreed throughout at 74.91% on training
+  tune. Registration `ffe9d7c5`. See
+  `d28io-frozen.json`, `d28io-results.json`,
+  `launch/d28iogrid.py`, `launch/d28ioentry.py`,
+  `launch/d28iocreate.py`, `launch/d28ioprofile.hpp`
+  and `launch/d28iocell.sh`. 2026-12-29 Pacific.

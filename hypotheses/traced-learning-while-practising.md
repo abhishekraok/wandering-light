@@ -150,3 +150,51 @@ No confirmation or dev. Registration
 `d28hh-results.json`, `launch/d28hhteach.py`,
 `launch/d28hhcell.sh`, `launch/d28hhgrid.py`
 and `launch/d28hhread.py`. 2026-12-29 Pacific.
+
+## Before charging for costly exploration during practice
+
+[Counting successful calls](#counting-by-type-helps-in-practice-but-does-not-cut-time)
+gave better lessons at the cost of more work
+per execution. [Measuring costs](traced-pricing-execution.md#paying-attention-to-execution-saves-time-and-loses-longer-solutions)
+and charging for them at deployment lost
+longer solutions. Try changing the training
+explorer alone. Keep its acquired skills
+available at full strength whenever the
+student needs them. Expensive operations
+account for [more of the bill in practice](traced-specializing-execution.md#the-expensive-operations-change-after-practice).
+
+* Repeat the 100k comparison on training,
+  shared seeded start and refreshes at
+  12.5%, 25% and 50% of sources as above.
+  Keep track of uncached calls and fuel
+  charged, including failed calls. For each
+  operation use the mean of 16 plus fuel
+  per miss, smoothing with 32 calls at the
+  pooled mean. Divide the estimated frequency
+  by the square root of this cost before
+  normalizing and pricing. Primary version
+  uses the counts by type. Also try the
+  original prior alone with that correction
+  (preserve its original price scale by
+  taking the ratio to the pooled cost).
+* Compare ordinary practice, counts by type
+  alone and both cost variants. As a control
+  use type counts and replace observed fuel
+  per miss by expanded body length with the
+  same additive 16. Charge measurement,
+  refreshes, final fit and deployment. All
+  use selective verification, PCG and the
+  same training and deployment settings as
+  above. Rebuild prices and the final models,
+  check the shared start and independent
+  grades. Use tune for the 100k deployment.
+* Expect the primary variant to save 10%
+  of ordinary practice CPU while keeping
+  practice accuracy. Advance a cost rule
+  if both total clocks fall at least 5%,
+  with at most 0.50 points lost overall
+  and one point lost at 4+ on tune, and
+  no more than one point extra wrong.
+  Repeat on excluded sources with matched
+  budgets before considering dev. No locked
+  test. Prefix `d28ip`. 2026-12-29 Pacific.

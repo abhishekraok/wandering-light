@@ -2106,6 +2106,7 @@ for a historical replay.
 | [Check the reusable learner](../hypotheses/traced-learning-shared-choices.md#reusable-python-learner) | `d28il-results.json` | `d28ilbounded.py`, `d28ilprobe.py`, `d28ilconfirm.py` |
 | [Synthesize after recovering anonymous calls](../hypotheses/traced-learning-shared-choices.md#recovered-functions-can-teach-a-solver-without-hints-at-deployment) | `d28im-bills.json`, `d28im-results.json` | `d28imgrid.py`, `d28imscore.py` |
 | [Check more examples only for unresolved choices](../hypotheses/traced-learning-shared-choices.md#more-examples-help-recovery-more-than-synthesis) | `d28in-bills.json`, `d28in-results.json` | `d28ingrid.py`, `d28inscore.py` |
+| [Which calls take time](../hypotheses/traced-specializing-execution.md#the-expensive-operations-change-after-practice) | `d28io-frozen.json`, `d28io-results.json` | `d28iogrid.py`, `d28iocreate.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
