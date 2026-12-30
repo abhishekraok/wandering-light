@@ -3109,6 +3109,7 @@ for a historical replay.
 | [Live cost of comparing policies](../hypotheses/learning-which-searches-to-repeat.md#comparing-new-solvers-costs-less-for-the-precision) | `d28sf-frozen.json`, `d28sf-results.json` | `d28sfgrid.py`, `d28sffix.py` |
 | [Choosing a challenger](../hypotheses/learning-which-answer-to-challenge.md#repricing-the-first-answer-finds-cheaper-disagreements) | `d28sg-frozen.json`, `d28sg-results.json` | `d28sggrid.py`, `d28sgfix.py` |
 | [Comparing answers at common prices](../hypotheses/learning-which-answer-to-challenge.md#the-choice-improves-only-on-shorter-programs) | `d28sh-frozen.json`, `d28sh-results.json` | `d28shgrid.py`, `d28shscore.py` |
+| [Review without another fit](../hypotheses/learning-which-answer-to-challenge.md#the-same-learner-seldom-corrects-itself-by-changing-advice) | `d28si-frozen.json`, `d28si-results.json` | `d28sigrid.py`, `d28siscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

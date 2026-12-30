@@ -302,3 +302,46 @@ assumption that one strength is always better.
   Grade independently after freezing switches.
   No dev or test. Prefix `d28si`.
   2026-12-30 Pacific.
+
+## The same learner seldom corrects itself by changing advice
+
+![How much choice survives a short challenge](../reports/learning-value-20261221/challenging-the-first-program.png)
+
+**Keep the original answer.** Predicting whether
+to weaken or strengthen the advice at the 2%
+limit lowered solves from 77.30% to 77.25%.
+The change was −0.05 points [−0.24, 0.10].
+Reviewing 87.68% of requests cost 4.88% extra
+attempts and 6.86% extra executions. The
+challenger beat the deadline on 5.65% and
+returned a different program on 2.00%. Even
+choosing perfectly offered just 0.05 points.
+
+| At 2% | Solve change in points | Change on 4+ | With lower predicted risk | Perfect |
+|---|---:|---:|---:|---:|
+| Choose between half and 1.5× | −0.05 | −0.14 | 0.00 | +0.05 |
+| Reverse this choice | 0.00 | −0.28 | +0.15 | +0.19 |
+| Use the price of the path alone | −0.05 | −0.14 | 0.00 | +0.05 |
+| Random direction | +0.10 | +0.14 | +0.10 | +0.19 |
+| Choose zero or double | 0.00 | −0.14 | 0.00 | +0.10 |
+| Always double | −0.34 | −0.84 | +0.05 | +0.24 |
+| Penalize used operations | 0.00 | 0.00 | 0.00 | 0.00 |
+
+* Directly penalizing used operations changed
+  the program on 0.68% without changing any
+  solve decision. At 0.5% and 5% caps the
+  primary rule changed solves by −0.10 and
+  −0.05 points respectively. Across all caps
+  and controls, even perfect choice never
+  gained more than 0.29 points. These limits
+  apply to a forward reply that has to arrive
+  before the first program. No further judge
+  training or timing.
+* Verified the unchanged forward prefix on
+  eligible paths and regraded all submitted
+  programs against independent examples.
+  Registration `53957a08`. See
+  `d28si-frozen.json`, `d28si-results.json`,
+  `launch/d28sigrid.py`, `launch/d28siscore.py`
+  and `launch/plot-challenging-the-first-program.py`.
+  Training exclusions only, 2026-12-30 Pacific.
