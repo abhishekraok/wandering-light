@@ -403,3 +403,104 @@ room for a different failure.
   trying to learn from delaying mistakes.
   No fitting, tune, dev or locked test.
   Prefix `d28je`. 2026-12-29 Pacific.
+
+## Delaying a known mistake helps when it would recur
+
+![Forecasts from a rejected answer](../reports/learning-value-20261221/forecasting-repeated-mistakes.png)
+
+**The old mistake matters.** With an incorrect
+answer from fixed search, the log volume bound
+picked the successful student on 71.69% [57.99%,
+85.71%] of eligible solve differences. This rose
+to 93.52% if the loser repeated the mistake
+and fell to 50.45% if it made a different one.
+Choosing across students raised overall solve
+from 75.08% to 75.22%, a gain of 0.14 points
+[−0.01, +0.30]. Below the 0.25 point target
+even before paying for selection.
+
+| Source of rejection | Solve changes covered | Repetition prediction | Solve prediction | Action surprise | Rounded cost | Growth alone |
+|---|---:|---:|---:|---:|---:|---:|
+| Early practice | 24.98% | 79.43% | 79.03% | 72.66% | 73.97% | 48.69% |
+| Fixed prices | 20.49% | 88.92% | 71.69% | 69.41% | 68.72% | 46.12% |
+
+* The last three columns predict which student
+  solved. Early failures covered 12.62% of all
+  requests. On them, selection raised solve
+  from 3.91% to 6.18%, against 8.11% available
+  with perfect selection. This gives +0.29
+  points [0.08, 0.51] overall. Fixed failures
+  covered 12.52%. On these, solve rose from
+  19.50% to 20.62%, against 22.57% available.
+* With early practice, 89.51% of covered
+  solve disagreements involved the old mistake.
+  With fixed prices only 49.32% did. No eligible
+  disagreement involved a blank. Repetition
+  means matching the expanded expression up
+  to commutative ordering. No repetition
+  passed grading. These are changes on the
+  same problems with earlier feedback. No
+  inference on new requests.
+* Registration `30bd1b92`. See `d28je-data.json`,
+  `d28je-results.json`, `launch/d28jedata.py`,
+  `launch/d28jegrid.py` and `d28je.log`.
+  2026-12-29 Pacific.
+
+## Before selecting a single policy revision
+
+Per-problem effects can cancel across problems.
+A cheap estimate could help a learner decide
+which revision to deploy from its old search
+log, even before running the revisions on fresh
+problems. Test **transfer of the ordering**.
+
+* Compare the existing training exclusions from
+  [identifying functions](traced-learning-shared-choices.md#recovered-functions-can-teach-a-solver-without-hints-at-deployment)
+  and [deeper practice](traced-sampling-deep-practice.md#the-policy-improves-slightly-and-longer-solves-slip).
+  Keep independent matching, shared, names,
+  the recovered library, the original full
+  library, early practice, both planned
+  continuations and full practice with the
+  early library. Omit the known duplicate
+  without revisits. Also compare within
+  the closely related random continuations.
+  Outcomes on these policies are known.
+  This is a retrospective diagnostic.
+* Use only the fixed policy as an earlier
+  log. For each positive-attempt forward
+  program, forecast log effort under each
+  learner after recoding it. Score by the
+  average decrease in predicted log effort,
+  reversing sign for known wrong submissions.
+  Compare positive paths alone, negative
+  alone, action surprise on verified paths,
+  total rounded price, and predicted retention
+  at the forward limit. For retention use a
+  logistic function of log budget minus
+  predicted log effort, only on positives.
+  As a costly control use the actual solve
+  rate obtained from running the candidate
+  policies on the selection set.
+* Split generating sources evenly at random,
+  keeping each fit paired with its own
+  exclusions. Pool across folds. For each
+  split, select by scores on one side and
+  compare solve on the other, then reverse.
+  This holds out selection requests from
+  assessment. Folds can share training
+  sources. Report mean pairwise accuracy
+  over unequal solves, ties at 50%, expected
+  solve gain over uniform choice and gap to
+  perfect selection, for full 100k search.
+  Inspect 10k and 90k forward outcomes as
+  well. Include the same-set ordering to
+  locate any generalization gap.
+* Expect at least 75% ordering accuracy for
+  unlike policies. To try optimizing with
+  the signed statistic require at least 60%
+  on close policies, a positive gain on
+  both panels and an advantage over the
+  positive-only statistic on close policies.
+  No inference cost or solve claims, new
+  searches, tune, dev or test. Seed 894202.
+  Prefix `d28jf`. 2026-12-29 Pacific.
