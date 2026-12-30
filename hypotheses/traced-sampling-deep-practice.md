@@ -571,3 +571,37 @@ this before timing any replacement.
   This preflight has no solve or timing
   claim. Keep dev and test closed.
   Prefix `d28oz`. 2026-12-30 Pacific.
+
+## Ordinary short practice reproduced the prefix
+
+**No solver change needed on these folds.**
+An ordinary 20k practice run with 10% joins
+reproduced the 100k teacher's first stage.
+Agreement was 100% for provisional answers
+and grades, final decisions at that stage,
+verified paths, pending requests and attempts
+per request. The earlier worry about grouped
+work did not change these counters. Rebuilt
+the same library and obtained identical arrays
+for the action model and the stopping rule.
+
+* Treat a joined answer as the provisional
+  trial, with its own grade. Return a verified
+  join, or a forward answer regardless of
+  grade. A rejected join or reaching the
+  forward limit without a proposal leaves
+  the request open. These rules matched here.
+  This is empirical agreement over these
+  practice jobs. Other searches can differ. No wall time conclusion.
+* Independently graded all submissions and
+  checked the trial labels separately. Kept
+  dev and test closed. Reference for the
+  first fit is the frozen `d28oy` archive
+  against the combined `d28ni` teacher.
+  Registration `ded56e2a`. Under
+  `checkpoints/learning-value-20261221/`
+  see `d28oz.log`, `d28oz-cells.log`,
+  `d28oz-results.json`, `launch/d28ozgrid.py`,
+  `launch/d28ozcell.sh`, `launch/d28oyfix.py`
+  and `launch/d28iwarchive.py`.
+  2026-12-30 Pacific.
