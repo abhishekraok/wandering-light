@@ -2951,6 +2951,7 @@ for a historical replay.
 | [Planning binary questions](../hypotheses/traced-asking-for-feedback.md#two-bits-leave-little-room-for-better-selection) | `d28pp-frozen.json`, `d28pp-results.json` | `d28ppfix.py`, `d28ppscore.py`, `d28pptree.py` |
 | [Checking close alternatives](../hypotheses/traced-asking-for-feedback.md#the-smallest-price-gap-is-a-strong-rule-for-using-scarce-replies) | `d28ps-results.json`, `d28ps-frozen.json` | `d28psgrid.py`, `d28pspick.py`, `d28psscore.py` |
 | [Planning shared answers](../hypotheses/traced-planning-shared-answers.md#a-few-simple-relationships-supply-many-of-the-python-answers) | `d28pt-results.json`, `d28pt-frozen.json`, `d28pt-links.json` | `d28ptgrid.py`, `d28ptcore.py`, `d28ptscore.py`, `d28ptlinks.py` |
+| [A smaller paid job](../hypotheses/traced-fast-bootstrap.md#short-practice-leads-inside-the-budget-but-misses-the-stronger-check) | `d28pq-results.json`, `d28pq-frozen.json` | `d28pqgrid.py`, `d28pqcheck.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

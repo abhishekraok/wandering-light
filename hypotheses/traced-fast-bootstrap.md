@@ -243,3 +243,75 @@ practice would suffice?
   Otherwise keep the reference. No development
   or locked test during this screen. Prefix
   `d28pq`. 2026-12-30 Pacific.
+
+## Short practice leads inside the budget but misses the stronger check
+
+![Paying for learning on a small job](../reports/learning-value-20261221/price-of-a-short-practice.png)
+
+**Keep the 20k practice recipe for this small
+job on excluded training sources.** At 50k it
+solved 75.11%. At the largest tested limits
+fitting both clocks, it beat fixed search by
+1.32 points [+0.05, +2.59] when waiting, and
+2.00 [+0.73, +3.28] when taking early answers.
+At the first fixed limits that **covered both
+clocks** its leads fell to 0.54 [−0.73, +1.81]
+and 1.17 [−0.05, +2.43]. Neither clears the
+registered two points with a positive lower
+bound. No dev run.
+
+| Practice | Deployment | Solved | 4+ | Wrong | CPU used | Elapsed used |
+|---|---:|---:|---:|---:|---:|---:|
+| 20k | 50k | **75.11%** | **59.41%** | 17.78% | 100.00% | 100.00% |
+| 2k | 125k | 73.75% | 56.74% | 19.53% | 98.73% | 95.95% |
+| 2k then 10k | 20k | 72.53% | 55.20% | 17.34% | 85.67% | 99.75% |
+| Fixed, wait | 150k | 73.79% | 55.76% | 19.34% | 94.70% | 74.75% |
+| Fixed, take early | 250k | 73.11% | 53.79% | 20.94% | 98.41% | 77.81% |
+| Fixed, wait | 300k | 74.57% | 57.44% | 20.07% | 138.22% | 106.55% |
+| Fixed, take early | 400k | 73.94% | 56.04% | 20.99% | 136.44% | 108.68% |
+| 100k | 200k | 77.30% | 64.89% | 18.31% | 191.52% | 166.35% |
+
+* Even against the more expensive fixed
+  controls, 20k practice lowered wrong
+  answers by 2.29 points [1.02, 3.57] and
+  3.21 [1.96, 4.52]. At the same 50k
+  deployment limit fixed search solved 71.36%
+  waiting and 70.29% taking early answers.
+  The comparison includes identical reserves
+  for indexed questions and affine completion.
+* Practice and fitting took 42.17% of reference
+  CPU and 53.97% of elapsed by median ratios.
+  With just 2k practice the loss at the same
+  50k was 3.07 points [1.96, 4.18]. More search
+  left a loss of 1.36 [0.29, 2.46] and 2.67
+  [0.29, 5.09] on 4+. Letting the learner
+  practise again after 2k reached 74.23%
+  at 50k but cost 8.86% extra elapsed. Doing
+  so after 20k reached 76.04% at 50k and cost
+  16.44% extra CPU and 25.55% extra elapsed.
+  Even dropping deployment to 2k missed elapsed
+  by 6.65% with that second fit.
+* Against 100k practice and 200k deployment,
+  the small reference used 52.21% of CPU and
+  60.11% of elapsed with 2.19 points fewer
+  solves [1.22, 3.19]. The intervals pair by
+  source. The timing ratios compare medians
+  after summing folds per rotation. The affordable
+  fixed limits fit every rotation and the
+  covering limits exceeded both clocks in each.
+  The short 2k variants exceeded CPU by up to
+  0.52% or elapsed by up to 0.31% in a rotation.
+* Registration `d6e39d6b`. A single fold score
+  was visible in a progress log while the
+  registered schedule was already running.
+  The scheduler used clocks alone. All limits
+  were frozen before analysis. Reconstructed
+  the fits, checked search decisions and
+  independently regraded all outputs. The
+  terminal watcher closed early during audit.
+  The capped service finished successfully.
+  See `checkpoints/learning-value-20261221/`
+  for `d28pq-frozen.json`, `d28pq-results.json`,
+  `d28pqcheck.log`, `study-d28pqcheck.log`,
+  `launch/d28pqgrid.py` and `launch/d28pqcheck.py`.
+  2026-12-30 Pacific.
