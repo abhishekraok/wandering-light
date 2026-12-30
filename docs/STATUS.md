@@ -218,6 +218,7 @@ dev for a frozen comparison. The locked test remains closed.
 <summary>Can a known solution predict search cost?</summary>
 
 * [Reducing estimated uncertainty](../hypotheses/traced-sampling-deep-practice.md#the-policy-improves-slightly-and-longer-solves-slip) lost 0.35 points at 4+ versus random continuation at matched attempts.
+* [Predicting late search updates](../hypotheses/traced-sampling-deep-practice.md#the-early-learner-solves-more-unfinished-requests-but-predicts-little-of-the-update) used 12.29% of the remaining attempts to solve 26.80% versus the teacher’s 24.49%. The best fixed weight reduced gradient variance by 11.38%, below target.
 * [Using a known solution and counting competitors](../hypotheses/traced-predicting-search-changes.md#the-price-and-the-competition-predict-who-finishes-sooner) predicted the faster student on 82.80% of covered comparisons.
 * [Rescaling by the square root](../hypotheses/traced-predicting-search-changes.md#half-the-predicted-change-in-log-volume-works-better) reduced effort error 55.31% on identical answers.
 * [After learning prices](../hypotheses/traced-predicting-search-changes.md#reprice-the-computation-when-the-language-changes), budget error fell from 9.58% to 3.29%.

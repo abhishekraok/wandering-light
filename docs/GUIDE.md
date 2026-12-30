@@ -2891,6 +2891,7 @@ for a historical replay.
 | [Allowing equivalent update rules](../hypotheses/traced-merging-updates.md#equivalent-local-rules-recover-every-correct-joint-rule-on-this-panel) | `d28ou-frozen.json`, `d28ou-results.json` | `d28ougrid.py`, `d28oucore.py`, `d28ouscore.py` |
 | [Public checked merge](../hypotheses/traced-merging-updates.md#a-reusable-merge-reproduces-the-frozen-decisions) | `d28ov-results.json` | `d28ovgrid.py` |
 | [Learning which substitutions recur](../hypotheses/traced-alternative-fragments.md#most-useful-substitutions-have-no-earlier-direct-comparison) | `d28ow-decisions.json`, `d28ow-results.json` | `d28owgrid.py`, `d28owcore.py`, `d28owscore.py` |
+| [Predicting late search updates](../hypotheses/traced-sampling-deep-practice.md#the-early-learner-solves-more-unfinished-requests-but-predicts-little-of-the-update) | `d28ox-proxy.json`, `d28ox-results.json` | `d28oxgrid.py`, `d28oxstats.py`, `d28oxscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

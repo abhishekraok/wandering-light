@@ -423,3 +423,113 @@ part of a policy update is predictable at all.
   no deployment cost or solve claim. No tune,
   dev or locked test. Prefix `d28ox`.
   2026-12-30 Pacific.
+
+## The early learner solves more unfinished requests but predicts little of the update
+
+![Comparing continued searches with forecasts from a first learner](../reports/learning-value-20261221/predicting-late-search-updates.png)
+
+**Try letting the learner finish practice.**
+At 10k attempts the learner solved 26.80%
+of the unfinished requests. Continuing the
+original search solved 24.49%. The student
+used 12.29% of the remaining attempts, yet
+recovered only 59.77% of late successes.
+Even among shared successes, its action
+counts matched just 55.35% of the time.
+It solved an additional 12.15% of all
+unfinished requests.
+
+| Predictor on the same pending requests | Solved | Attempts vs continuation | Gradient variance saved at best fixed weight | Squared error saved with fitted weight |
+|---|---:|---:|---:|---:|
+| Fixed prices, early library, 10k | 1.20% | 15.69% | 2.04% | 0.28% |
+| Early learner, 2k | 16.48% | 2.78% | 9.18% | 8.16% |
+| Early learner, 10k | 26.80% | 12.29% | 11.38% | 10.00% |
+
+* **Stop the gradient estimator here.**
+  At 10k the fitted weight averaged 34.40%.
+  The realized saving just reached the 10%
+  criterion but the best fixed reduction
+  missed both 15% and the share of attempts
+  spent. With random reassignment of verified
+  predictions the best fixed saving was 0.04%.
+  Including all submissions gave 6.08%.
+  Applying verified predictions with no
+  shrinkage increased variance by 31.24%.
+  For raw action counts, verification gave
+  14.66% best fixed savings and 13.90% fitted.
+* Expected attempts at 50% continuation rose
+  from 67.55% to 75.52% of full practice
+  with the 10k predictor. This leaves out the
+  extra fit and verification. No time or
+  deployment claim. All values pool the
+  practice complements, which overlap.
+  The gradient uses the early feature scale
+  and probabilities throughout. Summed
+  squared error over complementary random
+  draws, without averaging each pair first.
+* Checked programs with independent regrading,
+  early fit reconstruction, the gradient
+  calculation with explicit matrices and
+  cancellation at fixed weights. No tune,
+  dev or locked test. Registration `4099d1d3`.
+  Under `checkpoints/learning-value-20261221/`
+  see `d28ox.log`, `d28ox-proxy.json`,
+  `d28oxscore.log`, `d28ox-results.json`,
+  `launch/d28oxgrid.py`, `launch/d28oxstats.py`,
+  `launch/d28oxscore.py`, `launch/d28iwfit.py`
+  and `launch/d28iwarchive.py`. 2026-12-30
+  Pacific.
+
+## Before handing unfinished searches to the first learner
+
+**Use the first discoveries to change the
+next computation.** Spend the forward prefix
+and the early check as above. Keep every
+verified early answer. On a request with
+no final decision at that point, stop the
+original search and let the student trained
+on early answers start a short new search.
+Use only verified answers to teach the
+final policy. Unlike [switching between
+groups of requests](traced-learning-before-finishing-practice.md),
+this changes who works on the difficult
+part of each question.
+
+* Use the archived prefixes and student
+  proposals from the preceding comparison.
+  Reproduce the combined 100k practice
+  baseline and the learned early-exit rule.
+  Verify identical prefix outcomes and
+  stopping labels between the archives.
+  If needed, regenerate proposals for
+  differing pending sets. Exclude every
+  scoring source from all practice stages.
+* Primarily keep the library learned from
+  the prefix, teach with verified 10k student
+  paths as found and refit PCG for 40 steps
+  at regularization 16. Compare rebuilding
+  the library from expanded answers. Also
+  compare a 2k student, fixed prices with
+  the early library at 10k, freezing at
+  the prefix, and using the original late
+  successes in the early vocabulary. Check
+  reconstructions of learned calls and
+  fitted prices. Keep one lesson per request.
+* Measure the total practice attempts, practice
+  solves and transfer at 100k and 200k with
+  [the combined solver](../docs/GUIDE.md#learn-when-to-accept-an-early-answer).
+  Audit deployments independently. Average
+  both limits by source, reporting paired
+  95% intervals. Predict at least 40% fewer
+  practice attempts and a small transfer
+  loss. Advance either 10k student or the
+  2k student for live billing if it saves
+  at least 35% of practice attempts, loses
+  at most 0.50 points overall and 1.00 at
+  4+, adds at most 0.50 points wrong, and
+  exceeds the frozen prefix in solves.
+  Prefer the highest overall, then 4+,
+  then fewer attempts. No cost conclusion
+  until both fits, searches and grades
+  are billed. No tune, dev or locked test.
+  Prefix `d28oy`. 2026-12-30 Pacific.
