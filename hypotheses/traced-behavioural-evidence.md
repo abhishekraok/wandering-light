@@ -811,3 +811,41 @@ fitting are extra. If inference alone loses,
 further charging them can only make the case
 weaker. Expect the control to win. No dev
 or test. Prefix `d28hw`. 2026-12-29 Pacific.
+
+## A larger first search wins at lower cost
+
+![Time and accuracy of reranking compared with a longer first search](../reports/learning-value-20261221/cost-of-the-last-decision.png)
+
+**Spend the extra time on the first search.**
+At 20k first fit reaches 62.74% against
+60.25% for reranking at 10k, a gain of
+2.48 points [1.57, 3.41]. Median CPU is
+21.06% lower and elapsed 21.05% lower.
+Reranking reduces wrong answers.
+
+| Forward only | Solved | 4+ | Wrong | CPU s | Elapsed s |
+|---|---:|---:|---:|---:|---:|
+| First fit at 10k | 59.72% | 37.50% | 12.27% | 17.11 | 17.94 |
+| Rerank at 10k | 60.25% | 38.76% | 11.74% | 35.25 | 36.92 |
+| First fit at 12.5k | 61.23% | 38.90% | 12.57% | 20.47 | 21.55 |
+| First fit at 20k | 62.74% | 40.45% | 13.74% | 27.83 | 29.15 |
+
+Even 12.5k beats reranking by 0.97 points
+[0.24, 1.71] with lower costs on every
+trial. First programs, work, choices and
+grades matched the earlier searches at 10k.
+All submissions regraded. This is an excluded
+training comparison with fixed primitives
+and learned prices. The judge would also need
+the exercise collection and fit. The research
+drivers took 105.11 and 5.82 CPU seconds
+respectively, including verification,
+cross-fitting and controls. Those costs are
+outside the table and unnecessary to settle
+the decision.
+
+Registration `09df85b1`. See `d28hw-times.json`,
+`d28hw-checked.json`, `d28hw-results.json`,
+`launch/d28hwcell.py`, `launch/d28hwruns.py`,
+`launch/d28hwscore.py`, `d28hu.time` and
+`d28hufit.time`. 2026-12-29 Pacific.
