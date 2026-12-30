@@ -180,6 +180,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Extra questions at a measured limit](../hypotheses/traced-pricing-answers.md#more-questions-fit-the-same-budget-and-improve-solves) improved solves from 75.74% to 77.35% on excluded sources with 2.86% less CPU and 0.44% less elapsed. Waiting reached 77.11%.
 * [Combined solver on traced dev](../hypotheses/traced-pricing-answers.md#the-short-job-improves-from-6583-to-6783-on-reused-dev) raised 65.83% to 67.83% with 3.00% less CPU and 2.66% less elapsed on the tighter budget. Wrong answers rose from 19.33% to 20.67%. Waiting reached 67.67%.
 * [Reproducing the short job](../hypotheses/traced-pricing-answers.md#public-commands-reproduce-the-combined-solver) with the [public commands](GUIDE.md#learn-when-to-accept-an-early-answer) matched every answer and saved 4.12% CPU and 3.28% elapsed against a simultaneous ordinary control. A repeat exceeded the historical CPU budget by 0.04%.
+* [Near matches and mistakes](../hypotheses/traced-agreement-across-searches.md#near-matches-predict-mistakes-on-new-problems) reduced squared error of predicted correctness by 3.71% on excluded sources. A rival fitting all but one example was present on 36.34% of wrong answers and 7.62% of correct ones.
 * [Paying once for unfamiliar calls](../hypotheses/traced-nested-languages.md#a-shared-charge-rarely-gets-shared) lowered tune solves from 77.32% to 75.26%. Only 0.93% of correct direct forward answers at ordinary prices would qualify for a discount.
 
 </details>

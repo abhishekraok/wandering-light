@@ -803,3 +803,109 @@ is no significance or error control guarantee.
   This is a diagnostic, with time excluded.
   No dev or test. Prefix `d28ml`. 2026-12-30
   Pacific.
+
+## Near matches predict mistakes on new problems
+
+![How much search observations add to confidence](../reports/learning-value-20261221/what-the-search-knows-about-mistakes.png)
+
+**A different result that fits all but one
+example is a warning.** The original search
+already had such a result for **36.34%** of
+wrong submissions but only **7.62%** of correct
+ones. The error rate given a near match was
+53.10%. Fitting a swapped pair of outputs was
+even more suspicious at 75.00% wrong but
+occurred on just 0.81% of submissions.
+
+| Evidence used | Squared error | Log loss¹ | Ranking² | Error in riskiest 10% |
+|---|---:|---:|---:|---:|
+| Attempts | 14.90% | 68.20% | 63.22% | 44.39% |
+| Work and program | 14.05% | 64.49% | 70.48% | 49.49% |
+| Add visible ambiguity | 13.02% | 60.47% | 75.22% | 58.16% |
+| Also individual matches | 12.79% | 59.62% | 76.05% | 57.65% |
+| Also near matches | 12.41% | 58.43% | 76.73% | 63.27% |
+| All observations | 12.54% | 58.98% | 76.58% | 63.78% |
+
+¹ Relative to always predicting 50%. ² Probability
+that a correct answer outranks an incorrect one,
+splitting ties. The last three rows all use the
+visible ambiguity features. Individual matches
+compare each example's output against every
+retained column. The near match features include
+swaps and the histogram of partial agreements.
+
+* All observations reduced squared probability
+  error by **3.71%** [0.17%, 7.11%] over the
+  earlier predictor including visible ambiguity.
+  Near matches alone reduced it 4.71% [1.49%,
+  7.82%]. Paired 95% intervals resample generating
+  sources. The reliability comparison passed.
+* Submitting every program solved 77.35%, with
+  18.36% wrong. Declining below even odds with
+  all observations solved 73.70% with 11.93%
+  wrong. Using visible ambiguity without chart
+  data solved 75.89% with 15.25% wrong. Net
+  value gained 1.12 points [−0.10, +2.37] at
+  equal penalty, 2.78 [+0.96, +4.66] at double
+  penalty and 0.12 [−0.57, +0.80] at half.
+  The next question is how to correct mistakes
+  while retaining solves.
+* Measured the retained results after direct
+  search. Lazy evaluation omits many possible
+  competitors and the learned search is allowed
+  to depend on the real target. The counts use
+  comparisons of existing value IDs. Replayed
+  the combined procedure on excluded training
+  sources and verified 100% agreement in actions,
+  effort, labels and decisions against the audited
+  rows. Recomputed observations from raw columns
+  for short charts. No timing claim, dev or test.
+* Registration `dc21eafd`. See
+  `checkpoints/learning-value-20261221/` for
+  `d28ml-cells.json`, `d28ml-results.json`,
+  `d28ml.log`, `d28mlscore.log`,
+  `launch/d28mlcreate.py`, `launch/d28mlentry.py`,
+  `launch/d28mlgrid.py`, `launch/d28mlscore.py`
+  and `launch/risk_info.py`. 2026-12-30 Pacific.
+
+## Before asking for a different solution when a near match exists
+
+Can better confidence buy **corrections**? Test
+the opportunity using the available answers
+before building another search. Restrict review
+to requests that already have an answer.
+
+* Route the riskiest 10% of submissions within
+  each fold to the original fixed solver at
+  100k. Use the predictor with all observations
+  above, splitting ties by a hash of shown pairs.
+  Use no grades or source information for
+  ordering. Compare ranking by the earlier
+  predictor, the near match features, attempts,
+  random order with seed 933737 and all requests.
+* Try a challenger only if it found a program
+  and accepts its own answer with higher
+  probability than the original solver accepts
+  its answer. For a symmetric comparison apply
+  the same earlier predictor to both programs
+  once requests have been selected. Also check
+  requiring ten points more confidence, using
+  the new prediction for the first answer,
+  taking the earlier program by attempts,
+  taking any second fit and perfect choice.
+* Compare to the [corrected solver at 100k](traced-where-search-can-help.md#errors-arrive-early-and-blanks-cost-the-most-per-request)
+  and direct learned search at 400k on the same
+  excluded sources. Repeat at 5% and 20%.
+  Give only the original fixed solver the
+  benefit of free training. Count its full
+  review attempts and check time inside search
+  separately. The other answers are for
+  diagnosing available repairs.
+* Require at least 0.25 points more solved at
+  positive paired lower bound and no loss at
+  4+ within 10% extra attempts before a live
+  comparison. If perfect choice adds half a
+  point there, look at why the choice fails.
+  Otherwise turn to learning during practice.
+  No dev or test. Prefix `d28mm`.
+  2026-12-30 Pacific.
