@@ -154,7 +154,7 @@ dev for a frozen comparison. The locked test remains closed.
 | Direction | Next experiment | Key control |
 |---|---|---|
 | Solve more at a fixed cost | Start from [the combined procedure](GUIDE.md#learn-when-to-accept-an-early-answer). Learn from practice which plausible answers deserve more search. | Clear the [whole-job comparison](../hypotheses/traced-pricing-answers.md#public-commands-reproduce-the-combined-solver) against waiting and direct prediction, tracking wrong answers too. |
-| Learn from less supervision | When only [batch totals](../hypotheses/traced-learning-from-pooled-calls.md#even-division-preserved-most-of-the-solve-gain) are available, test grouping requests by the actions predicted from earlier batches. | Use the same number of groups. Compare with even division among neighbors chosen from request features alone. |
+| Learn from less supervision | [Cross two sets of batch totals](../hypotheses/traced-learning-from-pooled-calls.md#before-crossing-two-reports-of-the-same-practice) to bound how often each lesson used an operation. | Hold total counter storage fixed, report compressed bytes and compare with [even division](../hypotheses/traced-learning-from-pooled-calls.md#even-division-preserved-most-of-the-solve-gain). |
 | Decide what to observe | Choose whether to ask about a [missing input connection](GUIDE.md#choose-a-lesson-from-current-knowledge) based on how often the learner will call the function. | Withhold later requests when making the decision. |
 | Make learned programs cheaper | [Keep the same initial lessons](../hypotheses/traced-learning-while-practising.md#cheaper-practice-lost-too-much-at-the-shorter-limit) and predict the value of buying more from later improvement on separate requests. | Match the additional compute against learning from the cheapest solves. |
 | Generalize beyond the stack | Test [learned changes of state](GUIDE.md#learn-a-state-from-changes-in-an-answer) when the caller requests only some prefixes. Charge for asking the teacher. | Direct calls and a shared cache on both stack and Python. |
@@ -287,6 +287,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Try the learner](GUIDE.md#learn-from-unordered-call-profiles).
 * [Grouping similar requests](../hypotheses/traced-learning-from-pooled-calls.md#grouping-similar-requests-preserves-most-of-the-predictive-gain) before counting actions retained 77.43% of the predictive improvement from per-request counts at width 8.
 * [Solving with grouped counts](../hypotheses/traced-learning-from-pooled-calls.md#even-division-preserved-most-of-the-solve-gain) kept 78.52% of the solve gain using group means and 90.00% with even division. Both lost over a point at 4+. Keep individual counts when available.
+* [Choosing groups from earlier feedback](../hypotheses/traced-learning-from-pooled-calls.md#a-pilot-loses-valuable-neighbors) lost 3.11 points of the predictive improvement retained. Splitting the pool for the pilot cost more than the new information added.
 
 </details>
 

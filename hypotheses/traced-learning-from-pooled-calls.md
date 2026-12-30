@@ -324,3 +324,122 @@ do on each one.
   A prediction gain can still hurt search.
   No dev or locked test. Prefix `d28mt`.
   2026-12-30 Pacific.
+
+## A pilot loses valuable neighbors
+
+![Grouping by an earlier prediction of demand](../reports/learning-value-20261221/forming-groups-with-earlier-predictions.png)
+
+**Group the full set by request features.** A
+pilot with a quarter of the feedback allowed
+the learner to group the rest by their expected
+actions. With even division, adding this
+information retained 73.49% of the predictive
+gain from individual feedback. Grouping by
+request features from the start retained 76.61%.
+
+| Formation rule | Divide evenly | Divide on 4+ | Mean features | Iterate | Iterate on 4+ |
+|---|---:|---:|---:|---:|---:|
+| Features throughout | 76.61% | 78.16% | 77.43% | 80.76% | 80.08% |
+| Features after pilot | 73.35% | 74.90% | 75.27% | 79.29% | 76.97% |
+| Add shuffled predictions | 59.23% | 61.65% | 66.85% | 74.02% | 72.85% |
+| Predictions alone | 72.04% | 72.62% | 73.22% | 77.52% | 75.58% |
+| Add predictions | 73.49% | 76.36% | 74.57% | 78.55% | 78.52% |
+
+* The pilot prevents choosing neighbors
+  across the split. With that restriction
+  held fixed, adding predictions gained
+  0.14 retention points [−0.56, +0.83].
+  Against grouping throughout the change
+  was −3.11 [−4.21, −2.01]. With iteration
+  these changes were −0.74 [−1.70, +0.20]
+  and −2.21 [−3.68, −0.71]. Intervals are
+  paired 95% by source after averaging orders.
+* Under even division the combined rule
+  assigned 28.90% of action mass correctly
+  versus 28.53% after splitting by features
+  alone and 30.58% without splitting.
+  Under iteration the rates were 37.82%,
+  38.59% and 39.35%. Every percentage in
+  the table measures retained reduction in
+  action log loss against global frequencies.
+  Full detail reduced the loss by 24.96%
+  overall and 20.99% on 4+.
+* Reproduced the prior control, checked
+  the pilot fit, group membership, reported
+  totals and assignment mass. One group
+  per practice solution. No live search,
+  dev or locked test. Registration `d5dd676c`.
+  See `checkpoints/learning-value-20261221/`
+  for `d28mt-results.json`, `d28mt.log`,
+  `launch/d28mtgrid.py`, `launch/d28mtplan.py`,
+  `launch/d28lspool.py` and `launch/d28lsteach.py`.
+  2026-12-30 Pacific.
+
+## Before crossing two reports of the same practice
+
+**Can a learner tell which actions an individual
+program must have used from overlapping batch
+totals?** The minimum count across reports
+bounds the true count from above, as in the
+[Count-Min sketch](https://www.cs.yale.edu/homes/aspnes/pinewiki/attachments/DataStreamComputation/count-min.pdf#page=7).
+The totals also imply lower bounds. If the other
+members could account for at most one of three
+uses of an operation, this member must account
+for at least two. Updating such bounds can teach
+exact counts without guessing how similar two
+requests are.
+
+* Keep the previous practice, source exclusions,
+  menu, fit and width 8 control across orders.
+  Spend **exactly the same number of integer
+  counters**. Allocate half the reports to
+  groups formed by nearby features, the rest
+  to groups crossing those. Each new group
+  takes at most one member from each earlier
+  group. Use balanced group sizes. Count each
+  practice solution in both partitions. Compare
+  random first groups, independent random
+  partitions without the crossing constraint,
+  and a third partition with the same combined
+  allowance, using nearest features first
+  and independent random groups after that.
+* The feedback is denser. Count assignment
+  requires more work by the teacher. Compare
+  compressed bytes as well as the common fixed
+  storage of unsigned 16-bit counters. Both
+  parties can regenerate the groups from
+  requests and shared randomness. Neither
+  fitting nor grouping may use individual
+  action assignments. Those become visible
+  to the audit after each fit. Keep the
+  original totals of every action.
+* Start from zero and the minimum of the
+  corresponding totals. Simultaneously
+  tighten each interval using the upper and
+  lower bounds on the other members of each
+  group until stable or 64 updates. Report
+  how many occurrences are certified, how
+  often the complete action profile is fixed,
+  and errors on either bound. On the remaining
+  mass, estimate a fractional assignment by
+  alternating rescaling to each group total
+  for 32 rounds, starting uniformly on all
+  remaining possible uses. Report any
+  discrepancy and overlap with actual usage.
+  Compare fitting on the upper bound rescaled
+  to preserve each operation's total, and
+  even division or iterated redistribution
+  with the original disjoint reports. Recheck
+  every packet and control.
+* Predict at least 30% of occurrences fixed
+  and at least 85% retention of the action
+  loss reduction from individual supervision
+  for the crossed nearest groups with rescaling.
+  Require three points more retention than
+  even division, a lead over its iterative
+  alternative with a positive paired 95% lower
+  bound, and no loss at 4+ against either
+  before a live test. Measure by the same
+  generating-source analysis. No new task
+  search, dev or locked test here. Prefix
+  `d28mu`. 2026-12-30 Pacific.
