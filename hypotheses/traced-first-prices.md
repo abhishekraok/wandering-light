@@ -1591,3 +1591,102 @@ search for an implementation.
   compares attempts. No timing, dev or
   locked test. Prefix `d28no`.
   2026-12-30 Pacific.
+
+## Useful functions but little benefit from the predicted prices
+
+![Solving requests with unfamiliar calls](../reports/learning-value-20261221/live-use-of-unfamiliar-functions.png)
+
+**Just adding the functions helped.** The
+[averaged predictor](#the-old-policy-predicts-how-to-use-an-unfamiliar-function)
+increased how often solutions used them.
+The overall gain against no context was
++0.02 points [−0.25, +0.29]. Longer requests
+gained +0.63 [+0.07, +1.26], matching the
+fixed-price control. Skip timing.
+
+| Menu and price | Solved | 4+ solved | Wrong | New call in a solve | In a larger expression |
+|---|---:|---:|---:|---:|---:|
+| Old calls only | 75.43% | 60.32% | 19.68% | — | — |
+| Add at fixed price | 76.18% | 62.01% | 18.95% | 13.78% | 10.26% |
+| No context | 76.08% | 61.38% | 19.09% | 7.36% | 5.51% |
+| Match demonstrations | 76.16% | 61.59% | 18.97% | 10.30% | 7.55% |
+| Shuffled averages | 75.91% | 61.31% | 19.14% | 10.49% | 7.73% |
+| Average familiar actions | 76.11% | 62.01% | 18.97% | 13.89% | 9.60% |
+| Read actual code | 76.25% | 61.73% | 18.83% | 20.44% | 13.99% |
+| Joint training, original order | **76.94%** | **63.97%** | **18.14%** | — | — |
+
+* Against old calls only, averaging gained
+  1.14% of requests and lost 0.46%, net
+  +0.68 points [+0.20, +1.17]. Against no
+  context it gained 0.32% and lost 0.29%.
+  69.23% of those gains used a new call in
+  a larger action sequence. The lead over
+  shuffling was +0.19 [−0.02, +0.41], over
+  direct matching −0.05 [−0.37, +0.24] and
+  over fixed prices −0.07 [−0.51, +0.35].
+  Fixed pricing leaves old prices unchanged.
+* Final columns are shares of solves with
+  a visible new call, then also requiring
+  another non-copy action. Indexed subcalls
+  can be hidden. Rates average the two
+  deployment limits. Intervals pair generating
+  sources at 95%. Averaging used 1.46% fewer
+  attempts and 0.06% fewer executions than
+  no context. Joint training rewrites old
+  solutions in the new vocabulary and refits
+  all scores. Its 4+ advantage over averaging
+  was +1.97 [+0.41, +3.60].
+* Rebuilt the original and predicted weights,
+  checked rounded prices on every request,
+  budgets and early decisions. Matched earlier
+  200k joint rows and independently regraded
+  all deployments. Registration `96dfdede`.
+  No dev or locked test. In
+  `checkpoints/learning-value-20261221/`
+  see `d28no-results.json`, `d28no.log`,
+  `launch/d28nogrid.py`, `launch/d28noentry.py`
+  and `launch/d28nocell.sh`. 2026-12-30 Pacific.
+
+## Before splitting the advantage of joint training
+
+The [live comparison](#useful-functions-but-little-benefit-from-the-predicted-prices)
+changed several things at once. What would
+the provider have to send for the user of
+a frozen policy to match joint training?
+A frequency for each call, a description
+of when it is used, or a correction to the
+old actions displaced by these new calls?
+
+* Cross three binary choices at the same
+  budgets and with the same real calls,
+  demonstrations and shuffled handle order.
+  Start from the averaged predictor. Replace
+  each of the following with its value from
+  the jointly fitted model, independently.
+  Use the log frequencies for the new calls,
+  their conditional weights, and **all** old
+  scores including old log frequencies. Keep
+  the original logit offsets, then normalize.
+  Check identical request encodings, models
+  and stopping rules. Repeat the original
+  endpoint to confirm equality and compare
+  the new endpoint with the original word
+  order. Regrade independent deployments.
+* Attribute the difference to each replacement
+  averaged over all orders of adding them,
+  with paired 95% intervals by generating
+  source. Report each combination so that
+  interactions remain visible. Score overall,
+  at 4+ and on wrong submissions, attempts
+  and executions. Predict the new frequencies
+  contribute the most, at least half a point
+  overall. Test whether sending **only** these
+  frequencies recovers at least 75% of a gain
+  above half a point on each solve measure.
+  A cheaper form of supervision is interesting
+  if it retains this share on both, improves
+  over averaging with a positive lower bound
+  overall and has no more than half a point
+  extra wrong. This diagnoses a model, without
+  timing or dev or locked tests.
+  Prefix `d28nq`. 2026-12-30 Pacific.

@@ -2763,6 +2763,7 @@ for a historical replay.
 | [Skipping answers in a stream](../hypotheses/traced-learning-changes-of-state.md#skipping-answers-changes-when-learning-pays) | `d28nk-results.json` | `d28nkgrid.py`, `d28nkcell.py`, `d28hmcell.py` |
 | [The old policy can price new calls](../hypotheses/traced-first-prices.md#the-old-policy-predicts-how-to-use-an-unfamiliar-function) | `d28nn-results.json`, `d28nn-0-fit.npz` | `d28nncore.py`, `d28nngrid.py` |
 | [Checking a new operation](../hypotheses/traced-identifying-a-changed-machine.md#two-checks-recover-the-lost-solves) | `d28nm-views.json`, `d28nm-results.json` | `d28nmbind.py`, `d28nmpaired.py` |
+| [Live use of unfamiliar functions](../hypotheses/traced-first-prices.md#useful-functions-but-little-benefit-from-the-predicted-prices) | `d28no-results.json` | `d28nogrid.py`, `d28noentry.py`, `d28nocell.sh` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
