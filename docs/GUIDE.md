@@ -2163,6 +2163,7 @@ for a historical replay.
 | [Translate an answer from a representative input](../hypotheses/traced-reusing-answers-under-symmetry.md#translation-saves-calls-but-misses-exceptions) | `d28jl-frozen.json`, `d28jl-results.json` | `d28jlorbit.py`, `d28jlgrid.py` |
 | [Test simpler copying rules on perturbed inputs](../hypotheses/traced-reusing-answers-under-symmetry.md#changing-the-palette-exposes-other-exceptions) | `d28jm-frozen.json`, `d28jm-results.json` | `d28jmgrid.py` |
 | [Choose challenge inputs from other programs](../hypotheses/traced-reusing-answers-under-symmetry.md#earlier-programs-anticipate-numeric-exceptions-and-miss-spaces) | `d28jn-prior.json`, `d28jn-results.json` | `d28jnprior.py`, `d28jngrid.py` |
+| [Charge discovery and decoding for repeated calls](../hypotheses/traced-reusing-answers-under-symmetry.md#learning-eats-most-of-the-saving) | `d28jo-results.json` | `d28jocache.py`, `d28jocell.py`, `d28jogrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

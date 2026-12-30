@@ -358,3 +358,47 @@ them in the first place.
   earlier stack and both Python collections
   separately, even if slower. No use inside
   synthesis. Prefix `d28jo`, 2026-12-29 Pacific.
+
+## Learning eats most of the saving
+
+![Payment for discovery and execution](../reports/learning-value-20261221/paying-to-translate-answers.png)
+
+**Stop here.** Later stack saved 5.53% CPU
+during service, falling to 1.32% including
+learning. Elapsed fell 1.30%. Both timings
+missed the target. The full job cost more
+on every Python collection despite the
+much larger potential call savings.
+
+* CPU savings after learning costs on
+  later stack ranged from 1.03% to 1.61%
+  across orders. Earlier stack saved 4.35%
+  CPU and 4.33% elapsed overall. At the
+  first checkpoint every method had cost
+  more than direct execution. Full cost on
+  later stack was already below direct at
+  the end, so the registered continuation
+  for an unpaid learner did not apply.
+* Computed discovery probes in stages to
+  eliminate losing rules early. Charged
+  preparation of questions, challenge
+  queries on all symbols, calling the teacher
+  for representatives, compiling a decoder
+  for each answer and translating it on
+  demand. Every chosen rule matched the
+  frozen choices and all answer digests
+  and refusal counts matched direct calls.
+* Equal demand per procedure. The teacher
+  includes conversion costs at the Python
+  boundary. This result says little about
+  a different mix of requests or a cache
+  inside the interpreter. No synthesis change.
+  Documentation work and compilation of an
+  independent check overlapped part of
+  the second timing order. The small net
+  differences deserve caution.
+* Registration `ce684710`. See
+  `d28jo-first.json`, `d28jo-results.json`,
+  `launch/d28jocache.py`, `launch/d28jocell.py`,
+  `launch/d28jogrid.py` and `d28jo.log`
+  in the same directory. 2026-12-29 Pacific.
