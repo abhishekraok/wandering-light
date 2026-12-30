@@ -1640,6 +1640,43 @@ the prefix answers for you.
   inputs. The time measurements used a separate
   research implementation.
 
+#### Extend the machine to new integers
+
+If both inputs and answers are integers, learn
+on a small symmetric interval. Then look for
+changes that repeat as the input increases.
+This example jumps straight from the interval
+to requested integers. Run from the
+`wandering-light` root.
+
+```bash
+uv run python - <<'PY'
+from experiments.traced_fragments.edit_state import learn_edits
+from experiments.traced_fragments.integer_cycles import extend_integers
+
+def teacher(words):
+    return [sum(map(abs, word)) // 2 for word in words]
+
+small = learn_edits(teacher, range(-6, 7), [(1, 1)], repeat=True)
+assert small is not None
+extended = extend_integers(small, [-73, 80])
+assert extended is not None
+print(extended.run((-73, 1, 80)))
+PY
+```
+
+This prints `(36, 37, 77)`. The extension
+makes no teacher calls. For every state, it
+models the change in the emitted value and
+the destination as the integer varies. One
+period adds the same amount to the value and
+brings back the same destination. The learner
+tries one cycle across zero and then separate
+patterns for each sign. If neither fits it
+returns `None`. Use independent checks.
+[A temporary plateau](../hypotheses/traced-programming-state-transitions.md#longer-confirmation-loses-correct-programs)
+can fool the learner.
+
 #### Resume the traced learning experiments
 
 The [future work list](STATUS.md#future-work) links the predictions
@@ -1989,6 +2026,7 @@ for a historical replay.
 | [Programs for unseen integer inputs](../hypotheses/traced-programming-state-transitions.md#learning-the-state-is-easier-than-writing-the-update) | `d28hp-frozen.json`, `d28hp-results.json` | `d28hpmethod.py`, `d28hpgrid.py` |
 | [Cycles in the learned updates](../hypotheses/traced-programming-state-transitions.md#learning-a-cycle-in-how-the-updates-change) | `d28hq-frozen.json`, `d28hq-results.json` | `d28hqseq.py`, `d28hqgrid.py` |
 | [Checking cycles beyond the training magnitudes](../hypotheses/traced-programming-state-transitions.md#longer-confirmation-loses-correct-programs) | `d28hr-frozen.json`, `d28hr-results.json`, `d28hr-witness.json` | `d28hrrules.py`, `d28hrfix.py`, `d28hrtrace.py` |
+| [Jump directly to unseen integer inputs](../hypotheses/traced-programming-state-transitions.md#direct-jumps-reproduce-the-learned-cycles) | `d28hs-results.json` | `d28hsreplay.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

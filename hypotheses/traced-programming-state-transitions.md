@@ -326,3 +326,24 @@ and tables across all frozen small machines
 and draws on −50 through 50 and −1024 through
 1024. No timing, dev or test claim. Prefix
 `d28hs`. 2026-12-29 Pacific.
+
+## Direct jumps reproduce the learned cycles
+
+[Run the example](../docs/GUIDE.md#extend-the-machine-to-new-integers).
+The [integer extension](../experiments/traced_fragments/integer_cycles.py)
+matched **100.00%** of the decisions and
+expanded tables at both ranges, including
+negative jumps. It materializes only requested
+new columns and keeps the old machine intact.
+The [tests](../tests/test_traced_integer_cycles.py)
+also cover a hidden threshold and jumps past
+the range of machine integers.
+
+The first harness assumed every procedure
+yielding a small machine did so under every
+practice order. A refusal contradicted that
+assumption. The retry verified the exact set
+of fits from each order. Registration
+`c21090ad`, `d28hs.log`, `launch/d28hsgrid.py`,
+`launch/d28hsreplay.py`, `d28hs-results.json`.
+2026-12-29 Pacific.
