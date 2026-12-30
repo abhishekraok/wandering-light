@@ -83,3 +83,51 @@ no tree search guarantee.
   test. Prefix `d28re` under
   `checkpoints/learning-value-20261221/`.
   2026-12-30 Pacific.
+
+## The unrestricted priority update exhausted memory
+
+The initial stage matched the existing solver, the
+positives were verified by replay, and the ordinary
+condition reproduced its archived decisions. In the
+first restart condition, using a constant learned
+rate, workers repeatedly hit the memory limit and
+were replaced. Stopped the scope. This condition
+and the study are incomplete. No score. The timer
+reported success even though the scope journal
+recorded out-of-memory kills. The journal identifies
+the scope, not which generated expression caused it.
+Registered in `ad30d377`. See `d28re.log`,
+`study-d28re.log`, `d28re.time`, `d28re-base.json`,
+`launch/d28regrid.py`, `launch/d28recore.py` and
+the user journal for `run-u55886.scope`.
+2026-12-30 Pacific.
+
+## Before limiting the amount of earlier work a chain can forget
+
+A new state can claim a similar restart price to
+its parent. Repeating this can keep a deep chain
+near the front of the queue. Call budgets alone
+do not bound the work of constructing large values.
+
+* Use the same stream, learning rules, controls and
+  outcome criteria as above. Limit the complete
+  chain to depth eight including in the control.
+  Ordinary submitted paths previously ended by
+  depth five. Check both paths and work against
+  the unrestricted **ordinary** archive. Record
+  when the new depth limit actually prevents
+  scheduling a nonterminal state.
+* Primary restart toll is the larger of the earlier
+  toll and the undiscounted path price minus six.
+  A chain may claim at most six price units of
+  total discount. Verify against enumerating each
+  starting point with its adjusted toll. Include
+  the original constant-rate and value-specific
+  priorities under the same depth limit as
+  diagnostics, and compare dividing the original
+  rate by squared chain depth. These diagnostics
+  use unit scale. Charge all failed calls.
+* Keep the memory scope. Let a worker death fail
+  its whole run, and persist each completed condition
+  before starting the next. No dev or test.
+  Prefix `d28rf`. 2026-12-30 Pacific.
