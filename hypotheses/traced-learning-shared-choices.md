@@ -265,3 +265,92 @@ one derivation per assignment.
   achieves the gain. No dev or locked test.
   Seed 894191, prefix `d28ik`.
   2026-12-29 Pacific.
+
+## Forget callers that admit all remaining choices
+
+![Peak stored alternatives and exact transfer](../reports/learning-value-20261221/forgetting-uninformative-callers.png)
+
+**Counting the remaining combinations cut
+peak stored edges by 76.42% on multi-call
+demonstrations and 61.01% on individually
+ambiguous demonstrations.** Every prefix had
+exactly the same menus and search executions
+as retaining every caller. Just dropping
+resolved programs fell short of the 50%
+storage target in the ambiguous condition.
+
+| Discard rule | Demonstrations | Peak edges saved | Final edges saved | Peak caller records saved |
+|---|---|---:|---:|---:|
+| All choices resolved | Multi-call | 66.62% | 75.51% | 90.90% |
+| Every combination accepted | Multi-call | 76.42% | 99.08% | 99.01% |
+| All choices resolved | Ambiguous | 45.45% | 81.02% | 85.30% |
+| Every combination accepted | Ambiguous | 61.01% | 99.14% | 97.25% |
+
+* In a tree, each deterministic assignment
+  produces at most one path. Sum the products
+  of child counts over alternative operations.
+  If the root count equals the product of
+  current menu sizes, no remaining assignment
+  can fail. Future menus only shrink. There
+  is no need to store this graph, even if
+  every individual choice is still open.
+  This reasoning treats repeated names as
+  separate occurrences. It is sufficient
+  even when their actual choices must agree.
+* On ambiguous lessons the median share of
+  programs already known before the answer
+  rose from 58.66% without keeping any caller
+  to 62.62% with propagation. Exact recovery
+  on excluded programs rose from 70.90%
+  to 71.95%, short of the predicted two
+  points. On multi-call lessons both medians
+  were 87.58%. All original choices survived.
+* Savings are median paired percentages,
+  using the sum of each group's peak after
+  updates. These measure stored alternatives
+  and records, excluding the current problem
+  and audit log. They do not estimate resident
+  memory. Counting versus retaining everything
+  changed CPU and elapsed by +0.93% and +0.65%
+  on multi-call, −0.49% and −1.10% on ambiguous.
+  No speed claim. Selecting the stress test
+  used the earlier independent graphs and
+  is outside those costs.
+* Registration `16c8992f`. See `d28ik-frozen.json`,
+  `d28ik-results.json`, `launch/d28ikgrid.py`,
+  `launch/d28ikteach.py`, `launch/d28ikcell.py`,
+  `launch/d28ikretain.py` and `launch/d28ikscore.py`.
+  2026-12-29 Pacific.
+
+## Before extracting a reusable learner
+
+Offer a small Python learner for deterministic
+functions with finite menus. Give it a tree
+of calls and a final answer. Group alternatives
+with identical results, propagate constraints
+across earlier calls and forget callers that
+accept every remaining combination. Expose
+the surviving choices and the resolved
+functions so a caller can run them directly.
+Document where propagation can leave impossible
+choices unresolved. Do not require stack types
+or a learned model.
+
+* Test nested and branching calls, nonnumeric
+  inputs, ambiguous observations, repeated
+  names, inconsistent answers, bounded work
+  and safe forgetting. Check against exhaustive
+  assignments on small problems. An observation
+  that fails or exhausts its budget must leave
+  previous evidence intact.
+* Feed the frozen native matcher's alternatives
+  to the same propagation code across both
+  prior conditions, every exclusion and order.
+  Require the same menus on every prefix and
+  the same retained caller counts. Check the
+  ordinary Python front end separately against
+  the original stack semantics on bounded
+  examples. This is a functional replay.
+  No timing or new solve claim, dev or
+  locked test. Prefix `d28il`.
+  2026-12-29 Pacific.
