@@ -605,3 +605,55 @@ directions, unknown symbols, missing responses,
 budget limits and failed deletions. Registration
 `5bb03d75`, `d28ho-results.json`,
 `launch/d28hogrid.py`. 2026-12-29 Pacific.
+
+## Before calling only some prefixes
+
+The [larger gain in service](#learning-the-state-costs-most-of-what-it-saves)
+assumed an answer after every symbol. A caller
+can skip intermediate answers or share them
+between streams. How often must the caller
+ask for learning the update to pay?
+
+* Use the same newer stack and Python numeric
+  inventories. Keep width 16 and the full
+  workload. Use fresh sequences on the same
+  alphabet. Request an answer at every step,
+  every second, every fourth, or only at the
+  end. Also test every fourth with groups of
+  streams sharing their first half, to check
+  whether exact caching is already enough.
+  Return original values or refusals in order.
+* Compare direct execution with a shared
+  cache keyed by the whole requested prefix.
+  Batch misses through the same native stack
+  bank or Python interface. Retain cached
+  answers across the workload. Also try the
+  [simple catalogue](traced-testing-replacements.md#shared-inputs-narrow-the-gain)
+  and the [state learner with a small preliminary alphabet](#a-small-alphabet-halves-discovery-time)
+  in front of that cache. For each learned
+  procedure run the update only through
+  requested histories and retain the requested
+  outputs. Use the same cache for fallback
+  programs and the same lookup for learned
+  answers. The state must still process skipped
+  symbols. Reproduce the frozen models. Include
+  the cost of finding no replacement.
+* Time fresh processes, warm interfaces, rotate
+  methods over the same draws. Bill discovery,
+  teacher queries, conversion, calls, cache
+  handling, fallback and reconstruction. Exclude
+  process startup, caller generation and independent
+  checks. Keep CPU and elapsed from each order,
+  including the first batch separately. Check
+  every output, including missing values, against
+  direct. Compare requests returned from cache.
+* Expect the catalogue to save at least 5% of
+  CPU and elapsed versus direct and cache on
+  stack with every answer and less than 5% with
+  every fourth. Expect no state learner saving
+  at every fourth on numbers. Require exact
+  agreement, 5% savings on both medians and
+  lower cost in each order for a recommendation
+  over both controls. These are service costs
+  on learned programs. No solve-rate, dev or
+  test claim. Prefix `d28nk`. 2026-12-30 Pacific.
