@@ -2238,3 +2238,96 @@ practice** or halving the examples for fitting.
   Only try a fresh permutation if the conclusion
   depends on the split. No dev or locked test.
   Prefix `d28ny`. 2026-12-30 Pacific.
+
+## Favoring even demand across searches did not help
+
+![Selecting functions with a split history](../reports/learning-value-20261221/independent-demand-for-inventions.png)
+
+**Keep ordinary selection.** Favoring even
+use across random halves changed solves
+by −0.02 points [−0.49, +0.44] and 4+
+by −0.56 [−1.76, +0.57]. Favoring uneven
+use instead was meant as a control. It
+led ordinary by 0.56 [−0.14, +1.25] overall
+and 0.70 [−0.71, +2.12] at 4+. Both
+comparisons remain uncertain.
+
+| Selection on the same practice | Solved | 4+ solved | Wrong | Overlap with pooled | VM calls |
+|---|---:|---:|---:|---:|---:|
+| Ordinary pooled support | 76.94% | 63.97% | 18.14% | 100% | reference |
+| Prefer even use | 76.91% | 63.41% | 18.19% | 83.33% | −0.01% |
+| Require use in both | 76.67% | 63.34% | 18.56% | 90.62% | −0.04% |
+| Prefer even use by source | 77.18% | 63.69% | 18.12% | 81.25% | −0.72% |
+| Prefer uneven use | **77.50%** | **64.68%** | **17.71%** | 59.72% | −1.29% |
+
+* In the pooled menu 88.19% of patterns
+  occurred in both source partitions.
+  Favoring balanced demand across the
+  actual partitions raised this to 100%
+  but solves changed just +0.24 points
+  [−0.27, +0.76]. For the uneven control
+  this fraction fell to 66.32%. Its actual
+  shortening of prior paths fell from
+  15.99% to 15.44%. The solver trained on
+  all practice solutions under every menu.
+* Paired 95% intervals by generating source,
+  averaging 100k and 200k. Checked every
+  price vector and independent grade and
+  reproduced ordinary deployments. The
+  first audits expected identical action
+  lists after sorting commutative operations,
+  then compared the equal starting costs
+  with the vocabulary's default costs.
+  Compared canonical trees and used the
+  original vocabulary for the equality check.
+  Both stops preceded deployment.
+* Registration `6c326e5e`. No timing, dev
+  or locked test. In
+  `checkpoints/learning-value-20261221/` see
+  `d28ny-results.json`, `d28ny.log`,
+  `d28nycanon.log`, `d28nycheck.log`,
+  `d28ny-cells.log`, `launch/d28nygrid.py`,
+  `launch/d28nycanon.py`, `launch/d28nycheck.py`.
+  2026-12-30 Pacific.
+
+## Before separating uneven support from an exploration bonus
+
+With a fair independent coin for every request,
+the expected squared difference in support
+between the sides equals total support. Thus
+the [unexpectedly competitive control](#favoring-even-demand-across-searches-did-not-help)
+resembles giving a pattern credit for one
+future use. That can change the selection
+of rare long functions substantially.
+
+* Keep the preceding folds, practice, ordering
+  among selected entries, fit, audits and
+  deployment. Reproduce ordinary pooling.
+  Exclude the original random draw from the
+  new estimate. Repeat uneven selection on
+  independent random request splits using
+  seeds 368061, 368071, 368081 and 368091
+  plus fold, retaining partition sizes.
+  Also try adding one to every pattern's
+  support with no randomization. Keep only
+  observed patterns. Use the true counts
+  in fitting as before.
+* Compare to a control that independently
+  draws the support split for each pattern
+  conditional on its total support. Use
+  hypergeometric draws with the same margins
+  and seeds as above. This preserves the
+  marginal law and decouples patterns from
+  the same requests. Measure turnover, single
+  use, total shortening and call rates.
+* I expect the single-use bonus to account
+  for most of the original lead if the lead
+  repeats. Test the deterministic bonus and
+  the mean over fresh splits against pooling
+  with the preceding thresholds. Credit
+  splitting whole requests specifically only
+  with a positive lower paired bound against
+  independent noise as well. Combine seeds
+  and budgets within source. Give each seed
+  separately too. No dev, timing or locked
+  test here. Prefix `d28oa`. 2026-12-30 Pacific.

@@ -2773,6 +2773,7 @@ for a historical replay.
 | [Learning from requested answers](../hypotheses/traced-learning-changes-of-state.md#requested-answers-teach-the-rules-but-miss-rare-failures) | `d28nw-results.json` | `d28nwgrid.py`, `d28nwcore.py` |
 | [Learning on a stranger’s library](../hypotheses/traced-first-prices.md#learning-from-unfamiliar-functions-reaches-the-exact-match-baseline) | `d28nv-results.json` | `d28nvgrid.py` |
 | [Checking every symbol](../hypotheses/traced-learning-changes-of-state.md#covering-every-position-can-miss-a-rare-interaction) | `d28nx-results.json`, `d28nx-stress.json` | `d28nxgrid.py`, `d28nxcore.py`, `d28nxstress.py` |
+| [Preferring even use across searches](../hypotheses/traced-first-prices.md#favoring-even-demand-across-searches-did-not-help) | `d28ny-results.json` | `d28nycheck.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
