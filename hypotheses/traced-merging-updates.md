@@ -529,3 +529,69 @@ will make the check meaningful?
   detection with no loss in correct coverage.
   No timing, dev, solve or test claim.
   Prefix `d28po`. 2026-12-30 Pacific.
+
+## An update can preserve an error no new pair reveals
+
+![Checking extensions with different partners](../reports/learning-value-20261221/extending-with-observable-pairs.png)
+
+**Preservation is not enough.** On fresh
+alphabets, every tested choice of partner
+kept 100% of correct joint fits. Prefer a
+partner for which the proposed program
+predicts a visible effect of swapping, then
+a nearby input. This took at most 18.52% of
+teacher calls and 13.28% of symbols for
+small expansions, relative to checks after
+a new joint fit. It missed errors in every
+fresh stack panel. In each small expansion
+failure the rule already failed on old inputs.
+
+| Fresh stack alphabets | Joint | Old partner | Any random | Nearest | Swap, near | Swap, random |
+|---|---:|---:|---:|---:|---:|---:|
+| Multiples of three | 100.00% | 96.97% | 98.21% | 96.24% | 97.71% | 98.71% |
+| Multiples of five | 96.00% | 94.12% | 94.58% | 94.12% | 94.12% | 95.05% |
+| Irregular with zero | 100.00% | 99.22% | 98.71% | 97.96% | 98.21% | 98.71% |
+
+The table gives accuracy among accepted
+programs, all expansion sizes. Python integer
+routines gave 100.00% for every column.
+Correct coverage across all routines was
+19.20% on stack and 16.67% on Python for
+the fresh alphabets.
+
+* Allowing a new partner helped sometimes.
+  On original stack inputs a random tie break
+  after preferring visible swaps reached
+  100% against 98.92% for the old checks.
+  Choosing the nearest such partner got
+  97.87%. Neither choice reached 100%
+  consistently. Making the short check as long
+  as the other check changed no accuracy in
+  the table and raised the symbol bill for
+  large expansions on multiples of five from
+  60.72% to 112.67% of joint checks.
+* **The joint fit can fail too.** A stack
+  rule predicted the first item. On a stream
+  alternating 5 and 160 for 32 positions,
+  the teacher returned 160. Replayed this
+  after the audit, along with an extension
+  that returned [−250, 5] where the teacher
+  gave [5, −250]. At the larger expansion on
+  multiples of five, 7.69% of accepted swap
+  rules with nearby partners failed on mixed
+  inputs despite passing on old symbols.
+  A whole-stream check can reveal something
+  that checking pairs in blocks cannot.
+* Registration `b2c04314`. Reused the audit
+  for identical programs on the original
+  alphabets after reproducing their old
+  decisions and costs. Independently graded
+  the fresh alphabets after freezing. These
+  are new inputs for the same teachers.
+  No measured speed or solve claim. In
+  `checkpoints/learning-value-20261221/`
+  see `d28po-frozen.json`, `d28po-results.json`,
+  `d28po-stack-fifth-review.json`, `d28po.log`,
+  `d28poscore.log`, `launch/d28pogrid.py`,
+  `launch/d28poscore.py` and
+  `launch/d28plgrid.py`. 2026-12-30 Pacific.
