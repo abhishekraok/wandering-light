@@ -74,3 +74,55 @@ where to try them from its own answers.
   No tune, dev or test. Prefix `d28ry` in
   `checkpoints/learning-value-20261221/`.
   2026-12-30 Pacific.
+
+## Reusing a value reaches familiar answers
+
+![When search could refer to an earlier value](../reports/learning-value-20261221/reusing-an-intermediate-value.png)
+
+**Keep ordinary search.** The learned rule
+added no correct answers at any limit.
+The solve rates use excluded requests. The change was
+−0.10 points [−0.25, 0.00] at each limit,
+with 95% intervals paired by source.
+
+| Learned references | 10k | 50k | 200k |
+|---|---:|---:|---:|
+| Solves | 71.94% | 75.01% | 77.20% |
+| Ordinary solves | 72.04% | 75.11% | 77.30% |
+| 4+ solves | 53.37% | 59.41% | 64.89% |
+| Ordinary 4+ | 53.51% | 59.41% | 64.89% |
+| Wrong | 16.07% | 17.92% | 18.31% |
+| Extra proposals as share of attempts | 2.91% | 4.01% | 4.86% |
+| Executions vs ordinary | 100.37% | 99.35% | 100.62% |
+| Submitted with a reference | 0.68% | 1.22% | 1.36% |
+| Submitted with one after shuffling | 0.19% | 0.39% | 0.34% |
+
+* Including reads during learning extended
+  coverage from 2.18% to 22.35% of binary
+  operations at 20k practice and from 2.19%
+  to 27.50% at 100k, averaging folds.
+  Although the learned rule appeared in more
+  submissions, it also spent more proposals
+  than the shuffle. There is no demonstrated
+  efficiency gain.
+* At 200k offering every local reference used
+  12.64% of attempts and appeared in answers
+  to 2.29% of requests. Only
+  0.05% of requests gained a correct answer
+  this way. Overall solves fell by 0.19 points.
+  This leaves open more distant sharing, such
+  as two different functions of the same value.
+  Look first for a workload where that pattern
+  accounts for substantial search.
+* Reproduced ordinary proposals, attempts
+  and executions. Recomputed tree prices for
+  the direct and indexed subsearches, counting
+  references inside the final program even if
+  packaged by the indexed or affine solver.
+  Regraded every frozen submission. No tune,
+  dev or test. Registration `5e72b430`. See
+  `d28ry-frozen.json`, `d28ry-results.json`,
+  `launch/d28rycore.py`, `launch/d28rygrid.py`,
+  `launch/d28ryscore.py` and
+  `launch/plot-reusing-an-intermediate-value.py`.
+  2026-12-30 Pacific.
