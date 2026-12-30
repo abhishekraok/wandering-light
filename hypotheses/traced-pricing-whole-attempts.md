@@ -109,3 +109,56 @@ order the real search.
   here. Prefix `d28is` in
   `checkpoints/learning-value-20261221/`.
   2026-12-29 Pacific.
+
+## Charging for the rest of the solution recovers long answers
+
+![Pricing the whole attempt](../reports/learning-value-20261221/charging-for-whole-trials.png)
+
+**Better than assuming one operation. No
+clear gain over the square-root rule.** With
+measured costs the whole-trial rule solved
+74.91% overall and 66.37% at 4+ on training
+tune. Assuming one operation gave 73.88%
+and 64.60%. The square-root rule matched
+both whole-trial scores and made fewer
+mistakes. The ordinary 4+ rate was 67.26%.
+
+| Cost rule for practice | Practice | Tune | Wrong | Total CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|
+| Original | 69.80% | 74.91% | 17.87% | Same | Same |
+| Updated counts only | 71.12% | 75.26% | 17.18% | +0.53% | +0.02% |
+| One operation | 67.12% | 73.88% | 17.53% | −30.56% | −26.45% |
+| Square root | 68.83% | 74.91% | 16.84% | −20.03% | −17.45% |
+| Whole, fixed prior | 67.90% | 73.54% | 18.56% | −15.02% | −13.48% |
+| Whole, length cost | 70.24% | 74.91% | 17.53% | −11.85% | +19.60% |
+| Whole, measured cost | 68.68% | 74.91% | 17.18% | −24.83% | −21.57% |
+
+* The measured rule brought its model's
+  geometric mean cost down 4.46% relative
+  to the square-root rule on the **same**
+  histories. Weighted by the subsequent
+  requests of each type. An independent
+  fixed-point calculation checked the
+  stationary condition and prices. Real
+  solves versus ordinary changed by 0.00
+  points [−2.28, +2.38]. All earlier controls
+  matched. Verified the fitted policies and
+  grades. No promotion.
+* Single timings. The length rule tied ordinary
+  on 4+ but incurred a real cost in grading.
+  Replaying its most expensive answer used
+  CPU equal to 31.57% of the original deployment
+  bill for that policy. With ordinary practice
+  the most expensive answer cost 1.19% of its
+  deployment. The costly range computation
+  was correct. It built a list only to take
+  its length. Other policies solved that
+  same request with arithmetic.
+  This suggests looking for general ways to
+  eliminate intermediate data structures.
+* Registration `15cb5fad`. See
+  `d28is-frozen.json`, `d28is-results.json`,
+  `d28is-grader.json`, `launch/d28isgrid.py`,
+  `launch/d28isteach.py`, `launch/d28isread.py`,
+  `launch/d28isgrade.py`, `launch/d28isentry.py`
+  and `launch/d28iscell.sh`. 2026-12-29 Pacific.

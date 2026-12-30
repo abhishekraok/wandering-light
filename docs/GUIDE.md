@@ -2110,6 +2110,7 @@ for a historical replay.
 | [Pay for expensive exploration during practice](../hypotheses/traced-learning-while-practising.md#both-combined-rules-retain-the-tune-score) | `d28ip-frozen.json`, `d28ip-results.json` | `d28ipgrid.py`, `d28ipread.py` |
 | [Retain final answers while changing implementations](../hypotheses/traced-optimizing-whole-programs.md#the-extra-freedom-buys-little-and-changes-answers) | `d28ir-frozen.json`, `d28ir-results.json` | `d28irfix.py`, `d28irchoose.py`, `d28irreport.py` |
 | [Spend exploration savings on excluded sources](../hypotheses/traced-learning-while-practising.md#learning-the-cost-buys-more-search-with-an-uncertain-solve-gain) | `d28iq-frozen.json`, `d28iq-results.json` | `d28iqgrid.py`, `d28iqscore.py` |
+| [Price a whole attempt](../hypotheses/traced-pricing-whole-attempts.md#charging-for-the-rest-of-the-solution-recovers-long-answers) | `d28is-frozen.json`, `d28is-results.json`, `d28is-grader.json` | `d28isgrid.py`, `d28isread.py`, `d28isgrade.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
