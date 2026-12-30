@@ -1482,3 +1482,36 @@ shows the batch and incremental interfaces.
   `checkpoints/learning-value-20261221/` see
   `d28oh-results.json`, `d28oh.log`,
   `launch/d28ohgrid.py`. 2026-12-30 Pacific.
+
+## Before timing the reusable prefix learner
+
+The [public module](#replaying-the-reusable-prefix-learner)
+computes intermediate values even for the
+queries on which it only needs a final answer.
+It also calls an incremental Python method
+for each arrival. How much of the savings
+survive that simpler interface?
+
+* Repeat the [balanced comparison](#before-balancing-the-order-of-every-timing-pair)
+  on each machine with the same fresh orders,
+  request schedule, paid setup, direct controls
+  and research learner trained on prefixes.
+  Replace the separate-practice slot with the
+  reusable plan. Serve all learned results
+  through its public method and batch the
+  remaining programs exactly as before.
+  Include plan construction and checking.
+  Check outputs and refusals, selected
+  operations, and probe charges. Lock the
+  module at `96fdf7f0`.
+* Predict a smaller saving on numbers than
+  on stack. Require 5% saved by the end
+  versus both direct controls in median CPU
+  and elapsed, ahead on every order. If
+  the public learner misses or falls behind
+  the research version by over 2% plus
+  the control gap on either clock, profile
+  the difference before recommending it
+  for speed. No new alphabets, solver
+  score or dev. Prefix `d28oi`.
+  2026-12-30 Pacific.
