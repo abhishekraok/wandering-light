@@ -2381,6 +2381,7 @@ for a historical replay.
 | [Learning from easy answers](../hypotheses/traced-shallow-to-deep.md#easy-answers-help-set-the-next-prices-but-leave-a-gap) | `d28lg-results.json`, `d28lg-first.rows.jsonl` | `d28lggrid.py`, `d28lgentry.py`, `d28lgcell.sh` |
 | [Discovering an unfamiliar menu](../hypotheses/traced-using-an-unfamiliar-computer.md#the-solver-recovered-the-interface-but-still-needed-search-advice) | `d28lh-discovery.json`, `d28lh-results.json` | `d28lhdiscover.py`, `d28lhentry.py`, `d28lhgrid.py` |
 | [Making harder exercises](../hypotheses/traced-composing-practice-questions.md#making-harder-questions-did-not-improve-the-price-model) | `d28li-results.json`, `d28li-chain.exercises.json` | `d28lifit.py`, `d28ligrid.py` |
+| [Rewriting after a change of machine](../hypotheses/traced-recovering-operations.md#rewriting-old-answers-recovered-most-of-a-selected-loss) | `d28lj-removed.json`, `d28lj-results.json` | `d28ljmentor.py`, `d28ljentry.py`, `d28ljgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

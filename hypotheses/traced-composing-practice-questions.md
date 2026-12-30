@@ -101,3 +101,41 @@ the training weight.
   `d28li-results.json`, `d28li.log`,
   `d28li-chain-tune.time`, `launch/d28lifit.py`
   and `launch/d28ligrid.py`. 2026-12-29 Pacific.
+
+## Before testing whether the shuffle just softens advice
+
+[Softening a mature policy](traced-relative-feedback.md#the-smoothing-gain-disappears-on-excluded-sources)
+did little on excluded sources. Here a short search
+can create a stronger selection bias. Does the
+feature model draw too much from easy examples?
+The unexpected shuffle result gives a way to
+separate weaker advice from new supervision.
+
+* Repeat the composition, shuffle and real-only
+  comparison at 100k on tune. Use new composition
+  seeds 15371, 46397 and 91553. Keep the original
+  draw out of the decision. Average paired solve and
+  wrong rates over draws before resampling sources.
+  Also report the range across draws. Keep all other
+  settings, weight matching and independent grading.
+* Replace each new operation vector with the
+  exact mean of those vectors within output kind.
+  This optimizes the expected training objective
+  under the shuffle. Also use the global mean.
+  Compare with leaving out synthetic exercises
+  entirely and keeping just a third of the fitted
+  conditional logits on top of the real prior,
+  and with the prior alone. Time whole jobs.
+* Predict the simple one-third rule recovers
+  the shuffle to within half a point. Consider
+  testing that rule on excluded sources if it gains
+  a point over real alone, improves 4+, and stays
+  within that margin of both shuffle and the
+  expected shuffle. If only the expected shuffle
+  gains a point overall and improves 4+, require
+  a half point over the global mean and the
+  one-third rule to explore output-specific
+  smoothing. Treat results as diagnostic until
+  a separate test covers both clocks. No dev
+  or locked test. Prefix `d28lk`.
+  2026-12-29 Pacific.

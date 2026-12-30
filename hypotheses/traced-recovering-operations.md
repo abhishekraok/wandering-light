@@ -205,3 +205,65 @@ Only the smaller machine runs after migration.
   chosen without checking reconstructibility.
   No dev or locked test. Prefix `d28lj`.
   2026-12-29 Pacific.
+
+## Rewriting old answers recovered most of a selected loss
+
+![A departure lesson on tune](../reports/learning-value-20261221/teaching-a-new-machine-old-operations.png)
+
+**Keep the old programs if they are already
+available.** Removing 20.59% of operations
+invalidated 47.69% of verified programs.
+Learning a replacement per missing call and
+inlining it in those programs recovered **76.03%**
+of affected answers. On tune this gained 14.09
+solve points over keeping only the intact answers,
+paired 95% interval by source [+9.12, +19.22].
+The replacements can help even if they never
+enter the next solver as named operations.
+
+| Practice after the change | Solved | 4+ solved | Wrong | CPU seconds | Elapsed seconds |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Keep intact | 56.70% | 52.21% | 18.90% | 16.21 | 3.23 |
+| Start over | 65.98% | 57.52% | 17.18% | 97.95 | 14.74 |
+| Restore as calls | 69.42% | 60.18% | 16.15% | 17.07 | 7.42 |
+| Rewrite old answers | 70.79% | 61.95% | 16.49% | 16.26 | 7.35 |
+| Keep original machine | 70.79% | 61.06% | 15.46% | 10.72 | 3.10 |
+
+* Every missing call used by a solution
+  had a match on its demonstration. Only
+  88.24% passed the wider check. Of those,
+  13.33% gave some result where the old call
+  failed. Substitution covered 76.98% of lost
+  paths before checking on old examples. All
+  retained paths replayed successfully on the
+  shown inputs, with independent regrading at
+  deployment. Different domains and finite
+  examples preclude an equivalence claim.
+* Restoring calls gained 12.71 points
+  [+7.69, +17.91] over intact only and
+  3.44 [−1.03, +7.96] over starting over.
+  Rewriting gained 4.81 [+0.70, +9.19] over
+  starting over while saving 83.40% CPU and
+  50.13% elapsed on migration, including all
+  checks for transfer, fitting, deployment
+  and grading. Charge the old practice too
+  and rewriting costs **20.14% more CPU and
+  43.55% more elapsed**. Timings are single
+  measurements. Elapsed for both transfer
+  deployments was unusually high.
+* These removals were selected for short
+  reconstructions. Old practice used backward
+  steps as well as forward search. Fresh practice
+  and every deployment used forward search only.
+  Next match practice as well, test unselected
+  removals and check on excluded sources.
+  Old and new machines share an underlying
+  interpreter. The change is to available actions.
+* Registration `3cbe1db9`. In
+  `checkpoints/learning-value-20261221/` see
+  `lost-ops.json`, `d28ld-uniform.rows.jsonl`,
+  `d28lj-removed.json`, `d28lj-inline.npz`,
+  `d28lj-results.json`, `d28lj.log`,
+  `launch/d28ljmentor.py`, `launch/d28ljentry.py`,
+  `launch/d28ljcell.sh` and `launch/d28ljgrid.py`.
+  2026-12-29 Pacific.
