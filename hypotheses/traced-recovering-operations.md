@@ -948,3 +948,31 @@ of collecting the original history separately.
   controls.
   No dev or locked test. Prefix `d28lr`.
   2026-12-30 Pacific.
+
+## Before making the transfer learner reusable
+
+Can the procedure be run from the repository
+without the experiment harness? Give the new
+machine only the surviving actions and example
+lessons. Require learned replacements to use
+these actions alone. Keep prior solutions only
+where the new calls work in context. Test the
+published method of keeping replacements
+callable, including how it treats constants.
+
+* Compare against the frozen active teacher
+  under the changes used for the [first live
+  test](#the-most-useful-repairs-remain-callable).
+  Check challenge responses, attempt counts,
+  substitutions, retained solutions, learned
+  functions and price parameters. Verify the
+  archived training requests independently.
+  Require exact deployment policies. No new
+  timing or solver accuracy claim.
+* Include examples of counterexamples, invalid
+  inputs, repeated calls, lost solutions, empty
+  argument lists and preservation of the
+  original vocabulary when nothing is missing.
+  Keep the older teaching procedure and default
+  type probes unchanged. No dev or locked test.
+  Prefix `d28lu`. 2026-12-30 Pacific.
