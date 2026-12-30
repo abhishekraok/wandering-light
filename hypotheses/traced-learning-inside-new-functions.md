@@ -277,3 +277,102 @@ distinguish these choices.
   If coverage holds, try teaching fresh
   synthesis without profiles. Training only.
   Prefix `d28ki`. 2026-12-29 Pacific.
+
+## Whole answers identify the code inside a new function
+
+![Recovering a new function from the program that used it](../reports/learning-value-20261221/inferring-the-new-functions.png)
+
+**The combinations of operations alone
+identified functions covering 8.92% of
+later calls to inventions. Answers to
+whole programs raised this to 73.33%.**
+The learner saw neither the number of
+arguments of the hidden functions nor
+their types. The result missed the 75%
+target. Giving the signatures raised
+recovery to 89.00% from 32.99% before
+using the answers.
+
+* Primary coverage ranged from 73.12%
+  to 73.50% across batches. Giving the
+  inventions equal weight gave 71.41%
+  without signatures and 82.18% with them.
+  Including primitive calls in the later
+  workload gave 92.58% and 96.36%.
+* Withholding single-call examples left
+  67.09% coverage of calls to inventions.
+  Also removing them from the totals
+  reduced coverage to 52.48%. Counting
+  each remaining program separately
+  recovered 67.13%. The counter can do
+  useful work without any values at the
+  intermediate steps.
+* This is structural recovery. The student
+  identified one tree up to renaming the
+  arguments and swapping commutative
+  operands. The compact bodies read at
+  most two distinct arguments. Candidate
+  limits and unresolved ingredients left
+  99.32% of later invention calls eligible
+  in the primary comparison. Connecting
+  the calls used 0.22% of the individual
+  execution allowance. Generating the
+  choices and preparing the profiles
+  still cost 60.04% of discovery CPU.
+* Verified the original tree and input
+  assignments in every completed refinement
+  and replayed the normalized implementations
+  inside their original training programs.
+  Checked earlier counters and instructor
+  models. Later calls are still those of
+  the instructor. Registration `bc8f9737`.
+  See `d28ki-results.json`, `launch/d28kiteach.py`,
+  `launch/d28kibodies.py`, `launch/d28kiengine.py`,
+  `launch/d28kilearn.py`, `launch/d28kiaudit.py`,
+  `launch/d28kiscore.py`, `d28ki.log`,
+  `d28kilearn.log` and `d28kiscore.log`
+  in the same directory. 2026-12-29 Pacific.
+
+## Before choosing how many arguments a function needs
+
+Without signatures the learner can discover
+an exact relationship among some alternatives.
+Any caller that reads one input twice could
+instead use a two-argument function and
+supply the same value twice. For example,
+both squaring and multiplying could explain
+such an observation. The opposite direction
+fails as soon as the caller needs a product
+of unequal values.
+
+* Use only the surviving trees in the frozen
+  learner without signatures. Keep a singleton
+  unchanged. Where several remain, compare
+  accepting a unique member of smallest arity,
+  accepting one of largest arity and abstaining.
+  Try a stricter choice. Require every other
+  candidate to become the smaller tree on
+  identifying two parameters of the same type,
+  with the same allowance for commutativity.
+  Compare with guessing uniformly among the
+  survivors in expectation. Use no instructor
+  data to break ties.
+* Count structurally right and wrong proposals
+  on later calls to inventions. Also measure
+  the consequences for primitive calls and
+  the full workload. Compare correct additions
+  minus wrong ones including unsupported calls
+  in the denominator. Separately check how often
+  only these argument identifications prevent
+  structural recovery. Keep every condition and
+  shuffle. Focus on the prespecified primary
+  profile stream with batches of eight.
+* Seek five additional points of correct
+  recovery on inventions with at most one
+  point of error there and less than a point
+  of error overall. Try a synthesis learner
+  with this rule only if it meets all three
+  requirements. Otherwise keep singletons
+  when testing transfer from the successful
+  condition with known signatures. No dev or test.
+  Prefix `d28kj`. 2026-12-29 Pacific.

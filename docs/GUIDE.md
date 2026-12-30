@@ -2315,6 +2315,7 @@ for a historical replay.
 | [Teach synthesis from narrow lessons](../hypotheses/traced-where-to-spend-the-first-compute.md#starting-with-narrow-inputs-improves-synthesis) | `d28kf-bills.json`, `d28kf-results.json`, `d28kf-public.json` | `d28kflearn.py`, `d28kfgrid.py`, `d28kfscore.py`, `d28kfpublic.py` |
 | [Discover contents of invented functions](../hypotheses/traced-learning-inside-new-functions.md#totals-can-identify-the-ingredients-of-an-invention) | `d28kg-results.json` | `d28kgteach.py`, `d28kgfit.py`, `d28kglearn.py`, `d28kgscore.py` |
 | [Link per-function and batch counts](../hypotheses/traced-learning-inside-new-functions.md#reasoning-across-batches-adds-little) | `d28kh-results.json` | `d28khfit.py`, `d28khlearn.py`, `d28khscore.py` |
+| [Build the missing functions](../hypotheses/traced-learning-inside-new-functions.md#whole-answers-identify-the-code-inside-a-new-function) | `d28ki-results.json` | `d28kiteach.py`, `d28kibodies.py`, `d28kiengine.py`, `d28kilearn.py`, `d28kiaudit.py`, `d28kiscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
