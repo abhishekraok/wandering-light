@@ -64,3 +64,105 @@ Try the following constraint on the update.
   improvement with all costs before dev.
   No dev or locked test. Seed 894203,
   prefix `d28jg`. 2026-12-29 Pacific.
+
+## A perfect record on past uses is weak evidence
+
+![Protecting every training use](../reports/learning-value-20261221/protecting-past-uses.png)
+
+**The primary penalty makes prediction worse.**
+It raised held-out action loss by 0.26% [−0.06%,
+0.58%] and the rounded price by 0.53% [0.19%,
+0.89%]. The strictly protected contexts in
+practice still left 24.53% of new uses exposed
+to the penalty against 29.32% of predicted
+mass. No variant qualifies for search.
+
+| Penalty | Change in loss | At 4+ | Change in price |
+|---|---:|---:|---:|
+| Halve | +0.26% | +0.47% | +0.53% |
+| Quarter | +2.36% | +2.71% | +2.82% |
+| Half the log penalty | −0.15% | −0.03% | −0.01% |
+| Require stronger evidence | −0.03% | −0.04% | −0.04% |
+| Cover most requests | +0.20% | +0.79% | +0.28% |
+| Random eligible | +0.30% | +0.51% | +0.38% |
+| Unconditional | −0.06% | +0.08% | +0.01% |
+
+* For rare actions (positive frequency below 5)
+  the chosen exclusion covered 70.76% of
+  predicted mass and 65.82% of actual uses
+  within that band. For the intermediate band
+  these were 35.74% and 29.69%, and at 20
+  or more, 9.08% and 7.65%. Stronger evidence
+  distinguished 0.46% of predicted mass from
+  0.17% of observed use overall. Very little
+  mass qualified.
+* Reproduced base prices, checked that all
+  the trained exclusions protected every
+  positive use, and verified the constant
+  control's discounted mass. Paired 95%
+  intervals by generating source. Registration
+  `f1ca68f2`. See `d28jg-results.json`,
+  `d28jg-fit.json`, `launch/d28jgfit.py`
+  and `d28jg.log` under
+  `checkpoints/learning-value-20261221/`.
+  2026-12-29 Pacific.
+
+## Before averaging the possible conditions
+
+A feature can look decisive by chance when
+many competing restrictions all fit a small
+history. Keep the uncertainty about which
+condition to impose. The [size principle](https://tallinzen.net/media/readings/tenenbaum_griffiths_2001.pdf)
+rewards a more restrictive explanation when
+it remains consistent with more observations.
+Use it relative to an existing predictor.
+
+For each action a, approximate the distribution
+of requests given a by weighting each request by
+its solution length times the probability
+of a, normalized across requests. A hypothesis
+multiplies that density inside a region by r
+and then renormalizes it. If the region has
+mass q, write Z = 1 − (1 − r) q. With k of n
+occurrences in that region, the likelihood
+ratio for the hypothesis is rᵏ / Zⁿ. With
+r = 0 only regions with zero uses survive.
+Average the density ratios over hypotheses
+weighted by their posterior probability. Then
+adjust each action's predicted probability by
+its own ratio and normalize across actions.
+This approximates independent observations
+and reuses the fitted training probabilities.
+It is a scoring rule, with no calibrated
+posterior claim.
+
+* Use the same data, reconstructions and
+  outcomes. Split each standardized feature
+  at empirical deciles, below and above
+  each observed cut (strict). Use distinct
+  nonempty proper binary masks, with identical
+  training masks represented by their first
+  condition. Give no adjustment half the
+  prior mass. Spread the rest evenly. Leave
+  unseen actions alone.
+* Primary r = 0. Compare r = 1/4, averaging
+  both, equal weight on all consistent rules
+  without the size reward, and only the most
+  probable hypothesis. Also try training
+  occurrence weights divided by their count
+  within each request (one vote per use of
+  the action per solution), and a background
+  distribution using length alone. Check the
+  mean density ratios, training coverage and
+  against direct summation on selected cells.
+* Expect 0.50% lower loss and an advantage
+  over [one hard choice](#a-perfect-record-on-past-uses-is-weak-evidence).
+  Take the primary, else the soft or mixed
+  penalty in that order, to tune if at least
+  0.50% better on action loss overall, better
+  at 4+, no increase in rounded price and
+  lower loss than the equal-weight control.
+  Pooled estimates on training exclusions
+  with 95% intervals by generating source.
+  No dev or locked test. Prefix `d28jh`.
+  2026-12-29 Pacific.

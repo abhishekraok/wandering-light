@@ -2155,6 +2155,7 @@ for a historical replay.
 | [Cost of forecasting](../hypotheses/traced-predicting-search-changes.md#forecasting-costs-less-than-7-of-rerunning-search) | `d28jd-results.json` | `d28jdgrid.py`, `d28jdrepeat.py`, `d28jdreplay.py` |
 | [Predicting recovery from a mistake](../hypotheses/traced-predicting-search-changes.md#delaying-a-known-mistake-helps-when-it-would-recur) | `d28je-results.json` | `d28jedata.py`, `d28jegrid.py` |
 | [Choosing between revisions](../hypotheses/traced-predicting-search-changes.md#large-revisions-transfer-and-small-ones-are-hard-to-rank) | `d28jf-results.json` | `d28jfdata.py`, `d28jfgrid.py` |
+| [Protecting past uses](../hypotheses/traced-learning-action-conditions.md#a-perfect-record-on-past-uses-is-weak-evidence) | `d28jg-results.json` | `d28jgfit.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
