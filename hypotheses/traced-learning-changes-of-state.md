@@ -721,3 +721,54 @@ and refusals matched direct execution.
   `launch/d28nkcell.py`, `launch/d28hkcell.py`,
   `launch/d28hmcell.py` and `launch/d28hlcert.py`.
   2026-12-30 Pacific.
+
+## Before choosing how to execute a changing workload
+
+The [previous comparison](#skipping-answers-changes-when-learning-pays)
+gave each method a stable workload. Can a
+caller without a forecast get the benefit
+of both repeated histories and frequent
+updates?
+
+* Serve the same stack and numeric Python
+  inventories on fresh sequences with seed
+  68133514. Serve successive blocks of dense
+  histories, final answers only and shared
+  starts sampled at every fourth step. Use
+  the previous block sizes, alphabet and
+  width. Reverse the order of the blocks
+  across draws. Keep the order within each
+  request. The solver sees one batch at a
+  time, including which prefixes are needed.
+* Compare direct execution, a cache across
+  batches, the simple catalogue without a
+  cache and both together. Add a caller
+  that caches only when at least 20% of
+  requested prefixes in this batch repeat.
+  On the other batches that need all answers,
+  learn only after a previous such batch,
+  then apply the learned updates. Use direct
+  execution for the rest. Compare that rule
+  with never learning and with learning on
+  the first dense batch. Same decisions on
+  either machine, no program names or grades.
+* Pay for decisions, new models, fallbacks,
+  cache, conversion and answers, including
+  discovery that buys nothing. Time in fresh
+  processes with the previous warm interfaces.
+  Rotate methods over the same draws. Check
+  per-program outputs and refusals against
+  direct and compare fitted models to the
+  previous catalogue. Report the first batch
+  and the whole job. Show costs at each
+  frequency including any learning it caused.
+* Expect waiting to save at least 5% CPU
+  and elapsed versus direct on each machine
+  and beat every fixed strategy on stack.
+  Attribute a gain to learning only when
+  ahead of the same cache rule without
+  learning on both medians and in every
+  order with 100% agreement. Report if
+  immediate learning does better. No dev,
+  locked test or solve-rate claim. Prefix
+  `d28np`. 2026-12-30 Pacific.
