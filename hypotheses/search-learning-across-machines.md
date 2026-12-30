@@ -989,3 +989,61 @@ targeting the right lessons remains unclear.
   `launch/d28pjtyped.py`, `launch/d28pjstack.py`,
   `launch/d28phcore.py` and `launch/d28oyfix.py`.
   2026-12-30 Pacific.
+
+## Discounting favored calls helps on fresh goals for typed lists
+
+![The discount on other destinations from the same roots](../reports/learning-value-20261221/discounting-on-fresh-goals.png)
+
+**Which answers get discounted matters here.**
+Against the unweighted student, targeted
+weights gained 0.19 points [+0.09, +0.28].
+They beat mean shuffled weights by 0.18
+[+0.10, +0.27] and favoring the same
+programs by 0.28 [+0.16, +0.40].
+The prediction was +0.20. All the tests
+for targeting passed. The [stack result](#the-price-change-identifies-the-solver-better-than-it-guides-learning)
+still rules out a claim of demonstrated
+transfer to that machine.
+
+| Model on new goals | Fit A | Fit B | Pooled | 4+ | At 256 | At 1024 |
+|---|---:|---:|---:|---:|---:|---:|
+| Student | 40.87% | 40.56% | 40.72% | 11.24% | 35.75% | 45.68% |
+| Discount | 41.07% | 40.74% | 40.90% | 11.32% | 35.89% | 45.92% |
+| Mean shuffle | 40.86% | 40.57% | 40.72% | 11.23% | 35.74% | 45.69% |
+| Opposite sign | 40.78% | 40.47% | 40.62% | 11.21% | 35.58% | 45.67% |
+| Full teacher | 41.24% | 41.07% | 41.16% | 11.25% | 36.10% | 46.21% |
+
+* The pooled change vs the student at 4+
+  was +0.08 [−0.04, +0.19]. At 256 it was
+  −0.03 [−0.17, +0.12] on that subset, at
+  1024 +0.18 [−0.01, +0.37]. Overall gains
+  vs ordinary training were +0.20
+  [+0.05, +0.34] using fit A and +0.18
+  [+0.05, +0.30] using B. Pooled shuffled
+  controls ranged from 40.70% to 40.75%.
+  Differences computed before rounding.
+* **The full teacher still leads.** The
+  discount left a gap of 0.25 points
+  [0.12, 0.39], down from 0.44 [0.30, 0.58].
+  It teaches with the same student searches.
+  This evidence concerns the [experiment
+  with free repeated calls](#free-repeats-recover-practice-solutions-but-little-transfer).
+  No claim about paid compute or live speed.
+* Selected independent goals for 100% of
+  eligible discovery roots with no goal in
+  common with either original panel on its
+  root. The same new inputs and targets
+  evaluated fits trained on the original
+  destinations A and B, respectively. All
+  training excluded that root. Verified
+  digests and split, checked shuffled weights
+  and replayed successes. Paired 95% intervals
+  group by input root across all goals,
+  budgets and fits. The training fits and
+  roots are reused. No dev or test.
+* Registration `a18cbd12`. Under
+  `checkpoints/learning-value-20261221/`
+  see `d28pk-results.json`, `d28pk-deep0.json`,
+  `d28pk-deep20.json`, `d28pk.log`,
+  `launch/d28pkgrid.py`, `launch/d28pjtyped.py`
+  and `launch/d28pcgrid.py`. 2026-12-30 Pacific.

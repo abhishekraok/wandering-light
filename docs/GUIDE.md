@@ -2943,6 +2943,7 @@ for a historical replay.
 | [Rechecking the expression effect](../hypotheses/traced-inventing-small-functions.md#the-expression-effect-did-not-replicate-on-separate-sources) | `d28pg-fits.json`, `d28pg-original.json`, `d28pg-tune.json`, `d28pg-results.json` | `d28pggrid.py`, `d28pgscore.py` |
 | [Shorter practice on reused dev](../hypotheses/traced-sampling-deep-practice.md#full-practice-still-leads-on-reused-dev) | `d28pi-training.json`, `d28pi-frozen.json`, `d28pi-results.json` | `d28pigrid.py`, `d28picheck.py` |
 | [Discounting calls favored by the student](../hypotheses/search-learning-across-machines.md#the-price-change-identifies-the-solver-better-than-it-guides-learning) | `d28pj-results.json`, `d28pjs-fits.json`, `d28pjs-results.json` | `d28pjcore.py`, `d28pjtyped.py`, `d28pjstack.py` |
+| [On fresh typed goals](../hypotheses/search-learning-across-machines.md#discounting-favored-calls-helps-on-fresh-goals-for-typed-lists) | `d28pk-results.json`, `d28pk-deep0.json`, `d28pk-deep20.json` | `d28pkgrid.py`, `d28pjtyped.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
