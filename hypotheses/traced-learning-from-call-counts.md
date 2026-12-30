@@ -464,3 +464,89 @@ connection or a missing operation vote?
   identical price supervision and supplied
   connections. Prefix `d28jt`. No dev or
   locked test. 2026-12-29 Pacific.
+
+## The inferred library recovers most of the library gain
+
+![Teaching an inferred library](../reports/learning-value-20261221/teaching-an-inferred-library.png)
+
+**Inferring the connections paid off at
+equal attempts.** Profiles with action
+prices solved 73.84% on excluded sources.
+Reconstructing programs, learning functions
+and keeping votes from unresolved profiles
+raised that to 75.26%. The gain was 1.41
+points [0.44, 2.42] overall and 3.23
+[1.32, 5.23] at 4+. The original library
+with all supervision reached 75.74%.
+
+* The learner retained 90.63% of the
+  original library increment over primitive
+  prices. It trailed the original library
+  by 0.49 points [−0.19, 1.18]. The two
+  solved the same requests on 74.43% of
+  the workload and agreed on success or
+  failure on 97.86%. Reconstruction gained
+  0.83% of requests and lost 1.32%. Identical
+  submissions including blanks on 83.58%.
+* Requiring known names reached 74.77%.
+  Dropping unresolved trees entirely gave
+  75.11%. The main learner's gain over
+  dropping was 0.15 points [−0.25, 0.58].
+  The earlier wired control did not use
+  ambiguous calls and is not a clean test
+  of whether hiding wiring helps.
+* Versus using the original library, the
+  full learner used 2.81% more CPU and
+  21.43% more elapsed. Single timings.
+  Retain names and trees when available.
+  Rebuilt the profiles, dictionaries, chosen
+  paths, libraries and fitted prices. All
+  control submissions matched. Independent
+  grading and source-paired 95% intervals.
+* Registration `04497680`. See
+  `d28jt-bills.json`, `d28jt-results.json`,
+  `launch/d28jtlearn.py`, `launch/d28jtgrid.py`,
+  `launch/d28jtscore.py`, `d28jt.log` and
+  `d28jtscore.log` in the same directory.
+  2026-12-29 Pacific.
+
+## Before paying for reconnecting the programs
+
+After the shared dictionary is frozen, each
+profile can be reconstructed independently.
+Use the same CPU allocation as search and
+split these jobs across workers. Can learning
+the library still help after funding longer
+fixed search?
+
+* Retain the original application cap,
+  shortest-code rule, whole-program replay
+  and voting on profiles without a tree.
+  Compare serial and parallel reconstruction.
+  Reuse the repeated, paid practice and
+  profile extraction from the [previous
+  sweep](#longer-fixed-search-nearly-closes-the-gap).
+  Refit and serve in fresh processes rotating
+  order. Include worker setup, inference,
+  fitting and deployment grading on both clocks.
+  Require identical paths, vocabulary, prices,
+  submissions and independent grades.
+* Begin a fresh fixed control at 650k.
+  If it costs less on either clock than
+  the parallel learner, use 700k, 750k, 800k,
+  900k, 1M and then double until covered.
+  If it covers by a wide margin, include
+  600k. Compare medians of summed bills
+  across exclusions. Use the least covering
+  rung tested. Freeze on time alone before
+  scoring. Also compare with the same
+  100k limit after training from names
+  and wiring on the same practice. This
+  last comparison is at equal attempts.
+* Seek a gain of half a point with a positive
+  paired lower bound over fixed at covered
+  cost, and no loss at 4+. Look for a saving
+  in total elapsed with under 5% additional
+  CPU versus serial reconstruction. Training
+  exclusions only. Prefix `d28ju`.
+  2026-12-29 Pacific.
