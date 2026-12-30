@@ -772,3 +772,79 @@ updates?
   immediate learning does better. No dev,
   locked test or solve-rate claim. Prefix
   `d28np`. 2026-12-30 Pacific.
+
+## The changing workload needs closer timing pairs
+
+![Timing a changing workload](../reports/learning-value-20261221/switching-how-to-answer.png)
+
+**No reliable win for learning over choosing
+when to cache.** Waiting until a dense batch
+repeats saved 9.64% CPU and 9.62% elapsed
+on stack and 12.18% and 12.18% on Python
+versus direct. Compared to the same rule
+without learning, the differences were
++2.36% and +2.37% on stack, −0.61% and
+−0.47% on Python. The worst paired order
+cost 8.71% more CPU and 8.66% more elapsed
+on stack and 20.72% and 20.74% more on
+Python.
+
+| Wait for demand vs direct | All | First batch | Every step | Final only | Shared starts |
+|---|---:|---:|---:|---:|---:|
+| Stack | 9.64% / 9.62% | 7.69% / 7.41% | 7.69% / 7.63% | 1.50% / 1.57% | 19.24% / 19.42% |
+| Python numbers | 12.18% / 12.18% | 7.28% / 7.21% | 9.87% / 9.88% | 8.32% / 8.33% | 24.02% / 24.02% |
+
+* Each pair gives CPU and elapsed savings
+  comparing medians over rotated orders.
+  Fixed learning with caching saved 18.50%
+  and 18.43% on stack. Immediate learning
+  with the cache rule saved 19.36% and
+  19.34%. On Python they saved 6.31%
+  and 6.23%, and 5.24% and 5.23%.
+  First batches alternate between every
+  step and shared starts. Initial setup
+  is charged to the first batch. Later
+  learning is billed when requested.
+* Even on dense Python requests, the cache
+  rule **without learning or using a cache**
+  saved an apparent 11.85% CPU and 11.73%
+  elapsed. It ran the same direct path plus
+  a check for repeats. Whole jobs ran in
+  turn. This much variability makes it hard
+  to credit small gains to the decision rule.
+  Matched every output, refusal, routing
+  choice and fitted model to the controls
+  or independent checks. No solve-rate,
+  dev or locked test.
+* Registration `9de94bfc`. See
+  `checkpoints/learning-value-20261221/` for
+  `d28np-results.json`, `d28np.log`,
+  `launch/d28npgrid.py`, `launch/d28npcell.py`,
+  `launch/d28nkcell.py` and `launch/d28hkcell.py`.
+  2026-12-30 Pacific.
+
+## Before pairing service one batch at a time
+
+Repeat [the changing workload](#the-changing-workload-needs-closer-timing-pairs)
+on identical inputs. Use one process per
+method with warm interfaces as before. Rotate
+which process goes first at **every batch**.
+All take turns on a single core. Pay the
+same internal costs including discovery.
+Keep conversion and reconstruction inside
+the clocks, dispatch and independent checks
+outside. Check every answer, refusal, timing
+boundary and routing choice against the
+original records.
+
+Include a second independent copy of choosing
+when to cache without learning. Treat the
+absolute median cost difference between copies
+as the noise floor per clock. Show the worst
+paired order too. Keep the original criterion
+and require more than this noise floor for any
+claimed saving. Predict at least 5% lower CPU
+and elapsed on stack relative to choosing when
+to cache for immediate learning, with a smaller
+gain on numbers. No solve-rate or benchmark
+evaluation. Prefix `d28ns`. 2026-12-30 Pacific.

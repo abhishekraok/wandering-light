@@ -506,6 +506,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Discovery CPU fell](../hypotheses/traced-learning-changes-of-state.md#a-small-alphabet-halves-discovery-time) 49.27% and 56.15%, still short of beating the simple catalogue after paying for both.
 * [A suffix after a repeat](../hypotheses/traced-learning-changes-of-state.md#a-test-after-repetition-reveals-the-missing-state) repaired the text error but missed a synthetic switch.
 * [Skipping answers in a stream](../hypotheses/traced-learning-changes-of-state.md#skipping-answers-changes-when-learning-pays) left only dense stack workloads above the saving threshold for learning. With shared starts the cache alone saved 22.71% CPU on stack and 30.15% on numbers.
+* [Switching between workloads](../hypotheses/traced-learning-changes-of-state.md#the-changing-workload-needs-closer-timing-pairs) showed apparent savings of 11.85% CPU and 11.73% elapsed between two methods making the same Python calls. Recheck batch by batch.
 * [Run the state learner](GUIDE.md#learn-a-state-from-changes-in-an-answer) to reproduce the fits.
 * [Learning programs for unseen items](../hypotheses/traced-programming-state-transitions.md#learning-the-state-is-easier-than-writing-the-update) recovered 6.99% of new integer stack procedures. Supplying correct updates reached 23.53%.
 * [Learning a cycle in the changes](../hypotheses/traced-programming-state-transitions.md#learning-a-cycle-in-how-the-updates-change) recovered 20.59% on new stack and 15.91% on new Python without those extra answers.
