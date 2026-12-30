@@ -15,6 +15,7 @@ from math import inf
 import numpy as np
 
 from experiments.relational_features import relations
+from experiments.typed_evidence import SIMPLE, DelayedQueue, ItemHistory
 from wandering_light.executor import Executor
 from wandering_light.typed_list import _canonical_value
 
@@ -47,6 +48,16 @@ class Cycles:
                 if first not in best or rank > best[first]:
                     best[first] = rank
         return {op: -best[op][2] for op in sorted(best)}
+
+
+def _lost_difference(state, labels):
+    """A deterministic continuation cannot split equal items again."""
+    # Keep signed zero, order-sensitive containers and subclasses out of this check.
+    seen = {}
+    for value, target in zip(state.items, labels, strict=False):
+        if type(value) is state.item_type and seen.setdefault(value, target) != target:
+            return True
+    return False
 
 
 class TypedSearch:
@@ -176,6 +187,9 @@ class TypedSearch:
         limit,
         *,
         observe=None,
+        prune_conflicts=False,
+        collect: ItemHistory | None = None,
+        delays=None,
         inverses=None,
         costs=None,
         reverse_cap=128,
@@ -187,8 +201,20 @@ class TypedSearch:
         return the first verified join. Both directions and the final
         suffix replay share the same call limit.
         Indices in Cycles and inverses refer to this solver's function order.
+
+        Set prune_conflicts for pure itemwise functions to stop extending
+        paths that give identical items where the requested answers differ.
+        The failed call still counts. Operands with nontrivial equality are
+        left alone.
+
+        For the same pure vocabulary, collect item responses on earlier
+        requests and pass history.compile() as delays on later requests.
+        Delay uses a lower bound on the extra steps of a known mismatch
+        with type bounds enabled. With unbounded rules it is a heuristic.
         """
-        if start == goal:
+        target = goal.canonical_key()
+        labels = tuple(map(_canonical_value, goal.items)) if prune_conflicts else ()
+        if start.canonical_key() == target:
             return (), 0
         initial = start.search_key()
         suffixes = {}
@@ -217,16 +243,23 @@ class TypedSearch:
             )
             if initial in suffixes and verified(start, suffixes[initial]):
                 return suffixes[initial], used
-        queue = defaultdict(list)
+        deferred = DelayedQueue(rules, goal, delays) if delays else None
+        if deferred is None:
+            queue = defaultdict(list)
+            seen = {initial}
 
-        def schedule(x, path, paid, key, arrival=None):
-            for remaining, ops in rules.get(x.item_type, ()):
-                queue[paid + remaining].append((x, path, ops, paid, key, arrival))
+            def schedule(x, path, paid, key, arrival=None):
+                for remaining, ops in rules.get(x.item_type, ()):
+                    queue[paid + remaining].append((x, path, ops, paid, key, arrival))
 
-        seen = {initial}
+        else:
+            queue = deferred.queue
+            schedule = deferred.schedule
+
         schedule(start, (), 0, initial)
         while queue:
-            for x, path, ops, paid, key, arrival in queue.pop(min(queue)):
+            ready = deferred.due() if deferred else queue.pop(min(queue))
+            for x, path, ops, paid, key, arrival in ready:
                 for op, price in ops:
                     if used >= limit:
                         return None, used
@@ -239,28 +272,34 @@ class TypedSearch:
                         y = execute(op, x)
                     except FAILED:
                         continue
+                    if collect is not None:
+                        collect.observe(op, x, y)
                     next_key = None
                     if arrival is not None:
                         next_key = y.search_key()
                         if next_key == parent:
                             observe.returns[pair] += 1
-                    if y == goal:
+                    if labels and y.item_type in SIMPLE and _lost_difference(y, labels):
+                        continue
+                    if y.item_type is goal.item_type and y.canonical_key() == target:
                         return (*path, op.name), used
                     if next_key is None:
                         next_key = y.search_key()
-                    # The type bound is consistent, so a later visit to
-                    # the same state can never have a lower path cost.
-                    if next_key not in seen:
+                    new_cost = paid + price
+                    if deferred is None:
+                        # The ordinary type bound is consistent. First visit wins.
+                        if next_key in seen:
+                            continue
                         seen.add(next_key)
-                        prefix = (*path, op.name)
-                        if (
-                            suffixes
-                            and (tail := suffixes.get(next_key))
-                            and verified(y, tail)
-                        ):
-                            return (*prefix, *tail), used
-                        edge = (
-                            (self.index[op.name], key) if observe is not None else None
-                        )
-                        schedule(y, prefix, paid + price, next_key, edge)
+                    elif new_cost >= deferred.best.get(next_key, inf):
+                        continue
+                    prefix = (*path, op.name)
+                    if (
+                        suffixes
+                        and (tail := suffixes.get(next_key))
+                        and verified(y, tail)
+                    ):
+                        return (*prefix, *tail), used
+                    edge = (self.index[op.name], key) if observe is not None else None
+                    schedule(y, prefix, new_cost, next_key, edge)
         return None, used
