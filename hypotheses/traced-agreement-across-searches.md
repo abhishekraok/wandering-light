@@ -1105,3 +1105,62 @@ programs explain the change above?
   in checks only. Training exclusions as before,
   no dev or test. Prefix `d28mp`.
   2026-12-30 Pacific.
+
+## Checking just the doubtful lessons fails to improve learning
+
+![Which lessons deserve a grade](../reports/learning-value-20261221/choosing-which-lessons-to-verify.png)
+
+**A better hit rate on mistakes did not
+make a better student.** Checking only the
+13.70% with a near match increased lesson
+accuracy from 79.17% to 85.30%. Solve rate
+changed by −0.15 points [−0.77, +0.45]
+against no checks. This rule also trailed
+random selection by 0.29 points [−0.82,
++0.21]. Keep learning from all submissions
+when feedback is scarce.
+
+| Practice decision | Checked | Solved | 4+ solved | Wrong | Action loss change |
+|---|---:|---:|---:|---:|---:|
+| Drop doubtful lessons | 0.00% | 74.57% | 58.57% | 18.66% | +1.00% |
+| Restore only their mistakes | 13.70% | 75.06% | 59.13% | 18.51% | +0.59% |
+| Restore only their successes | 13.70% | 75.06% | 60.11% | 18.46% | +0.20% |
+| Keep everything | 0.00% | 75.21% | 59.97% | 18.51% | 0.00% |
+| Verify most expensive | 13.70% | 75.16% | 60.53% | 18.17% | +0.24% |
+| Verify random | 13.70% | 75.35% | 60.30% | 18.23% | +0.03% |
+| Verify all | 100.00% | 75.74% | 61.52% | 17.29% | +1.52% |
+
+* Holding all other lessons fixed, adding
+  back successes alone gained 0.49 points
+  [−0.20, +1.20]. Mistakes alone gained
+  0.49 [−0.20, +1.18]. Given the mistakes,
+  successes added 0.15 [−0.49, +0.78].
+  Given the successes, mistakes added 0.15
+  [−0.45, +0.77]. The groups may still
+  differ on 4+ where successes led by 0.98
+  points [−0.57, +2.59].
+* The omitted successes carried 7.46% of
+  primitive action occurrences and touched
+  39.56% of the used vocabulary. Mistakes
+  carried 10.80% and touched 54.30%.
+  Each group alone contained 1.72% of
+  action types absent elsewhere. Copying
+  operands is excluded. Action loss is
+  relative log loss on verified paths
+  in the original language, before mining
+  inventions.
+* With a grade for every submission, wrong
+  answers fell by 1.22 points [−2.11, −0.34]
+  relative to keeping all. The solve gain
+  was uncertain at 0.54 [−0.34, +1.41].
+  Intervals pair by generating source. The
+  same frozen practice choices and 100k
+  deployments as above passed independent
+  verification. This prices feedback only.
+  No dev, locked test or timing claim.
+  Registration `d060acaf`. See
+  `checkpoints/learning-value-20261221/` for
+  `d28mn-ungraded.json`, `d28mn-results.json`,
+  `d28mp-results.json`, `d28mp.log`,
+  `launch/d28mpgrid.py` and
+  `launch/d28mncell.sh`. 2026-12-30 Pacific.
