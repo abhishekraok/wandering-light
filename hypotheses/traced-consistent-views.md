@@ -91,3 +91,58 @@ feature statistics. All independent grades agree. See
 `launch/{viewfit.py,views-vat.sh,views-vbt.sh}`,
 `va-fit.log`, `va.json`, `v{a,b}t{10,50}-proof.json`
 and `audit-v{a,b}t{10,50}.json`.
+
+## Before using extra views of verified computations
+
+A verified program can label many requests.
+[Resampling visible examples](#the-predictions-change-less-2026-12-25-pacific)
+reduced prediction changes. Here we can
+also use the real examples already checked
+during training. Can we get better predictions
+and programs from the same search?
+
+* Use the static 100k verified practice from
+  the [combined solver](traced-pricing-answers.md#public-commands-reproduce-the-combined-solver),
+  with early checks on mining sources only.
+  Reproduce the original words, definition
+  choices, usage counts, prices and stopping
+  model. Only change the features used to
+  train prices. Each verified path keeps
+  exactly the same total target weight and
+  the same prior. Never use examples beyond
+  the displayed ones on a scoring request.
+* Compare the original fit with equal mass
+  on the original request and one new view.
+  For the latter choose uniformly without
+  replacement from the combined examples,
+  at the original width. Also use all the
+  examples as one view, and use only the
+  uniform view as a replacement. As controls
+  split weight over the original plus a
+  bootstrap of just the displayed pairs,
+  or over the original plus a new view
+  assigned at random from another task.
+  Standardize by the features used to fit.
+  Use 942773 and the same input-based draw
+  as [the teacher](traced-teaching-with-fewer-examples.md#before-paying-for-a-second-exam-inside-one-practice-job).
+* Evaluate on training tune with the original
+  public deployment at 100k and 200k. Compare
+  with the original fit and controls, using
+  95% paired intervals by generating source.
+  Check source exclusion, feature and action
+  mass, decisions, prices and grades. Measure
+  predictive loss on the actions in solutions
+  verified by the original 200k deployment
+  as a diagnostic with selection bias.
+  Keep this score separate from solving.
+* Expect at least half a point more solves
+  on average with split mass on the original
+  and the new view. To test it at full cost,
+  require this much, no average loss at 4+,
+  under half a point more wrong and at most
+  2% more deployment executions. Also require
+  better solves than both controls. If a
+  single replacement passes the same checks
+  and matches or beats it, prefer the simpler
+  replacement. No timing, dev or locked test.
+  Prefix `d28nj`. 2026-12-30 Pacific.
