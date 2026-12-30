@@ -288,3 +288,35 @@ A refusal or a mismatch rejects the merge.
   reproducibility and correctness check.
   No speed or solve-rate claim. Prefix
   `d28ov`. 2026-12-30 Pacific.
+
+## A reusable merge reproduces the frozen decisions
+
+The [public function](../experiments/traced_fragments/merge_updates.py)
+and [example](../docs/GUIDE.md#merge-rules-from-disjoint-input-sets)
+are available separately from the learner.
+All choices, refusals, queried histories,
+call and symbol costs, operations and tables
+matched the frozen study exactly. Checked
+both alphabets on both machines. Each installed
+program was identical to one that passed the
+independent stress panel. That gives 100%
+accuracy on that panel at 18.40% coverage
+on stack and 16.67% on Python. This reuses
+the previous audit.
+
+* Checked the local outputs, unchanged parents
+  and refusal on an unseen symbol. Added
+  [tests](../tests/test_traced_merge_updates.py)
+  for ambiguity, integer and tuple operations,
+  exhaustive short streams on small tables and
+  a wrong teacher prediction that escapes the
+  probes. Finite probing cannot establish global
+  correctness. This API spends quadratic work
+  in the alphabet size to sample partners.
+  No time or solve-rate claim.
+* Registration `e7af571f`. See
+  `checkpoints/learning-value-20261221/`
+  for `d28ov.log`, `d28ov-results.json`
+  and `launch/d28ovgrid.py`, using the frozen
+  offers and reviews from the preceding study.
+  2026-12-30 Pacific.

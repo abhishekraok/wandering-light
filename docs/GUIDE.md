@@ -2052,6 +2052,44 @@ PY
   item at a time. See the [batch checks](../hypotheses/traced-learning-changes-of-state.md#batch-serving-preserved-the-decisions-and-the-refusals)
   and [whole-job timings](../hypotheses/traced-learning-changes-of-state.md#learning-still-pays-after-batching-but-the-incremental-gain-varies).
 
+#### Merge rules from disjoint input sets
+
+A teacher might always give zero on
+negative inputs. Several rules predict that
+constant. The [merge](../experiments/traced_fragments/merge_updates.py)
+keeps every equivalent interpretation until
+it can consult the rule on positive inputs.
+
+```python
+from experiments.traced_fragments.merge_updates import merge_updates
+from experiments.traced_fragments.prefix_updates import PrefixPlan
+
+
+def answer(rows):
+    return [max(0, h[-1]) for h in rows]
+
+
+left = PrefixPlan([-2, -1], [(-2, -1, -2)]).learn([0, 0, 0], answer)
+right = PrefixPlan([1, 2], [(1, 2, 1)]).learn([1, 2, 1], answer)
+assert left.operation == "input/max"
+assert right.operation == "last"
+joined = merge_updates(left, right, answer, seed=42)
+assert joined.run((1, -2, 2, -1)) == (1, 0, 2, 0)
+assert joined.run((1, 3)) is None
+```
+
+Use nonempty, disjoint sets with a common
+ordering. Both sides must return integers,
+or both must return tuples. If the old rules
+allow incompatible answers on mixed streams,
+the merge returns `None` without asking.
+Otherwise it checks short pairs across the
+boundary and long runs in reverse order.
+Keep the original rules for use on refusal.
+A successful merge preserves all local
+outputs. Agreement with the teacher on
+new mixtures is [only empirically tested](../hypotheses/traced-merging-updates.md#equivalent-local-rules-recover-every-correct-joint-rule-on-this-panel).
+
 #### Extend the machine to new integers
 
 If both inputs and answers are integers, learn
@@ -2851,6 +2889,7 @@ for a historical replay.
 | [Using an edit as a lesson](../hypotheses/traced-alternative-fragments.md#more-verified-repairs-improve-practice-but-not-transfer) | `d28os-results.json` | `d28osgrid.py`, `d28nigrid.py` |
 | [Merging rules across input ranges](../hypotheses/traced-merging-updates.md#matching-local-operations-is-insufficient-on-mixed-inputs) | `d28ot-frozen.json`, `d28ot-results.json` | `d28otgrid.py`, `d28otscore.py` |
 | [Allowing equivalent update rules](../hypotheses/traced-merging-updates.md#equivalent-local-rules-recover-every-correct-joint-rule-on-this-panel) | `d28ou-frozen.json`, `d28ou-results.json` | `d28ougrid.py`, `d28oucore.py`, `d28ouscore.py` |
+| [Public checked merge](../hypotheses/traced-merging-updates.md#a-reusable-merge-reproduces-the-frozen-decisions) | `d28ov-results.json` | `d28ovgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
