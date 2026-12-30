@@ -646,3 +646,97 @@ expression.
   works, test whether this weaker information
   can still teach a solver. No dev or locked
   test. Prefix `d28jv`. 2026-12-29 Pacific.
+
+## An expensive lesson can lower total work
+
+![Learning from anonymous counts alone](../reports/learning-value-20261221/allowing-expensive-examples.png)
+
+**With no signatures at all, 95.25% of
+calls on excluded sources were identified**
+at 1k, versus 95.69% with types. This
+includes 95.69% of calls in longer programs.
+All operations in a program were identified
+on 89.67% of excluded profiles. Increasing
+the limit to 10k bought little at 95.37%.
+The learner receives a fixed menu of
+executable candidates and consistent
+anonymous identifiers.
+
+* Omit the single-call lessons and the
+  result changes sharply. At 1k every
+  eligible chart exhausted its budget.
+  Recovery fell to 0.00%. At 10k it rose
+  to 95.08%, including 95.51% within
+  multi-call programs. Total attempted
+  applications **fell 35.75%**. This
+  held at every exclusion, saving 32.45%
+  to 39.04%. Only 8.64% to 10.43% of
+  eligible programs needed over 1k.
+  Spending unevenly may have allowed
+  earlier lessons to constrain later ones.
+  This is a comparison of execution counts
+  under different per-program caps.
+* With single-call lessons at 1k, 85.14%
+  of distinct identifiers seen in practice
+  were uniquely identified. 96.61% of
+  practice calls used these names. The
+  learner used 11.54% of its application
+  budget and 22.19% of available examples.
+  Giving arities alone reduced the work
+  to 8.94% and lifted identification on
+  excluded calls to 95.66%.
+* Separate serialized observations and
+  processes for each condition. Checked
+  the true assignments after freezing,
+  including every completed chart.
+  Reproduced the typed control exactly.
+  Independent enumeration and the chart
+  gave the same trees on small mixtures of
+  candidate arities, including constants.
+  Registration `67d92d15`. See
+  `d28jv-results.json`, `launch/d28jvbag.cpp`,
+  `launch/d28jvengine.py`, `launch/d28jvtoy.py`,
+  `launch/d28jvteach.py`, `launch/d28jvlearn.py`,
+  `launch/d28jvscore.py`, `d28jvtoy.log`,
+  `d28jvteach.log`, `d28jv.log`,
+  `d28jvscore.log` and the `d28jv` frozen
+  dictionaries in the same directory.
+  2026-12-29 Pacific.
+
+## Before learning a library from counts alone
+
+Can the learner transfer what it discovered
+without signatures to solving new requests
+without any profiles? Remove signatures
+for both discovery and reconstruction.
+The solver still knows the input conventions
+of its own candidate functions.
+
+* Give the trainer only external examples
+  and opaque counts. Repeat with arities and
+  the typed control. Use 1k applications per
+  caller in discovery and again in recovery,
+  with a secondary comparison allowing 10k
+  for discovery alone. Keep the previous
+  criteria for accepting programs. With no
+  reconstruction give each call a vote
+  divided among its remaining choices. An
+  unconstrained name can use the full menu
+  when its signature is hidden. Also fit
+  from votes alone under the same omissions.
+* Refit at each training exclusion. Require
+  identical choices to the frozen dictionaries
+  and reproduce the earlier typed result.
+  Run the original learner, the typed price
+  learner, and the fixed search at the same
+  100k attempts. Regrade independently and
+  use 95% intervals paired by source. Compare
+  full costs descriptively pending repeated
+  timing. No dev or locked test.
+* Expect the 1k learner with no signatures
+  to retain at least 85% of the original
+  library learner's solve gain over fixed,
+  and to exceed voting alone by half a point
+  with a positive paired lower bound. Track
+  the 4+ subset and wrong submissions. Prefix
+  `d28jw`. 2026-12-29 Pacific.
