@@ -2771,6 +2771,7 @@ for a historical replay.
 | [Checking proposed uses](../hypotheses/traced-first-prices.md#test-the-proposed-use-before-trusting-a-match) | `d28nu-results.json` | `d28nugrid.py`, `d28nuexamine.py` |
 | [Learning on changing workloads](../hypotheses/traced-learning-changes-of-state.md#learning-pays-on-top-of-a-selective-cache) | `d28ns-results.json` | `d28nsgrid.py`, `d28nscell.py` |
 | [Learning from requested answers](../hypotheses/traced-learning-changes-of-state.md#requested-answers-teach-the-rules-but-miss-rare-failures) | `d28nw-results.json` | `d28nwgrid.py`, `d28nwcore.py` |
+| [Learning on a stranger’s library](../hypotheses/traced-first-prices.md#learning-from-unfamiliar-functions-reaches-the-exact-match-baseline) | `d28nv-results.json` | `d28nvgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

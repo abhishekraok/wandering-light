@@ -2131,3 +2131,60 @@ the receiver learned about them.
   bound. There is no free provider in a paid
   comparison. No dev or locked test.
   Prefix `d28nv`. 2026-12-30 Pacific.
+
+## Learning from unfamiliar functions reaches the exact match baseline
+
+![Using another solver's library](../reports/learning-value-20261221/using-another-solvers-library.png)
+
+**The receiver learned when to use the
+functions well enough to match a solver
+with their definitions.** With the same
+outside calls at fixed prices as a baseline,
+learning gained 0.52 points [−0.05, +1.10]
+overall and 1.19 [+0.11, +2.30] at 4+.
+The overall comparison falls just short of
+the timing criterion. Better identification
+alone has little apparent room to help.
+
+| What the receiver can use | Solved | 4+ solved | Wrong | Attempts | VM calls |
+|---|---:|---:|---:|---:|---:|
+| Outside calls at fixed price | 75.29% | 59.97% | 19.43% | reference | reference |
+| Permuted assignments | 74.04% | 58.46% | 20.63% | +4.99% | +6.33% |
+| Learn from [matched uses](#test-the-proposed-use-before-trusting-a-match) | **75.82%** | **61.17%** | 19.12% | −0.53% | −2.00% |
+| Only context weights on new calls | 75.52% | 60.50% | 19.35% | −1.83% | −1.67% |
+| Reveal exact matches | 75.80% | **61.17%** | **19.09%** | −0.30% | −2.18% |
+| No library | 74.66% | 58.99% | 19.92% | +1.94% | −0.70% |
+| Local inventions | 75.28% | 60.96% | 19.41% | +3.56% | +1.41% |
+
+* Learning on matched uses led shuffled
+  assignments by 1.78 points [+1.18, +2.39],
+  exact assignments by 0.01 [−0.17, +0.19],
+  no library by 1.16 [+0.49, +1.83] and local
+  invention by 0.54 [+0.04, +1.05]. The
+  last difference varied by direction.
+  The average gain over fixed was positive
+  at both limits in both directions. These
+  are paired 95% intervals over generating
+  sources, averaging 100k and 200k and the
+  exchange of roles. Multiple comparisons.
+* Relative to fixed prices, 1.94% of requests
+  became correct and 1.41% lost a solution.
+  In 67.30% of wins a function recognized
+  in the receiver's history appears with
+  another non-copy operation. This holds
+  for 22.81% of all successes. This counts
+  only visible calls in the recorded actions.
+  A function can also change the search
+  without appearing in the answer.
+* Reproduced assignments and checked source
+  separation, projections, early exits, prices,
+  attempt limits and independent grades. The
+  terminal watcher stopped early. The capped
+  service finished and verified the run.
+  Work here covers deployment. Neither
+  provider practice nor adaptation was free.
+  No timing, dev or locked test. Registration
+  `a3c7ea9f`. In `checkpoints/learning-value-20261221/`
+  see `d28nv-results.json`, `d28nv.log`,
+  `d28nv-cells.log` and `launch/d28nvgrid.py`.
+  2026-12-30 Pacific.
