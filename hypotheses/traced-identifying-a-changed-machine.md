@@ -344,3 +344,96 @@ to that input. Elsewhere it can leave a blank.
   No dev or locked test. Prefix `d28mq`
   for stack, `d28mr` for Python.
   2026-12-30 Pacific.
+
+## Old response tables teach challenges on a different machine
+
+![Simulating contrasts from old responses on both machines](../reports/learning-value-20261221/testing-on-a-new-machine-from-saved-responses.png)
+
+**Compose saved observations on typed Python.
+Ask for the most diverse results on stack.**
+On Python, challenges learned without executing
+the old machine reduced false acceptance of
+unfamiliar functions from 14.90% to 1.54%.
+The strongest simple control reached 2.02%,
+a relative error reduction of 23.61% from
+learning. On stack, diverse responses beat
+the table learner by 1.37 points.
+
+| Rule after recognition | Stack false acceptance | Stack calls | Python false acceptance | Python calls |
+|---|---:|---:|---:|---:|
+| None | 27.40% | 1.55% | 14.90% | 13.23% |
+| Small inputs | 9.59% | 3.23% | 3.11% | 16.61% |
+| Random | 5.52% | 3.21% | 3.09% | 16.51% |
+| Diverse outcomes | 1.37% | 3.20% | 2.02% | 16.43% |
+| Compose observations | 2.74% | 3.20% | 1.54% | 16.23% |
+| Entire panel | 0.00% | 100.00% | 0.45% | 100.00% |
+
+* All methods correctly bound 100% of the
+  familiar behaviors on these panels. Calls
+  include recognition, with early stopping
+  at a disagreement. The short rules allow
+  up to two more tests. With just one,
+  composition scored 5.48% and 3.65% false
+  acceptance against 6.85% and 5.27% for
+  diverse results on stack and Python.
+* **The old simulator had generated the
+  exact response vector** of 41.10% of new
+  stack behaviors and 45.00% of the ones
+  initially mistaken for familiar. Outside
+  that overlap, 25.58% passed the initial
+  recognition. Both the full simulator and
+  the table learner brought this to 0.00%.
+  The table makes no further old calls but
+  can only compose examples it has seen.
+  Its overall error missed the two point
+  target against full simulation.
+* Stack planning took 3.14 s CPU and 3.32 s
+  elapsed, saving 92.58% and 92.56% against
+  the original simulation. Repeating that
+  simulation while recording overlap took
+  45.35 s CPU and 47.74 s elapsed. Python
+  planning took 66.66 ms CPU and 70.16 ms
+  elapsed. These are single planning runs,
+  including controls. There is no claim of a
+  speedup on a full job.
+* Used distinct behaviors of contiguous
+  parts of verified Python search programs.
+  The second machine's mixture had 96.85%
+  new behaviors
+  versus 23.17% on stack. Report rates
+  within each group. Fresh inputs exposed
+  changes invisible even to exhaustive
+  queries on the initial Python panel.
+  Restricting to cases with fresh operands
+  gave 1.65% versus 2.16% false acceptance
+  for learned and diverse tests. No allocation
+  cutoff fired. No tuning on these comparisons,
+  dev or locked test.
+
+Registration `c2a0cebb`. See
+`checkpoints/learning-value-20261221/` for
+`d28mq-results.json`, `d28mr-results.json`,
+`d28mq.log`, `d28mr.log`, `launch/d28mqgrid.py`,
+`launch/d28mrgrid.py`, `launch/d28mqchoose.py`,
+`launch/d28mogrid.py`, `launch/d28mochoose.py`
+and `launch/d28lafix.py`. 2026-12-30 Pacific.
+
+## Before publishing the same query planner for both machines
+
+* Expose one planner that accepts only typed
+  inputs and a table of old responses. Let it
+  ask the new operation for a response at a
+  time and return the remaining old candidates,
+  including ties, or decline the identification.
+  Include diverse and compositional challenges.
+  Keep the behavior of unchallenged recognition.
+* Reconstruct both panels and the exact unknown
+  operations, then check every recognition path
+  in the results above, the extra queries in
+  order and the resulting choices through two
+  challenges. Test missing evidence, known
+  failures, ties and exhausted question sets
+  separately. Require exact parity for both
+  machines. Keep this optional. No new tuning,
+  timing, dev or locked test.
+  Prefix `d28ms`. 2026-12-30 Pacific.
