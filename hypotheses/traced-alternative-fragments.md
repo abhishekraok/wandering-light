@@ -530,3 +530,62 @@ on what changed?
   before attributing value to the edit route.
   No dev or locked test. Prefix `d28os`.
   2026-12-30 Pacific.
+
+## More verified repairs improve practice but not transfer
+
+![Practice and transfer after verified edits](../reports/learning-value-20261221/using-the-verified-edit-as-a-lesson.png)
+
+**Keep ordinary practice.** Local repairs
+lifted verified practice from 70.04% to
+74.09%. Teaching those whole programs gave
+76.91% on new sources against 76.94%,
+−0.02 points [−0.63, +0.58]. On longer
+programs the change was −0.70 [−1.96, +0.49].
+Even the extra coverage of combining two
+different sources of correction failed to
+improve the next search.
+
+| Lesson | Practice | Solved | 4+ | Wrong |
+|---|---:|---:|---:|---:|
+| Ordinary | 70.04% | 76.94% | 63.97% | 18.14% |
+| Within 32 attempts | 72.14% | 76.96% | 63.76% | 18.19% |
+| Whole repair | 74.09% | 76.91% | 63.27% | 18.24% |
+| Rebuild library too | 74.09% | 77.08% | 63.55% | 18.17% |
+| Added calls only | 74.09% | 76.86% | 63.41% | 18.17% |
+| Retained calls only | 74.09% | 76.74% | 63.06% | 18.36% |
+| Retry on different examples | 73.50% | 77.28% | 63.69% | 17.78% |
+| Edit, then retry if still wrong | 76.47% | 76.96% | 63.06% | 18.22% |
+
+* Substitutions supplied 1.56% of all
+  practice requests, unary additions 1.36%,
+  and binary additions with a read 1.12%.
+  The retry also solved 26.51% of the ones
+  editing solved. At 4+ the overlap fell to
+  2.56%. Combining the two lifted verified
+  coverage there from 52.11% to 59.27%.
+* Added calls were the positive change in
+  the counts after compression and made up
+  36.67% of the priced calls in repairs.
+  The rest also occurred in the rejected
+  program. Neither group alone improved
+  transfer. For the retained calls alone
+  the change at 4+ was −0.91 [−1.83, −0.07].
+* Used the caller's original examples to
+  set prices, preserving the early stopping
+  model. Replayed the verified changes,
+  recomputed the fits, checked every recoded
+  tree and independently regraded deployments.
+  Reproduced original rows at both limits
+  and the [retry](traced-teaching-with-fewer-examples.md#a-retry-pays-for-more-lessons-but-misses-on-long-programs)
+  at 200k. Averages over 100k and 200k,
+  differences before rounding, 95% intervals
+  paired by source. These limits exclude
+  the practice cost. No live budget trial,
+  dev or locked test.
+* Registration `244b6f5a`. Under
+  `checkpoints/learning-value-20261221/`
+  see `d28op-lessons.json`, `d28ni-training.json`,
+  `d28os-results.json`, `d28os.log`,
+  `d28os-cells.log`, `launch/d28osgrid.py`,
+  `launch/d28nogrid.py`, `launch/d28nigrid.py`
+  and `launch/d28nipilot.py`. 2026-12-30 Pacific.
