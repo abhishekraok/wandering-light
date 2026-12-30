@@ -2843,6 +2843,7 @@ for a historical replay.
 | [Timing the original public learner](../hypotheses/traced-learning-changes-of-state.md#the-original-public-learner-saved-time-on-both-machines) | `d28oi-results.json` | `d28oigrid.py`, `d28oicell.py`, `d28odcell.py` |
 | [Batch prefix evaluation](../hypotheses/traced-learning-changes-of-state.md#batch-serving-preserved-the-decisions-and-the-refusals) | `d28ol-results.json` | `d28olgrid.py` |
 | [Adding or changing a call](../hypotheses/traced-alternative-fragments.md#adding-a-missing-operation-exposes-more-possible-repairs) | `d28on-frozen.json`, `d28on-results.json` | `d28ongrid.py`, `d28onedit.py`, `d28onscore.py` |
+| [Learning to select a repair](../hypotheses/traced-alternative-fragments.md#a-judge-of-single-edits-barely-changes-the-solve-rate) | `d28op-lessons.json`, `d28op-decisions.json`, `d28op-results.json` | `d28oppractice.py`, `d28opmodel.py`, `d28opfit.py`, `d28opscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

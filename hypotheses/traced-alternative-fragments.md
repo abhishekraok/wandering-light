@@ -295,3 +295,119 @@ sense of progress.
   Real training and selection costs would
   still have to be paid before any dev run.
   Prefix `d28op`. 2026-12-30 Pacific.
+
+## A judge of single edits barely changes the solve rate
+
+![Learned selection on the same price-ordered edits](../reports/learning-value-20261221/learning-to-select-a-repair.png)
+
+**Keep the original.** On excluded training
+sources, the full judge used substitutions
+to lift 76.57% to 76.67%, +0.10 points
+[−0.35, +0.54] against either keeping the
+first answer or preferring a cheaper one.
+At 4+ it went from 63.06% to 63.34%.
+Allowing insertions at the same limit per
+family reduced the overall rate to 76.38%.
+The extra choices defeat the small advantage
+even before accounting for compute.
+
+| Features or rule | Solved | 4+ | Wrong | Repaired | Spoiled |
+|---|---:|---:|---:|---:|---:|
+| Keep first, cheaper only or rate by family | 76.57% | 63.06% | 17.97% | 0.00% | 0.00% |
+| Edit | 76.81% | 62.92% | 17.73% | 0.44% | 0.19% |
+| Edit + expanded counts | 76.91% | 63.06% | 17.63% | 0.78% | 0.44% |
+| Edit + task | 76.52% | 62.92% | 18.02% | 0.44% | 0.49% |
+| All | 76.67% | 63.34% | 17.88% | 0.58% | 0.49% |
+| All, stricter odds | 76.52% | 62.92% | 18.02% | 0.19% | 0.24% |
+| All, fit ties too | 76.47% | 63.06% | 18.07% | 0.19% | 0.29% |
+
+* The table limits substitutions to 32
+  attempts. Repairs and spoils are shares
+  of all requests. The strongest row gained
+  0.34 points [−0.10, +0.80] with no gain
+  at 4+. Increasing the limit to 256 for
+  the full judge gave 76.42% with swaps,
+  76.18% allowing growth. The latter fixed
+  0.73% and spoiled 1.12%. Fitting ties
+  there gave 75.35%.
+* Only 7.91% to 9.30% of the decisive
+  practice weight favored a change. In this
+  additive model task features can affect
+  willingness to change but cannot rank two
+  alternatives to the same answer. A useful
+  comparison should say something different
+  about each candidate on that request.
+* Verified the agreement of ordinary
+  practice runs, the expanded programs,
+  scores before and after saving, source
+  exclusions and decisions on reload.
+  Selection used the frozen options. Grades
+  came from the earlier independent replay
+  after choices were saved. No dev, locked
+  test or live cost comparison.
+* Registration `1f793b24`. Under
+  `checkpoints/learning-value-20261221/`,
+  `launch/d28opteach.py` stopped on an
+  absent field on blanks before generating
+  the lessons (`d28op.log`). See
+  `launch/d28oppractice.py`, `d28oppractice.log`,
+  `d28op-frozen.json`, `d28op-lessons.json`,
+  `launch/d28opmodel.py`, `launch/d28opfit.py`,
+  `d28opfit.log`, `d28op-decisions.json`,
+  `launch/d28opscore.py`, `d28opscore.log`
+  and `d28op-results.json`. 2026-12-30 Pacific.
+
+## Before comparing how an edit responds to new inputs
+
+A proposed change and the original program
+agree on every example. Does one preserve
+the **relationships** in the question better
+on unseen inputs? [A judge of first errors](traced-predicting-new-examples.md#first-errors-teach-a-preference-for-later-answers)
+learned a preference for later solutions.
+Here both training and selection use edits
+of an actual submission, including those
+that break a correct answer.
+
+* Keep the previous protocol, sources, labels,
+  grade isolation and frozen candidates. Make
+  up to 16 distinct new inputs by interleaving
+  changes of an integer or list and replacements
+  of a single argument by a shown value in that
+  position. Neither teacher nor private examples
+  are available. Check the bounded probe on the
+  public examples. Refuse to switch on the new
+  evidence if either fails there or if no probe
+  yields two distinct concrete answers. Also
+  check restricting to the first four probes.
+* Describe each answer and its relation to the
+  arguments with the ordinary policy features.
+  Compare with the demonstrated relations using
+  absolute deviation from their mean and departure
+  from their range. Compare the amount of change
+  from the original example as well. Take the
+  **difference** of the summaries of the two
+  candidates over separating probes only. Check
+  sign reversal. Fit on decisive, observable
+  practice edits using the same task weighting
+  and regularization. No labels on new inputs.
+* Primary test adds these differences to edit
+  and expanded operation counts for substitutions
+  within 32 attempts. Compare the same counts
+  without behavior, filtering and retraining on
+  observable changes only, adding the output
+  description alone, and using behavior alone.
+  Include a negative control reversing the
+  behavioral signs at random in practice.
+  Also check all edits and the 256 window.
+  Report what share of potential gains and
+  losses the disagreements expose.
+* Expect an improvement over counts for
+  substitutions. Require at least 0.50 points
+  overall with a positive change at 4+, no
+  increase in wrong answers, positive lower
+  source-paired 95% bounds against the first
+  answer and counts, and improvement over
+  filtered counts and random signs. Only
+  then price the extra edits, probes, grading
+  and fitting. No dev or locked test.
+  Prefix `d28oq`. 2026-12-30 Pacific.
