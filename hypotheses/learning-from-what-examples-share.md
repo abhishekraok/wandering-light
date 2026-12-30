@@ -151,3 +151,85 @@ there, `launch/d28rjcore.py`,
   attributing it to a shared direction.
   No tune, dev or test. Prefix `d28rk`.
   2026-12-30 Pacific.
+
+## Better action prediction did not improve live search
+
+![Solve rates using the different summaries](../reports/learning-value-20261221/pooling-live-search.png)
+
+**Keep the ordinary summary.** At 10k both
+promising variants solved 71.99% against
+72.04%. Full adjustment found a correct answer
+on 0.39% of requests where the ordinary solver
+found nothing, and fixed a wrong answer on
+0.39%. It lost a correct answer to a wrong one
+on 0.73% and to no submission on 0.10%.
+
+| Search | Ordinary | Full, change in points [paired 95%] | Direction, change in points [paired 95%] |
+|---|---:|---:|---:|
+| 10k | 72.04% | −0.05 [−0.59, +0.49] | −0.05 [−0.60, +0.49] |
+| 50k | 75.11% | −0.15 [−0.69, +0.39] | −0.29 [−0.88, +0.29] |
+| 200k | 77.30% | −0.19 [−0.68, +0.29] | +0.05 [−0.49, +0.58] |
+| 200k, 4+ | 64.89% | −1.40 [−2.54, −0.29] | −1.12 [−2.34, 0.00] |
+
+On 4+ at 200k, changing the direction alone
+exchanged correct solutions for wrong answers on
+1.54% and the reverse on 0.70%. Neither adjustment
+reliably beat the scale or sign controls overall.
+The largest reduction in executions was 4.62%
+at 50k, for the direction adjustment. Skip
+timing. A solver that can find a plausible path
+still needs to learn when to prefer it.
+
+Used the combined solver on excluded training
+sources. Practice also rose from 20k to 100k
+for the 200k limit. Recovered its ordinary
+prices, submissions and charges. Froze all
+programs before checking shown and hidden
+examples, matched every archived grade. Intervals
+paired by source, with no adjustment for
+multiple comparisons. Registered in `1bd44a34`.
+See `d28rk-frozen.json`, `d28rk-results.json`,
+`launch/d28rkgrid.py`, `launch/d28rkscore.py`
+and `launch/plot-pooling-live-search.py`.
+2026-12-30 Pacific.
+
+## Before transferring the adjustment to other learning problems
+
+Test whether the **prediction** effect recurs on
+[typed lists](learning-where-to-restart-search.md).
+The learner sees equality and structural relations
+on opaque values. A correct solution maps the
+whole list as shown.
+
+* Use the chronological paths of the learned
+  inverse solver with conflict pruning after
+  exploration. Use both goal sets, all archived
+  orders at 256 calls. Check update hashes and
+  replay all paths. At each update, fit on
+  earlier successful paths and predict only the
+  next batch's action counts on successes. No
+  hindsight about which actions would lead to
+  alternative answers. Group the orders by input
+  source for paired intervals. Report 4+ separately.
+* Replace only the mean of the per-example
+  descriptors as above, using a = 0.1. Leave the
+  types, cross-example features and spreads alone.
+  Use the same mean and scale convention as the
+  stack learner, estimated from the prefix.
+  Try full and direction against the original
+  features, norm alone and scrambled correlations.
+  Test both the original online ridge predictor
+  refit on those descriptors and the stack PCG fit
+  with penalty 16. Changing normalization means
+  keeping past feature rows for refitting. Measure
+  how often rounded prices change.
+* Expect a smaller prediction gain. Try live
+  search only if the same adjustment on the same
+  learner reduces action log loss by at least
+  0.25% on both goal sets, with a positive
+  reduction at 4+ on both, and beats both controls
+  overall on each set. Prefer the original learner
+  then full adjustment. A better price forecast
+  alone cannot justify changing search. No new
+  dev or test data. Prefix `d28rl`.
+  2026-12-30 Pacific.
