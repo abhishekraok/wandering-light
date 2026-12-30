@@ -1076,3 +1076,51 @@ order over using an input.
   `d28hb-checked.json`, `d28hb-results.json`,
   `launch/d28hbgrid.py`, `launch/d28hbfit.py`,
   `launch/d28hbscore.py`. 2026-12-29 Pacific.
+
+## Before learning a cycle from sparse answers
+
+A [cycle in the changes](traced-programming-state-transitions.md#learning-a-cycle-in-how-the-updates-change)
+extrapolates from a small dense grid. Can
+search reuse this idea with only the sparse
+examples in the original synthesis problem?
+If a change repeats every p steps, the answer
+is a function of the remainder plus a fixed
+gain per complete cycle. Differences between
+two observed inputs with the same remainder
+give the gain even when very far apart.
+
+* Start with the same archived training
+  columns from ordinary, indexed reserve and
+  tune after retaining all ordinary answers
+  and the accepted single and pair formulas
+  with the twice-price rule. Score the same
+  excluded sources and tune. Never use grades
+  to select a proposal. No dev or test.
+* For each varying scalar column or aligned
+  flat list, fit periods from two through
+  sixteen and a shared integer gain. Require
+  observations of every remainder, two
+  distinct inputs per remainder, and agreement
+  on every row. Try the signed or absolute
+  argument, including period one in the
+  absolute case. Emit ordinary stack programs.
+  Check all shown answers, rank by search
+  price plus the cost of operations and the
+  signed binary parameters as before. Freeze
+  separate choices with only raw inputs,
+  signed only, no final price limit and
+  within twice the highest retained price.
+* Report looser fits requiring just two extra
+  distinct inputs beyond the period, and the
+  minimally determined fit with one extra.
+  Include an optimistic diagnostic with
+  perfect choice among the best fits for
+  each period and input type. Count all costs
+  and all wrong offers in the decision.
+  Predict a small opportunity on list answers.
+  Require 0.20 points of extra recovery on
+  excluded indexed tasks, more correct than
+  wrong additions on both excluded archives
+  and positive gain on tune before timing.
+  Abandon if even the diagnostic offers little.
+  Prefix `d28ht`. 2026-12-29 Pacific.
