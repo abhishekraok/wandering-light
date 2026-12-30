@@ -3111,6 +3111,7 @@ for a historical replay.
 | [Comparing answers at common prices](../hypotheses/learning-which-answer-to-challenge.md#the-choice-improves-only-on-shorter-programs) | `d28sh-frozen.json`, `d28sh-results.json` | `d28shgrid.py`, `d28shscore.py` |
 | [Review without another fit](../hypotheses/learning-which-answer-to-challenge.md#the-same-learner-seldom-corrects-itself-by-changing-advice) | `d28si-frozen.json`, `d28si-results.json` | `d28sigrid.py`, `d28siscore.py` |
 | [Combining anonymous answers](../hypotheses/learning-a-basis-of-answers.md#position-reveals-a-hidden-branch-but-arithmetic-transfers-better) | `d28sj-frozen.json`, `d28sj-results.json` | `d28sjcore.py`, `d28sjgrid.py`, `d28sjscore.py` |
+| [Checking cached mismatches](../hypotheses/learning-which-call-is-unnecessary.md#cached-counterexamples-usually-leave-the-call-necessary) | `d28sk-results.json`, `d28sk-practice.rows.jsonl` | `d28skgrid.py`, `d28skwatch.hpp`, `d28skcreate.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

@@ -51,3 +51,55 @@ the need to execute it now?
   lookup. Include the cost of learning, lookups
   and bookkeeping in any eventual speed claim.
   No dev or test. Prefix `d28sk`, 2026-12-30 Pacific.
+
+## Cached counterexamples usually leave the call necessary
+
+![Calls still avoidable after charging for later uses](../reports/learning-value-20261221/rejection-versus-reuse.png)
+
+**Skip the per-candidate checks.** The
+first comparison accounted for 26.05%
+of all cache misses and 24.27% of interpreter
+fuel. Trying the other examples in order
+until the first cached mismatch initially
+reached 5.57% of all misses. After the debits
+it left **1.23%** and only **0.79%** of fuel.
+Checking only the next example reached
+0.59% and 0.36% respectively. Accepting only
+cached execution failures left 0.27% and
+0.40%. Even searching for a counterexample
+would cost about 93 additional cache probes
+per remaining execution avoided with the
+full rule.
+
+* Charge again whenever the ordinary solver
+  looked up that same key, including repeated
+  screens, or when it supplied the evidence
+  for another skip. A surviving result of the
+  right kind may still have a consumer. Charge
+  when the layer and kind are promoted or
+  used for known operands in backward search.
+  Also charge on any complementary lookup
+  compatible with the cached observation at
+  its own position. Cached failures cannot
+  supply a valid intermediate.
+* These are conservative debits on the actual
+  trace. They include consumers earlier in
+  time or only potentially using a particular
+  result. A real schedule could also change
+  what enters the table. The original table
+  never filled on a new first check. No
+  estimated training speedup.
+* Reproduced every ordinary decision, work
+  counter and grade at 100k including an
+  independent audit. Checked the nested
+  debits per problem. The final opportunity
+  misses the threshold for deployment. No
+  dev or locked test. Registered at `85aada98`.
+  2026-12-30 Pacific.
+
+Under `checkpoints/learning-value-20261221/`
+see `d28sk-results.json`, `d28sk-practice.json`,
+`d28sk-practice.rows.jsonl`, `d28sk.log`,
+`launch/d28skgrid.py`, `launch/d28skcreate.py`,
+`launch/d28skwatch.hpp`, `launch/d28skentry.py`
+and `launch/d28skcell.sh`.
