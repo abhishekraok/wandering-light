@@ -907,3 +907,64 @@ also learned different prices.
   `family-matches.json` and
   `launch/plot-discovery-history.py`.
   2026-12-26 Pacific.
+
+## Before disabling inventions while the student teaches
+
+A [student that finishes its own practice](traced-sampling-deep-practice.md#rebuilding-after-a-short-student-search-preserves-more-of-the-solve-rate)
+can use the programs it has just discovered.
+Are they useful for *learning* even when
+the final learner will rebuild independently?
+The earlier [history study](#earlier-inventions-change-how-the-solver-expresses-an-answer)
+found extensions of previously learned calls
+but did not isolate this effect.
+
+* Keep the same verified practice prefix,
+  pending requests, early functions and PCG
+  fit on each training complement. Reuse
+  the 10k student searches and repeat them
+  with every learned call disabled using
+  `--library-prefix 0`. Retain the full
+  softmax denominator. Check every remaining
+  price and independently regrade. Use
+  the same shown inputs, budget and ordinary
+  joins. Do not change the final solver.
+* Rebuild a new library and refit the complete
+  model in **every** condition. Cross two
+  decisions. Which requests supply verified
+  solutions, those solved with the learned
+  calls or those solved without them? On
+  requests both solved, which answer is
+  taught? For requests solved only one way,
+  use that answer whenever included. Keep
+  all verified early programs in all fits.
+  Compare expanded normalized trees for
+  shared successes. Track new functions by
+  typed pattern and their use in the next
+  learner's correct answers.
+* Reproduce the rebuilt 100k and 200k
+  deployments with the combined solver.
+  Keep practice and scoring sources disjoint.
+  Regrade new programs, average the limits
+  and estimate intervals paired by generating
+  source. Against the student without calls,
+  decompose the total effect on solve and 4+
+  by averaging each intervention over both
+  settings of the other. Check that these
+  two effects sum to the observed contrast.
+  Also report the conditional effects. No
+  matching of individual function bodies
+  is needed for a whole-library intervention.
+* Expect earlier calls to help discover
+  successful solutions. Require a positive
+  lower 95% bound and at least 0.50 points
+  more solves at deployment without a 4+ loss
+  to credit them with improving transfer.
+  Require a positive lower bound on the
+  expression effect before crediting a change
+  in how shared successes were solved. A
+  cheaper control within 0.25 points overall
+  and 0.50 on 4+ with at least 10% fewer
+  student executions merits a cost comparison.
+  This intervention measures equal attempt
+  limits only. No dev, tune or locked test.
+  Prefix `d28pb`. 2026-12-30 Pacific.
