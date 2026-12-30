@@ -180,3 +180,88 @@ expose dependence on particular values.
   calls. Otherwise analyze the failures first.
   Prefix `d28jm`. No synthesis grades.
   2026-12-29 Pacific.
+
+## Changing the palette exposes other exceptions
+
+![Errors with fresh discovery inputs](../reports/learning-value-20261221/rare-symbol-exceptions.png)
+
+**The restriction fails.** Keeping only answers
+that depend on length or can be reconstructed
+by copying symbols saves 10.83% on unseen
+requests to later stack programs after
+excluding every mismatched procedure.
+Length alone saves 3.13%. But 0.064% of
+the requests got a wrong answer, and that
+includes the simplest form of copying by
+position.
+
+* On earlier stack, a count of the literal
+  2 looked constant and a procedure that
+  subtracts such a count looked like copying.
+  On later stack, a filter deletes the literal
+  3. Another procedure depends on the square
+  of a minimum and failed on a pair including
+  −1. Both had passed the check for copying
+  by position. The teacher received symbols
+  during testing that were absent from the
+  discovery palette.
+* Testing every singleton and ordered pair
+  exposed the later failures but missed an
+  earlier one. The mixture with perturbed
+  sequences exposed them all. No differences
+  on Python procedures. The restricted rule
+  preserved all refusals, also at length 64.
+  The unrestricted one gave an answer on
+  0.057% of later stack requests in the
+  perturbed mixture where the teacher refused.
+* Registration `a24e7ece`. See
+  `launch/d28jmgrid.py`, `d28jm-frozen.json`,
+  `d28jm-results.json` and `d28jm.log`
+  in the same directory. Same collections,
+  new probes. No timing. 2026-12-29 Pacific.
+
+## Before choosing challenge inputs from earlier procedures
+
+What another program spontaneously **produces**
+may be just the value the next program **tests**.
+Try to learn which symbols the language treats
+specially. The procedure to be accelerated still
+supplies no code or traces.
+
+* Use ordinary calls to earlier procedures
+  on each domain to count the share of output
+  symbols absent from their input, by symbol.
+  Give each procedure with such outputs equal
+  weight. Retain the eight most common. Fix
+  tie order randomly and freeze before learning
+  any cache rules. Results on earlier procedures
+  are descriptive. Later procedures test transfer.
+* Start from the restricted cache rule. Challenge
+  it on short inputs that contain these symbols
+  in several positions, with repeats, among
+  themselves and with a symbol from discovery.
+  If any answer or refusal disagrees, abstain
+  on the entire procedure. Compare no extra
+  check, random symbols, the middle of the
+  alphabet, and every symbol. Compare direct
+  calls needed for challenges. Keep the larger
+  check independent of the ranking.
+* Use the last discovery seeds, then fresh
+  ones (317112, 528654, 913848). Check
+  disjoint-from-initial and full alphabets,
+  short inputs and perturbed patterns through
+  length 32. Challenges can touch symbols
+  outside initial discovery. Report any exact
+  input overlap. Evaluate the same requests
+  for every method. Keep length 64 separate.
+  Save challenges and decisions before testing.
+* I expect a reduction of at least 80% in
+  wrong values for later stack relative to
+  random, with under 10% relative loss of
+  error-free savings. Also check whether the
+  simpler middle works just as well. Time
+  only an error-free rule, counting all costs.
+  Use the cheaper rule if both work. This is
+  a test of learning a shared prior about
+  possible exceptions. No new synthesis data.
+  Prefix `d28jn`. 2026-12-29 Pacific.
