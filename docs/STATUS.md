@@ -154,7 +154,7 @@ dev for a frozen comparison. The locked test remains closed.
 | Direction | Next experiment | Key control |
 |---|---|---|
 | Solve more at a fixed cost | Start from [the combined procedure](GUIDE.md#learn-when-to-accept-an-early-answer). Learn from practice which plausible answers deserve more search. | Clear the [whole-job comparison](../hypotheses/traced-pricing-answers.md#public-commands-reproduce-the-combined-solver) against waiting and direct prediction, tracking wrong answers too. |
-| Learn from less supervision | [Solve using totals chosen for the model](../hypotheses/traced-learning-from-pooled-calls.md#before-solving-from-feature-totals). | Compare against the [three partitions](../hypotheses/traced-learning-from-pooled-calls.md#overlap-keeps-most-of-the-gain-and-misses-longer-programs) and a shuffle. The teacher spends more compressed bytes than individual counts. |
+| Learn from less supervision | [Disjoint totals](../hypotheses/traced-learning-from-pooled-calls.md#better-action-predictions-did-not-mean-better-solutions) kept 90.00% of the solve gain with 44.97% of the bytes. | Keep individual counts for long programs when available. Revisit compression only with a measure of which errors change the search order. |
 | Decide what to observe | Choose whether to ask about a [missing input connection](GUIDE.md#choose-a-lesson-from-current-knowledge) based on how often the learner will call the function. | Withhold later requests when making the decision. |
 | Make learned programs cheaper | Choose [a full practice exam](../hypotheses/traced-teaching-with-fewer-examples.md#before-giving-the-practice-solver-a-different-exam-of-the-same-size) from the same training pool. | Compare an equal width shuffle, the original questions and half-depth practice. Fit on original questions and verify every lesson. |
 | Generalize beyond the stack | Test [learned changes of state](GUIDE.md#learn-a-state-from-changes-in-an-answer) when the caller requests only some prefixes. Charge for asking the teacher. | Direct calls and a shared cache on both stack and Python. |
@@ -293,6 +293,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Crossing batch totals](../hypotheses/traced-learning-from-pooled-calls.md#overlap-improves-prediction-with-few-exact-assignments) raised retained predictive gain from 80.76% to 87.79% with the same counter storage. Compressed reports cost 196.60% as much.
 * [Choosing totals to match the model](../hypotheses/traced-learning-from-pooled-calls.md#choose-groups-for-the-features-the-learner-uses) kept 93.23% of the predictive gain but cost 213.86% of compressed individual bytes. Shuffled questions retained 26.03%.
 * [Solving with overlapping totals](../hypotheses/traced-learning-from-pooled-calls.md#overlap-keeps-most-of-the-gain-and-misses-longer-programs) kept 96.30% of the solve gain overall. On 4+ the learner lost 1.45 points to individual counts. Even division was competitive.
+* [Solving from feature totals](../hypotheses/traced-learning-from-pooled-calls.md#better-action-predictions-did-not-mean-better-solutions) kept 91.11% of the gain and 96.30% with less counting. Neither kept the loss on longer programs within a point. Better action prediction did not give better search.
 
 </details>
 

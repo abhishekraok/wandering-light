@@ -754,3 +754,60 @@ longer problems.
   `d28mv-cells.log`, `launch/d28mvgrid.py`,
   `launch/d28ltgrid.py`, `launch/d28mugrid.py`
   and `launch/d28mncell.sh`. 2026-12-30 Pacific.
+
+## Better action predictions did not mean better solutions
+
+![Solves and compressed bytes for reports designed for the learner](../reports/learning-value-20261221/choosing-totals-for-solving.png)
+
+**Limit the teacher work if using feature
+totals.** The limited teacher reached
+74.02% overall. It used 64.21% of the
+compressed bytes of individual reports, but
+still took 297.29% as many tally operations.
+Even division of disjoint totals remains a
+reasonable simpler choice.
+
+| Counts | Solved | Solved on 4+ | Wrong | Solve gain kept |
+|---|---:|---:|---:|---:|
+| Fixed search | 69.80% | 51.83% | 18.36% | 0.00% |
+| Even division | 73.75% | 57.26% | 18.72% | 90.00% |
+| Similar and random twice | 74.02% | 57.12% | 18.64% | 96.30% |
+| Shuffled design | 72.63% | 55.81% | 18.46% | 64.44% |
+| Full feature design | 73.79% | 57.02% | 18.80% | 91.11% |
+| Limited teacher | 74.02% | 57.49% | 18.43% | 96.30% |
+| Individual counts | 74.18% | 58.57% | 18.85% | 100.00% |
+
+* The full design gained 1.17 percentage
+  points [+0.18, +2.18] over shuffling and
+  changed solves by −0.23 [−0.79, +0.34]
+  versus three partitions. Against individual
+  counts the changes were −0.39
+  [−0.97, +0.19] overall and −1.54
+  [−2.69, −0.43] on 4+. The limited rule
+  changed these to −0.16 [−0.82, +0.52] and
+  −1.08 [−2.37, +0.23]. Both missed the
+  one point margin on longer programs.
+  Paired 95% by source after averaging
+  orders. The limited rule has no matched
+  shuffled control.
+* The [prediction study](#choose-groups-for-the-features-the-learner-uses)
+  put the full design ahead of limited by
+  14.57 points of retained log loss reduction.
+  No sign this translated into better search.
+  A better target could be the ordering of
+  plausible programs at the search boundary.
+  Stop designing groups solely for the
+  aggregate prediction loss.
+* Rebuilt all new prices from aggregate
+  reports, matched full design weights across
+  orders, checked exclusions, recovered
+  controls and regraded all deployments.
+  Primitive prices at 100k attempts. No time
+  comparison, dev or locked test. Registered
+  in `a61ed86b`. See
+  `checkpoints/learning-value-20261221/` for
+  `d28mx-results.json`, `d28mx.log`,
+  `d28mw-results.json`, `launch/d28mxgrid.py`,
+  `launch/d28mvgrid.py`, `launch/d28mwplan.py`,
+  `launch/d28mwgrid.py`, `launch/d28ltgrid.py`
+  and `launch/d28mncell.sh`. 2026-12-30 Pacific.
