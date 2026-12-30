@@ -3017,6 +3017,7 @@ for a historical replay.
 | [Reproducing the output distribution](../hypotheses/traced-reproducing-the-outputs.md#the-closer-output-distribution-spoiled-more-good-answers-than-it-repaired) | `d28qg-frozen.json`, `d28qg-results.json` | `d28qggrid.py`, `d28qgscore.py` |
 | [Learning a coarse model of execution](../hypotheses/traced-learning-abstract-executions.md#conditioning-on-available-inputs-helps-short-forward-searches) | `d28qh-frozen.json`, `d28qh-results.json` | `d28qhcore.py`, `d28qhfix.py`, `d28qhscore.py` |
 | [Charging for planning](../hypotheses/traced-learning-abstract-executions.md#more-search-beats-the-planner-after-charging-for-it) | `d28qi-training.json`, `d28qi-frozen.json`, `d28qi-results.json` | `d28qifit.py`, `d28qientry.py`, `d28qigrid.py`, `d28qiscore.py` |
+| [Learning when a call cannot finish](../hypotheses/learning-when-a-call-cannot-finish.md#a-single-item-can-rule-out-a-final-call) | `d28qk-frozen.json`, `d28qk-results.json`, `d28qk-undocheck.json` | `d28qkcore.py`, `d28qkgrid.py`, `d28qkscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
