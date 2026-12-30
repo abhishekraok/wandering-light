@@ -705,3 +705,62 @@ from [the corrected answers](#before-learning-from-a-rejected-behavior-and-a-bin
   `d28pm.log`, `study-d28pm.log`,
   `launch/d28pmgrid.py`, `launch/d28pmcore.py`
   and `launch/d28oyfix.py`. 2026-12-30 Pacific.
+
+## Correcting the current answer does not guarantee better lessons
+
+![Practice corrections and later solves](../reports/learning-value-20261221/how-binary-feedback-transfers.png)
+
+**Keep the verified handoff for now.** On the
+forward errors it leaves alone, asking for a
+bit raised the correction rate from 39.02% to
+45.37%. The bit changed later solves by −0.37
+points [−0.83, +0.10] relative to using just
+the rejection, and by 0.00 [−0.53, +0.52]
+relative to leaving those mistakes alone.
+Even with full verification, the extra bit
+changed solves by −0.05 [−0.30, +0.19]
+relative to verifying the first distinct reply.
+
+| Extra practice on forward errors | Correct among added lessons | Solved at 100k | At 200k | Pooled | 4+ | Wrong |
+|---|---:|---:|---:|---:|---:|---:|
+| Full teacher, no handoff | — | 76.57% | 77.30% | 76.94% | 63.97% | 18.14% |
+| Verified handoff alone | — | 77.11% | 77.20% | 77.16% | 63.69% | 17.85% |
+| First program | 17.88% | 76.67% | 77.11% | 76.89% | 62.50% | 18.24% |
+| First different behavior | 47.20% | 77.30% | 77.74% | **77.52%** | 63.41% | 17.63% |
+| Separating bit | 54.87% | 76.91% | 77.40% | 77.16% | 62.78% | 17.90% |
+| Output instead | 65.46% | 77.01% | 77.50% | 77.25% | 63.13% | 17.85% |
+| Verify first different | 100.00% | 77.16% | 77.59% | 77.37% | 63.76% | 17.75% |
+| Verify after bit | 100.00% | 77.25% | 77.40% | 77.33% | 63.41% | 17.78% |
+| Verify after output | 100.00% | 77.16% | 77.30% | 77.23% | 63.13% | 17.85% |
+| Bit at 2k | 59.12% | 77.16% | 77.50% | 77.33% | 63.69% | 17.73% |
+| Verify after bit at 2k | 100.00% | 77.25% | 77.64% | 77.45% | 63.97% | 17.73% |
+
+* Excluding programs that reproduce the
+  rejected predictions beat taking the first
+  program by 0.63 points [+0.10, +1.19] and
+  reduced wrong answers by 0.61 points
+  [0.07, 1.14]. This also changed how many
+  extra lessons were taught. Against the
+  existing handoff the gain was just 0.37
+  [−0.15, +0.90], and 4+ fell by 0.28 points.
+  The bit changed the chosen program without
+  changing the 8.26% share of added lessons.
+* At 2k, verifying after the bit gained 0.29
+  points [−0.15, +0.74] over the existing
+  handoff and 0.28 at 4+. Its comparisons
+  with the first distinct choice in the
+  saved output use 10k for that choice.
+  Nothing met the screen for timing.
+* Reproduced the original fits, checked
+  early decisions and regraded the new
+  searches on excluded training sources.
+  Intervals are paired 95% by generating
+  program across limits and orders. Practice
+  and deployment limits are as registered in
+  `e2efb716`. No dev or test. Under
+  `checkpoints/learning-value-20261221/`
+  see `d28pn-fits.json`, `d28pn-results.json`,
+  `d28pn.log`, `d28pm-results.json`,
+  `d28oy-results.json`, `launch/d28pngrid.py`,
+  `launch/d28pmgrid.py`, `launch/d28pmcore.py`
+  and `launch/d28oyfix.py`. 2026-12-30 Pacific.
