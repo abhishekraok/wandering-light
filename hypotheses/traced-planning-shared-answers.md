@@ -93,3 +93,127 @@ calculation that depends on it.
   dev, test or synthesis score claim.
   Evidence in `checkpoints/learning-value-20261221/`,
   prefix `d28pt`. 2026-12-30 Pacific.
+
+## A few simple relationships supply many of the Python answers
+
+![Recovering answers from shared calls](../reports/learning-value-20261221/one-answer-for-another.png)
+
+**Use the other programs as candidate inputs.**
+On the later inventory this added 5.60 points
+of complete recovery on stack, 26.67 on Python
+numbers and 25.00 on Python text over using
+the input and equality alone. All three passed
+the screen for timing. Planning the full graph
+instead of going in order added 1.60, 0.00 and
+2.78 points respectively. Only text passed
+the extra planning threshold on that inventory.
+
+| Later inventory | From input | Add equality | Earlier calls | Joint plan | Joint proposals passing all checks |
+|---|---:|---:|---:|---:|---:|
+| Stack | 1.60% | 1.60% | 5.60% | 7.20% | 100.00% |
+| Python numbers | 1.67% | 1.67% | 28.33% | 28.33% | 100.00% |
+| Python text | 0.00% | 0.00% | 22.22% | 25.00% | 100.00% |
+
+* Wide training. The share of calls avoided
+  equalled complete recovery, with 100.00%
+  agreement and no fallback on that inventory.
+  With narrow training, only 81.82% of stack
+  and 94.44% of numerical proposals passed.
+  On text, narrow training covered 27.78%
+  successfully. The wider check sometimes
+  loses a rule that would pass this audit.
+* On the earlier inventory wide plans recovered
+  26.79%, 58.16% and 52.68%. The earlier
+  stack plan passed on only 81.52% of proposed
+  procedures despite 99.00% agreement per
+  prediction. In a follow-up inspection every
+  first failure involved a refusal or fallback.
+  The reference procedure refused in 82.35%
+  of those examples. A rule that returns a
+  value after the original ran out of fuel
+  is dangerous. There were no failures due
+  solely to inheriting an incorrect answer.
+* **A useful control emerged after the run.**
+  Of the links between procedures in later
+  plans, 100.00% for Python numbers, 77.78%
+  for text and 0.00% for stack extended the
+  parent code by one operation. The learner
+  used no code. An executor with access to
+  source can share prefixes directly. Compare
+  with that too. Fitting alone already needed
+  175.48% to 184.49% as many original calls
+  as the later checks. No speed claim yet.
+* Tested the call minimum against exhaustive
+  search on small directed graphs. Replayed
+  each replacement, with direct fallback on
+  missing predictions. The checks are finite.
+  Registration `299f916d`. See
+  `checkpoints/learning-value-20261221/` for
+  `d28pt-frozen.json`, `d28pt-results.json`,
+  `d28pt-links.json`, `launch/d28ptcore.py`,
+  `launch/d28ptgrid.py`, `launch/d28ptscore.py`
+  and `launch/d28ptlinks.py`. 2026-12-30 Pacific.
+
+## Before timing a service that returns the entire table
+
+The later plans passed the audit. **Does the
+caller save any time?** A shared answer can
+itself be expensive, some calls are cheap,
+and learning has to be paid for somewhere.
+A second question is whether simply seeing
+the original programs makes learning unnecessary.
+
+* Use the later inventory and refit the wide
+  plan from scratch. Check against the frozen
+  dependencies. Ask for all answers on a fresh
+  independent workload of nonempty inputs,
+  half common and half from the wider ranges
+  above. Include ordinary, constant and
+  alternating inputs, lengths from 1 through
+  32, and repetitions across requests. Use
+  seed 801947. Retain the same teacher
+  interface for discovery. Include the cost
+  of obtaining every demonstration, fitting
+  the plans, responding and fallback. In
+  service, deliver all original outputs with
+  the original types. No per-program
+  canonicalization of direct results required.
+* Compare ordinary calls, deriving from earlier
+  calls and joint reuse. On Python also compare
+  evaluating every identical prefix just once
+  within a batch with the source available.
+  Give this same sharing to joint and ordered
+  reuse as well. Charge the ordinary discovery
+  bill even when receiving code access later.
+  On stack, share input encoding where possible
+  and use the same native probe in every
+  condition. Warm compiled code and imports.
+  Reset between timing cells. Keep inputs and
+  order identical, include batch preparation
+  and materializing answers. Use batch size
+  128, rotate method order across three
+  repetitions, run sequentially. Record CPU
+  and elapsed at service lengths of 1, 4 and
+  16 times the training workload in input
+  rows, with full discovery at each length.
+  Serving starts again on each repeat.
+* Before claiming any saving require exact
+  agreement with direct calls on **all**
+  answers, including refusal. Check the
+  direct implementation against the original
+  teacher. Verify the output of every paid
+  call or reconstruction against independent
+  reference results outside timing.
+* I expect at least 10% saved on both
+  median clocks on one Python group at
+  the longest job, and no such gain on
+  stack. Require savings in each rotation
+  too. To credit planning separately require
+  2% on both over the earlier-only plan.
+  To recommend learning when code is available
+  require at least 5% over exact prefix reuse
+  on both and no regression across rotations.
+  Account for refusals separately on any
+  failure. No claim about an unknown workload,
+  original solver accuracy or unbounded length.
+  Prefix `d28pw`. 2026-12-30 Pacific.
