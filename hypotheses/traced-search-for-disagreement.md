@@ -65,3 +65,70 @@ inputs. Here neither is available.
   No tune, dev or test. Evidence in
   `checkpoints/learning-value-20261221/`,
   prefix `d28px`. 2026-12-30 Pacific.
+
+## The next ordinary candidate offers more room to improve
+
+![Wins, losses and proposal cost at the smaller budget](../reports/learning-value-20261221/search-for-disagreement.png)
+
+**Drop the fresh search.** At 10k, asking for
+disagreement on any edit adds just 0.19 points
+[−0.05, 0.48] of opportunity over filtering
+ordinary answers. Even choosing perfectly
+between the first answer and this challenge
+could add only 1.85 points overall. The next
+ordinary program could add 2.14 points
+[1.51, 2.85] for much less work. It is the only
+alternative here reaching the opportunity targets
+at 10k. These are ceilings on selection.
+
+| At 10k | Always switch | Repair | Repair at 4+ | Spoil | Best of pair | Attempts |
+|---|---:|---:|---:|---:|---:|---:|
+| Keep first | 63.47% | 0% | 0% | 0% | 63.47% | 100% |
+| Next ordinary | 59.28% | 2.14% | 1.26% | 6.33% | 65.61% | 138.69% |
+| Filter on one | 57.96% | 1.22% | 0.98% | 6.72% | 64.69% | 272.57% |
+| Filter on any | 52.70% | 1.66% | 1.54% | 12.42% | 65.12% | 256.65% |
+| Search on one | 54.55% | 1.41% | 0.98% | 10.33% | 64.88% | 293.10% |
+| Search on any | 48.03% | 1.85% | 1.54% | 17.29% | 65.32% | 269.92% |
+
+* Each switch uses the earliest eligible
+  alternative and defaults to keeping the first
+  if none qualifies. Repair and spoil are shares
+  of all requests in the column's population.
+  The first program gives a usable probe on
+  74.28% of all requests. Search on any edit
+  adds correct proposals missing from the
+  whole ordinary menu on 0.24% of requests.
+  Against one edit it adds 0.44 points
+  [0.05, 0.84]. Paired 95% intervals resample
+  generating sources.
+* At 50k first fit solves 69.02%. With the
+  next ordinary program the ceiling is 71.36%,
+  against 70.87% filtering on any edit and
+  71.21% searching on any. The latter advantage
+  is 0.34 points [0.05, 0.67]. On 4+ the
+  opportunity is 1.26, 1.83 and 1.97 points
+  respectively. A different prediction is a
+  weak target by itself. [An actual failure](traced-asking-for-feedback.md#searching-with-the-failed-check-repairs-more-programs)
+  gives a reason to prefer that difference.
+* Attempts are relative to first fit. Include
+  continued or fresh search through the first
+  eligible program or exhaustion. The research
+  run materialized longer menus for all controls.
+  Even these prefix costs exclude probe generation,
+  checking and any learned choice. [Earlier
+  reranking](traced-behavioural-evidence.md#a-larger-first-search-wins-at-lower-cost)
+  lost to a longer first search.
+
+Registration `1f390a84`. Reproduced every
+ordinary menu and original first program,
+checked the modified solver with no extra
+columns, froze all proposals and replayed edits,
+shown fits and grades independently. See
+`checkpoints/learning-value-20261221/` for
+`d28px-frozen.json`, `d28px-results.json`,
+`launch/d28pxgrid.py`, `launch/d28pxcore.py`
+and `launch/d28pxscore.py`. The terminal
+watcher exited early. The bounded worker
+completed and the final manifest passed
+verification. Training sources only.
+2026-12-30 Pacific.

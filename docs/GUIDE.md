@@ -2956,6 +2956,7 @@ for a historical replay.
 | [Using the first failure during search](../hypotheses/traced-asking-for-feedback.md#searching-with-the-failed-check-repairs-more-programs) | `d28pv-results.json`, `d28pv-frozen.json` | `d28pvcore.py`, `d28pvgrid.py`, `d28pvscore.py` |
 | [Diagnosing a change through callers](../hypotheses/traced-learning-from-caller-tests.md#a-good-fixed-order-recovers-every-changed-binding) | `d28pz-frozen.json`, `d28pz-results.json` | `d28pzgrid.py`, `d28pzdecision.py`, `d28pzscore.py` |
 | [Paying for shared answers](../hypotheses/traced-planning-shared-answers.md#buying-demonstrations-separately-erases-the-savings-on-every-machine) | `d28pw-frozen.json`, `d28pw-reference.json`, `d28pw-results.json` | `d28pwgrid.py`, `d28pwcell.py`, `d28pwserve.py`, `d28pwscore.py` |
+| [Searching for disagreement](../hypotheses/traced-search-for-disagreement.md#the-next-ordinary-candidate-offers-more-room-to-improve) | `d28px-frozen.json`, `d28px-results.json` | `d28pxgrid.py`, `d28pxcore.py`, `d28pxscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
