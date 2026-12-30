@@ -1046,3 +1046,77 @@ See `launch/d28bpgrid.py`, `launch/d28bmentry.py`,
 `d28bp-results.json` and `d28bp.log` in
 `checkpoints/learning-value-20261221/`.
 2026-12-29 Pacific.
+
+## Before learning a penalty from repeatable updates
+
+Which directions in feature space deserve
+more weight? The [earlier soft
+metric](#a-soft-preference-helps-new-actions-alone)
+let every solution vote for itself. Try a
+different use of [groupwise empirical
+Bayes](https://doi.org/10.1002/sim.6732).
+Estimate how much **different** requests
+agree on the first update in each direction.
+Learn the penalty from those moments before a
+single fit. Keep all features. This is a
+heuristic, since the library, priors and axes
+also depend on the same data.
+
+* In the feature eigenbasis already used by
+  [the optimizer](../experiments/price_fit.py),
+  let Q be the transformed inputs, m the priced
+  path lengths, p the smoothed action frequencies,
+  R the residual counts Y − mpᵀ and s the
+  eigenvalues of Qᵀ diag(m) Q. The squared
+  gradient with self terms removed is
+
+      A = (QᵀR)² − (Q²)ᵀR²
+
+  with elementwise squares. No source labels
+  are needed. For feature i and action a divide
+  A by (16 + sᵢ pₐ)², as for an approximate
+  first Newton step. Under a local linear model
+  the gradient response to independent unit
+  variance weights has squared norm
+  sᵢ² ‖pₐ(eₐ − p)‖². Divide that by the same
+  denominator to get an exposure. This ignores
+  the effect of dropping self terms on the
+  response, so directions dominated by one
+  request may receive too little weight.
+* Sum both quantities across actions. Use
+  their ratio as a variance estimate, adding
+  one unit of exposure at the pooled rate.
+  Bound relative variances to [0, 4], normalize
+  to mean one and mix equally with the identity.
+  Divide penalty 16 by these variances. Compare
+  stronger mixing (90% learned), keeping self
+  terms, shuffling the variances (seed 0),
+  sorting them by input eigenvalue, and scalar
+  penalties 8, 16 and 32. Also pool across
+  features to learn a penalty per action, then
+  use the geometric mean of both penalties.
+  Check the pair formula directly, transformed
+  optimization and unmodified baseline.
+* Same excluded training sources and combined
+  solver as [the two prices
+  study](traced-learning-when-to-finish.md).
+  Use 20k practice for 10k and 50k and 100k
+  practice for 200k. Freeze submissions before
+  grading. Measure log loss on excluded practice
+  paths in each training vocabulary, live solves,
+  4+, wrong answers, attempts and executions.
+  Check that the mapping folds into ordinary
+  linear weights. No extra inference.
+* Expect the feature estimate to beat the
+  ordinary fit most at 10k and reduce log loss.
+  Go to timing for at least 0.50 points gained
+  with positive paired 95% lower bound by
+  source and 4+ improvement, or at least 10%
+  fewer executions with no solve loss. Allow
+  at most 0.25 points lost elsewhere. Require
+  beating the scalar, self, sorted and shuffled
+  controls to credit the repeatability estimate.
+  Other pooling choices are exploratory. No
+  tune, dev or locked test. Prefix `d28rx`
+  in `checkpoints/learning-value-20261221/`.
+  2026-12-30 Pacific.
