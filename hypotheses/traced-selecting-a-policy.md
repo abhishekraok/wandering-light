@@ -161,3 +161,63 @@ the old ones?
   alone to test a live choice. Other comparisons
   are diagnostic. No timing, dev or locked test.
   Prefix `d28nl`. 2026-12-30 Pacific.
+
+## Correction likelihood predicts a lesson better than its use
+
+![Gating the update from the practice log](../reports/learning-value-20261221/knowing-where-corrections-help.png)
+
+**Skip this choice.** From examples alone a
+ridge fit predicted which practice requests
+yielded a correction at **79.91% AUC** on new
+sources. That is the chance it ranks a corrected
+request above an uncorrected one, splitting
+ties. Choosing updated prices on above-average
+scores solved 77.55%. Applying the update
+everywhere solved 77.59%.
+
+| Diverse retries, policy used | Choose update | Wins kept | Losses kept | Solved | 4+ solved | Wrong |
+|---|---:|---:|---:|---:|---:|---:|
+| Ordinary | 0.00% | 0.00% | 0.00% | 77.30% | 64.89% | 18.31% |
+| Always update | 100.00% | 100.00% | 100.00% | 77.59% | 64.33% | 17.92% |
+| Predict correction | 42.86% | 64.71% | 54.55% | 77.55% | 64.61% | 17.97% |
+| Nearby corrections | 18.31% | 29.41% | 27.27% | 77.40% | 64.61% | 18.12% |
+| Predict retry | 44.86% | 64.71% | 54.55% | 77.55% | 64.89% | 17.97% |
+| Shuffle labels | 49.78% | 52.94% | 63.64% | 77.40% | 64.47% | 18.27% |
+| Opposite rule | 57.14% | 35.29% | 45.45% | 77.35% | 64.61% | 18.27% |
+| Random, expected | 42.86% | 42.86% | 42.86% | 77.43% | 64.65% | 18.15% |
+| Perfect choice from grades | 0.97% | 100.00% | 0.00% | 78.13% | 65.45% | 17.34% |
+
+* The update added successes on 0.83% of
+  requests and lost them on 0.54%. Wins and
+  losses kept measure use within these groups.
+  Perfect choice also avoids a wrong answer
+  where both policies fail. Versus ordinary,
+  predicting corrections gained 0.24 points
+  [−0.15, +0.64] and changed 4+ by −0.28
+  [−0.99, +0.41]. It gained 0.12 [−0.14,
+  +0.38] over random selection and 0.00
+  [−0.29, +0.30] over predicting retries alone.
+  Differences use unrounded rates. Intervals
+  pair generating sources at 95%.
+* Predicting whether practice would even try
+  again gave 80.87% AUC on **corrections**.
+  Nearby corrections gave 67.44%, shuffled
+  labels 49.78%. With uniform retries, the
+  ridge predictor had 76.29% AUC and selected
+  43.01% of updates. It kept 56.25% of wins
+  and 75.00% of losses. Solve rates were
+  77.30% with this choice, 77.50% always
+  updating and 78.08% with perfect choice.
+* Rechecked fits, membership, grade audits,
+  answers and repeat labels across folds.
+  Chose from displayed examples. Held-out
+  practice labels only scored the predictions.
+  This replay used 200k throughout. The updated
+  model [exceeds the spending limit at 200k](traced-teaching-with-fewer-examples.md#a-retry-pays-for-more-lessons-but-misses-on-long-programs).
+  No timing, dev or locked test.
+* Registered in `e55ff858`. See
+  `checkpoints/learning-value-20261221/` for
+  `d28nl-results.json`, `d28nl.log`,
+  `d28ni-frozen.json`, `d28ni-results.json`,
+  `launch/d28nlgrid.py`, `launch/d28nicheck.py`
+  and `launch/d28nipilot.py`. 2026-12-30 Pacific.
