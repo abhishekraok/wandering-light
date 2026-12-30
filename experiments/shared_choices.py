@@ -9,7 +9,7 @@ a singleton is sound, but some globally impossible choices can remain.
 
 from collections import defaultdict
 from dataclasses import dataclass
-from itertools import product
+from itertools import combinations, product
 from math import prod
 
 
@@ -33,10 +33,11 @@ def _reachable(edges, root):
 
 @dataclass(eq=False)
 class _Caller:
-    """A packed set of alternatives. Each result ID belongs to just one site."""
+    """A packed set of alternatives. Each ID denotes one value on a fixed set of sites."""
 
     names: tuple
     edges: list
+    wired: bool = True
 
     def project(self, menus):
         counts = {0: 1}  # Literal arguments need no decisions.
@@ -56,6 +57,41 @@ class _Caller:
         for _, site, fn, _ in _reachable(viable, root):
             options[site].add(fn)
         return options, counts[root]
+
+
+class _Chart:
+    """A result gets a shared ID for all ways to compute it on the same sites."""
+
+    def __init__(self, choices, limit):
+        self.choices = choices
+        self.limit = limit
+        self.attempts = self.last = 0
+        self.edges = []
+
+    def apply(self, site, name, inputs, results):
+        for args in product(*inputs):
+            children = tuple(
+                values[arg] for values, arg in zip(inputs, args, strict=True)
+            )
+            for fn in self.choices.options(name):
+                if self.limit is not None and self.attempts >= self.limit:
+                    raise TimeoutError("candidate execution limit reached")
+                self.attempts += 1
+                value = fn(*args)
+                if value is NotImplemented:
+                    continue
+                if value not in results:
+                    self.last += 1
+                    results[value] = self.last
+                self.edges.append((results[value], site, fn, children))
+
+    def accept(self, names, results, answer, *, wired):
+        if answer not in results:
+            raise ValueError("no choices give this answer")
+        live = list(_reachable(self.edges, results[answer]))
+        live.reverse()
+        self.choices._learn(_Caller(tuple(names), live, wired))
+        return self.attempts
 
 
 class Choices:
@@ -87,44 +123,59 @@ class Choices:
         Raise ValueError on a detected contradiction and TimeoutError if the
         next execution would exceed the limit. On failure nothing is learned.
         """
+        chart = _Chart(self, limit)
         names = []
-        edges = []
-        attempts = last = 0
 
         def run(term):
-            nonlocal last, attempts
             if not isinstance(term, Call):
                 return {term: 0}
             inputs = [run(child) for child in term.args]
             site = len(names)
             names.append(term.name)
             results = {}
-            for args in product(*inputs):
-                children = tuple(
-                    values[arg] for values, arg in zip(inputs, args, strict=True)
-                )
-                for fn in self.options(term.name):
-                    if limit is not None and attempts >= limit:
-                        raise TimeoutError("candidate execution limit reached")
-                    attempts += 1
-                    value = fn(*args)
-                    if value is NotImplemented:
-                        continue
-                    if value not in results:
-                        last += 1
-                        results[value] = last
-                    edges.append((results[value], site, fn, children))
+            chart.apply(site, term.name, inputs, results)
             return results
 
         if not isinstance(call, Call):
             raise TypeError("expected a Call")
         results = run(call)
-        if answer not in results:
-            raise ValueError("no choices give this answer")
-        live = list(_reachable(edges, results[answer]))
-        live.reverse()
-        self._learn(_Caller(tuple(names), live))
-        return attempts
+        return chart.accept(names, results, answer, wired=True)
+
+    def observe_profile(
+        self, calls, inputs, answer, *, limit: int | None = None
+    ) -> int:
+        """Learn from unordered (name, arity) pairs and an external answer.
+
+        A possible tree uses each listed call once. Any leaf can read any
+        supplied input, repeatedly or not at all. Each candidate must accept
+        its name's arity. Return NotImplemented for invalid argument values.
+        As with observe(), return attempts and commit only on success.
+
+        Use short profiles. Even with a limit on candidate executions, the
+        number of possible partitions of the calls grows exponentially.
+        """
+        calls = tuple(calls)
+        if not calls or any(type(n) is not int or n < 0 for _, n in calls):
+            raise ValueError("expected calls with nonnegative integer arities")
+        chart = _Chart(self, limit)
+        results = {(): dict.fromkeys(inputs, 0)}
+        sites = tuple(range(len(calls)))
+        for size in range(1, len(calls) + 1):
+            for subset in combinations(sites, size):
+                here = results[subset] = {}
+                for root in subset:
+                    name, arity = calls[root]
+                    others = [s for s in subset if s != root]
+                    # Each other call belongs to exactly one argument subtree.
+                    for split in product(range(arity), repeat=len(others)):
+                        parts = [[] for _ in range(arity)]
+                        for s, side in zip(others, split, strict=True):
+                            parts[side].append(s)
+                        children = [results[tuple(part)] for part in parts]
+                        chart.apply(root, name, children, here)
+
+        names = [name for name, _ in calls]
+        return chart.accept(names, results[sites], answer, wired=False)
 
     def _learn(self, new):
         # Stage the changes so even a contradiction in an earlier caller is atomic.
@@ -147,10 +198,12 @@ class Choices:
                     pending.update(self._uses.get(name, ()))
                     if name in new.names:
                         pending.add(new)
-            # For a deterministic tree each assignment has at most one derivation.
-            # If all combinations work, every future subset also works.
-            if not changed and count == prod(len(menus[n]) for n in caller.names):
-                forget.add(caller)
+            # On a fixed tree each assignment has at most one derivation.
+            # A profile can have several wirings for the very same assignment.
+            if not changed:
+                combinations = prod(len(menus[n]) for n in caller.names)
+                if combinations == 1 or (caller.wired and count == combinations):
+                    forget.add(caller)
 
         self._menus = menus
         for name in new.names:

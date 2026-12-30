@@ -1766,6 +1766,51 @@ Propagation can leave alternatives that cannot
 all coexist, especially for repeated names.
 [How forgetting works](../hypotheses/traced-learning-shared-choices.md#forget-callers-that-admit-all-remaining-choices).
 
+#### Learn from unordered call profiles
+
+Use [`Choices.observe_profile`](../experiments/shared_choices.py)
+when a demonstration records which functions
+ran but omits how the program connected
+them. Pass one `(name, arity)` per call,
+including repeats. Run this example from
+the `wandering-light` root.
+
+```bash
+uv run python - <<'PY'
+from experiments.shared_choices import Choices
+
+def up(x):
+    return x + 1
+
+def down(x):
+    return x - 1
+
+learner = Choices({"a": [up, down], "b": [up, down]})
+learner.observe_profile([("a", 1), ("b", 1)], [5], 5)
+assert not learner.resolved()
+
+learner.observe_profile([("a", 1), ("a", 1)], [5], 7)
+assert learner.resolved() == {"a": up, "b": down}
+PY
+```
+
+The first example requires opposite shifts
+in either order. The second requires two
+increments. This identifies both functions.
+The learner does not have to know which ran
+first.
+
+Use short profiles. Each possible tree uses
+every call exactly once, with any external
+input readable repeatedly. Each observation
+can have its own tree. Every candidate for a
+name needs to accept the stated arity. The
+same rules for `NotImplemented`, `limit` and
+consistency apply here. The limit counts
+candidate executions. Assigning calls to
+subtrees can itself take exponential work.
+See [what transfers from call counts](../hypotheses/traced-learning-from-call-counts.md).
+
 #### Resume the traced learning experiments
 
 The [future work list](STATUS.md#future-work) links the predictions

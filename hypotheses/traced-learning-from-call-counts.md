@@ -176,3 +176,25 @@ without reconstructing any practice programs?
   whether it can induce a library by
   inferring the wiring as well. Prefix
   `d28jq`. 2026-12-29 Pacific.
+
+## Learning from profiles in Python
+
+The [runnable example](../docs/GUIDE.md#learn-from-unordered-call-profiles)
+uses the [same choices interface](../experiments/shared_choices.py)
+as the earlier learner. A result can now have
+many producers. Different wirings of a fixed
+assignment can explain the same answer, so
+a count of derivations equal to the number
+of assignments can hide excluded combinations.
+Keep the profile until all its names are known.
+This does not change forgetting for a given tree.
+
+[Tests](../tests/test_shared_choices.py)
+compare the learner with independent enumeration
+of trees and assignments, including reuse of
+inputs, repeated names, a supplied tree resolving
+an earlier ambiguous profile, and a cap reached
+before completion. This small Python implementation
+takes arities. The native measurements above also
+use types to skip applications and compare results.
+2026-12-29 Pacific.

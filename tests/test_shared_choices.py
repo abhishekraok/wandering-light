@@ -1,5 +1,5 @@
 from itertools import product
-from operator import and_, neg, pos, xor
+from operator import add, and_, mul, neg, pos, sub, xor
 
 import pytest
 
@@ -137,3 +137,72 @@ def test_new_caller_resolves_old_choices_without_any_direct_observations():
     model.observe(Call("right", Call("shared", 4)), 6)
     assert model.resolved() == {"shared": down, "left": double, "right": double}
     assert not any(model._uses.values())
+
+
+def test_profile_needs_an_old_constraint_even_with_as_many_trees_as_assignments():
+    model = Choices({"a": [up, down], "b": [up, down]})
+    # Four possible assignments, four derivations, but only two distinct
+    # assignments supported. Either call could produce the final answer.
+    model.observe_profile([("a", 1), ("b", 1)], [5], 5)
+    assert not model.resolved()
+    model.observe(Call("a", 3), 4)
+    assert model.resolved() == {"a": up, "b": down}
+    assert not any(model._uses.values())
+
+
+def test_profile_handles_constructed_literals_repeated_names_and_repeated_reads():
+    model = Choices({"c": [yes, no], "op": [and_, xor]})
+    model.observe_profile([("c", 0), ("op", 2), ("c", 0)], [], True)
+    # Either implementation could work under the repeated-name relaxation.
+    assert not model.resolved()
+    model.observe_profile([("c", 0)], [], True)
+    assert model.resolved() == {"c": yes, "op": and_}
+
+    model = Choices({"combine": [add, mul, sub]})
+    assert model.observe_profile([("combine", 2)], [3, 5, 3], 9) == 12
+    assert model.resolved() == {"combine": mul}
+
+
+def test_profile_budget_and_failed_applications_are_atomic():
+    def first(x):
+        return x[0] if x else NotImplemented
+
+    model = Choices({"read": [first, len]})
+    with pytest.raises(TimeoutError):
+        model.observe_profile([("read", 1)], [()], 0, limit=1)
+    with pytest.raises(ValueError):
+        model.observe_profile([("read", 1)], [()], 1)
+    assert model.options("read") == {first, len}
+    assert model.observe_profile([("read", 1)], [()], 0, limit=2) == 2
+    assert model.resolved() == {"read": len}
+    for malformed in ([], [("read", -1)], [("read", 1.5)]):
+        with pytest.raises(ValueError):
+            model.observe_profile(malformed, [()], 0)
+
+
+def test_profiles_keep_every_assignment_that_explains_some_wiring():
+    # An independent enumeration of the two possible unary orders and
+    # every way to place the binary call. All supplied inputs can be reused.
+    def answers(f, g, h, xs):
+        for x, y in product(xs, repeat=2):
+            for u, v in [(f, g), (g, f)]:
+                yield h(u(v(x)), y)
+                yield h(x, u(v(y)))
+                yield h(u(x), v(y))
+                yield u(h(v(x), y))
+                yield u(h(x, v(y)))
+                yield u(v(h(x, y)))
+
+    options = {"f": [up, down, neg], "g": [abs, up, down], "h": [sub, mul]}
+    model = Choices(options)
+    possible = list(product(*options.values()))
+    profile = [("f", 1), ("g", 1), ("h", 2)]
+    for xs in [(0, 1), (-3,), (3, 4), (-7,), (2,)]:
+        answer = down(sub(abs(xs[0]), xs[-1]))
+        model.observe_profile(profile, xs, answer)
+        possible = [p for p in possible if answer in answers(*p, xs)]
+        assert possible
+        for j, name in enumerate(options):
+            assert {p[j] for p in possible} <= model.options(name)
+        profile.reverse()
+    assert model.resolved()
