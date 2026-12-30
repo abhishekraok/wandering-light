@@ -968,3 +968,68 @@ but did not isolate this effect.
   This intervention measures equal attempt
   limits only. No dev, tune or locked test.
   Prefix `d28pb`. 2026-12-30 Pacific.
+
+## Earlier inventions change which lessons survive
+
+![Discovery and expression effects on later search](../reports/learning-value-20261221/learning-from-an-earlier-library.png)
+
+**The temporary vocabulary helped the
+student find answers. The overall transfer
+gain is uncertain.** On unfinished practice
+requests, enabling the earlier functions
+raised solves from 21.55% to 26.80%. On
+new sources the next solver gained 0.56
+points [−0.08, +1.22]. The lower bound
+missed the registered test. There was one
+interesting result for longer programs.
+
+| Change to lessons, with prices fixed in the student | Solved | 4+ | Wrong |
+|---|---:|---:|---:|
+| No earlier calls | 76.60% | 62.22% | 18.61% |
+| Substitute answers on shared successes | 76.74% | 63.34% | 18.51% |
+| Change which requests supplied an answer | 77.16% | 63.13% | 17.92% |
+| Both | 77.16% | 63.69% | 17.85% |
+
+* Averaging the effect of each change over
+  the settings of the other, changing which
+  requests taught the learner gave +0.49
+  points [−0.04, +1.03] overall and +0.63
+  [−0.56, +1.86] at 4+. Substituting
+  expressions gave +0.07 [−0.28, +0.43]
+  overall and **+0.84 [+0.14, +1.61] at 4+**.
+  With the original requests the expression
+  effect was +0.15 overall and +1.12 on 4+.
+  With the new ones it was 0.00 and +0.56.
+  Discovery gave +0.56 and +0.91 with the old
+  expressions, +0.41 and +0.35 with the new.
+  Paired 95% intervals use generating sources.
+  The 4+ result is a subgroup finding. Check
+  it again before drawing a general conclusion.
+* Of unfinished requests, 8.75% became solves
+  and 3.50% were lost. Every new success used
+  an earlier function. Of shared successes,
+  31.63% had different normalized trees and
+  95.16% of those changes involved a learned
+  call. Disabling calls cost 6.95% more
+  student executions. No time comparison.
+* With both changes 17.01% of the final
+  functions had new typed patterns relative
+  to the first library. Only 1.77% of correct
+  answers visibly used a function missing
+  from **both** the first library and the
+  one rebuilt without calls. This inspects
+  the recorded actions, which can hide work
+  inside an inferred question or formula.
+  The intervention also changes the prices
+  learned by the final model.
+* Verified the common prices, expanded
+  solutions, grades, disjoint sources and
+  reproduction of [the rebuild](traced-sampling-deep-practice.md#rebuilding-after-a-short-student-search-preserves-more-of-the-solve-rate).
+  Scores average 100k and 200k on training.
+  Dev and test closed. Registration `26ef3fbf`.
+  In `checkpoints/learning-value-20261221/` see
+  `d28pb-fits.json`, `d28pb-deployed.json`,
+  `d28pb-results.json`, `d28pb.log`,
+  `d28pbscore.log`, `launch/d28pbgrid.py`,
+  `launch/d28pbcell.sh`, `launch/d28pbscore.py`
+  and `launch/d28oyfix.py`. 2026-12-30 Pacific.
