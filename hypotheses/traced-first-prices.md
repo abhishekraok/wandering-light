@@ -1756,3 +1756,57 @@ calls **as parts of its own past solutions**?
   and a permutation of handles within type.
   No timing or live search yet. No dev or
   locked test. Prefix `d28nr`. 2026-12-30 Pacific.
+
+## Call contexts account for most of the gain
+
+![What joint training changes](../reports/learning-value-20261221/which-scores-change-when-learning.png)
+
+**Learning when to call a new function
+mattered more than learning its overall
+frequency.** Replace just the conditional
+weights on new calls. Relative to the
+[averaged estimates](#useful-functions-but-little-benefit-from-the-predicted-prices),
+solved rose **0.88 points** [+0.32, +1.45],
+4+ rose 1.62 [+0.43, +2.89] and wrong fell
+0.80 [−1.39, −0.25]. The frequency-only
+prediction failed.
+
+| Replacements from the joint fit | Solved | 4+ solved | Wrong | Attempts | Executions |
+|---|---:|---:|---:|---:|---:|
+| None | 76.11% | 62.01% | 18.97% | reference | reference |
+| New frequencies | 76.42% | 62.08% | 18.70% | −0.36% | −2.24% |
+| New contexts | 76.98% | 63.62% | 18.17% | −1.40% | −2.31% |
+| Old calls | 75.86% | 60.96% | 19.24% | +3.19% | +6.15% |
+| Both new terms | 77.08% | **64.26%** | 18.12% | −0.14% | −4.90% |
+| Frequencies and old calls | 76.62% | 61.80% | 18.41% | +2.13% | +2.06% |
+| Contexts and old calls | **77.16%** | 63.41% | **18.00%** | +0.32% | +0.67% |
+| All terms | 76.89% | 63.83% | 18.19% | +1.13% | −2.61% |
+
+* Average contribution over every order
+  of adding replacements, in solve points
+  with paired 95% intervals by source.
+  Contexts +0.71 [+0.22, +1.20], frequencies
+  +0.16 [−0.14, +0.46], old calls −0.09
+  [−0.63, +0.46]. At 4+ the contributions
+  were +1.99 [+0.94, +3.14], +0.41
+  [−0.16, +0.98] and −0.57 [−1.68, +0.49].
+  Effects depend on what else changed.
+* Frequencies alone retained 40.63% of the
+  overall gain and 3.85% at 4+. Contexts
+  alone retained 112.50% and 88.46%. The
+  lead of contexts alone over all terms
+  was just 0.10 points [−0.60, +0.80].
+  This diagnoses which numbers the learner
+  needs. All replacements still come from
+  a joint fit, so it has yet to save training.
+* Averaged the 100k and 200k limits, kept
+  the same call order throughout, checked
+  common normalization and prices, reproduced
+  the starting rows and independently regraded.
+  The provider's original order gained 0.05
+  points [0.00, +0.15] over the final row.
+  No timing, dev or locked test. Registration
+  `f73e72c0`. In `checkpoints/learning-value-20261221/`
+  see `d28nq-results.json`, `d28nq.log`,
+  `launch/d28nqgrid.py` and `launch/d28nogrid.py`.
+  2026-12-30 Pacific.
