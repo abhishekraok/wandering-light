@@ -1953,3 +1953,83 @@ for `d28nt.log`, `d28ntdiag.log`,
 `launch/d28ntcore.py`, `launch/d28ntgrid.py`,
 `launch/d28ntdiag.py`, `launch/d28ntwhy.py`
 and `launch/d28ntfuel.py`. 2026-12-30 Pacific.
+
+## Random old inputs beat the diversity rule
+
+![Matching functions using past calls](../reports/learning-value-20261221/which-past-inputs-to-ask-about.png)
+
+**The planned rule missed.** Favoring inputs
+that had elicited many different answers left
+95.78% of rewrites correct after a challenge.
+Random old inputs reached 98.01% and recovered
+more calls. Eight rounds on random old inputs
+alone passed the screen by just 0.06 points on
+rewrite reliability. Check sensitivity to the draw.
+
+| Match and challenge | Local queries | External queries | Call recall | Correct on rewrite | Future reach |
+|---|---:|---:|---:|---:|---:|
+| Earlier table with challenge | 927.60% | 5.64% | 87.71% | 99.73% | 79.52% |
+| Diverse, four rounds alone | 11.85% | 5.68% | 84.70% | 91.24% | 80.00% |
+| With challenge | 11.85% | 6.97% | 85.54% | 95.78% | 80.00% |
+| Frequent, four and check | 12.70% | 7.10% | 85.18% | 95.88% | 78.80% |
+| Random panel, four and check | 24.60% | 8.15% | 83.61% | 94.99% | 76.87% |
+| Random history, four and check | 14.62% | 6.62% | 87.35% | 98.01% | 79.52% |
+| Random history, eight alone | **15.00%** | **9.68%** | **87.11%** | **99.06%** | **79.40%** |
+| With challenge | 15.00% | 10.69% | 87.71% | 99.73% | 79.40% |
+
+* Local and external queries are relative to
+  a complete external panel. Reconstructing
+  history from the saved solutions cost another
+  240.44% in base operations. A running solver
+  could log these values. No time or memory
+  saving is established here. With eight random
+  history rounds without a challenge, reliability
+  ranged from 97.41% to 100% by pairing.
+* Call recall and future reach use the
+  [same definitions](#recognizing-a-function-in-an-independent-search-history).
+  At four rounds with a challenge, the fraction
+  of all receiver solutions successfully
+  rewritten was 25.24% for diversity, 25.07%
+  for frequency and 25.66% for random history.
+  The two-round methods with a challenge left
+  89.61% to 92.21% of changes correct.
+* Registered in `2a5643d3`. Applied the
+  [fuel check](#a-previously-successful-expression-can-exceed-a-single-calls-allowance)
+  in `ea9840f4`. Verified the earlier records,
+  historical calls, new calls and independent
+  grades. No dev or locked test. In
+  `checkpoints/learning-value-20261221/` see
+  `d28nt-results.json`, `d28ntpast.log`,
+  `launch/d28ntpast.py`, `launch/d28ntpastgrid.py`
+  and `launch/d28nrgrid.py`. 2026-12-30 Pacific.
+
+## Before repeating the random history test
+
+* Repeat [eight rounds on historical inputs](#random-old-inputs-beat-the-diversity-rule)
+  with seed offsets 1000, 2000, 3000 and 4000
+  on all pairings. Show the original separately.
+  Measure the same local, external, recall,
+  reliability and future reach statistics.
+  Rerun the original choices and independent
+  grades as a control.
+* A simpler alternative to long matching is
+  to test the **proposed use** more thoroughly.
+  After four random history rounds challenge
+  each first binding on up to three distinct
+  further historical inputs to that template.
+  Prefer distinct observed answers, in order
+  of occurrence. Share the results on repeated
+  queries. Compare to using the first three
+  and to a single check. Remove a binding on
+  any failure. Never choose using hidden data.
+* Expect eight rounds alone to fall below
+  99% reliability on at least one new draw
+  and multiple challenges to pass. Retain
+  the same criteria in aggregate over fresh
+  draws, also require at least 98% reliability
+  for each draw pooled over pairings. Report
+  the worst pairing. Prefer a qualifying
+  procedure that takes fewer total calls.
+  This is still a test of matching and the
+  resulting training labels. No dev or locked
+  test. Prefix `d28nu`. 2026-12-30 Pacific.

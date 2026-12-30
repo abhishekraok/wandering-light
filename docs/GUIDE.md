@@ -2767,6 +2767,7 @@ for a historical replay.
 | [Switching between workloads](../hypotheses/traced-learning-changes-of-state.md#the-changing-workload-needs-closer-timing-pairs) | `d28np-results.json` | `d28npcell.py`, `d28npgrid.py` |
 | [Learning when to use a new function](../hypotheses/traced-first-prices.md#call-contexts-account-for-most-of-the-gain) | `d28nq-results.json` | `d28nqgrid.py` |
 | [Independent learners recognizing calls](../hypotheses/traced-first-prices.md#recognizing-a-function-in-an-independent-search-history) | `d28nr-results.json` | `d28nrcore.py`, `d28nrgrid.py` |
+| [Asking about earlier inputs](../hypotheses/traced-first-prices.md#random-old-inputs-beat-the-diversity-rule) | `d28nt-results.json` | `d28ntpast.py`, `d28ntpastgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
