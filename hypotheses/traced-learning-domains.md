@@ -163,3 +163,112 @@ empty list again with a partner that has worked.
   excluded sources. No dev or locked test.
   Prefix `d28lv` in the same directory.
   2026-12-30 Pacific.
+
+## Additional probes catch fewer valid inputs but still flag answers
+
+![Learning when a call will fail](../reports/learning-value-20261221/learning-when-a-call-will-fail.png)
+
+**Keep the checks out of live search.**
+On a fresh synthetic panel, changing one
+argument of a successful call reduced the
+share of valid calls flagged by mistake
+from 0.655% to 0.174%. Random partners did
+nearly as well at 0.189%. The revised
+conditions still flagged calls inside 0.785%
+of the answers during actual practice.
+
+| Probe strategy before practice | Failures caught | Valid calls flagged | Fraction of flags correct |
+|---|---:|---:|---:|
+| Original panel | 81.628% | 0.655% | 98.438% |
+| Additional random partners | 75.989% | 0.189% | 99.510% |
+| Change one argument | 75.876% | 0.174% | 99.548% |
+
+* Both extensions used 365.09% of the initial
+  probe calls. Including learned functions
+  brought this to 421.15%. On that larger
+  menu the same synthetic test flagged
+  0.403%, 0.116% and 0.106% of successful
+  calls respectively. Calls repeated in
+  discovery count against that allowance.
+* The risk in real programs can go up.
+  The initial panel flagged calls in 0.336%
+  of practice answers when considering
+  every pair. The two extensions flagged
+  0.785% each. For example, the maximum of
+  a nonempty list is present in that list.
+  Trying a large number with arbitrary lists
+  can make finding it by `index-of` look
+  impossible. Probes could introduce new
+  restrictions for previously untested
+  magnitudes as well as revoke earlier ones.
+
+| Change one argument | Executions flagged | Fuel flagged | Retained values flagged | Answers affected |
+|---|---:|---:|---:|---:|
+| Practice, first pair | 2.029% | 1.985% | 0.101% | 0.056% |
+| Practice, any pair | 4.411% | 11.523% | 0.555% | 0.785% |
+| After learning, first pair | 1.182% | 1.814% | 0.100% | 0.000% |
+| After learning, any pair | 2.329% | 6.530% | 0.194% | 0.376% |
+
+* Forward executions count actual misses in
+  the call cache. Fuel includes delayed
+  evaluations. Answers count recorded
+  computation trees with at least one call
+  inside them. A flagged tree might still
+  have another solution. The estimate ignores
+  later calls repopulating the cache. The
+  observer suppressed nothing and established
+  no clock saving.
+* Reproduced ordinary practice at 69.80%
+  and training tune at 74.91%, including
+  programs and work. The new counters balanced
+  and the grades passed independent replay.
+  No dev or locked test.
+* Registration `5d64609d`. Under
+  `checkpoints/learning-value-20261221/` see
+  `d28lv-results.json`, `d28lv-practice-panel.json`,
+  `d28lv-deploy-panel.json`, `d28lv.log`,
+  `launch/d28lvprobe.py`, `launch/d28lvguard.hpp`,
+  `launch/d28lvcreate.py`, `launch/d28lventry.py`
+  and `launch/d28lvgrid.py`. 2026-12-30 Pacific.
+
+## Before asking the solver itself to refute a rule
+
+**What if actual programs can supply the
+examples missing from independent probes?**
+Attribution on the frozen practice records
+found that every answer newly flagged by
+the extra probes used `index-of`. Only that
+operation added a restriction. Test general
+ways to find such mistakes without an
+exception for any operation.
+
+* Learn on the first 10% of the non-tune
+  training sources in a seeded permutation
+  (seed 910951). Keep a bit per condition
+  on each argument position, recording
+  whether any successful value had it and
+  whether any failure did. Observe actual
+  forward calls, including intermediate
+  calls in unsuccessful programs. No use
+  of whether a program solves the question.
+  Evaluate on remaining sources, never using
+  their successes for fitting. No tune,
+  dev or locked test.
+* Compare revoking any restrictions refuted
+  on these calls, learning from actual
+  failures alone without probes, and allowing
+  additional probes only to remove restrictions
+  from the initial panel. Include the original
+  expanded rule on the same sources. Use the
+  same 100k selective practice with probed
+  return types. Check for changes in answers,
+  attempts, VM work and grades. Count the cost
+  of the first requests as free of any saving.
+* Expect correcting the expanded rule from
+  actual calls to stop flagging winners. Require
+  flagged fuel or executions of at least 10%
+  of the entire practice job and below 0.1%
+  of retained results for a live follow-up.
+  A failure would favor using the solver's
+  examples for a different decision. Prefix
+  `d28mc`. 2026-12-30 Pacific.
