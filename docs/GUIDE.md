@@ -2835,6 +2835,7 @@ for a historical replay.
 | [Switching fits for selected calls](../hypotheses/traced-roles-across-examples.md#changing-shared-training-explains-the-single-input-loss) | `d28of-results.json` | `d28ofgrid.py`, `d28ofentry.py`, `d28ofcell.sh` |
 | [Balancing each timing position](../hypotheses/traced-learning-changes-of-state.md#learning-on-requests-paid-by-375-of-demand) | `d28og-results.json` | `d28oggrid.py`, `d28odcell.py` |
 | [Computing only requested values](../hypotheses/traced-learning-changes-of-state.md#the-caller-and-the-learner-need-different-answers) | `d28ok-results.json` | `d28okgrid.py`, `d28okcore.py` |
+| [Pricing each possible next action](../hypotheses/traced-learning-from-possible-answers.md#targeting-exploration-by-the-hypothetical-update-did-not-help) | `d28oj-results.json` | `d28ojfix.py`, `d28ojcore.py`, `d28ojentry.py`, `d28ojcell.sh` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

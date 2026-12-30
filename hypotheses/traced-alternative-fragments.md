@@ -111,3 +111,54 @@ the selection experiment. A failed directory setup wrote
 no results before the repeat. See
 `launch/{alternate-sw.sh,editwide.py,edits-more-src/}`,
 `sw-oracle.{log,json}` and `sw{t,0,1,2}.graded.jsonl`.
+
+## Before growing or shrinking a plausible solution
+
+Replacing an operation leaves the shape and
+input dependencies of a computation nearly
+fixed. A spurious solution can be missing an
+operation entirely. Measure how much a local
+search around the first plausible solution
+can recover before training a judge.
+
+* Start from the [reproduced original](traced-learning-from-possible-answers.md#targeting-exploration-by-the-hypothetical-update-did-not-help)
+  at 100k, each deployment on training sources
+  excluded from its own practice. Keep every
+  request in the denominator. Preserve blanks
+  and answers outside the ordinary expression
+  language such as special indexed and affine
+  answers. Verify expansion against the
+  original submitted program.
+* At any node including an input or the root,
+  insert a unary operation above that node, or
+  a binary operation with an extra read of
+  any input in either position. Also delete
+  a call by keeping one child. Compare with
+  swapping a call or read for one with the same
+  arity, as above. Deduplicate expanded programs.
+  For each family try up to 4096 edits in
+  increasing change in predicted price and
+  retain the first 64 fits. Check exposure
+  after 32 and 256 attempts too. A change in
+  price counts every inserted and removed
+  action, including reads. No tuning on dev.
+* Generate on shown examples alone, using
+  the [wider screening allowance](#resolving-the-screening-discrepancy).
+  Freeze candidate lists before revealing
+  grades. Check that every screened original
+  and every retained candidate fits the
+  shown examples, then grade independently,
+  including fuel. Report the chance of a
+  possible repair and of breaking a correct
+  answer on all requests, 4+ and by family.
+  Neither figure measures actual choice.
+* Predict that growth can reach at least
+  one additional percentage point beyond
+  replacement. Study selection if the union
+  can repair at least 3 points with 2 points
+  at 4+, or 2 points within 256 attempts per
+  family with less than 10% of all requests
+  at risk. Otherwise keep the first program
+  and document where the limit lies. Prefix
+  `d28on`. No dev or locked test.
+  2026-12-30 Pacific.
