@@ -2374,6 +2374,7 @@ for a historical replay.
 | [Python transfer of input tests](../hypotheses/traced-discovering-signatures.md#python-exposes-more-working-inputs-than-declarations) | `d28kz-frozen.json`, `d28kz-results.json` | `d28kzgrid.py`, `d28kyplan.py` |
 | [Old code on new types](../hypotheses/traced-discovering-signatures.md#old-code-on-new-types-shortens-verified-programs) | `d28la-results.json`, `d28la1-paths.json`, `d28la2-paths.json` | `d28lafix.py`, `d28kzgrid.py` |
 | [Live search with new uses](../hypotheses/traced-discovering-signatures.md#shorter-demonstrations-did-not-improve-search) | `d28lb-results.json` | `d28lbgrid.py`, `d28lbcell.py` |
+| [Delays with verification](../hypotheses/traced-delaying-families-of-calls.md#early-verification-and-delayed-execution-save-different-work) | `d28lc-bills.json`, `d28lc-results.json` | `d28lcgrid.py`, `d28lcpractice.py`, `d28lccreate.py`, `d28lcdefer.hpp`, `d28lcentry.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

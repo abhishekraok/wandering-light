@@ -444,3 +444,55 @@ final answers at the original cost.
   including some nearby limits. This is a test
   of cost and complementarity. No dev or locked
   test. Prefix `d28lc`. 2026-12-29 Pacific.
+
+## Early verification and delayed execution save different work
+
+![Complementary savings during practice](../reports/learning-value-20261221/verifying-before-delayed-work.png)
+
+**Combining the methods saved 23.74% CPU
+and 17.40% elapsed in training.** At fixed
+total cost the solve gain against the original
+was 0.58 points [0.00, +1.20]. Its lower
+bound was exactly zero. Keep this version
+off dev. At 4+ it gained 1.26 points
+[+0.14, +2.51]. Wrong answers also rose
+0.73 points [+0.10, +1.38].
+
+| Practice | Deploy | Solved | 4+ | Wrong | Total CPU | Total elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| Ordinary | 100k | 75.74% | 61.52% | 17.29% | base | base |
+| Check | 100k | 75.50% | 61.10% | 17.44% | −8.15% | −7.16% |
+| Both | 100k | 75.50% | 61.10% | 17.44% | −14.92% | −11.51% |
+| Check | 125k | 75.74% | 61.66% | 17.73% | −4.11% | −3.42% |
+| Both | 175k | 76.33% | 62.78% | 18.02% | −3.17% | −1.48% |
+| Both | 200k | 76.42% | 62.92% | 18.07% | +0.86% | +1.99% |
+
+* The check alone bought 125k. Adding delayed
+  execution bought 175k, gaining 0.58 points
+  [+0.29, +0.93] over checking alone with no
+  displaced correct answers. At 175k total CPU
+  savings ranged from 2.28% to 3.86%, elapsed
+  from 0.12% to 2.26%. Both median and strict
+  limits were the same. The 200k result is
+  outside the budget. No adjustment for earlier
+  use of the same training sources.
+* Including probes, delays saved 13.46%
+  CPU and 8.30% elapsed during training beyond
+  verifying early. They avoided 10.69% of the
+  remaining VM executions. Both methods solved
+  70.04% during practice against 69.80% for
+  ordinary practice. Their early proposals,
+  labels, final programs, charged attempts,
+  learned functions and prices matched. No
+  observed type error on checked calls.
+* Timed at 100k separately. Charged the same
+  fresh deployment to the identical models
+  above 100k. Regraded independently. Intervals
+  are paired by generating program. Registration
+  `351c0883`. See `d28lc-bills.json`,
+  `d28lc-results.json`, `d28lc.log`,
+  `launch/d28lcgrid.py`, `launch/d28lcpractice.py`,
+  `launch/d28lccreate.py`, `launch/d28lcdefer.hpp`,
+  `launch/d28lcentry.py`, `launch/d28lccell.sh`,
+  `launch/nativez.py` and `launch/d28ksprobe.py`.
+  2026-12-29 Pacific.

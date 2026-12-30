@@ -80,3 +80,61 @@ shows that the machine itself can teach a transformation.
 See `launch/{selfprice.py,reconstruct-op.sh,reconstruct-op-extend.sh,prior-traced-oq.sh,opproof.py}`,
 `op/train.json`, `op/paths.jsonl`, `op/cross-*.json`, `op/*.npz`
 and `oq{10,50}-proof.json`.
+
+## Before basing exploration on the cost of producing a change
+
+**How much prior knowledge does learning from
+search require?** [Pricing by measured work](traced-learning-while-practising.md#learning-the-cost-buys-more-search-with-an-uncertain-solve-gain)
+started from expert prices and observed costs
+on real problems. [The small synthetic panel](traced-delaying-families-of-calls.md#probing-before-practice-makes-the-first-search-cheaper)
+already tests the functions before the first
+request. Measure what they do and how much
+work they use at the same time. Use that
+experience to set the initial prices from
+scratch. This borrows the preference for
+cheap computation from the [Speed Prior](https://people.idsia.ch/~juergen/speedprior.html).
+Here it is a local prior over calls in a fixed
+vocabulary. No universal prediction claim.
+
+* Try each operation on the same synthetic
+  panel. Count interpreter steps on all
+  calls including failures. Estimate the
+  fraction returning a valid result distinct
+  from both arguments with one observation
+  of smoothing on either side. Nullary calls
+  produce a change on any success. Set mass
+  proportional to this fraction divided by
+  mean steps, floored at one step. Normalize,
+  round negative twice the natural log and
+  clip as in the learner. No names, goals or
+  reference paths as inputs to the formula.
+  Input signatures, operation order, reads,
+  commutativity and backward rules stay fixed.
+* Compare inverse work alone, change alone,
+  expanded code length alone (inverse), uniform,
+  expert, and a within-signature shuffle of
+  the joint prices with seed 9079. Measure
+  how well predictions transfer to a fresh
+  panel and check all probe responses against
+  the unmodified evaluator. Run ordinary
+  100k practice with selective verification.
+  Fit PCG and 96 reusable functions on verified
+  solutions. Deploy at 100k on training tune
+  with a uniform fallback for every method.
+  Check parity against the earlier expert
+  control. Include probes and all learning
+  costs, exclude builds and independent replay.
+  Single timing per cell as a screen.
+* Expect the joint rule to improve practice
+  over uniform by at least two points while
+  using less CPU, and to keep later solves
+  within one point of the expert. Try the
+  joint rule or work alone on excluded sources
+  if it meets both predictions, beats shuffled
+  prices in practice and loses at most one
+  point to expert on later 4+ questions.
+  Require comparison with the simpler length
+  and work priors at covered cost before
+  attributing any benefit to recognizing
+  productive calls. No dev or locked test.
+  Prefix `d28ld`. 2026-12-29 Pacific.
