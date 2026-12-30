@@ -2034,6 +2034,7 @@ for a historical replay.
 | [When two inputs can share an answer](../hypotheses/traced-learning-cache-keys.md#earlier-answers-let-different-inputs-share-more-work) | `d28hx-frozen.json`, `d28hx-results.json` | `d28hxplan.py`, `d28hxgrid.py` |
 | [Checking proposed cache keys](../hypotheses/traced-learning-cache-keys.md#checking-a-learned-key-can-cost-more-than-it-saves) | `d28hy-results.json`, `d28hy-diagnostic.json` | `d28hygrid.py`, `d28hypool.py`, `d28hydetail.py` |
 | [Predicting the work after a cache hit](../hypotheses/traced-learning-cache-keys.md#a-learned-difference-predicts-the-remaining-work) | `d28hz-results.json`, `d28hz-witness.json` | `d28hzgrid.py`, `d28hzfit.py`, `d28hzwitness.py` |
+| [Availability of learned keys in search](../hypotheses/traced-learning-cache-keys.md#few-learned-keys-arrive-in-time-to-help-search) | `d28ia-results.json` | `d28iafix.py`, `d28iabuild.py`, `d28iafixed.hpp` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

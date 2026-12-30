@@ -343,3 +343,52 @@ opportunity before investing in safety.
   be addressed. This optimistic screen ignores
   training, lookup and storage. No dev or test.
   Seed 894171, `d28ia`. 2026-12-29 Pacific.
+
+## Few learned keys arrive in time to help search
+
+![Opportunity for learned caching inside search](../reports/learning-value-20261221/keys-in-search.png)
+
+**Keep ordinary search.** The best optimistic
+estimate was 2.91% of fuel in hits with both
+the answer and the cost correct. Checking
+simple cases improved accuracy substantially,
+but 99.910% is still too low and only 2.50%
+of fuel remained available.
+
+| Search and validation | Target fuel | Key ready | Reusable fuel | Correct hits |
+|---|---:|---:|---:|---:|
+| 100k random | 19.41% | 7.42% | 2.89% | 90.685% |
+| 100k with simple inputs | 17.08% | 5.93% | 2.49% | 99.910% |
+| Also allow keys obtained later | 17.08% | 5.93% | 2.50% | 99.910% |
+| 25k with simple inputs | 19.45% | 6.72% | 2.08% | 99.989% |
+
+* Measure against all fuel on transition misses.
+  The target column counts every invocation
+  of a function with a learned rule. The key
+  must be available by the time of reuse.
+  Reusable fuel requires a prior matching key
+  and both predictions correct. Hit precision
+  tests values alone. With random checks and
+  later keys, 90.711% of values were correct
+  at 100k. Learned functions accounted for
+  only 0.98% of total fuel in hits at 100k with
+  the simple checks, even including errors.
+* Every call still ran. The trace checked
+  opportunities with free lookup, discovery,
+  storage and validation and no propagated
+  mistakes. Timing such a cache is unwarranted.
+  All submissions, grades, work counters and
+  per-request fuel totals matched the original
+  trace. Independent grading reproduced 74.91%
+  at 100k and 73.54% at 25k on training tune.
+* The first script stopped before deployment
+  because it assumed every rule would again
+  choose the difference model. With the
+  original vocabulary included, 4.62% of rules
+  passing simple checks needed the fixed model.
+  Implemented both before running search.
+* Registration `77603fd8`. See `d28ia-frozen.json`,
+  `d28ia-results.json`, `d28ia.log`,
+  `launch/d28iafix.py`, `launch/d28iabuild.py`,
+  `launch/d28iafixed.hpp`, `launch/d28iaentry.py`
+  and `launch/d28iacell.sh`. 2026-12-29 Pacific.
