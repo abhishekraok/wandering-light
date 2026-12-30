@@ -2776,6 +2776,7 @@ for a historical replay.
 | [Preferring even use across searches](../hypotheses/traced-first-prices.md#favoring-even-demand-across-searches-did-not-help) | `d28ny-results.json` | `d28nycheck.py` |
 | [Changing the alphabet](../hypotheses/traced-learning-changes-of-state.md#all-pairs-pass-on-a-range-where-longer-requests-fail) | `d28nz-results.json` | `d28nzgrid.py`, `d28nzcore.py` |
 | [Mixing short and long checks](../hypotheses/traced-learning-changes-of-state.md#a-short-test-and-a-long-reversal-caught-the-false-updates) | `d28ob-results.json` | `d28obgrid.py`, `d28obcore.py` |
+| [Fresh splits](../hypotheses/traced-first-prices.md#the-split-bonus-behaves-like-independent-noise) | `d28oa-results.json` | `d28oagrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

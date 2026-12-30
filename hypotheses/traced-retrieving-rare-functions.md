@@ -216,3 +216,52 @@ being scored. No dev or locked test. See
 `launch/{tail-folds-to.sh,pay-for-tail-to.sh,tocheck.py,tailrun.py,taildict.py}`,
 `to10-read.json`, `to50-read.json`, `audit-to*.json`
 and `launch/plot-retrieval-cost.py`. 2026-12-26 Pacific.
+
+## Before testing whether a single demonstration paid for its place
+
+A [bonus in library selection](traced-first-prices.md#the-split-bonus-behaves-like-independent-noise)
+gave almost a fifth of the library to
+patterns from just one verified request.
+Unlike the [earlier lookup](#the-small-menu-loses-its-advantage-when-we-pay-for-it)
+every request now sees the same vocabulary.
+Did a single demonstration buy a useful
+new operation, or mostly change how other
+calls were learned?
+
+* Reuse that 100k practice, 96 slots and
+  PCG with the same stopping rule and solver
+  at 100k and 200k on excluded sources.
+  Reproduce the deterministic bonus and
+  pooled controls. Remove definitions
+  supported by just one request from the
+  bonus menu at deployment only. Keep all
+  remaining prices identical including the
+  original normalization. Also remove these
+  definitions before compression and fit.
+  In that case compare leaving the slots
+  empty, restoring those calls at fixed
+  price 13 or filling from the next repeated
+  patterns in the bonus ranking and refitting.
+* Add the single-demonstration functions
+  to the pooled menu and refit at the wider
+  capacity. As a capacity control add the
+  same number of next-ranked pooled patterns
+  with repeated use. Check eligibility and
+  training counts, menu sizes, assignments,
+  prices and grade independently. Track gains
+  and losses against removing at deployment.
+  Look for the new call in longer solutions
+  with at least one more non-copy operation.
+* Expect little marginal solve gain from
+  these rare calls at fixed prices. Credit
+  executing one-shot functions only for a
+  positive lower 95% source-paired bound
+  against removing them at deployment. For
+  timing require at least half a point gain
+  with a positive lower bound over pooled
+  selection and the corresponding repeated
+  control, higher 4+, at most half a point
+  more wrong and at most 5% more executions.
+  Pair budgets within source. No dev or
+  locked test. Prefix `d28oe`.
+  2026-12-30 Pacific.

@@ -2331,3 +2331,51 @@ of rare long functions substantially.
   and budgets within source. Give each seed
   separately too. No dev, timing or locked
   test here. Prefix `d28oa`. 2026-12-30 Pacific.
+
+## The split bonus behaves like independent noise
+
+![Which part of the uneven selection matters](../reports/learning-value-20261221/credit-for-one-future-use.png)
+
+**There is no clear benefit from splitting
+whole histories.** On fresh draws the solve
+rate led independent noise by just 0.02 points
+[−0.28, +0.32]. Counting one extra use for
+each pattern raised solves by 0.49 points
+[−0.14, +1.10] over pooling and lost 0.35
+[−1.64, +0.97] on 4+. Keep pooling.
+
+| Choice | Solved | 4+ solved | Wrong | Shortening of practice | VM calls |
+|---|---:|---:|---:|---:|---:|
+| Pool | 76.94% | 63.97% | 18.14% | 15.99% | reference |
+| Add one use | 77.42% | 63.62% | 17.78% | 16.10% | −0.20% |
+| Prefer uneven use | 77.22% | 64.03% | 18.03% | 15.55% | −0.51% |
+| Independent draws | 77.20% | 63.96% | 18.05% | 15.83% | −0.23% |
+
+* Solves on fresh whole-request splits were
+  77.64%, 77.11%, 77.06% and 77.06%.
+  With independent hypergeometric draws for
+  each pattern they were 77.28%, 77.03%,
+  77.30% and 77.18%. The estimates exclude
+  [the initial surprise](#favoring-even-demand-across-searches-did-not-help).
+  Paired by generating source with draws
+  and budgets averaged within request. The
+  new difference from pooling is +0.28 points
+  [−0.28, +0.84] for whole-request splits.
+* With a deterministic bonus, 19.44% of
+  selected definitions occurred in just
+  one practice request. Such functions
+  appeared in 1.52% of correct answers at
+  100k and 1.45% at 200k, averaging folds
+  equally. The total probability of any
+  visible learned call among successes fell
+  from 40.16% to 36.35% at 100k. All these
+  calls still compete with the original
+  operations. Check their actual contribution
+  [by removing them](traced-retrieving-rare-functions.md#before-testing-whether-a-single-demonstration-paid-for-its-place).
+* Reconstructed the ordinary control, checked
+  prices, training memberships and grades.
+  No timing, dev or test. Registration
+  `02a5c220`. In `checkpoints/learning-value-20261221/`
+  see `d28oa-results.json`, `d28oa.log`,
+  `d28oa-cells.log` and `launch/d28oagrid.py`.
+  2026-12-30 Pacific.
