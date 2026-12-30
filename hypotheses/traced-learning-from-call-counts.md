@@ -274,3 +274,105 @@ process.
   Retain names when available. Hiding information
   is an experiment about learning. No dev or
   locked test. Prefix `d28jr`. 2026-12-29 Pacific.
+
+## Longer fixed search nearly closes the gap
+
+![Charging the full cost of learning from profiles](../reports/learning-value-20261221/call-profiles-at-covered-cost.png)
+
+**No clear solve advantage after paying for
+practice.** At 100k, the profile learner
+solved 73.84%. The least measured fixed
+limit covering its full costs was 650k,
+which solved 73.70%. The paired difference
+was +0.15 points [−1.11, 1.41]. On 4+,
+57.58% versus 58.01%, it trailed. Both
+missed the target.
+
+* The learner used 19.57% less CPU and
+  5.39% less elapsed than fixed 650k.
+  It also gave fewer incorrect submissions,
+  19.14% versus 20.12%. At 500k fixed solved
+  73.06% and gave 20.02% incorrect answers.
+  Against that limit the learner saved
+  2.40% CPU but used 13.55% more elapsed.
+  We cannot claim cost coverage there.
+* Repeated fresh practice, extraction,
+  inference, fitting and deployment, with
+  the order rotated against the first fixed
+  comparison. The later limits were run
+  after that sweep. Used medians of summed
+  bills across excluded sources. Froze the
+  limit on clocks, then analyzed scores
+  with 95% intervals paired by source.
+  Reproduced all submissions and verified
+  grades independently.
+* The initial comparison stopped on a
+  difference in the bytes of serialized
+  profiles. Their decoded contents and JSON
+  matched. Continued checking the records
+  directly, the surviving choices, weights
+  and complete decisions. Registration
+  `91a7b9e7`. See `d28jr-bills.json`,
+  `d28jr-results.json`, `launch/d28jrgrid.py`,
+  `launch/d28jrrepeat.py`, `launch/d28jrteach.py`,
+  `launch/d28jrscore.py`, `d28jr.log`,
+  `d28jrrepeat.log`, `d28jrscore.log`
+  and the `audit-d28jr` records in the
+  same directory. 2026-12-29 Pacific.
+
+## Before inventing functions without knowing the connections
+
+A profile tells the learner that a program
+used operations A and B, but not whether
+it applied B to the result of A. Can the
+learner still discover a reusable composition?
+This is different from recognizing that
+the library already contains A and B.
+
+### Reconstruct a compatible program
+
+* Keep the frozen dictionaries and unordered
+  profiles from the [price comparison](#ambiguous-calls-teach-useful-search-prices).
+  Use the same subset chart again, now with
+  all visible pairs at once. Keep every legal
+  input read, including repeated reads. The
+  new pass can choose a different tree but
+  must use all recorded calls. Allow 1k
+  candidate applications per program, also
+  check 10k. Incomplete search supplies no
+  wiring.
+* First use only profiles with every name
+  resolved. Separately allow ambiguous names
+  to participate with all their surviving
+  choices. Decode the least expensive
+  expression by length of the emitted code,
+  including stack access, with lexical ties
+  by action name and input position. Reject
+  inconsistent choices of a repeated name.
+  If the program fails direct replay against
+  the visible examples it cannot teach a
+  function. Compare a rule that accepts only
+  unambiguous trees, collapsing exchange of
+  commutative operands and permutations of
+  identical calls. Check the decoder by
+  independent enumeration on small trees.
+* Freeze all inferred programs before
+  comparing to the original paths. Count
+  recovery with and without commutativity.
+  Check how often wrong connections change
+  held-out answers, after all decisions,
+  without feeding any result back to the
+  learner. Induce the usual 96 functions
+  from these reconstructions and measure
+  what share of the original functions and
+  their uses we get back, matching by
+  definition. A different correct wiring
+  could still be valuable.
+* Expect at least 80% equivalent trees at
+  1k with known calls, and 75% of functions
+  recovered by definition. If either holds,
+  try teaching a solver the new vocabulary,
+  giving unresolved programs a voice through
+  their original operation counts. Same
+  training exclusions. No dev or locked test.
+  Prefix `d28js`. 2026-12-29 Pacific.
