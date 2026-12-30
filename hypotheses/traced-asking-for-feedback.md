@@ -829,3 +829,84 @@ inputs or replies are available in deployment.
   No communication or timing comparison to
   deployments, no tune, dev or locked test.
   Prefix `d28pp`. 2026-12-30 Pacific.
+
+## Two bits leave little room for better selection
+
+![Feedback at different search limits](../reports/learning-value-20261221/two-bits-for-program-search.png)
+
+**Use a simple disagreement question for now.**
+At 10k the first executable behavior solved
+63.66% of new training requests. Two planned
+bits raised that to 67.51%, recovering 87.78%
+of the possible repairs. This missed the 90%
+prediction. Only 0.54 points [+0.24, +0.91]
+remained available from **any** selection among
+those proposals. Increasing forward search to
+50k with the same feedback allowance gained
+6.58 [+5.53, +7.68]. The costs differ.
+
+| Feedback | 2k | 10k | 50k |
+|---|---:|---:|---:|
+| First proposal | 55.92% | 63.47% | 69.02% |
+| First executable on panel | 56.02% | 63.66% | 69.26% |
+| One bit separating the leaders | 58.50% | 66.88% | 73.02% |
+| Two verdicts on whole programs | 58.79% | 67.27% | 73.75% |
+| Two bits separating leaders | 58.89% | 67.41% | 73.94% |
+| Two bits balancing survivors | 58.89% | 67.46% | 73.94% |
+| Two planned bits | **58.99%** | **67.51%** | **74.09%** |
+| Three planned bits | 59.04% | 67.75% | 74.43% |
+| Two outputs separating leaders | 59.08% | 67.95% | 74.72% |
+| Correct program available | 59.13% | 68.05% | 74.82% |
+
+* At 10k planning gained 0.24 points
+  [+0.05, +0.48] over verifying in order,
+  0.10 [0.00, +0.25] over always separating
+  the top two, and 0.05 [−0.15, +0.25] over
+  balance. None met both conditions. Planning
+  used 27.59% of the allowance for replies
+  versus 20.26% in order. Asking for a whole
+  value on the separating input twice recovered
+  97.78% of the possible repairs. The trained
+  solver with no extra replies at 50k already
+  exceeded the two-bit score at 10k by 1.75
+  points [+0.35, +3.14] when allowed to reject
+  execution failures on the same inputs.
+* **The distinction between ranks and answers
+  matters.** Repeatedly separating the top two
+  guarantees that the first b+1 behaviors
+  survive as possible answers with b replies.
+  Each child inherits at most b of them.
+  Induction gives the claim, with one output
+  at depth zero. Planning maximizes the vector
+  of individually recoverable behaviors in
+  order. The two children cover disjoint sets,
+  so maximizing each independently suffices.
+  It can only identify the first four with two
+  tests when some first question divides them
+  evenly. At 10k this was possible on 86.58%
+  of menus with enough alternatives. Still,
+  the observed two-bit score equaled the
+  share with a correct answer in the top
+  four. An equality of rates alone does not
+  prove that the sets coincide.
+* The first search driver compared actions
+  in tuple and list form. Normalized the
+  representation and ran again. Verified
+  every first answer, path expansion, full
+  grade and hypothetical response to each
+  planned tree. Checked small menus against
+  exhaustive enumeration. On 10.38% at 10k
+  search reached the proposal count limit.
+  Source-paired 95% intervals. A simulated
+  interaction on **excluded training sources**
+  with unlabelled panel inputs and replies
+  available only in this exercise. No timing,
+  later transfer, dev or test claim.
+* Registered `7ab2a19d`. Under
+  `checkpoints/learning-value-20261221/` see
+  `d28pp-frozen.json`, `d28pp-results.json`,
+  `d28pp-0-menu.pkl`, `d28pp-0-graded.json`,
+  `d28pp.log`, `d28ppfix.log`, `d28ppscore.log`,
+  `launch/d28ppgrid.py`, `launch/d28ppfix.py`,
+  `launch/d28ppscore.py`, `launch/d28pptree.py`
+  and `launch/d28pmgrid.py`. 2026-12-30 Pacific.

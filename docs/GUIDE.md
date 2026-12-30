@@ -2948,6 +2948,7 @@ for a historical replay.
 | [Discarding rejected behavior](../hypotheses/traced-asking-for-feedback.md#a-wrong-verdict-can-rule-out-many-programs-at-once) | `d28pm-results.json`, `d28pm-menu-0.json` | `d28pmgrid.py`, `d28pmcore.py` |
 | [Teaching a corrected answer](../hypotheses/traced-asking-for-feedback.md#correcting-the-current-answer-does-not-guarantee-better-lessons) | `d28pn-fits.json`, `d28pn-results.json` | `d28pngrid.py` |
 | [Checking new symbols together](../hypotheses/traced-merging-updates.md#an-update-can-preserve-an-error-no-new-pair-reveals) | `d28po-frozen.json`, `d28po-results.json` | `d28pogrid.py`, `d28poscore.py` |
+| [Planning binary questions](../hypotheses/traced-asking-for-feedback.md#two-bits-leave-little-room-for-better-selection) | `d28pp-frozen.json`, `d28pp-results.json` | `d28ppfix.py`, `d28ppscore.py`, `d28pptree.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
