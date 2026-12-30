@@ -440,3 +440,117 @@ have some support.
   stable guess against the new keys and
   repeat the old case for parity. No dev
   or test. Prefix `d28sv`, 2026-12-30 Pacific.
+
+## One revision works on new lessons at a quarter of the matching work
+
+![Identifying shared choices on new draws](../reports/learning-value-20261221/one-revision-on-new-lessons.png)
+
+**Use a plain vote and revise once** for
+the next comparison. At 10k applications
+per multi-operation lesson it recovered
+92.00% of whole programs from new sources
+vs 88.11% for votes alone, up 3.89 points
+[3.05, 4.80]. This keeps 97.82% of the
+94.04% recovery of the full weighted method
+while charging 25.07% of the applications.
+Including simple lessons too, it recovered
+93.39% vs 90.62%, up 2.77 [2.09, 3.53]
+with 25.13% of the full matching work.
+
+* At 100k the weighted update improved
+  multi-operation recovery from 89.26% to
+  94.04%, up 4.78 [3.85, 5.79]. Gains ranged
+  from 4.36 to 5.64 points across draws. With
+  all lessons the gain was 2.88 [2.19, 3.66].
+  At 10k the unweighted update came within
+  0.04 points of weighted on multi-operation
+  lessons and led by 0.15 with all lessons.
+  At 2k even weighted revision fell to
+  84.18% on multi-operation lessons.
+* **Tie order matters.** At 10k randomly
+  ordering tied choices reduced 92.00% to
+  88.29% and 93.39% to 89.22%. The weighted
+  update still improved over its own randomly
+  ordered starting point by 3.69 points
+  [2.98, 4.44] on multi-operation lessons.
+  The update does not rely entirely on a
+  fortunate ordering. Absolute performance
+  does depend on it.
+* With the weighted 10k update, 58.17% of
+  remaining call errors had no usable
+  lesson. Even perfect matching cannot cover
+  names absent from the stream, 1.03% of
+  test calls. Recovering these requires a
+  new source of information.
+* Checked the original draw's packed graphs,
+  earlier assignments and grades. Repeated
+  with new examples and anonymous IDs. Counted
+  all applications through each limit, including
+  failed and abandoned matches. Averaged within
+  request before source-paired 95% intervals.
+  This measures application counts, excluding
+  the vote computation and without any timing
+  claim. Registration `faf7f87d`. 2026-12-30
+  Pacific.
+
+See `checkpoints/learning-value-20261221/` for
+`d28sv-key.json`, `d28sv-frozen.json`,
+`d28sv-results.json`, `d28sv.log`,
+`d28svlearn.log`, `d28svscore.log`, and under
+`launch/` see `d28svteach.py`, `d28svlearn.py`
+and `d28svscore.py`.
+
+## Before running only replacements for difficult callers
+
+Can a crude guess also change the cost of
+the next computation? The expensive step so
+far first finds **every** combination of
+implementations that gives a caller's answer.
+Changing one name needs far fewer combinations.
+
+* Use the same fresh draws, source exclusions,
+  training panels and tie rules. Start with
+  plain votes from matches finished at 2k,
+  taking the first candidate of the supplied
+  argument types for a name seen but never
+  matched. Keep every unobserved name unknown.
+  For the completed matches use the previous
+  bit operations. A fully explored contradiction
+  cannot supply evidence.
+* For every abandoned match **run only the
+  proposed replacements**. Freeze the guesses
+  before running them. Try every implementation
+  of one name, changing all its occurrences and
+  leaving every other name fixed. Save a call's
+  result for reuse within the same lesson for
+  identical implementation and arguments. Count
+  all candidate executions including failures.
+  Use at most 10k extra per such lesson and no
+  votes from unfinished work. Add the support
+  to the votes for the same replacements on
+  completed lessons. Keep the initial guess on
+  a tie, then prefer its vote counts and the
+  common ordering. Revise once simultaneously.
+* Compare spending 10k or 100k per lesson
+  without this reuse of guesses. Include
+  keeping the initial guess for unsupported
+  functions, revising on completed graphs
+  alone, starting at 10k, and going straight
+  to substitutions from the first candidate
+  without any pilot. Check randomized tie
+  order at 2k and without a pilot. Record
+  new agreements, broken agreements and the
+  share of successes coming from previously
+  unmatched calls. Compare replacement votes
+  to independently matched packed graphs
+  wherever both are available.
+* Seek at least the 10k revision's recovery
+  on both panels with under 70% of its
+  applications and a gain over substitutions
+  without a pilot. Also check the difference
+  from the 100k result. If the predicted
+  advantage survives, time complete learning
+  in fresh processes, charging the pilot, all
+  substitutions, graph processing and voting
+  before a speed claim. No new sources, dev
+  or test. Prefix `d28sw`, 2026-12-30 Pacific.

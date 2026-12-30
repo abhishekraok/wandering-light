@@ -430,6 +430,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Learning from unreliable callers](../hypotheses/learning-from-unreliable-callers.md#other-callers-prevent-a-mistaken-commitment-from-spreading) Soft evidence recovered 89.84% of whole programs using noisy multi-call lessons vs 82.75% with hard commitments and 89.22% counting supporters.
 * [Comparing guesses at equal coverage](../hypotheses/learning-from-unreliable-callers.md#a-simple-vote-recovers-more-when-every-program-needs-a-guess) At 90% program coverage the soft rule reached 97.15% vs 95.80% for weighted votes. With every guess required, the votes recovered more.
 * [Reconsidering one function at a time](../hypotheses/learning-from-unreliable-callers.md#reconsidering-one-function-at-a-time-repairs-most-clear-mistakes) Fixing all other guesses improved whole program recovery from 90.34% to 94.14% with fresh tests on multi-operation lessons.
+* [Checking each guess on new lessons](../hypotheses/learning-from-unreliable-callers.md#one-revision-works-on-new-lessons-at-a-quarter-of-the-matching-work) At 25.07% of full matching applications, revising plain votes once recovered 92.00% vs 88.11% on multi-operation lessons. Ties depend on the menu.
 
 </details>
 
