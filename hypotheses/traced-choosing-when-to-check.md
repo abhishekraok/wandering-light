@@ -62,3 +62,65 @@ after seeing a candidate.
   timing a learned policy. No dev or test.
   Evidence under `checkpoints/learning-value-20261221/`,
   prefix `d28qd`. 2026-12-30 Pacific.
+
+## A useful forecast still makes search slower
+
+![Paired replay of whether to look for an early exit](../reports/learning-value-20261221/decide-whether-to-check.png)
+
+**Keep checking whenever search reaches the
+checkpoint.** The learned rule discarded 24.40%
+of check opportunities. It kept 94.57% of the
+correct early returns. Missing the rest proved
+expensive, with CPU up 5.22% and elapsed up
+5.04% before paying for the forecast. Checking
+or waiting changed success on only 0.15% of
+requests. Even perfect selection could raise
+77.30% to just 77.35%.
+
+| Selection rule at 200k | Checks taken | Correct exits kept | Solved | Solved at 4+ | Wrong | Attempts | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Check whenever reached | 100% | 100% | 77.30% | 64.89% | 18.31% | 100% | 100% | 100% |
+| Predict success | 75.60% | 94.57% | 77.30% | 64.89% | 18.31% | 102.80% | 105.22% | 105.04% |
+| Predict any offer | 76.92% | 94.57% | 77.30% | 64.89% | 18.31% | 101.77% | 104.81% | 104.67% |
+| Train on all requests | 76.13% | 94.57% | 77.30% | 64.89% | 18.31% | 103.02% | 105.03% | 104.85% |
+| Short request first | 68.97% | 78.26% | 77.35% | 65.03% | 18.31% | 106.66% | 108.65% | 108.59% |
+| Random at matched rate | 75.60% | 75.18% | 77.29% | 64.88% | 18.34% | 106.50% | 105.72% | 105.63% |
+| Always wait | 0% | 0% | 77.25% | 64.89% | 18.41% | 126.31% | 122.56% | 122.23% |
+
+* Opportunities are requests where the early
+  check spent attempts, 18.36% of all requests.
+  The existing stopping rule actually returned
+  a correct early program on 4.48%. Among
+  opportunities the success predictor ranked
+  a correct early candidate above an absence or
+  a wrong one 77.70% of the time with half credit
+  on ties. Request length scored 59.42%.
+  Predicting any offer instead scored 68.83%.
+* Thresholds from 70% of practice opportunities.
+  The matched random control is an expectation
+  inside each exclusion. Against it, predicting
+  success gained 0.01 points [−0.02, 0.06],
+  versus −0.05 [−0.15, 0.00] against length.
+  The perfect choice gained 0.05 [0.00, 0.15]
+  over always checking. Intervals are paired
+  95% by generating source. At 40% and 90%
+  training thresholds the main predictor
+  still solved 77.30%. Both took longer.
+* Summed search times per rotation and compared
+  medians. These are replay estimates. No new
+  fitting, grade or startup cost enters them.
+  Verified common training, learned words,
+  price arrays, model digests, repeated rows,
+  predictions and grades. A first fit attempt
+  looked for a row digest in the run summary.
+  Used the model's training digest instead.
+  An unavailable statistics import stopped
+  the first analysis. Replaced it with direct
+  pair comparisons. Neither attempt supplied
+  results.
+* Registration `f8a4e1b6`. In
+  `checkpoints/learning-value-20261221/` see
+  `d28mf-results.json`, `d28qd-frozen.json`,
+  `d28qd-results.json`, `launch/d28qdfix.py`
+  and `launch/d28qdread.py`. Training only.
+  2026-12-30 Pacific.

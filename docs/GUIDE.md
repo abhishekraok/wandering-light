@@ -2961,6 +2961,7 @@ for a historical replay.
 | [Short challenges](../hypotheses/traced-planning-shared-answers.md#short-challenges-solve-the-known-problem-and-fail-on-other-programs) | `d28qa-frozen.json`, `d28qa-results.json` | `d28qagrid.py`, `d28qascore.py` |
 | [Learning checks from old failures](../hypotheses/traced-planning-shared-answers.md#earlier-failures-teach-a-numerical-check-that-misses-text-mistakes) | `d28qb-orders.json`, `d28qb-frozen.json`, `d28qb-results.json` | `d28qbgrid.py`, `d28qbapply.py`, `d28qbscore.py` |
 | [Reserving checks for new errors](../hypotheses/traced-planning-shared-answers.md#one-learned-check-and-a-reserve-for-novel-failures-work-together-on-python) | `d28qc-orders.json`, `d28qc-frozen.json`, `d28qc-results.json` | `d28qcapply.py`, `d28qcscore.py` |
+| [Forecasting whether to check](../hypotheses/traced-choosing-when-to-check.md#a-useful-forecast-still-makes-search-slower) | `d28qd-frozen.json`, `d28qd-results.json` | `d28qdfix.py`, `d28qdread.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
