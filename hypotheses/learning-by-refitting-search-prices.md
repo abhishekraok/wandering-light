@@ -259,3 +259,49 @@ final learner alone here.
   results. Require beating the permuted control
   to credit types. No dev or test. Prefix
   `d28ro`. 2026-12-30 Pacific.
+
+## The logistic fit still works well on stack programs
+
+![Grouped forecasts and live outcomes](../reports/learning-value-20261221/forecast-groups-on-stack.png)
+
+**Keep the logistic learner.** Its forecasts
+improved even within a set of calls taking the
+same arguments. Running totals alone lost
+0.19, 0.44 and 0.10 solve points at 10k, 50k
+and 200k. At 4+ the losses were 1.26, 0.84
+and 1.26 points. All these solve intervals
+include zero. Executions increased by 2.94%,
+5.25% and 8.83%.
+
+| Prediction on earlier verified paths | 20k practice | 100k practice |
+|---|---:|---:|
+| Log loss reduction over running totals | 5.88% [4.86%, 6.87%] | 6.09% [5.08%, 7.08%] |
+| Share from predicting input types | 66.66% | 68.56% |
+| Share from shuffled type groups | 8.61% | 16.73% |
+| Share from predicting argument count | 9.26% | 15.31% |
+| Share from shuffled count groups | 5.99% | 7.37% |
+
+* Running totals for type groups with the
+  logistic fit within them gave +0.44, +0.10
+  and −0.15 solve points. Its 10k lead over
+  random grouping was 0.63 [−0.15, +1.41].
+  The geometric mean of the two predictors
+  gave +0.58 [−0.15, +1.33], 0.00
+  [−0.68, +0.68] and +0.44 [−0.20, +1.09]
+  against logistic alone. The 4+ change for
+  the last comparison was −0.84 [−2.12, +0.43].
+  No variant qualified for timing.
+* Reproduced submissions, grades and charges
+  of the ordinary solver, confirmed both
+  independent copies of held-source practice
+  decisions from overlapping training files,
+  checked forecast decompositions and used
+  the library of the training complement for
+  all recodings. All forecasts were checked
+  after the decisions were fixed. Intervals
+  are paired 95% by source. No dev or test.
+  Registered in `30f38761`. See `d28ro-frozen.json`,
+  `d28ro-results.json`, `launch/d28rogrid.py`,
+  `launch/d28roscore.py` and
+  `launch/plot-forecast-groups-on-stack.py`.
+  2026-12-30 Pacific.
