@@ -677,3 +677,125 @@ new sources from 59.83% to **60.71%**, a gain of
   `launch/d28lnsnapshot.py`, `launch/d28lnentry.py`,
   `launch/d28lncell.sh`, `launch/d28lngrid.py`
   and `launch/d28lnverify.py`. 2026-12-30 Pacific.
+
+## Teaching a counterexample helped more than prioritizing repairs
+
+![Allocating a repair budget on new changes](../reports/learning-value-20261221/choosing-the-next-repair.png)
+
+**Give the failed program a specific example it
+missed.** On fresh changes of machine, retrying
+with counterexamples repaired **82.07%** of
+damaged programs. This gained 6.54 points
+[+2.82, +10.05] over the control with bound
+constants, 1.90 [+0.43, +3.70] over random
+additions and 3.46 [+0.53, +7.14] over a
+larger initial lesson. The same total attempt
+ceiling applied per call. The active method
+actually used 14.39% more attempts than the
+binding control. Compare live solves next.
+
+| How to learn a substitute | Repaired | Used missing calls learned | Budget used | CPU seconds | Elapsed seconds |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Single lesson | 73.41% | 64.12% | 29.67% | 2.17 | 2.34 |
+| Also bind dummy reads | 75.53% | 65.29% | 29.67% | 2.16 | 2.33 |
+| Larger initial lesson | 78.61% | 68.32% | 31.57% | 2.69 | 2.90 |
+| Add random examples | 80.17% | 69.18% | 33.53% | 2.43 | 2.62 |
+| Add counterexamples | 82.07% | 72.14% | 33.92% | 2.36 | 2.53 |
+
+| Active teacher at 10% of that allowance | Repaired | Used missing calls learned | Budget used | CPU seconds | Elapsed seconds |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Separate allowances | 68.05% | 58.64% | 53.24% | 1.61 | 1.75 |
+| Pooled in random order | 26.64% | 25.68% | 100.00% | 1.44 | 1.59 |
+| Pooled by frequency | 66.23% | 35.07% | 100.00% | 1.55 | 1.68 |
+| Pooled by remaining dependencies | 66.52% | 35.05% | 100.00% | 1.54 | 1.68 |
+
+* **Keep separate allowances at low budgets.**
+  Updating priorities was better than random
+  order by 39.88 points [+26.14, +52.35].
+  It gained only 0.29 [−0.84, +1.80] over
+  frequency, retained 81.06% of full active
+  recovery and lost 1.53 points to separate
+  allowances [−8.43, +4.42]. The latter spend
+  fewer attempts because a quick success cannot
+  fund another call. They still took slightly
+  longer on both clocks.
+* Across changes, full active recovery ranged
+  from 66.78% to 94.54%. Intervals resample
+  machines at 95%. Pooled damaged answers over
+  folds within a machine, then averaged over
+  machines. Times sum over folds before averaging.
+  They include demonstration generation, synthesis,
+  checking and rewriting. No new policy or
+  deployment included.
+* **Weak extra check.** For every method 100%
+  passed where the extra panel supplied a check,
+  but coverage for the active method was 80.87%
+  versus 80.78% for binding. Varying the seed
+  changed lists and pairings yet repeated the
+  scalar pool. Constants have only their
+  original empty input. The registered screen
+  passes on available checks. Do a better one.
+  Independently replayed transferred programs
+  and matched the earlier single-lesson rule.
+  The first report passed a filename to a reader
+  expecting a path object. Fixed the reader call
+  and checked the frozen results without refitting.
+* Registration `ef69939e`. In
+  `checkpoints/learning-value-20261221/` see
+  `d28lo-frozen.json`, `d28lo-results.json`,
+  `d28lo.log`, `d28loreport.log`, `d28loreplay.log`,
+  `launch/d28lofit.py`, `launch/d28locost.py`,
+  `launch/d28loreport.py` and
+  `launch/d28loreplay.py`. 2026-12-30 Pacific.
+
+## Before asking whether better repairs buy new solutions
+
+A replacement can be valuable in one program
+even when it fails elsewhere. Do broader checks
+reveal such failures? Does learning from them
+carry through to the next policy?
+
+* Keep all machines, seeds, folds and replacements
+  fixed from the preceding study. Before fitting
+  a new policy, compare learned operations against
+  the old ones on independent values. Add signed
+  integers of magnitude up to 24, varied lengths
+  up to 12, repeated values, nested lists, and
+  unequal and equal argument pairs. Remove any
+  already supplied input. Keep the generated
+  examples separate from policy fitting. For
+  constants report the ordinary empty-stack check
+  separately. Report both agreement on successful
+  calls and newly accepted inputs. The deployment
+  uses the same already frozen rules regardless
+  of this check.
+* Use the surviving operations and inlined
+  answers of the binding, random-addition,
+  full active and equal-share active policies.
+  Keep identical prices at initialization, PCG
+  with 96 learned functions, and forward-only
+  deployment at 100k on excluded training sources.
+  Also keep full active substitutes as named
+  calls. Compare with restarting practice at
+  100k on the smaller machine. Include the cost
+  of making the archive, generating examples,
+  migration, training, deployment and grading,
+  separately with and without the original
+  search. Regrade independently. Sum clocks over
+  folds, then average over machines. One timing
+  per cell. No individual timing establishes
+  equal spending.
+* Predict full active rewriting improves solve
+  rate relative to binding, without giving up
+  4+ or losing more than two points on the wider
+  check. Report its contrast to random additions.
+  Report 95% paired intervals over sources with
+  machines held fixed, and over machines with
+  sources fixed. Claim a general advantage only
+  with positive lower solve bounds in both.
+  If either full active version matches starting
+  over to within one point on both lower bounds
+  while saving at least 10% of each clock after
+  the change, test reinvestment with repeated
+  timings. No dev or locked test. Prefix
+  `d28lq`. 2026-12-30 Pacific.
