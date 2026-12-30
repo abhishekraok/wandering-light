@@ -156,7 +156,7 @@ dev for a frozen comparison. The locked test remains closed.
 | Solve more at a fixed cost | Start from [the combined procedure](GUIDE.md#learn-when-to-accept-an-early-answer). Learn from practice which plausible answers deserve more search. | Clear the [whole-job comparison](../hypotheses/traced-pricing-answers.md#public-commands-reproduce-the-combined-solver) against waiting and direct prediction, tracking wrong answers too. |
 | Learn from less supervision | [Disjoint totals](../hypotheses/traced-learning-from-pooled-calls.md#better-action-predictions-did-not-mean-better-solutions) kept 90.00% of the solve gain with 44.97% of the bytes. | Keep individual counts for long programs when available. Revisit compression only with a measure of which errors change the search order. |
 | Decide what to observe | Choose whether to ask about a [missing input connection](GUIDE.md#choose-a-lesson-from-current-knowledge) based on how often the learner will call the function. | Withhold later requests when making the decision. |
-| Make learned programs cheaper | [Separate extra successes from removals and new answers](../hypotheses/traced-teaching-with-fewer-examples.md#before-separating-corrections-from-discarded-lessons). | Freeze functions and stopping. Refit prices, keeping source groups paired for uncertainty. |
+| Make learned programs cheaper | [Use work left over after a wrong answer](../hypotheses/traced-teaching-with-fewer-examples.md#before-spending-only-what-the-first-answer-left-over) for a different practice exam. | Keep original solutions, functions and stopping. Test a uniform selection. Charge all retries before comparing gains. |
 | Generalize beyond the stack | Test [learned changes of state](GUIDE.md#learn-a-state-from-changes-in-an-answer) when the caller requests only some prefixes. Charge for asking the teacher. | Direct calls and a shared cache on both stack and Python. |
 
 ### Evidence by research question
@@ -190,6 +190,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Changing the practice exam](../hypotheses/traced-teaching-with-fewer-examples.md#diversity-gives-more-correct-lessons-with-no-clear-benefit-on-new-requests) raised verified practice from 70.04% to 74.72%. Tune solves fell by 0.34 points at both limits. Keep the original exam.
 * [Separating what the teacher changes](../hypotheses/traced-teaching-with-fewer-examples.md#a-different-exam-helps-prices-but-hurts-function-selection-on-tune) estimated +0.52 points from price lessons, −0.69 from functions and −0.09 from stopping. All intervals include zero.
 * [Correcting only price lessons](../hypotheses/traced-teaching-with-fewer-examples.md#correcting-failed-answers-for-prices-alone-misses-the-target) changed practice verification from 67.36% to 73.45% and tied average tune solves at 76.46%. Retrying blanks added nothing.
+* [Adding deep price lessons](../hypotheses/traced-teaching-with-fewer-examples.md#the-price-gain-comes-from-adding-lessons-and-changing-paths) improved tune from 77.15% to 78.18%. Keeping old successes mattered. This paid for both teachers.
 * [Paying once for unfamiliar calls](../hypotheses/traced-nested-languages.md#a-shared-charge-rarely-gets-shared) lowered tune solves from 77.32% to 75.26%. Only 0.93% of correct direct forward answers at ordinary prices would qualify for a discount.
 
 </details>

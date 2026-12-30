@@ -570,3 +570,96 @@ another practice rule.
   diagnostic using both exams. No timing,
   dev or locked test. Prefix `d28nf`.
   2026-12-30 Pacific.
+
+## The price gain comes from adding lessons and changing paths
+
+![Which edits to the price lessons matter](../reports/learning-value-20261221/separating-extra-successes.png)
+
+**Keep the original solutions.** Adding
+verified successes alone yielded **78.18%**
+versus 77.15% on training tune. The gain of
+1.03 points [+0.17, +2.18] used both teachers
+at full depth. Contrary to the prediction,
+removing the lessons unique to the first
+exam never gave a positive marginal gain.
+
+| Edit price lessons | Verified | Tune 100k | Tune 200k | Average | 4+ average | Wrong | VM executions |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Original | 70.04% | 76.98% | 77.32% | 77.15% | 68.58% | 17.87% | 100.00% |
+| Add | 77.11% | 77.66% | 78.69% | 78.18% | 69.47% | 16.84% | 98.41% |
+| Drop | 67.66% | 76.98% | 76.98% | 76.98% | 69.03% | 18.04% | 102.00% |
+| Change | 70.04% | 77.66% | 78.01% | 77.84% | 68.58% | 17.18% | 100.55% |
+| Add and change | 77.11% | 77.66% | 78.69% | 78.18% | 69.47% | 16.84% | 100.06% |
+| Add and drop | 74.72% | 76.98% | 78.35% | 77.66% | 69.03% | 17.53% | 97.80% |
+| Drop and change | 67.66% | 77.66% | 78.01% | 77.84% | 68.58% | 17.18% | 103.57% |
+| All edits | 74.72% | 77.32% | 78.35% | 77.84% | 69.47% | 17.35% | 99.57% |
+
+| Average contribution in points | Solved | Solved on 4+ | Wrong |
+|---|---:|---:|---:|
+| Add new successes | +0.52 [−0.40, +1.48] | +0.74 [−0.53, +2.35] | −0.43 |
+| Drop old successes | −0.26 [−0.94, +0.35] | +0.07 [−0.20, +0.46] | +0.34 |
+| Change shared paths | +0.43 [−0.03, +1.02] | +0.07 [−0.56, +0.63] | −0.43 |
+
+* Averaging the marginal effects over all
+  orders attributes 75.00% of the combined
+  solve gain to extra successes. Their effect
+  ranges from 0.00 to 1.03 points. Changing
+  paths alone gained 0.69 [−0.18, +1.88]
+  points but added 0.00 points on top of
+  extra successes. Intervals pair 95% by
+  generating source. Results depend on the
+  selected pair of teachers and train depth.
+* Verified refers to practice lessons used
+  for prices. Executions are deployment only.
+  Original functions and stopping throughout.
+  Checked both endpoints, exclusions,
+  canonical expansions, fits, early decisions
+  and grades. No timing, dev or locked test.
+  Registered in `ade09877`. See
+  `checkpoints/learning-value-20261221/`
+  for `d28nf-results.json`, `d28nf.log`,
+  `launch/d28nfgrid.py`, `launch/d28negrid.py`,
+  `launch/d28nccross.py` and `launch/d28naread.py`.
+  2026-12-30 Pacific.
+
+## Before spending only what the first answer left over
+
+**Does a short alternative search after
+a wrong answer teach a full-depth solver?**
+The [earlier retry](#correcting-failed-answers-for-prices-alone-misses-the-target)
+halved the depth of the first search. Now
+keep it at 100k, including its inventions
+and stopping decisions.
+
+* Use the same original practice run. Trigger
+  only if the final program is wrong and
+  attempts remain. Limit the retry to the
+  smaller of the remainder and 10k attempts.
+  Use the same diverse practice selection
+  and early verification. Add verified
+  corrections to the price fit in original
+  order. Cap both searches together at 100k
+  per practice request. Also try a 2k limit,
+  the full remainder and a uniform exam
+  at 10k. Use independent search on the
+  second exam and grade it on all original
+  evidence. Verify every selected request,
+  limit, grade, path, fit and stop decision.
+* Measure practice recovery of the extra
+  lessons, executions and attempts relative
+  to the original. Deploy at 100k and 200k
+  on ordinary training tune. Compare to the
+  original, and for diagnosis the full
+  add-only run. Pair by source with both
+  budgets together.
+* Predict the 10k retry keeps at least half
+  the extra successes for at most 10% more
+  practice executions. For a live cost study
+  require an average gain of at least half
+  a point in solves, no loss on 4+ overall,
+  no higher wrong rate, and no more than
+  10% extra practice executions. Prefer
+  least added work among passing rules.
+  Choose uniform on ties. No timing, dev
+  or locked test. Prefix `d28ng`.
+  2026-12-30 Pacific.
