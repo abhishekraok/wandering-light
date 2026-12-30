@@ -810,3 +810,64 @@ reconstructing the rest eat up the saving?
   similar or lower cost. Reused training
   exclusions only. Prefix `d28kf`.
   2026-12-29 Pacific.
+
+## Starting with narrow inputs improves synthesis
+
+![Discovery and synthesis at a small allowance](../reports/learning-value-20261221/narrow-lessons-for-synthesis.png)
+
+**At 5% discovery the width multiplier
+raised solves from 69.23% to 74.85%.**
+Keeping the same connections on successive
+examples, the gain was 5.62 percentage
+points [4.49, 6.78]. On 4+ it was 7.54
+points [5.59, 9.54]. Wrong answers fell
+from 20.04% to 18.41%. The narrow lessons
+saved 14.90% CPU and 11.74% elapsed
+including practice, discovery, reconstruction,
+fitting, 100k synthesis and grading.
+
+* **A small discovery budget can make
+  reconstruction expensive.** Without width,
+  recovery reached only 46.00% of excluded
+  calls. Reconnecting the programs took
+  248.92% of the discovery pool in individual
+  example executions. With width, recovery
+  reached 92.58% and reconstruction used
+  58.05% of that pool. The same allowance
+  for reconstruction counts each operation
+  on an example vector once. The learners
+  used 60.56% and 12.57% in those units.
+  Here the pool is 1k per eligible program.
+* Using separate passes with the multiplier
+  gave 74.53%. The gain from immediate
+  refinement was 0.32 points [0.07, 0.60]
+  overall but 0.75 [0.19, 1.38] on 4+,
+  above the half-point margin. Without the
+  multiplier, passes with twice the discovery
+  budget reached 73.42%. The preferred
+  method gained 1.43 points [0.92, 1.94]
+  at 5.43% less CPU and 5.17% less elapsed.
+* Known programs on the same lessons gave
+  75.16%, a difference for narrow inputs
+  of −0.31 points [−1.02, 0.41]. Keeping
+  single calls gave 75.74% from the originals
+  and 75.01% from the earlier counts learner.
+  Fixed search was cheaper at the same
+  100k. The [paid comparison](#the-recovery-transfers-but-the-full-cost-advantage-is-uncertain)
+  used a different schedule. This one
+  screens ordering, with descriptive times.
+* Averaged fresh tie orders before 95%
+  source-paired intervals. Reused training
+  exclusions. The prior order at 5% gave
+  74.91% with width and 66.88% without.
+  Verified the earlier prefix, reconstructed
+  models and independent grades. Replayed
+  every decision and derivation digest with
+  the [public scheduler](../docs/GUIDE.md#choose-a-lesson-from-current-knowledge).
+  Registration `ec1f8950`. See
+  `d28kf-bills.json`, `d28kf-results.json`,
+  `d28kf-public.json`, `launch/d28kflearn.py`,
+  `launch/d28kfgrid.py`, `launch/d28kfscore.py`,
+  `launch/d28kfpublic.py`, `d28kf.log`,
+  `d28kfscore.log` and `d28kfpublic.log` in
+  the same directory. 2026-12-29 Pacific.

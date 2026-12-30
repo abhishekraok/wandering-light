@@ -1884,6 +1884,15 @@ PY
 The score multiplies the possible call orders
 by the number of candidate assignments, counting
 each occurrence separately. Smaller comes first.
+With varying numbers of inputs, pass
+`input_counts=[len(xs) for xs in inputs]` and
+`max_arity=max(arities.values())`. This weights
+each profile by the possible choices of inputs
+at the leaves. With binary calls, a two-call
+tree can read up to three inputs. Doubling
+the width multiplies this estimate by eight.
+See [the effect on early learning](../hypotheses/traced-where-to-spend-the-first-compute.md#fewer-possible-inputs-make-better-early-lessons).
+
 Ties follow the input order. Use consistent
 observations since skipped lessons cannot
 detect contradictions. See [the comparison on
@@ -2303,6 +2312,7 @@ for a historical replay.
 | [Pay for choosing the next lesson](../hypotheses/traced-where-to-spend-the-first-compute.md#the-recovery-transfers-but-the-full-cost-advantage-is-uncertain) | `d28kc-bills.json`, `d28kc-results.json` | `d28kcteach.py`, `d28kclearn.py`, `d28kcgrid.py`, `d28kcscore.py` |
 | [When to repeat a lesson](../hypotheses/traced-where-to-spend-the-first-compute.md#follow-up-while-the-connections-are-still-available) | `d28kd-results.json` | `d28kdbag.cpp`, `d28kdengine.py`, `d28kdtoy.py`, `d28kdlearn.py`, `d28kdscore.py` |
 | [Choose narrower lessons first](../hypotheses/traced-where-to-spend-the-first-compute.md#fewer-possible-inputs-make-better-early-lessons) | `d28ke-results.json` | `d28kelearn.py`, `d28kescore.py` |
+| [Teach synthesis from narrow lessons](../hypotheses/traced-where-to-spend-the-first-compute.md#starting-with-narrow-inputs-improves-synthesis) | `d28kf-bills.json`, `d28kf-results.json`, `d28kf-public.json` | `d28kflearn.py`, `d28kfgrid.py`, `d28kfscore.py`, `d28kfpublic.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

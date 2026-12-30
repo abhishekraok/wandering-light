@@ -276,20 +276,26 @@ def test_order_updates_after_a_lesson_and_skips_known_profiles():
     assert learner.resolved() == {"a": up, "b": mul}
 
 
-def test_order_matches_rescoring_pending_lessons_even_for_nonlocal_changes():
+@pytest.mark.parametrize("arity", [1, 2, 3])
+def test_order_matches_rescoring_pending_lessons_even_for_nonlocal_changes(arity):
     profiles = [{"b": 2}, {"a": 2}, {"a": 1, "b": 1}] + [
         {"a": a, "b": b, "c": c} for a, b, c in product(range(1, 4), repeat=3)
     ]
     sizes = {"a": 16, "b": 5, "c": 8}
 
+    widths = [1 + j % 4 for j in range(len(profiles))]
+
     def rank(j):
         counts = profiles[j]
-        return factorial(sum(counts.values())) * prod(
-            sizes[k] ** n for k, n in counts.items()
-        )
+        calls = sum(counts.values())
+        ways = prod(sizes[k] ** n for k, n in counts.items())
+        return factorial(calls) * ways * widths[j] ** (1 + calls * (arity - 1))
 
     pending = list(range(len(profiles)))
-    for i, j in enumerate(lesson_order(profiles, lambda k: range(sizes[k]))):
+    order = lesson_order(
+        profiles, lambda k: range(sizes[k]), input_counts=iter(widths), max_arity=arity
+    )
+    for i, j in enumerate(order):
         pending = [k for k in pending if any(sizes[x] > 1 for x in profiles[k])]
         assert j == min(pending, key=rank)
         pending.remove(j)
@@ -302,3 +308,25 @@ def test_order_matches_rescoring_pending_lessons_even_for_nonlocal_changes():
     assert not list(lesson_order([], sizes.get))
     with pytest.raises(ValueError):
         list(lesson_order([{"a": 0}], sizes.get))
+
+
+def test_width_can_outweigh_a_smaller_menu_but_known_names_stay_skipped():
+    menus = {"x": range(2), "y": range(5), "z": range(1)}
+    profiles = [{"x": 1}, {"y": 1}, {"z": 1}]
+    widths = [2, 1, 3]
+    assert list(lesson_order(profiles, menus.get)) == [0, 1]
+    assert list(lesson_order(profiles, menus.get, input_counts=widths)) == [1, 0]
+    order = lesson_order(profiles, menus.get, input_counts=widths, max_arity=1)
+    assert list(order) == [0, 1]
+    order = lesson_order(profiles, menus.get, input_counts=[0, 0, 0], max_arity=0)
+    assert list(order) == [0, 1]
+
+
+def test_reject_invalid_input_widths_before_teaching_any_lessons():
+    profiles = [{"a": 1}, {"b": 1}]
+    options = {"a": [up, mul], "b": [up, mul]}.get
+    for widths in ([1], [1, 2, 3], [0, -1], [1, 0.5], [1, False]):
+        with pytest.raises(ValueError):
+            next(lesson_order(profiles, options, input_counts=widths))
+    with pytest.raises(ValueError):
+        next(lesson_order(profiles, options, max_arity=-1))

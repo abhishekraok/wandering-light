@@ -51,7 +51,17 @@ length order. On Python the benefit of
 [partial evidence](../hypotheses/traced-where-to-spend-the-first-compute.md#early-spending-transfers-to-python-with-a-smaller-role-for-ambiguity)
 was mostly cheaper inference.
 
-**Synthesis on new requests.** At a 20%
+**Synthesis on new requests.** At 5%
+discovery on stack, also counting possible
+input connections [raised solves from
+69.23% to 74.85%](../hypotheses/traced-where-to-spend-the-first-compute.md#starting-with-narrow-inputs-improves-synthesis).
+Both learners kept the wiring consistent
+on successive examples. Narrower lessons
+first used 14.90% less CPU and 11.74% less
+elapsed including reconstruction and
+deployment. These are training exclusions.
+
+At a 20%
 discovery limit, reconstructing programs
 and learning reusable functions gave
 [75.06% versus 72.63% in length order](../hypotheses/traced-where-to-spend-the-first-compute.md#choosing-lessons-improves-synthesis-under-a-discovery-limit).

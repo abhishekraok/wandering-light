@@ -19,7 +19,7 @@ def _check_counts(counts):
         raise ValueError("expected positive integer call counts")
 
 
-def lesson_order(profiles, options):
+def lesson_order(profiles, options, *, input_counts=None, max_arity=2):
     """Yield profile indices, trying the fewest remaining combinations first.
 
     Supply {name: count} mappings and a function like Choices.options.
@@ -28,14 +28,27 @@ def lesson_order(profiles, options):
     Assume consistent answers. Skipped profiles are never validated.
 
     A profile with n calls gets a score of n! times the product of the
-    remaining menu sizes at the n sites. This ignores types, repeated values
-    and the cost of different ways to connect the arguments. Input order
+    remaining menu sizes at the n sites. To allow for different input widths,
+    supply the number of available inputs per profile and the maximum arity
+    of a candidate function. Weight by possible input assignments for the
+    largest number of leaves. Ignore types and repeated values. Input order
     breaks ties.
     """
     profiles = list(profiles)
+    if type(max_arity) is not int or max_arity < 0:
+        raise ValueError("expected a nonnegative maximum arity")
+    if input_counts is None:
+        input_counts = [1] * len(profiles)
     uses = defaultdict(set)
-    for j, counts in enumerate(profiles):
+    weights = []
+    for j, (counts, width) in enumerate(zip(profiles, input_counts, strict=True)):
         _check_counts(counts)
+        if type(width) is not int or width < 0:
+            raise ValueError("expected nonnegative input counts")
+        n = sum(counts.values())
+        # Each call after the root consumes a slot of its parent.
+        leaves = max(0, n * max_arity - (n - 1))
+        weights.append(factorial(n) * max(1, width) ** leaves)
         for name in counts:
             uses[name].add(j)
 
@@ -50,7 +63,7 @@ def lesson_order(profiles, options):
             if ways == 1:
                 pending.remove(j)
             else:
-                heappush(queue, (factorial(sum(counts.values())) * ways, j))
+                heappush(queue, (weights[j] * ways, j))
 
     update(pending.copy())
     while queue:
