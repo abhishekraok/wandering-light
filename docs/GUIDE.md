@@ -3063,6 +3063,7 @@ for a historical replay.
 | [Replay from competing programs](../hypotheses/learning-to-replay-search-decisions.md#repricing-predicts-outcomes-but-misses-close-decisions-between-policies) | `d28sb-results.json`, `d28sb-audit.json` | `d28sbfix.py`, `d28sbbalance.py`, `d28sbscore.py` |
 | [Choose searches to repeat](../hypotheses/learning-which-searches-to-repeat.md#old-grades-and-execution-counts-suffice-for-active-evaluation) | `d28sc-results.json` | `d28sclib.py`, `d28scgrid.py`, `d28scscore.py` |
 | [Sampling on typed chains](../hypotheses/learning-which-searches-to-repeat.md#the-selection-rule-transfers-to-typed-chains) | `d28sd-results.json` | `d28sdgrid.py`, `d28sdvariance.py`, `d28sdfix.py` |
+| [Balancing the cost of comparisons](../hypotheses/learning-which-searches-to-repeat.md#ordering-by-past-work-stabilizes-actual-work) | `d28se-results.json` | `d28segrid.py`, `d28sepivot.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

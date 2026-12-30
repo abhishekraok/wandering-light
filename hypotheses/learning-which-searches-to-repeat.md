@@ -317,3 +317,97 @@ costs can change with the new policy.
   design and report realized costs. No tune,
   dev or test. Prefix `d28se`.
   2026-12-30 Pacific.
+
+## Ordering by past work stabilizes actual work
+
+![Predicting and controlling the spread of repeated work](../reports/learning-value-20261221/stable-budget-for-comparisons.png)
+
+**Use ordered draws.** At the 20% target on
+the stack, ordering by previous work cut
+the standard deviation of execution share by
+at least 74.00% and of attempts by at least
+64.94%. Shuffling before pairing gave much
+smaller gains. On typed chains, call spread
+fell at least 95.31%. The largest increase in
+the variance of solve differences was 4.68%
+on the first typed stream. This is close to
+the 5% cutoff.
+
+| At 20% | Spread before | With order | Paired variance vs independent | vs ordered uniform | Single vs ordered uniform |
+|---|---:|---:|---:|---:|---:|
+| Stack 10k | 1.36% | 0.29% | −1.55% | −28.66% | −30.48% |
+| Stack 50k | 1.59% | 0.41% | +0.01% | −38.91% | −41.37% |
+| Stack 200k | 1.94% | 0.50% | −1.32% | −32.07% | −33.31% |
+| Typed, first | 1.14% | 0.04% | +4.68% | −66.36% | −65.45% |
+| Typed, second | 1.14% | 0.05% | −1.00% | −54.34% | −53.86% |
+
+* The first columns compare independent and
+  ordered draws at the same learned probabilities.
+  The final columns compare ordered designs at
+  the same request target with vote correction.
+  All estimates use the exact variance averaged
+  across individual solvers or pairs. Spread
+  takes the square root and measures the portion
+  of the full execution count or call count.
+  The guarantee concerns planned cost alone.
+  For example at 50k, spread in planned work
+  was 0.08% vs 0.41% on the actual executions.
+* The shuffled type stress test also cut
+  comparison variance by 60.61% and 63.56%
+  vs ordered uniform. At 5% and 50% the gains
+  held in every setting. All earlier
+  independent calculations matched, along
+  with exhaustive small problems, simulations
+  of joint selection and checks of every
+  prefix and planned cost bound sampled.
+* Registered in `dc96a03b`. See `d28se-results.json`,
+  `launch/d28sepivot.py`, `launch/d28segrid.py`
+  and `launch/plot-stable-budget-for-comparisons.py`.
+  Reused training archives. No tune, dev or test.
+  2026-12-30 Pacific.
+
+## Before timing a reusable comparison
+
+Implement the grade and work rule, ordered
+pivotal draws and vote correction in NumPy.
+Test the public implementation against the
+frozen probabilities and test inclusion and
+estimation independently. Compare **all**
+previously withheld families at 50k with
+20k practice. That limit gave the largest
+gain over uniform sampling in the stack
+screen. This tests runtime on the same data.
+
+* Measure the extra work after fitting and
+  loading the solvers and earlier search
+  records. Time allocating, sampling, pricing,
+  searching each new policy separately, grading
+  every proposed answer and estimating the
+  scores. Use a fresh process per timed job,
+  with the solver built, data in memory and
+  the interpreter memo clear before search.
+  Use a fixed CPU pool. Include worker creation
+  and all IPC in the clock. Rotate execution
+  order. No time discount for guesses that
+  agreed with the archive.
+* Target 20% under the learned rule. Compare
+  ordered uniform at 20% and 22.5%. Increase
+  uniform by 2.5 percentage points up to 35%
+  if needed to cover median CPU **and** elapsed
+  across seeds 0, 1 and 2. Sum all families
+  before taking medians. At the first covering
+  target report repeat variability, work, and
+  the ratio of pooled exact paired variances.
+  Compare to the next higher target too if
+  available. Reconcile programs, attempts,
+  execution counts and grades against the
+  archives before interpreting results.
+* Expect at least 20% lower paired variance
+  at the covering target with gains in each
+  family. Report the rule as an option for
+  comparing new policies if it passes.
+  This is a marginal evaluation cost with
+  existing history. It does not include
+  acquiring the data or making new models.
+  The solve rate stays fixed. No tune, dev
+  or test. Prefix `d28sf`. 2026-12-30 Pacific.
