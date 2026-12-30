@@ -56,3 +56,53 @@ including on continuous measurements.
   with practice, fitting and grading included
   before going beyond training. No dev or
   test. Prefix `d28sq`. 2026-12-30 Pacific.
+
+## Keeping the extremes loses longer solutions
+
+![Changing how a question is summarized](../reports/learning-value-20261221/one-exception-or-a-frequency.png)
+
+**Keep the ordinary moments.** At 200k
+minimum and maximum dropped the 4+ score
+from 64.89% to 63.06%, a loss of 1.83
+points [0.57, 3.16]. Overall the change
+was −0.15 [−0.90, +0.62]. It used 4.34%
+more executions. No pooling rule qualified.
+
+* Among 4+ requests at 200k, the new rule
+  repaired 0.56% and
+  spoiled 1.83%. Another 0.56% lost their
+  correct submission with no replacement.
+  No previous blank became a solve.
+* At 10k the extremes gained 0.34 overall
+  [−0.44, +1.16] and 0.56 on 4+. At
+  50k this became +0.10 [−0.58, +0.78]
+  and −0.42. Keeping the mean alongside
+  the half range reached 77.45% overall
+  at 200k but still lost 0.56 on 4+.
+* Repeating the first example changed
+  48.84% of prices after 100k practice.
+  The minimum and maximum rule prevented
+  any change. So did simply removing
+  duplicates before averaging. The latter
+  kept 100.00% of submissions at every
+  limit on the original requests. Stability
+  alone offers no advantage here.
+* Excluded training sources, 95% intervals
+  paired by generating program. Kept the
+  original stopping model throughout.
+  Checked permutation and duplicate behavior,
+  fit and submission parity with the original
+  models and all grades independently. The
+  repeated price fractions average over folds.
+  Early attempts failed before search on
+  dictionary indexing, then looking up a
+  model by search limit instead of pooling
+  method. Fixed both and reran from scratch.
+  Registration `ae36130c`. 2026-12-30 Pacific.
+
+See `checkpoints/learning-value-20261221/` for
+`d28sq-frozen.json`, `d28sq-results.json`,
+`d28sq.log`, `d28sqrun.log`, `d28sqrepeat.log`
+and `d28sqscore.log`. The final code is in
+`launch/d28sqdata.py`, `launch/d28sqrepeat.py`
+and `launch/d28sqscore.py`.

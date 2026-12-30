@@ -3116,6 +3116,7 @@ for a historical replay.
 | [Choosing influential grades](../hypotheses/learning-which-solutions-to-verify.md#finding-influential-mistakes-does-not-improve-solving) | `d28sm-results.json`, `d28sm-frozen.json` | `d28smcore.py`, `d28smgrid.py`, `d28smscore.py` |
 | [Pooling success counts by action](../hypotheses/learning-from-aggregate-feedback.md#overlapping-groups-teach-more-than-a-random-subset-of-grades) | `d28sn-feedback.json`, `d28sn-results.json` | `d28snteach.py`, `d28sncore.py`, `d28sngrid.py`, `d28snscore.py` |
 | [Compressing successful action totals](../hypotheses/learning-from-aggregate-feedback.md#compressed-individual-grades-narrow-the-gap) | `d28so-results.json`, `d28so-feedback.json`, `d28sp-results.json` | `d28socore.py`, `d28sogrid.py`, `d28soscore.py`, `d28spgrid.py`, `d28spscore.py` |
+| [Learning from exceptions across examples](../hypotheses/learning-from-exceptions-across-examples.md#keeping-the-extremes-loses-longer-solutions) | `d28sq-results.json`, `d28sq-frozen.json` | `d28sqdata.py`, `d28sqrepeat.py`, `d28sqscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
