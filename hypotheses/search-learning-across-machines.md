@@ -829,3 +829,64 @@ component had a clear overall effect.
   `launch/d28phcore.py`, `launch/d28phtyped.py`,
   `launch/d28phstack.py`, `launch/d28pcgrid.py`
   and `launch/d28oyfix.py`. 2026-12-30 Pacific.
+
+## Before discounting lessons favored by the student
+
+A learner may find more programs using the
+operations it already expects, then learn to
+expect them even more. Can it recognize that
+preference from its **own** prices? This is a
+different question from [matching request
+features](traced-matching-demand.md#weighting-the-discarded-examples-fails-the-control).
+[Learning from logged choices](https://proceedings.mlr.press/v37/swaminathan15.html)
+motivates adjusting for how feedback arrived.
+As in [deterministic logging](https://aclanthology.org/D17-1272/),
+we have no randomized action propensities.
+The following heuristic has no guarantee of
+unbiased estimation.
+
+* Use the student, prefix, pending requests,
+  budgets and folds of [the selection study](#a-bias-in-which-requests-get-solved-can-survive-retraining).
+  For a solution compute the average of
+  (initial price minus student price) / 2
+  over its operations. Use rounded solver
+  prices on the same original vocabulary.
+  Expand learned functions first and exclude
+  copy instructions. A positive value means
+  that the student made those calls cheaper.
+* Center the score over later student lessons.
+  Weight each such lesson by the exponential
+  of the negative centered score, clipped to
+  [0.25, 4]. Normalize to keep the original
+  total number of priced actions taught by
+  those lessons. Leave early lessons, feature
+  normalization in the stack fit, and library
+  induction unchanged. On typed lists weight
+  every contribution to the action moments.
+  Compare the opposite sign, the same factors
+  permuted across late requests (seed 0), and
+  ordinary training. Reconstruct unweighted
+  fits and grade independently. No extra
+  teacher requests enter the intervention.
+* Separately, using both histories, measure
+  how often a student-only success scores
+  higher than a teacher-only success within
+  the same fold, with ties worth half. Check
+  whether reweighting reduces squared
+  Hellinger distance from the teacher's
+  late action distribution in the common
+  vocabulary. Report the typed destinations
+  separately. Compare new solves at both
+  earlier budgets, pairing by root or
+  generating source.
+* Expect at least 65% correct ordering on
+  typed lists, reduced distance, and recovery
+  of at least half the observed 0.48-point
+  selection loss. Advance only with a positive
+  lower 95% solve bound over ordinary weight,
+  a lead over both controls and no 4+ loss.
+  Test transfer to stack using the same rule
+  and require the same solve test for a
+  cross-machine claim. No time claim, tune,
+  dev or locked test. Prefix `d28pj`.
+  2026-12-30 Pacific.
