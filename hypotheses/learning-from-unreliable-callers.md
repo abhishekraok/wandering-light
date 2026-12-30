@@ -330,3 +330,113 @@ of that name to use **the same choice**.
   the evidence or the inference procedure.
   No dev or test, prefix `d28su`.
   2026-12-30 Pacific.
+
+## Reconsidering one function at a time repairs most clear mistakes
+
+![Revising the other callers of each function](../reports/learning-value-20261221/checking-one-implementation-at-a-time.png)
+
+**Weighted voting followed by reconsidering
+one implementation at a time raised whole
+program recovery from 90.34% to 94.14%**
+on noisy multi-operation lessons. The gain
+was 3.80 points [2.79, 4.90]. It repaired
+3.85% and spoiled 0.06%. Including simple
+lessons raised 92.91% to 94.58%, up 1.68
+[1.01, 2.45]. A single simultaneous update
+matched both overall scores.
+
+* Each revision asks which implementation
+  makes the most complete callers work, given
+  the current guesses for every other name.
+  It must serve every use within a caller.
+  Represent possible replacements by bits.
+  Intersect when both children must work.
+  Take a union across alternatives producing
+  the same value. This needs no additional
+  executions once the graphs are available.
+* With only multi-operation lessons the
+  gain on verified programs was 3.07
+  [2.09, 4.13]. Reverse order gave 94.19%
+  on all programs. Starting instead from
+  soft evidence gave just 89.84%, **even
+  though the final training agreement was
+  90.89% for both starting points**. Matching
+  the observations leaves multiple answers.
+  An unchanged tie preserves its initial vote.
+* To diagnose the mistakes in the initial
+  weighted vote, give every other function
+  the correct meaning. The true implementation
+  won outright for 37.97% of call errors.
+  Among repaired calls, 92.21% had this
+  property. Another 19.25% of the original
+  errors tied for best and 1.07% saw all
+  choices tie. The truth lost for 5.35%.
+  No completed caller covered 10.70%, and
+  25.67% were absent from the lessons.
+* Checked substitutions against enumeration,
+  each pass against actual agreements and
+  local stability against every candidate.
+  The diagnostic used the key only after
+  freezing decisions. Same source exclusions,
+  95% paired intervals and observation draw.
+  No time or solve claim. Registration
+  `d6d8d745`. 2026-12-30 Pacific.
+
+See `checkpoints/learning-value-20261221/` for
+`d28su-results.json`, `d28su-frozen.json`,
+`d28su.log`, `d28suscore.log`,
+`launch/d28sucore.py`, `launch/d28sulearn.py`
+and `launch/d28suscore.py`.
+
+## Before spending less on the initial guesses
+
+Try the simplest update on new draws.
+Estimate each function from every caller
+that can support it, then ask them a second
+time using the first guesses for the other
+functions. Losing expensive lessons might
+be survivable because these are often
+precisely the callers where most choices
+have some support.
+
+* Keep the submitted programs, take a new
+  withheld training example each and change
+  the assignment of opaque IDs. Use seeds
+  941270 through 941272. Test both the
+  multi-call and complete training protocols.
+  Reuse the same exclusion folds. Include
+  random tie order in addition to menu order.
+* Compare one simultaneous update to the
+  original weighted vote, plain votes with
+  and without the update and the iterative
+  method. Check if breaking ties by the
+  earlier votes matters. Keep the vote on
+  ties for the current incumbent. Measure
+  how many mistakes would be avoidable by
+  seeing every name at least once. Unknowns
+  remain errors.
+* Retain only successful matches completed
+  within 2k, 10k or the original 100k limit.
+  Replay smaller budgets from the recorded
+  applications. Upper-bound the search work
+  for an unfinished or impossible lesson by
+  the limit, using actual counts from the
+  matcher when available. Include failed
+  and dropped lessons. This is a comparison
+  of applications. Time complete jobs before
+  inferring an efficiency gain.
+* Confirm the simultaneous update at 100k
+  if it improves multi-call program recovery
+  by two points over votes on average, has
+  a positive gain every draw and does not
+  regress with all lessons. Prefer a smaller
+  budget if it keeps at least 95% of the
+  full method's whole program recovery, gains
+  at least a point over its own votes and
+  uses under 50% of applications. Prefer
+  unweighted votes if within 0.25 points
+  on both panels. Average within each request
+  before paired intervals. Check every
+  stable guess against the new keys and
+  repeat the old case for parity. No dev
+  or test. Prefix `d28sv`, 2026-12-30 Pacific.
