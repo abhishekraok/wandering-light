@@ -47,6 +47,8 @@ class PrefixUpdate:
 
     def run(self, items):
         """Return all nonempty prefix answers, or None on an unknown symbol."""
+        if isinstance(items, (tuple, list)):
+            return self._batch(items)
         cursor = None
         result = []
         for item in items:
@@ -55,6 +57,50 @@ class PrefixUpdate:
                 return None
             result.append(cursor[0])
         return tuple(result)
+
+    def _batch(self, items):
+        if not items:
+            return ()
+        op, values = self.operation, self.values
+        if op in ("input/max", "input/min", "first"):
+            # An unseen symbol might never be selected. Reject it anyway.
+            if not values.keys() >= set(items):
+                return None
+            if op == "first":
+                return (values[items[0]],) * len(items)
+            select = max if op == "input/max" else min
+            return tuple(map(values.__getitem__, accumulate(items, select)))
+
+        contributions = map(values.__getitem__, items)
+        try:
+            if op == "last":
+                return tuple(contributions)
+            if op in ("sum", "join"):
+                return tuple(accumulate(contributions))
+            if op == "back":
+                return tuple(accumulate(contributions, lambda old, new: new + old))
+        except KeyError:
+            return None
+        raise ValueError("Unknown prefix operation")
+
+    def _known_final(self, items):
+        """Each check is nonempty and consists only of known symbols."""
+        match self.operation:
+            case "first":
+                return self.values[items[0]]
+            case "last":
+                return self.values[items[-1]]
+            case "input/max":
+                return self.values[max(items)]
+            case "input/min":
+                return self.values[min(items)]
+            case "sum":
+                return sum(self.values[x] for x in items)
+            case "join" | "back":
+                order = items if self.operation == "join" else reversed(items)
+                return tuple(v for x in order for v in self.values[x])
+            case _:
+                raise ValueError("Unknown prefix operation")
 
 
 def _change(op, earlier, answer):
@@ -169,6 +215,6 @@ class PrefixPlan:
         rule = PrefixUpdate(op, values)
         checks = list(self._checks(values))
         for h, v in zip(checks, ask(checks), strict=True):
-            if type(v) is not kind or rule.run(h)[-1] != v:
+            if type(v) is not kind or rule._known_final(h) != v:
                 return None
         return rule

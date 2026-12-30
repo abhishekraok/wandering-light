@@ -30,13 +30,22 @@ def test_updates_and_cursors(op, fn):
     assert rule.run(()) == ()
     for h in product(symbols, repeat=4):
         expected = replies(fn, [h])
-        assert rule.run(iter(h)) == tuple(expected)
+        assert rule.run(iter(h)) == rule.run(h) == rule.run(list(h)) == tuple(expected)
+        assert rule._known_final(h) == expected[-1]
         state = rule.start(h[0])
         for i, x in enumerate(h[1:], start=1):
             state = rule.step(state, x)
             assert state[0] == expected[i]
     assert rule.start(7) is None
     assert rule.run((1, 7, 0)) is None
+    assert rule.run([3, 2, -2]) is None  # 2 may be hidden by the current selection.
+
+    def stream():
+        yield 3
+        yield 2
+        pytest.fail("Should stop at the first unseen item")
+
+    assert rule.run(stream()) is None
     assert rule.step(None, 1) is None
 
 

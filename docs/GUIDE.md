@@ -2044,8 +2044,12 @@ PY
   check can still accept a wrong rule. Validate
   on fresh inputs and lengths. Where mistakes
   are unacceptable, keep checking the original.
-  The [timing study](../hypotheses/traced-learning-changes-of-state.md#the-first-direct-answers-pay-for-learning-at-different-rates)
-  used a separate implementation.
+  The learner computes only the final
+  answer on probes. Pass a list or tuple
+  to `run` for a batch of prefix answers.
+  Iterators and the `step` API consume one
+  item at a time. See the [batch checks](../hypotheses/traced-learning-changes-of-state.md#batch-serving-preserved-the-decisions-and-the-refusals)
+  and [initial public timings](../hypotheses/traced-learning-changes-of-state.md#the-original-public-learner-saved-time-on-both-machines).
 
 #### Extend the machine to new integers
 
@@ -2837,6 +2841,7 @@ for a historical replay.
 | [Computing only requested values](../hypotheses/traced-learning-changes-of-state.md#the-caller-and-the-learner-need-different-answers) | `d28ok-results.json` | `d28okgrid.py`, `d28okcore.py` |
 | [Pricing each possible next action](../hypotheses/traced-learning-from-possible-answers.md#targeting-exploration-by-the-hypothetical-update-did-not-help) | `d28oj-results.json` | `d28ojfix.py`, `d28ojcore.py`, `d28ojentry.py`, `d28ojcell.sh` |
 | [Timing the original public learner](../hypotheses/traced-learning-changes-of-state.md#the-original-public-learner-saved-time-on-both-machines) | `d28oi-results.json` | `d28oigrid.py`, `d28oicell.py`, `d28odcell.py` |
+| [Batch prefix evaluation](../hypotheses/traced-learning-changes-of-state.md#batch-serving-preserved-the-decisions-and-the-refusals) | `d28ol-results.json` | `d28olgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

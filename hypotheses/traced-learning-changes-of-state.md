@@ -1735,3 +1735,36 @@ before the batch changes.
   `d28oi-import.log`, `launch/d28oigrid.py`,
   `launch/d28oicellv1.py`, `launch/d28oicell.py`
   and `launch/d28odcell.py`. 2026-12-30 Pacific.
+
+## Batch serving preserved the decisions and the refusals
+
+**The [batch implementation](../experiments/traced_fragments/prefix_updates.py)
+reproduced 100% of the original learner's
+checks, installed rules, contributions,
+refusals and audited predictions.** The
+interface in the [guide](../docs/GUIDE.md#learn-from-prefix-answers-already-requested)
+is unchanged. Passing a list or tuple uses
+the batched scan. A stream of unknown
+length can still stop at the first
+unfamiliar symbol.
+
+* Repeated the [public audit](#replaying-the-reusable-prefix-learner)
+  on ordinary, scaled and irregular inputs
+  for Python numbers and stack programs.
+  At each stress input checked the probe's
+  final-only calculation and compared every
+  cumulative prediction with an iterator
+  using incremental updates. Matched the
+  separate implementation and the teacher
+  on final answers.
+* [Tests](../tests/test_traced_prefix_updates.py)
+  compare both forms with the incremental
+  cursor for all operations. Include an
+  unknown item that need never be selected
+  by the rule. The [finite check caveat](#replaying-the-reusable-prefix-learner)
+  still applies. No inference-time speed claim
+  from this verification.
+* Registration `bb189eb6`. In
+  `checkpoints/learning-value-20261221/` see
+  `d28ol-results.json`, `d28ol.log` and
+  `launch/d28olgrid.py`. 2026-12-30 Pacific.
