@@ -728,3 +728,85 @@ or do they hide too much about the program?
   rule. If an early gain transfers, test the
   impact on synthesis. Training only. Prefix
   `d28ke`. 2026-12-29 Pacific.
+
+## Fewer possible inputs make better early lessons
+
+![Choosing narrower programs](../reports/learning-value-20261221/counting-possible-inputs.png)
+
+**Multiplying by the number of possible
+input assignments raised recovery from
+41.86% to 93.08%** at 5% of the budget on
+fresh tie orders. It also raised the worst
+result across orders and exclusions at
+10% from 0.00% to 94.88%. Discovery CPU
+fell 19.02% over the capped jobs. Keep the
+multiplier for the early test of synthesis.
+
+* The multiplier is the number of inputs
+  raised to one more than the number of
+  calls. This is an upper bound for a
+  particular wiring with binary or simpler
+  operations. It says nothing about the
+  functions themselves. Using fewer inputs
+  just to break ties reached 91.47% at 5%,
+  missing the one-point margin. At 10%
+  there was little difference, 95.46%
+  versus 95.44%.
+* **Separate passes also benefited**, from
+  28.54% to 91.62% at 5%. At 10% they
+  reached 94.04%. Immediate refinement
+  ended at 95.44% on the fresh orders and
+  95.42% on the earlier orders. With no
+  width term even immediate refinement
+  ended at 89.89% on the fresh orders.
+  An individual run could still identify
+  nothing before the large allowance expired.
+* Measured on excluded calls in training,
+  averaging within tie sets. Checked
+  previous orders against the saved jobs
+  and derivations, assignments and every
+  completed refinement. CPU includes
+  parsing the first visible input.
+  Registration `10bfdd1f`. See
+  `d28ke-results.json`, `launch/d28kelearn.py`,
+  `launch/d28kescore.py`, `d28ke.log` and
+  `d28kescore.log` in the same directory.
+  2026-12-29 Pacific.
+
+## Before teaching synthesis with narrow lessons first
+
+Use 5% of the pool and immediate follow-up
+with consistent wiring. Compare priorities
+with and without the width multiplier.
+Compare also to separate passes using
+width at 5% and separate passes without
+width at 10%. If the learner starts with
+cheaper problems, does the cost of
+reconstructing the rest eat up the saving?
+
+* Use the same profiles without single
+  calls, signatures or wiring. Keep the
+  [reconstruction allowance and price fit](#before-teaching-a-solver-on-a-small-allowance)
+  and 100k deployment with no profiles.
+  Compare names on the same lessons and
+  all original solutions, fixed search and
+  the counts learner with simple lessons.
+  Verify discovery against the earlier
+  prefixes for 894196, then repeat with
+  new tie orders 894202 through 894204.
+  Independently check the fits, source
+  exclusions and grades.
+* Average fresh orders before pairing
+  by source. Seek two points from the
+  width multiplier at 5%, a positive 95%
+  lower bound, no loss at 4+ and within
+  one point of separate passes using twice
+  the discovery allowance. Compare wrong
+  answers, reconstruction success, both
+  kinds of search work and descriptive
+  whole-job times. Prefer separate passes
+  with width if within half a point on
+  both overall and longer problems at
+  similar or lower cost. Reused training
+  exclusions only. Prefix `d28kf`.
+  2026-12-29 Pacific.

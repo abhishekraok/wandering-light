@@ -2302,6 +2302,7 @@ for a historical replay.
 | [Use a partial dictionary to teach synthesis](../hypotheses/traced-where-to-spend-the-first-compute.md#choosing-lessons-improves-synthesis-under-a-discovery-limit) | `d28kb-bills.json`, `d28kb-results.json` | `d28kbteach.py`, `d28kbmatched.py`, `d28kblearn.py`, `d28kbgrid.py`, `d28kbscore.py` |
 | [Pay for choosing the next lesson](../hypotheses/traced-where-to-spend-the-first-compute.md#the-recovery-transfers-but-the-full-cost-advantage-is-uncertain) | `d28kc-bills.json`, `d28kc-results.json` | `d28kcteach.py`, `d28kclearn.py`, `d28kcgrid.py`, `d28kcscore.py` |
 | [When to repeat a lesson](../hypotheses/traced-where-to-spend-the-first-compute.md#follow-up-while-the-connections-are-still-available) | `d28kd-results.json` | `d28kdbag.cpp`, `d28kdengine.py`, `d28kdtoy.py`, `d28kdlearn.py`, `d28kdscore.py` |
+| [Choose narrower lessons first](../hypotheses/traced-where-to-spend-the-first-compute.md#fewer-possible-inputs-make-better-early-lessons) | `d28ke-results.json` | `d28kelearn.py`, `d28kescore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
