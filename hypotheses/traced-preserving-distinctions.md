@@ -259,3 +259,93 @@ a cheap structural test can already recognize.
   No stack, dev or test. Evidence under
   `checkpoints/learning-value-20261221/`,
   prefix `d28qn`. 2026-12-30 Pacific.
+
+## A lost distinction rules out the remaining branch
+
+![Testing conflicts on a machine without second operands](../reports/learning-value-20261221/a-lost-distinction-stops-a-branch.png)
+
+**Use the structural check as a control.**
+With learned inverses, checking a state after
+execution alone gained 3.24 points [2.45, 4.10].
+Predicting a collapse from earlier executions
+added 0.96 [0.53, 1.44] over that. Including
+delays too added 1.12 [0.43, 1.81] over the
+structural check. These comparisons use one
+ordering and count calls. Prediction time is
+still unpaid.
+
+| Check at 256 calls | Forward | 4+ | With inverses | 4+ |
+|---|---:|---:|---:|---:|
+| None | 36.01% | 4.79% | 39.89% | 11.25% |
+| Delay only | 39.36% | 7.98% | 41.54% | 12.26% |
+| After execution | 39.41% | 8.40% | 43.14% | 15.11% |
+| After and delay | 41.60% | 11.42% | 43.72% | 15.03% |
+| Before and after | 40.00% | 9.32% | 44.10% | **16.20%** |
+| Before, after and delay | **42.45%** | **12.26%** | **44.26%** | 15.79% |
+
+* With inverses, earlier observations prevented
+  11.53% of later forward attempts under the two
+  checks alone. Every shadow execution confirmed
+  a conflict. On the original stack problem a
+  second argument can restore lost information.
+  Do not apply this pruning to an arbitrary stack
+  fragment. It works here because all remaining
+  operations are deterministic itemwise maps.
+* All arms included the same initial batch. The
+  ordinary and delay arms matched prior programs
+  and calls, including backward proposals. Checks
+  on signed zero, repeated items, protected
+  argument types, and all returned paths passed.
+  The first run failed because of a local name
+  collision. Renamed the flag and started over.
+  Registered in `4cf2827f`. See `d28qn-frozen.json`,
+  `d28qn-undofrozen.json`, `d28qn-results.json`,
+  `launch/d28qncore.py`, `launch/d28qngrid.py`,
+  `launch/d28qnfcore.py`, `launch/d28qnfix.py`,
+  `launch/d28qnscore.py` and
+  `launch/plot-a-lost-distinction-stops-a-branch.py`.
+  2026-12-30 Pacific.
+
+## Before paying to predict a lost distinction
+
+* Time the public typed solver at 256 calls. For all
+  new variants also move preparation of the goal key
+  outside the search loop and compare item types
+  before constructing the candidate answer key.
+  Preserve the separate search keys for signed zero.
+  Give the same change to the ordinary solver as
+  a control. Use the first 12.5% for observation or
+  the ordinary search as before. Include all training,
+  search, reading and replay in fresh processes.
+* Compare rejecting a conflict after execution alone,
+  adding the check before execution, adding the
+  mismatch delay, and using all checks. Test a
+  collision before constructing a full state key.
+  Reuse earlier answers only on exact simple items.
+  Delay looking at the table until a state becomes
+  due. Reconstruct all reference programs and call
+  counts, including submissions, the initial observations
+  and learned updates. No time credit for any method
+  that changes these decisions.
+* Begin with order zero in forward search and with
+  learned inverses. Choose ordinary and structural
+  controls at the first limit covering both clocks
+  of each candidate. Start at 256, add calls in
+  increments of 6.25% of the original up to 150%,
+  then test 200% and keep doubling if necessary.
+  If a control costs more at 256, keep 256. Freeze
+  costs before new grades.
+* Expect the simple post-execution test to help
+  over optimized ordinary search. Expect at least
+  one method using earlier observations to help
+  further in forward search. For each deployment
+  repeat structural checking on both streams in
+  orders 0, 1, 2 at +0.50 points with positive
+  paired 95% lower bound and positive 4+ change
+  over optimized ordinary at covered cost. Repeat
+  the least complex memory method that also passes
+  the same requirements over structural alone,
+  preferring the collision check, then delay, then
+  both. Require the same results on both streams
+  after the repeats. No stack or test. Prefix
+  `d28qo`. 2026-12-30 Pacific.

@@ -3021,6 +3021,7 @@ for a historical replay.
 | [Replacing the tree with read counts](../hypotheses/traced-learning-abstract-executions.md#counting-reads-leaves-little-of-the-planning-gain) | `d28qj-frozen.json`, `d28qj-results.json` | `d28qjcore.py`, `d28qjgrid.py`, `d28qjscore.py` |
 | [Paying for the mismatch table](../hypotheses/learning-when-a-call-cannot-finish.md#remembered-mismatches-improve-forward-search-at-lower-cost) | `d28ql-results.json`, `d28qlrep-results.json` | `d28qlcore.py`, `d28qlentry.py`, `d28qlgrid.py`, `d28qlscore.py`, `d28qlrepgrid.py`, `d28qlrepscore.py` |
 | [Waiting to look up a state](../hypotheses/learning-when-a-call-cannot-finish.md#waiting-to-look-up-a-state-saves-time-in-forward-search) | `d28qm-results.json`, `d28qmrep-results.json` | `d28qmcore.py`, `d28qmentry.py`, `d28qmgrid.py`, `d28qmscore.py`, `d28qmrepgrid.py`, `d28qmrepscore.py` |
+| [Stopping a branch that lost a distinction](../hypotheses/traced-preserving-distinctions.md#a-lost-distinction-rules-out-the-remaining-branch) | `d28qn-results.json`, `d28qn-undofrozen.json` | `d28qnfcore.py`, `d28qnfix.py`, `d28qnscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
