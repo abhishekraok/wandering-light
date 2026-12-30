@@ -245,3 +245,82 @@ the earlier decisions on the same problems.
   possible and pay for all learning and grading.
   No dev or test here. Prefix `d28rc`.
   2026-12-30 Pacific.
+
+## Only the learned surcharge qualifies on training tune
+
+![Two practice limits on training tune](../reports/learning-value-20261221/input-prices-on-training-tune.png)
+
+**Check the surcharge with full practice on
+reused dev.** At 175k it gained 0.69 points
+[−0.67, +2.08] on tune. At 4+ the change
+was +0.88 [0.00, 2.88]. The result is uncertain.
+The median whole job cost 1.24% more CPU
+and 0.79% more elapsed. The half charge lost
+1.03 points [−2.39, 0.00] with unchanged 4+.
+
+| Practice / search | Price | Solve | 4+ | Wrong | CPU | Elapsed |
+|---|---|---:|---:|---:|---:|---:|
+| 20k / 10k | Ordinary | 71.13% | 55.75% | 17.18% | 100.00% | 100.00% |
+| 20k / 10k | Half | 70.45% | 55.75% | 18.90% | 100.92% | 100.59% |
+| 20k / 10k | Surcharge | 70.79% | 54.87% | 18.90% | 101.15% | 100.79% |
+| 20k / 50k | Ordinary | 74.91% | 63.72% | 18.90% | 100.00% | 100.00% |
+| 20k / 50k | Half | 74.57% | 64.60% | 19.24% | 99.25% | 99.59% |
+| 20k / 50k | Surcharge | 74.91% | 63.72% | 18.90% | 100.72% | 100.09% |
+| 100k / 175k | Ordinary | 77.32% | 69.03% | 17.87% | 100.00% | 100.00% |
+| 100k / 175k | Half | 76.29% | 69.03% | 18.90% | 100.61% | 100.50% |
+| 100k / 175k | Surcharge | 78.01% | 69.91% | 17.53% | 101.24% | 100.79% |
+
+* The 10k gains did not repeat. Half charge changed
+  overall solves by −0.69 [−2.45, +0.97]
+  and the surcharge by −0.34 [−1.58, +0.72].
+  At 50k the estimates were −0.34 [−1.60, +0.71]
+  and 0.00 [−1.03, +1.02]. At 50k the surcharge
+  saved 5.15% of deployment attempts, without
+  buying a lower whole-job cost.
+* Reproduced the earlier practice and model fits
+  at both depths. Checked exclusion by parent,
+  rate of input reads, price changes, stopping
+  decisions, repeats, charges and independent
+  grades. Times include verification and are
+  relative to ordinary prices in each block.
+  Registered in `52260fff`. See
+  `d28rc-training.json`, `d28rc-frozen.json`,
+  `d28rc-results.json`, `launch/d28rcgrid.py`,
+  `launch/d28rcscore.py` and
+  `launch/plot-input-prices-on-training-tune.py`.
+  2026-12-30 Pacific.
+
+## Before the frozen dev comparison of input charges
+
+* On reused traced dev compare the learned
+  action surcharge alone with the original prices
+  at 100k practice and 175k deployment attempts.
+  Keep the standard combined solver, ordinary
+  selective verification on practice, and the same
+  vocabulary, optimizer and decision features.
+  Exclude dev from practice and fitting. Repeat
+  fresh practice for each rotation. Charge the
+  surcharge model for the separate fit that
+  measures the frequency of reads.
+* Use the ordinary run at the named limit as
+  budget. Compare at the same attempt limit
+  and the largest tested candidate limit that
+  fits both whole-job CPU and elapsed medians.
+  Also report what fits every rotation. Include
+  practice, fit, deployment and grading. Rotate
+  fresh processes with cached builds. Increase
+  an affordable candidate in steps of 12.5k,
+  doubling after twice the initial allowance,
+  until it no longer fits the medians. If needed
+  decrease by the same step and then halve below
+  or at two steps until both checks pass or the minimum
+  is reached. Use timings alone to freeze choices.
+* Expect the training gain to shrink. Require
+  a positive overall change with nonnegative
+  4+ at affordable cost to recommend a choice
+  for this budget. Include same-cap results,
+  incorrect submissions, paired intervals by
+  generating program, repetition checks, source
+  separation and independent replay. No locked
+  test, no further selection from dev outcomes.
+  Prefix `d28rd`. 2026-12-30 Pacific.

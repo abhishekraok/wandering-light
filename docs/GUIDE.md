@@ -3036,6 +3036,7 @@ for a historical replay.
 | [Pooling observations across similar operations](../hypotheses/traced-learning-from-search-boundaries.md#argument-count-predicts-competition-better-than-price-alone) | `d28qz-results.json`, `d28qz-frozen.json` | `d28qzfit.py`, `d28qzgrid.py`, `d28qzscore.py` |
 | [Accounting for reads in expression trees](../hypotheses/traced-pricing-tree-inputs.md#a-smaller-input-charge-helps-at-the-shorter-limit) | `d28ra-results.json`, `d28ra-frozen.json` | `d28racore.py`, `d28ragrid.py`, `d28rascore.py` |
 | [Timing the read charge](../hypotheses/traced-pricing-tree-inputs.md#both-price-rules-fit-on-median-time) | `d28rb-results.json`, `d28rb-frozen.json` | `d28rbentry.py`, `d28rbfit.py`, `d28rbcell.sh`, `d28rbgrid.py`, `d28rbscore.py` |
+| [Confirming prices on training tune](../hypotheses/traced-pricing-tree-inputs.md#only-the-learned-surcharge-qualifies-on-training-tune) | `d28rc-results.json`, `d28rc-frozen.json` | `d28rcgrid.py`, `d28rcscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
