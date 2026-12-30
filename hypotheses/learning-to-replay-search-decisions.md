@@ -95,3 +95,66 @@ be needed to try an update.
   Prefix `d28sb` in
   `checkpoints/learning-value-20261221/`.
   2026-12-30 Pacific.
+
+## Repricing predicts outcomes but misses close decisions between policies
+
+![Program coverage and prediction accuracy](../reports/learning-value-20261221/replaying-a-change-in-search.png)
+
+**Use the logs for prediction. Avoid selecting
+a solver just by adding up the predictions.**
+At 200k the proposed replay cut squared
+error by 24.32% [19.87%, 28.67%] relative
+to voting. It improved on votes within each
+family. Yet it ordered the solve rates of
+the hidden policies correctly only 50.00%
+of the time. The corresponding figures at
+10k and 50k were both 44.44%. This misses
+the threshold for policy optimization.
+
+| Less squared error than votes | 10k | 50k | 200k |
+|---|---:|---:|---:|
+| Reprice with fitted intercepts | 19.11% | 18.59% | 24.32% |
+| Same, on old grade conflicts | 34.90% | 31.24% | 43.94% |
+| Double energy | 23.26% | 21.58% | 27.77% |
+| Without fitting | 17.08% | 15.15% | 21.96% |
+| Cycle the hidden prices | 3.79% | 3.21% | 6.45% |
+| Ordinary grade alone | −23.79% | −25.84% | −14.62% |
+| Nearest prices | −20.24% | −25.84% | −18.34% |
+
+* At 200k a perfect choice among all searches
+  could raise ordinary solves from 77.30% to
+  81.20%. Of that potential gain **93.75%**
+  needs replacing an apparently successful
+  answer. At 4+ the ceiling rises from 64.89%
+  to 68.54%, and replay cuts error by 22.62%.
+  No ceiling includes costs.
+* When the hidden search changed its answer
+  at 200k, the archive included its exact
+  choice 46.04% of the time. A top prediction
+  from replay matched it 27.86% of the time
+  vs 12.41% from votes. Coverage was 63.88%
+  on new solves and 37.22% on lost ones.
+  Cases without the hidden program accounted
+  for 71.27% of remaining squared error.
+  Those without even the correct grade in
+  the archive accounted for 58.99%. Better
+  selection among familiar answers alone
+  cannot remove those errors.
+* Matched all prior grades after freezing the
+  family exclusions and predictions. Paired
+  95% intervals resample generating sources,
+  grouping all forecasts of the same request.
+  Policy orders compare the small set of
+  within-family pairs with unequal solve
+  rates. The initial balancing iteration
+  failed to converge on nearly separated
+  choices before freezing. Solved the same
+  equations by bisection or damped Newton
+  updates. Calibration and invariance checks
+  passed. No tune, dev or test.
+* Registration `141b5095`. See
+  `d28sb-frozen.json`, `d28sb-results.json`,
+  `d28sb-audit.json`, `launch/d28sbfix.py`,
+  `launch/d28sbbalance.py`, `launch/d28sbscore.py`
+  and `launch/plot-replaying-a-change-in-search.py`.
+  2026-12-30 Pacific.
