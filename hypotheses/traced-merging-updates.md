@@ -385,3 +385,12 @@ at a cost proportional to the new symbols?
   results to prefer directed over random
   partners. No time, solve, dev or test claim.
   Prefix `d28pl`. 2026-12-30 Pacific.
+
+### Parity when every symbol is even
+
+The scaled alphabet consists entirely of
+multiples of four. For its parity split
+withhold the items that were odd before
+scaling. For the other alphabets use actual
+parity. For the upper half split keep the
+lower half rounded down. No runs yet.
