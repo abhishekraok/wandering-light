@@ -663,6 +663,18 @@ at 200k gives 65.33%. The differences between these
 learners are uncertain.
 [Figure](../reports/learning-value-20261221/selective-budget-dev.png)
 
+**When to stop.** On reused traced dev at 200k,
+[predicting early exits on dev](../hypotheses/traced-pricing-answers.md#prediction-saves-time-at-200k-on-dev-and-misses-the-smaller-budget)
+kept exactly the same **67.00%** solved as waiting
+until the end while saving **6.73% CPU and 5.38%
+elapsed** across practice, fitting and deployment
+including grading. Hand-priced search at 600k cost
+more and solved 63.33%. At the smaller 100k job
+budget, 175k with prediction solved 66.50%. Its
+advantage over 65.83% with ordinary learning is
+uncertain. Wrong answers rose from 19.33% to
+20.33%. [Comparison](../reports/learning-value-20261221/paying-for-early-answers-on-dev.png)
+
 The [preconditioned price fit](../hypotheses/traced-fitting-search-prices.md#the-quicker-fit-gives-the-same-programs-on-traced-dev)
 gave identical submissions on both traced dev jobs.
 At 100k it preserved **65.83%** with 3.51% less

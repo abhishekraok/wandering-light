@@ -98,3 +98,59 @@ programs, work and weights. Independent grading passed.
 See `launch/{cheap-practice.sh,shdlib.py,plot-shallow-to-deep.py}`,
 `cheap-practice.log`, `shd-results.json` and
 `audit-shd*.json` in the same directory. 2026-12-26 Pacific.
+
+## Before letting the easy problems choose the next search
+
+**Can a solver learn the starting prices for
+hard problems from the cheapest part of its
+own experience?** A [cost estimate alone](traced-learning-prices-without-requests.md#operation-cost-predicts-time-better-than-usefulness)
+was an unreliable guide. [Updating during
+practice](traced-learning-while-practising.md)
+had access to the full budget on earlier
+problems and a hand-set starting distribution.
+Here the learner gets the same short attempt
+on every problem before spending anything
+more. It can exploit regularities shared with
+the problems still open. No price fit beyond
+counting until practice is complete.
+
+* Start with the ordinary vocabulary including
+  lifts, the same input reads, symmetry declarations
+  and backward rules. Equal prices on all other
+  actions. On non-tune training, try 4V with V
+  the initial vocabulary size. Keep every
+  verified success and no other lesson.
+  Use selective verification. On every remaining
+  request start again with the same examples
+  and the remaining cap out of 100k. Even an
+  incorrect proposal gets a second try. No
+  feedback inside a search. No use of source
+  IDs when computing prices.
+* Count calls in verified short programs. Give
+  each operation an initial count of one. Try
+  these frequencies alone and divide them by
+  the square root of mean probe steps as above.
+  Compare the same discount with no counts.
+  Include equal prices on restart, counts
+  after shuffling within signatures, and the
+  expert table on restart. Fit the ordinary
+  PCG weights and 96 functions to the union of
+  the verified programs in original order. Each
+  request can contribute at most one program.
+  Keep uniform fallback at deployment.
+* Screen on 100k training tune. Compare with
+  the [earlier single searches](traced-learning-prices-without-requests.md#operation-cost-predicts-time-better-than-usefulness)
+  too. Measure practice, selection, fitting,
+  deployment, grading and total time. Verify
+  prices by reconstructing the short examples.
+  Regrade all proposals. No dev or locked test.
+* Expect count updates to gain two practice
+  points against the equal restart. Try on
+  excluded sources if either count rule also
+  beats its matched no-count rule by at least
+  a point on tune and stays within a point of
+  ordinary expert practice on later solves and
+  two points at 4+. Compare against cheap code
+  length and continuous updates before claiming
+  a general advantage. Prefix `d28lg`.
+  2026-12-29 Pacific.

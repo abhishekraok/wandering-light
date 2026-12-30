@@ -1111,3 +1111,98 @@ retune a threshold from these grades.
   timings alone before comparing grades.
   Check median and every-repeat choices.
   Prefix `d28lf`. 2026-12-29 Pacific.
+
+## Prediction saves time at 200k on dev and misses the smaller budget
+
+![Speed and solves on reused traced dev](../reports/learning-value-20261221/paying-for-early-answers-on-dev.png)
+
+**A speed gain at 200k.** Asking the learned
+predictor whether to stop saved 6.73% CPU
+and 5.38% elapsed over waiting, including all
+practice, fitting, deployment and grading. It
+solved exactly the same requests, **67.00%**.
+The savings exceeded 5% on each clock in each
+repeat. Wrong answers fell from 20.50% to
+20.33%. Both use the same learned prices
+and functions after verifying early answers
+and delaying calls during practice.
+
+**No clear gain over the ordinary learner
+at its smaller budget.** The 200k predictor
+cost 0.34% more CPU and 1.55% more elapsed
+than ordinary 100k. The solve difference
+of +1.17 points [0.00, +2.48] also misses
+the registered target. At the affordable
+175k it gained 0.67 points [−0.52, +1.91]
+with 1.00 point more wrong [−0.34, +2.41].
+Keep the simpler learner as the reference.
+
+| Traced dev | Limit | Solved | 4+ | Wrong | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| Ordinary | 100k | 65.83% | 41.00% | 19.33% | base | base |
+| Wait | 100k | 65.67% | 40.67% | 19.50% | −15.61% | −12.33% |
+| Predict mistakes | 100k | 65.67% | 41.00% | 19.33% | −18.12% | −13.81% |
+| Accept all | 100k | 65.00% | 40.00% | 20.00% | −20.03% | −15.91% |
+| Wait | 200k | 67.00% | 42.67% | 20.50% | +7.58% | +7.33% |
+| Prefer short | 200k | 66.83% | 42.33% | 20.50% | +3.11% | +3.35% |
+| Accept all | 200k | 66.67% | 42.00% | 20.67% | −3.04% | −1.91% |
+| Predict mistakes | 200k | 67.00% | 42.67% | 20.33% | +0.34% | +1.55% |
+| Wait | 175k | 66.67% | 42.00% | 20.33% | −0.75% | −0.95% |
+| Prefer short | 175k | 66.33% | 41.33% | 20.50% | −3.86% | −3.65% |
+| Accept all | 225k | 66.67% | 42.00% | 20.67% | −0.75% | −0.99% |
+| Predict mistakes | 175k | 66.50% | 41.67% | 20.33% | −5.07% | −3.96% |
+| No learning | 350k | 63.33% | 38.67% | 22.83% | −10.45% | −23.70% |
+| No learning | 600k | 63.33% | 38.67% | 23.67% | +39.89% | +18.72% |
+
+* Median changes against ordinary 100k. The
+  largest limits fitting both clocks every time
+  also fit on median times, with the same choices.
+  At those limits the predictor trailed waiting
+  by 0.17 points [−0.53, 0.00] and accepting
+  everything by 0.17 [−0.89, +0.52]. At
+  200k, compared to controls spending at least
+  as much on both clocks, the predictor tied
+  waiting. The gains over length and accepting
+  everything were 0.17 [0.00, +0.52] and
+  0.17 [−0.34, +0.80]. No distinct solve
+  advantage for learning this decision.
+* At 200k the predictor saw a proposal on
+  11.50% of requests and stopped on 7.83%
+  of all requests. Deployment alone saved
+  11.98% CPU and 11.57% elapsed. Removing
+  the practice delays with the same fits
+  brings the affordable limit down to 150k.
+* Compared to spending the ordinary budget
+  on hand-priced search without learning,
+  175k with learning gained 3.17 points
+  [+0.64, +5.78] over 350k. The first fixed
+  limit covering both clocks of the 200k
+  learner was 600k. Here learning gained
+  **3.67 points [+1.24, +6.21]** while saving
+  28.27% CPU and 14.47% elapsed. Fixed search
+  peaked at 63.50% at 400k in this grid.
+  All intervals paired 95% by generating
+  program. This dev set and similar limits
+  have been used before. No locked test.
+* PCG on non-tune training from scratch. All
+  repeated fits and recorded decisions agreed.
+  At 200k, forcing the predictor to accept
+  or resume independently reproduced its
+  chosen branches, including costs in attempts.
+  Every submission was independently graded.
+  The first report compared work against an
+  older L-BFGS fit. It had the same answers
+  and different charges. A follow-up assumed
+  abstentions had a shown grade. Checked all
+  fields against the corresponding PCG runs
+  and the available grades against L-BFGS.
+  These checks changed no solver decisions,
+  paid times or preselected limits.
+* Registration `593f3ce5`. See `d28lf-frozen.json`,
+  `d28lf-results.json`, `d28lf.log`,
+  `d28lfreport.log`, `d28lfverify.log`,
+  `d28lfchecked.log`, `launch/d28lfcost.py`,
+  `launch/d28lfreport.py`, `launch/d28lfverify.py`,
+  `launch/d28lfchecked.py`, `launch/d28abentry.py`,
+  `launch/d28lcpractice.py` and
+  `launch/d28lefit.py`. 2026-12-29 Pacific.

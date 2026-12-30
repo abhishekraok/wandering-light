@@ -2377,6 +2377,7 @@ for a historical replay.
 | [Delays with verification](../hypotheses/traced-delaying-families-of-calls.md#early-verification-and-delayed-execution-save-different-work) | `d28lc-bills.json`, `d28lc-results.json` | `d28lcgrid.py`, `d28lcpractice.py`, `d28lccreate.py`, `d28lcdefer.hpp`, `d28lcentry.py` |
 | [Learning initial prices from probes](../hypotheses/traced-learning-prices-without-requests.md#operation-cost-predicts-time-better-than-usefulness) | `d28ld-panel.json`, `d28ld-results.json` | `d28ldgrid.py`, `d28ldprior.py`, `d28ldmake.py`, `d28ldentry.py` |
 | [Learning when to stop](../hypotheses/traced-pricing-answers.md#a-learned-early-exit-fits-twice-the-limit-and-gains-three-quarters-of-a-point) | `d28le-bills.json`, `d28le-results.json`, `d28le-replay.json` | `d28legrid.py`, `d28lelearn.py`, `d28lefit.py`, `d28lever.py`, `d28lepair.py` |
+| [Predicting early exits on dev](../hypotheses/traced-pricing-answers.md#prediction-saves-time-at-200k-on-dev-and-misses-the-smaller-budget) | `d28lf-frozen.json`, `d28lf-results.json` | `d28lfcost.py`, `d28lfchecked.py`, `d28abentry.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
