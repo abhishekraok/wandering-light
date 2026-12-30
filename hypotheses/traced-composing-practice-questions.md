@@ -139,3 +139,65 @@ separate weaker advice from new supervision.
   a separate test covers both clocks. No dev
   or locked test. Prefix `d28lk`.
   2026-12-29 Pacific.
+
+## Less confident advice matched the shuffled lessons on tune
+
+![A lighter lesson without generating more examples](../reports/learning-value-20261221/less-confidence-in-easy-answers.png)
+
+**No extra exercises required for the best
+point estimate.** Keeping a third of the fitted
+conditional logits on top of the same learned
+prior gained 2.06 solve points [−0.64, +4.85]
+and 0.88 points on 4+ [−3.60, +5.83]. This
+is weak evidence for the effect. It does not
+establish why the shuffled lessons worked.
+
+| Advice | Solved | 4+ solved | Wrong | CPU seconds | Elapsed seconds |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Real only | 64.60% | 46.90% | 23.71% | 19.87 | 4.27 |
+| Add compositions | 64.15% | 46.02% | 24.17% | 20.67 | 5.10 |
+| Shuffle labels | 66.09% | 48.38% | 22.11% | 21.08 | 5.03 |
+| Mean by kind | 65.29% | 47.49% | 22.68% | 20.63 | 4.95 |
+| Global mean | 65.64% | 47.79% | 22.57% | 21.12 | 4.96 |
+| One third | 66.67% | 47.79% | 21.99% | 20.18 | 4.29 |
+| Prior | 64.95% | 47.79% | 22.34% | 21.17 | 4.43 |
+
+* Solve rates ranged from 63.92% to 64.26%
+  for composition, 65.64% to 66.32% for the
+  shuffle and 65.29% to 65.98% for the global
+  mean. The others had constant rates. Means
+  over new draws only, paired 95% intervals by
+  source conditional on those draws. Median
+  whole costs with common saved practice.
+* The one-third rule led the shuffle by 0.57
+  points [−0.85, +2.08] and its expected
+  objective by 1.37 [0.00, +3.01]. That
+  exceeds the half-point margin in the favorable
+  direction. The literal equivalence prediction
+  misses. Test the cheaper rule against real
+  and prior on excluded sources before drawing
+  a conclusion. Prices and normalized training
+  inputs matched the controls, independent
+  grading agreed, and no question timed out.
+* Registration `c06680c7`. In
+  `checkpoints/learning-value-20261221/` see
+  `d28lk-results.json`, `d28lk.log`,
+  `launch/d28lkfit.py` and `launch/d28lkgrid.py`.
+  2026-12-29 Pacific.
+
+## Before checking why some deployments were slow
+
+A retrospective check of the saved responses in
+the exercise and [migration](traced-recovering-operations.md#rewriting-old-answers-recovered-most-of-a-selected-loss)
+experiments found a correct range construction
+followed by length in slow deployments. A
+different correct program subtracts the extrema
+instead. Is this grading cost large enough to
+explain the timing difference? Regrade those
+saved solutions in fresh processes, rotating
+order and retaining ordinary time limits.
+Compare to the extra CPU of deployment. This
+diagnostic uses tune after looking at times.
+Keep all original measurements. No rule specific
+to this request. Prefix `d28lkclock`.
+2026-12-29 Pacific.

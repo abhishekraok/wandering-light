@@ -267,3 +267,60 @@ enter the next solver as named operations.
   `launch/d28ljmentor.py`, `launch/d28ljentry.py`,
   `launch/d28ljcell.sh` and `launch/d28ljgrid.py`.
   2026-12-29 Pacific.
+
+## Before changing the available calls at random
+
+Can a system preserve a useful skill when its
+next machine is chosen without reference to the
+answers it could recover? Test migration on
+sources excluded from earlier and later practice.
+The primary comparison rewrites old solutions,
+because it requires no extra actions at deployment.
+
+* Hold out whole program sources using the existing
+  training folds. Keep tune and dev outside this
+  comparison. Use the previous selected removals
+  as a positive control. Separately sample 20.59%
+  of the entire starting vocabulary uniformly
+  without replacement, independently for Python
+  random seeds 41213, 88069 and 651533. No
+  retries or screening of machines.
+* Match forward search in old practice, new
+  practice and deployment at 100k attempts.
+  Equal initial prices, type delays, lazy calls,
+  selective practice verification, PCG and 96
+  inventions as above. No backward steps anywhere.
+  For constants only, supply varied dummy inputs
+  because the solver needs a nonempty stack.
+  Require an input-independent path and validate
+  it on the empty stack. Keep every other
+  substitution rule fixed from the first test.
+* Compare keeping intact answers, restoring
+  functions, rewriting, and starting over.
+  Include a cheaper way to use damaged programs.
+  Learn functions from intact programs and
+  include surviving operation counts from
+  damaged ones in the price fit. Compare to
+  the intact machine too. Check transfer paths,
+  function ingredients and all grades. Count
+  calls which work outside the old domain.
+* Report solve, wrong, 4+, recovery and time
+  by machine. Sum clocks over folds, counting
+  the old practice separately. One timing per
+  fold and method. Average paired outcomes on
+  the random machines before resampling sources
+  and report variation across machines. Treat the
+  source intervals as conditional on those draws.
+  Keep the selected case separate.
+* Expect rewriting to recover at least a third
+  of the damaged solutions on average under random
+  loss and beat keeping intact ones with a positive
+  lower 95% solve bound and no loss on 4+.
+  To justify migration over a fresh start require
+  a lower bound above −1 point against starting
+  over, at least 10% lower CPU and elapsed after
+  the change and a solve gain over using partial
+  programs. A claim at equal spending would need
+  repeated timing and budget coverage.
+  No dev or locked test. Prefix `d28ll`.
+  2026-12-29 Pacific.
