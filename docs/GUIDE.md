@@ -3061,6 +3061,7 @@ for a historical replay.
 | [Local references in search](../hypotheses/traced-learning-when-to-reuse-a-value.md#reusing-a-value-reaches-familiar-answers) | `d28ry-results.json` | `d28rycore.py`, `d28rygrid.py`, `d28ryscore.py` |
 | [Transfer of a stronger penalty](../hypotheses/traced-learning-a-basis.md#the-short-gain-reverses-on-training-tune) | `d28sa-results.json` | `d28sagrid.py`, `d28sascore.py` |
 | [Replay from competing programs](../hypotheses/learning-to-replay-search-decisions.md#repricing-predicts-outcomes-but-misses-close-decisions-between-policies) | `d28sb-results.json`, `d28sb-audit.json` | `d28sbfix.py`, `d28sbbalance.py`, `d28sbscore.py` |
+| [Choose searches to repeat](../hypotheses/learning-which-searches-to-repeat.md#old-grades-and-execution-counts-suffice-for-active-evaluation) | `d28sc-results.json` | `d28sclib.py`, `d28scgrid.py`, `d28scscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

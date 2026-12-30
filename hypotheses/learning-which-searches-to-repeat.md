@@ -104,3 +104,105 @@ another set of problems will behave.
   on dev or test. Prefix `d28sc` under
   `checkpoints/learning-value-20261221/`.
   2026-12-30 Pacific.
+
+## Old grades and execution counts suffice for active evaluation
+
+![Variance reduction and ranking accuracy](../reports/learning-value-20261221/spending-less-to-compare-searches.png)
+
+**Take the simple version to another problem
+and to timing.** Hide each earlier policy in
+turn to measure its prediction errors. Group
+by old grades and work, dropping the check for
+different programs. Use old vote fractions to
+predict scores. For comparing policies the
+two predictions cancel. The remaining gain
+comes entirely from choosing the subset.
+
+| Less paired variance with grades and work | 10k | 50k | 200k |
+|---|---:|---:|---:|
+| vs uniform, equal expected requests | 28.31% | 38.97% | 31.62% |
+| vs uniform, equal expected executions | 29.27% | 39.45% | 32.29% |
+| vs uniform, equal expected attempts | 25.82% | 32.88% | 26.87% |
+| vs uniform with replay, equal expected executions | 17.87% | 29.03% | 18.43% |
+| vs uniform with replay, equal expected requests | 16.77% | 28.64% | 17.80% |
+
+* At 50k this rule beat uniform selection
+  in each withheld family. Matching expected
+  executions, variance fell 32.49% for the
+  alternative fits, 25.72% for budget
+  objectives and 78.43% for the penalties.
+  Simulated ordering accuracy went from
+  70.30% to 74.19%. For **one** policy's
+  score the reduction vs uniform with votes
+  was 41.17%. The sampling uncertainty is
+  about a fixed panel of training requests.
+* At 50k, adjusting both the sampling and
+  the estimates using old program identities
+  and replay reduced paired variance 38.57%
+  vs uniform without replay. Keeping replay
+  but dropping the identity feature from the
+  sampler gave 40.34%. Allocating on vote
+  variance alone gave 36.66%. Ignoring work
+  in the budget consumed 27.53% of executions
+  on 20% of requests, leaving only 7.30%
+  less variance at matched executions with
+  votes. Using work alone under both quotas
+  reduced to uniform sampling.
+* With grades and work the paired reduction
+  at 50k vs uniform, matching executions,
+  was 31.96% at the 5% target and 53.85% at
+  50%. The nominal 20% cost is an expectation.
+  Individual draws can exceed it. These comparisons require
+  previous grades. No solver improvement or
+  timing claim.
+* Froze allocations by family before assessing
+  the hidden residuals. Verified the mean and
+  variance on an exhaustive small example with
+  unequal work and paired draws. Reconciled
+  every solve rate and replay error with the
+  previous independent audit. No tune, dev or
+  test. Registration `b8ac7036`. See
+  `d28sc-frozen.json`, `d28sc-results.json`,
+  `launch/d28sclib.py`, `launch/d28scgrid.py`,
+  `launch/d28scscore.py` and
+  `launch/plot-spending-less-to-compare-searches.py`.
+  2026-12-30 Pacific.
+
+## Before checking transfer to typed chains
+
+* Keep the simpler rule fixed. Predict the
+  risk of a fresh run by past errors within
+  grade categories and cost quartiles.
+  Keep the same smoothing, spending limits
+  and floors. Learn only from earlier results
+  on the same panel. Use both [typed
+  streams](learning-by-refitting-search-prices.md#before-separating-what-the-forecast-improves-from-what-search-needs).
+  Their inputs are shared. Treat them as
+  paired settings. Use the final half only,
+  where each policy has a fixed history and
+  the selection cannot change what it learns.
+* Use the policies exchanging local or total
+  probability by source type, return type or
+  type pair as the earlier experiments. Compare
+  all combinations of the online estimate and
+  logistic fit with the two histories as the
+  new policies. As a separate stress test,
+  compare the policies swapping probabilities
+  after randomly reassigning types with the
+  **same** earlier experiments. Use primitive
+  calls for work. Verify paths and reproduce
+  the previous rates. Freeze the allocation
+  before reading the new policies' outcomes
+  for scoring.
+* Compare uniform, the proposed rule, grade
+  variance, the full grouping, dropping the
+  cost groups and equal costs in allocation.
+  Reuse the exact variance and simulated rank
+  comparison. Expect at 20% at least 20% lower
+  paired variance vs uniform at equal expected
+  calls and requests on both ordinary tests,
+  with no loss on either stress test at equal
+  expected calls. Report 5% and 50% sensitivity.
+  No change to the plan for the stack timing.
+  No dev or test. Prefix `d28sd`.
+  2026-12-30 Pacific.
