@@ -442,3 +442,101 @@ the string library may already offer that.
   of demand from lack of generality. No dev
   or locked test. Prefix `d28la`.
   2026-12-29 Pacific.
+
+## Old code on new types shortens verified programs
+
+![Which paths can be shortened with new calls](../reports/learning-value-20261221/old-code-on-new-types.png)
+
+**The extra applications shortened 13.00% and
+12.96% of successful paths beyond optimally
+reusing the original operations at the same
+states.** Examples included using a reciprocal
+on integers and encoding a mutable byte sequence
+directly as hexadecimal. No additional call
+directly solved a previously unanswered request.
+
+| Replacement menu | Shorter on A | Calls saved A | Shorter on B | Calls saved B |
+|---|---:|---:|---:|---:|
+| Existing operations | 3.51% | 1.41% | 2.00% | 0.74% |
+| Also distinct new applications | 16.31% | 5.95% | 14.65% | 5.28% |
+| All new applications | 17.03% | 6.25% | 14.75% | 5.32% |
+
+* Grouped by input, output type and observed
+  responses on the initial panel. 47.03% of
+  the additional signatures duplicated existing
+  functions or an identity there. A further
+  20.66% duplicated other additions. This left
+  32.31% distinct. Only 84.00% of testable ties
+  held on the fresh panel. Keeping everything
+  shortened 13.83% and 13.07% beyond existing
+  operations.
+* Replayed the ordinary 1024-call paths on the
+  two typed discovery streams and every chosen
+  replacement from the original inputs. Allowed
+  a single operation or identity between any
+  nonadjacent states with a matching result.
+  Kept a strict representation check on internal
+  states. The original solutions covered 51.54%
+  and 50.48%. Of additional trials with compatible
+  endpoints, 0.12% and 0.12% failed, and 0.27%
+  and 0.21% returned a different type. No safety
+  cutoff was hit. Type discovery, testing and
+  the extra branches are still unpriced. This
+  expanded Python library is separate from the
+  fixed benchmark.
+* Registration `17aea25b`. The first launch
+  stopped on a wrong import before inspecting
+  any paths. See `d28la.log`,
+  `launch/d28lagrid.py`, `launch/d28lafix.py`,
+  `d28lafix.log`, `d28la1-paths.json`,
+  `d28la2-paths.json`, `d28la-results.json`,
+  `tip1r0b1024-stock.rows.jsonl` and
+  `tip2r0b1024-stock.rows.jsonl`.
+  2026-12-29 Pacific.
+
+## Before live search with invented interfaces
+
+A procedure can take unexpected arguments.
+Does the learner need to see where the new
+uses help before trying them in search?
+
+* Use the first half in each verified stream
+  above for training. Fit action prices on
+  these paths, using the ordinary relation
+  features. Use the remaining half of each
+  stream for assessment. Exclude repeated
+  training inputs. Keep streams separate.
+  Parts of their input distributions overlap
+  and the previous diagnostic used their
+  outcomes. No claim of independent validation.
+* Start with the ordinary actions and prices,
+  also refit after shortening with the original
+  menu alone. Compare adding all distinct new
+  applications at the price of the original
+  procedure, and just the ones used to shorten
+  a training path beyond the original menu.
+  For the latter also try training the prices
+  directly on the shortened programs. Compare
+  to expanding the same set with prices
+  shuffled among the added operations.
+* Use the same priority search with a relaxed
+  type bound throughout. Compare 512 and
+  1024 calls on every request. One application
+  to the batch costs one call, including
+  failure. Replay solutions independently. Test
+  all displayed values. Measure uses of new
+  operations and their contribution on newly
+  solved requests. This broader Python program
+  space allows direct applications of a body
+  on new types. Report time as a diagnostic.
+* Expect the smaller learned menu to retain
+  most uses at higher solve rate than adding
+  everything. Require an overall gain of at
+  least one percentage point at either limit
+  on both streams relative to ordinary and
+  recompressed prices and no loss at the other
+  limit before end-to-end timing. Otherwise
+  inspect the balance of new answers, displaced
+  solutions and time spent on new applications.
+  No dev or locked test. Prefix `d28lb`.
+  2026-12-29 Pacific.
