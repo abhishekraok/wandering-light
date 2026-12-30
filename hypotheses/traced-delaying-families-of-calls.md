@@ -496,3 +496,67 @@ off dev. At 4+ it gained 1.26 points
   `launch/d28lcentry.py`, `launch/d28lccell.sh`,
   `launch/nativez.py` and `launch/d28ksprobe.py`.
   2026-12-29 Pacific.
+
+## Before predicting a narrower set of possible answers
+
+The solver learned that some operations
+produce lists and others integers. Could
+it also learn that a call only produces
+nonnegative integers, or always a short
+list? If a whole family of calls looks
+unable to produce the target, [delay
+evaluation](#probing-before-practice-makes-the-first-search-cheaper)
+until its results are needed as inputs.
+Unlike [filtering by output](traced-open-search.md#invariants-and-shortest-first-control),
+leave every call available to later
+computations. A backward question can
+still need the results, even when the
+forward search never uses them.
+
+* Use the same synthetic examples and
+  minimum support as the result kind probes.
+  Restrict only operations with a predicted
+  result kind. Record the union of observed
+  bins. For integers first distinguish
+  negatives, zero, one and larger positives.
+  For lists distinguish empty, flat and nested.
+  Also try splitting integers by parity and
+  lists by lengths through four with an
+  overflow bin. An unseen bin in any
+  target element rules out finishing by
+  this operation under the estimate. These
+  are conjectures. Test them on the second
+  synthetic panel and every actual evaluated
+  result, including those used in answers.
+* Instrument ordinary combined 100k
+  practice, including the existing type delays
+  and verified exits. No actual change to
+  decisions. For each proposed operation at
+  a particular cost, count the first screens
+  excluded from finishing by these predictions
+  on top of current type delays. Debit the
+  entire group when its result kind comes
+  due in forward search. Also debit a group
+  if backward search visits that cost and
+  kind for a known operand, or any missing
+  operand query after a lookup miss has
+  compatible bins. Include early checks.
+  Measure the extra share of proposals, VM
+  executions and fuel initially flagged and
+  remaining after each debit. Charge fuel
+  only on actual cache misses. Count only
+  the first execution at a screen as a
+  potential saving. Reuse can move a miss
+  to another call, so this is an opportunity
+  measure.
+* Confirm identical work, programs,
+  decisions and grades. Expect at least
+  5% of all VM executions still available
+  to defer after both debits. Try live
+  scheduling only on meeting that floor
+  with no incompatible winners, less than
+  0.01% disagreement among checked results
+  and full agreement on ordinary decisions.
+  Prefer the coarser rule if both qualify.
+  No timing, tune, dev or locked test.
+  Prefix `d28nb`. 2026-12-30 Pacific.
