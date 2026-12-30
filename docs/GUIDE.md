@@ -2315,6 +2315,65 @@ Propagation can leave alternatives that cannot
 all coexist, especially for repeated names.
 [How forgetting works](../hypotheses/traced-learning-shared-choices.md#forget-callers-that-admit-all-remaining-choices).
 
+#### Learn functions from noisy Python tests
+
+Use [`infer`](../experiments/function_tests.py)
+when callers can disagree. Each test gets a
+`call` function and returns a Boolean. It
+can branch or loop. Run from the
+`wandering-light` root.
+
+```bash
+uv run python - <<'PY'
+from operator import neg
+from experiments.function_tests import infer
+
+def up(x):
+    return x + 1
+
+def down(x):
+    return x - 1
+
+tests = [
+    lambda call: call("f", 2) == 3,
+    lambda call: call("f", 5) == 6,
+    lambda call: call("f", 5) == 4,
+    lambda call: call("g", call("f", 4)) == -5,
+]
+menus = {"f": [down, up], "g": [up, neg]}
+result = infer(menus, tests)
+assert result.stable
+assert result.functions == {"f": up, "g": neg}
+print(result.functions["g"](result.functions["f"](10)))
+PY
+```
+
+Initially neither choice for `g` passes its
+test. Changing `f` makes the next pass
+informative. Each pass measures changes in
+the number of tests passed, holding the
+other choices fixed. It applies all strict
+improvements together, retaining a guess
+on a tie. If several alternatives improve
+equally, the first wins. The menus also
+supply the initial guesses.
+
+Use pure functions, terminating tests and
+hashable arguments. Equal arguments must be
+interchangeable. A candidate can return
+`NotImplemented` to fail that test execution.
+Let errors from `call` propagate. Only tests
+that could be affected are revisited. This
+includes names read on an alternative branch.
+`result.applications` counts uncached calls.
+The default `passes=8` is a limit. Changes
+can interfere or cycle. Check `result.stable`
+for convergence. Even stable answers can be
+wrong and unused names retain their first
+guess. Prefer [hard constraints](#learn-shared-functions-from-final-answers)
+when every example is correct and you want
+only unambiguous answers.
+
 #### Learn from unordered call profiles
 
 Use [`Choices.observe_profile`](../experiments/shared_choices.py)

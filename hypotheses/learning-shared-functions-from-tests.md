@@ -88,3 +88,24 @@ search problem.
   with wiring inside the Boolean tests.
   No claim about solving from scratch.
   Prefix `d28tb`, 2026-12-30 Pacific.
+
+## A reusable learner for opaque tests
+
+[Run the example](../docs/GUIDE.md#learn-functions-from-noisy-python-tests).
+The [implementation](../experiments/function_tests.py)
+takes tests that can branch, loop or stop early.
+It never reads their code. It uses the difference
+in passes under a replacement. If a name is never
+called in the original execution the difference
+is zero. If it is called only by an alternative
+it still needs to be tracked for a possible
+later update.
+
+[Tests](../tests/test_function_tests.py) compare
+all passes to full replay on branching callers
+with different desired outcomes. They also cover
+a dependency read only during an alternative,
+incompatible lessons, repeated calls, cycles,
+memoization and a refusal. Lint and the tests
+for both this and the existing choice learner
+passed. Registration `9cd9379d`, 2026-12-30 Pacific.
