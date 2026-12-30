@@ -1902,3 +1902,60 @@ teaches. Which route helps on new tasks?
   lower bound. Attempt limits only. No cost
   claim, dev or locked test. Prefix `d28nd`.
   2026-12-30 Pacific.
+
+## The pupil relies on the shortcuts it practised with
+
+![Availability of rebuilt calls at practice and deployment](../reports/learning-value-20261221/keep-the-shortcuts-used-in-practice.png)
+
+**Keep the rebuilt calls.** Adding them
+only when solving new requests bought
+1.82 points over doing without. Practising
+with them first added 1.06 more. Removing
+them after practice left the pupil 1.72
+points behind the one that had never had
+them. Both predictions passed.
+
+| Availability of rebuilt calls | Solved | 4+ solved | Wrong | VM call change | Solved vs absent, points [95%] |
+|---|---:|---:|---:|---:|---:|
+| Absent | 62.82% | 44.40% | 16.61% | 0.00% | — |
+| Late, fallback price | 64.63% | 45.66% | 15.97% | −6.78% | +1.82 [+0.90, +2.79] |
+| Late, fitted as unseen | 63.87% | 45.35% | 16.47% | −3.07% | +1.05 [+0.55, +1.65] |
+| Throughout | 65.69% | 46.61% | 15.73% | −9.57% | +2.88 [+1.81, +4.04] |
+| Retained only inside learned functions | 62.31% | 44.28% | 16.84% | +0.11% | −0.51 [−1.41, +0.37] |
+| Removed after practice, including dependent functions | 61.10% | 42.85% | 17.08% | +6.09% | −1.72 [−2.99, −0.70] |
+
+* Keeping direct calls after practice was
+  worth 3.39 points [+2.18, +4.79] over
+  leaving them only inside invented functions.
+  These functions in turn were worth 1.21
+  [+0.46, +2.11] over complete removal.
+  The replacements themselves use surviving
+  operations. Losing the short spelling
+  makes finding these computations harder.
+* Earlier access gained 1.06 [+0.49, +1.64]
+  over late access at fallback prices and
+  1.82 [+1.06, +2.66] over fitting the added
+  calls with zero examples. Of wins over
+  late access at fallback prices, 60.71%
+  used a rebuilt call directly or through
+  a learned function. Against absent, this
+  share was 85.22%. Practice also changes
+  other prices and definitions.
+* Same [practice and exclusions](#a-teacher-without-task-history-improves-the-whole-job)
+  at 25k practice and 150k deployment attempts.
+  Matched coverage of 99.95% on training
+  sources held out in turn. Checked inventories,
+  bodies, fitted prices, common action costs
+  across removals, exclusions and grades.
+  VM calls are deployment executions relative
+  to absent. Intervals pair generating sources
+  and changes of machine together. Differences
+  use unrounded rates. No timing, ordinary
+  dev or locked test claim.
+* Registered in `6bac76ec`. See
+  `checkpoints/learning-value-20261221/`
+  for `d28nd-results.json`, `d28nd.log`,
+  `d28mb-frozen.json`, `launch/d28ndgrid.py`,
+  `launch/d28ndcell.sh`, `launch/d28mbentry.py`,
+  `launch/d28mbpaired.py` and `launch/d28lygrid.py`.
+  2026-12-30 Pacific.
