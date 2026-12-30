@@ -1046,3 +1046,56 @@ beyond choosing among existing programs?
   program executions, and time are separate
   costs. No deployment, dev or locked test.
   Prefix `d28pv`. 2026-12-30 Pacific.
+
+## The smallest price gap is a strong rule for using scarce replies
+
+![Choosing where to spend replies](../reports/learning-value-20261221/prioritize-close-alternatives.png)
+
+**Ask about the second program when the
+learned search prices are close.** At 10k,
+a distinct alternative existed for 34.63% of
+requests. With a 25% allowance on these,
+the verifier replied on 8.57% of all requests.
+The smallest gap recovered 51.61% of the
+gain from asking everywhere possible.
+Its advantage over random selection was
+0.87 points [+0.48, +1.30]. With a 50%
+allowance it recovered 85.98% of the gain.
+
+| Search | Allowance | No replies | Random | Learn benefit | Learn error | Smallest gap | All eligible |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2k | 25% | 56.02% | 56.59% | 57.12% | 57.11% | **57.21%** | 58.50% |
+| 2k | 50% | 56.02% | 57.26% | 57.77% | 57.88% | **58.05%** | 58.50% |
+| 10k | 25% | 63.66% | 64.45% | 65.15% | 65.26% | **65.32%** | 66.88% |
+| 10k | 50% | 63.66% | 65.27% | 66.09% | 66.31% | **66.43%** | 66.88% |
+| 50k | 25% | 69.26% | 70.19% | 71.06% | 71.19% | **71.50%** | 73.02% |
+| 50k | 50% | 69.26% | 71.10% | 72.24% | 72.40% | **72.64%** | 73.02% |
+
+* Learning from the realized benefit passed
+  the random comparison at 10k with 25%
+  (+0.70 points [+0.42, +0.99]). It missed
+  the gap by 0.17 points [−0.47, +0.11]
+  and learning from rejection by 0.12 points
+  [−0.29, +0.05]. Learning from search features
+  alone gave 65.16%. At 50% the gap led
+  learning benefit by 0.33 [+0.09, +0.59].
+  Keep the gap rule for this stream.
+* In each simulated order the policies
+  spent identical allowances, rounded down
+  within each excluded fold. Confirmed that
+  the benefit label exactly equalled the gain
+  on queried tasks and both queries led to the
+  same immediate success for the same choice.
+  Unqueried outcomes never reached the learner.
+  Paired intervals group by source conditional
+  on the chosen actions. A policy controls its
+  own future training stream. This prices
+  replies alone. It requires access to unlabelled
+  inputs and distinct predictions. No deployment
+  or timing conclusion.
+* Registration `faa8b62b`. See
+  `checkpoints/learning-value-20261221/` for
+  `d28ps-frozen.json`, `d28ps-results.json`,
+  `d28ps.log`, `d28psscore.log`,
+  `launch/d28psgrid.py`, `launch/d28pspick.py`
+  and `launch/d28psscore.py`. 2026-12-30 Pacific.
