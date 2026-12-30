@@ -559,3 +559,81 @@ ingredients, exceeded an enumeration limit or
 remained ambiguous. These are descriptive checks
 on previous decisions, with no new solves or
 cost claim. Prefix `d28kl`. 2026-12-29 Pacific.
+
+## Many losses involve a function with just two possible meanings
+
+![Why the recovered solver differs](../reports/learning-value-20261221/which-answers-need-missing-functions.png)
+
+**56.41% of the complete library's wins
+used a missing definition**, against 4.66%
+of the answers both systems solved. This
+rose to 64.91% at 4+. Overall the complete
+library alone solved 1.27% of requests,
+while the learner alone solved 0.47%.
+
+* Among complete wins, 87.18% displaced
+  a wrong answer. Missing functions appeared
+  in 64.71% of these corrections and 0.00%
+  of the blanks filled. The learner's wins
+  used an extra definition 0.00% of the time.
+  A missing function here means a missing
+  call with that exact tree, up to argument
+  renaming and commutative exchange. Primitive
+  expansions or other answers may work.
+* For complete wins using a missing function,
+  allowing both possibilities when just two
+  remained would restore every required tree
+  in 75.00% of cases. Allowing up to eight
+  restores 88.64% overall and 97.30% at 4+.
+  The resulting set has 104.18% of the size
+  of the complete library, up from 82.58%.
+  Allowing more did nothing here.
+* 90.91% of blocked wins involved ambiguity,
+  6.82% a name absent in practice and 4.55%
+  incomplete ingredient counts. Reasons can
+  overlap. No blocked win required a tree
+  beyond an enumeration limit or correction
+  of a mistaken commitment.
+* Rebuilt the choices and checked the
+  archived deployment results before mapping
+  each action back to its saved definition.
+  Pooled over groupings. Restoring an expression still leaves
+  search to find it. Registration
+  `c59c86ca`. See `d28kl-results.json`,
+  `launch/d28klscore.py` and `d28kl.log`.
+  2026-12-29 Pacific.
+
+## Before splitting credit across possible implementations
+
+When a name has several meanings consistent
+with practice, give each an equal fraction of
+its calls and let the next search decide which
+function to use. Keep the previous tie rule
+and every other feature of the learner. Use
+the [public implementation](../docs/GUIDE.md#identify-operations-from-batch-totals)
+for the first step.
+
+* Split votes only when at most eight
+  trees survive. Also try two. Compare to
+  drawing a single consistent implementation
+  per name uniformly at random up to eight,
+  giving the learner the right choice among
+  those trees, and keeping the tie rule alone.
+  In every case merge duplicates and fall back
+  to the previous rule for missing votes.
+* Reuse all groupings and the 100k exclusion
+  protocol. Verify input boundaries, fitted
+  prices, grading and replication of the tie
+  rule. Compare solves paired by source after
+  averaging groupings. Check wrong submissions,
+  4+ and whether the earlier blocked wins are
+  recovered. Compare to the saved ingredient
+  and complete reference fits. Describe costs.
+* I expect sharing votes up to eight to
+  recover at least half the 0.80 point gap
+  to complete definitions and improve at 4+,
+  with no more wrong answers. Require a point
+  and a positive paired lower bound over
+  ingredients to try paying all costs against
+  longer fixed search. No dev or locked test.
+  Prefix `d28km`. 2026-12-29 Pacific.
