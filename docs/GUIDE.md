@@ -2210,6 +2210,7 @@ for a historical replay.
 | [Choose challenge inputs from other programs](../hypotheses/traced-reusing-answers-under-symmetry.md#earlier-programs-anticipate-numeric-exceptions-and-miss-spaces) | `d28jn-prior.json`, `d28jn-results.json` | `d28jnprior.py`, `d28jngrid.py` |
 | [Charge discovery and decoding for repeated calls](../hypotheses/traced-reusing-answers-under-symmetry.md#learning-eats-most-of-the-saving) | `d28jo-results.json` | `d28jocache.py`, `d28jocell.py`, `d28jogrid.py` |
 | [Identify operations from unordered call counts](../hypotheses/traced-learning-from-call-counts.md#shared-counts-recover-the-meanings-of-most-calls) | `d28jp-results.json` | `d28jpbag.cpp`, `d28jpengine.py`, `d28jplearn.py`, `d28jpscore.py` |
+| [Train primitive prices from unordered calls](../hypotheses/traced-learning-from-call-counts.md#ambiguous-calls-teach-useful-search-prices) | `d28jq-bills.json`, `d28jq-results.json` | `d28jqteach.py`, `d28jqlearn.py`, `d28jqgrid.py`, `d28jqscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

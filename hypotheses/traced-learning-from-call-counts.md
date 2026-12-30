@@ -198,3 +198,79 @@ before completion. This small Python implementation
 takes arities. The native measurements above also
 use types to skip applications and compare results.
 2026-12-29 Pacific.
+
+## Ambiguous calls teach useful search prices
+
+![New solves from profiles](../reports/learning-value-20261221/learning-from-counts.png)
+
+**Share credit.** When an identity was ambiguous,
+splitting its vote equally across surviving
+implementations gave 73.84% on excluded
+training sources. This retained 92.22% of
+the gain from operation names. It was still
+0.34 percentage points [0.05, 0.68] below
+learning with the original names. No wiring,
+program or profile was supplied at deployment.
+
+* The primary comparison used only uniquely
+  identified calls. It gained 2.92 points
+  [1.54, 4.31] over fixed and trailed
+  reconstruction with wiring by 0.15 points
+  [−0.29, 0.59]. It kept 66.67% of the gain
+  from names, missing the 70% target. Using
+  only the input types to distribute the
+  votes fell to 63.86%, below fixed at 69.80%.
+* In the secondary comparison sharing credit
+  gained 1.12 points [0.49, 1.82] over the
+  primary rule, 4.04 [2.67, 5.43] over fixed
+  and 5.76 [3.42, 8.19] over fixed at 4+.
+  It used 0.67% more CPU and 4.93% more
+  elapsed than training with names. All
+  methods used primitive operations only.
+  With learning paid, fixed search at the
+  same attempt limit was far cheaper.
+* Used original inputs in their original
+  order to compute price features, and the
+  same seeded order as before to match
+  implementations. Checked frozen menus
+  before deployment, rebuilt prices, verified
+  control submissions and independently
+  regraded each deployment. Source-paired
+  95% intervals. Single timings.
+* Registration `67ea4b60`. See
+  `d28jq-bills.json`, `d28jq-results.json`,
+  `launch/d28jqteach.py`, `launch/d28jqlearn.py`,
+  `launch/d28jqgrid.py`, `launch/d28jqscore.py`,
+  `d28jq.log` and `d28jqscore.log` in the same
+  directory. 2026-12-29 Pacific.
+
+## Before giving the training budget to fixed search
+
+Freeze the equal-credit profile learner and
+100k limits for both practice and deployment.
+Can the entire process beat running fixed
+search longer? Include producing the anonymous
+profiles and learning the identities. Use the
+same excluded generating sources. Reproduce
+the decisions from fresh practice and verify
+all grades. Run each timed cell in its own
+process.
+
+* Rotate the order of the learner and fixed
+  search. Start fixed at 350k. Compare the
+  medians of sums across exclusions for both
+  CPU and elapsed, including grading. Before
+  analyzing solves, raise fixed to 400k, 500k,
+  650k and then double until both clocks cover
+  the full learner. If 350k already covers,
+  check 300k, then 250k if needed. Use the
+  least covering rung measured. Keep a lower
+  rung as a sensitivity check when available.
+* Require at least half a point at covered
+  cost with a positive paired lower bound
+  and no regression at 4+. Check the price
+  in wrong answers separately. This compares
+  to spending practice money on direct search.
+  Retain names when available. Hiding information
+  is an experiment about learning. No dev or
+  locked test. Prefix `d28jr`. 2026-12-29 Pacific.
