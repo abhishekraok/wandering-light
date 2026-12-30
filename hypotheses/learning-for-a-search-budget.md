@@ -321,3 +321,47 @@ practice attempts both solved 72.58%.
   at 10.5k. If this misses, retain the existing
   learner. No test. Prefix `d28rt`.
   2026-12-30 Pacific.
+
+## The short search gain does not transfer to training tune
+
+![Whole jobs on disjoint tune sources](../reports/learning-value-20261221/checking-practice-weights-on-tune.png)
+
+**Keep ordinary training.** Neither rule
+qualified for dev. On disjoint training tune,
+ordinary at 10k solved 71.13%. The equal
+mix fell to 70.45% and increased wrong
+submissions from 17.18% to 18.56%. Practice
+weights reached 71.48% with 17.87% wrong.
+Ordinary 10.5k through 12.5k also solved 71.48%.
+
+| Change in solve points | Mix | Fixed practice weights |
+|---|---:|---:|
+| vs ordinary 10k | −0.69 [−2.12, +0.67] | +0.34 [−0.71, +1.59] |
+| vs affordable 12.5k | −1.03 [−2.62, +0.35] | 0.00 [−1.36, +1.39] |
+| vs covering 15k | −2.06 [−3.96, −0.35] | −1.03 [−2.78, +0.71] |
+| 4+ vs covering 15k | −5.31 [−9.73, −1.69] | −3.54 [−7.22, −0.83] |
+
+* Relative to ordinary 10k, the mixed job
+  took 2.05% more CPU and 2.76% more elapsed.
+  Fixed practice weights took 1.43% and 2.28%
+  more respectively. Deployment alone rose
+  9.55% and 11.85% with the mix. At 12.5k
+  ordinary was cheaper than both at the
+  medians. This ordering sometimes reversed
+  on CPU. At 15k both clocks cost more in
+  every rotation. The bracket is coarse and
+  the source-paired 95% intervals wide.
+* Recovered source groups and confirmed disjoint
+  training. The weighted counts with the existing
+  optimizer reproduced the diagnostic optimizer's
+  rounded prices. Checked decisions across orders,
+  froze by cost and regraded. The terminal wrapper
+  for grading ended with status 143. The separate
+  service finished successfully, its measured
+  process exited cleanly and all audits completed.
+  No dev or test. Registered in `fb84fdd5`.
+  See `d28rt-training.json`, `d28rt-frozen.json`,
+  `d28rt-results.json`, `launch/d28rtfit.py`,
+  `launch/d28rtgrid.py`, `launch/d28rtscore.py` and
+  `launch/plot-checking-practice-weights-on-tune.py`.
+  2026-12-30 Pacific.
