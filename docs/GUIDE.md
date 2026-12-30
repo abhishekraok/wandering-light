@@ -1986,6 +1986,7 @@ for a historical replay.
 | [Time the proof on a small alphabet](../hypotheses/traced-learning-changes-of-state.md#a-small-alphabet-halves-discovery-time) | `d28hm-results.json` | `d28hmgrid.py`, `d28hmcell.py` |
 | [Repeat an input before a test](../hypotheses/traced-learning-changes-of-state.md#a-test-after-repetition-reveals-the-missing-state) | `d28hn-results.json`, `d28hn-diagnosis.json` | `d28hngrid.py`, `d28hndiag.py` |
 | [Replay the public edit learner](../hypotheses/traced-learning-changes-of-state.md#the-public-learner-reproduces-the-machines) | `d28ho-results.json` | `d28hogrid.py` |
+| [Programs for unseen integer inputs](../hypotheses/traced-programming-state-transitions.md#learning-the-state-is-easier-than-writing-the-update) | `d28hp-frozen.json`, `d28hp-results.json` | `d28hpmethod.py`, `d28hpgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
