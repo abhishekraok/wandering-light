@@ -1124,3 +1124,52 @@ give the gain even when very far apart.
   and positive gain on tune before timing.
   Abandon if even the diagnostic offers little.
   Prefix `d28ht`. 2026-12-29 Pacific.
+
+## Sparse examples give little evidence for a cycle
+
+![Gains and mistakes with sparse cycle fits](../reports/learning-value-20261221/sparse-evidence-for-cycles.png)
+
+**Keep the existing formulas.** On indexed
+search even the optimistic choice among the
+retained proposals adds only 0.10 points.
+The strict rule adds 0.05 points [0.00, 0.15],
+all from a period of one on magnitudes. This
+is an absolute value and a linear fit on an
+intermediate list. It gives no evidence for
+a longer cycle. Fitting raw inputs alone
+recovered nothing.
+
+| Fill remaining blanks | Ordinary | Indexed | Indexed wrong | Tune | Tune wrong |
+|---|---:|---:|---:|---:|---:|
+| Retain earlier answers | 76.62% | 76.86% | 17.88% | 76.29% | 18.21% |
+| Strict with a price limit | 76.67% | 76.91% | 17.88% | 76.29% | 18.56% |
+| Strict without the limit | 76.67% | 76.91% | 18.07% | 76.29% | 18.90% |
+| Two extra arguments | 76.72% | 76.96% | 19.43% | 76.29% | 19.59% |
+| Just determined | 76.77% | 76.96% | 20.41% | 76.29% | 20.96% |
+
+* Every fit required all remainders and
+  an integer gain. Strict required at least
+  two distinct arguments per remainder. The
+  last two rows have no price limit. Even
+  the minimal rule within the limit added
+  only 0.05 points to indexed search and
+  0.34 points of wrong answers.
+* All figures keep the earlier training
+  comparison and include the whole request
+  distribution. Intervals resample by source.
+  The sweep tried 205.08% as many periods as
+  completed columns on remaining indexed
+  questions. A live cost comparison is
+  unwarranted at these gains.
+* The first smoke test imported a superseded
+  list constructor and failed on a synthetic
+  check. The corrected run verified both list
+  and scalar compilation. Replaying the earlier
+  study with its recorded implementation
+  reproduced 100.00% of its frozen proposals.
+* Registration `8c4946f8`, `d28ht.log`,
+  `launch/d28htunits.py`, `launch/d28htfix.py`,
+  `launch/d28htscore.py`, `launch/d28htverify.py`,
+  `d28ht-prior.json`, `d28ht-frozen.json`,
+  `d28ht-checked.json` and `d28ht-results.json`.
+  2026-12-29 Pacific.
