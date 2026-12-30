@@ -110,3 +110,54 @@ audited outcomes from the excluded training folds.
 See `launch/d28bngrid.py`, `d28bn-results.json`
 and `d28bn.log` in `checkpoints/learning-value-20261221/`.
 2026-12-29 Pacific.
+
+## Before learning where a policy update applies
+
+Lower [model uncertainty](#confidence-does-not-resolve-the-disagreements)
+was a poor reason to choose an alternative
+policy. A correction gives us another option.
+Learn the part of the input space where the
+new policy got its extra lessons. Can local
+updates retain the new successes and protect
+the old ones?
+
+* Use the [paid retry comparison](traced-teaching-with-fewer-examples.md#a-retry-pays-for-more-lessons-but-misses-on-long-programs).
+  Hold the 200k deployment limit fixed. Compare
+  the ordinary policy with diverse retries and
+  repeat separately with uniform. Check prior
+  grades, all memberships and original fits.
+  Choose one policy from displayed examples
+  before searching. Replay full responses from
+  the already measured arms. Training sees only
+  the corresponding practice sources.
+* Standardize ordinary request features on
+  practice with the usual floor of 0.25.
+  Predict whether a request supplied a verified
+  correction with ridge regression and penalty
+  16. Use the update if the score exceeds the
+  training mean. Also try the correction rate
+  among the nearest 32 practice requests.
+  As controls predict only whether a retry was
+  attempted, shuffle correction labels within
+  practice, route randomly at the same average
+  usage in expectation, or choose the opposite
+  policy. Report perfect choice separately.
+* Measure selection rate, share of new successes
+  and losses selected, solve, wrong and 4+ rates.
+  Use 95% intervals paired by source. Test the
+  prediction of a correction itself by leaving
+  out each scoring group, using its own static
+  practice result only to evaluate the prediction.
+  Check the split and consistency of these labels
+  independently. Use AUC with ties split equally.
+* Expect predicting correction to exceed 65%
+  AUC. For the ridge rule with diverse retries,
+  expect at least half a point over ordinary
+  search, an improvement over using all updates
+  and no loss on longer tasks. Require all
+  three, a positive paired lower bound versus
+  ordinary, under half a point more wrong, and
+  gains over random routing and predicting retry
+  alone to test a live choice. Other comparisons
+  are diagnostic. No timing, dev or locked test.
+  Prefix `d28nl`. 2026-12-30 Pacific.

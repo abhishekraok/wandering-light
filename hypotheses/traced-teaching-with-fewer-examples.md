@@ -753,3 +753,63 @@ also did well at 10k.
   same 200k attempt comparison separately.
   No dev or locked test. Prefix `d28ni`.
   2026-12-30 Pacific.
+
+## A retry pays for more lessons but misses on long programs
+
+![Paid comparison on held-out sources](../reports/learning-value-20261221/charging-for-the-retry.png)
+
+**Keep ordinary practice.** The diverse retry
+brought verified coverage from 70.04% to
+73.50%. At the affordable deployment limit
+solves moved from 77.30% to 77.50%, a change
+of +0.19 points [−0.30, +0.69]. Longer
+programs lost 0.70 points [−1.69, +0.28].
+Neither retry met the dev criteria.
+
+| Practice | Deployment | Solved | 4+ solved | Wrong | CPU change | Elapsed change |
+|---|---:|---:|---:|---:|---:|---:|
+| First only | 200k | 77.30% | 64.89% | 18.31% | 0.00% | 0.00% |
+| Diverse | 175k | 77.50% | 64.19% | 17.88% | −6.00% | −5.17% |
+| Uniform | 175k | 77.45% | 64.19% | 17.92% | −6.83% | −5.75% |
+| Diverse | 200k | 77.59% | 64.33% | 17.92% | +1.19% | +1.24% |
+| Uniform | 200k | 77.50% | 64.19% | 18.02% | +1.49% | +1.33% |
+
+* With equal deployment limits, diverse changed
+  solves by +0.29 [−0.20, +0.79] and 4+ by
+  −0.56 [−1.54, +0.42]. The longer problems
+  also lost ground before shortening deployment.
+  Uniform verified 73.45% during practice. At
+  175k it gained 0.15 points [−0.34, +0.64].
+  Diverse minus uniform was +0.05 [−0.15, +0.25].
+  Differences use unrounded rates and 95%
+  intervals paired by generating source.
+* Practice allowed a retry up to 2k for the
+  13.49% with a wrong program and remaining
+  attempts. We kept the 100k combined cap.
+  This added 1.20% and 1.28% practice executions
+  for diverse and uniform. The ordinary job
+  cost 196.60 CPU seconds and 32.10 elapsed.
+  Costs include example selection, search,
+  grading and fitting. The reduction at 175k
+  includes the shorter deployment.
+* Both 175k jobs fit both clocks in every
+  order. At 200k, diverse exceeded budget
+  in every order and uniform fit only in
+  the middle order. The limit was chosen
+  by medians over rotated orders after
+  summing costs across folds. Timed with
+  other work on separate cores.
+* Checked the inline teacher against the
+  [separate retry](#a-short-retry-adds-useful-lessons-inside-the-original-attempt-limit),
+  refit weights and decisions, verified all
+  exclusions, matched repeated answers and
+  regraded. No dev or locked test. Registered
+  in `e45dfd67`. See
+  `checkpoints/learning-value-20261221/` for
+  `d28niproof-preflight.json`, `d28ni-training.json`,
+  `d28ni-frozen.json`, `d28ni-results.json`,
+  `d28ni.log`, `launch/d28nipilot.py`,
+  `launch/d28nientry.py`, `launch/d28nicell.sh`,
+  `launch/d28nifit.py`, `launch/d28nigrid.py`,
+  `launch/d28nicheck.py`, `launch/d28naventry.py`
+  and `launch/d28mfcheck.py`. 2026-12-30 Pacific.
