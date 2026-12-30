@@ -657,3 +657,67 @@ ask for learning the update to pay?
   over both controls. These are service costs
   on learned programs. No solve-rate, dev or
   test claim. Prefix `d28nk`. 2026-12-30 Pacific.
+
+## Skipping answers changes when learning pays
+
+![CPU savings when requesting fewer incremental answers](../reports/learning-value-20261221/when-the-caller-skips-answers.png)
+
+**Use the simple catalogue for dense stack
+requests. Use the cache alone when histories
+share a start.** At every step on stack, learning
+a simple update saved 6.01% CPU and 6.68%
+elapsed over direct execution, and 10.61%
+and 10.73% over exact caching. It won in every
+order. No learner met the 5% threshold on
+sparser requests or Python numbers. All answers
+and refusals matched direct execution.
+
+| Answer requested | Cache hits | Cache alone | Simple updates with cache | Learned states with cache |
+|---|---:|---:|---:|---:|
+| Stack, every step | 5.17% | −5.14% / −4.54% | +6.01% / +6.68% | +3.98% / +4.63% |
+| Every second | 0.28% | −6.32% / −6.34% | +1.61% / +1.53% | −3.70% / −3.75% |
+| Every fourth | 0.00% | +2.45% / +2.49% | −3.22% / −3.10% | −13.95% / −13.87% |
+| Final only | 0.00% | −7.34% / −7.35% | −18.90% / −18.86% | −59.38% / −59.43% |
+| Every fourth, shared start | 43.75% | +22.71% / +22.60% | +20.26% / +20.04% | +7.83% / +7.83% |
+| Python numbers, every step | 5.18% | −7.53% / −7.62% | −8.53% / −8.54% | −31.13% / −31.16% |
+| Every second | 0.32% | −4.69% / −4.66% | −5.02% / −4.92% | −51.10% / −50.90% |
+| Every fourth | 0.00% | −1.68% / −1.68% | −19.25% / −19.28% | −86.94% / −86.96% |
+| Final only | 0.00% | −4.02% / −4.04% | −57.35% / −57.37% | −261.72% / −266.23% |
+| Every fourth, shared start | 43.75% | +30.15% / +30.16% | +12.79% / +12.80% | −63.82% / −63.81% |
+
+* Pairs are median total CPU and elapsed
+  **savings** relative to direct execution.
+  Negative means extra work. Cache hits are
+  exact repeats of requested prefixes. For
+  shared starts the cache saved at least
+  20.46% CPU and 20.51% elapsed on stack
+  and 14.58% CPU and 12.91% elapsed on
+  numbers in each order. For unrelated
+  streams at every fourth step the stack
+  cache had no hits and lost as much as
+  14.23% CPU in one order. Treat the small
+  median advantage there as timing noise.
+* Discovery matters even on dense requests.
+  On the first batch alone the stack catalogue
+  cost 8.20% more CPU and 6.49% more elapsed
+  than direct execution. On numbers the
+  previous [catalogue without this cache](#learning-the-state-costs-most-of-what-it-saves)
+  had saved time over a full dense job. Streams
+  and timing runs differ. No direct comparison
+  against dropping the cache on learned calls.
+* Timed fresh workers on a separate core with
+  warm interfaces. Included the small-alphabet
+  screen, other discovery, teacher calls, cache,
+  input sharing, fallback and returned results.
+  Compared per-program output digests including
+  refusals with direct execution, checked the
+  selected models and verified the preliminary
+  proofs outside timing. Service only. No
+  search score, dev or locked test.
+* Registered in `328815fa`. See
+  `checkpoints/learning-value-20261221/` for
+  `d28nk-results.json`, `d28nk.log`,
+  `d28er-inventory.json`, `launch/d28nkgrid.py`,
+  `launch/d28nkcell.py`, `launch/d28hkcell.py`,
+  `launch/d28hmcell.py` and `launch/d28hlcert.py`.
+  2026-12-30 Pacific.

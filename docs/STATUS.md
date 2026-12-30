@@ -157,7 +157,7 @@ dev for a frozen comparison. The locked test remains closed.
 | Learn from less supervision | [Disjoint totals](../hypotheses/traced-learning-from-pooled-calls.md#better-action-predictions-did-not-mean-better-solutions) kept 90.00% of the solve gain with 44.97% of the bytes. | Keep individual counts for long programs when available. Revisit compression only with a measure of which errors change the search order. |
 | Decide what to observe | Choose whether to ask about a [missing input connection](GUIDE.md#choose-a-lesson-from-current-knowledge) based on how often the learner will call the function. | Withhold later requests when making the decision. |
 | Make learned programs cheaper | Predict which computations will actually change after an update from comparable practice traces under each policy. | [Predicting whether a request supplied a correction](../hypotheses/traced-selecting-a-policy.md#correction-likelihood-predicts-a-lesson-better-than-its-use) failed to improve the choice. Separate fixes from newly broken successes and charge for duplicate practice. |
-| Generalize beyond the stack | Test [learned changes of state](GUIDE.md#learn-a-state-from-changes-in-an-answer) when the caller requests only some prefixes. Charge for asking the teacher. | Direct calls and a shared cache on both stack and Python. |
+| Generalize beyond the stack | Choose direct execution, caching or learning from early requests using measured reuse and cost. | [Skipping intermediate answers](../hypotheses/traced-learning-changes-of-state.md#skipping-answers-changes-when-learning-pays) changes which one wins. Include learning without a cache and switches in the workload on both machines. |
 
 ### Evidence by research question
 
@@ -503,6 +503,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Proving a state budget insufficient](../hypotheses/traced-learning-changes-of-state.md#the-smaller-problem-can-certify-that-learning-will-fail) saved 54.49% of input symbols on stack and 67.75% on numbers.
 * [Discovery CPU fell](../hypotheses/traced-learning-changes-of-state.md#a-small-alphabet-halves-discovery-time) 49.27% and 56.15%, still short of beating the simple catalogue after paying for both.
 * [A suffix after a repeat](../hypotheses/traced-learning-changes-of-state.md#a-test-after-repetition-reveals-the-missing-state) repaired the text error but missed a synthetic switch.
+* [Skipping answers in a stream](../hypotheses/traced-learning-changes-of-state.md#skipping-answers-changes-when-learning-pays) left only dense stack workloads above the saving threshold for learning. With shared starts the cache alone saved 22.71% CPU on stack and 30.15% on numbers.
 * [Run the state learner](GUIDE.md#learn-a-state-from-changes-in-an-answer) to reproduce the fits.
 * [Learning programs for unseen items](../hypotheses/traced-programming-state-transitions.md#learning-the-state-is-easier-than-writing-the-update) recovered 6.99% of new integer stack procedures. Supplying correct updates reached 23.53%.
 * [Learning a cycle in the changes](../hypotheses/traced-programming-state-transitions.md#learning-a-cycle-in-how-the-updates-change) recovered 20.59% on new stack and 15.91% on new Python without those extra answers.

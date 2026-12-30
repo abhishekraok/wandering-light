@@ -2760,6 +2760,7 @@ for a historical replay.
 | [New views of the same verified solution](../hypotheses/traced-consistent-views.md#a-new-view-of-a-verified-solution-misses-the-solve-threshold) | `d28nj-results.json` | `d28njgrid.py`, `d28navgrid.py`, `d28naread.py` |
 | [Pricing the inline retry](../hypotheses/traced-teaching-with-fewer-examples.md#a-retry-pays-for-more-lessons-but-misses-on-long-programs) | `d28ni-results.json`, `d28ni-frozen.json` | `d28nigrid.py`, `d28nientry.py`, `d28nifit.py`, `d28nicheck.py` |
 | [Predicting where corrections help](../hypotheses/traced-selecting-a-policy.md#correction-likelihood-predicts-a-lesson-better-than-its-use) | `d28nl-results.json` | `d28nlgrid.py`, `d28nicheck.py` |
+| [Skipping answers in a stream](../hypotheses/traced-learning-changes-of-state.md#skipping-answers-changes-when-learning-pays) | `d28nk-results.json` | `d28nkgrid.py`, `d28nkcell.py`, `d28hmcell.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
