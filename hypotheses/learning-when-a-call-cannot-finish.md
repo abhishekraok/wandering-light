@@ -253,3 +253,44 @@ before extending the test.
   ordinary queue merits a separate comparison.
   No dev or test. Prefix `d28qm`.
   2026-12-30 Pacific.
+
+## Waiting to look up a state saves time in forward search
+
+![Looking up item responses only when the state is due](../reports/learning-value-20261221/waiting-for-a-state-before-lookup.png)
+
+**Keep the late lookup for forward search.**
+Here the CPU and elapsed changes compare to the
+same memory used when the state was created.
+The ordinary and empty-table solve rates give
+those controls enough calls to cover both clocks.
+
+| Setting | CPU change | Elapsed change | Solve | Ordinary | Empty table |
+|---|---:|---:|---:|---:|---:|
+| Forward, original | −4.25% | −3.66% | **38.92%** | 36.91% | 36.91% |
+| Forward, changed | −3.30% | −4.24% | **37.38%** | 35.69% | 35.69% |
+| Inverses, first order | −0.53% | +0.76% | 41.54% | **42.82%** | **42.82%** |
+
+The first covering limit was 320 in each case.
+The gains over both forward controls were
+2.00 points [1.45, 2.57] and 1.68 [1.10, 2.29].
+Their answers were identical. With inverses the
+learner still lost 1.28 points [−2.13, −0.48],
+so that comparison stopped before transfer.
+Treat small changes in timing as uncertain.
+The forward comparisons started fresh in each
+order on both target streams. Changed targets
+share starting inputs with the original stream.
+
+Queueing only the minimum type cost, then expanding
+all calls together at that cost and breaking ties
+by arrival order, reproduced all earlier decisions
+and call counts. Replaying submitted paths and
+checking fitted updates passed. Registered in
+`4285f78d`. See `d28qm-frozen.json`,
+`d28qm-results.json`, `d28qmrep-frozen.json`,
+`d28qmrep-results.json`, `launch/d28qmcore.py`,
+`launch/d28qmentry.py`, `launch/d28qmgrid.py`,
+`launch/d28qmscore.py`, `launch/d28qmrepgrid.py`,
+`launch/d28qmrepscore.py` and
+`launch/plot-waiting-for-a-state-before-lookup.py`.
+2026-12-30 Pacific.
