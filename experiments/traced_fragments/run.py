@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import math
 import multiprocessing as mp
@@ -300,8 +301,13 @@ def solve_one(task, *, submit_only=False):
             signal.signal(signal.SIGALRM, _alarm)
             signal.alarm(GRADE_SECONDS)
             try:
+                solver = SOLVER
+                if getattr(CONFIG, "predict_early", False):
+                    # Only original requests have training labels for stopping.
+                    solver = copy.copy(SOLVER)
+                    solver.early_joins = False
                 fallback = solve_indexed(
-                    SOLVER,
+                    solver,
                     POLICY,
                     task.inputs,
                     task.outputs,
@@ -674,7 +680,7 @@ def main():
         "--predict-early",
         action="store_true",
         default=argparse.SUPPRESS,
-        help="accept early proposals using a model trained with --fit-stopping",
+        help="apply --fit-stopping predictions to the original request only",
     )
     parser.add_argument(
         "--early-joins",
@@ -1026,13 +1032,13 @@ def main():
         if (
             not getattr(args, "early_joins", False)
             or online
-            or args.indexed
             or args.counterexamples
-            or getattr(args, "affine", False)
             or share
         ):
+            parser.error("early decisions require --early-joins on an offline search")
+        if verify and (args.indexed or getattr(args, "affine", False)):
             parser.error(
-                "early decisions require --early-joins on a single offline search"
+                "--verify-early requires a single search without extra questions"
             )
         if verify and not selective:
             parser.error("--verify-early requires --selective-verification in practice")

@@ -425,12 +425,27 @@ fragment_run audit "$train" "$out/early-check.json" \
   control uses the same price model and gives up
   the early join entirely. With `--early-joins`
   alone, search accepts its first early solution.
-* Use single offline lazy searches with positive
+* Use offline lazy searches with positive
   attempt-based joins for both early flags. Keep
   the probe option separate from profiling,
   masks, repairs, custom inverses or budget
   extensions. Time the whole job in fresh
   processes, including the verification and fit.
+
+To run the [combined learner](../hypotheses/traced-pricing-answers.md#the-short-job-improves-from-6583-to-6783-on-reused-dev)
+with the model above, use this command on training
+tune from the `wandering-light` root. Only the original
+request uses the stopping rule. Generated questions
+wait for ordinary search. Remove `--early-joins`
+and `--predict-early` together to wait everywhere.
+
+```bash
+fragment_run run "$train" "$out/combined-tune.json" --slice tune --attempts 175000 \
+  --lift --joins .1 --lazy --cache-calls --refine-joins --delay-by-type \
+  --model "$out/early.npz" --early-joins --predict-early \
+  --indexed --indexed-reserve 10 --affine
+fragment_run audit "$train" "$out/check-combined.json" "$out/combined-tune.json"
+```
 
 #### Estimate a change in search effort
 

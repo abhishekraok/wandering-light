@@ -381,8 +381,8 @@ def test_practice_only_changes_the_source_of_training_feedback(monkeypatch, teac
             "outside practice",
         ),
         (
-            "--slice tune --model not-read.npz --early-joins --predict-early --indexed",
-            "single offline",
+            "--slice mine --selective-verification --early-joins --verify-early --indexed",
+            "single search",
         ),
     ],
 )
@@ -394,6 +394,37 @@ def test_early_decision_flags_keep_practice_separate(
     with pytest.raises(SystemExit):
         run.main()
     assert message in capsys.readouterr().err.split("error:")[-1]
+
+
+@pytest.mark.parametrize("predict", [True, False])
+def test_indexed_subquestions_skip_only_learned_early_exits(
+    monkeypatch, teacher, predict
+):
+    data, _, _ = teacher
+    cfg = run.CONFIG
+    cfg.counterexamples = cfg.timed_joins = cfg.trace = False
+    cfg.indexed = cfg.early_joins = True
+    cfg.predict_early = predict
+    cfg.fits = 1
+    cfg.slice = "tune"
+    monkeypatch.setattr(run, "list_output", lambda outputs: True)
+
+    def direct(*args, accept_early, **kwargs):
+        assert callable(accept_early) == predict
+        return naive_fit(None) | {"termination": "budget"}
+
+    solver = SimpleNamespace(solve=direct, early_joins=True)
+    monkeypatch.setattr(run, "SOLVER", solver)
+
+    def indexed(subsolver, *args, **kwargs):
+        assert solver.early_joins
+        assert subsolver.early_joins == (not predict)
+        return naive_fit(("dup", "mul"))
+
+    monkeypatch.setattr(run, "solve_indexed", indexed)
+    row = run.solve_one(data, submit_only=True)
+    assert row["submitted"] and row["indexed_attempts"] == 4
+    assert solver.early_joins
 
 
 def test_only_practice_can_verify_and_does_not_grade_acceptance_twice(
