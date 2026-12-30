@@ -988,3 +988,38 @@ See `checkpoints/learning-value-20261221/` for
   verified learner remains the stronger
   reference. Reused training only, no dev
   or test. Prefix `d28tc`, 2026-12-30 Pacific.
+
+## Dropping the initial search saves another 61% on all lessons
+
+![Timing with no joint search](../reports/learning-value-20261221/what-repeated-changes-save.png)
+
+**Repeated changes without any initial matching
+saved 61.04% CPU and 61.03% elapsed** against
+short matching and one revision on all lessons.
+They recovered 95.37% vs 95.20%. With only
+multi-operation lessons, savings were 59.44%
+and 59.45%, with recovery up from 93.13% to
+94.25%. Every draw saved at least 58.82% CPU
+and 58.83% elapsed.
+
+* On the first draw, revisiting only callers
+  that could be affected saved 49.91% CPU
+  and 49.88% elapsed vs repeating all checks
+  on all lessons. On multi-operation lessons
+  this saved 45.03% and 45.04%.
+* Verified every update, assignment and
+  application count against the earlier
+  trajectories. Every run without initial
+  matching stabilized. Separate processes
+  including startup, reading and writing.
+  These jobs learn functions from anonymous
+  examples. The cost of producing the examples
+  and using the functions for new search is a
+  separate question. Training only. Registered
+  in `dc1cb8f6`, 2026-12-30 Pacific.
+
+See `checkpoints/learning-value-20261221/` for
+`d28ta-bills.json`, `d28ta-results.json`,
+`d28ta.log`, `d28tascore.log` and under
+`launch/` see `d28tafit.py`, `d28tagrid.py`
+and `d28tascore.py`.

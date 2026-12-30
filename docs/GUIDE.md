@@ -3126,6 +3126,7 @@ for a historical replay.
 | [Timing the learner from raw examples](../hypotheses/learning-from-unreliable-callers.md#full-learning-costs-less-with-a-short-initial-search) | `d28sx-results.json`, `d28sx-bills.json` | `d28sxfit.py`, `d28sxgrid.py`, `d28sxscore.py` |
 | [Repeated changes with no initial matching](../hypotheses/learning-from-unreliable-callers.md#repeated-corrections-can-replace-the-initial-search) | `d28sz-results.json`, `d28sz-frozen.json` | `d28szcore.py`, `d28szlearn.py`, `d28szscore.py` |
 | [Teaching search from one desired pair](../hypotheses/learning-from-unreliable-callers.md#better-guesses-help-solve-new-requests) | `d28sy-results.json`, `d28sy-trained.json`, `d28sy-frozen.json` | `d28syfit.py`, `d28sygrid.py`, `d28syscore.py` |
+| [Time saved by repeating changes](../hypotheses/learning-from-unreliable-callers.md#dropping-the-initial-search-saves-another-61-on-all-lessons) | `d28ta-results.json`, `d28ta-bills.json` | `d28tafit.py`, `d28tagrid.py`, `d28tascore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

@@ -435,6 +435,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Timing the learner from raw examples](../hypotheses/learning-from-unreliable-callers.md#full-learning-costs-less-with-a-short-initial-search) Including simple lessons, short matching plus changes cut CPU by 57.77% and elapsed by 57.75% with recovery up from 93.39% to 95.20%.
 * [Repeated changes with no initial matching](../hypotheses/learning-from-unreliable-callers.md#repeated-corrections-can-replace-the-initial-search) Repeated changes alone recovered 94.25% on multi-operation lessons vs 93.13% with short matching and one change. This used 26.77% of its applications.
 * [Teaching search from one desired pair](../hypotheses/learning-from-unreliable-callers.md#better-guesses-help-solve-new-requests) Revision raised solves from 73.71% to 74.80% at 100k on excluded training sources. This retained 84.15% of the gain from verified programs.
+* [Time saved by repeating changes](../hypotheses/learning-from-unreliable-callers.md#dropping-the-initial-search-saves-another-61-on-all-lessons) With all lessons, skipping initial matching saved 61.04% CPU and 61.03% elapsed against short matching and one revision.
 
 </details>
 
