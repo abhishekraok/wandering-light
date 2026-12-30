@@ -43,7 +43,7 @@ class Outcome:
     reason: str = "open"
 
 
-def _start(lesson):
+def _validate(lesson):
     kinds = {"i": Int, "l": Lst}
     if not 1 <= len(lesson.args) <= 2 or not set(lesson.args) <= kinds.keys():
         raise ValueError("expected one or two arguments of type i or l")
@@ -57,6 +57,10 @@ def _start(lesson):
             )
         if not isinstance(target, (Int, Lst)):
             raise ValueError(f"{lesson.name}: expected one integer or list output")
+
+
+def _start(lesson):
+    _validate(lesson)
     if not lesson.examples:
         return Outcome(reason="insufficient")
     y = lesson.examples[0][1]
@@ -66,7 +70,7 @@ def _start(lesson):
     return Outcome(shown=(0,))
 
 
-def _study(solver, probe, lesson, state, level, cap):
+def _study(solver, probe, lesson, state, level, cap, *, max_shown=MAX_SHOWN):
     stacks, labels = zip(*lesson.examples, strict=True)
     while state.attempts < cap:
         remaining = cap - state.attempts
@@ -95,7 +99,7 @@ def _study(solver, probe, lesson, state, level, cap):
                 level=level,
                 reason="ok",
             )
-        if len(state.shown) == MAX_SHOWN:
+        if len(state.shown) == max_shown:
             return replace(state, reason="failed-tests")
         state = replace(state, shown=(*state.shown, miss))
     return state

@@ -109,32 +109,41 @@ class Probe:
         return result
 
 
-def _values():
-    # Exercise projections on nested and mixed lists, including later positions.
-    rng = random.Random(0)
-    integers = [Int(i) for i in (0, 1, 2, -1, 3, -3, 5, 6, 8, 10)]
+def _values(seed=0):
+    # Nonzero seeds use different integers to challenge the initial guesses.
+    rng = random.Random(seed)
+    values = (
+        (-2, -5, 4, 7, 9, 11, 12, 13, 14, 15)
+        if seed
+        else (0, 1, 2, -1, 3, -3, 5, 6, 8, 10)
+    )
+    integers = [Int(i) for i in values]
 
     def value(x):
         return Lst(tuple(map(value, x))) if isinstance(x, list) else Int(x)
 
-    lists = [
-        value(xs)
-        for xs in (
-            [],
-            [0],
-            [1],
-            [3, -3],
-            [0, 0],
-            [3, 1, 2, 2],
-            [-1, 2, 7, 0, 4, 1],
-            [[]],
-            [[1]],
-            [[0, 1], [2, 3]],
-            [[0], []],
-            [[], 2],
-            [1, [1]],
-        )
-    ]
+    lists = (
+        []
+        if seed
+        else [
+            value(xs)
+            for xs in (
+                [],
+                [0],
+                [1],
+                [3, -3],
+                [0, 0],
+                [3, 1, 2, 2],
+                [-1, 2, 7, 0, 4, 1],
+                [[]],
+                [[1]],
+                [[0, 1], [2, 3]],
+                [[0], []],
+                [[], 2],
+                [1, [1]],
+            )
+        ]
+    )
 
     def draw():
         return rng.choice(integers)
@@ -146,20 +155,20 @@ def _values():
     return {"i": integers, "l": lists}
 
 
-def _examples(args, pool):
+def _examples(args, pool, seed=0):
     if not args:
         return [()]
     xs = pool[args[0]]
     if len(args) == 1:
         return [(x,) for x in xs]
     # Cover each argument in each slot without paying for their product.
-    rng = random.Random(7)
+    rng = random.Random(seed + 7)
     ys = pool[args[1]]
     pairs = [(x, rng.choice(ys)) for x in xs] + [(rng.choice(xs), y) for y in ys]
     if args[0] == args[1]:
         pairs.extend(zip(xs, ys, strict=True))
     else:
-        for x in (Int(0), Int(1), Int(4)):
+        for x in (Int(-2), Int(7)) if seed else (Int(0), Int(1), Int(4)):
             for y in pool["l"][2::5]:
                 pairs.append((y, x) if args[0] == "l" else (x, y))
     return sorted(set(pairs), key=repr)

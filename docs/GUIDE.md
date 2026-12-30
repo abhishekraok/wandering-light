@@ -1347,6 +1347,72 @@ on the supplied examples. Set `count=False` to keep the initial
 prices or `reuse=False` to withhold new calls. The routine keeps
 no state between invocations.
 
+#### Keep learned calls when operations disappear
+
+The [transfer learner](../experiments/traced_fragments/migrate.py)
+asks the old machine for examples of operations
+used by earlier solutions. The student gets
+their signatures, prices and examples. It tries
+to implement them using only the operations it
+still has. It adds an example when a proposed
+program fails elsewhere on the panel.
+
+For example, remove the increment operation
+and give the student only addition and a
+constant. Run from the `wandering-light` root.
+
+```bash
+systemd-run --user --scope -p MemoryMax=12G -p MemorySwapMax=0 -- uv run python - <<'PY'
+from experiments.traced_fragments import library, migrate, policy
+from experiments.traced_fragments.probe import Probe
+from experiments.traced_fragments.stream import Shown
+from experiments.traced_fragments.words import vocabulary
+from wandering_light.stack_machine import Int
+
+old = {w.name: w for w in vocabulary()}
+survivors = [old["1"], old["add"]]
+lessons = migrate.demonstrate([old["inc"]])
+archive = [
+    (Shown(str(n), "train", (str(n),), (str(n + 2),)), ["copy-0", "inc", "inc"])
+    for n in range(10)
+]
+
+recovered = migrate.recover(survivors, lessons, attempts=100_000)
+menu, kept = migrate.transfer(survivors, recovered, archive)
+assert kept == archive
+inc = recovered["inc"]
+assert inc.word is not None and "inc" not in inc.actions
+assert Probe()(inc.word.body, [(Int(73),)]) == [Int(74)]
+
+paths, inventions, _ = library.compress_paths(kept, 96, base_words=menu)
+words = menu + library.learned_words(inventions)
+model = policy.fit_pcg(library.counts(paths), words, 16)
+PY
+```
+
+Use a stable name for each operation. Keep the
+same order of `words` when using the price model.
+For a real archive use verified training paths
+with the original shown requests. Give
+`demonstrate` only the missing words used in
+those paths. In the [measured comparison](../hypotheses/traced-recovering-operations.md#the-most-useful-repairs-remain-callable)
+the instructor used the lifted vocabulary with
+a uniform initial price. The student pays
+the attempt limit separately for each missing
+word, including retries. A constant has to run
+on the empty stack.
+
+`recover` returns a mapping from name to
+`Outcome`. Check `word is not None` before
+using a repair. It can disagree on new inputs.
+A full replay uses the probe's smaller fuel
+budget and can reject an expensive valid
+solution. `transfer` assumes intact operations
+kept their meanings. It checks affected programs
+on the original shown examples, both with the
+new calls and with their definitions substituted.
+A failed check leaves that program out of the fit.
+
 #### Learn to combine two answers
 
 For a function of a list, can we combine its answers
@@ -2451,6 +2517,7 @@ for a historical replay.
 | [Public stopping rule](../hypotheses/traced-pricing-answers.md#public-commands-reproduce-the-answers-and-most-of-the-savings) | `d28lp-results.json` | `d28lpgrid.py`, `d28lpfit.py` |
 | [New solves after repair](../hypotheses/traced-recovering-operations.md#the-most-useful-repairs-remain-callable) | `d28lq-check.json`, `d28lq-results.json` | `d28lqcheck.py`, `d28lqfit.py`, `d28lqgrid.py` |
 | [Group call totals by similarity](../hypotheses/traced-learning-from-pooled-calls.md#grouping-similar-requests-preserves-most-of-the-predictive-gain) | `d28ls-results.json` | `d28lsteach.py`, `d28lspool.py`, `d28lsgrid.py` |
+| [Rebuilding calls with the repository code](../hypotheses/traced-recovering-operations.md#rebuilding-calls-with-the-repository-code) | `d28lu-final-results.json` | `d28luconfirm.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

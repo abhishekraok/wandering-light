@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from itertools import count
 
 from experiments.search_prices import Candidates
 
@@ -72,15 +73,17 @@ def _choose(support, limit, words):
         (pattern for pattern in support if savings(pattern) > 0),
         key=lambda pattern: (-savings(pattern), -support[pattern], str(pattern)),
     )
+    # A replacement menu can still contain earlier learned functions.
+    indices = (i for i in count() if f"learn-{i}" not in words)
     return {
         p: {
-            "word": _invent(p, i, words),
+            "word": _invent(p, next(indices), words),
             "pattern": p[0],
             "saved": savings(p),
             "uses": support[p],
             "parts": [a for a in _parts(p[0]) if isinstance(a, str)],
         }
-        for i, p in enumerate(ordered[:limit])
+        for p in ordered[:limit]
     }
 
 
@@ -162,9 +165,11 @@ def counts(paths):
     ]
 
 
-def compress_paths(examples, limit):
-    """Preserve compressed paths so a learner can inspect the edges."""
-    words = {word.name: word for word in vocabulary(lift=True)}
+def compress_paths(examples, limit, *, base_words=None):
+    """Compress paths using an optional replacement for the lifted vocabulary."""
+    if base_words is None:
+        base_words = vocabulary(lift=True)
+    words = {word.name: word for word in base_words}
     trees, patterns = {}, {}
     support = Counter()
 

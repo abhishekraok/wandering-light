@@ -976,3 +976,58 @@ callable, including how it treats constants.
   Keep the older teaching procedure and default
   type probes unchanged. No dev or locked test.
   Prefix `d28lu`. 2026-12-30 Pacific.
+
+## Rebuilding calls with the repository code
+
+![An example of transferring increment](../reports/learning-value-20261221/teaching-a-lost-operation.png)
+
+**The [reusable learner](../docs/GUIDE.md#keep-learned-calls-when-operations-disappear)
+kept exactly the same programs and policies.**
+On the frozen machine changes every accepted
+repair, action sequence, retained old solution,
+learned function and price parameter matched.
+Reconstructed each archive from the verified
+practice records. Both synthetic panels and
+the default type predictions matched.
+
+* The public learner stops as soon as a full
+  replay fails on an example already shown to
+  search. That saved 0.19% of repair attempts.
+  For a learned version of `filter-ge?`, the
+  old teacher first requested another example
+  and found the same failing program. This
+  explains every difference in attempts.
+  No solve or timing comparison here.
+* The individual parts of this program passed
+  during search. The assembled program gave
+  the right values in independent ordinary
+  grading on the disputed examples, but needed
+  more than the fast probe's 2,048 fuel.
+  A rejected repair can be an expensive valid
+  program. Both implementations reject it.
+* The first check assumed identical attempts
+  on failures. Checked the disputed calls with
+  both interpreters, then verified each early
+  refusal and the original attempt sequence.
+  An additional comparison with saved checks
+  treated tuples of example indices as different
+  from JSON arrays. Comparing serialized indices
+  resolved that difference. The first unit tests
+  assumed input reads spent attempts and wrote
+  a list without parentheses. Corrected those
+  fixtures and a lint issue. The guide example,
+  lint, traced tests and price fit tests passed
+  apart from the optional Hub payload check,
+  which skipped in the worktree.
+* Registration `d36a80b7`. See
+  [transfer](../experiments/traced_fragments/migrate.py)
+  and [tests](../tests/test_traced_migrate.py).
+  Under `checkpoints/learning-value-20261221/`
+  see `d28lu-results.json`, `d28lu-final-results.json`,
+  `d28lu-failure.json`, `d28luparity.log`,
+  `d28lufail.log`, `d28luchecked.log`,
+  `d28lufinal.log`, `d28luconfirm.log`,
+  `d28lu-tests.log`, `launch/d28luparity.py`,
+  `launch/d28lufail.py`, `launch/d28luchecked.py`,
+  `launch/d28lufinal.py` and
+  `launch/d28luconfirm.py`. 2026-12-30 Pacific.
