@@ -428,6 +428,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Using recovered functions without hints at deployment](../hypotheses/traced-learning-shared-choices.md#recovered-functions-can-teach-a-solver-without-hints-at-deployment) raised solves from 70.34% to 72.77%, or 73.79% with a library.
 * [Selective additional examples](../hypotheses/traced-learning-shared-choices.md#more-examples-help-recovery-more-than-synthesis) recovered 94.03% of programs, but their library at 74.18% still trails names at 75.74%.
 * [Learning from unreliable callers](../hypotheses/learning-from-unreliable-callers.md#other-callers-prevent-a-mistaken-commitment-from-spreading) Soft evidence recovered 89.84% of whole programs using noisy multi-call lessons vs 82.75% with hard commitments and 89.22% counting supporters.
+* [Comparing guesses at equal coverage](../hypotheses/learning-from-unreliable-callers.md#a-simple-vote-recovers-more-when-every-program-needs-a-guess) At 90% program coverage the soft rule reached 97.15% vs 95.80% for weighted votes. With every guess required, the votes recovered more.
 
 </details>
 

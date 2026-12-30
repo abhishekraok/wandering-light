@@ -3119,6 +3119,7 @@ for a historical replay.
 | [Learning from exceptions across examples](../hypotheses/learning-from-exceptions-across-examples.md#keeping-the-extremes-loses-longer-solutions) | `d28sq-results.json`, `d28sq-frozen.json` | `d28sqdata.py`, `d28sqrepeat.py`, `d28sqscore.py` |
 | [Testing which prices depend on one example](../hypotheses/learning-from-exceptions-across-examples.md#sensitivity-does-not-single-out-a-better-operation) | `d28sr-results.json`, `d28sr-frozen.json` | `d28srcore.py`, `d28srgrid.py`, `d28srscore.py` |
 | [Learning from unreliable callers](../hypotheses/learning-from-unreliable-callers.md#other-callers-prevent-a-mistaken-commitment-from-spreading) | `d28ss-results.json`, `d28ss-frozen.json`, `d28ss-key.json` | `d28ssteach.py`, `d28sscore.py`, `d28sslearn.py`, `d28ssverify.py` |
+| [Comparing guesses at equal coverage](../hypotheses/learning-from-unreliable-callers.md#a-simple-vote-recovers-more-when-every-program-needs-a-guess) | `d28st-results.json`, `d28st-frozen.json` | `d28stlearn.py`, `d28stscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

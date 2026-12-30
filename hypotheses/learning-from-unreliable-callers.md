@@ -229,3 +229,104 @@ far below 1%. Compare the signal to m.
   new draws before a time comparison.
   No deployment grades. Seed 941265.
   Prefix `d28st`, 2026-12-30 Pacific.
+
+## A simple vote recovers more when every program needs a guess
+
+![Matching coverage of inferred implementations](../reports/learning-value-20261221/confidence-from-other-callers.png)
+
+**When forced to guess, count supporting
+callers and weight each by the share of
+implementations ruled out.** This recovered
+90.34% of programs with noisy multi-call
+lessons. Counting all callers equally reached
+89.22%. With single-operation lessons too
+the rates were 92.91% and 92.52%. These
+differences are small. A program must get
+every operation right.
+
+* Adjusting the evidence for the probability
+  of succeeding by chance reached 89.95%,
+  +0.11 points [0.00, +0.28] vs the fixed
+  floor and −0.39 [−2.01, +1.24] vs weighted
+  votes. With the single-operation lessons
+  too it fell 2.57 points [1.17, 4.02]
+  behind weighted votes.
+* **At 90% program coverage** the fixed floor
+  reached 97.15%, chance adjustment 97.03%,
+  weighted votes 95.80%. The error rate
+  missed both targets. At 95% call coverage
+  the same rules reached 99.57%, 99.61% and
+  98.62%. All three reached at least 99.95%
+  at 90% call coverage. A small error rate
+  per call can still matter for an entire
+  program.
+* The two voting rules required support
+  at every use within a caller, with weight
+  averaged over occurrences for the second.
+  Normalizing their margins did not change
+  the 90% program result. Checked the original
+  guesses and source splits, verified fractional
+  ties by a second calculation. The same noisy
+  lessons were reused throughout. No follow-up
+  on adjusting for chance. Registration
+  `dd169479`. 2026-12-30 Pacific.
+
+See `checkpoints/learning-value-20261221/` for
+`d28st-frozen.json`, `d28st-results.json`,
+`d28st.log`, `d28stscore.log`,
+`launch/d28stlearn.py` and `launch/d28stscore.py`.
+
+## Before retrying one name with the other choices fixed
+
+A caller may support a candidate only by
+using some other function incorrectly.
+Reconsider one name at a time. Unlike
+soft propagation, require every occurrence
+of that name to use **the same choice**.
+
+* Use the same packed graphs, noisy and
+  clean, scoring all excluded program
+  sources as before. Start with the weighted
+  vote. For each name, fix the other names
+  in each caller to their current choices.
+  Compute the set of implementations that
+  would make that caller work. Sum votes for
+  each implementation and commit a change
+  only if it increases the number of callers
+  that work. Break ties in favor of the
+  original weighted score then menu order.
+  Visit names in decreasing number of
+  completed callers with ID ties. Repeat
+  to stability. Check monotonicity and the
+  final local optimum. Compare reverse order,
+  one simultaneous round, and starting with
+  the soft rule. Record improved and spoiled
+  identifications separately.
+* Check the candidate sets against direct
+  substitution on small graphs. For efficiency
+  each possible choice can occupy a single
+  bit in an integer. Use intersections for
+  requirements and unions for alternatives.
+  No new runs of the stack needed to compute
+  the votes. No assumption that distinct
+  names require distinct implementations.
+* After freezing all choices repeat the
+  calculation holding **other** names correct.
+  For the first weighted guess identify
+  how much call error remains with the true
+  implementation tied for best, strictly
+  preferred, strictly disfavored, unsupported
+  by any completed caller or unseen even
+  before matching. Distinguish situations
+  with no discriminating votes. This is
+  local ambiguity under this agreement
+  criterion, not an upper bound on learning.
+* Look for a two point lift over the weighted
+  vote on whole programs with noisy multi-call
+  lessons and no regression with simple
+  lessons included. If errors with strictly
+  better replacements are rare, use the
+  decomposition to decide whether to change
+  the evidence or the inference procedure.
+  No dev or test, prefix `d28su`.
+  2026-12-30 Pacific.
