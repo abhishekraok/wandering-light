@@ -797,3 +797,110 @@ service requests.
   affected method there. No stack timing,
   dev or test. Prefix `d28qe`.
   2026-12-30 Pacific.
+
+## Systematic checks preserve the savings on longer jobs
+
+![Cost of identifying and checking shared answers](../reports/learning-value-20261221/pay-for-challenging-shortcuts.png)
+
+**When only the answers are available, learn
+from the first batch and challenge the plan.**
+On the long workload, using large symbols at
+varied lengths saved 16.18% CPU and 16.17%
+elapsed on numbers and 11.76% on both clocks
+for text. These methods passed every output
+check, including refusals. The unchecked fit
+made errors on both groups.
+
+| Method | CPU 1× | CPU 4× | CPU 16× | Elapsed 16× | Net calls saved at 16× |
+|---|---:|---:|---:|---:|---:|
+| Numbers, systematic | 89.57% | 84.84% | 83.82% | 83.83% | 19.85% |
+| Numbers, learned panel on hand | 88.67% | 84.79% | 83.56% | 83.71% | 19.89% |
+| Numbers, code prefixes | 41.04% | 40.32% | 41.55% | 41.56% | — |
+| Text, systematic | 108.42% | 96.31% | 88.24% | 88.24% | 19.29% |
+| Text, learned panel on hand | 105.32% | 93.51% | 87.72% | 87.72% | 19.34% |
+| Text, code prefixes | 66.78% | 67.70% | 64.00% | 64.02% | — |
+
+* These are ratios of medians to direct
+  service. Systematic checks saved at least
+  15.79% on numbers and 11.33% on text in
+  every long rotation on both clocks. Checks
+  include paying the original calls on the
+  first batch and challenge inputs. Direct
+  overlap of challenge and service inputs was
+  at most 0.106% in any stream. Without
+  challenges, 2.79% of numerical answers and
+  0.0314% of text answers were wrong in
+  the timed run.
+* The learned panel uses a historical failure
+  then a range of tests. Rebuilding it from old
+  proposals raised long CPU to 85.79% on numbers
+  and 91.08% on text. Relative to systematic
+  checks, CPU rose 2.36% and 3.22%. Both chose
+  the **same** dependencies on the timed stream.
+  Counted evaluating the old menu and choosing
+  the tests. The older practice itself was
+  available to both.
+* With code access the systematic version saved
+  7.07% on both clocks over prefix sharing for
+  numbers, clearing the nominal target. Yet with
+  the same dependencies, using the learned panel
+  on hand cost 0.49% more CPU than prefix sharing.
+  Even deployment alone took 0.724 s and 0.784 s
+  CPU for those identical plans. Repeat before
+  trusting the difference. Neither panel cleared
+  the code target on text.
+* Verified every timed output against an
+  independent replay and checked the new fits
+  on additional streams. The workloads are bounded. An untested
+  request can still produce a wrong answer.
+  Registration `a7af3687`. See
+  `checkpoints/learning-value-20261221/`,
+  `d28qe-frozen.json`, `d28qe-reference.json`,
+  `d28qe-results.json`, `launch/d28qecell.py`,
+  `launch/d28qegrid.py`, `launch/d28qescore.py`.
+  2026-12-30 Pacific.
+
+## Before replaying with a reusable learner
+
+Keep a small Python interface that learns
+one-step transformations of other services
+and short compositions from the original input.
+Offer the varied-length challenge selector
+independently of either workload. Require
+integer or string predictions and retry
+unavailable answers on their own procedures.
+The caller supplies example inputs, programs
+as opaque callables, and the contract for
+unavailable outputs.
+
+* With the same first batch, verify each
+  original and challenged decision against
+  the existing systematic checks. Test the
+  minimum number of required direct calls on
+  small graphs including cycles. Challenge
+  selection must recover the systematic panel
+  with ties in the given order. Check all
+  service outputs and refusals against direct
+  calls and the original teacher. Also recover
+  the wrong decisions of unchecked plans where
+  the readouts have enough evidence.
+* Reproduce the long horizon with the same
+  fixed panel and input stream. Repeat with
+  two additional independent seeds, 828220
+  and 828221, through the middle horizon.
+  Compare direct execution, exact prefix
+  sharing, and applying the public learner to
+  each. Use separate warm processes in six
+  rotating and reversed orders, charging
+  challenge selection from its prepared input
+  menu, learning, all delivered outputs and
+  fallback. Compare medians and all rotations.
+* I expect at least 10% on both clocks over
+  direct on numbers and at least 5% on text.
+  Require exact agreement on every stream
+  and savings on both clocks in every long
+  rotation. Require 5% on both clocks with
+  no losses across rotations before crediting
+  learning on top of code sharing. No new
+  solver, dev or test. Prefix `d28qf`.
+  2026-12-30 Pacific.
