@@ -157,3 +157,57 @@ needs to be run.
   test. Prefix `d28kp` in the main checkout's
   `checkpoints/learning-value-20261221/`.
   2026-12-29 Pacific.
+
+## A conflict delays many attempts and few executions
+
+![Work that could wait after an argument loses information](../reports/learning-value-20261221/lost-distinctions-and-execution.png)
+
+**Do not build the conflict index.** At
+100k with the learned policy, 32.79% of
+forward proposals had lost a distinction
+between the examples they needed to solve.
+Only 3.68% of actual executions were first
+calls exclusive to these proposals. With
+subsequent demands, the estimate falls to
+2.33% of executions and 2.99% of fuel.
+
+| Lost distinctions | Proposals | After promotion | Any join | By actual queries | Fuel by queries |
+|---|---:|---:|---:|---:|---:|
+| Learned at 100k | 32.79% | 3.15% | 1.27% | 2.33% | 2.99% |
+| Learned at 25k | 36.08% | 4.66% | 1.97% | 3.47% | 3.91% |
+| Fixed at 100k | 46.55% | 7.37% | 3.83% | 4.40% | 5.89% |
+
+* After the proposal column the next three
+  percentages are shares of all VM executions
+  that could be avoided. We charged a proposal
+  if its layer could be promoted. For backward
+  search either charge all candidates or count
+  layers visited for the left operand and
+  requested complements with every required
+  equality. With one pair only, the latter
+  estimate was 0.98% at 100k after learning.
+* Tracked the outer execution cache by word
+  and argument IDs. Charged a miss if any
+  visit needed it. Nested work charged in
+  fuel can already be cached by the interpreter.
+  The observer preserved every decision,
+  grade and logical work counter. Training
+  tune only. No scheduling or timing claim.
+* With an oracle for mismatching the first
+  result, the finer estimate rises to 14.67%
+  of executions. The previous prediction of
+  an incompatible [result kind](traced-delaying-families-of-calls.md)
+  reached 3.63%, or 5.24% combined with
+  conflicts. It can be wrong. With fixed
+  search the kind prediction alone could
+  avoid **10.64% of executions and 15.05%
+  of fuel**. This uses information from
+  verified practice, unavailable before that
+  practice. Try learning from probes alone
+  for [the first search](traced-delaying-families-of-calls.md#before-learning-what-to-delay-before-practice).
+* Registration `accc9a0d`. See
+  `d28kp-results.json`, `launch/d28kpgrid.py`,
+  `launch/d28kpcreate.py`, `launch/d28kpsurvey.hpp`,
+  `launch/d28kpprime.py`, `launch/d28kpentry.py`,
+  `launch/d28kpcell.sh`, `d28kpbuild.log`
+  and `d28kp.log`. 2026-12-29 Pacific.

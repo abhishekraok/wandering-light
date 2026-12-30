@@ -116,3 +116,47 @@ unchanged copy at 4.91%.
   `launch/d28ivcreate.py`, `launch/d28ivprime.py`,
   `launch/d28iventry.py`, `launch/d28ivcell.sh`
   and `launch/d28ivgrid.py`. 2026-12-29 Pacific.
+
+## Before learning what to delay before practice
+
+[Following each memoized call](traced-preserving-distinctions.md#a-conflict-delays-many-attempts-and-few-executions)
+suggests that in a learner's first search
+much more work is unnecessary. Could the
+solver teach itself when to delay a whole
+group of operations without solving any
+tasks first?
+
+* Use the same individual and grouped delay
+  builds. Infer result kinds from a short
+  synthetic panel only, once per process
+  before forking. Include longer nested
+  lists and mixed values, given the earlier
+  type errors. No learned program, earlier
+  requests or names in the prediction.
+  Check successes on a second input panel
+  and against actual calls without scheduling.
+  Log all disagreements and keep unknowns
+  eager. No general safety claim.
+* Use the ordinary verified practice job
+  on non-tune training at 100k, with
+  selective verification. Measure avoided
+  attempts, residual VM executions, grades,
+  program, action and attempt identity.
+  Refit prices, check the library and compare
+  the resulting training tune deployment.
+* Compare to stock, an unmodified private
+  build, and disabling the schedule in the
+  experimental build. Charge learning the
+  types in every timed practice process
+  that uses them. Rotate repeated timings
+  on warm builds in fresh processes. Expect
+  grouped delay to save 5% on both median
+  practice clocks compared to stock and
+  the unmodified build, with unchanged
+  submissions, grades, model and search
+  attempts. If so, test reinvesting the
+  savings on excluded sources before dev.
+  If grouping fails but individual delay
+  meets both thresholds, try that schedule.
+  No dev or locked test here. Prefix
+  `d28ks`. 2026-12-29 Pacific.

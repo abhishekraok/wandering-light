@@ -2364,6 +2364,7 @@ for a historical replay.
 | [Compare reconstructed functions to longer search](../hypotheses/traced-learning-inside-new-functions.md#even-the-function-definitions-can-be-learned-at-covered-cost) | `d28kn-results.json`, `d28kn-bills.json` | `d28knteach.py`, `d28knlearn.py`, `d28kngrid.py`, `d28knscore2.py` |
 | [Generalize an argument](../hypotheses/traced-generalizing-arguments.md#a-literal-can-become-a-useful-second-argument) | `d28kqb-results.json`, `d28kqc-checks.json` | `d28kqbuild2.py`, `d28kqscore2.py`, `d28kqconfirm.py` |
 | [Test extra arguments in new searches](../hypotheses/traced-generalizing-arguments.md#the-generalizations-find-wins-and-disturb-other-answers) | `d28kr-fit.json`, `d28kr-runs.json`, `d28kr-results.json` | `d28krfit.py`, `d28krgrid.py`, `d28krscore.py` |
+| [Track the work of indistinguishable arguments](../hypotheses/traced-preserving-distinctions.md#a-conflict-delays-many-attempts-and-few-executions) | `d28kp-results.json` | `d28kpgrid.py`, `d28kpcreate.py`, `d28kpsurvey.hpp`, `d28kpprime.py`, `d28kpentry.py`, `d28kpcell.sh` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
