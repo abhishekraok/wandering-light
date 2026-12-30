@@ -147,7 +147,7 @@ dev for a frozen comparison. The locked test remains closed.
 
 | Direction | Next experiment | Key control |
 |---|---|---|
-| Solve more at a fixed cost | [Spend the savings on extra questions](../hypotheses/traced-pricing-answers.md#before-paying-for-early-exits-and-extra-questions) with a decision on the original request alone. | Direct prediction and extra questions without early decisions. |
+| Solve more at a fixed cost | [Check the combined solver on reused dev](../hypotheses/traced-pricing-answers.md#before-charging-the-combined-learner-on-reused-dev) at limits chosen from timings alone. | Compare to waiting, direct prediction, probing alone and fixed search with extra questions. |
 | Learn from less supervision | When only [batch totals](../hypotheses/traced-learning-from-pooled-calls.md#even-division-preserved-most-of-the-solve-gain) are available, test grouping requests by the actions predicted from earlier batches. | Use the same number of groups. Compare with even division among neighbors chosen from request features alone. |
 | Decide what to observe | Choose whether to ask about a [missing input connection](GUIDE.md#choose-a-lesson-from-current-knowledge) based on how often the learner will call the function. | Withhold later requests when making the decision. |
 | Make learned programs cheaper | [Keep the same initial lessons](../hypotheses/traced-learning-while-practising.md#cheaper-practice-lost-too-much-at-the-shorter-limit) and predict the value of buying more from later improvement on separate requests. | Match the additional compute against learning from the cheapest solves. |
@@ -171,6 +171,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Predicting early exits on dev](../hypotheses/traced-pricing-answers.md#prediction-saves-time-at-200k-on-dev-and-misses-the-smaller-budget) saved 6.73% CPU and 5.38% elapsed at 200k for 67.00% solved, with no clear advantage over ordinary 100k within the smaller budget.
 * [Public commands](../hypotheses/traced-pricing-answers.md#public-commands-reproduce-the-answers-and-most-of-the-savings) kept those answers and saved 6.31% CPU and 4.20% elapsed. Probing alone in practice at 100k retained 65.83% solved at 8.97% less CPU and 6.94% less elapsed.
 * [Asking extra questions with the predictor](../hypotheses/traced-pricing-answers.md#more-solves-from-the-extra-questions-alone) reached 77.32% versus 75.60% on training tune at 200k. Predicting on the generated questions changed 0.00% of final answers.
+* [Extra questions at a measured limit](../hypotheses/traced-pricing-answers.md#more-questions-fit-the-same-budget-and-improve-solves) improved solves from 75.74% to 77.35% on excluded sources with 2.86% less CPU and 0.44% less elapsed. Waiting reached 77.11%.
 
 </details>
 

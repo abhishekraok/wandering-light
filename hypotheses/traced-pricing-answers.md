@@ -1502,3 +1502,123 @@ is separate.
   candidate. No dev or locked test in this
   comparison. Prefix `d28mf`.
   2026-12-30 Pacific.
+
+## More questions fit the same budget and improve solves
+
+![Solving with and without extra questions at paid limits](../reports/learning-value-20261221/buying-more-questions-with-early-answers.png)
+
+**Advance the combined solver to reused dev.**
+On excluded training sources, adding early
+verification in practice, predicting whether
+to stop on the original question, and trying
+additional questions raised solves from
+**75.74% to 77.35%**. The gain was 1.61
+points [+0.87, +2.36], rising to 3.37
+[+1.86, +4.95] at 4+. Wrong answers increased
+1.07 points [+0.35, +1.79].
+
+| Whole procedure | Deployment limit | Solved | 4+ solved | Wrong | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| Ordinary | 100k | 75.74% | 61.52% | 17.29% | reference | reference |
+| Direct prediction | 225k | 76.57% | 63.20% | 18.07% | −2.46% | −0.30% |
+| Extra questions, wait | 150k | 77.11% | 64.33% | 18.27% | −5.88% | −3.66% |
+| Extra questions, predict | 225k | 77.35% | 64.89% | 18.36% | −2.86% | −0.44% |
+
+* Extra questions added 0.78 points
+  [+0.39, +1.20] versus direct prediction
+  and 1.69 [+0.70, +2.77] at 4+. The gain
+  versus waiting at its own affordable
+  limit was only 0.24 [−0.05, +0.54]. Most
+  of the measurable benefit is available
+  without the predictor. The simpler waiting
+  control gained 1.36 points [+0.64, +2.10]
+  over ordinary search, using the same faster
+  verified practice as both predictors.
+* Combined at 225k saved 0.44%, 0.41% and
+  0.79% elapsed in the respective orders.
+  At 200k it saved 5.96% CPU and 3.03%
+  elapsed on medians for 77.30% solved.
+  Direct prediction at 225k exceeded elapsed
+  by 0.31% in the first repeat. At 250k
+  combined and direct exceeded median elapsed
+  by 1.76% and 1.25%. Waiting at 175k
+  exceeded it by 0.63%. Small differences
+  in timing matter for choosing a limit.
+* Costs sum folds then take medians over
+  rotated orders. They include practice and
+  grading. Verified exclusions, repeated
+  estimates, feedback, PCG parameters,
+  stopping decisions, effort and grades
+  independently. Matched the previous tune
+  programs at both limits. Intervals are
+  paired by generating source. Wrong answers
+  use all requests. No dev or locked test.
+* Registration `19495ad4`. In
+  `checkpoints/learning-value-20261221/` see
+  `d28mf-training.json`, `d28mf-frozen.json`,
+  `d28mf-results.json`, `d28mf.log`,
+  `d28mfcheck.log`, `launch/d28mfentry.py`,
+  `launch/d28mfgrid.py` and
+  `launch/d28mfcheck.py`. 2026-12-30 Pacific.
+
+## Before charging the combined learner on reused dev
+
+**Does the extra search survive when deployment
+is a larger share of the job?** Freeze the
+combined procedure and the controls that
+qualified on excluded sources. Practice on
+all non-tune training. The tighter historical
+comparison matters because the available
+compute can change between measurements.
+
+* Compare to ordinary selective 100k practice
+  and 100k deployment with PCG and 96 learned
+  functions. Retime the ordinary reference
+  and use the minimum per clock of this
+  budget and the ordinary timings in
+  `d28lp` and `d28lf`. Compare medians over
+  rotated orders. Also report limits covered
+  in every order against the corresponding
+  tighter repeat. Show the current budget
+  separately.
+* Keep the same verified exits, type probes,
+  PCG and training labels as on excluded
+  sources. Predict only on the original
+  question. Include indexed questions with
+  10% reserve and a final formula. Compare
+  the same procedure waiting instead, and
+  predicting with neither extra. Also compare
+  using the ordinary model with type probes
+  alone in practice and the extra questions
+  in deployment, and using the fixed initial
+  solver with both extras and no practice.
+* Start the learned methods at 150k, the
+  fixed at 350k. Measure in 25k increments
+  for learned and 50k for fixed, down until
+  each fits every order or up to the first
+  miss on median costs under both the current
+  and tighter budgets. If needed halve below
+  50k or double above 500k. Also measure the
+  learned methods at 100k and the combined
+  procedure at 225k. Choose the largest
+  affordable measured limit per procedure
+  using timings only. Include practice, fitting,
+  deployment and grading. Warm native builds,
+  separate processes. Freeze limits before
+  comparing answers.
+* Predict at least a point more solved against
+  ordinary 100k under the tighter median budget,
+  a positive lower paired 95% bound by source,
+  no loss on 4+ and under two more points
+  wrong. Require the same test at limits
+  covered in every order for a repeatable
+  budget claim. To attribute a separate gain
+  to prediction or verified exits require a
+  positive lower bound against the corresponding
+  simpler control. Report the comparison to
+  fixed search. A positive result here concerns
+  a reused dev set only. No tuning on grades
+  or locked test. Independently regrade, verify
+  practice and stopping decisions, source
+  separation, prices and effort. Prefix
+  `d28mg`. 2026-12-30 Pacific.
