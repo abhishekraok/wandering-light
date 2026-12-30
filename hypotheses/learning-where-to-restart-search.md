@@ -131,3 +131,55 @@ do not bound the work of constructing large values.
   its whole run, and persist each completed condition
   before starting the next. No dev or test.
   Prefix `d28rf`. 2026-12-30 Pacific.
+
+## Restarting helps on long paths but falls short overall
+
+**Keep ordinary priorities.** The best bounded rule
+found more long solutions inside the call budget,
+but the overall gain fell short of a point and its
+source-paired 95% interval includes zero. No timing
+or deployment claim.
+
+![Solve and calls per solve for learned priorities](../reports/learning-value-20261221/restarting-from-values.png)
+
+| Price of restarting | Overall | Long | Later | Calls per solve vs ordinary |
+|---|---:|---:|---:|---:|
+| Ordinary | 36.01% | 4.79% | 36.78% | 100.00% |
+| Constant rate | 35.74% | 6.05% | 36.47% | 100.55% |
+| Types | 35.80% | 6.21% | 36.53% | 100.54% |
+| Previous action | 35.16% | 5.96% | 35.81% | 102.42% |
+| Value | 36.17% | 6.47% | 36.96% | 98.46% |
+| Aligned pairs | 36.12% | 6.72% | 36.90% | 98.91% |
+| Value at quarter weight | 36.81% | 7.05% | 37.69% | 96.74% |
+| Quarter weight, shuffled | 35.96% | 6.05% | 36.72% | 99.98% |
+
+Long means a reference path of at least four steps.
+Later excludes the initial 12.5% used to learn restart
+weights. At quarter weight the value rule gained 0.80
+points [−0.11, +1.70] over ordinary and 0.85
+[+0.16, +1.54] over shuffling. The +2.27
+[+1.18, +3.36] long gain over ordinary includes
+a benefit already available from a constant rate.
+These are pointwise comparisons after looking at
+several variants in one order.
+
+The bounded value rule at unit scale spent 50.80%
+of calls extending discounted states. At the same
+scale, removing the bound dropped solve to 32.13%
+and the depth limit blocked a state on 43.83% of
+requests, compared with 0.37% for the bounded rule
+and 0.32% for ordinary. Dividing weights by depth
+squared recovered 36.76%. A priority that often
+lets a descendant restart as cheaply as its parent
+can consume the call budget on just one branch.
+
+All ordinary programs and call charges matched the
+unrestricted ordinary archive. Verified the prefix
+targets against executed states, compared each updated
+price to the minimum over all candidate starting
+points, counted calls at execution and replayed
+submitted paths. Scored after freezing. See
+`d28rf-results.json`, `d28rf-frozen.json`, the
+condition files listed there, `launch/d28rfcore.py`,
+`launch/d28rfgrid.py` and `launch/d28rfscore.py`.
+Registered in `10a649ce`. 2026-12-30 Pacific.

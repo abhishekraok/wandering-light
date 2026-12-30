@@ -3038,6 +3038,7 @@ for a historical replay.
 | [Timing the read charge](../hypotheses/traced-pricing-tree-inputs.md#both-price-rules-fit-on-median-time) | `d28rb-results.json`, `d28rb-frozen.json` | `d28rbentry.py`, `d28rbfit.py`, `d28rbcell.sh`, `d28rbgrid.py`, `d28rbscore.py` |
 | [Confirming prices on training tune](../hypotheses/traced-pricing-tree-inputs.md#only-the-learned-surcharge-qualifies-on-training-tune) | `d28rc-results.json`, `d28rc-frozen.json` | `d28rcgrid.py`, `d28rcscore.py` |
 | [Charging for the surcharge on reused dev](../hypotheses/traced-pricing-tree-inputs.md#the-surcharge-ties-the-original-learner-on-reused-dev) | `d28rd-results.json`, `d28rd-frozen.json` | `d28rdgrid.py`, `d28rdscore.py`, `d28rcgrid.py`, `d28rcscore.py` |
+| [Restarting from promising values](../hypotheses/learning-where-to-restart-search.md#restarting-helps-on-long-paths-but-falls-short-overall) | `d28rf-results.json`, `d28rf-frozen.json` | `d28rfcore.py`, `d28rfgrid.py`, `d28rfscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
