@@ -868,3 +868,53 @@ contribution from learning return kinds unresolved.
   lower bound and positive 4+ change. Otherwise
   ask where the time went. No dev or locked test.
   Prefix `d28rh`. 2026-12-30 Pacific.
+
+## Counting costs less than observing but extra search catches up
+
+![Matched costs for counted and ordinary runs](../reports/learning-value-20261221/paying-to-count-programs.png)
+
+**Keep ordinary fitting.** At the first ordinary limit
+covering both median clocks the estimated advantage
+was 0.15 points [−0.44, +0.73] overall, 0.84
+[−0.42, +2.14] at 4+. Wrong submissions decreased
+by 0.15 [−0.39, +0.70]. The advantage over the
+largest ordinary limit affordable on both clocks
+was 0.83 [0.19, 1.48] overall and 2.25 [0.86, 3.68]
+at 4+. These bracket the tradeoff. The former
+comparison missed the screen.
+
+| Procedure | Solve | 4+ | Wrong | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|
+| Count, 10k | 72.87% | 55.76% | 16.27% | 100.00% | 100.00% |
+| Ordinary, 10k | 72.04% | 53.51% | 16.07% | 98.87% | 97.75% |
+| Ordinary, 10.5k | 72.33% | 53.93% | 16.12% | 101.47% | 99.48% |
+| Ordinary, 11k | 72.53% | 54.49% | 16.12% | 101.84% | 99.52% |
+| Ordinary, 12.5k | 72.72% | 54.92% | 16.42% | 103.07% | 100.78% |
+
+* Simulating calls added 6.81% CPU and 7.29%
+  elapsed to the price fit. Observing actual calls
+  previously added 108.27% and 36.81%. Counting can
+  share the verified paths and the standardized
+  matrix. It only estimates shares for requests
+  used in the original fit. The [earlier
+  observer](#brief-observations-still-cost-too-much)
+  ran on all practice. Deployment at 10k still
+  cost 1.74% more CPU and 1.89% more elapsed,
+  leaving a whole-job increase of 1.14% and
+  2.30% respectively.
+* Ordinary 10k was cheaper in every rotation.
+  The 10.5k point too was cheaper on both clocks
+  in one rotation. At 12.5k it cost more CPU in
+  every rotation but in one used 0.15% less
+  elapsed. Small timing margins affect the
+  comparison. Chose limits on times alone.
+  Confirmed source exclusion, original fits and
+  decisions, and repeated the grades independently.
+  No tune, dev or locked test. Registered in
+  `05e36046`. See `d28rh-training.json`,
+  `d28rh-frozen.json`, `d28rh-results.json`,
+  `d28rh-every.json`, `launch/d28rhfit.py`,
+  `launch/d28rhgrid.py`, `launch/d28rhscore.py`,
+  `launch/d28rhsens.py` and
+  `launch/plot-paying-to-count-programs.py`.
+  2026-12-30 Pacific.
