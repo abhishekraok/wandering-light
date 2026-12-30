@@ -145,3 +145,91 @@ its shared statistics?
   on early and late solutions separately.
   No changes to the teacher, tune, dev or test.
   Evidence prefix `d28ix`. 2026-12-29 Pacific.
+
+## The conditional update accounts for most of the divergence
+
+![Correcting shared statistics separately](../reports/learning-value-20261221/separating-sampling-corrections.png)
+
+**Keep equal weights.** Correcting only the prior
+reduced KL divergence from the expensive fit by
+0.18%, or 0.31% with corrected feature scaling.
+Both increased loss on 4+ problems. Emphasizing
+individual late lessons in the conditional fit
+accounted for most of the 16.41% increase in
+divergence.
+
+| Statistic corrected | Change in KL | Excess loss, early | Late | 4+ |
+|---|---:|---:|---:|---:|
+| None | Same | +0.33% | +4.11% | +1.00% |
+| Prior | −0.18% | +0.40% | +3.87% | +1.03% |
+| Scaling | +0.42% | +0.31% | +4.14% | +1.00% |
+| Conditional fit | +15.24% | +0.74% | +3.41% | +1.13% |
+| All | +16.41% | +0.80% | +3.24% | +1.16% |
+
+Only correcting the aggregate action mass
+increased KL by 2.54%. Adjusting the prior
+after fitting narrowed the gap at 4+ by 5.13%
+but raised KL by 3.27%. KL changes compare
+to equal weights. Loss compares to full
+practice. Checked the equal and inverse
+endpoints on every draw. No search runs.
+Registration `e557e9fa`. See `d28ix-results.json`,
+`launch/d28ixfit.py` and `d28ix.log`.
+2026-12-29 Pacific.
+
+## Before choosing problems by the value of an observation
+
+Can we choose which questions get a deeper
+search **before practice starts**? This would
+avoid predicting the cost of resuming an
+unfinished search or keeping its state alive.
+Use the same verified early-check teacher and
+unweighted fit as above. Only visible questions
+from the practice split may determine the order.
+The fixed early library keeps the test about
+learning which operations to try.
+
+* Plan a long search for half the requests.
+  All the rest stop at the early checkpoint.
+  The plan can spend a slot on a problem that
+  gets solved cheaply. Use the ordinary price
+  features, centered and scaled on all practice
+  questions. Keep the usual floor on scale.
+* Approximate fitting each action by ridge
+  regression on these features. Start with
+  covariance `M = I / 16`. At each step pick
+  the observation with greatest reduction in
+  total predictive variance on the practice
+  requests. With feature matrix X the score of
+  x is `||X M x||² / (1 + xᵀ M x)`. Update M
+  as for adding x to the fit. This is a greedy
+  [transductive experimental design](https://www.dbs.ifi.lmu.de/~tresp/papers/icml2006_actv.pdf).
+  Compare choosing the most uncertain
+  observation itself, `xᵀ M x`, and the largest
+  initial scores without updating.
+* As a distribution-preserving alternative,
+  [pair similar requests](https://home.uchicago.edu/~amshaikh/webfiles/pairscovariatesmain.pdf)
+  greedily using feature distance and send
+  one in each pair to longer search at random.
+  Repeat the random decisions using the
+  continuation seeds above. Include choosing
+  a uniformly random half. Check the predicted
+  variance reductions and the full fit. Report
+  the actual fraction of additional lessons
+  covered and of the original attempts spent.
+* The policies may spend quite different
+  amounts. Compare divergence from the full
+  learner and excess held-source action log
+  loss with ordinary sampling interpolated at
+  matched **expected attempts** using the
+  previous continuation curve. This is a
+  screening approximation. For a positive
+  follow-up match the effort more directly.
+  Expect at least 5% less divergence from
+  targeting the whole set, with lower excess
+  loss overall and on 4+ problems. Require
+  that and improvement over fixed scores to
+  pursue greedy design. Use the same threshold
+  against sampling for the alternatives. No
+  deployment or time claim. No tune, dev or
+  locked test. Prefix `d28iy`, 2026-12-29 Pacific.
