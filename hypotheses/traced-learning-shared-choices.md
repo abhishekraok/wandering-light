@@ -579,3 +579,51 @@ recover the missing decisions?
   and longer searches as controls. Prefix
   `d28in`, seed 894191. No dev or test.
   2026-12-29 Pacific.
+
+## More examples help recovery more than synthesis
+
+![Use of additional evidence and solver transfer](../reports/learning-value-20261221/selective-extra-examples.png)
+
+**Keep names when available.** Looking at
+more examples only when a choice remained
+open raised whole-program reconstruction
+from 91.59% to 94.03%. It recovered 97.31%
+of all operation sites. The solver using
+that library improved by 0.39 percentage
+points [−0.05, 0.86], still 1.56 points
+[0.82, 2.34] below the original library.
+
+| Evidence | Solved 100k | 4+ | Wrong |
+|---|---:|---:|---:|
+| One example | 72.77% | 55.76% | 19.53% |
+| One, including partial counts | 72.38% | 55.34% | 19.87% |
+| Selective additional examples | 72.87% | 55.90% | 19.48% |
+| Names | 74.18% | 58.57% | 18.85% |
+| One, with library | 73.79% | 58.71% | 18.56% |
+| Selective, with library | 74.18% | 59.27% | 18.22% |
+| Names, with library | 75.74% | 61.52% | 17.29% |
+
+* The selective method gained 0.49 points
+  [0.10, 0.91] over keeping partial counts,
+  narrowly missing the target. It retained
+  70.00% of the gain from known names with
+  primitive prices and 73.77% of the gain
+  with a library. Retention of the additional
+  library gain improved from 65.63% to 84.38%.
+* Matching used 22.06% of the examples and
+  2.15% of the total application allowance,
+  versus 16.67% and 2.01% with one observation.
+  All visible examples entered price features.
+  Relative to using names, selective inference
+  cost an additional 1.64% CPU and 5.06% elapsed
+  for the full job with primitive prices,
+  1.27% and 4.79% with a library. Single
+  timings. No fixed-compute advantage.
+* Rebuilt inference and the fitted models
+  after freezing. Checked the choices against
+  the hidden key, per-program allowances,
+  teaching order, controls and all grades.
+  Registration `a464209c`. See `d28in-bills.json`,
+  `d28in-results.json`, `launch/d28ingrid.py`,
+  `launch/d28inteach.py`, `launch/d28inlearn.py`
+  and `launch/d28inscore.py`. 2026-12-29 Pacific.
