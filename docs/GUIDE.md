@@ -2696,6 +2696,7 @@ for a historical replay.
 | [Choosing groups from earlier feedback](../hypotheses/traced-learning-from-pooled-calls.md#a-pilot-loses-valuable-neighbors) | `d28mt-results.json` | `d28mtplan.py`, `d28mtgrid.py`, `d28lspool.py` |
 | [Crossing batch totals](../hypotheses/traced-learning-from-pooled-calls.md#overlap-improves-prediction-with-few-exact-assignments) | `d28mu-results.json` | `d28mugrid.py`, `d28muplan.py` |
 | [Choosing totals to match the model](../hypotheses/traced-learning-from-pooled-calls.md#choose-groups-for-the-features-the-learner-uses) | `d28mw-results.json` | `d28mwgrid.py`, `d28mwplan.py` |
+| [Choosing a compact practice exam](../hypotheses/traced-teaching-with-fewer-examples.md#unusual-pairs-miss-many-errors-as-a-first-test) | `d28my-results.json` | `d28myselect.py`, `d28mygrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

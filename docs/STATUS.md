@@ -184,6 +184,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Reviewing the riskiest answers](../hypotheses/traced-agreement-across-searches.md#selecting-likely-errors-buys-expensive-reviews) added just 0.15 points at 23.80% extra attempts.
 * [Discarding doubtful practice answers](../hypotheses/traced-agreement-across-searches.md#cleaner-practice-lessons-lose-useful-experience) raised lesson accuracy to 84.19% from 79.17% but solves fell from 75.21% to 74.57%.
 * [Verifying those lessons](../hypotheses/traced-agreement-across-searches.md#checking-just-the-doubtful-lessons-fails-to-improve-learning) spent grades on 13.70% of submissions and solved 75.06% versus 75.21% with no grades. Check all submissions when possible to reduce wrong answers.
+* [Choosing a compact practice exam](../hypotheses/traced-teaching-with-fewer-examples.md#unusual-pairs-miss-many-errors-as-a-first-test) with text features rejected 89.17% of existing mistakes at half width, versus 86.07% for random selection. The first test missed many.
 * [Paying once for unfamiliar calls](../hypotheses/traced-nested-languages.md#a-shared-charge-rarely-gets-shared) lowered tune solves from 77.32% to 75.26%. Only 0.93% of correct direct forward answers at ordinary prices would qualify for a discount.
 
 </details>

@@ -82,3 +82,86 @@ or execution.
   entire original exam, charge selection and
   compare with uniform examples. No dev or
   locked test. Prefix `d28my`. 2026-12-30 Pacific.
+
+## Unusual pairs miss many errors as a first test
+
+![How often extra examples refute incorrect training proposals](../reports/learning-value-20261221/teaching-with-a-compact-exam.png)
+
+**The first choice was poor.** On a single
+additional test the policy features exposed
+46.10% of existing errors versus 61.25% for
+a uniform draw. Half the normal width of
+checks exposed 80.60% versus 86.07%. The cheap
+features did better, missing the five point
+threshold at +3.10 [−0.11, +6.35].
+
+| Selection rule | First | Half width | Full width | Length at half width | Length at full width |
+|---|---:|---:|---:|---:|---:|
+| Uniform random | 61.25% | 86.07% | 93.77% | 100.00% | 100.00% |
+| Shortest | 38.29% | 67.25% | 84.13% | 67.16% | 71.95% |
+| Longest | 62.47% | 84.89% | 91.18% | 134.84% | 129.32% |
+| Unusual policy features | 46.10% | 73.05% | 86.65% | 76.01% | 80.36% |
+| Diverse policy features | 46.10% | 80.60% | 93.45% | 76.86% | 82.96% |
+| Unusual text features | 44.58% | 73.30% | 89.17% | 85.32% | 92.41% |
+| Diverse text features | 44.58% | 89.17% | 96.98% | 96.28% | 98.21% |
+
+* Diverse selection discounts the directions
+  already tested. With the text features this
+  gained 15.87 points [+11.59, +20.32] over
+  picking outliers at half width. At full width
+  it gained 3.20 [+1.23, +5.20] over random.
+  The more elaborate features picked especially
+  short examples and lost 5.46 points
+  [−9.66, −1.37] to random at half width.
+  Length compares total input and output
+  characters to random at the same width.
+* Eligible proposals occurred on 19.34% of
+  practice requests. Early guesses supplied
+  31.99% of the mistakes in this comparison.
+  Each candidate already passed every shown
+  example. Its accuracy on additional examples
+  need not predict how often new problems
+  could be solved after changing the exam.
+  Paired 95% intervals vary the generating
+  sources. Uniform rates are exact expectations
+  for these pools.
+* Verified the original grades by replay,
+  the eligible set and each greedy choice
+  by a separate solve of the linear equations.
+  Both methods missed the screen. No live
+  search, tune, dev or locked test here.
+  Registration `13db3390`. See
+  `checkpoints/learning-value-20261221/` for
+  `d28my-results.json`, `d28my.log`,
+  `launch/d28mygrid.py` and
+  `launch/d28myselect.py`. 2026-12-30 Pacific.
+
+## Before starting with a typical example
+
+The diverse exam using text alone improved
+despite doing poorly at the first step.
+Start instead with the example closest to
+the mean feature vector. Keep the same
+greedy rule on the remaining pairs. Also
+try starting with the longest, with the
+closest to median length, and with a
+uniformly drawn example. Use earlier
+positions on ties and average over all
+random starts within each request. Keep
+the cheap features and the same eligible
+mistakes. Compare to the original greedy
+order and uniform selection without
+replacement. Use the same replay and
+paired intervals. Check residual updates
+and recover both old rates.
+
+Predict a half-width exam starting from a
+typical pair beats random by at least five
+points with a positive lower 95% bound and
+is within a point of the original greedy
+rule at full width. Require this to try
+the shorter exam in new practice search.
+Keep the alternatives as diagnostics.
+These are follow-ups on the same mistakes.
+No tune, dev or locked test. Prefix
+`d28mz`. 2026-12-30 Pacific.
