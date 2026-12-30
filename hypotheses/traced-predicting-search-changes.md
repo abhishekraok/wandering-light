@@ -315,3 +315,41 @@ of one half gave 9.80%.
   search effort during learning. It cannot find
   a solution. No new grades, tune, dev or
   locked test. Prefix `d28jd`. 2026-12-29 Pacific.
+
+## Forecasting costs less than 7% of rerunning search
+
+![Cost of forecasting](../reports/learning-value-20261221/forecast-cost.png)
+
+**A quick way to evaluate a proposed change on
+known solutions.** The [public function](../experiments/traced_fragments/volume.py)
+reproduced both sets of forecasts above to within
+10⁻⁹ in log attempts. See the [worked example](../docs/GUIDE.md#estimate-a-change-in-search-effort)
+and [tests](../tests/test_traced_volume.py).
+
+| Strategy change | Search CPU / elapsed, s | Forecast CPU / elapsed, s | CPU saved | Elapsed saved |
+|---|---:|---:|---:|---:|
+| Learn prices | 2.808 / 2.945 | 0.189 / 0.198 | 93.27% | 93.26% |
+| Add functions | 4.729 / 4.969 | 0.291 / 0.306 | 93.84% | 93.84% |
+
+* Medians over alternating orders on the same CPU
+  set with single-threaded BLAS. All rewrites and
+  both volume computations charged. Prepared prices
+  and requests, warm engine, solver input encoding
+  charged to search, grading outside both. These
+  comparisons cover 62.64% and 69.90% of training
+  exclusions respectively. With an earlier solution
+  and recorded effort, they predict whether the new
+  **forward** search can meet a budget. A forecast
+  cannot supply a solution or assess entirely new
+  discoveries.
+* Fresh solver programs, actions, terminations,
+  joins, attempts and executions matched the archives
+  throughout. The first check stopped at a tuple
+  saved as a JSON list. Normalized containers in
+  the check after timing and repeated the interrupted
+  cell. Retained the completed forecast.
+* Registration `4181f444`, implementation `790a30d1`.
+  See `d28jd-results.json`, `d28jd-prepared.json`,
+  `launch/d28jdcell.py`, `launch/d28jdgrid.py`,
+  `launch/d28jdreplay.py`, `launch/d28jdrepeat.py`,
+  `d28jd.log` and `d28jdrepeat.log`. 2026-12-29 Pacific.
