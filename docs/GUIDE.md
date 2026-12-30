@@ -2041,6 +2041,7 @@ for a historical replay.
 | [Synthesis after paired demonstrations](../hypotheses/traced-learning-coupled-choices.md#most-of-the-solve-gain-survives-hiding-the-middle-value) | `d28ie-results.json` | `d28iegrid.py` |
 | [Credit through a whole program](../hypotheses/traced-learning-coupled-choices.md#most-of-the-prediction-gain-survives-hiding-every-intermediate-value) | `d28if-results.json` | `d28ifgrid.py`, `d28iftree.cpp`, `d28ifcredit.py`, `d28ifverify.py`, `d28ifscore.py` |
 | [Check each example against the surviving programs](../hypotheses/traced-learning-coupled-choices.md#each-example-makes-the-next-cheaper-to-check) | `d28ig-results.json` | `d28iggrid.py`, `d28igscore.py` |
+| [Teach the solver with a typed tree and external examples](../hypotheses/traced-learning-coupled-choices.md#almost-the-whole-solve-gain-survives-hiding-the-computation) | `d28ih-bills.json`, `d28ih-results.json` | `d28ihgrid.py`, `d28ihscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

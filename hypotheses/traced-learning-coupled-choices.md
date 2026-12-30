@@ -499,3 +499,58 @@ most useful choices recur in easy examples.
   a promising contrast and testing more
   search at the boundary. No dev or locked
   test. Prefix `d28ih`. 2026-12-29 Pacific.
+
+## Almost the whole solve gain survives hiding the computation
+
+![Search after seeing only the wires and the examples](../reports/learning-value-20261221/anonymous-tree-to-search.png)
+
+**The solver kept 97.78% of the 100k gain
+from seeing names.** Recovering the choices
+cost more than learning directly. Cutting
+the matching budget to 1% kept just 24.44%
+of the gain. The demonstration still tells
+the learner the types, the order of calls,
+and which inputs each call uses.
+
+| Evidence in practice | Solved 10k | Solved 100k | 4+ at 100k | Wrong at 100k |
+|---|---:|---:|---:|---:|
+| Fixed prices | 60.20% | 69.80% | 51.83% | 18.36% |
+| Anonymous, 1% cap | 64.73% | 70.87% | 51.69% | 20.12% |
+| Anonymous, full cap | 69.51% | 74.09% | 58.43% | 19.09% |
+| Named | 70.24% | 74.18% | 58.57% | 18.85% |
+
+* Full inference gained 4.29 percentage
+  points [2.87, 5.70] over fixed at 100k
+  and 6.60 [4.10, 9.17] on 4+. Changes against
+  names were −0.10 [−0.76, 0.55] at 100k
+  and −0.73 [−1.35, −0.14] at 10k. The change
+  from fixed 100k to the anonymous learner
+  at 10k was −0.29 points [−1.62, 1.01].
+  Amortizing training cannot close that gap.
+* Counting practice, writing sketches,
+  matching, fitting and solving with ordinary
+  grading, the full method took 44.95% more
+  CPU and 42.15% more elapsed at 100k than
+  learning with names. The cheap version
+  took 12.35% more on both. Against the
+  [earlier teacher with intermediate values](traced-recognizing-computations.md#unnamed-demonstrations-can-teach-the-search-order)
+  the full version took 29.53% more CPU
+  and 9.97% less elapsed. The new matcher
+  runs in parallel. These are single timings
+  with some shared or earlier stages.
+  Keep the named solver for deployment.
+* The full cap covered 96.96% of demonstrations
+  and 92.68% of sites. The small cap covered
+  56.91% and 40.41%. Rebuilt the graphs
+  and the fits, checked the original paths
+  and operation sets wherever the earlier
+  example order completed, reproduced both
+  controls and regraded all answers. The
+  student used no names or grading examples.
+  The practice solver used verification to
+  decide which programs to demonstrate.
+* Registration `c6e2d45b`. See `d28ih-fit.json`,
+  `d28ih-bills.json`, `d28ih-results.json`,
+  `launch/d28ihteach.py`, `launch/d28ihlearn.py`,
+  `launch/d28ihgrid.py` and `launch/d28ihscore.py`.
+  2026-12-29 Pacific.
