@@ -166,3 +166,102 @@ need to interpret new feedback.
   demonstrations. Report when just retaining
   the current menus suffices. No dev or test.
   Prefix `d28ij`. 2026-12-29 Pacific.
+
+## Earlier calls remove nearly all of the matching work
+
+![Cost and coverage with earlier shared choices](../reports/learning-value-20261221/using-functions-while-learning.png)
+
+**Keep the current set of possible implementations
+for each unknown function.** Using those sets
+on the next program saved 98.45% CPU and 98.15%
+elapsed compared with collecting all the evidence
+independently before combining it. Both online
+methods recovered a median 87.58% of whole
+programs from excluded sources.
+
+| What carries forward | Matched | Already known | New programs | Executions saved | CPU saved | Elapsed saved |
+|---|---:|---:|---:|---:|---:|---:|
+| Nothing until the end | 95.95% | 0.00% | 87.16% | 0.00% | 0.00% | 0.00% |
+| Sets of choices | 99.96% | 73.15% | 87.58% | 98.30% | 98.45% | 98.15% |
+| Sets and callers | 99.96% | 74.01% | 87.58% | 98.46% | 98.41% | 98.12% |
+
+* Matched is the share of multi-call
+  demonstrations completed within the cap.
+  Already known means every operation was
+  settled before seeing that answer. With
+  callers this rose from 61.17% in the first
+  half to 86.74% in the second. Execution
+  still checked each demonstration.
+* Online numbers are medians over shuffled
+  orders. Keeping the callers recovered
+  87.58% every time. Dropping them reached
+  87.37% in the weakest order. The independent
+  matcher ran once. Across orders, CPU savings
+  with callers ranged from 98.40% to 98.57%.
+  The gap between the two online times is
+  small. A descriptive check found 75.51%
+  of stored edges belonged to programs whose
+  choices were all fixed by the end.
+* The baseline also revisits callers, but
+  **only after** independent matching.
+  Its final menus reproduced the earlier
+  result. For every overlap we applied the
+  current menus to the independently computed
+  graph and checked exact agreement with the
+  online inference. Original choices always
+  survived. No previously completed inference
+  was lost. This comparison starts with a
+  supplied call graph and one example. It
+  excludes practice, recording and downstream
+  synthesis.
+* Registration `418d1b94`. See `d28ij-frozen.json`,
+  `d28ij-results.json`, `launch/d28ijgrid.py`,
+  `launch/d28ijteach.py`, `launch/d28ijmasked.cpp`,
+  `launch/d28ijcell.py`, `launch/d28ijpass.py`
+  and `launch/d28ijscore.py`. 2026-12-29 Pacific.
+
+## Before forgetting uninformative callers
+
+Can the system recognize when it is safe
+to forget a caller, even if some of its
+choices remain unresolved? Count the
+assignments its graph accepts under the
+current menus. Compare with the product
+of the menu sizes, counting each occurrence
+separately. If they agree, even independent
+choices are all admissible. Future restrictions
+cannot make this caller informative again.
+This requires deterministic evaluation and
+one derivation per assignment.
+
+* Keep the online method and compare keeping
+  all callers, keeping none and discarding
+  callers that admit every remaining combination.
+  Add a simpler control that drops only
+  completely fixed callers. Test **each
+  prefix** for exact menu equality to full
+  propagation, including the ambiguous-only
+  training condition. For that stress test
+  filter to the same previously completed
+  ambiguous lessons as before. Do not count
+  the cost of identifying this subset or
+  claim a speedup from selection.
+* Repeat the previous orders. Check the
+  unrestricted training curves against
+  the frozen results. Include excluded
+  recovery and early coverage on ambiguous
+  lessons. Expect the simple online
+  intersection to trail revisiting by at
+  least two points on whole programs there.
+* Measure peak and final live derivation
+  edges, excluding the graph currently
+  being built. Also compare retained
+  caller records, CPU and elapsed including
+  propagation. Seek 50% lower peak edge
+  storage than keeping all, with no
+  change to menus or executions. This
+  is a structural measure, not resident
+  bytes. Prefer the simplest method that
+  achieves the gain. No dev or locked test.
+  Seed 894191, prefix `d28ik`.
+  2026-12-29 Pacific.

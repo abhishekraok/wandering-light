@@ -2043,6 +2043,7 @@ for a historical replay.
 | [Check each example against the surviving programs](../hypotheses/traced-learning-coupled-choices.md#each-example-makes-the-next-cheaper-to-check) | `d28ig-results.json` | `d28iggrid.py`, `d28igscore.py` |
 | [Teach the solver with a typed tree and external examples](../hypotheses/traced-learning-coupled-choices.md#almost-the-whole-solve-gain-survives-hiding-the-computation) | `d28ih-bills.json`, `d28ih-results.json` | `d28ihgrid.py`, `d28ihscore.py` |
 | [Learn shared operations from ambiguous calls](../hypotheses/traced-learning-shared-choices.md#ambiguous-calls-together-recover-whole-programs) | `d28ii-frozen.json`, `d28ii-results.json` | `d28iigrid.py` |
+| [Use earlier calls to avoid repeated inference](../hypotheses/traced-learning-shared-choices.md#earlier-calls-remove-nearly-all-of-the-matching-work) | `d28ij-frozen.json`, `d28ij-results.json` | `d28ijgrid.py`, `d28ijscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
