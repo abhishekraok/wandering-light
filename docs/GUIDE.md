@@ -2755,6 +2755,7 @@ for a historical replay.
 | [Moving a solver without operation names](../hypotheses/traced-identifying-a-changed-machine.md#a-learned-policy-survives-the-loss-of-operation-names) | `d28mk-views.json`, `d28mk-results.json` | `d28mkbind.py`, `d28mkrestore.py`, `d28mkgrid.py` |
 | [Adding deep price lessons](../hypotheses/traced-teaching-with-fewer-examples.md#the-price-gain-comes-from-adding-lessons-and-changing-paths) | `d28nf-results.json` | `d28nfgrid.py`, `d28negrid.py`, `d28nccross.py` |
 | [Short retries inside practice](../hypotheses/traced-teaching-with-fewer-examples.md#a-short-retry-adds-useful-lessons-inside-the-original-attempt-limit) | `d28ng-results.json`, `d28ng-retry.jsonl.gz` | `d28nggrid.py`, `d28ngentry.py`, `d28ngcell.sh` |
+| [Binding the calls with the public code](../hypotheses/traced-identifying-a-changed-machine.md#the-public-adapter-reproduces-the-transferred-policies) | `d28nh-results.json` | `d28nhgrid.py`, `d28mkgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

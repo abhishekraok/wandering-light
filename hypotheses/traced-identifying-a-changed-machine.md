@@ -563,3 +563,34 @@ every compatible name also worked.
   behavior. Confirm the guide example. No new
   grades or timing claim. Prefix `d28nh`.
   2026-12-30 Pacific.
+
+## The public adapter reproduces the transferred policies
+
+**100% agreement in replay.** The [public
+adapter](../experiments/traced_fragments/rebind.py)
+asked the same questions in the same order
+and returned the same candidate names and
+argument swaps as the [experiment](#a-learned-policy-survives-the-loss-of-operation-names).
+With either the first match or all matches,
+it recreated the menus, restored definitions,
+repairs, model arrays and prices on the
+held-out sources exactly.
+
+* The old catalog supplies observations.
+  Each new handle supplies input types, an
+  executor and answers to the selected calls.
+  These machines only had surviving operations.
+  We disabled extra checks for novel behavior
+  to match the experiment. Agreement here
+  says nothing about impostors.
+* The [guide example](../docs/GUIDE.md#move-a-stack-policy-when-operations-have-new-names),
+  lint and focused planner, adapter, restoration
+  and migration tests passed after adding a
+  missing test failure message. Registered
+  in `5ddba6ad`, code in `e5294cd2`. No
+  new scores or timing. See
+  `checkpoints/learning-value-20261221/`
+  for `d28nh-results.json`, `d28nh.log`,
+  `launch/d28nhgrid.py`, `launch/d28mkgrid.py`
+  and `launch/d28mkbind.py`.
+  2026-12-30 Pacific.
