@@ -533,3 +533,41 @@ part of each question.
   until both fits, searches and grades
   are billed. No tune, dev or locked test.
   Prefix `d28oy`. 2026-12-30 Pacific.
+
+## Before separating the first stage from the full search
+
+Can an ordinary short practice job reproduce
+the early lessons without running the
+longer search? A [provisional join](traced-when-to-stop-practice.md)
+has the same nominal budget as the final
+join of a short search. But a group of
+postponed actions spanning the checkpoint
+can receive a different treatment. Check
+this before timing any replacement.
+
+* From scratch run 20k with the ordinary
+  10% join reserve, type probes, delays,
+  caching, refinement and selective
+  verification on each practice complement.
+  Compare with the prefix of the combined
+  100k profile. Separate a forward return
+  from a join return using the recorded
+  flag. Treat an unsuccessful join and
+  a search that reaches the reserve without
+  a program as unfinished. Preserve every
+  earlier final decision including a wrong
+  forward answer. Check unused budget and
+  attempt differences as well as solutions.
+* Verify the provisional labels using
+  the independent grader. Refit the policy
+  and early decision predictor on the short
+  run. Compare the pending sets, every
+  verified path, functions, prices and
+  stopping parameters. Expect equal labels
+  but differences in some work counters.
+  If decisions differ, identify which check
+  changes the result and use a separately
+  validated implementation before billing.
+  This preflight has no solve or timing
+  claim. Keep dev and test closed.
+  Prefix `d28oz`. 2026-12-30 Pacific.
