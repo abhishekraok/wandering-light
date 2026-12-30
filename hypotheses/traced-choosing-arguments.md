@@ -53,3 +53,83 @@ question presented to the learner also changes.
   No dev or test. Prefix `d28qq` in the main
   checkout's `checkpoints/learning-value-20261221/`.
   2026-12-30 Pacific.
+
+## Easier questions help more after a short search misses
+
+![Removing arguments at two forward limits](../reports/learning-value-20261221/searching-with-fewer-arguments.png)
+
+**Check the stronger solver.** At 10k, trying the
+predicted smaller problem on a blank added 0.73
+points [0.38, 1.15], including 1.12 [0.41, 2.05]
+at 4+. It used 38.37% more forward attempts overall.
+An oracle allowed to pick a correct program from
+any of the views gained 2.73 points [2.01, 3.48].
+At 50k its gain was 1.70 [1.14, 2.31], of which
+only 0.24 came from filling blanks.
+
+| When to use a projection | 10k | 4+ | Wrong | 50k | 4+ | Wrong |
+|---|---:|---:|---:|---:|---:|---:|
+| Never | 63.47% | 42.42% | 10.81% | 69.02% | 50.28% | 13.01% |
+| On blank, same prices | **64.20%** | 43.54% | 11.15% | 69.17% | 50.28% | 13.25% |
+| On blank, new prices | 64.15% | 43.40% | 11.15% | 69.17% | 50.28% | 13.20% |
+| Smallest on blank, same prices | 64.15% | **43.68%** | 11.15% | 69.17% | 50.28% | 13.05% |
+| First if preferred, same prices | 63.22% | 42.70% | 11.54% | 68.44% | 50.00% | 13.83% |
+| First if preferred, new prices | 63.27% | 42.42% | 11.45% | 68.29% | 49.58% | 13.98% |
+| Smallest first, same prices | 62.20% | 42.84% | 13.10% | 66.00% | 48.60% | 16.22% |
+| Oracle on blanks | 64.93% | 44.24% | — | 69.26% | 50.28% | — |
+| Oracle on all | 66.20% | 44.66% | — | 70.73% | 50.98% | — |
+
+* Several arguments were present on 63.42% of
+  requests. The distinction check eliminated
+  at least one choice on 46.71% of all requests.
+  A smaller set still worked on the visible data
+  for 58.30%. The learned model preferred a smaller
+  set to the full set on 26.35%. At 50k, acting
+  on that preference with unchanged prices gained
+  0.19% and lost 0.78%. Forcing the smallest set
+  first gained 0.73% and lost 3.75%.
+* Every search on a projection had its own full
+  limit. At 50k the learned fallback cost 35.55%
+  more attempts. Searching all views under both
+  price settings used 824.85% of ordinary attempts.
+  No timing or fixed-compute claim. Every direct
+  program matched the archive. Projections passed
+  replay after restoring the original arguments.
+  The oracle uses hidden grades only for analysis.
+* Registered in `48e153d9`. See `d28qq-frozen.json`,
+  `d28qq-results.json`, `launch/d28qqcore.py`,
+  `launch/variable_fit.py`, `launch/d28qqgrid.py`,
+  `launch/d28qqscore.py` and
+  `launch/plot-searching-with-fewer-arguments.py`.
+  2026-12-30 Pacific.
+
+## Before combining input selection with backward search
+
+* Reproduce the 20k learner with the full solver
+  at 10k and 50k, including early decisions, backward
+  search, indexed subquestions and a final formula.
+  Use the same excluded training groups and model
+  as above. Run it on each feasible smaller problem
+  at both limits. Predict prices again, including
+  those for subquestions. Restore original inputs
+  before independent replay. Freeze before grading.
+* Compare taking the preferred view on blanks,
+  trying it first if it beats the full set, and
+  the smallest set as a control. Include a rule
+  for replacing an answer. If the most likely
+  feasible proper subset outranks the **actual**
+  read set of the direct program and is a strict
+  subset of it, try that projection. Replace on
+  success. Count all attempts. Leave a nonstandard
+  answer without a read set alone. Compare the
+  opportunity for perfect selection to the
+  forward-only projections and on blanks.
+* Expect little room left on blanks at 50k.
+  Try a timing if a deployable rule improves by
+  0.50 points at either limit with a gain on 4+
+  or saves 10% of attempts at equal or higher
+  accuracy overall and at 4+. If the oracle
+  gains at least 1.00 point at both limits,
+  investigate how to tell which answer to keep.
+  Otherwise stop. No dev or test. Prefix
+  `d28qr`. 2026-12-30 Pacific.

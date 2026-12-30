@@ -3024,6 +3024,7 @@ for a historical replay.
 | [Stopping a branch that lost a distinction](../hypotheses/traced-preserving-distinctions.md#a-lost-distinction-rules-out-the-remaining-branch) | `d28qn-results.json`, `d28qn-undofrozen.json` | `d28qnfcore.py`, `d28qnfix.py`, `d28qnscore.py` |
 | [Checking the result before expanding a branch](../hypotheses/traced-preserving-distinctions.md#both-search-directions-benefit-from-rejecting-lost-distinctions) | `d28qo-results.json`, `d28qorep-results.json` | `d28qocore.py`, `d28qoentry.py`, `d28qogrid.py`, `d28qoscore.py`, `d28qorepgrid.py`, `d28qorepscore.py` |
 | [The reusable typed solver](../hypotheses/traced-preserving-distinctions.md#the-public-solver-preserves-every-search-decision) | `d28qp-frozen.json`, `d28qp-results.json` | `d28qporiginal.py`, `d28qpentry.py`, `d28qpgrid.py`, `d28qpscore.py` |
+| [Dropping arguments after a blank](../hypotheses/traced-choosing-arguments.md#easier-questions-help-more-after-a-short-search-misses) | `d28qq-frozen.json`, `d28qq-results.json` | `d28qqcore.py`, `variable_fit.py`, `d28qqgrid.py`, `d28qqscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
