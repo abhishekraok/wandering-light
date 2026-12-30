@@ -299,6 +299,44 @@ Use the ordinary `audit` command on the training rows
 to check agreement. Leave deployment and its grading
 unchanged.
 
+#### Run the one-pass learner on training tune
+
+For a short comparison, run in a `wandering-light`
+worktree with the [setup and shell function](#solve-traced-tasks-with-learned-stack-fragment-costs)
+above. Stop after the function definition and use
+fresh paths for the commands below. They use
+training data only. The learner sees solutions from
+search on `mine` and no labels from `tune`.
+
+```bash
+fragment_run run "$train" "$out/practice.json" --slice mine --attempts 100000 \
+  --cache-calls --lazy --joins .1 --lift --refine-joins --delay-by-type \
+  --selective-verification --probe-types
+fragment_run policy "$train" "$out/learner.npz" "$out/practice.rows.jsonl" \
+  --optimizer pcg --library-size 96 --lift
+fragment_run run "$train" "$out/tune.json" --slice tune --attempts 100000 \
+  --cache-calls --lazy --joins .1 --lift --refine-joins --delay-by-type \
+  --model "$out/learner.npz"
+fragment_run audit "$train" "$out/check-practice.json" "$out/practice.json"
+fragment_run audit "$train" "$out/check-tune.json" "$out/tune.json"
+```
+
+The first command runs the fixed solver and verifies
+the programs it finds. The second extracts repeated
+computations as callable functions and learns prices
+for the expanded vocabulary. The third solves new
+requests. Charge all three, including grading, for
+a single deployment. Measure the independent audits
+separately. Check for missing grades and timeouts
+before comparing solves.
+
+For the [ordinary control](../hypotheses/traced-pricing-answers.md#public-commands-reproduce-the-answers-and-most-of-the-savings),
+repeat with fresh paths and omit only `--probe-types`.
+Return types inferred by probing can be wrong.
+This command leaves [early answers](#learn-when-to-accept-an-early-answer)
+off. See [future work](STATUS.md#future-work) for
+the current comparisons and decisions.
+
 #### Fit action prices with preconditioned conjugate gradients
 
 To try the [preconditioned fit](../hypotheses/traced-fitting-search-prices.md#the-quicker-fit-gives-the-same-programs-on-traced-dev)
