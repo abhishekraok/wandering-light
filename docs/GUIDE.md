@@ -2032,6 +2032,7 @@ for a historical replay.
 | [Change only the prices in short search](../hypotheses/traced-behavioural-evidence.md#learned-prices-and-a-final-preference-can-help-together) | `d28hv-frozen.json`, `d28hv-checked.json`, `d28hv-results.json` | `d28hvgrid.py`, `d28hvscore.py` |
 | [Pay for ranking alternatives at deployment](../hypotheses/traced-behavioural-evidence.md#a-larger-first-search-wins-at-lower-cost) | `d28hw-times.json`, `d28hw-checked.json`, `d28hw-results.json` | `d28hwcell.py`, `d28hwruns.py`, `d28hwscore.py` |
 | [When two inputs can share an answer](../hypotheses/traced-learning-cache-keys.md#earlier-answers-let-different-inputs-share-more-work) | `d28hx-frozen.json`, `d28hx-results.json` | `d28hxplan.py`, `d28hxgrid.py` |
+| [Checking proposed cache keys](../hypotheses/traced-learning-cache-keys.md#checking-a-learned-key-can-cost-more-than-it-saves) | `d28hy-results.json`, `d28hy-diagnostic.json` | `d28hygrid.py`, `d28hypool.py`, `d28hydetail.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
