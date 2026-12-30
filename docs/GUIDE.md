@@ -1677,6 +1677,64 @@ returns `None`. Use independent checks.
 [A temporary plateau](../hypotheses/traced-programming-state-transitions.md#longer-confirmation-loses-correct-programs)
 can fool the learner.
 
+#### Learn shared functions from final answers
+
+The [choice learner](../experiments/shared_choices.py)
+knows how the calls connect. Each function has
+a small set of possible implementations. The
+only feedback is the answer of a whole program.
+Run this from the `wandering-light` root.
+
+```bash
+uv run python - <<'PY'
+from operator import neg
+from experiments.shared_choices import Call, Choices
+
+def up(x):
+    return x + 1
+
+def down(x):
+    return x - 1
+
+def double(x):
+    return 2 * x
+
+learner = Choices({
+    "shared": [down, up, neg],
+    "left": [down, up, double],
+    "right": [down, up, double],
+})
+learner.observe(Call("left", Call("shared", 1)), 0)
+assert learner.options("shared") == {down, neg}
+assert learner.options("left") == {double, up}
+
+learner.observe(Call("right", Call("shared", 4)), 6)
+code = learner.resolved()
+assert code == {"shared": down, "left": double, "right": double}
+print(code["left"](code["shared"](10)))
+PY
+```
+
+The first answer fits either decrement then
+double, or negate then increment. The second
+answer alone also has two explanations, but
+only decrement is possible in both. Settling
+the shared function settles the earlier caller.
+The returned functions can run directly.
+
+Use deterministic functions, hashable values
+and a fixed set of consistent answers. A
+candidate can return `NotImplemented` to
+reject an input. `observe` returns the number
+of attempted calls and accepts a keyword
+`limit` on that work. It cannot interrupt a
+single slow function. A detected contradiction
+raises `ValueError`. Exceeding the limit raises
+`TimeoutError`. Neither changes the choices.
+Propagation can leave alternatives that cannot
+all coexist, especially for repeated names.
+[How forgetting works](../hypotheses/traced-learning-shared-choices.md#forget-callers-that-admit-all-remaining-choices).
+
 #### Resume the traced learning experiments
 
 The [future work list](STATUS.md#future-work) links the predictions
