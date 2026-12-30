@@ -663,6 +663,20 @@ at 200k gives 65.33%. The differences between these
 learners are uncertain.
 [Figure](../reports/learning-value-20261221/selective-budget-dev.png)
 
+At that 100k budget on reused traced dev, [spending
+the savings on additional questions](../hypotheses/traced-pricing-answers.md#the-short-job-improves-from-6583-to-6783-on-reused-dev)
+raises **65.83% to 67.83%**, +2.00 points [+0.54, +3.49],
+with **3.00% less CPU and 2.66% less elapsed** across
+practice, fitting, search and grading. For length 4+
+the improvement is 41.00% to 43.67%. Wrong answers rise
+from 19.33% to 20.67%. The learner verifies promising
+early answers during practice. In deployment it predicts
+when to accept an early answer, tries indexed loops and
+fits final formulas. Waiting on early answers reaches
+67.67% at its own covered limit. The extra questions
+give the clearest gain relative to direct prediction.
+[Figure](../reports/learning-value-20261221/more-solves-in-a-short-traced-job.png)
+
 **When to stop.** On reused traced dev at 200k,
 [predicting early exits on dev](../hypotheses/traced-pricing-answers.md#prediction-saves-time-at-200k-on-dev-and-misses-the-smaller-budget)
 kept exactly the same **67.00%** solved as waiting

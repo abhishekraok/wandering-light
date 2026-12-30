@@ -130,7 +130,10 @@ The target is more correct programs at a fixed cost for practice,
 fitting, search and verification together. On `stack_pbe_traced_v1`
 dev, keep 100k practice attempts, selective verification, 96 learned
 functions and the PCG optimizer. The [short deployment](../hypotheses/traced-selective-verification.md#a-shorter-dev-job-improves-from-6350-to-6583)
-at 100k solves 65.83%. [At 400k](../hypotheses/traced-fitting-search-prices.md#the-quicker-fit-gives-the-same-programs-on-traced-dev)
+at 100k solves 65.83%. [Combining verified practice and
+extra questions](../hypotheses/traced-pricing-answers.md#the-short-job-improves-from-6583-to-6783-on-reused-dev)
+at 175k solves **67.83%** inside the same budget. Wrong
+answers rise from 19.33% to 20.67%. [At 400k](../hypotheses/traced-fitting-search-prices.md#the-quicker-fit-gives-the-same-programs-on-traced-dev)
 it solves 67.50%. With the [larger budget](../hypotheses/traced-revising-practice.md#what-faster-training-buys-on-traced-dev), use 500k
 for one deployment at 67.67%. For long or repeated use compare
 three stages with corrections and 1M indexed search at 69.50%.
@@ -147,7 +150,7 @@ dev for a frozen comparison. The locked test remains closed.
 
 | Direction | Next experiment | Key control |
 |---|---|---|
-| Solve more at a fixed cost | [Check the combined solver on reused dev](../hypotheses/traced-pricing-answers.md#before-charging-the-combined-learner-on-reused-dev) at limits chosen from timings alone. | Compare to waiting, direct prediction, probing alone and fixed search with extra questions. |
+| Solve more at a fixed cost | [Reproduce the combination](../hypotheses/traced-pricing-answers.md#before-reproducing-the-combined-procedure-in-the-public-commands) in the public commands, predicting only on the original question. | Match every program and decision. Remeasure practice through grading at frozen limits. |
 | Learn from less supervision | When only [batch totals](../hypotheses/traced-learning-from-pooled-calls.md#even-division-preserved-most-of-the-solve-gain) are available, test grouping requests by the actions predicted from earlier batches. | Use the same number of groups. Compare with even division among neighbors chosen from request features alone. |
 | Decide what to observe | Choose whether to ask about a [missing input connection](GUIDE.md#choose-a-lesson-from-current-knowledge) based on how often the learner will call the function. | Withhold later requests when making the decision. |
 | Make learned programs cheaper | [Keep the same initial lessons](../hypotheses/traced-learning-while-practising.md#cheaper-practice-lost-too-much-at-the-shorter-limit) and predict the value of buying more from later improvement on separate requests. | Match the additional compute against learning from the cheapest solves. |
@@ -172,6 +175,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Public commands](../hypotheses/traced-pricing-answers.md#public-commands-reproduce-the-answers-and-most-of-the-savings) kept those answers and saved 6.31% CPU and 4.20% elapsed. Probing alone in practice at 100k retained 65.83% solved at 8.97% less CPU and 6.94% less elapsed.
 * [Asking extra questions with the predictor](../hypotheses/traced-pricing-answers.md#more-solves-from-the-extra-questions-alone) reached 77.32% versus 75.60% on training tune at 200k. Predicting on the generated questions changed 0.00% of final answers.
 * [Extra questions at a measured limit](../hypotheses/traced-pricing-answers.md#more-questions-fit-the-same-budget-and-improve-solves) improved solves from 75.74% to 77.35% on excluded sources with 2.86% less CPU and 0.44% less elapsed. Waiting reached 77.11%.
+* [Combined solver on traced dev](../hypotheses/traced-pricing-answers.md#the-short-job-improves-from-6583-to-6783-on-reused-dev) raised 65.83% to 67.83% with 3.00% less CPU and 2.66% less elapsed on the tighter budget. Wrong answers rose from 19.33% to 20.67%. Waiting reached 67.67%.
 
 </details>
 

@@ -1622,3 +1622,97 @@ compute can change between measurements.
   practice and stopping decisions, source
   separation, prices and effort. Prefix
   `d28mg`. 2026-12-30 Pacific.
+
+## The short job improves from 65.83% to 67.83% on reused dev
+
+![Comparison of the combined procedure and its controls on traced dev](../reports/learning-value-20261221/more-solves-in-a-short-traced-job.png)
+
+**Use the saved practice and search time to try more
+questions.** At the tighter ordinary budget the combined
+procedure gained **2.00 percentage points** [+0.54, +3.49]
+and used **3.00% less CPU and 2.66% less elapsed time**.
+For programs of length 4+ the gain was 2.67 points
+[+0.63, +5.03]. Wrong answers rose by 1.33 points
+[0.00, +2.81] as a fraction of all requests. The
+point estimate passed the registered limit. The
+interval allows a larger cost in errors.
+
+| How to spend the short budget | Limit | Solved | 4+ solved | Wrong | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| Ordinary selective verification | 100k | 65.83% | 41.00% | 19.33% | budget | budget |
+| Fixed search with extra questions | 400k | 65.83% | 41.33% | 23.50% | −1.37% | −16.04% |
+| Probe types and add questions | 100k | 66.83% | 42.00% | 20.17% | −4.78% | −3.69% |
+| Predict and search directly | 175k | 66.50% | 41.67% | 20.33% | −3.39% | −1.86% |
+| Extra questions and wait | 150k | 67.67% | 43.67% | 21.00% | −0.61% | ≈ 0.00% |
+| Extra questions and predict | 175k | **67.83%** | **43.67%** | 20.67% | −3.00% | −2.66% |
+
+* The last three share practice with type probes
+  and verified early answers. At deployment predict
+  whether to accept an early answer to the original
+  question only. The extra questions try an indexed
+  loop with a 10% reserve and a final formula. Against
+  direct prediction they add 1.33 points [+0.37, +2.45].
+  Relative to waiting the advantage is just 0.17
+  [0.00, +0.53]. Relative to probing with extra
+  questions it is 1.00 [−0.17, +2.26]. The separate
+  solve contributions from prediction and verified
+  exits remain uncertain.
+* Fixed search with the same extra questions trails
+  by 2.00 points [−0.31, +4.32]. The clearer difference
+  is that the learner makes 2.83 points fewer mistakes
+  [−5.15, −0.51]. Pairing by generating source
+  gives the 95% intervals here. Repeated use of dev
+  and the choice of research directions are outside
+  those intervals.
+* Limits were frozen from timings alone. The budget
+  takes the smallest ordinary median per clock across
+  this run, `d28lf` and `d28lp`. At 175k combined
+  also fit each corresponding tighter repeat, saving
+  at least 2.11% CPU and 1.33% elapsed. Requiring
+  that stronger condition moved waiting to 125k
+  (67.33%) and direct search to 150k (66.33%).
+  Waiting at 150k missed elapsed by up to 0.34%.
+  Combined at 150k solved 67.83% too and missed
+  elapsed by 0.03% in one order.
+* Keeping the original 100k limit gave 67.00%
+  with 16.86% less CPU and 14.00% less elapsed.
+  At 175k the combined procedure saved 5.86%
+  and 5.21% against the current ordinary run.
+  The current budget covered 200k with 67.83%.
+  The 225k run reached 68.00% and exceeded
+  both budgets.
+* Included practice, fitting, deployment and grading
+  with cached builds. Verified training labels and
+  source separation, prices, decisions, search effort,
+  timing sums and repeated rows. Independently replayed
+  the grades. No locked test. Registered in `bc7724ca`.
+  See `checkpoints/learning-value-20261221/` for
+  `d28mg-training.json`, `d28mg-frozen.json`,
+  `d28mg-results.json`, `d28mg.log`, `d28mgcheck.log`,
+  `launch/d28mggrid.py`, `launch/d28mgcheck.py`,
+  `launch/d28mfgrid.py`, `launch/d28mfentry.py` and
+  `launch/d28lpgrid.py`. 2026-12-30 Pacific.
+
+## Before reproducing the combined procedure in the public commands
+
+Make prediction on the original question compatible
+with indexed search and final formulas. Keep waiting
+on every generated question. Keep the default
+behavior unchanged.
+
+* Repeat ordinary 100k, combined 175k, waiting 150k
+  and direct prediction 175k from fresh practice
+  in rotated orders with the same public settings
+  as above. Freeze the limits. Expect identical
+  practice and fitted parameters, stopping decisions,
+  programs, effort and grades. Check against the
+  saved rows and replay independently.
+* Charge practice, fitting, deployment and grading
+  with cached builds. Compare the combined job
+  to the simultaneous ordinary reference and the
+  tighter historical budget above, reporting both
+  median and individual timing coverage. Retain
+  the solve result only with exact agreement. A
+  timing miss limits the cost claim. No further
+  selection on dev. Locked test closed. Prefix
+  `d28mj`. 2026-12-30 Pacific.
