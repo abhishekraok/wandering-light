@@ -180,3 +180,100 @@ a count that no single batch can settle.
   recovery even if the harder cases remain
   unresolved. Training only. Prefix `d28kh`.
   2026-12-29 Pacific.
+
+## Reasoning across batches adds little
+
+![Linking counters](../reports/learning-value-20261221/linking-counters.png)
+
+**Require each call to do some work.**
+This alone raised coverage of later calls to
+inventions from 63.69% to 64.80% with the
+counters batched in eights. Keeping track of
+how much work each function did beyond its
+first operation reached the same coverage.
+Also eliminating unknowns across batches
+reached 65.01%. Stop spending more on
+deductions from these totals.
+
+* The simple condition identified the exact
+  ingredients of 50.58% of the inventions.
+  Coverage of later calls varied from 60.38%
+  to 67.64% across shuffles. It also had the
+  lowest CPU time here. The joint method used
+  24.84% more. Short jobs, descriptive timings.
+* Increasing the batch size to 32 left at
+  most 0.51% coverage without single-call
+  programs, and 3.10% with them. These
+  procedures can leave deductions on the
+  table. They establish no impossibility
+  result. Keeping single-call programs at
+  the smaller batch size gave 99.58% with
+  every method.
+* Reproduced all previous bounds. Checked
+  coupled examples by independent enumeration
+  and verified every count after freezing.
+  Registration `81a1caa8`. See
+  `d28kh-results.json`, `launch/d28khfit.py`,
+  `launch/d28khlearn.py`, `launch/d28khscore.py`,
+  `d28kh.log` and `d28khscore.log` in the same
+  directory. 2026-12-29 Pacific.
+
+## Before assembling executable functions
+
+Suppose the counters reveal one addition
+and one multiplication. The unknown
+function could square the input and add
+the input to that result. It could
+also double the input and multiply the
+result by the input. A larger
+program that uses the function could
+distinguish these choices.
+
+* Use the nonempty rule with the same batches
+  of eight. Include all programs in the
+  primary comparison. Repeat without single
+  calls and compare individual counters in
+  that condition. Cross-check the counters
+  against the earlier runs. The student now
+  also sees each program's external examples
+  and the anonymous upper counts for that
+  program. Still hide which function did
+  which work and all connections, intermediate
+  results and definitions. No price model.
+* Enumerate possible trees containing each
+  resolved set of ingredients. Bind at most
+  two formal arguments at the leaves, each
+  read with a consistent type and possibly
+  repeated. Include constants. Compare
+  knowing the input signatures of the
+  functions with inferring those signatures
+  too. Allow up to six operations per
+  definition and 4096 possible bodies per
+  name. Omit oversize or unresolved names
+  from learning and keep them in scoring.
+* Compare ingredients alone to filtering
+  implementations through whole programs.
+  Use the [narrow order](traced-where-to-spend-the-first-compute.md#starting-with-narrow-inputs-improves-synthesis).
+  Check one example at a time with common
+  wiring, up to 10k individual applications
+  per program. Skip programs containing an
+  omitted function. Keep only completed
+  refinements. As a control, remove single
+  calls from the example stage but keep them
+  in the batch totals. Freeze before checking
+  assignments and original expressions.
+* Count a definition only when the surviving
+  tree is unique up to renaming arguments and
+  exchanging explicitly commutative operands.
+  There can still be equivalent trees with
+  different structures. Verify the retained
+  instructor explanations and executable
+  behavior on the original inputs. As before
+  report coverage on inventions, weighted too
+  by calls on excluded correct solutions.
+  Seek 75% of these calls without signatures,
+  ten points over ingredients alone, and
+  60% with single-call examples withheld.
+  If coverage holds, try teaching fresh
+  synthesis without profiles. Training only.
+  Prefix `d28ki`. 2026-12-29 Pacific.
