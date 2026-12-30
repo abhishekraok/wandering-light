@@ -1081,3 +1081,59 @@ Which change carried the effect?
   it. Also report overall and wrong answers.
   Equal attempts, no timing claim. Prefix
   `d28pg`. 2026-12-30 Pacific.
+
+## The expression effect did not replicate on separate sources
+
+![Effect through library and prices on two sets of sources](../reports/learning-value-20261221/rechecking-the-value-of-an-expression.png)
+
+**Drop the 4+ claim.** On training tune,
+changing how shared successes were expressed
+gave −0.07 points [−1.30, +0.98] at 4+,
+after +0.84 [+0.14, +1.61] in the earlier
+study. The separate set supports neither
+component of the original gain.
+
+| Effect on solves in points | Original | Original 4+ | Tune | Tune 4+ |
+|---|---:|---:|---:|---:|
+| Change expressions | +0.07 | +0.84 | +0.03 | −0.07 |
+| Through the new library | +0.12 | +0.56 | −0.14 | −0.18 |
+| Through prices at fixed library | −0.04 | +0.28 | +0.17 | +0.11 |
+| Change which requests taught the learner | +0.49 | +0.63 | +0.54 | +0.96 |
+| Change both requests and answers | +0.56 | +1.47 | +0.57 | +0.88 |
+
+* At 4+ the library component was +0.56
+  [+0.10, +1.08] originally and −0.18
+  [−1.24, +0.74] on tune. At fixed library
+  the price component was +0.28 [−0.28, +0.86]
+  and +0.11 [−1.02, +1.17]. The difference
+  between the components was unclear even
+  on the original sources. Relearned prices
+  on the same paths when changing the library.
+  Components sum before rounding.
+* On tune, enabling the earlier calls changed
+  74.28% to 74.86% overall and 64.01% to
+  64.90% on 4+. The paired differences were
+  +0.57 [−0.60, +1.74] and +0.88
+  [−1.70, +3.36]. Wrong answers changed
+  from 21.02% to 20.05%, −0.97 [−2.04, +0.06].
+  Keep the evidence about [saving time in
+  practice](traced-sampling-deep-practice.md#public-student-practice-reproduced-the-lessons-and-saved-time)
+  separate from why the method works.
+* The same models serve both comparisons.
+  On original sources use only the fit that
+  excluded that source. On tune use all fits.
+  Tune was disjoint by generating source and
+  has been used in other work. Paired 95%
+  intervals keep each source together across
+  limits and fits. Verified original fits,
+  prices, expanded paths, decisions and
+  effects. Independently graded new searches.
+  No time, dev or test claim.
+* Registration `cbb696c4`. In
+  `checkpoints/learning-value-20261221/` see
+  `d28pg-fits.json`, `d28pg-original.json`,
+  `d28pg-tune.json`, `d28pg-results.json`,
+  `d28pg.log`, `d28pgscore.log`,
+  `launch/d28pggrid.py`, `launch/d28pgcell.sh`,
+  `launch/d28pgscore.py` and
+  `launch/d28iwarchive.py`. 2026-12-30 Pacific.

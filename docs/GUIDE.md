@@ -2940,6 +2940,7 @@ for a historical replay.
 | [Remembering earlier typed calls](../hypotheses/search-learning-across-machines.md#free-repeats-recover-practice-solutions-but-little-transfer) | `d28pf-results.json`, `d28pf-deep-repeats.json`, `d28pf-deep2-repeats.json` | `d28pfgrid.py`, `d28pcgrid.py` |
 | [Public student practice](../hypotheses/traced-sampling-deep-practice.md#public-student-practice-reproduced-the-lessons-and-saved-time) | `d28pe-results.json`, `d28pe-parity.json`, `d28pe-frozen.json` | `d28pegrid.py`, `d28pafix.py` |
 | [Which requests get solved](../hypotheses/search-learning-across-machines.md#a-bias-in-which-requests-get-solved-can-survive-retraining) | `d28ph-results.json`, `d28phs-fits.json`, `d28phs-results.json` | `d28phcore.py`, `d28phtyped.py`, `d28phstack.py` |
+| [Rechecking the expression effect](../hypotheses/traced-inventing-small-functions.md#the-expression-effect-did-not-replicate-on-separate-sources) | `d28pg-fits.json`, `d28pg-original.json`, `d28pg-tune.json`, `d28pg-results.json` | `d28pggrid.py`, `d28pgscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
