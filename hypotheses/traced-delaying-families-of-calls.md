@@ -344,3 +344,48 @@ paid to observe, even for new operations?
   requirements and inheritance misses its 1%
   target. No dev or locked test. Prefix
   `d28kv`. 2026-12-29 Pacific.
+
+## Inheritance saves calls and misses the larger budget
+
+![The cost of using a prediction twice](../reports/learning-value-20261221/inheriting-the-last-operation.png)
+
+**Keep ordinary deployment.** At 100k,
+probing once and reusing the result throughout
+saved 8.94% CPU and 6.44% elapsed at 75.74%
+solved. It still could not pay for 150k and
+76.04%. Each repeat fit CPU and missed elapsed.
+
+| Probes used at 150k | Deployment CPU | Deployment elapsed | VM executions | Whole CPU | Whole elapsed |
+|---|---:|---:|---:|---:|---:|
+| None | base | base | base | +8.21% | +6.66% |
+| Practice only | 0.00% | 0.00% | 0.00% | +1.37% | +2.07% |
+| Also for original operations | −3.01% | −1.96% | −2.78% | −0.06% | +1.23% |
+| Also for invented functions | −3.95% | −2.93% | −4.21% | −0.51% | +0.82% |
+
+* Deployment columns compare to 150k. Whole
+  columns compare to ordinary practice plus
+  100k deployment, including fitting and grading.
+  Reused and charged the preceding practice
+  timings. Timed fresh deployments, including
+  reading and transferring predictions. The
+  practice-only comparison charges ordinary
+  deployment on the identical model. Unmodified
+  clocks varied between repeats. At 150k with
+  inheritance CPU changed by −0.38%, −0.51%
+  and −0.05% and elapsed by +0.52%, +0.82%
+  and +1.29%. The additional deployment saving
+  over just the original predictions was 0.970%
+  CPU and 0.985% elapsed.
+* Depending on the training exclusion, 97.92%
+  to 100% of new functions inherited a prediction.
+  No observed mismatch among checked results in
+  the ordinary 150k audit. Decisions, attempts
+  and regraded answers agreed throughout at
+  equal limits. The previously measured scores
+  hold. This was a test of cost on those same
+  exclusions. No dev or locked test.
+* Registration `864370d1`. See `d28kv-bills.json`,
+  `d28kv-results.json`, `d28kv.log`,
+  `launch/d28kvgrid.py`, `launch/d28kvcell.sh`,
+  `launch/d28kventry.py` and the original probes
+  and fits above. 2026-12-29 Pacific.
