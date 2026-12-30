@@ -908,3 +908,47 @@ saving fell just below the predicted 5%.
   `d28ns-results.json`, `d28ns.log`,
   `launch/d28nsgrid.py`, `launch/d28nscell.py`
   and `launch/d28npcell.py`. 2026-12-30 Pacific.
+
+## Before learning directly from answers that were requested
+
+[Changing demand](#learning-pays-on-top-of-a-selective-cache)
+made the upfront cost of practice matter.
+For an additive function the change from
+one answer to the next teaches the contribution
+of an item. This also works for concatenation
+and for selectors. Can a user teach the update
+simply by requesting intermediate answers?
+
+* Keep the same programs found by search on
+  stack and Python numbers. Draw independent
+  dense requests as above, seed 68133515,
+  four orders. For training use the first
+  quarter of the initial batch or all of it.
+  Charge full direct execution of those
+  requests. Serve the rest, then seven fresh
+  batches. Check separately on constant and
+  alternating inputs of length 32, also
+  requiring every prefix.
+* Learn which item supplies an answer
+  (largest, smallest, first, last) or how
+  to add or concatenate its contribution at
+  either end. Keep the first rule consistent
+  with all observed answers. Reject refusals.
+  On later requests ask the original function
+  only for requested prefixes needed to
+  recover missing contributions, including
+  the preceding answer where necessary.
+  Count every query and fall back on any
+  contradiction. Compare with keeping only
+  the singleton entries after fitting, and
+  with active practice as above, including
+  its separate probes. Test each output
+  and refusal against direct execution.
+* Expect full passive fitting to recover
+  most of the active rules. For timing require
+  exact answers on both ordinary and stress
+  inputs, at least 90% of active coverage
+  and at least 90% of its reduction in calls
+  on both inventories. Prefer the earlier
+  start if it passes. Calls need not predict
+  time. Prefix `d28nw`. 2026-12-30 Pacific.
