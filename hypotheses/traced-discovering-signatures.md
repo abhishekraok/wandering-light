@@ -237,3 +237,101 @@ declarations until scoring.
   on a different collection of operations.
   Training only, no dev or locked test. Prefix
   `d28ky`. 2026-12-29 Pacific.
+
+## Old operations teach a short test for new ones
+
+![Learning the order of diagnostic inputs](../reports/learning-value-20261221/a-short-test-for-inputs.png)
+
+**Use the learned order on unfamiliar original
+operations. Short inputs were better on
+inventions.** The learned order asks first about
+values which worked for many older operations
+and gave no misleading answers on those still
+unidentified. An answer is misleading if it
+succeeds outside the operation's most reliable
+signature. No declarations used as labels.
+
+| Rule | Original recovery | Calls | Invented recovery | Calls |
+|---|---:|---:|---:|---:|
+| All inputs | 100.00% | 100.00% | 96.88% | 100.00% |
+| Random | 94.76% | 41.28% | 92.94% | 34.13% |
+| Random without empty lists | 95.70% | 44.26% | 92.71% | 37.18% |
+| Short nonempty inputs in rounds | 98.53% | 14.02% | 98.96% | 6.49% |
+| Rounds by earlier frequency | 97.06% | 15.60% | 90.63% | 7.34% |
+| Cover any success | 95.59% | 1.76% | 93.75% | 4.43% |
+| Avoid misleading probes | 99.02% | 1.97% | 95.83% | 1.09% |
+
+* The learned order found a success before
+  fallback for 99.02% of excluded originals and
+  100% of inventions. Weighted by verified use,
+  it recovered 98.47% and 97.28%. Short inputs
+  recovered 99.05% and 99.36% by the same
+  weighting. On inventions the learned order
+  agreed with full probing 98.96% of the time.
+  The full procedure itself sometimes prefers
+  a different signature to the one used during
+  search. Neither stopping rule proves validity.
+* Replayed a complete table of successful
+  and unsuccessful calls. Calls are relative
+  to that full panel on new operations only,
+  including fallback. No time or solve claim.
+  Original procedures excluded by body in
+  seeded folds. For inventions all originals
+  supplied the order. Random controls average
+  over shuffles. Training only.
+* Registration `ef53ba3e`. See `d28ky-calls.json`,
+  `d28ky-results.json`, `d28ky.log`,
+  `launch/d28kygrid.py` and `launch/d28kyplan.py`.
+  2026-12-29 Pacific.
+
+## Before learning the interface of Python functions
+
+The stack accepts many arguments only when
+they are of exactly the intended kind. On an
+ordinary programming language the declared
+use may be one of several possibilities.
+What can we learn by asking questions then?
+
+* Transfer the same planner to the typed-list
+  machine's Python basis. Learn fresh orders
+  on its standard example inputs. Exclude
+  operation bodies in turn, grouping identical
+  code even under different declarations.
+  Keep each question to a single input value.
+  Sort kinds alphabetically and order simple
+  inputs by size, then original position.
+* Compare the public typed interface against
+  calling the same known function bodies
+  directly on those values. Learn from return
+  or failure alone. The former enforces
+  declarations. The latter measures actual
+  execution without that check. Compare the
+  same 5% cap, then a cap of one trial per
+  possible signature in total. The Python
+  panel is much smaller relative to the
+  number of signatures. Count full fallback.
+  Report accuracy, coverage, calls and how
+  often a returned value has the declared
+  output type. Compare to random and simple
+  orders and to the full panel.
+* For the raw interfaces also measure how
+  often several kinds work on all examples
+  and how well even an ideal memorizer could
+  label procedures with identical responses
+  on the whole panel. Do the same given the
+  code alone. Inspect whether a working but
+  unexpected type yields stable useful results
+  on additional inputs, using fresh small
+  values for each kind that permits them.
+  Exclude duplicate inputs from confirmation.
+* Expect at least 95% recovery for guarded
+  calls with at most 25% of full calls at the
+  larger cap. Expect a drop of at least 15
+  points in raw recovery. Prefer the learned
+  order over short rounds for at least 20%
+  fewer calls at most one point behind.
+  Pursue the working alternatives if new
+  output types are stable on at least half
+  of their testable input signatures. No
+  dev or locked test. Prefix `d28kz`.
+  2026-12-29 Pacific.
