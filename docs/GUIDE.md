@@ -3059,6 +3059,7 @@ for a historical replay.
 | [Penalties from repeatable updates](../hypotheses/traced-learning-a-basis.md#better-forecasts-from-agreement-and-more-short-solves-from-a-constant-penalty) | `d28rx-results.json` | `d28rxcore.py`, `d28rxgrid.py`, `d28rxscore.py` |
 | [Doubling the penalty at 10k](../hypotheses/traced-learning-a-basis.md#penalty-32-passes-the-short-comparison-on-excluded-sources) | `d28rz-results.json`, `d28rz-every.json` | `d28rzgrid.py`, `d28rzscore.py`, `d28rzsens.py` |
 | [Local references in search](../hypotheses/traced-learning-when-to-reuse-a-value.md#reusing-a-value-reaches-familiar-answers) | `d28ry-results.json` | `d28rycore.py`, `d28rygrid.py`, `d28ryscore.py` |
+| [Transfer of a stronger penalty](../hypotheses/traced-learning-a-basis.md#the-short-gain-reverses-on-training-tune) | `d28sa-results.json` | `d28sagrid.py`, `d28sascore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

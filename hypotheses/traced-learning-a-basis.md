@@ -1263,3 +1263,41 @@ the actual stopping decisions.
   by source and the 10.5k sensitivity. No
   locked test. Prefix `d28sa` in the same
   directory. 2026-12-30 Pacific.
+
+## The short gain reverses on training tune
+
+![The same penalty on disjoint training sources](../reports/learning-value-20261221/the-penalty-on-new-training-sources.png)
+
+**Keep penalty 16.** After fitting on the whole
+mining set, penalty 32 at 10k solved 69.42%
+on training tune. Ordinary 10k solved 71.13%.
+The difference was −1.72 points [−3.85, 0.00].
+At 4+ it was −3.54 [−8.47, 0.92]. Wrong
+answers rose from 17.18% to 18.56%. These
+95% intervals pair by generating source.
+Both the learning and evaluation sets changed
+relative to the earlier folds.
+
+* At 10k the stronger penalty cost 0.41%
+  less median CPU and 0.35% more median
+  elapsed. Each clock changed direction
+  across rotations. The cheaper ordinary
+  8k solved 69.76%, a difference for the
+  stronger penalty of −0.34 points
+  [−1.83, 1.08]. The first covering control
+  at 12.5k solved 71.48%, a difference
+  of −2.06 [−4.29, 0.00]. The 10.5k
+  sensitivity had the same solve rate and
+  interval. The decision holds either way.
+* Verified disjoint sources, reconstructed
+  the prices, checked identical decisions on
+  repeat and regraded all cells. The terminal
+  wait ended early during the shorter control.
+  The capped job finished with a successful
+  time record and complete frozen output.
+  No dev or locked test. Registration
+  `04c3deb3`. See `d28sa-frozen.json`,
+  `d28sa-results.json`, `launch/d28sagrid.py`,
+  `launch/d28sascore.py` and
+  `launch/plot-the-penalty-on-new-training-sources.py`.
+  2026-12-30 Pacific.
