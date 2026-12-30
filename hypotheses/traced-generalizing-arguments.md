@@ -58,3 +58,104 @@ which uses observed variation.
 * No dev or locked test. Evidence in the main
   checkout at `checkpoints/learning-value-20261221/`,
   prefix `d28kq`. 2026-12-29 Pacific.
+
+## A literal can become a useful second argument
+
+![How much room there is to generalize an argument](../reports/learning-value-20261221/releasing-a-binding.png)
+
+**6.17% of the correct solutions could be
+shortened by using a more general function.**
+For 1.86%, the required change in binding
+had never appeared in practice for that
+pattern. These cases include nested calls.
+Start with all the unary patterns found
+in practice. With only those already selected
+for the library, the opportunity was 0.45%.
+
+| New capability from all practice | Shorter | At 4+ | Actions saved |
+|---|---:|---:|---:|
+| Release repeated arguments | 1.48% | 1.60% | 0.46% |
+| Vary a literal | 5.02% | 5.71% | 1.64% |
+| Either | 6.17% | 6.62% | 2.03% |
+| Exclude changes seen in practice | 1.86% | 2.28% | 0.62% |
+| Ordinary additions by description savings | 21.93% | 23.97% | 7.32% |
+
+* Correct 100k submissions on excluded
+  training sources, expanded and recompressed
+  with the ordinary library first. Added the
+  same number of new functions to each of the
+  broad and ordinary comparisons. Ordinary
+  additions cover much more, but generalizing
+  a binding gave a shorter answer than either
+  control on 1.35%. Requiring every new use
+  to be inside a larger program shortened
+  1.29% relative to the original.
+* Checked expression trees up to input
+  permutations and commutative swaps. Require
+  a difference in values on the shown inputs,
+  in addition to the changed binding. The
+  syntax-only opportunity was 6.24%. Excluding
+  familiar changes drops a proposal if its
+  changed binding occurred in any practice
+  solution, even if its arguments happened
+  to give identical values.
+* The first matcher inherited the inducer's
+  treatment of equal expressions as a single
+  variable. It failed to recover 0.19% of the
+  archived lengths. Permitting different
+  variables to take the same expression restored
+  every bound. Verified the original vocabulary,
+  grade audits, exclusions, canonical matches
+  and lengths. This study only recodes known
+  solutions. It does not predict a solve gain.
+* Registration `9faac66b`. See `d28kqb-results.json`,
+  `d28kqc-checks.json`, `launch/d28kqbuild2.py`,
+  `launch/d28kqscore2.py`, `launch/d28kqconfirm.py`,
+  `d28kq.log`, `d28kqb.log` and `d28kqc.log`.
+  2026-12-29 Pacific.
+
+## Before using the extra argument to solve new problems
+
+Can the learner price a variation it has never
+seen? Try using the contexts where its parent
+appeared. The original PCG library and verified
+training solutions stay in use. New labels
+come only from subtrees in the same solutions.
+
+* Keep all new templates from the broad rule.
+  For each unary pattern within a solution,
+  nominate all of its extensions. Give
+  equal weight to each distinct extension
+  nominated by this solution. Give one vote
+  per solution with nominations. Rescale the
+  extra votes together to 10% of the original
+  training action mass, and normalize to the
+  old total before the fit. Use the same
+  regularization. Also try 3%, restricting
+  to releasing repeated arguments, literals,
+  and proposals for which the relevant change
+  in binding never appeared in practice.
+* Compare with no additions, the same number
+  selected by ordinary description savings
+  with votes for actual matches, and permuting
+  the extension labels within argument signature
+  after fitting. Check the original fit,
+  argument types, identity of the induced
+  vocabulary, held-out source assignment
+  and grade replay. Verify whether any new
+  solves used an argument that was actually
+  different in value. Distinguish those from
+  effects on the ordering of other programs.
+* Use the training exclusions with the same
+  100k deployment as the recoding study. Count
+  wrong answers and pair by source. The primary
+  test uses all extensions at 10%. Seek 0.25
+  points above no additions, a gain at 4+,
+  and a lead over both comparison policies.
+  An alternative needs 0.50 points and both
+  leads to motivate another test. At least
+  half the new successes should use the new
+  freedom. Only then try timing the full
+  learner against controls with more search.
+  No dev or locked test. Seed 894231.
+  Prefix `d28kr`. 2026-12-29 Pacific.
