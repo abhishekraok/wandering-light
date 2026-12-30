@@ -2034,6 +2034,56 @@ the prefix answers for you.
   inputs. The time measurements used a separate
   research implementation.
 
+#### Learn shortcuts for a batch of answers
+
+The [shared answers experiment](../experiments/shared_answers.py)
+learns from outputs of deterministic functions on the same inputs.
+It needs integer or string answers. `None` records a refusal.
+One function can supply another by a simple transformation such
+as squaring. The planner breaks circular dependencies
+by calling as few original functions as possible on the proposed
+graph. An edge that fails validation adds a direct call.
+
+From the `wandering-light` root, try this small example.
+
+```bash
+uv run python - <<'PY'
+from experiments.shared_answers import challenges, learn
+
+def call(j, rows):
+    def costly(x):
+        v = sum(a * a for a in x)
+        return (v, v * v, -v)[j]
+    return list(map(costly, rows))
+
+opening = [(2, 3), (3, 4), (1, 2), (-2, 7), (1, -5), (-3, 1)]
+checks = challenges([(2,), (-90,), (4, 4), (1, 1, 1)], budget=3)
+observed = opening + checks
+plan = learn(observed, [call(j, observed) for j in range(3)], screen=4)
+assert sum(link is None for _, link in plan.order) == 1
+fresh = [(1, 7), (3, -5)]
+answers, retries = plan.run(fresh, call)
+assert answers == [call(j, fresh) for j in range(3)]
+assert retries == 0
+print(plan.order)
+PY
+```
+
+The first `screen` rows propose relationships. The remaining
+rows, including challenges, check them before use. Choose a
+challenge menu from legal inputs. The selector alternates short
+and long lengths and prefers large symbols. During execution,
+`call(j, rows)` supplies any missing answers. Use
+`allowed=lambda j, y: -(1 << 63) <= y < (1 << 63)` for an
+integer-only interface with signed 64-bit limits.
+
+A wrong value can still look valid. Audit on separate inputs,
+including changed lengths and values, and compare refusals.
+[Timing on Python](../hypotheses/traced-planning-shared-answers.md#systematic-checks-preserve-the-savings-on-longer-jobs)
+includes learning and extra checks. The method [failed on
+stack](../hypotheses/traced-planning-shared-answers.md#one-learned-check-and-a-reserve-for-novel-failures-work-together-on-python).
+It stays separate from the solver.
+
 #### Learn from prefix answers already requested
 
 When a caller already needs every intermediate
