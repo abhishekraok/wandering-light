@@ -3030,6 +3030,7 @@ for a historical replay.
 | [Tracing the work behind competing proposals](../hypotheses/traced-learning-from-search-boundaries.md#tracing-competing-programs-predicts-the-cheaper-search) | `d28qt-frozen.json`, `d28qt-interventions.json`, `d28qt-results.json` | `d28qtprobe.py`, `d28qtgrid.py`, `d28qtapply.py`, `d28qtscore.py` |
 | [Pricing the competition](../hypotheses/traced-learning-from-search-boundaries.md#prices-learned-from-competing-programs-help-forward-search) | `d28qu-practice.json`, `d28qu-results.json` | `d28quprobe.py`, `d28qufirst.py`, `d28qufit.py`, `d28qugrid.py`, `d28quscore.py` |
 | [With the stronger solver](../hypotheses/traced-learning-from-search-boundaries.md#the-correction-also-helps-the-stronger-solver) | `d28qv-frozen.json`, `d28qv-results.json` | `d28qvgrid.py`, `d28qvscore.py` |
+| [Counting actual calls on verified problems](../hypotheses/traced-learning-from-search-boundaries.md#simple-estimates-miss-much-of-the-improvement-from-observed-calls) | `d28qw-frozen.json`, `d28qw-results.json` | `d28qwfit.py`, `d28qwgrid.py`, `d28qwscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

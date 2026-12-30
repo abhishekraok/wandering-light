@@ -375,3 +375,84 @@ whereas changing temperature acts on log odds.
   positive paired lower bounds and 4+ improvement
   at covered cost before any dev proposal. No dev
   or test here. Prefix `d28qw`. 2026-12-30 Pacific.
+
+## Simple estimates miss much of the improvement from observed calls
+
+![Comparing measured and predicted competition](../reports/learning-value-20261221/guessing-which-calls-compete.png)
+
+**Keep some measurement.** On the same verified
+requests, using observed final calls gained 0.78
+points [0.10, 1.48] over a uniform estimate at
+10k. At 4+ the difference was 1.54 [0.14, 2.95].
+At 50k the estimates were 0.15 [−0.49, 0.79]
+and 1.12 [0.13, 2.26]. The comparison with
+all combinations of actual inputs was less
+clear at 10k, +0.68 [0.00, 1.40].
+
+| Estimate | 10k | 4+ | 50k | 4+ | Prices changed |
+|---|---:|---:|---:|---:|---:|
+| No update | 72.04% | 53.51% | 75.11% | 59.41% | 0.00% |
+| Uniform | 72.04% | 53.93% | 74.87% | 59.13% | 86.93% |
+| Prior | 71.70% | 53.37% | 74.53% | 58.29% | 81.29% |
+| Mean prediction | 71.65% | 53.23% | 74.53% | 58.29% | 80.34% |
+| Square root | 72.28% | 54.49% | 74.87% | 59.41% | 79.97% |
+| Input combinations | 72.14% | 53.93% | 74.77% | 58.99% | 77.19% |
+| Weighted combinations | 72.28% | 54.07% | 74.96% | 59.55% | 35.12% |
+| Uniform, intercept only | 72.48% | 54.07% | 75.26% | 60.11% | 90.37% |
+| Observed, verified requests | 72.82% | 55.48% | 75.01% | 60.25% | 31.36% |
+| Observed, all practice | **73.02%** | **55.48%** | **75.35%** | 60.53% | 39.48% |
+
+* Price change compares rounded costs to the
+  original model. The cosine with the measured
+  price changes on all practice reached 66.63%
+  using real calls on just verified problems.
+  The best estimate without calls reached 48.97%,
+  counting input combinations. The uniform
+  intercept alone missed the solve threshold.
+* Both archived controls reproduced exact programs
+  and attempts. No new grades in the updates.
+  All results use the combined solver with
+  excluded training groups. No timing claim.
+  Registered in `b5833d07`. See `d28qw-frozen.json`,
+  `d28qw-results.json`, `launch/d28qwfit.py`,
+  `launch/d28qwgrid.py`, `launch/d28qwscore.py`
+  and `launch/plot-guessing-which-calls-compete.py`.
+  2026-12-30 Pacific.
+
+## Before shortening the observation pass
+
+* Reconstruct the call mix on each earlier
+  practice request up to 64, 256, 1024 or 4096
+  forward attempts, keeping the first fit.
+  Require matching programs and charges against
+  direct runs at the cutoffs. Use all practice,
+  including unverified submissions and misses.
+  Keep scale 1. Compare tracing every operation
+  in the tree to observing just the final call
+  in each proposal. No new labels.
+* Estimate how close the original correction
+  is on practice and how much observation work
+  remains. Compare shortening every observation
+  to using the full search on a random 1.5625%,
+  6.25% or 25% of requests at the same maximum
+  allowance. Use seed zero and the same nesting
+  in each fold. Preserve the contribution of
+  the data relative to ridge regularization by
+  multiplying sampled weights by the inverse
+  fraction. Standardize with the original fit
+  as before.
+* Use all short observations and the 6.25%
+  sampling control at both deployment limits
+  on the same excluded groups. Also try an
+  intercept alone on that sample. Expect the
+  256 prefix to retain at least half the gain
+  at 10k from final calls at 4096. Take the
+  shortest all-request prefix with a gain of
+  at least 0.50 points at either budget, a
+  positive change at 4+ there and no loss above
+  0.25 points overall at the other to timing.
+  Prefer final calls in a tie. If sampling alone
+  passes, require repetition on seeds 1 and 2
+  before timing. Charge all practice and fitting
+  costs against longer ordinary search. No dev
+  or locked test. Prefix `d28qx`. 2026-12-30 Pacific.
