@@ -504,3 +504,58 @@ problems. Test **transfer of the ordering**.
   No inference cost or solve claims, new
   searches, tune, dev or test. Seed 894202.
   Prefix `d28jf`. 2026-12-29 Pacific.
+
+## Large revisions transfer and small ones are hard to rank
+
+![Choosing a revision](../reports/learning-value-20261221/choosing-between-revisions.png)
+
+**Use the verified solutions alone for a rough
+comparison.** Among different training methods,
+estimated effort on them gave 92.93% agreement
+on the ordering of solve rates across halves.
+Simply using total path price reached 92.96%.
+On closely related policies they fell to 44.37%
+and 43.69%. Even running the candidates on the
+selection set gave 45.27%. Avoid choosing among
+similar fits on the basis of this evidence.
+
+| Rule at 100k | Different methods | Gain | Random lessons | Gain |
+|---|---:|---:|---:|---:|
+| Signed effort | 92.16% | +1.34 pp | 41.65% | −0.06 pp |
+| Verified only | 92.93% | +1.37 pp | 44.37% | −0.02 pp |
+| Rejected only | 23.12% | −3.77 pp | 44.04% | −0.01 pp |
+| Action surprise | 92.25% | +1.43 pp | 44.32% | −0.06 pp |
+| Rounded price | 92.96% | +1.38 pp | 43.69% | −0.06 pp |
+| Soft retention | 79.28% | +0.56 pp | 51.10% | +0.04 pp |
+| Actually run | 89.19% | +1.32 pp | 45.27% | −0.02 pp |
+
+* Gain in percentage points over uniform choice,
+  74.18% and 75.08% respectively. Perfect choice
+  on each assessment set would reach 75.79% and
+  75.49%. Same-set agreement for signed effort
+  was 97.22% and 38.46%. Focusing on the 10k
+  forward cutoff gave 85.01% and 63.18% across
+  halves. At 90k forward these were 92.47%
+  and 45.90%. The signed statistic missed
+  the criterion.
+* Making familiar mistakes harder to reach
+  alone picked weak policies. Good learners
+  can make both correct and incorrect answers
+  easier to find. This differs from the
+  [case of a particular mistake](#delaying-a-known-mistake-helps-when-it-would-recur)
+  on a particular request.
+* Retrospective, repeated random halves of
+  generating sources within each fold. The
+  actual-run control selects on the specified
+  endpoint. Other rules only see the old
+  log and candidate prices. Retention uses
+  the 90k forward limit throughout. Reused
+  folds and candidates. No independent
+  confidence claim or cost comparison.
+  Checked archived audits, library order and
+  prices. Used the recorded forward attempts.
+  Public log forecasts agree within 10⁻⁹.
+* Registration `c60a9ff2`. See `d28jf-data.json`,
+  `d28jf-results.json`, `launch/d28jfdata.py`,
+  `launch/d28jfgrid.py` and `d28jf.log`.
+  2026-12-29 Pacific.
