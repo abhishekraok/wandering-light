@@ -80,3 +80,121 @@ infer which lessons to believe.
   costs separately before any speed claim.
   No dev or locked test. Prefix `d28sn`.
   2026-12-30 Pacific.
+
+## Overlapping groups teach more than a random subset of grades
+
+![Comparing totals with individual grades](../reports/learning-value-20261221/pooling-grades-by-action.png)
+
+**The strongest pooled feedback reached
+71.02% vs 70.40% for random grades at
+the same bit cost**, up 0.62 points [0.07,
+1.17]. It used **61.60%** of the bits to
+send every grade, missing the 50% target.
+Both parties know the solutions. The teacher
+still had to grade every submission.
+
+* Repeatedly marking every grade settled by
+  a unanimous group identified 24.83% of
+  submissions, with 100.00% accuracy there.
+  On the rest, fit the remaining successful
+  counts with the logistic model and use each
+  program's probability as its weight. This
+  reduced squared grade prediction error by
+  36.80% vs using the success rate, compared
+  with 31.65% from the fit alone. Full
+  prices reached 71.31% using all grades.
+* Against trusting every answer, this gained
+  0.54 points [−0.10, +1.16], reduced wrong
+  answers by 1.12 [0.53, 1.75] and gained
+  1.40 [0.14, 2.65] on longer programs.
+  This keeps 76.92% of the long-program
+  gain from checking prices. Changing the
+  normalization alone changed 4+ from
+  53.93% to 53.65% at full feedback.
+* Assigning each call its own operation's
+  success fraction reproduced the successful
+  action totals exactly and reached 70.82%.
+  Grouping by compressed length alone used
+  5.17% of the bits but tied trust at 70.48%.
+  The plain logistic learner reached 70.92%
+  with the real groups vs 70.69% with a
+  shuffle within length. The shuffled learner
+  did not have the unanimity step.
+* Same ordinary 100k practice, 10k deployment
+  on excluded training sources, fixed question
+  scaling on all submitted fits unless noted.
+  Average draws within each control, then
+  pair by generating program. Message sizes
+  averaged over training complements. Checked
+  gradients against individual observations
+  and finite differences, propagation against
+  small exhaustive systems, and every transmitted
+  total and reference decision before scoring.
+  No timing or deployment recommendation.
+  Registration `636fb0f6`. 2026-12-30 Pacific.
+
+See `checkpoints/learning-value-20261221/` for
+`d28sn-feedback.json`, `d28sn-frozen.json`,
+`d28sn-results.json`, `d28sngrid.log`,
+`d28snscore.log` and under `launch/` the code
+`d28sncore.py`, `d28snteach.py`, `d28sngrid.py`
+and `d28snscore.py`.
+
+## Before charging for what the receiver still needs
+
+Many calls already have a known grade as
+soon as early totals arrive. Can discovering
+those labels make communication cheaper too?
+Preserve the earlier result and criterion.
+The simple format failed. Test a different
+lossless message for the same totals.
+
+* Start with the success count, in fixed
+  width. Visit action columns by increasing
+  total calls with stable ties. Given the
+  number of successes still unknown,
+  count the ways each remaining call total
+  could arise under uniformly assigned
+  successes. Include repeated occurrences
+  of an action inside the same program
+  together. After sending a total propagate
+  labels settled by all totals so far, to
+  closure. Remove their contributions for
+  the next prediction. No need for the model
+  of unlabeled rows to be true for decoding.
+* Use [arithmetic coding](https://web.stanford.edu/class/ee398a/handouts/papers/WittenACM87ArithmCoding.pdf)
+  to send the sequence. Allow finite precision
+  on the probabilities with positive mass on
+  every possible symbol. Compare uniform
+  ranges, no propagation and the original
+  column order. Check decoded totals, forced
+  labels, refitted weights and the original
+  10k decisions. Enumerate small examples to
+  check the probabilities and both codecs.
+* For the individual comparison also give
+  the success count. Rank the grade string
+  in a shared random order among strings
+  with that count. Send only as many leading
+  bits of the rank as fit in the remaining
+  space. Learn every grade in the common
+  prefix of the possible completions. Give
+  the rest their remaining success fraction
+  or trust them entirely. Count both methods
+  in bits, excluding common framing, and show
+  the cost relative to the **compressed** full
+  label string as well. Seeds as before.
+* Repeat the earlier screen using this cost
+  and the stronger of the two individual rules
+  by 4+ at 10k. Compare also to forced labels
+  alone with the remaining success fraction,
+  and to propagating the shuffled groups.
+  If the message fits 50% of the original
+  bits and the learner passes as before,
+  run 100k. Require a positive gain on 4+
+  over trust and compressed individual labels,
+  0.50 points fewer wrong than trust and
+  at least half the long-program gain from
+  checked prices at 100k. Look for a positive
+  95% lower bound before preferring the
+  pooled lesson. No speed claim or new
+  sources. Prefix `d28so`, 2026-12-30 Pacific.
