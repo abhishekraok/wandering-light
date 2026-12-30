@@ -281,3 +281,42 @@ improvement guarantee.
   with the stronger solver at 10k before the
   next timing. No tune, dev or test. Prefix
   `d28qj`. 2026-12-30 Pacific.
+
+## Counting reads leaves little of the planning gain
+
+![Replacing planning by direct counts of reads](../reports/learning-value-20261221/counting-reads-for-planning.png)
+
+**Keep the original policy.** With mean read
+weights the solve change was +0.29 points
+[−0.30, +0.91] vs the original, −0.34
+[−0.81, +0.10] vs planning and +0.10
+[−0.29, +0.50] vs using every available
+argument. No table passed the 10k screen.
+
+| Additional information | Solve | 4+ | Wrong |
+|---|---:|---:|---:|
+| None | 63.47% | 42.42% | 10.81% |
+| Planning | 64.10% | 43.40% | 10.91% |
+| Mean over reads | 63.76% | 42.98% | 10.86% |
+| Product over reads | 63.27% | 42.56% | 10.96% |
+| All available arguments | 63.66% | 43.12% | 11.20% |
+| Input and output lookup | 63.86% | 43.26% | 11.06% |
+| Reads ignoring output class | 63.71% | 43.26% | 11.01% |
+
+The mean and the tree model both reduced log
+loss by 1.16% for operations in verified baseline
+solutions at this cap. That agreement did not
+extend to the solves. A ratio of direct lookups
+was competitive. No claim that reading an
+argument supplied specific value beyond having
+it available. The comparison gives every forecast
+free of charge. Stop before a larger run.
+
+Direct calculation matched the tables, the ordinary
+and planning arms reproduced prior programs and
+independent regrading passed. Registered in
+`6d7f018d`. See `d28qj-frozen.json`,
+`d28qj-results.json`, `launch/d28qjcore.py`,
+`launch/d28qjgrid.py`, `launch/d28qjscore.py`
+and `launch/plot-counting-reads-for-planning.py`.
+2026-12-30 Pacific.
