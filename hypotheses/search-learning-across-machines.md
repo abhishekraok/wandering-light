@@ -576,3 +576,87 @@ requested outputs.
   95% intervals. A call screen alone cannot
   establish a saving in time. No dev or test.
   Prefix `d28pc`. 2026-12-30 Pacific.
+
+## A short student restart loses on typed lists
+
+![Changing who finishes practice with a different search engine](../reports/learning-value-20261221/changing-the-teacher-on-typed-lists.png)
+
+**Changing teachers alone did not travel.**
+On requests left after 256 calls, the student
+recovered 3.61% against 3.78% by just continuing
+for the same extra allowance. Relearning on
+the result solved 40.45% on new inputs. The
+gain against stopping early was −0.03 points
+[−0.29, +0.23] despite using more calls.
+
+| Practice | Relative calls | Recovered | New inputs | 4+ |
+|---|---:|---:|---:|---:|
+| Full, 1024 | 100.00% | 12.66% | 41.30% | 10.86% |
+| Stop at 256 | 28.33% | 0.00% | 40.48% | 10.00% |
+| Continue to 384 | 40.97% | 3.78% | 40.66% | 10.17% |
+| Restart with student, 128 | 41.04% | 3.61% | 40.45% | 10.21% |
+| Restart with student, 256 | 53.17% | 8.26% | 40.72% | 10.58% |
+
+* Against full practice, the 128 student lost
+  0.85 points [−1.20, −0.51] overall and 0.65
+  [−1.09, −0.21] at 4+. The overall change was
+  −1.22 [−1.76, −0.69] on the original requests
+  and −0.48 [−0.93, −0.03] after changing the
+  destination. Giving the student 256 still
+  lost 0.59 points [−0.92, −0.25] pooled.
+  No timing claim.
+* Deployment averages 256 and 1024, on
+  excluded roots from discovery only.
+  Replayed all returned paths and checked
+  the short search against the longer search
+  stopped at the same budget. Averages
+  include both destinations. Resampled each
+  root with both destinations and limits
+  together. Training folds overlap. No tune,
+  dev or test. Registration `9b34fc44`.
+  See `checkpoints/learning-value-20261221/`
+  for `d28pc.log`, `d28pc-results.json`,
+  `d28pc-deep-uniform.json`,
+  `d28pc-deep2-uniform.json` and
+  `launch/d28pcgrid.py`. 2026-12-30 Pacific.
+
+## Before measuring what the student repeats
+
+Would remembering the teacher's computations
+change the result? A policy update can change
+the order without changing the execution of
+a particular operation on a particular input.
+Test a favorable case for retention before
+engineering storage and retrieval.
+
+* Recover the same first pass and provisional
+  learner independently in each fold. For
+  each unfinished request, log all attempted
+  calls including failures in the first
+  search. During the restart, identify repeats
+  by operation name and exact input state
+  within that request, distinguishing signed
+  zero and ordering. Recompute every call and
+  check its result or failure. No shared cache
+  between tasks. Reproduce the original
+  charged 128 and 256 results.
+* Then debit only previously unseen calls.
+  Measure the recovery rate after 128 and
+  256 new calls. Refit on these solutions
+  and score as before. Compare to continuing
+  the teacher at equal limits, including a
+  512 control, and show the change from
+  paying twice. Apply the same paired
+  intervals and withheld roots. Charge
+  all first searches, even unsuccessful ones.
+* Expect at least 25% repeats by 128, more
+  recovery with reuse than continuing to
+  384, and a positive point change over the
+  old restart on new requests. Try a live
+  implementation only if within 0.25 points
+  overall and 0.50 at 4+ of full practice
+  with at least 40% fewer calls and ahead
+  of continuing at equal limits. This is
+  optimistic for time because it ignores
+  storage and lookup. No dev or test.
+  Prefix `d28pf`. 2026-12-30 Pacific.
