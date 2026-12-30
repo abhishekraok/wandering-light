@@ -2369,6 +2369,7 @@ for a historical replay.
 | [Spending the probe savings](../hypotheses/traced-delaying-families-of-calls.md#extra-search-gains-less-than-a-quarter-point) | `d28kt-bills.json`, `d28kt-results.json` | `d28ktgrid.py`, `d28ksgrid.py` |
 | [Passing predictions to new functions](../hypotheses/traced-delaying-families-of-calls.md#inheritance-saves-calls-and-misses-the-larger-budget) | `d28kv-bills.json`, `d28kv-results.json` | `d28kvgrid.py`, `d28kventry.py`, `d28kvcell.sh` |
 | [Learning a calling convention](../hypotheses/traced-discovering-signatures.md#varying-each-argument-exposes-accidental-success) | `d28kw-frozen.json`, `d28kw-results.json` | `d28kwgrid.py`, `d28ksprobe.py` |
+| [Searching with inferred signatures](../hypotheses/traced-discovering-signatures.md#one-guess-per-operation-keeps-every-program) | `d28kx-results.json` | `d28kxentry.py`, `d28kxcell.sh`, `d28kxgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

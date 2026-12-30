@@ -147,3 +147,93 @@ declarations during deployment only.
   the learner can acquire useful types without
   declarations. Training tune only. No dev or
   locked test. Prefix `d28kx`. 2026-12-29 Pacific.
+
+## One guess per operation keeps every program
+
+![Search with discovered input signatures](../reports/learning-value-20261221/search-by-guessed-inputs.png)
+
+**The most reliable signature sufficed.**
+On training tune it preserved every submitted
+program despite missing some original signatures.
+Across all methods, 0.00% of submissions used a
+new signature. Adding working options displaced
+correct answers without providing new ones.
+
+| Signatures | Solved 25k | Solved 100k | Wrong 100k | 4+ at 100k | Attempts at 100k | VM executions at 100k |
+|---|---:|---:|---:|---:|---:|---:|
+| Declared | 73.54% | 74.91% | 17.87% | 67.26% | base | base |
+| Highest success rate | 73.54% | 74.91% | 17.87% | 67.26% | +0.03% | +0.19% |
+| Each input matters | 72.85% | 74.57% | 18.21% | 66.37% | +2.50% | +4.46% |
+| Top and each input matters | 72.85% | 74.57% | 18.21% | 66.37% | +2.52% | +4.54% |
+| Same with dearer alternatives | 73.20% | 74.57% | 18.21% | 66.37% | +0.66% | +1.58% |
+| Any success | 72.85% | 74.57% | 18.21% | 66.37% | +5.11% | +7.31% |
+
+* Ordinary search with masked names and declared
+  signatures matched the unmodified solver in
+  grade, decision and work. With the top choice,
+  termination and attempt counts jointly matched
+  on 85.91% at 25k and 80.41% at 100k. Correct
+  programs using a different signature could
+  exist beyond these limits. Regrading passed.
+  No dev or locked test. The original learner
+  knew the declarations during practice.
+  No discovery cost in the table.
+* Registration `b06c2f4d`. See `d28kx-results.json`,
+  `d28kx.log`, `launch/d28kxentry.py`,
+  `launch/d28kxcell.sh`, `launch/d28kxgrid.py`
+  and the frozen panel above. 2026-12-29 Pacific.
+
+## Before learning which inputs to try first
+
+Can old operations teach the machine how to
+question the next one? A list of *which* test
+calls tend to expose each signature might
+be sufficient. A procedure can succeed on the
+wrong signature. Learn to avoid those probes
+by comparing against the most reliable signature
+of the older procedures. No access to any
+declarations until scoring.
+
+* Record responses to the small panel above,
+  counting each argument tuple as a call. First
+  train on original operations and test on the
+  invented functions. Also exclude original
+  operations in turn by a seeded partition
+  keeping identical bodies together. Ignore names
+  and the implementations when learning, probing
+  or choosing a signature. Use successful and
+  failed calls only. This measures incremental
+  discovery after seeing the older operations.
+* Greedily choose the probe answering the most
+  remaining questions with no wrong answers
+  among them, then remove the procedures it
+  answered. If there is no such probe, maximize
+  correct minus incorrect. Stop at the first
+  success on a new function. Compare greedily
+  covering any success, trying short nonempty
+  arguments in rounds across signatures with
+  or without their frequencies, random order
+  and the full panel. Check whether disallowing
+  empty list arguments alone explains the gain.
+  Repeat random orders. Break ties by a fixed
+  order independent of query results.
+* Give the short rules 5% of a full panel
+  per operation, rounded up. On no success
+  finish the full tests and choose the highest
+  rate, counting probes already done only once.
+  Also measure coverage before fallback.
+  Compare declared signature recovery, agreement
+  with full discovery and mean fraction of calls.
+  Include the fraction of verified practice calls
+  handled using the right declaration. Separate
+  invented and original operations.
+* Expect at least 95% recovery with 10% or
+  less of the calls for both groups. Prefer
+  a learned order only for at least two points
+  of recovery at no more calls, or 20% fewer
+  calls with at most a point lost against the
+  best equally accurate simple rule. Otherwise
+  use the simpler order. Test a promising rule
+  on a different collection of operations.
+  Training only, no dev or locked test. Prefix
+  `d28ky`. 2026-12-29 Pacific.
