@@ -2945,6 +2945,7 @@ for a historical replay.
 | [Discounting calls favored by the student](../hypotheses/search-learning-across-machines.md#the-price-change-identifies-the-solver-better-than-it-guides-learning) | `d28pj-results.json`, `d28pjs-fits.json`, `d28pjs-results.json` | `d28pjcore.py`, `d28pjtyped.py`, `d28pjstack.py` |
 | [On fresh typed goals](../hypotheses/search-learning-across-machines.md#discounting-favored-calls-helps-on-fresh-goals-for-typed-lists) | `d28pk-results.json`, `d28pk-deep0.json`, `d28pk-deep20.json` | `d28pkgrid.py`, `d28pjtyped.py` |
 | [Extending a single program](../hypotheses/traced-merging-updates.md#unfamiliar-symbols-can-break-a-locally-correct-update) | `d28pl-frozen.json`, `d28pl-results.json` | `d28plcore.py`, `d28plgrid.py`, `d28plscore.py` |
+| [Discarding rejected behavior](../hypotheses/traced-asking-for-feedback.md#a-wrong-verdict-can-rule-out-many-programs-at-once) | `d28pm-results.json`, `d28pm-menu-0.json` | `d28pmgrid.py`, `d28pmcore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

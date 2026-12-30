@@ -249,6 +249,7 @@ dev for a frozen comparison. The locked test remains closed.
 <summary>Which lessons improve later search?</summary>
 
 * [Correcting practice](../hypotheses/traced-revising-practice.md#a-second-pass-does-not-beat-spending-the-time-on-new-problems) raised practice from 69.80% to 84.56% but [one pass with more search](../hypotheses/traced-revising-practice.md#what-faster-training-buys-on-traced-dev) still cost less for a short job.
+* [Discarding rejected behavior](../hypotheses/traced-asking-for-feedback.md#a-wrong-verdict-can-rule-out-many-programs-at-once) corrected 30.87% of practice errors against 17.02% on the first student answer. A bit separating the top alternatives reached 35.39%.
 * [Fitting partway through practice](../hypotheses/traced-learning-before-finishing-practice.md#an-intermediate-fit-saves-attempts-but-takes-longer) saved 11.15% of attempts yet took longer.
 * [Updating counts by type](../hypotheses/traced-learning-while-practising.md#counting-by-type-helps-in-practice-but-does-not-cut-time) raised practice solves from 69.80% to 71.12% and tune from 74.91% to 75.26% at similar cost.
 * [At half the practice depth](../hypotheses/traced-learning-while-practising.md#shorter-practice-ties-with-and-without-updates) both learners reached 74.23% on tune.

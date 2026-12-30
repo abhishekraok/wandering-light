@@ -630,3 +630,78 @@ These questions can differ in computation.
   are diagnostics. This is a transfer
   comparison, no timing, tune, dev or test.
   Prefix `d28pn`. 2026-12-30 Pacific.
+
+## A wrong verdict can rule out many programs at once
+
+![How often a bit or an output corrected a practice error](../reports/learning-value-20261221/one-bit-after-rejection.png)
+
+**First discard the rejected behavior.** On a
+10k retry of failed training answers, the new
+solver's first program corrected 17.02%.
+Running the alternatives on unlabelled inputs
+and dropping those with the rejected response
+vector raised this to 30.87%. A binary reply
+distinguishing the leading alternatives raised
+it to **35.39%**, another 4.52 points
+[+2.70, +6.58]. Asking for the correct output
+at the same place reached 37.35%. Try learning
+from [the corrected answers](#before-learning-from-a-rejected-behavior-and-a-binary-reply).
+
+| Information for the student | At 2k | At 10k | Forward at 10k | Joins at 10k |
+|---|---:|---:|---:|---:|
+| First submission | 13.70% | 17.02% | 17.32% | 16.54% |
+| First executable on the panel | 13.70% | 17.02% | 17.32% | 16.54% |
+| First different behavior | 25.00% | 30.87% | 39.02% | 17.72% |
+| First failed input | 26.20% | 32.68% | 41.95% | 17.72% |
+| Bit at random input | 27.33% | 34.10% | 43.52% | 18.87% |
+| Bit balancing agreement with the first | 28.16% | 34.64% | 44.15% | 19.29% |
+| Bit separating the leading alternatives | 28.46% | 35.39% | 45.37% | 19.29% |
+| Output at first failed input | 28.31% | 35.69% | 46.34% | 18.50% |
+| Output at random input | 28.04% | 35.75% | 46.21% | 18.87% |
+| Output separating the leading alternatives | 29.82% | 37.35% | 48.54% | 19.29% |
+| Best available program | 30.42% | 39.46% | 51.95% | 19.29% |
+
+* The separating bit recovered 89.69% of
+  possible corrections at 10k, 94.76% of
+  the full output's recovery and 5.72% of
+  all practice requests. The lead over a
+  random binary question was 1.30 points
+  [+0.54, +2.14]. The lead over balancing
+  the split was 0.75 [0.00, +1.58], missing
+  the positive lower bound. Revealing a
+  failed input of the rejected program
+  gained 1.81 [+0.76, +3.09] over the first
+  different behavior. A full value at that
+  input added 3.01 [+1.23, +5.18].
+* The old answer was known to be wrong
+  somewhere on the panel. Access to
+  the panel inputs alone allows dropping
+  equivalent programs without further
+  feedback. Among failed practice answers,
+  62.50% had an alternative at 10k and
+  45.93% needed a question to distinguish
+  alternatives. With a correct program
+  among the leading two behaviors, the bit
+  recovered it in 100% of cases. Averaged
+  random queries over all positions.
+* Search generated alternatives from shown
+  evidence alone. Rechecked first answers
+  at both limits, program expansion, full
+  execution and grades. The student could
+  evaluate a rejected prediction itself.
+  Panel outputs only answered the specified
+  query or scored the result. Intervals
+  group overlapping fits by generating
+  source. The extra question is measured
+  in reply bits alone. Program execution,
+  access to unlabelled inputs and sending
+  the question all have costs. No speed,
+  deployment, dev or test claim.
+* Registration `03d0019f`. The watcher
+  exited early. The capped service finished
+  and passed its checks. See
+  `checkpoints/learning-value-20261221/`
+  for `d28pm-results.json`, `d28pm-menu-0.json`,
+  `d28pm.log`, `study-d28pm.log`,
+  `launch/d28pmgrid.py`, `launch/d28pmcore.py`
+  and `launch/d28oyfix.py`. 2026-12-30 Pacific.
