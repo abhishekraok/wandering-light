@@ -351,3 +351,102 @@ the next example based on what it has learned.
   without revealing extra hints at deployment.
   No dev or test. Prefix `d28ka`.
   2026-12-29 Pacific.
+
+## The fewest remaining combinations first
+
+![Choose the next lesson based on the surviving choices](../reports/learning-value-20261221/ordering-by-current-choices.png)
+
+**The simpler ordering transferred.**
+Estimate a lesson's difficulty by multiplying
+the sizes of the remaining menus for its
+calls and the number of possible call orders.
+Take the smallest estimate. Update it as
+other examples rule things out. After 10%
+of the budget this identified 86.11% of
+excluded stack calls versus 1.29% for
+length order. On Python the comparison
+was 96.30% versus 58.01%. Both controls
+skip programs whose names are all known.
+
+* The registered preference for popular
+  names on ties **failed** the final
+  coverage condition on the stack. It
+  ended at 84.38% against 94.46%. The
+  learner failed to get started in one
+  exclusion and order. The simpler control
+  without the popularity rule reached
+  94.96% with no such failures. Treat it
+  as a selection pending further tests.
+* For 90% recovery the median share of
+  the pool fell from 25.62% to 8.26% on
+  stack and from 12.71% to 4.27% on Python.
+  This is a diagnostic readout. Discovery
+  continued without access to these scores.
+  Over complete jobs the simpler rule saved
+  55.02% of applications on stack and
+  59.40% on Python. CPU including the queue
+  fell 49.32% and 40.82%, respectively.
+* Finished charts count only once their
+  full cost is paid. This gives slightly
+  different 10% scores than the earlier
+  report on all charts **started** before
+  the threshold. Without skipping known
+  calls, the length control reproduced all
+  decisions on both machines. Rechecked
+  the original assignments, exclusions and
+  queue choices. The queue also agreed with
+  a fresh sort under simulated changes to
+  arbitrary menus.
+* Registration `9fe09e89`. See
+  `d28ka-results.json`, `launch/d28kacurriculum.py`,
+  `launch/d28kalearn.py`, `launch/d28kascore.py`,
+  `d28ka.log` and `d28kascore.log` in the
+  same directory. 2026-12-29 Pacific.
+
+## Before teaching a solver on a small allowance
+
+Can the ordering improve answers after the
+learner goes back to the original problem?
+Give it only the multi-call profiles, with
+no signatures or wiring. Every such profile
+can teach since this learner is recovering
+functions for its own use. No single-call
+program can reach discovery, reconstruction
+or price fitting.
+
+* Give discovery 10% or 20% of the
+  application pool. Keep the earlier 10k
+  then 1k schedule, charging every attempted
+  application and discarding incomplete
+  charts. Compare shortest first with
+  fewest remaining combinations first,
+  skipping known names under both. Use the
+  original order for ties and repeat the
+  10% comparison with both earlier shuffles.
+  Verify each learned dictionary against
+  the earlier prefix of completed charts.
+  Also fit with a fresh tie order at 10%,
+  seed 894193, which did not select the rule.
+* Allow the same 1k per profile to reconstruct
+  an executable program with the resulting
+  dictionary. Use the [same library learner](traced-learning-from-call-counts.md#counts-and-answers-can-teach-a-solver)
+  and fractional votes for missing paths.
+  Keep all profiles available for this pass.
+  Compare fixed search, the earlier counts
+  learner including single calls, and the
+  original names with and without dropping
+  single-call programs. Rebuild and verify
+  weights, profiles and grades independently.
+* Use excluded training sources at 100k.
+  Pair comparisons by source, averaging
+  over tie orders before computing intervals.
+  Track longer tasks and wrong answers.
+  First compare at equal attempts and include
+  descriptive timings for the full pipeline.
+  Seek two points over length order at 10%
+  with a positive paired lower bound, and
+  within a point of names on the same profiles
+  at 20%. If competitive measure against
+  spending all costs on longer fixed search.
+  No dev or locked test. Prefix `d28kb`.
+  2026-12-29 Pacific.

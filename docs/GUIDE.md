@@ -2259,6 +2259,7 @@ for a historical replay.
 | [Pay for expensive discoveries early](../hypotheses/traced-where-to-spend-the-first-compute.md#early-evidence-helps-by-changing-later-search) | `d28jx-results.json` | `d28jxlearn.py`, `d28jxscore.py` |
 | [Vary the uncertainty passed to later searches](../hypotheses/traced-where-to-spend-the-first-compute.md#uncertain-answers-carry-much-of-the-benefit) | `d28jy-results.json` | `d28jylearn.py`, `d28jyscore.py` |
 | [Transfer to unary Python functions](../hypotheses/traced-where-to-spend-the-first-compute.md#early-spending-transfers-to-python-with-a-smaller-role-for-ambiguity) | `d28jz-results.json` | `d28jzteach.py`, `d28jzlearn.py`, `d28jzscore.py` |
+| [Choose lessons by remaining combinations](../hypotheses/traced-where-to-spend-the-first-compute.md#the-fewest-remaining-combinations-first) | `d28ka-results.json` | `d28kacurriculum.py`, `d28kalearn.py`, `d28kascore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
