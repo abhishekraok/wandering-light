@@ -151,3 +151,52 @@ candidate tree in the [earlier experiment](traced-learning-rewrites.md).
   solving, correctness in general or
   amortization from this test. Prefix
   `d28iu`, 2026-12-29 Pacific.
+
+## New pairings help but one rule accounts for the ordinary saving
+
+![Learning to ask for less](../reports/learning-value-20261221/learning-to-skip-a-list.png)
+
+**1.95% less ordinary fuel** with every changed
+program still correct. This misses the 2% target,
+even before paying for discovery. The learner
+recovered the length of a list of even positions
+as the original length divided by two, rounded
+up. On discovery inputs the rule saved 95.63% of
+local fuel in the first fold. On ordinary programs
+it accounts for **all** of the gain.
+
+| Allowed formulas | Ordinary changed | Fuel saved | Alternative changed | Fuel saved |
+|---|---:|---:|---:|---:|
+| Direct readings | 0.00% | 0.00% | 0.00% | 0.00% |
+| Arithmetic on a pair seen in practice | 0.26% | 0.86% | 0.19% | 0.64% |
+| Arithmetic on any pairing of observed roles | 0.58% | 1.95% | 0.70% | 2.00% |
+
+* Under alternative search, reading the length
+  of a range, the second absolute value, and
+  a maximum after taking pairwise maxima also
+  saved work. No fold recovered the combination
+  of `range-between` and `len` that motivated
+  this test.
+* The learner discovered that taking the maximum
+  after negation can use the negative minimum.
+  It predicted the length after zipping from the
+  smaller length. Every selected rule agreed
+  on successful fresh inputs. **40.32%** of
+  distinct rules in the final method answered
+  some fresh inputs the old program refused.
+  A search that relies on refusals can change.
+* The native screen used an initial set of successful
+  probes with a smaller fuel limit, so can miss
+  valid formulas. Confirmed selected formulas
+  with the ordinary interpreter on the full
+  discovery panel before checking disjoint
+  operands and replaying the solutions. Kept all
+  code outside directly adjacent pairs unchanged.
+  Rechecked full original fuel. No timing study
+  or change to the solver.
+* Registration `fd6aaa67`. See
+  `d28iu-table.json`, `d28iu-challenge.json`,
+  `d28iu-ordinary.json`, `d28iu-alternative.json`,
+  `d28iu-results.json`, `launch/d28iuspec.py`,
+  `launch/d28iufit.py`, `launch/d28iucheck.py`
+  and `launch/d28amlearn.py`. 2026-12-29 Pacific.

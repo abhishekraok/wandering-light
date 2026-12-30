@@ -2112,6 +2112,7 @@ for a historical replay.
 | [Spend exploration savings on excluded sources](../hypotheses/traced-learning-while-practising.md#learning-the-cost-buys-more-search-with-an-uncertain-solve-gain) | `d28iq-frozen.json`, `d28iq-results.json` | `d28iqgrid.py`, `d28iqscore.py` |
 | [Price a whole attempt](../hypotheses/traced-pricing-whole-attempts.md#charging-for-the-rest-of-the-solution-recovers-long-answers) | `d28is-frozen.json`, `d28is-results.json`, `d28is-grader.json` | `d28isgrid.py`, `d28isread.py`, `d28isgrade.py` |
 | [Lists used for one number](../hypotheses/traced-learning-to-skip-intermediates.md#lists-used-for-one-number-account-for-substantial-work) | `d28it-results.json` | `d28itgrid.py` |
+| [Learning shortcuts for lists](../hypotheses/traced-learning-to-skip-intermediates.md#new-pairings-help-but-one-rule-accounts-for-the-ordinary-saving) | `d28iu-results.json` | `d28iufit.py`, `d28iucheck.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
