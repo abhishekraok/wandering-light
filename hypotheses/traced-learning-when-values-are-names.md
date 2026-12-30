@@ -184,3 +184,50 @@ the wrong problem.
   opportunity check. No tuning, dev or
   locked test. Seed 894204, prefix `d28jk`.
   2026-12-29 Pacific.
+
+## Changing the examples costs more answers than it adds
+
+![Searching with arbitrary names](../reports/learning-value-20261221/searching-with-names.png)
+
+**Stop before learning a selector.** Perfect
+choice between the original search and all
+the changes could gain just 0.68 percentage
+points, equivalent to 2.81% of unresolved
+requests. None filled a blank. One extra
+example repaired 0.54% of requests and
+lost a previously correct answer on 12.57%
+of requests. The paired
+change was −12.03 points [−13.85, −10.25].
+
+| Constraints | Solve | 4+ | Wrong | Repaired | Lost |
+|---|---:|---:|---:|---:|---:|
+| Original | 75.74% | 61.52% | 17.29% | 0.00% | 0.00% |
+| Repeat original | 75.74% | 61.52% | 17.29% | 0.00% | 0.00% |
+| Add one renaming | 63.71% | 46.63% | 21.14% | 0.54% | 12.57% |
+| Append renamings | 60.45% | 42.98% | 17.49% | 0.49% | 15.78% |
+| Append increasing renamings | 58.99% | 38.62% | 17.39% | 0.44% | 17.19% |
+| Only renamed examples | 59.77% | 42.28% | 15.64% | 0.34% | 16.32% |
+
+* Even when each output item could be
+  read as a name, adding one constraint
+  recovered 0.29% and lost 4.43% of
+  all requests. Holding outputs fixed
+  accounted for the remaining changes.
+  Those rules applied to 14.27% and
+  27.67% of requests respectively.
+  Where the renamed version applied,
+  deduplication saved just 7.70% of example
+  rows. The original examples vetoed a
+  proposed answer on 4.53% of all requests.
+* All original programs, attempts and grades
+  reproduced. Repeating the original constraints
+  changed no submissions. Independent grading
+  of all submitted programs agreed. Paired
+  95% interval by generating source. No
+  timing claim. Registration `e4f9589c`.
+  See `d28jk-deploy.json`, `d28jk-results.json`,
+  `launch/d28jkentry.py`, `launch/d28jkgrid.py`,
+  `launch/d28jkscore.py`, `d28jk.log`,
+  `d28jkscore.log` and the `audit-d28jk`
+  records in the same directory.
+  2026-12-29 Pacific.
