@@ -57,3 +57,50 @@ have equal likelihood given the inputs.
   grading. No tune, dev or test. Evidence in
   `checkpoints/learning-value-20261221/`,
   prefix `d28qg`. 2026-12-30 Pacific.
+
+## The closer output distribution spoiled more good answers than it repaired
+
+![Switching alternatives by comparing their output histograms](../reports/learning-value-20261221/reproducing-the-answer-distribution.png)
+
+**Keep the first answer.** Redrawing inputs
+distinguished outputs on 11.93% of requests at
+10k. The exact histogram distinguished 67.82%
+of consequential pairs, picking correctly on
+46.61% of those distinctions. When it actually
+switched and changed the outcome, just 25.00%
+of the changes helped. The solve change was
+−1.36 points [−2.08, −0.67]. Random switching
+at the same rate among available alternatives
+would score 63.15%.
+
+| Choose by | Solve 10k | Solve 50k |
+|---|---:|---:|
+| First program | **63.47%** | **69.02%** |
+| Closer histogram | 62.10% | 67.17% |
+| Reverse the decision | 62.49% | 67.80% |
+| More matches alone | 62.01% | 67.02% |
+| Fewer matches alone | 63.03% | 68.39% |
+| More defined returns | 63.37% | 68.92% |
+| Length histogram | 63.42% | 68.92% |
+| Integer histogram | 62.01% | 67.17% |
+| Whole argument redraw | 62.49% | 67.80% |
+| Shorter program | 63.18% | 68.58% |
+| Choose perfectly | 65.61% | 71.36% |
+
+With an alternative already required to disagree on
+an edited input, matching the output distribution
+dropped the 10k solve rate to 60.06%. The two
+programs are very unequal in prior reliability.
+A signal must be strong enough to reverse that
+difference on the cases it switches. Even these
+comparisons omit the cost of finding alternatives
+and running probes. Stop before a timed comparison.
+
+Registered in `d740b71c`. The displayed examples
+and independent answer grades were checked against
+the archived proposals. See `d28qg-frozen.json`,
+`d28qg-results.json`, `launch/d28qggrid.py`,
+`launch/d28qgscore.py` and
+`launch/plot-reproducing-the-answer-distribution.py`.
+The first render missed the arm list in figure metadata
+and was rerun. 2026-12-30 Pacific.
