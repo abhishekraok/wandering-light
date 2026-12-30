@@ -589,3 +589,67 @@ improve the next search.
   `d28os-cells.log`, `launch/d28osgrid.py`,
   `launch/d28nogrid.py`, `launch/d28nigrid.py`
   and `launch/d28nipilot.py`. 2026-12-30 Pacific.
+
+## Before learning which substitutions recur
+
+Does one repair teach another independently
+generated request? The [edit predictor](#a-judge-of-single-edits-barely-changes-the-solve-rate)
+can prefer one operation to another through
+separate token weights. It cannot remember a
+preference *specific to the competing pair*.
+An operation could be a good substitute for
+one rival and a poor substitute for another
+even if they have the same overall record.
+
+* Keep the archived substitutions on fixed
+  100k practice and the combined 100k search
+  on excluded sources. Keep at most the
+  earliest 16 fits within 256 substitution
+  attempts. For each expanded program pair,
+  remove the common prefix and suffix. The
+  two remaining strings are the competing
+  implementations. No learned names or
+  private examples at inference.
+* For each decisive practice comparison,
+  direct a vote from the unsuccessful string
+  to the successful one. Split one unit
+  equally across decisive comparisons of the
+  same request. Fit the sign of the preference
+  by ridge regression. Predict the difference
+  between strengths of the two strings plus
+  an adjustment specific to the pair, with
+  opposite signs in opposite directions. Use
+  unit penalty on each weight. Compare the
+  same fit with the pair removed, with only
+  the pair and with random vote directions
+  (seed 391512). Also compare taking the
+  first favorable observed majority with ties
+  retaining the original. Check reversal
+  symmetry and a cycle that separate scores
+  cannot fit.
+* Freeze the best strictly favorable proposal
+  per request before loading the independent
+  evaluation grades. Compare retaining the
+  first submission, the previous edit and
+  count predictor and requiring an observed
+  decisive pair. Include the original with
+  all abstentions and misses. Measure the
+  share of possible repairs with a previously
+  observed comparison, a previously observed
+  endpoint and a path of comparisons linking
+  both implementations. Report possible
+  losses on the same basis.
+* Primary screen uses 32 attempts. Also check
+  256. Expect the pair term to reduce spoils
+  at the cost of fewer repairs. To advance to
+  paid search require at least 0.50 points
+  overall, a positive change at 4+, no more
+  mistakes, positive source-paired lower 95%
+  bounds over the first answer and separate
+  strengths, and improvement over random
+  directions and the old count predictor.
+  Treat less than 0.50 points of ideal gain
+  on previously seen pairs at both limits as
+  a reason to stop direct memorization even
+  with a perfect judge. No dev or locked test.
+  Prefix `d28ow`. 2026-12-30 Pacific.
