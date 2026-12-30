@@ -159,3 +159,54 @@ come only from subtrees in the same solutions.
   learner against controls with more search.
   No dev or locked test. Seed 894231.
   Prefix `d28kr`. 2026-12-29 Pacific.
+
+## The generalizations find wins and disturb other answers
+
+![Solving with an extra argument](../reports/learning-value-20261221/generalizing-inputs-in-search.png)
+
+**Keep the original learner.** Generalizing
+an input added 0.10 points [−0.58, 0.78]
+over the original library. At 4+ the change
+was −0.14 [−1.56, 1.28]. Shuffling the
+prices among new functions of the same
+signature improved the result by 0.44
+points [0.00, 0.88]. There is little support
+for inheriting the parent's context.
+
+| Credit for new functions | Solved | At 4+ | Wrong |
+|---|---:|---:|---:|
+| None added | 75.74% | 61.52% | 17.29% |
+| All, 10% weight | 75.84% | 61.38% | 17.54% |
+| All, 3% weight | 75.79% | 61.52% | 17.44% |
+| Split tied arguments | 75.69% | 61.24% | 17.44% |
+| Vary a constant | 75.79% | 60.96% | 17.19% |
+| Only unseen changes | 75.40% | 61.10% | 17.73% |
+| Ordinary additions | 76.23% | 61.80% | 16.85% |
+| Shuffle the new prices | 76.28% | 61.94% | 16.85% |
+
+* In the primary run, 1.07% of requests
+  changed to a success and 0.97% lost one.
+  Of wins, 63.64% called a new function,
+  40.91% actually changed a binding in
+  value, and 13.64% did so where that
+  change had no example in practice.
+  The shuffled control reached 40.91% and
+  31.82% on the latter measures.
+* Ordinary additions gained 0.49 points
+  [−0.09, 1.07] over the original. Shuffling
+  gained 0.54 [−0.05, 1.14]. Both gains
+  remain uncertain. Single deployment CPU
+  rose by 5.18% and 8.76%, respectively,
+  by 8.49% in the primary. Same 100k limit,
+  no training charge or further cost test.
+* Reproduced the original fit and submissions,
+  checked definitions and exclusions, replayed
+  new calls on the visible examples in correct
+  programs, and regraded. Intervals pair
+  generating programs on reused training
+  exclusions. Registration `cc61baa6`.
+  See `d28kr-fit.json`, `d28kr-runs.json`,
+  `d28kr-results.json`, `launch/d28krfit.py`,
+  `launch/d28krgrid.py`, `launch/d28krscore.py`,
+  `d28kr.log`, `d28krgrid.log` and
+  `d28krscore.log`. 2026-12-29 Pacific.
