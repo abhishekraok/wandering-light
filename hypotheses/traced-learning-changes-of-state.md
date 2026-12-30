@@ -1686,3 +1686,52 @@ path for iterators, including early refusal.
   whole-job gain to the code change. Expect
   the latter on numbers only. Prefixes
   `d28ol` and `d28om`. 2026-12-30 Pacific.
+
+## The original public learner saved time on both machines
+
+![Public learning on both workloads](../reports/learning-value-20261221/public-prefix-learner-timing.png)
+
+**The public learner at `96fdf7f0` beat
+both direct controls on both clocks in
+every order by the end.** The prediction
+of less improvement on Python numbers held.
+Use these numbers for the original version
+before the batch changes.
+
+| Final savings | Stack CPU | Elapsed | Python CPU | Elapsed |
+|---|---:|---:|---:|---:|
+| vs direct | 9.95% | 9.97% | 7.78% | 7.82% |
+| vs repeat direct | 9.53% | 9.52% | 7.47% | 7.56% |
+| vs research code | 0.71% | 0.72% | −2.66% | −2.56% |
+
+* Minimum savings against either direct
+  implementation were 8.79% CPU and 8.78%
+  elapsed on stack and 6.46% and 6.45%
+  on numbers. On both machines the first
+  sustained lead was at 37.5%. To exceed
+  the control gap by 2 points on both clocks
+  required 50% of the workload on stack and
+  37.5% on numbers.
+* The final control gaps were 0.46% CPU
+  and 0.50% elapsed on stack, 0.34% and
+  0.28% on numbers. Public versus research
+  changed sign across stack orders. On
+  numbers the cost difference justified
+  [timing individual parts](#the-caller-and-the-learner-need-different-answers).
+* Included plan construction, paid checks,
+  direct teaching answers, learned updates
+  and fallback, on the original alphabet,
+  requesting every intermediate output.
+  Verified balanced rotations and disjoint
+  intervals. All decisions, response digests
+  and probe charges matched the original.
+  Added an explicit import of the private
+  stack engine to the timing driver during
+  Python timings, before any stack worker.
+  The timed code and module were unchanged.
+* Registration `26d49dc1`. In
+  `checkpoints/learning-value-20261221/` see
+  `d28oi-results.json`, `d28oi.log`,
+  `d28oi-import.log`, `launch/d28oigrid.py`,
+  `launch/d28oicellv1.py`, `launch/d28oicell.py`
+  and `launch/d28odcell.py`. 2026-12-30 Pacific.
