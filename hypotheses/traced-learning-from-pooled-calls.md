@@ -536,3 +536,79 @@ no 4+ regression against either disjoint
 control. Track all arms, including losses.
 No timing claim. Separate cores, training
 sources only. Prefix `d28mv`. 2026-12-30 Pacific.
+
+## Before choosing totals for the model to be fitted
+
+**Can we ask a teacher for just the totals a
+prediction rule needs?** A linear softmax
+policy fits operation counts Y from standardized
+questions X. Apart from the global counts, the
+part of the loss involving which labels were
+seen depends only on XᵀY. The remaining part
+uses the per-question mass, the total number
+of operations. See also [updating from old
+predictions](traced-adapting-from-predictions.md).
+An exact profile could be unnecessarily hard
+to recover.
+
+Write B for a binary matrix whose columns
+select groups of requests. The answer is BᵀY.
+If X is in the column span of B we have XᵀY
+exactly. Otherwise choose B to approximate X
+and replace Y in the fit by its least squares
+projection on B. This retains the association
+of actions with the part of X we can represent.
+It is an approximation to the fitting objective.
+Entries can be negative. Project the implied
+row masses onto the nonnegative simplex with
+the known total. Add each mass correction
+distributed according to the global frequencies.
+No actual per-question masses are available.
+This procedure agrees with even division on
+disjoint groups.
+
+* Use the same exclusions, practice and primitive
+  prices as above. One group contains everyone.
+  Candidate groups compare one public feature
+  to its mean or a decile, taking the smaller
+  side with at least eight members. Repeatedly
+  take the candidate that most reduces squared
+  residual in X after refitting the projection.
+  Stop at the width 8 counter limit including
+  the first report. Also inspect the prefix at
+  the width 32 limit. This deterministic choice
+  sees no labels.
+* For controls permute memberships of the whole
+  design with the earlier order seeds. Compare
+  also the two and three partition designs with
+  this estimator, and the previous rescaling
+  estimator on the same totals. Check on
+  disjoint groups and on synthetic inputs in
+  the span. Verify the totals and projected
+  moments independently. After freezing the
+  fits, measure feature energy explained, error
+  in XᵀY and in mass, negative assignment
+  weight and action log loss on excluded
+  sources. Count total teacher additions and
+  compressed counter bytes. Also try an
+  alternative greedy choice that spends at
+  most three tallies per request on average
+  including the global total. Charge each
+  step at most its equal share of remaining
+  additions, rounded down. Include whole
+  neighborhoods from the previous width 8
+  partition as candidates in this alternative
+  to allow it to fill the budget.
+* Expect the unrestricted feature questions
+  to retain at least 90% of the predictive
+  gain from individual profiles. Advance for
+  a live comparison if they exceed the three
+  partition rescaling fit by two retention
+  points with positive lower 95% bound and
+  no loss at 4+. Prefer the limited alternative
+  if within two points of the unrestricted
+  rule overall and at 4+. Pair by generating
+  source after averaging orders. Distinguish
+  prediction from teacher work and live
+  solves. Training only. Prefix `d28mw`.
+  2026-12-30 Pacific.
