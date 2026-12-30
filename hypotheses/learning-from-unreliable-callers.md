@@ -554,3 +554,95 @@ Changing one name needs far fewer combinations.
   substitutions, graph processing and voting
   before a speed claim. No new sources, dev
   or test. Prefix `d28sw`, 2026-12-30 Pacific.
+
+## Try one change when full matching costs too much
+
+![Work vs program recovery](../reports/learning-value-20261221/one-change-on-hard-callers.png)
+
+**Keep the difficult lessons.** A short search
+on multi-operation lessons followed by trying
+one replacement at a time on abandoned lessons
+recovered **93.13%** vs 92.00% with the standard
+search. The gain was 1.14 points [0.24, 2.04]
+at 36.62% of the applications. With simple
+lessons included it recovered **95.20%** vs
+93.39%, up 1.81 [1.20, 2.48] at 36.89%.
+Both gains held on every draw.
+
+* After the 2k search, revising only on the
+  completed matches got 84.18% and 89.15%.
+  Direct replacements improved those figures
+  by 8.95 [7.72, 10.24] and 6.05 [5.03, 7.12]
+  points without spoiling a correct program.
+  Of those gains, 44.49% and 41.54% came on
+  programs with at least one name lacking any
+  successful match. Defaulting such names to
+  the first implementation alone gave no gain.
+  Without the initial search, replacements
+  recovered only 35.31% and 54.05%.
+* On multi-operation lessons, the short
+  search lost 0.87 points [0.19, 1.59] to
+  the 100k plain update. On all lessons it
+  gained 0.39 [−0.02, 0.84]. Starting instead
+  at 10k then trying replacements cost 101.52%
+  of the standard search on either panel and
+  reached 94.83% and 95.48%. That is higher
+  than the 100k search's 94.01% and 94.81%.
+* With random tie order short search plus
+  replacements recovered 89.97% vs 88.29%
+  and 91.33% vs 89.22% for 10k. On the
+  verified-only subset in the usual order,
+  it recovered 94.93% and 96.51%.
+* The extra work was small. Direct checks
+  on 46.42% and 38.10% of lessons added
+  2.39% and 2.45% of standard applications.
+  Caching avoided 60.65% and 60.44% of calls
+  in that step. All checks finished. Verified
+  exact agreement with packed graphs wherever
+  both could answer, including contradictions.
+  Also reproduced the earlier assignments
+  for supported names and all comparison scores.
+* This replay counts calls, including failed
+  attempts, with 95% intervals paired by source.
+  The learner has the typed wiring and persistent
+  names. This measures how well it recovers
+  functions in other submitted training programs.
+  It leaves actual learning time and solving
+  new requests open. Registration `b7752f97`,
+  2026-12-30 Pacific.
+
+See `checkpoints/learning-value-20261221/` for
+`d28sw-teacher.json`, `d28sw-frozen.json`,
+`d28sw-results.json`, `d28sw.log`,
+`d28swlearn.log` and `d28swscore.log`. Under
+`launch/` see `d28swteach.py`, `d28swcore.py`,
+`d28swcall.cpp`, `d28swlearn.py` and `d28swscore.py`.
+
+## Before timing complete learning from scratch
+
+* Test the short and standard searches plus
+  changes against the standard 10k search.
+  Use exactly the anonymous one-example files
+  of the previous comparison with both panels,
+  all exclusions and the original tie order.
+  Match each file from scratch inside a fresh
+  process. Do not use saved matches, answers
+  about name identities or grades. Verify each
+  prediction and the work counts against the
+  frozen files **after** learning.
+* Charge CPU and elapsed from process launch
+  through loading, matching, graph processing,
+  any extra direct tests and writing assignments.
+  Warm the native builds first. Rotate order
+  within fold and draw. Compare summed costs
+  by panel, check direction within each draw
+  and show the share spent inside matching.
+  This is the cost given lessons. Acquiring
+  the search traces is a separate shared cost.
+* Expect the short procedure to save at least
+  15% on both clocks and retain its identification
+  gain. If direct checks cost little, keep 10k
+  plus changes as a more accurate comparison.
+  This alone would not establish a gain in
+  solving from scratch. Training only. Prefix
+  `d28sx`, 2026-12-30 Pacific.
