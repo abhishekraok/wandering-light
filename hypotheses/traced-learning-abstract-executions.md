@@ -85,3 +85,81 @@ needs concrete execution.
   of charge. Evidence under
   `checkpoints/learning-value-20261221/`
   with prefix `d28qh`. 2026-12-30 Pacific.
+
+## Conditioning on available inputs helps short forward searches
+
+![Solve rates for the coarse execution model](../reports/learning-value-20261221/planning-with-coarse-values.png)
+
+**Time the input correction.** At 10k it improved solve
+by 0.63 points [+0.05, +1.26], with 1.27% newly solved
+and 0.63% newly lost. For 4+ the change was +0.98
+[−0.14, +2.15]. At 50k the overall gain shrank to
++0.24 [−0.29, +0.79]. These are matched attempt limits
+on excluded training sources. Extra model costs are
+still unpaid.
+
+| Prediction used to order search | Log loss change | Solve 10k | 4+ 10k | Wrong 10k | Solve 50k |
+|---|---:|---:|---:|---:|---:|
+| Original | — | 63.47% | 42.42% | 10.81% | 69.02% |
+| Coarse trees alone | +25.89% | 59.81% | 39.04% | 9.94% | 66.44% |
+| Add full tree correction | −2.21% | 63.86% | 42.98% | 10.96% | 69.17% |
+| Ignore available inputs | −1.43% | 63.71% | 42.13% | 11.11% | 69.17% |
+| Add input correction only | −1.04% | **64.10%** | **43.40%** | 10.91% | **69.26%** |
+| Add direct lookup | −1.91% | 64.00% | 42.70% | 11.35% | 68.83% |
+
+The input correction uses the change in predicted
+operations when read frequencies are adjusted to the
+actual arguments. Its 10k leads over lookup and ignoring
+inputs were just +0.10 [−0.59, +0.80] and +0.39
+[−0.29, +1.06]. The role of the intervening calculations
+remains open. The full model was best at predicting
+operations in verified ordinary solutions. This measure
+misses which changes actually reorder competing paths.
+
+The depth calculation matched explicit enumeration.
+The bounded interpreter replayed 100% of practice paths
+in each fold. The first run stopped at a list versus
+tuple check. With sequence types normalized, the
+ordinary solver reproduced the archived first proposals
+and grades. Independent grading passed. Registered
+in `463efbdd`. See `d28qh-frozen.json`,
+`d28qh-*-choices.json`, `d28qh-results.json`,
+`launch/d28qhcore.py`, `launch/d28qhgrid.py`,
+`launch/d28qhfix.py`, `launch/d28qhscore.py` and
+`launch/plot-planning-with-coarse-values.py`.
+2026-12-30 Pacific.
+
+## Before charging for learning to plan
+
+* Repeat the input correction above with the 20k
+  practice procedure and complete 10k forward search
+  under the original learner and the corrected one.
+  Also use the stronger deployment with early exits,
+  indexed search and affine completion from the
+  [short practice comparison](traced-fast-bootstrap.md).
+  Adjust ordinary operation prices, keeping the
+  stopping model the same. Charge all practice, fitting
+  including replay, prediction, deployment and grading.
+  Share the same practice bill within each comparison.
+  Separate timed processes and rotate order as in
+  the short practice comparison. Compare medians of
+  totals across folds over the original rotations.
+  Use CPU and elapsed together.
+* Cache or compile the sum over trees. Match the
+  reference prices and forward programs before drawing
+  conclusions. Give the ordinary learner extra attempts
+  if needed to cover both clocks of the corrected one.
+  Start at 10k, then 11k, 12.5k, 15k, 20k, 25k, 30k, 40k,
+  50k and double as needed. Freeze the first covering
+  comparison by timing alone and include the largest
+  affordable one. If needed shrink from 10k by
+  1k to 5k and then halve. Verify proposals and independently
+  regrade.
+* Expect the small effect to shrink after paying.
+  Require at least +0.50 solve points, positive lower
+  bound by generating program and positive 4+ change
+  against the covering learner to continue. For dev
+  require that result with the stronger deployment
+  and a check on unseen behavior in training tune.
+  No dev or test here. Prefix `d28qi`.
+  2026-12-30 Pacific.
