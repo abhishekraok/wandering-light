@@ -1515,3 +1515,51 @@ survive that simpler interface?
   for speed. No new alphabets, solver
   score or dev. Prefix `d28oi`.
   2026-12-30 Pacific.
+
+## Learning on requests paid by 37.5% of demand
+
+![Cumulative CPU with a balanced timing order](../reports/learning-value-20261221/learning-after-balanced-timing.png)
+
+**The same crossover on both machines.**
+At 37.5% of this dense workload, learning
+from answers to earlier requests saved
+at least 4.45% on stack and 7.53% on
+Python numbers against both direct controls
+on both clocks. Each saving exceeded the
+control gap by over 2 percentage points
+from there on. The first sustained lead
+ignoring that margin was at 25% on numbers
+and 37.5% on stack.
+
+| Final savings from using previous answers | Stack CPU | Elapsed | Numbers CPU | Elapsed |
+|---|---:|---:|---:|---:|
+| vs direct | 9.66% | 9.64% | 11.50% | 11.50% |
+| vs repeat direct | 9.05% | 9.01% | 10.94% | 10.94% |
+| vs separate practice | 0.47% | 0.46% | 3.67% | 3.68% |
+
+* **No clear speed preference between learners
+  on stack.** Reversing the earlier ordering
+  left a gap smaller than the difference
+  between duplicate direct jobs, 0.67% CPU
+  and 0.68% elapsed. On numbers the median
+  advantage over separate practice survived
+  the 0.63% gap on both clocks. An individual
+  order used 0.01% more CPU.
+* Against either direct control, minimum
+  final savings over orders were 5.11% CPU
+  and 5.14% elapsed on stack, 6.87% CPU
+  and 6.88% elapsed on numbers. The first
+  batch alone was up to 9.79% slower on stack.
+  These timings use the research implementation,
+  original alphabet and every intermediate
+  answer. They do not apply to sparse demand.
+* Verified every starting position, disjoint
+  timing intervals, answer and refusal digests,
+  selection and probe charges. Summed by
+  stream across rotations, then compared
+  median cumulative costs including setup.
+  Registration `23e2b6dc`. In
+  `checkpoints/learning-value-20261221/` see
+  `d28og-results.json`, `d28og.log`,
+  `launch/d28oggrid.py` and
+  `launch/d28odcell.py`. 2026-12-30 Pacific.
