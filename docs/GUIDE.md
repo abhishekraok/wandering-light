@@ -447,6 +447,44 @@ fragment_run run "$train" "$out/combined-tune.json" --slice tune --attempts 1750
 fragment_run audit "$train" "$out/check-combined.json" "$out/combined-tune.json"
 ```
 
+#### Let a student finish practice
+
+Use [the short practice schedule](../hypotheses/traced-sampling-deep-practice.md#changing-teachers-saves-time-with-a-loss-on-longer-problems)
+from the `wandering-light` root with `fragment_run`, `train`
+and `out` set as above. Use fresh paths. This is an
+experiment on training data. At the same search limit the
+prototype saved time and lost some longer programs.
+
+```bash
+fragment_run run "$train" "$out/student.json" --slice mine --attempts 20000 \
+  --lift --joins .1 --lazy --cache-calls --refine-joins --delay-by-type \
+  --probe-types --selective-verification --student-attempts 10000
+fragment_run policy "$train" "$out/student.npz" "$out/student.rows.jsonl" \
+  --lift --library-size 96 --optimizer pcg --fit-stopping
+fragment_run run "$train" "$out/student-tune.json" --slice tune --attempts 200000 \
+  --lift --joins .1 --lazy --cache-calls --refine-joins --delay-by-type \
+  --model "$out/student.npz" --early-joins --predict-early \
+  --indexed --indexed-reserve 10 --affine
+fragment_run audit "$train" "$out/student-check.json" \
+  "$out/student.json" "$out/student-tune.json"
+```
+
+* The first pass produces the labels for early stopping,
+  including rejected joins. Set `--student-attempts 0`
+  to stop there. Otherwise a temporary price model and
+  up to 96 functions are learned from verified solutions.
+  Without any such solutions the first pass stands.
+* Give rejected joins and requests still blank at the
+  forward limit to this student once. It starts fresh,
+  without the initial type probes. Each row charges both
+  searches. An incomplete grade stays unscored.
+* On retried rows `prefix` records the first search,
+  `student_actions` uses the temporary library in
+  `handoff.extra` and `program` is the actual submission.
+  The final fit uses `actions`, with temporary calls
+  expanded so it can rebuild the library from scratch.
+  Charge both fits in any timing comparison.
+
 #### Estimate a change in search effort
 
 With a correct **forward** solution, estimate how long the same computation

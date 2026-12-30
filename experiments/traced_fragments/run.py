@@ -459,8 +459,54 @@ def _batch_results(pool, tasks):
     return rows
 
 
+def _start_student(solver, policy, attempts):
+    """Install the new vocabulary only in the forked practice workers."""
+    global SOLVER, POLICY
+    SOLVER, POLICY = solver, policy
+    CONFIG.attempts = attempts
+
+
+def _solve_student(tasks, words, model):
+    # Type probes are for the first pass. The student uses learned prices directly.
+    solver = Solver(
+        words,
+        lazy=CONFIG.lazy,
+        cache_calls=CONFIG.cache_calls,
+        refine_joins=getattr(CONFIG, "refine_joins", False),
+        delay_by_type=getattr(CONFIG, "delay_by_type", False),
+    )
+    prices = Policy(
+        words,
+        model,
+        strength=CONFIG.strength,
+        condition=CONFIG.condition,
+        length=CONFIG.length,
+    )
+    with ProcessPoolExecutor(
+        8,
+        mp_context=mp.get_context("fork"),
+        initializer=_start_student,
+        initargs=(solver, prices, CONFIG.student_attempts),
+    ) as pool:
+        yield from pool.map(solve_one, tasks)
+
+
 def solve_batches(batches, meta, *, moments=None, journal=None):
     """Each update learns only from first answers to earlier batches."""
+    if hasattr(CONFIG, "student_attempts"):
+        from .practice import finish
+
+        ((_, tasks),) = batches
+        yield from finish(
+            tasks,
+            _learn([(0, tasks)], meta, None),
+            SOLVER.words,
+            forward=CONFIG.attempts - join_reserve(CONFIG.attempts, CONFIG.joins),
+            limit=CONFIG.student_attempts,
+            meta=meta,
+            solve=_solve_student,
+        )
+        return
     if not getattr(CONFIG, "retry_attempts", None):
         yield from _learn(batches, meta, moments)
         return
@@ -669,6 +715,13 @@ def main():
         type=int,
         default=argparse.SUPPRESS,
         help="extend at or below this many executions before the backward pass",
+    )
+    parser.add_argument(
+        "--student-attempts",
+        type=int,
+        default=argparse.SUPPRESS,
+        help="fit on early practice solutions and restart unfinished requests at "
+        "this limit. Zero saves only the first pass with its verified join labels.",
     )
     parser.add_argument(
         "--verify-early",
@@ -1026,6 +1079,28 @@ def main():
         parser.error(
             "--selective-verification requires --slice mine and --fits 1 without a stream"
         )
+    if hasattr(args, "student_attempts"):
+        if not 0 <= args.student_attempts < 2**64:
+            parser.error("--student-attempts needs a nonnegative 64-bit limit")
+        if not selective or not args.lazy or not args.lift:
+            parser.error(
+                "--student-attempts needs --selective-verification, --lazy and --lift"
+            )
+        if (
+            args.solve_ms is not None
+            or args.model
+            or args.indexed
+            or args.counterexamples
+            or args.record_work
+            or args.inverses
+            or getattr(args, "early_joins", False)
+            or getattr(args, "repair", False)
+            or hasattr(args, "extend_to")
+        ):
+            parser.error(
+                "--student-attempts needs a single fixed-budget first pass "
+                "without a model, retries, extra questions, learned inverses or profiling"
+            )
     verify = getattr(args, "verify_early", False)
     predict = getattr(args, "predict_early", False)
     if verify or predict:
