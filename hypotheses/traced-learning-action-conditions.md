@@ -166,3 +166,96 @@ posterior claim.
   with 95% intervals by generating source.
   No dev or locked test. Prefix `d28jh`.
   2026-12-29 Pacific.
+
+## Averaging the rules recovers a small improvement
+
+![Averaging rules](../reports/learning-value-20261221/averaging-conditions.png)
+
+**The size evidence matters.** The main estimate
+reduced action loss by 0.20% [0.15%, 0.25%]
+against 0.03% with equal weight for all consistent
+conditions. Rounded prices fell by 0.24%
+[0.13%, 0.35%]. This misses the 0.50% loss target.
+The estimate left 78.80% of the posterior mass
+on making no adjustment, weighted by training
+occurrences and then averaged across folds.
+
+| Condition model | Loss change | At 4+ | Price change |
+|---|---:|---:|---:|
+| Consistent | −0.20% | −0.17% | −0.24% |
+| Allow some uses | −0.07% | −0.05% | −0.14% |
+| Mix both | −0.15% | −0.12% | −0.23% |
+| One vote per solution | −0.20% | −0.16% | −0.26% |
+| Ignore the size reward | −0.03% | −0.03% | −0.07% |
+| Most probable | ∞ | −0.07% | +0.07% |
+| Use length alone for background | +7.22% | +9.27% | +6.07% |
+
+* Taking only the highest posterior placed
+  zero probability on 0.07% of actual held-out
+  uses. Its log loss is infinite. In the
+  intermediate event file numerical logits
+  use a positive floor of 10⁻³⁰⁰ to compute
+  capped prices. Ignore the resulting finite
+  loss for that rule. The initial summary
+  carried the infinity into 4+ as well.
+  Rescored the saved events and verified
+  directly by fitting again. The zeroes occur
+  only on shorter programs. Use the corrected
+  `d28jh-split.json` for the table.
+* Checked the density normalization, agreement
+  with direct summation on selected cases and
+  exact reproduction of the previous reference
+  rows. The main rules changed 10.62% of
+  rounded entries, averaging across folds.
+  No live search. Registration `da5bb62c`.
+  See `d28jh-fit.json`, `d28jh-results.json`,
+  `launch/d28jhfit.py`, `d28jh.log`,
+  `launch/d28jhscore.py`, `launch/d28jhproof.py`
+  and `d28jh-check.json`.
+  2026-12-29 Pacific.
+
+## Before teaching several conditions in succession
+
+If an action is used only for some problems,
+then **after** explaining one restriction, a
+different one may matter. An apparent second
+restriction might also repeat the first.
+Update the distribution of requests given
+the action as each rule is learned.
+
+* Use the same data and the average over
+  consistent conditions. After multiplying
+  the predicted request density by that
+  correction, recompute the mass inside
+  every suggested exclusion. Use this
+  distribution for the next correction.
+  Accumulate the log adjustments. Normalize
+  across actions for prediction only.
+  These iterations reuse the same evidence,
+  so regard this as fitting in stages.
+* Primary depth four. Also check two,
+  eight and sixteen steps. Distinguish
+  amplification from new learning by
+  repeating the first update unchanged,
+  both directly and with a scale fit on
+  training rows to match the size of each
+  cumulative correction. Match squared
+  log changes under the original predicted
+  mass. Also compare ignoring the size
+  evidence after the first step.
+* Check that each density stays normalized,
+  the probability density at every observed
+  occurrence never drops, and the initial
+  step matches the earlier experiment.
+  Compare the same action losses, rounded
+  prices and paired intervals. Expect a
+  0.50% reduction overall, a reduction at
+  4+ and no price increase. Advance to tune
+  for this result, preferring four then two
+  then eight. Require a lower loss than
+  both fixed repetitions to credit updating
+  the distribution. A simple repetition
+  passing the same thresholds gets priority
+  if it ties or beats updating.
+  No dev or locked test. Prefix `d28ji`.
+  2026-12-29 Pacific.
