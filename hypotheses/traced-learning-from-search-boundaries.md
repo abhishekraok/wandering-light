@@ -278,3 +278,100 @@ in the **learned update** yet.
   Retain ordinary learning for deployment until
   the cost of the correction is covered. No dev
   or test. Prefix `d28qv`. 2026-12-30 Pacific.
+
+## The correction also helps the stronger solver
+
+![Learning from competition with backward search and subquestions](../reports/learning-value-20261221/pricing-competition-with-backward-search.png)
+
+**Look for cheaper estimates.** The full step
+gained 0.73 points [0.15, 1.33] at 10k and
+0.44 [−0.14, 1.02] at 50k, with gains at 4+
+of 1.54 [0.29, 2.84] and 1.54 [0.42, 2.75].
+The simpler final-call count at the same scale
+gained 0.97 [0.35, 1.63] and 0.24 [−0.34, 0.84].
+The differences between those two methods are
+uncertain. Both beat sharpening at 10k.
+
+| Update | 10k | 4+ | 50k | 4+ | Wrong at 50k | Work at 50k |
+|---|---:|---:|---:|---:|---:|---:|
+| None | 72.04% | 53.51% | 75.11% | 59.41% | 17.78% | 100.00% |
+| Full, 1 | 72.77% | 55.06% | **75.55%** | **60.96%** | 17.68% | 96.27% |
+| Full, 0.5 | 72.43% | 54.92% | 75.35% | 60.53% | 17.63% | 96.17% |
+| Last calls, 1 | **73.02%** | **55.48%** | 75.35% | 60.53% | 17.78% | 95.55% |
+| Last calls, 0.5 | 72.72% | 54.78% | 75.40% | 60.39% | 17.54% | 96.39% |
+| Shared bias, 1 | 72.82% | 55.34% | 75.26% | 60.67% | 17.88% | **95.32%** |
+| Shared bias, 0.5 | 72.53% | 54.78% | 75.11% | 59.97% | 17.68% | 96.79% |
+| Shuffle, 1 | 72.33% | 54.07% | 74.62% | 59.27% | 18.02% | 96.80% |
+| Sharpen, 1 | 71.89% | 53.93% | 74.67% | 58.85% | 18.56% | 97.73% |
+
+* At 10k the full step recovered 0.58% from
+  blanks and lost 0.15% to blanks. It corrected
+  0.78% of submissions and spoiled 0.49%. At
+  50k the corresponding shares were 0.19%, 0.10%,
+  0.93% and 0.58%. The stronger search leaves
+  less scope to gain by filling blanks.
+* Work counts all deployment attempts compared
+  with the unchanged solver. At 50k the full step
+  cut attempts by 5.51% on common successes,
+  6.21% on identical correct programs and 3.73%
+  overall. Those figures still omit the extra
+  practice needed for the correction. No clock
+  comparison or dev result.
+* Reconstructed every previous update and
+  matched the unchanged solver's programs, calls
+  and grades. Registered in `6408a494`. See
+  `d28qv-frozen.json`, `d28qv-results.json`,
+  `launch/d28qvgrid.py`, `launch/d28qvscore.py`
+  and `launch/plot-pricing-competition-with-backward-search.py`.
+  2026-12-30 Pacific.
+
+## Before predicting competition without more practice searches
+
+What if a predicted distribution over actions
+already contains most of what the update needs?
+The last-call correction at each training request
+subtracts the observed frequencies of attempts
+from the current probabilities. Replacing the
+observed frequencies with a uniform distribution
+will also concentrate probability on likely actions.
+The change depends on the probability itself,
+whereas changing temperature acts on log odds.
+
+* Keep the same fitted learner. Use only the
+  original verified teaching requests that
+  contributed to the price fit, with equal weights.
+  This permits reuse of the existing features.
+  Try scale 1 with uniform exposure, the action
+  prior, the mean distribution predicted over
+  teaching requests, and probabilities proportional
+  to the square root of the current probabilities.
+  The latter models a wider distribution of
+  competitors while retaining conditional variation.
+* Also count possible calls with just the raw
+  inputs. Give each constant one opportunity.
+  Count choices of appropriately typed inputs
+  with replacement and unordered pairs for a
+  commutative binary operation. Compare ordinary
+  normalized opportunity counts and counts weighted
+  by current probabilities. Train an intercept
+  alone using uniform exposure too. Compare
+  the resulting price changes with the earlier
+  correction from final calls. Include the actual
+  final-call update restricted to the same
+  teaching requests as a diagnostic. No new
+  execution in any of these fits.
+* Repeat both combined-solver limits, prices
+  and controls on excluded training sources.
+  Freeze choices before grading. Expect opportunities
+  to predict part of the gain. Take the cheapest
+  estimate that adds at least 0.50 points at one
+  limit, improves 4+ there, and loses no more
+  than 0.25 points overall at the other into
+  a full timing, preferring uniform then prior,
+  predicted mean, square root, raw opportunities
+  then weighted opportunities and the simpler
+  intercept if it passes. If only observed counts
+  help, estimate them from less practice. Require
+  positive paired lower bounds and 4+ improvement
+  at covered cost before any dev proposal. No dev
+  or test here. Prefix `d28qw`. 2026-12-30 Pacific.
