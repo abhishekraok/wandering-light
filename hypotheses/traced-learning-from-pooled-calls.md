@@ -612,3 +612,96 @@ disjoint groups.
   prediction from teacher work and live
   solves. Training only. Prefix `d28mw`.
   2026-12-30 Pacific.
+
+## Choose groups for the features the learner uses
+
+![Action prediction from feature totals and the teacher work needed](../reports/learning-value-20261221/counting-for-the-features.png)
+
+**Projection worked when we could choose
+what to measure.** Designing groups from
+the questions kept 93.23% of the action
+prediction improvement. Shuffling those
+memberships kept 26.03%. But the reports
+were expensive to make and compress. The
+alternative limiting teacher work retained
+only 78.66%.
+
+| Membership | Feature variation captured | Moment error | Gain kept | Kept on 4+ | Bytes | Tallies |
+|---|---:|---:|---:|---:|---:|---:|
+| Disjoint similar | 63.82% | 27.12% | 76.61% | 78.16% | 44.97% | 100.00% |
+| Similar and crossed | 57.04% | 32.45% | 70.03% | 70.69% | 70.17% | 200.00% |
+| Similar and random twice | 53.35% | 35.45% | 67.43% | 68.83% | 88.40% | 300.00% |
+| Shuffled design | 12.37% | 87.95% | 26.03% | 25.60% | 225.82% | 3140.82% |
+| First quarter of feature questions | 73.12% | 24.17% | 67.00% | 69.90% | 60.79% | 930.84% |
+| Limit the teacher work | 68.54% | 25.92% | 78.66% | 81.33% | 64.21% | 297.29% |
+| Design for features | 93.83% | 8.12% | 93.23% | 94.06% | 213.86% | 3154.19% |
+
+* Compared with [rescaling on three
+  partitions](#overlap-improves-prediction-with-few-exact-assignments),
+  feature questions gained 5.44 points
+  [+3.46, +7.32] in retained reduction in
+  action log loss and 1.70 [−3.10, +5.67]
+  on 4+. Intervals are 95% paired by
+  generating source after averaging orders.
+  With the same three partitions the
+  projection kept only 67.43% versus
+  87.79% from fitting the counts to each
+  group in turn. Use the design for the
+  next diagnostic.
+* The error in summed standardized features
+  for each operation is the relative Frobenius
+  error of XᵀY. With the design, absolute
+  error in per-question mass totaled 29.24%
+  of all uses. Negative entries in the
+  projected targets amounted to 53.50%.
+  They encode signed contributions to the
+  fitting objective. They cannot be read
+  as guesses at the underlying counts.
+* Bytes are zlib level 6 relative to compressed
+  individual counts. Tallies count additions
+  per actual action relative to one per use.
+  The limited rule capped total memberships
+  across requests and reached 299.58%.
+  The short prefix takes 3.07% of individual
+  counter space, the rest 12.46% each. Shared
+  features and random seeds assumed. Computing
+  the questions also costs work. No time or
+  solve result here.
+* Verified group sums, projection identities,
+  signed moments, synthetic exactness in the
+  span, original disjoint weights within
+  tolerance and prior rates. Registered in
+  `36352bd2`. See
+  `checkpoints/learning-value-20261221/`
+  for `d28mw-results.json`, `d28mw.log`,
+  `launch/d28mwgrid.py`, `launch/d28mwplan.py`,
+  `launch/d28mugrid.py` and `launch/d28muplan.py`.
+  2026-12-30 Pacific.
+
+## Before solving from feature totals
+
+Use the same primitive prices, practice,
+deployment at 100k attempts, training
+exclusions and three orders. Use the saved
+fixed, global, individual, even division
+and three partition deployments. Compare
+the designed questions with their shuffled
+control and the limited variant. The design
+is deterministic. Verify its parameters
+are the same for all orders and deploy
+once per fold. Refit from reports alone,
+replay grades and pair 95% intervals by
+source after averaging orders.
+
+Predict retention of at least 90% of the
+individual solve gain over fixed, a loss
+of at most one point overall and on 4+
+against individual counts and less than
+half a point more wrong overall. Require a
+positive lower bound against rearranged
+questions. Expect similar solves to
+three partitions, reporting any loss.
+Even successful retention leaves an
+expensive teacher. No timing claim,
+dev or locked test. Prefix `d28mx`.
+2026-12-30 Pacific.

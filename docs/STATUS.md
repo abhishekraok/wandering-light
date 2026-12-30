@@ -289,6 +289,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Solving with grouped counts](../hypotheses/traced-learning-from-pooled-calls.md#even-division-preserved-most-of-the-solve-gain) kept 78.52% of the solve gain using group means and 90.00% with even division. Both lost over a point at 4+. Keep individual counts when available.
 * [Choosing groups from earlier feedback](../hypotheses/traced-learning-from-pooled-calls.md#a-pilot-loses-valuable-neighbors) lost 3.11 points of the predictive improvement retained. Splitting the pool for the pilot cost more than the new information added.
 * [Crossing batch totals](../hypotheses/traced-learning-from-pooled-calls.md#overlap-improves-prediction-with-few-exact-assignments) raised retained predictive gain from 80.76% to 87.79% with the same counter storage. Compressed reports cost 196.60% as much.
+* [Choosing totals to match the model](../hypotheses/traced-learning-from-pooled-calls.md#choose-groups-for-the-features-the-learner-uses) kept 93.23% of the predictive gain but cost 213.86% of compressed individual bytes. Shuffled questions retained 26.03%.
 
 </details>
 
