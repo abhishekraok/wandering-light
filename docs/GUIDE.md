@@ -3044,6 +3044,7 @@ for a historical replay.
 | [Conditioning prices on available choices](../hypotheses/action-prices-and-available-choices.md#local-prices-hurt-on-input-types-and-tie-on-output-types) | `d28ri-frozen.json`, `d28ri-results.json` | `d28ricore.py`, `d28rigrid.py`, `d28riscore.py` |
 | [Learning what examples share](../hypotheses/learning-from-what-examples-share.md#the-direction-shared-by-examples-predicts-successful-operations) | `d28rj-results.json` | `d28rjcore.py`, `d28rjgrid.py` |
 | [Testing the summary in search](../hypotheses/learning-from-what-examples-share.md#better-action-prediction-did-not-improve-live-search) | `d28rk-frozen.json`, `d28rk-results.json` | `d28rkgrid.py`, `d28rkscore.py` |
+| [Transferring the summary](../hypotheses/learning-from-what-examples-share.md#the-prediction-gain-depends-on-which-learner-uses-it) | `d28rl-results.json` | `d28rlgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

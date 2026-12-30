@@ -233,3 +233,39 @@ whole list as shown.
   alone cannot justify changing search. No new
   dev or test data. Prefix `d28rl`.
   2026-12-30 Pacific.
+
+## The prediction gain depends on which learner uses it
+
+![Forecasts on typed lists](../reports/learning-value-20261221/pooling-transfer.png)
+
+**Stop changing the summary.** With full
+adjustment and logistic fitting the first goal
+set gave 0.12% less loss [−0.02%, +0.26%] and
+the second 0.33% less [+0.18%, +0.49%]. On
+4+ the reductions were 0.17% and 0.43%. That
+fails the target on the first set, even though
+24.53% and 23.75% of rounded prices changed.
+
+On the original online learner the same change
+increased loss by 0.06% and 0.13%. Changing
+direction alone increased it by 0.11% and 0.20%.
+Full adjustment improved on norm alone by 0.16%
+and 0.29% with the logistic learner but by
+less than 0.01% and −0.11% with the online one.
+Verified the order, training and update hashes,
+reconstructed the features and replayed all
+successful paths. Paired 95% intervals resample
+input roots across orders within a goal set.
+
+A different comparison stands out. Even with
+ordinary pooling the logistic fit reduced loss
+by **8.64% and 7.92%** relative to the online
+learner. These are forecasts of the online
+learner's own future successes. Compare them
+[learning from their own searches](learning-by-refitting-search-prices.md)
+before attributing any benefit to keeping more
+history. Registered in `06d27aa2`. See
+`d28rl-results.json`, the forecasts listed
+there, `launch/d28rlgrid.py` and
+`launch/plot-pooling-transfer.py`.
+2026-12-30 Pacific.
