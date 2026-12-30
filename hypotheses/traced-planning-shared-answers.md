@@ -689,3 +689,111 @@ that can be designed by hand in either domain.
   expect lower available savings and imperfect
   transfer. Evaluate separately. No dev or
   test. Prefix `d28qc`. 2026-12-30 Pacific.
+
+## One learned check and a reserve for novel failures work together on Python
+
+![A combined check compared to fixed designs on Python and stack](../reports/learning-value-20261221/reserve-tests-for-new-errors.png)
+
+**At a low allowance use the old failures
+first, then vary the inputs.** On Python with
+four checks the combination protected 100%
+of plans, against 78.13% for the best systematic
+control averaged over narrow and patterned
+starts. On narrow starts alone the comparison
+was 100% against 56.25%. Both individual Python
+groups reached 100% with the combination.
+At 16 checks, prefer varying lengths and
+trying large symbols. It achieved the same
+agreement without paying for earlier programs.
+
+| Four checks on Python | Ordinary | Narrow | Patterned | Narrow at 16 checks |
+|---|---:|---:|---:|---:|
+| Random order | 90.63% | 12.50% | 92.97% | 81.25% |
+| Earlier failures | 90.63% | 62.50% | 92.97% | 93.75% |
+| Vary all inputs | 100% | 56.25% | 100% | 93.75% |
+| Extreme magnitudes at length limits | 95.31% | 31.25% | 96.48% | 100% |
+| Largest magnitudes at varied lengths | 100% | 50.00% | 100% | 100% |
+| First learned check then vary inputs | 100% | 100% | 100% | 100% |
+
+* Report exact plans, giving equal weight
+  to domains, openings and tie orders.
+  Exclude menu overlaps on 0.38% of number,
+  0.61% of text and 0.31% of stack requests.
+  Replaying a fixed panel on different opening
+  batches cannot establish that it will
+  transfer to a new kind of program.
+* With the previous order available, the
+  combination at four checks saved 24.88%,
+  22.13% and 25.57% of calls respectively.
+  Charging historical menu calls once reduced
+  these to 13.42%, 10.66% and 14.10%. At
+  16 checks, the systematic rule with varied
+  lengths saved at least 20.52% on each
+  Python group in each condition.
+* **Do not use these shortcuts on stack.**
+  With the same numerical checks as Python,
+  the four-check combination protected 56.25%,
+  12.50% and 0% of complete plans respectively.
+  Even with the order available the corresponding
+  call savings were only 5.71%, 7.39% and
+  8.39%. A patterned opening can make an
+  absolute value look like the correct
+  computation. The errors include ordinary
+  wrong values. Checked the frozen choices and
+  outputs including fallback, using full teacher
+  tables for the stack replay.
+* Registered at `7e1cc741`. See
+  `checkpoints/learning-value-20261221/`,
+  `d28qc-orders.json`, `d28qc-frozen.json`,
+  `d28qc-results.json`, `launch/d28qcapply.py`
+  and `launch/d28qcscore.py`. No synthesis
+  or timing claim. 2026-12-30 Pacific.
+
+## Before timing challenged replacements
+
+Do the extra checks leave the benefit of
+learning during service intact? Use the later
+Python groups with a narrow opening followed
+by the ordinary distribution to stress the
+risk that checking addresses. Time both the
+systematic and learned options, using the
+first frozen tie order and the exact same
+service requests.
+
+* Use the [batch timing protocol](#before-learning-from-answers-the-caller-already-needs),
+  seeds 828117 for timing and 828118 and
+  828119 for new opening batches and checks
+  through the middle horizon. Include
+  discovery, preparation, challenge calls,
+  pruning and fallback. Use all incoming
+  requests, including coincidental overlaps.
+  Report the frequency of those overlaps.
+  Include older menu costs separately for
+  the learned option by repeating the question
+  selection on the stored previous proposals.
+  No assumption about how often a panel will
+  be useful.
+* Compare direct service, identical code
+  prefixes, screened fits alone, four combined
+  checks, and 16 checks at varied lengths
+  with the largest symbol magnitude. Try the
+  two challenged fits with code access too.
+  A usable rule requires agreement with every
+  teacher reply on all streams, at least 10%
+  lower median CPU and elapsed than direct
+  service at the long horizon, and a saving
+  in every rotation. Credit learning the
+  tests separately only at 5% lower cost on
+  both clocks against the systematic method,
+  including the cost of the prior menu.
+  For code access keep the earlier 5% hurdle
+  over prefix sharing. Prefer systematic
+  checks in a tie.
+* I expect systematic checks to leave at
+  least 10% on both Python jobs and the
+  code control to remain hard to beat.
+  If either group fails a check, retain the
+  failure and make no speed claim on the
+  affected method there. No stack timing,
+  dev or test. Prefix `d28qe`.
+  2026-12-30 Pacific.
