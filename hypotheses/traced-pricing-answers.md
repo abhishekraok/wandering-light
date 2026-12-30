@@ -985,3 +985,129 @@ There is no verifier at deployment.
   each simpler control at covered cost.
   No dev or locked test. Prefix `d28le`.
   2026-12-29 Pacific.
+
+## A learned early exit fits twice the limit and gains three quarters of a point
+
+![Stopping after delaying calls](../reports/learning-value-20261221/learning-to-stop-after-delaying-calls.png)
+
+**The combined system earns a dev comparison.**
+At 200k it gained 0.73 solve points [+0.14, +1.35]
+over the ordinary 100k job, 1.40 [+0.28, +2.58]
+at 4+. Wrong answers also increased by 0.68
+[+0.05, +1.35]. It used less CPU and elapsed
+in every repeat. We cannot assign the solve
+gain to the learned stopping rule alone.
+
+| Excluded sources | Limit | Solved | 4+ | Wrong | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| Ordinary | 100k | 75.74% | 61.52% | 17.29% | 0.00% | +0.21% |
+| Wait | 200k | 76.42% | 62.92% | 18.07% | +1.08% | +2.34% |
+| Prefer short | 200k | 76.38% | 62.64% | 18.07% | −4.01% | −1.86% |
+| Accept all | 200k | 76.08% | 61.94% | 18.36% | −9.70% | −6.84% |
+| Predict mistakes | 200k | 76.47% | 62.92% | 17.97% | −6.68% | −3.70% |
+| Wait | 175k | 76.33% | 62.78% | 18.02% | −3.06% | −1.35% |
+| Accept all | 250k | 76.38% | 62.50% | 18.36% | −5.41% | −2.85% |
+| Predict mistakes | 225k | 76.57% | 63.20% | 18.07% | −3.80% | −1.29% |
+
+* Times relative to the stricter ordinary
+  budget on each clock. At 200k the predictor
+  saved 13.64% CPU and 13.16% elapsed during
+  deployment versus waiting. A provisional
+  answer arrived on 9.21% of requests. The
+  policy accepted 65.08% of these, with 73.98%
+  correct. After declining an answer the
+  solver succeeded 31.82% of the time. At the
+  same cap, predicting beats accepting every
+  proposal by 0.39 points [+0.10, +0.73].
+* Giving each method the highest limit that
+  fit every repeat removes much of this
+  difference. Predicting gained 0.24 points
+  [+0.05, +0.48] over waiting, 0.19 [0.00,
+  +0.44] over length and 0.19 [−0.05, +0.48]
+  over accepting everything. The latter could
+  reach 275k on median times alone, with
+  76.38% correct and 18.46% wrong. Delaying
+  execution during practice moved the
+  predictor's limit from 175k to 225k and
+  added 0.29 points [+0.10, +0.54].
+* Reused training exclusions. The practice
+  bills from the preceding comparison include
+  probing. Fresh shared fits, deployments and
+  independent regrading. Intervals are paired
+  95% by generating source. The choices have
+  seen these sources before.
+* The first 200k replay matched 98.02%
+  of paths and charges across the early
+  rules. Its reference used L-BFGS and
+  differed in fitted weights. With identical
+  PCG prices, each decision path, submission,
+  grade and charge matched its independent
+  accept or resume branch in 100% of cases.
+  This extra replay is an untimed check.
+
+Registration `5e80bdbe`. See `d28le-fits.json`,
+`d28le-bills.json`, `d28le-results.json`,
+`d28le-replay.json`, `d28le.log`, `d28lever.log`,
+`d28lepair.log`, `launch/d28legrid.py`,
+`launch/d28lelearn.py`, `launch/d28lefit.py`,
+`launch/d28acrule.py`, `launch/d28acentry.py`,
+`launch/d28lever.py` and `launch/d28lepair.py`.
+2026-12-29 Pacific.
+
+## Before comparing the full stopping procedure on reused traced dev
+
+Which part of a deployable learner pays its
+way on an entire job? Use the exact preceding
+procedures on full non-tune training and the
+previously used traced dev. [The earlier
+comparison](#the-predictor-saves-deployment-time-on-dev-and-preserves-the-same-successes)
+already measured answers at similar limits with
+a different optimizer. Test whether both time
+budgets now fit. Do not choose a schedule or
+retune a threshold from these grades.
+
+* Fresh practice with probes, delayed groups
+  and verified early exits. Compare to the same
+  exits with no delays. Check outcomes, prices
+  and feedback and audit the proposed types.
+  Fit PCG with 96 functions. As above compare
+  the learned stopping rule to waiting, accepting
+  everything and taking short answers. Use a
+  single deployment bill per identical pair of
+  models with and without delays. Retime all
+  stages, including the public baseline with
+  100k ordinary selective practice, PCG and
+  100k deployment. Also spend that entire
+  budget on fixed expert search with no
+  practice or learning. Rotate costs, regrade
+  every answer independently and verify the
+  decisions using only visible inputs. At
+  200k repeat with mandatory continuation
+  to verify paths under identical weights.
+* Fix 200k for the combined procedure as the
+  primary comparison. Expect savings at 100k,
+  and a higher solve rate at 200k versus the
+  public 100k procedure. Require no increase
+  on either median whole-job clock, positive
+  lower paired 95% solve bound by generating
+  source and no 4+ loss to claim the gain.
+  Also report the same test requiring coverage
+  on each repeat. Report wrong answers. Credit
+  learned stopping separately only if it beats
+  each alternative at costs covering the learner.
+  For a speed result require at least 5% on
+  each clock with no solve loss against waiting
+  at the same cap. No locked test.
+* For the four stopping policies measure 100k,
+  125k, 150k, 175k, 200k, 225k, 250k and where
+  needed 275k, 300k then double. For the fixed
+  solver use 100k, 200k, 300k, 350k, 400k, 450k,
+  500k and 600k then double. For any method with
+  no affordable limit try 75k, 50k, 25k then
+  halve. Stop when each control covers both
+  clocks for ordinary 100k and combined 200k
+  on every repeat. Freeze these limits and
+  the largest affordable choices from the
+  timings alone before comparing grades.
+  Check median and every-repeat choices.
+  Prefix `d28lf`. 2026-12-29 Pacific.
