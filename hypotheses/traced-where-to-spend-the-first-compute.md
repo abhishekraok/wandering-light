@@ -648,3 +648,83 @@ The first answer can constrain both.
   similar, prefer the simpler rule. Reused
   stack training exclusions only. Prefix
   `d28kd`. 2026-12-29 Pacific.
+
+## Follow up while the connections are still available
+
+![Reusing a lesson](../reports/learning-value-20261221/when-to-ask-again.png)
+
+**Requiring the same program on the next
+example improved early learning.** Immediate
+follow-up identified 86.29% of excluded calls
+at 10% of the budget, against 74.31% when
+allowed to change the wiring. Separate passes
+reached 80.71%. The gain over passes missed
+the ten-point target. Each tie order improved,
+but the range for immediate refinement was
+still 67.93% to 95.46%.
+
+* At 5% of the budget the comparison with
+  passes was 54.06% versus 42.58%. By 20%
+  it was 95.33% versus 94.98%. Immediate
+  refinement spent 11.77% fewer executions
+  and 11.12% less discovery CPU over the
+  capped jobs. In separate passes keeping
+  connections helped only late.
+* Requiring one consistent program from
+  the outset with all examples at once
+  reached only 57.25%. Just 54.01% of
+  attempted searches fit the allowance.
+  Staging lets a program teach the learner
+  even if a later search runs out of time.
+* Saved edges include the input positions
+  even where two inputs had the same value.
+  Checked independent enumeration on small
+  cases and the saved sets of derivations
+  on **100%** of completed refinements by
+  running all examples together with the
+  same incoming choices and a larger cap.
+  Checked true assignments and the previous
+  prefix. Recovery on reused training splits.
+  No deployment here. Registration `b6a8af33`.
+  See `d28kd-results.json`, `launch/d28kdbag.cpp`,
+  `launch/d28kdengine.py`, `launch/d28kdtoy.py`,
+  `launch/d28kdlearn.py`, `launch/d28kdscore.py`,
+  `d28kd.log` and `d28kdscore.log` in the
+  same directory. 2026-12-29 Pacific.
+
+## Before using the number of inputs to predict cost
+
+When the lesson hides the wiring, one unknown
+is which input to use at every leaf. With at
+most binary functions, a tree of length n
+can read the inputs up to n+1 times. That
+gives a cheap upper bound on the number
+of input assignments for a fixed tree. Do
+narrower problems make better first lessons,
+or do they hide too much about the program?
+
+* Use the immediate schedule that keeps
+  connections. Multiply the combination
+  count by the input width to the power
+  n+1. Use at least one for the width.
+  Compare leaving the priority unchanged
+  and breaking exact ties only with width.
+  Also compare applying the multiplier in
+  passes that forget connections. No type
+  annotations, outcome features or tuning
+  the power. Include the cost of getting
+  width from the first visible input.
+* Keep the pool, caps, exclusion and proof
+  checks. Reproduce the previous baseline,
+  then repeat with 894196 through 894201
+  as fresh tie orders. Compare 5%, 10%
+  and 20% discovery and CPU. Seek ten more
+  points of recovery at 5% and five at 10%
+  against immediate refinement, on fresh
+  orders, and at most one point lost at 20%.
+  Check the worst exclusion and order. If
+  ties alone are within a point on average
+  at both early limits, prefer the simpler
+  rule. If an early gain transfers, test the
+  impact on synthesis. Training only. Prefix
+  `d28ke`. 2026-12-29 Pacific.
