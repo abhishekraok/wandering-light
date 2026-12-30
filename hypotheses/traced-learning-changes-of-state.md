@@ -1604,3 +1604,85 @@ parts that differ before changing code.
   excludes actual teacher time, direct service
   and setup. Validate any speed claim on the
   whole job. Prefix `d28ok`. 2026-12-30 Pacific.
+
+## The caller and the learner need different answers
+
+![Measured preparation and execution with identical replies](../reports/learning-value-20261221/learning-vs-serving-prefix-updates.png)
+
+**Use the final answer for a probe and a scan
+for a full sequence.** On stack 80.32% of
+excess CPU and 80.27% of excess elapsed over
+the research version came from serving. On
+Python numbers the shares were 55.96% and
+55.99%. Both changes cleared the component
+screen.
+
+| Compared with the original public code | Fit CPU saved | Fit elapsed | Serve CPU saved | Serve elapsed |
+|---|---:|---:|---:|---:|
+| Stack | 24.66% | 24.78% | 38.36% | 38.28% |
+| Python numbers | 55.75% | 55.75% | 24.23% | 24.24% |
+
+* The duplicate public control gave savings
+  for the new approach of 33.54% CPU and
+  33.55% elapsed on stack fitting, 38.32%
+  and 38.27% on stack serving. On Python
+  numbers they were 53.88% and 53.87%
+  for fitting, 22.83% and 22.83% for serving.
+* To estimate scale, divide the difference
+  in median component time by the [balanced
+  research time](#learning-on-requests-paid-by-375-of-demand)
+  per rotation. On Python the projections for
+  a full job are 1.19% CPU and 1.18% elapsed
+  saved on checks and 0.72% on each clock on
+  service. Stack projections are 0.10% on each
+  for checks and 0.36% on each for service.
+  This calculation excludes any change in
+  teacher cost or interaction with the rest
+  of execution. It is a projection only.
+* Warm timings on one core, rotating methods
+  separately for each part, taking medians
+  within order then over orders. Reconstructed
+  the previous direct inputs and replies,
+  including refusals. Timed fitting with those
+  replies already available and timed just
+  the installed procedures for service.
+  Matched all queries, chosen methods, tables,
+  answers and decisions. Checked refusal on an
+  unseen symbol. No teacher time or setup.
+  Registration `d1e5642e`. See
+  `checkpoints/learning-value-20261221/` for
+  `d28ok-results.json`, `d28ok.log`,
+  `launch/d28okgrid.py` and
+  `launch/d28okcore.py`. 2026-12-30 Pacific.
+
+## Before publishing and timing the batch evaluator
+
+Keep the same learning and incremental
+API. Compute just the last answer on a
+known check. On materialized requests
+dispatch once and scan. Keep the streaming
+path for iterators, including early refusal.
+
+* Repeat the [public audit](#replaying-the-reusable-prefix-learner)
+  across all machines, orders, alphabets
+  and stress inputs. Require every decision,
+  query, answer and refusal to agree. Check
+  each operation against its own incremental
+  method on materialized inputs and iterators,
+  including a skipped unknown input. Recheck
+  the guide example.
+* Repeat the [balanced workload](#before-balancing-the-order-of-every-timing-pair)
+  with direct, repeat direct, old public and
+  new public implementations. Fix the old
+  code by commit and digest. Verify all
+  outcomes and charges on the same original
+  alphabet. Compare cumulative time including
+  learning by the same medians after summing
+  balanced rotations. Seek savings at the end
+  of 5% against each direct execution on both
+  clocks with every order ahead, and improvement
+  over old public timings greater than the
+  duplicate control gap for attributing a
+  whole-job gain to the code change. Expect
+  the latter on numbers only. Prefixes
+  `d28ol` and `d28om`. 2026-12-30 Pacific.
