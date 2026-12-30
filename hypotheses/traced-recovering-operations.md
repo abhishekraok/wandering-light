@@ -1774,3 +1774,131 @@ Report the paired coverage and identify any
 further incomplete work before selecting results.
 No training or evaluation carve in the repository
 changes. Registration `68db4b21`. 2026-12-30 Pacific.
+
+## A teacher without task history improves the whole job
+
+![Solves and whole job costs after a random loss of operations](../reports/learning-value-20261221/teaching-before-the-first-task.png)
+
+**Teach the operations before new practice.**
+After removing 20.59% of the menu at random,
+the pupil reconstructed **58.33%** of the
+missing operations to the standard of the
+teacher's tests. It then solved **65.69%**
+of new requests. Starting over at the same
+practice depth with more deployment search
+solved **63.41%**. Charging demonstration,
+reconstruction, practice, fitting, search
+and grading saved **14.97% CPU** and
+**2.87% elapsed** against that restart.
+
+| Procedure | Practice | Deployment | Solved | Solved on 4+ | Wrong | CPU seconds | Elapsed seconds |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Restart | 100k | 100k | 62.73% | 43.52% | 16.09% | 253.74 | 37.93 |
+| Restart | 25k | 200k | 63.41% | 45.12% | 16.95% | 223.12 | 35.18 |
+| Rebuild only | — | 150k | 53.18% | 34.43% | 14.16% | 121.48 | 21.77 |
+| Rebuild only | — | 200k | 55.36% | 36.66% | 15.03% | 156.48 | 26.57 |
+| Rebuild only | — | 250k | 56.57% | 37.36% | 15.82% | 190.74 | 31.19 |
+| Rebuild and learn | 25k | 150k | 65.69% | 46.61% | 15.73% | 189.71 | 34.17 |
+
+| Rebuild and learn relative to | Solved, points | Paired 95% interval | 4+ change, points | Wrong change, points |
+|---|---:|---:|---:|---:|
+| Restart 25k | +2.28 | [+1.24, +3.44] | +1.49 | −1.21 |
+| Restart 100k | +2.97 | [+1.92, +4.05] | +3.09 | −0.35 |
+| Rebuild only at 250k | +9.12 | [+7.60, +10.65] | +9.25 | −0.09 |
+
+* Intervals resample machine changes and
+  generating sources together. The 250k
+  comparison was the longest registered
+  no-practice search that fit the short
+  restart on both clocks. Both fit that
+  budget. Relative to this no-practice
+  search, practicing took 9.54% longer
+  and used 0.54% less CPU. More search
+  without practice beyond 250k was untested.
+* Costs sum across folds, average across
+  changes, then take the median across
+  orders. The full lesson and repair charge
+  was 4.91 CPU seconds and 5.28 elapsed.
+  Recorded on the same host with other
+  activity on separate cores. The order
+  comparisons below use paired times within
+  each rotation. The final column compares
+  medians.
+
+| Change in whole job cost | First | Second | Third | Overall |
+|---|---:|---:|---:|---:|
+| CPU vs 25k | −15.01% | −14.90% | −14.19% | −14.97% |
+| Elapsed vs 25k | −3.05% | −2.46% | −2.13% | −2.87% |
+| CPU vs 100k | −24.81% | −25.23% | −24.16% | −25.23% |
+| Elapsed vs 100k | −9.46% | −9.92% | −9.24% | −9.92% |
+| CPU vs no practice | −0.58% | +0.16% | −0.61% | −0.54% |
+| Elapsed vs no practice | +9.34% | +10.05% | +9.14% | +9.54% |
+
+* The source could run the original operations
+  and supplied names, argument types and
+  successful examples. The pupil had to
+  reconstruct code using surviving operations.
+  A pass on synthetic examples does not prove
+  equivalence. The result applies to forward
+  search on these restricted machines, with
+  uniform initial costs and training sources
+  excluded from scoring. No ordinary dev or
+  locked test comparison.
+* A safety timeout during grading left the
+  [initial order incomplete](#incomplete-grading-during-the-first-timing-order).
+  Repeated affected deployments and paired
+  all arms on 99.95% coverage. Kept practice
+  exclusions. Verified repeated lessons,
+  replacement expansions, teacher tests,
+  model parameters, inventions and answer
+  records. Regraded all complete cells.
+* Registered in `68db4b21`, amended in
+  `f95688e7`. See `checkpoints/learning-value-20261221/`
+  for `d28mb.log`, `d28mbpaired.log`,
+  `d28mb-frozen.json`, `d28mb-results.json`,
+  `launch/d28mbgrid.py`, `launch/d28mbpaired.py`,
+  `launch/d28mbteach.py`, `launch/d28mbentry.py`,
+  `launch/d28mbcell.sh` and `launch/d28lygrid.py`.
+  2026-12-30 Pacific.
+
+## Before removing the teacher's shortcuts at different stages
+
+The replacements are programs over surviving
+operations. They change the cost of expressing
+solutions. They can also change what practice
+teaches. Which route helps on new tasks?
+
+* Use the [task-free teacher comparison](#a-teacher-without-task-history-improves-the-whole-job)
+  on the same paired scoring population and
+  machine changes. Fix 25k practice and 150k
+  deployment attempts throughout. Use new
+  practice with and without the rebuilt calls
+  from the completed comparison. Recheck
+  prices, programs, exclusions and grades.
+* Compare four settings. Leave the rebuilt
+  calls out entirely, add them only at
+  deployment with the ordinary fallback
+  price, have them throughout, or remove
+  them at deployment. In the last case,
+  first allow a call to survive inside
+  an invented function as fully expanded code.
+  Also test removing those inventions. Preserve
+  fitted prices for every common operation.
+  A secondary control for adding calls late
+  fits their prices as unseen operations in
+  a larger vocabulary. This tests sensitivity
+  to the initial price assigned to them.
+* Estimate the value of adding the calls
+  early or late and the remaining gain after
+  removal. Report solves, 4+, wrong and VM
+  executions, checking which wins used the
+  added calls. Use 95% intervals paired over
+  generating sources and changes of machine
+  together. Predict over half the joint gain
+  disappears after removing all new calls at
+  deployment, while having them during practice
+  adds at least one point vs adding them late.
+  Call an effect convincing only with a positive
+  lower bound. Attempt limits only. No cost
+  claim, dev or locked test. Prefix `d28nd`.
+  2026-12-30 Pacific.

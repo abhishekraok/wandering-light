@@ -2702,6 +2702,7 @@ for a historical replay.
 | [Solving from feature totals](../hypotheses/traced-learning-from-pooled-calls.md#better-action-predictions-did-not-mean-better-solutions) | `d28mx-results.json`, `d28mw-results.json` | `d28mxgrid.py`, `d28mvgrid.py`, `d28mwplan.py` |
 | [Predicting output ranges](../hypotheses/traced-delaying-families-of-calls.md#output-ranges-exclude-valid-answers-and-leave-little-work-to-avoid) | `d28nb-results.json`, `d28nb-practice-panel.json` | `d28nbgrid.py`, `d28nbprobe.py`, `d28nbwatch.hpp`, `d28nbcreate.py` |
 | [Changing the practice exam](../hypotheses/traced-teaching-with-fewer-examples.md#diversity-gives-more-correct-lessons-with-no-clear-benefit-on-new-requests) | `d28na-cells.json`, `d28na-results.json` | `d28navgrid.py`, `d28naventry.py`, `d28naread.py`, `d28myselect.py` |
+| [Teaching before any tasks](../hypotheses/traced-recovering-operations.md#a-teacher-without-task-history-improves-the-whole-job) | `d28mb-frozen.json`, `d28mb-results.json` | `d28mbpaired.py`, `d28mbteach.py`, `d28mbentry.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

@@ -10,6 +10,23 @@ The 1 s wall-clock budget ran under launch load averages of 42.2/34.5/28.8 on 16
 
 [Record](../hypotheses/program-embeddings.md) · [Paired timing and coverage](../reports/program-embeddings-20261024/README.md)
 
+## Teaching a solver before it sees a task
+
+After randomly removing 20.59% of the available
+operations, a learner used synthetic examples to
+rebuild missing calls, then practiced. On held-out
+training sources it solved **65.69%** versus
+**63.41%** for restarting with the surviving
+operations. Wrong answers fell from 16.95% to
+15.73%. The gain was +2.28 points [+1.24, +3.44]
+varying both machines and sources. CPU fell 14.97%
+and elapsed time fell 2.87%, including the teacher.
+The teacher could execute the old operations but
+had no task history. Forward search only, with
+99.95% paired coverage after a grading timeout.
+[Evidence and limits](../hypotheses/traced-recovering-operations.md#a-teacher-without-task-history-improves-the-whole-job)
+and [costs by strategy](../reports/learning-value-20261221/teaching-before-the-first-task.png).
+
 ## Learning stack programs from Python demonstrations
 
 A stack learner translated 55.55% of new compatible
