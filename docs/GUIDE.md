@@ -2378,6 +2378,7 @@ for a historical replay.
 | [Learning initial prices from probes](../hypotheses/traced-learning-prices-without-requests.md#operation-cost-predicts-time-better-than-usefulness) | `d28ld-panel.json`, `d28ld-results.json` | `d28ldgrid.py`, `d28ldprior.py`, `d28ldmake.py`, `d28ldentry.py` |
 | [Learning when to stop](../hypotheses/traced-pricing-answers.md#a-learned-early-exit-fits-twice-the-limit-and-gains-three-quarters-of-a-point) | `d28le-bills.json`, `d28le-results.json`, `d28le-replay.json` | `d28legrid.py`, `d28lelearn.py`, `d28lefit.py`, `d28lever.py`, `d28lepair.py` |
 | [Predicting early exits on dev](../hypotheses/traced-pricing-answers.md#prediction-saves-time-at-200k-on-dev-and-misses-the-smaller-budget) | `d28lf-frozen.json`, `d28lf-results.json` | `d28lfcost.py`, `d28lfchecked.py`, `d28abentry.py` |
+| [Learning from easy answers](../hypotheses/traced-shallow-to-deep.md#easy-answers-help-set-the-next-prices-but-leave-a-gap) | `d28lg-results.json`, `d28lg-first.rows.jsonl` | `d28lggrid.py`, `d28lgentry.py`, `d28lgcell.sh` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

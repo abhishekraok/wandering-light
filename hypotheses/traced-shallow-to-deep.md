@@ -154,3 +154,62 @@ counting until practice is complete.
   length and continuous updates before claiming
   a general advantage. Prefix `d28lg`.
   2026-12-29 Pacific.
+
+## Easy answers help set the next prices but leave a gap
+
+![Learning prices from the easiest requests](../reports/learning-value-20261221/letting-easy-problems-price-the-next-search.png)
+
+**Counting calls from short successful programs
+helps during practice.** With no starting
+preferences the initial search solved 32.59%.
+On the remaining requests, prioritizing frequent
+calls raised the overall practice score from
+64.78% to 67.85%, +3.07 points [+1.77, +4.38].
+It saved 15.41% CPU and 11.71% elapsed for
+the complete job against restarting at equal
+prices. Later performance moved from 72.51%
+to 73.88%, +1.37 [−1.43, +4.15].
+
+| Practice schedule | Practice | Tune | 4+ tune | Wrong on tune | Total CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| Expert once | 69.80% | 74.91% | 67.26% | 17.87% | +0.00% | +0.00% |
+| Equal once | 64.34% | 72.16% | 62.83% | 20.62% | +67.26% | +53.10% |
+| Short code once | 65.85% | 71.13% | 60.18% | 21.31% | +2.07% | +1.19% |
+| Expert restart | 70.00% | 74.57% | 68.14% | 18.21% | +7.90% | +12.83% |
+| Equal restart | 64.78% | 72.51% | 62.83% | 19.93% | +62.90% | +55.82% |
+| Cost discount | 66.29% | 72.16% | 61.95% | 20.27% | +20.36% | +23.76% |
+| Shuffle counts | 61.03% | 71.13% | 61.95% | 21.65% | +222.47% | +211.80% |
+| Count | 67.85% | 73.88% | 65.49% | 17.87% | +37.79% | +37.58% |
+| Count and discount | 64.69% | 71.13% | 60.18% | 18.90% | −10.98% | −2.48% |
+
+* The counts closed much of the gap in tune
+  accuracy but still trailed ordinary expert
+  practice by 1.03 points [−3.70, +1.60],
+  missing the one-point screen. Training and
+  deployment together also took 37.79% more CPU
+  and 37.58% more elapsed. Do not advance this
+  restart schedule on its own. Keep it as a
+  simple learner for an unfamiliar machine.
+* The cost discount made the count rule
+  inexpensive. Compared to discounting with
+  no counts, it **lost** 1.61 points in practice
+  [−3.00, −0.24] and 1.03 on tune [−4.07,
+  +1.89]. Operations worth buying on easy
+  problems need not be cheap to run.
+* One timing per method. The single searches
+  are from the [prior screen](traced-learning-prices-without-requests.md#operation-cost-predicts-time-better-than-usefulness).
+  Both practice passes, choosing prices,
+  assembling answers in original order,
+  learning and graded 100k tune deployment
+  are charged. Checked short counts and all
+  prices, remaining caps and membership of
+  every fit. Regraded independently. Intervals
+  pair generating programs. No dev or test.
+* Registration `f3c434d4`. See `d28lg-results.json`,
+  `d28lg.log`, `d28lg-first.rows.jsonl`,
+  `d28ld-results.json`, `launch/d28lggrid.py`,
+  `launch/d28lgcell.sh`, `launch/d28lgentry.py`,
+  `launch/d28ldprior.py` and
+  `launch/d28ldgrid.py` in
+  `checkpoints/learning-value-20261221/`.
+  2026-12-29 Pacific.
