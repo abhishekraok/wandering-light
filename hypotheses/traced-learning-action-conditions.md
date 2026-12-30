@@ -259,3 +259,35 @@ the action as each rule is learned.
   if it ties or beats updating.
   No dev or locked test. Prefix `d28ji`.
   2026-12-29 Pacific.
+
+## Four steps help a little and too many hurt
+
+![Successive conditions](../reports/learning-value-20261221/successive-conditions.png)
+
+**Keep the original fit.** Updating the request
+density reduced action loss after four steps by
+0.37% [0.24%, 0.50%] overall and 0.26% [0.04%,
+0.50%] at 4+. The price fell 0.26%. Simply
+rescaling the first condition recovered most
+of the gain. No live trial.
+
+| Change in action loss | Two steps | Four | Eight | Sixteen |
+|---|---:|---:|---:|---:|
+| Update after each step | −0.28% | −0.37% | −0.33% | +0.21% |
+| Repeat unchanged | −0.30% | −0.31% | +0.29% | +4.80% |
+| Match the size of the change | −0.25% | −0.32% | −0.31% | +0.13% |
+| Ignore size evidence after first step | −0.22% | −0.25% | −0.26% | −0.04% |
+
+* Even as the density for every observed
+  occurrence stayed at or above the previous
+  value, new requests could get worse.
+  Changing prices more often also held no
+  guarantee. The updated rule changed 35.95%
+  of entries at four steps and 63.03% after
+  sixteen.
+* Verified density normalization, size
+  matching and reproduction of the first
+  step. Registration `3bfbc0b2`. See
+  `d28ji-fit.json`, `d28ji-results.json`,
+  `launch/d28jifit.py` and `d28ji.log`.
+  2026-12-29 Pacific.
