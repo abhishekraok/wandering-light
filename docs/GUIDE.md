@@ -2383,6 +2383,8 @@ for a historical replay.
 | [Making harder exercises](../hypotheses/traced-composing-practice-questions.md#making-harder-questions-did-not-improve-the-price-model) | `d28li-results.json`, `d28li-chain.exercises.json` | `d28lifit.py`, `d28ligrid.py` |
 | [Rewriting after a change of machine](../hypotheses/traced-recovering-operations.md#rewriting-old-answers-recovered-most-of-a-selected-loss) | `d28lj-removed.json`, `d28lj-results.json` | `d28ljmentor.py`, `d28ljentry.py`, `d28ljgrid.py` |
 | [Less confidence in easy lessons](../hypotheses/traced-composing-practice-questions.md#less-confident-advice-matched-the-shuffled-lessons-on-tune) | `d28lk-results.json` | `d28lkfit.py`, `d28lkgrid.py` |
+| [Cost of running an answer](../hypotheses/traced-composing-practice-questions.md#a-correct-but-expensive-answer-explains-most-of-the-extra-cpu) | `d28lkclock-results.json` | `d28lkclock.py` |
+| [Random changes of machine](../hypotheses/traced-recovering-operations.md#migration-after-random-changes-comes-close-to-starting-over) | `d28ll-results.json` | `d28llgrid.py`, `d28llentry.py`, `d28llmentor.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

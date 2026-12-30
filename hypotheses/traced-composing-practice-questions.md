@@ -93,7 +93,8 @@ the training weight.
   The separate difficulty check is excluded.
   The first deployment, composition, took
   5.87 seconds elapsed, unusually slow. No
-  cause established. One timing per policy,
+  cause established during the run. [Later regrading](#a-correct-but-expensive-answer-explains-most-of-the-extra-cpu)
+  explains most of the CPU gap. One timing per policy,
   no claim about relative speed.
 * Registration `d048d3f8`. In
   `checkpoints/learning-value-20261221/` see
@@ -201,3 +202,70 @@ diagnostic uses tune after looking at times.
 Keep all original measurements. No rule specific
 to this request. Prefix `d28lkclock`.
 2026-12-29 Pacific.
+
+## A correct but expensive answer explains most of the extra CPU
+
+![Regrading a correct range calculation](../reports/learning-value-20261221/cost-of-running-a-correct-answer.png)
+
+**Building a range just to measure it took 3.957
+seconds of grading CPU.** Subtracting the extrema
+took about 0.005 seconds for either alternative
+program. All were correct. The difference accounts
+for 81.30% of the CPU gap between teaching the
+composition and training on real examples. The
+median elapsed difference in isolation was 4.16
+seconds, large enough to explain the observed
+3.79 seconds with parallel workers.
+
+Across the composition, migration and confidence
+comparisons, runs with that exact answer spent
+5.43–5.71 seconds inside the deployment command,
+versus 1.43–2.20 otherwise. This is a retrospective
+explanation of timing on tune. A general argument
+for [avoiding needless intermediates](traced-learning-to-skip-intermediates.md)
+would require broader evidence. All original
+measurements stand.
+
+Registration `7bca6b20`. See
+`checkpoints/learning-value-20261221/` for
+`d28lkclock-results.json`, `d28lkclock.log` and
+`launch/d28lkclock.py`. 2026-12-29 Pacific.
+
+## Before reducing confidence outside the practice sources
+
+Cheap practice might teach what is popular long
+before it teaches when to use it. If so, shrinking
+only the dependence on the question should help
+more after short practice than after full practice.
+This differs from [mixing in expert prices](traced-fast-bootstrap.md#single-pass-results-outside-the-fitting-groups)
+and [changing advice for unfamiliar questions](traced-uncertain-predictions.md#more-likely-actions-do-not-reliably-solve-more-tasks).
+
+* Practice on each existing fold without the
+  sources to be scored. Run equal starting prices
+  with ordinary 10% backward reserve, lazy calls,
+  type delays and selective verification at 4V
+  or 100k. V is the vocabulary size. Fit PCG
+  only on verified search results. No inventions
+  or synthetic exercises. Keep the original
+  feature scales, operation prior and penalty.
+* Compare 100k deployment with full conditional
+  logits, a third of them and the prior alone.
+  Check against the same solver with equal and
+  expert prices and no learning. Independently
+  replay labels and grades. Sum whole costs over
+  folds for each deployment including training
+  and verification. Charge the same practice to
+  all models using it. The prior baseline fits
+  the same model before zeroing the weights.
+* Test the change from full to one third after
+  short practice and the difference between
+  that change and the change after full practice.
+  Pair by source, include wrong answers and 4+,
+  and report single timings. Expect a positive
+  solve difference after short practice, smaller
+  after full. Require positive lower 95% solve
+  bounds over full and prior and no loss on 4+
+  over either to pursue a paid comparison with
+  repeated clocks. Do not select the amount of
+  shrinkage on these results. No dev or locked
+  test. Prefix `d28lm`. 2026-12-30 Pacific.

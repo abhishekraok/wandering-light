@@ -250,7 +250,8 @@ enter the next solver as named operations.
   and rewriting costs **20.14% more CPU and
   43.55% more elapsed**. Timings are single
   measurements. Elapsed for both transfer
-  deployments was unusually high.
+  deployments was unusually high. [Regrading](traced-composing-practice-questions.md#a-correct-but-expensive-answer-explains-most-of-the-extra-cpu)
+  traced the delay to an expensive correct answer.
 * These removals were selected for short
   reconstructions. Old practice used backward
   steps as well as forward search. Fresh practice
@@ -324,3 +325,167 @@ because it requires no extra actions at deployment.
   repeated timing and budget coverage.
   No dev or locked test. Prefix `d28ll`.
   2026-12-29 Pacific.
+
+## Migration after random changes comes close to starting over
+
+![Solutions restored and new solves after random removals](../reports/learning-value-20261221/changing-the-machine-at-random.png)
+
+**Rewriting kept most of the value of experience.**
+On sources excluded from practice, it gained
+6.82 solve points [+5.89, +7.78] over keeping
+only intact answers and 6.58 [+5.62, +7.55]
+over learning from the surviving calls of damaged
+ones too. It gained 6.27 points on 4+ over intact
+[+4.86, +7.73]. The old and new machines both
+used forward search only.
+
+| Random changes | Solved | 4+ solved | Wrong | CPU seconds | Elapsed seconds |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Keep intact | 54.93% | 36.38% | 17.60% | 102.28 | 16.16 |
+| Add partial counts | 55.17% | 36.66% | 17.62% | 99.44 | 16.19 |
+| Start over | 61.97% | 42.74% | 16.72% | 239.40 | 35.73 |
+| Restore calls | 62.30% | 43.02% | 15.70% | 89.21 | 16.39 |
+| Rewrite | 61.75% | 42.65% | 15.94% | 87.87 | 16.30 |
+| Original machine | 68.34% | 50.00% | 15.05% | 79.14 | 13.81 |
+
+* **Missed the comparison with restarting.**
+  Rewriting saved 63.30% CPU and 54.37%
+  elapsed after the change. The solve difference
+  was −0.23 points [−1.10, +0.66], just outside
+  the one-point tolerance. It reduced wrong answers
+  by 0.78 points. Keeping replacements callable
+  instead gained 0.55 points over rewriting
+  [+0.10, +1.03] and 0.32 over starting over
+  [−0.58, +1.26]. This secondary comparison
+  deserves a separate test. Including the old
+  practice reduced the average savings of rewriting
+  to 6.24% CPU and 0.62% elapsed. These are single
+  timings summed over folds, then averaged over
+  machines. No equal-spending claim.
+
+| Change | Answers damaged | Used missing calls recovered | Damaged answers repaired | Rewrite solves | Restore calls | Start over |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| A | 42.07% | 46.74% | 67.03% | 63.71% | 64.00% | 64.30% |
+| B | 35.54% | 53.33% | 76.02% | 65.27% | 66.05% | 62.06% |
+| C | 46.96% | 63.29% | 38.80% | 56.26% | 56.84% | 59.57% |
+| Selected control | 43.97% | 87.37% | 80.41% | 66.83% | 66.29% | 65.71% |
+
+* The random removals follow the registered seed
+  order. They damaged 41.52% of practice answers
+  on average. The learner recovered 54.45% of
+  missing operations that had been used. Of
+  those, 7.21% returned some answer where the
+  original operation refused. Replacements covered
+  60.82% of damaged solutions before replay and
+  60.62% survived. Recovery of operations alone
+  predicts little about recovery of programs.
+* Even on the selected control, the gain over
+  starting over narrowed to 1.12 points
+  [−0.15, +2.42]. With the same removals the
+  examples drawn for a call can change between
+  folds because practice changes which operations
+  need to be taught. All learned function bodies
+  expanded from the allowed calls. The restored
+  calls themselves use only the surviving actions.
+  Replayed transferred paths on visible pairs
+  and independently checked all grades.
+* Paired 95% intervals resample sources keeping
+  their outcomes on all the machines together.
+  They condition on the fitted models and these
+  changes. A large spread across machines is a
+  reason to avoid generalizing the pooled result.
+  No tune, dev or locked test in this comparison.
+* Registration `7bca6b20`. In
+  `checkpoints/learning-value-20261221/` see
+  `d28ll-results.json`, `d28ll.log`,
+  `d28ll-41213-removed.json`, `d28ll-88069-removed.json`,
+  `d28ll-651533-removed.json`, `d28ll0-old.rows.jsonl`,
+  `launch/d28llgrid.py`, `launch/d28llentry.py`,
+  `launch/d28llmentor.py` and `launch/d28llcell.sh`.
+  2026-12-30 Pacific.
+
+## Before explaining variation between the random machines
+
+The partial runs suggest raw operation recovery
+can disagree with program recovery. After all
+folds have finished, count how often each missing
+name appears in damaged answers and whether all
+the names each answer needs were recovered.
+Compare observed eligibility for replay with
+the expected eligibility after randomly assigning
+the same number of successful recoveries to used
+missing names within a fold, both overall and
+within signature. Use exact sampling probabilities.
+Measure the share of still-lost programs blocked by
+the most common failed name and check whether
+its identity changes across folds. This describes
+the measured variation. It cannot establish that
+one extra operation would restore those programs.
+No further search. Prefix `d28llfreq`.
+2026-12-30 Pacific.
+
+## Before losing the old machine without warning
+
+Can the learner preserve experience after it has
+already lost access to an operation? An old answer
+ending in the missing operation may still show how
+to use it. Run the arguments on the surviving
+machine and use the archived final answer as the
+result of that call. For example, if a successful
+procedure ends in a missing reduction, the part
+before it can still produce lists whose reductions
+are known. Learn one substitute from those examples
+and apply it inside other programs.
+
+This uses the same principle as [learning from a
+caller](traced-learning-from-callers.md) but needs
+neither an internal trace nor search through a
+caller. The teacher supplies whole answers from
+ordinary practice. No access to it after the change.
+
+* Use the same unselected random machines,
+  source exclusions and practice as the previous
+  comparison. Save a reduced archive before
+  fitting. Include the shown pairs and identifiers
+  for verified practice answers, and their action
+  sequences. Exclude grading pairs, executable code
+  from the old answers and intermediate values.
+  Give the learner only the surviving menu and
+  signatures of absent names. Call names are keys.
+* Find every solution where the sole missing
+  operation is the final action. Recompute its
+  arguments from the archive. Group distinct
+  input and output pairs by missing operation.
+  Fit the same 100k replacement search using
+  up to eight examples. Require agreement on
+  all available examples. No adaptation or retry.
+  Rewrite the archive, retaining only paths
+  that replay on their shown examples. Fit the
+  same PCG policy and 96 functions. Use only
+  surviving operations and their compositions
+  at 100k deployment.
+* Contrast with keeping only repaired answers
+  that supplied the examples. Measure how often
+  substitutions recover programs that provided
+  no demonstrations and the gain in new solves
+  from their reuse. Check whether the fitted
+  replacements also work on the old synthetic
+  panels **after** locking training and inference.
+  Regrade everything independently. No use of
+  those diagnostics by the solver.
+* Compare intact-only, partial counts, asking
+  the old machine and starting over from the
+  preceding experiment. Charge for making the
+  reduced archive, migration and deployment,
+  giving lifetime costs separately. Keep the
+  matched forward search and pair sources across
+  the same machine draws. One timing per cell.
+  Expect recovering a quarter of damaged
+  solutions overall and at least 10% of those
+  offering no demonstration. Require a positive
+  lower 95% solve bound over intact-only and
+  no loss on 4+ to follow up. Attribute a solve
+  advantage to reuse beyond demonstrations
+  only if its lower bound is positive too.
+  No dev or locked test. Prefix `d28ln`.
+  2026-12-30 Pacific.
