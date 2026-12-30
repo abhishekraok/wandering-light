@@ -225,3 +225,46 @@ the search loop, so the recorded search
 layer is zero. Keep the charge of 3 for
 reads inside expressions and check direct
 returns separately. 2026-12-30 Pacific.
+
+## Blending roles saves executions on excluded sources
+
+![Two prices on the combined learner](../reports/learning-value-20261221/giving-calls-two-prices.png)
+
+**Keep the shared learner.** The equal blend
+reduced executions by 4.47%, 5.81% and 2.70%
+at 10k, 50k and 200k. The random-role blend
+increased them by 2.23%, 1.28% and 2.97%.
+Even with the extra fits free, the solve-rate
+difference between these blends was uncertain.
+
+| Change for the blend in points | 10k | 50k | 200k |
+|---|---:|---:|---:|
+| vs ordinary | +0.68 [−0.05, +1.41] | −0.19 [−0.85, +0.48] | +0.19 [−0.39, +0.78] |
+| 4+ vs ordinary | +1.12 [−0.29, +2.62] | 0.00 [−1.38, +1.38] | 0.00 [−1.24, +1.27] |
+| vs random roles | +0.10 [−0.58, +0.78] | −0.44 [−1.02, +0.14] | −0.19 [−0.91, +0.53] |
+| vs adjusting by role frequencies | +0.34 [−0.29, +0.98] | −0.29 [−0.88, +0.29] | +0.24 [−0.38, +0.85] |
+
+* On shared correct answers, attempts fell
+  5.19%, 7.06% and 1.55%. Across all requests
+  they fell 3.47%, 3.87% and 0.69%. At 200k,
+  changing reuse alone reached 77.55% and
+  65.59% at 4+ versus ordinary 77.30% and
+  64.89%. Fully separate fits reached 77.69%
+  and 64.19%. No method qualified for timing.
+* The cap on the final price affected
+  6.51% of blended prices after 20k practice
+  and 7.26% after 100k, averaging folds. Under
+  full separation the shares were 19.43% and
+  20.90%. Matched the ordinary solver's attempts,
+  executions, prices and proposals. Reconstructed
+  returned expression costs before any indexed
+  or affine packaging, checked input returns
+  separately and regraded all frozen proposals.
+  Paired 95% intervals by source. No tune, dev
+  or test.
+* Registered in `98b963c5`, consolidated in
+  `ec37d16f`. See `d28rw-frozen.json`,
+  `d28rw-results.json`, `launch/d28rwcost.py`,
+  `launch/d28rwrerun.py`, `launch/d28rwgrade.py`
+  and `launch/plot-giving-calls-two-prices.py`.
+  2026-12-30 Pacific.
