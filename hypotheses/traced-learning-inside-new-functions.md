@@ -376,3 +376,98 @@ of unequal values.
   when testing transfer from the successful
   condition with known signatures. No dev or test.
   Prefix `d28kj`. 2026-12-29 Pacific.
+
+## Identifying two arguments can recover a missing function
+
+![Using a repeated argument as evidence](../reports/learning-value-20261221/when-two-arguments-are-one.png)
+
+**The stricter rule reached 89.00% on
+later calls to inventions without signatures,
+matching recovery with them.** It selected
+the smaller function only where setting both
+arguments equal made every larger candidate
+identical to it. This added 15.67 percentage
+points of coverage. It made no structural
+errors on inventions. Try it in synthesis.
+
+* There is no guarantee. With equal weight
+  per primitive name, 0.16% were assigned
+  incorrectly. They had no calls among
+  the later correct answers. Over all later
+  calls, the rule gave 96.36% correct and
+  0.00% wrong. The rest were unresolved.
+  The rule could still expose a new solver
+  to a wrong function.
+* Choosing the unique smallest signature
+  also covered 89.00%. Preferring the largest
+  gave 73.33% correct with 15.54% wrong on
+  inventions. Sampling uniformly would give
+  85.52% correct with 13.80% wrong.
+* Without examples from single calls,
+  keeping their contribution to the batch
+  counters, the strict rule identified 75.63%
+  versus 67.09% from unambiguous evidence.
+  The smallest signature gave 81.61% but
+  introduced 0.76% errors. Dropping the
+  single calls from both channels gave
+  58.00% with either new rule, exactly the
+  result with known signatures.
+* Frozen decisions verified before scoring.
+  All rates of use are from correct
+  instructor solutions on excluded training
+  sources. Registration `4c99f89f`. See
+  `d28kj-results.json`, `launch/d28kjdecision.py`,
+  `launch/d28kjlearn.py`, `launch/d28kjscore.py`,
+  `d28kj.log` and `d28kjscore.log` in the
+  same directory. 2026-12-29 Pacific.
+
+## Before synthesizing new programs with the missing functions
+
+Try transferring the compression the
+instructor learned. At practice time the
+student sees upper counts and external
+examples by program, and lower counts by
+batch of eight. At deployment there is
+only the new question. Earlier [recovery
+through wired programs](traced-learning-from-callers.md#the-recovered-library-retains-less-than-half-the-gain-on-ordinary-synthesis)
+had access to a fitted model. Here the
+student must fit prices too.
+
+* Use the all-program comparison. Repeat
+  the original grouping, then use fresh
+  batch shuffles 894210 and 894211. Keep
+  the same opaque names. Fit the PCG
+  model on counts of recognized calls.
+  Use the corresponding primitive directly
+  for ordinary operations. Merge identical
+  recovered functions. When a function
+  remains unknown, use its primitive
+  counts if determined and omit that
+  vote otherwise.
+* Compare the stricter rule for tying
+  arguments with requiring one surviving
+  tree, giving input signatures, and
+  using only the inferred ingredients
+  as votes for primitives. Also compare
+  knowing all definitions with the same
+  argument and menu ordering, the original
+  model, a primitive fit on original names
+  and fixed search. Rebuild every model and
+  check the original decisions, exclusions,
+  data boundaries and deployment grades.
+* Use 100k on excluded training sources.
+  Average groupings before pairing by
+  source. Require a point over votes for
+  ingredients, a positive paired lower
+  bound and a gain at 4+. Seek 75% of
+  the gain from complete definitions,
+  relative to ingredient votes. Inspect
+  changes against requiring uniqueness,
+  wrong answers and use of inventions inside
+  larger programs. Time gathering profiles,
+  reconstruction, fit, search and grading
+  on top of the paid instructor practice.
+  Descriptive costs first. If competitive,
+  test against longer fixed search paying
+  all costs. No dev or locked test.
+  Prefix `d28kk`. 2026-12-29 Pacific.

@@ -2316,6 +2316,7 @@ for a historical replay.
 | [Discover contents of invented functions](../hypotheses/traced-learning-inside-new-functions.md#totals-can-identify-the-ingredients-of-an-invention) | `d28kg-results.json` | `d28kgteach.py`, `d28kgfit.py`, `d28kglearn.py`, `d28kgscore.py` |
 | [Link per-function and batch counts](../hypotheses/traced-learning-inside-new-functions.md#reasoning-across-batches-adds-little) | `d28kh-results.json` | `d28khfit.py`, `d28khlearn.py`, `d28khscore.py` |
 | [Build the missing functions](../hypotheses/traced-learning-inside-new-functions.md#whole-answers-identify-the-code-inside-a-new-function) | `d28ki-results.json` | `d28kiteach.py`, `d28kibodies.py`, `d28kiengine.py`, `d28kilearn.py`, `d28kiaudit.py`, `d28kiscore.py` |
+| [Recognize repeated arguments](../hypotheses/traced-learning-inside-new-functions.md#identifying-two-arguments-can-recover-a-missing-function) | `d28kj-results.json` | `d28kjdecision.py`, `d28kjlearn.py`, `d28kjscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
