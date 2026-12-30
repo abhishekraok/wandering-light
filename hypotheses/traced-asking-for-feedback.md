@@ -764,3 +764,68 @@ relative to verifying the first distinct reply.
   `d28oy-results.json`, `launch/d28pngrid.py`,
   `launch/d28pmgrid.py`, `launch/d28pmcore.py`
   and `launch/d28oyfix.py`. 2026-12-30 Pacific.
+
+## Before asking binary questions without a prior rejection
+
+If the correct answer is already in the search
+results, a binary reply distinguishing the first
+two behaviors always suffices when one of them
+is correct. What about a longer dialogue? Test
+where the bottleneck moves to generating a
+better set of alternatives. This is a problem
+about training with scarce feedback. No fresh
+inputs or replies are available in deployment.
+
+* Fit on earlier sources only. Reuse the
+  verified early student in `d28pa`. On excluded
+  training sources generate forward proposals
+  from shown examples at 2k, 10k and 50k.
+  Allow up to 64 proposals, as in the retry
+  experiment. Check first programs against
+  ordinary search. Collapse predictions on
+  unlabelled practice inputs, rejecting any
+  failures to run on that panel. No earlier
+  verdict or restriction to errors. Grade
+  independently. Answer questions only after
+  producing the proposals.
+* At budgets of one, two and three yes/no
+  replies, choose a decision tree of tests
+  of equality to a predicted output on one
+  input. Prefer a tree distinguishing the
+  earliest behavior, then the second, and so
+  on, breaking all ties in search order at
+  each leaf. More precisely, maximize the
+  binary vector of behaviors that would be
+  identified if correct, in lexicographic
+  order. Enumerate allowed splits recursively,
+  sharing identical subproblems. At zero
+  depth return the first remaining program.
+  Compare the tree to exhaustive enumeration
+  on small menus. It should cover at least
+  the first b+1 behaviors with b replies,
+  since a test separating the top two
+  always exists. Any binary tree can select
+  at most 2^b behaviors, though it can skip
+  an early behavior for a later one.
+* Compare a chain verifying whole candidates
+  in order, always separating the leading
+  two survivors on the first difference,
+  or balancing each split. Compare asking
+  for a full value on the first separating
+  input. Report what the best available
+  program could achieve. Include tasks with
+  no viable candidate. Give conditional
+  recovery among initial errors and paired
+  95% intervals by generating program.
+* At 10k expect two bits to recover at least
+  90% of available repairs after execution
+  checks. Require a further 0.25 points and
+  a positive lower bound over the chain
+  and over greedy separation to prefer
+  planning. Look for 0.50 points of menu
+  coverage from increasing search after
+  asking two questions. Compare the same
+  effects at shorter and longer budgets.
+  No communication or timing comparison to
+  deployments, no tune, dev or locked test.
+  Prefix `d28pp`. 2026-12-30 Pacific.
