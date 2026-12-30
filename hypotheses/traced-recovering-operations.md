@@ -1149,3 +1149,257 @@ a previous computation?**
   budget. The score is still pending. No new
   timing, dev or locked test. Prefix `d28ly`.
   2026-12-30 Pacific.
+
+## Fresh practice with rebuilt operations solves the most
+
+![Solves and costs after the change](../reports/learning-value-20261221/practicing-again-after-losing-operations.png)
+
+**Keep the operations. With enough time,
+practice again.** Learning to replace missing
+calls and using them in fresh practice solved
+**65.20%**. A full restart solved **60.29%**.
+From the change through grading, rebuilding
+then practicing saved 16.56% CPU and 5.62%
+elapsed. Both clocks fit in every repeat.
+Keeping the old solutions instead cost much
+less and solved 63.41%.
+
+| Practice | Deployment | Solved | 4+ solved | Wrong | 4+ wrong | CPU seconds | Elapsed seconds |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Restart at 100k | 100k | 60.29% | 41.22% | 16.41% | 19.76% | 272.51 | 40.08 |
+| Restart at 25k | 200k | 60.12% | 42.42% | 17.88% | 21.47% | 246.54 | 36.83 |
+| Rebuild and restart at 25k | 200k | 65.20% | 46.77% | 16.32% | 21.16% | 227.39 | 37.83 |
+| Rebuild and reuse solutions | 200k | 63.41% | 44.69% | 17.08% | 21.89% | 146.93 | 25.99 |
+
+* The rebuilt menu with fresh practice beat
+  ordinary 100k on each change. It gained
+  4.90 points [+4.21, +5.62] by source
+  and [+3.11, +7.50] by machine. At 4+
+  the gains were 5.55 points [+4.34, +6.79]
+  and [+3.18, +8.73]. Wrong changed by
+  −0.09 points overall.
+* At matching 25k practice and 200k deployment,
+  restoring calls gained 5.07 points
+  [+4.40, +5.76] and [+2.97, +8.43], with
+  1.57 points fewer wrong. CPU fell 7.77%
+  but elapsed rose 2.71%. The gain here
+  is at matched attempt limits. This misses
+  the shorter restart's time budget.
+* The strongest result came from a registered
+  control. Which calls to rebuild was chosen
+  from the old solutions. With their original
+  search charged in full, rebuilding and
+  restarting costs **33.56% more CPU and
+  42.29% more elapsed** than ordinary 100k.
+  It could cover 11.73% of that earlier
+  search on both clocks. Test whether the
+  old practice is needed at all.
+
+### Reusing solutions is cheaper and less reliable
+
+| Reuse relative to | Solve difference in points | 95% by source | 95% by machine | 95% varying both |
+|---|---:|---:|---:|---:|
+| Restart at 100k | +3.12 | [+2.35, +3.91] | [−0.19, +6.69] | [−0.27, +6.85] |
+| Restart at 25k | +3.29 | [+2.52, +4.06] | [−0.13, +7.58] | [−0.30, +7.68] |
+| Rebuild and restart at 25k | −1.79 | [−2.35, −1.22] | [−3.43, −0.28] | [−3.58, −0.13] |
+
+The prediction for reusing old solutions
+failed. The mean gains versus both ordinary
+restarts were positive and the overall wrong
+rate stayed within the margin. But varying
+the changes of machine puts zero inside
+both intervals. At 4+ the gain versus 100k
+was 3.46 points [+2.19, +4.80] by source,
+[−0.80, +7.89] by machine, with 2.13 points
+more wrong. Against fresh practice with the
+same replacements, reuse lost 1.79 points
+overall and 2.08 at 4+, while saving 35.38%
+CPU and 31.29% elapsed.
+
+![Gains on new compositions after all losses](../reports/learning-value-20261221/can-reuse-help-with-new-compositions.png)
+
+| Reuse relative to | Wins | Losses | New among wins | Rebuilt call among wins | New wins less all losses in points | 95% varying both |
+|---|---:|---:|---:|---:|---:|---:|
+| Restart at 100k | 6.73% | 3.61% | 79.37% | 85.77% | +1.73 | [−0.99, +4.46] |
+| Restart at 25k | 7.08% | 3.79% | 77.52% | 89.56% | +1.70 | [−1.16, +4.95] |
+| Rebuild and restart at 25k | 1.80% | 3.59% | 85.14% | 61.71% | −2.05 | [−3.80, −0.47] |
+
+Most additional solves used unfamiliar
+combinations. Even after subtracting all
+losses the mean difference versus a plain
+restart stays positive. **The interval still
+includes a loss.** Against 100k, 72.38% of
+the wins used a rebuilt call directly and
+66.71% both had a new tree and used a
+rebuilt call somewhere. Usage alone cannot
+establish that the call was necessary.
+
+Expanded the learned functions, kept restored
+calls under the names of the operations they
+replace and checked each tree independently.
+A new tree occurred nowhere in a successful
+earlier practice solution, even as a subtree.
+Matching keeps operand order and repeated
+inputs while allowing different input names.
+Different trees can express the same function.
+The first two intervals vary one dimension
+holding the other fixed. The last resamples
+machines and sources independently in each
+paired draw. Machine intervals reflect the
+particular changes sampled here.
+
+### What the cheaper reuse strategy can pay for
+
+Reuse saved 46.08% CPU and 35.15% elapsed
+against the full restart. Against 25k it
+saved 40.40% and 29.43%. The savings cover a substantial part of the
+old search as well. Versus restarting at
+100k they cover 91.94% of its CPU and
+73.38% of its elapsed time. Versus 25k they
+cover 72.93% and 56.45%. For example, split
+the original search equally across independent
+changes. The cost per change becomes 215.22
+CPU seconds and 35.59 elapsed. That saves
+12.70% and 3.36% against the 25k restart.
+Both clocks fit in every paired repeat.
+This is arithmetic on the measured costs.
+
+**For a single use starting from zero, the
+full comparison fails.** Charge the entire
+old search to one migration and the cost
+rises to 283.52 CPU seconds and 45.19 elapsed.
+That exceeds 100k practice by 4.04% and
+12.76%, and 25k by 15.00% and 22.71%.
+Rebuilding calls before short practice also
+uses the history to choose what to teach.
+
+### Checks and limits
+
+* Fresh random changes remove 20.59% of the
+  actions. The interpreter stays the same.
+  The old machine supplies examples of
+  missing calls. Each candidate must be
+  expressed in surviving operations.
+  The tests do not prove equivalence.
+  The original practice used equal prices,
+  forward search and 100k attempts per
+  request. The learner fits conditional
+  prices by PCG and invents up to 96 functions.
+  The folds exclude entire training sources.
+  No tuning, dev or locked test here.
+* Timed fresh processes through grading.
+  For each order sum folds and average over
+  changes, then take medians. Charge storing
+  the archive, obtaining demonstrations,
+  proposing and checking repairs, learning,
+  search and grading. Rotated order under
+  the same core limits. Some other work ran
+  on separate cores. No independent replay
+  in the timed costs. Verified the archives,
+  implementations, grades, fitted parameters
+  and repeated decisions.
+* The original short restart fit inherited
+  a stale 100k practice label from
+  `d28llentry.py`. Its command, search
+  configuration and hashes of the lessons
+  used in fitting establish 25k. Verified
+  every limit through deployment, recorded
+  the correction separately and preserved the
+  raw metadata.
+* Registrations `6e5af383` and `a9373f40`.
+  Under `checkpoints/learning-value-20261221/`
+  see `d28lr-bills.json`, `d28lr-caps.json`,
+  `d28lr-results.json`, `d28ly-results.json`,
+  `d28lr.log`, `d28lr-cells.log`, `d28ly.log`,
+  `launch/d28lrgrid.py`, `launch/d28lrentry.py`,
+  `launch/d28lrcaps.py`, `launch/d28lygrid.py`,
+  `launch/d28llentry.py`, `launch/d28lofit.py`
+  and `launch/d28lqfit.py`. 2026-12-30 Pacific.
+
+## Before checking new compositions after fresh practice
+
+The short restart on the repaired menu had
+the best mean. This suggests retaining callable
+operations and **learning how to use them
+again**. The head-to-head solve rates are known.
+This follow-up on the same decisions is
+exploratory.
+
+* Apply the same conservative comparison
+  as `d28ly` to the restart after rebuilding
+  calls. Compare to both plain restarts and
+  reusing solutions. Additionally discount
+  wins familiar from the new 25k practice.
+  Credit a win only if the tree is new against
+  **both** histories. Debit every loss.
+  Use the same paired resampling of changes
+  and sources together. Report what share
+  of the wins calls a rebuilt operation.
+* Predict positive lower bounds against
+  both plain restarts on the stricter test.
+  Otherwise describe the fraction of wins
+  with unfamiliar trees only. Verify the
+  previous analysis as a check. Frozen
+  decisions, no new search, dev or locked
+  test. Prefix `d28ma`. 2026-12-30 Pacific.
+
+## Before learning a small set of tests by rehearsal
+
+Could an agent choose which examples to
+remember by **trying to relearn a skill
+while it still has it**? A mistake now might
+be the same one a different learner would
+make later. Keeping an extra example that
+exposes it costs very little space.
+
+* Use the operations selected from the old
+  policies for `d28lw`. Before any change,
+  hide just the operation being taught. Give
+  the [public learner](../experiments/traced_fragments/migrate.py)
+  a small random lesson of up to four
+  successful examples, the full panel to
+  check against and a 100k allowance. Keep
+  only those examples it asked to see,
+  including the initial ones. Constants
+  receive their empty input. The search menu
+  omits the operation under study. Surviving
+  calls may still share lower-level code.
+* Keep a bit per input to identify valid tests
+  and a single digest of all their answers.
+  This permits rejecting a reconstruction on
+  the original tests even if the agent forgot
+  the right answers. The digest cannot provide
+  a correction. Try both accepting the first
+  fit on the retained examples and requiring
+  that final check. Report agreement on fresh
+  inputs separately. Ignore undefined cases
+  for acceptance as before.
+* For each earlier policy, use the loss rule
+  from `d28lr` at fresh seeds 384029, 194293,
+  907811, 477077, 193931 and 584041. Relearn
+  on the surviving menu. First show the initial
+  examples. Use the remaining ones for
+  counterexamples. Compare keeping everything,
+  only the initial examples, random additions
+  with exactly as much space in examples as
+  rehearsal for **each** operation, and showing
+  the entire rehearsed lesson up front. Try
+  a fixed random lesson twice the initial size.
+  Keep missing calls and initial choices paired.
+  No access to new requests when selecting
+  examples. Charge rehearsal separately.
+* Average recovery of missing calls over
+  changes and folds. Check what fraction of
+  earlier solutions with a missing call can
+  run successfully on all their shown pairs.
+  Predict rehearsal beats size-matched random
+  additions by at least three points on this
+  measure, comes within two points of the full
+  tests and uses at most 25% of their compressed
+  space. Report paired 95% intervals by machine,
+  fresh successes, extra acceptances and
+  collection cost. If it passes, test this
+  smaller memory on new problems and compare
+  with retaining the alternative implementations
+  found during rehearsal. No dev or locked test.
+  Prefix `d28lz`. 2026-12-30 Pacific.

@@ -147,7 +147,7 @@ dev for a frozen comparison. The locked test remains closed.
 
 | Direction | Next experiment | Key control |
 |---|---|---|
-| Solve more at a fixed cost | [Spend the savings after a change](../hypotheses/traced-recovering-operations.md#before-spending-the-savings-on-new-tasks) on new requests. | Fresh practice at 100k and 25k. Repeat 25k with the same recovered operations. |
+| Solve more at a fixed cost | [Restore a working policy without the history](../hypotheses/traced-recovering-operations.md#before-discarding-the-practice-archive) using self-generated tests and prices. | Dropping unusable calls, relearning from the full archive and starting over. |
 | Learn from less supervision | [Solve from operation counts across batches](../hypotheses/traced-learning-from-pooled-calls.md#before-solving-from-the-group-means). Group similar requests, then treat the group as a single lesson. | Random groups, global frequencies and separate counts for each program. |
 | Decide what to observe | Choose whether to ask about a [missing input connection](GUIDE.md#choose-a-lesson-from-current-knowledge) based on how often the learner will call the function. | Withhold later requests when making the decision. |
 | Make learned programs cheaper | [Learn which arguments make a call fail](../hypotheses/traced-learning-domains.md#before-asking-which-arguments-prevent-a-successful-call) before running that call on new data. | Change one argument of a successful call. Compare to random partners and measure missed solutions. |
@@ -247,6 +247,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Learning from final answers alone](../hypotheses/traced-recovering-operations.md#final-answers-taught-substitutions-useful-inside-other-programs) repaired 51.58% of damaged programs. Reuse beyond demonstrations gained 0.88 points [+0.43, +1.33].
 * [Teaching a counterexample](../hypotheses/traced-recovering-operations.md#teaching-a-counterexample-helped-more-than-prioritizing-repairs) increased recovery on new changes from 75.53% to 82.07%. Equal shares were competitive under a tight cap.
 * [Keeping repairs callable](../hypotheses/traced-recovering-operations.md#the-most-useful-repairs-remain-callable) raised solves from 63.41% after a fresh start to 66.76%, saving 64.45% CPU and 52.10% elapsed after the change. With earlier search charged the savings were 10.20% and 1.08%.
+* [Practicing again after repair](../hypotheses/traced-recovering-operations.md#fresh-practice-with-rebuilt-operations-solves-the-most) reached 65.20% versus 60.29% starting over on fresh changes, saving 16.56% CPU and 5.62% elapsed after the change. Reusing solutions cost less and solved 63.41%. The full prior search exceeds the budget.
 * The [public transfer learner](GUIDE.md#keep-learned-calls-when-operations-disappear) recovered identical policies.
 
 </details>
