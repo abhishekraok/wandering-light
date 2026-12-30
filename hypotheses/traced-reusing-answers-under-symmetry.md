@@ -93,3 +93,90 @@ ordinary exact memoization.
   queries, lookups and decoding. No new synthesis
   grades, tune, dev or locked test. Seed 894205,
   prefix `d28jl`. 2026-12-29 Pacific.
+
+## Translation saves calls but misses exceptions
+
+![Savings by domain](../reports/learning-value-20261221/translating-cached-answers.png)
+
+**Skip timing this version.** On later stack
+procedures the potential saving rose from
+4.65% to 12.36% on unseen symbols, after
+removing all credit for procedures with errors.
+But a rare exception is easy to miss during
+discovery. Even on this panel, 0.073% of later
+stack requests got the wrong answer. All the
+observed errors came from assuming the answer
+would stay unchanged.
+
+* On later stack 16.00% of procedures passed
+  discovery. Unseen requests saved 12.88%
+  of calls before removing errors. On hits,
+  38.40% of answers had never been returned
+  earlier in the stream. Exact memoization
+  saved 0.00%. Discovery alone cost 75.95%
+  extra calls over answering its queries directly.
+  The original teacher refused 8.14% of unseen
+  requests and the cache agreed on those.
+* Over the full alphabet the error rate was
+  0.036% on later stack, plus 0.002% where a
+  teacher refusal became an answer. The procedure
+  uses a count of the literal 1. The learner
+  found an apparent dependence on multiplicities
+  that omitted the value being counted. On
+  earlier Python text, 0.009% got a different
+  answer. A case-insensitive palindrome test
+  treats `W5w` as a palindrome. Distinct
+  symbols at either end need not be equivalent
+  in the representative string. Both failures
+  survive restricting the cache to unchanged
+  answers. Position alone made neither mistake.
+* At length 64, returned values agreed but
+  0.18% of earlier stack requests got an
+  answer where the teacher refused. The later
+  stack teacher refused 37.98%. Call savings
+  there fell to 5.74%. The bounded interface
+  does not distinguish why a request failed.
+  The later Python panels are narrow. They
+  showed no incremental gain from translation.
+* Registration `c16ee696`. See
+  `d28jl-frozen.json`, `d28jl-results.json`,
+  `launch/d28jlorbit.py`, `launch/d28jltoy.py`,
+  `d28jltoy.log`, `launch/d28jlgrid.py` and
+  `d28jl.log` in
+  `checkpoints/learning-value-20261221/`.
+  2026-12-29 Pacific.
+
+## Before restricting what can be reused
+
+A cacheable answer can be **a function of
+length** or **an instruction to copy particular
+symbols**. Drop every other rule. This is a
+response to the observed errors. The new
+question is whether the restriction transfers
+across requests, including cases chosen to
+expose dependence on particular values.
+
+* Keep the same teacher collections and
+  encodings. Vary the discovery palette and
+  requests using seed 145396. Accept an unchanged
+  answer only for the distinct-names-by-position
+  encoding. Drop exact sorting. Fit a separate
+  length-only control. Compare with all the
+  original options on the same data. Freeze
+  choices before querying the test streams.
+* Check disjoint and mixed symbols through
+  length 32, then every symbol alone and every
+  ordered pair including duplicates. Add an
+  independent stream with a different mixture
+  of lengths, repeated patterns and near misses.
+  Keep length 64 separate. Test on all teachers.
+* Require at least 10% calls saved on later
+  stack unseen symbols, at least five points
+  over length alone and **no** disagreement
+  including refusals across domains through
+  length 32. Then time a repeated service
+  using the bounded teacher and a cold cache
+  including discovery, against direct batched
+  calls. Otherwise analyze the failures first.
+  Prefix `d28jm`. No synthesis grades.
+  2026-12-29 Pacific.

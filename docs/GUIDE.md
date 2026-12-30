@@ -2160,6 +2160,7 @@ for a historical replay.
 | [Learning successive conditions](../hypotheses/traced-learning-action-conditions.md#four-steps-help-a-little-and-too-many-hurt) | `d28ji-results.json` | `d28jifit.py` |
 | [Testing with arbitrary names](../hypotheses/traced-learning-when-values-are-names.md#renaming-elements-helps-on-a-narrow-set-of-mistakes) | `d28jj-results.json` | `d28jjexpanded.py`, `d28jjreference.py`, `d28jjpaired.py` |
 | [Searching on named elements](../hypotheses/traced-learning-when-values-are-names.md#changing-the-examples-costs-more-answers-than-it-adds) | `d28jk-results.json` | `d28jkentry.py`, `d28jkgrid.py`, `d28jkscore.py` |
+| [Translate an answer from a representative input](../hypotheses/traced-reusing-answers-under-symmetry.md#translation-saves-calls-but-misses-exceptions) | `d28jl-frozen.json`, `d28jl-results.json` | `d28jlorbit.py`, `d28jlgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
