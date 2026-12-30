@@ -231,3 +231,116 @@ the planner has never seen.
   If cheap checks work, test a change outside
   this vocabulary. No dev or locked test.
   Prefix `d28mo`. 2026-12-30 Pacific.
+
+## Learned challenges expose unfamiliar operations on this panel
+
+![Challenging the first identification on stack programs](../reports/learning-value-20261221/testing-unfamiliar-operations.png)
+
+**The first identification accepted 27.40% of
+new behaviors as familiar. One extra learned
+test cut that to 1.37%, two to 0.00%.** All
+methods recognized 100% of familiar behaviors.
+The full panel also separated the groups. The
+best simple rule was close. Both comparisons
+apply to the particular programs tested.
+
+| Choice after identification | False acceptance with one extra | With two extra | Calls with one | With two |
+|---|---:|---:|---:|---:|
+| Stop immediately | 27.40% | 27.40% | 1.55% | 1.55% |
+| Small inputs | 17.81% | 9.59% | 2.40% | 3.23% |
+| Random order | 9.46% | 5.52% | 2.40% | 3.21% |
+| Most distinct results | 6.85% | 1.37% | 2.40% | 3.20% |
+| Simulate changes and expose them | 1.37% | 0.00% | 2.40% | 3.19% |
+| Full panel | 0.00% | 0.00% | 100.00% | 100.00% |
+
+* Calls are relative to exhaustive queries
+  over all offers. With two learned challenges,
+  familiar operations took 3.30% of exhaustive
+  calls and unfamiliar operations 2.46%.
+  Each wrong match by the original tree also
+  disagreed on the disjoint fresh inputs.
+  Across distinct signatures and response
+  vectors, 23.17% of offers were new.
+* **Planning is expensive.** The original
+  table took 0.35 s CPU and 0.37 s elapsed.
+  Generating alternatives and choosing queries
+  took 42.34 s CPU and 44.54 s elapsed, using
+  about 124 times as many additional old calls
+  as the original table. The calls saved on
+  a single cheap new machine cannot pay that.
+  Pick diverse responses there.
+* The planner never saw which inventions were
+  being offered. Composing old calls might
+  still produce the exact same behavior as a
+  later invention. This test gives no guarantee
+  on a change outside those compositions or
+  inputs. Replayed the requests against complete
+  tables and checked every surviving hypothesis.
+  Registration `8217cab0`. See
+  `checkpoints/learning-value-20261221/` for
+  `d28mo-results.json`, `d28mo.log`,
+  `launch/d28mogrid.py`, `launch/d28mochoose.py`,
+  `launch/d28miidentify.py` and
+  `launch/d28lqcheck.py`. No dev or locked test.
+  2026-12-30 Pacific.
+
+## Before learning challenges entirely from old observations
+
+**Can we plan the tests after losing the old
+machine?** A learner with a record of the
+answers it got knows what some compositions
+will do. For instance, if a function returns
+an input from the recorded panel, it knows
+the response of every compatible function
+to that input. Elsewhere it can leave a blank.
+
+* With the same tree and panels, compose the
+  old response tables one step at a time
+  as above. Use a partial composition only
+  at a leaf reached by recorded responses.
+  Count a challenge as exposing the alternative
+  only if its response is known and different.
+  Follow the same greedy choice, tie rule
+  and diverse fallback. No extra old calls.
+  Check coverage against the original learner,
+  measuring whether it had generated the
+  entire panel vector of each new operation
+  that passed identification. Repeat the old
+  planning separately to measure this.
+* Use one and two challenges. Compare the same
+  controls as above. Check selections against
+  full observations. Report both clocks for
+  planning in isolation. Prefer the table if
+  it gets within two points of full simulation
+  on false acceptance with two challenges,
+  saves 80% of planning CPU and retains every
+  known match. The stack cases were already
+  examined.
+* Test transfer of the rule on [typed Python
+  functions](traced-discovering-signatures.md#python-exposes-more-working-inputs-than-declarations).
+  Use the declared input signature. Try the
+  original functions and contiguous compositions
+  of at least two calls from solved requests on
+  both discovery streams at 1024. Use distinct
+  sequences, then distinct observed behaviors
+  as above. Include input types offered by the
+  old menu. Combine the original sample inputs
+  with alternate entries of the independent
+  Python panel starting at the first position.
+  Keep the rest for grading. Booleans have no
+  additional values. Preserve observed output
+  types and handle invalid calls explicitly.
+  Cap intermediate allocation and skip unsafe
+  trials before computing rates.
+* Expect at least a 50% reduction in wrong
+  acceptance on Python too, at less than
+  exhaustive calls, with no lost familiar
+  behavior. Credit learned challenges only
+  for 20% fewer errors than the best simple
+  rule with the same allowance. Report the
+  floor from the full query panel. Keep
+  recognition and correct binding separate
+  if old functions coincide on that panel.
+  No dev or locked test. Prefix `d28mq`
+  for stack, `d28mr` for Python.
+  2026-12-30 Pacific.

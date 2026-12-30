@@ -2644,6 +2644,7 @@ for a historical replay.
 | [Near matches and mistakes](../hypotheses/traced-agreement-across-searches.md#near-matches-predict-mistakes-on-new-problems) | `d28ml-cells.json`, `d28ml-results.json` | `d28mlcreate.py`, `d28mlentry.py`, `d28mlgrid.py`, `d28mlscore.py` |
 | [Reviewing the riskiest answers](../hypotheses/traced-agreement-across-searches.md#selecting-likely-errors-buys-expensive-reviews) | `d28mm-results.json` | `d28mmchecked.py`, `d28mlscore.py`, `d28ffgrid.py` |
 | [Discarding doubtful practice answers](../hypotheses/traced-agreement-across-searches.md#cleaner-practice-lessons-lose-useful-experience) | `d28mn-ungraded.json`, `d28mn-results.json` | `d28mnteach.py`, `d28mngrid.py`, `d28mncell.sh`, `d28mlcreate.py`, `d28mlentry.py` |
+| [Challenging the identification](../hypotheses/traced-identifying-a-changed-machine.md#learned-challenges-expose-unfamiliar-operations-on-this-panel) | `d28mo-results.json` | `d28mogrid.py`, `d28mochoose.py`, `d28miidentify.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
