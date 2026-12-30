@@ -211,3 +211,51 @@ subsequent demands, the estimate falls to
   `launch/d28kpprime.py`, `launch/d28kpentry.py`,
   `launch/d28kpcell.sh`, `d28kpbuild.log`
   and `d28kp.log`. 2026-12-29 Pacific.
+
+## Before using conflicts where an argument cannot be added later
+
+Revisit the first observation on the typed discovery
+stream. Every call acts item by item. There is no
+second operand to restore a lost distinction. If
+two equal values still need different answers, the
+whole subtree is useless. This is also an important
+control for [delays based on remembered mismatches](learning-when-a-call-cannot-finish.md).
+A remembered call may help by avoiding destinations
+a cheap structural test can already recognize.
+
+* Repeat the typed prefix experiment at 256 calls,
+  order zero on the original target stream. Use
+  ordinary learned action prices, forward and with
+  learned inverses. Keep the initial 12.5% of requests
+  identical to locate the value of each change on
+  later searches. Use final grading equality on the
+  desired items. Detect collisions of current items
+  only for exact integers, booleans, strings and
+  bytes. Avoid inferring indistinguishability from
+  the relaxed keys for other types.
+* On the first encounter with each state, omit its
+  descendants if it has collapsed a required pair.
+  Test this alone, remembered delays alone, and both.
+  Also use earlier executions to predict a collapse
+  **before** running the call. Skip if both old
+  responses to a conflicting pair are known and
+  equal. Use the same frozen observations as the
+  delay method. Check every skipped call separately
+  with the original executor, keeping audit calls
+  outside the search and invisible to learning.
+  Check at least one signed zero, a repeated input
+  with equal and unequal goals, and the unfiltered
+  programs and execution limits. Regrade every
+  submitted program. No time claim yet.
+* Predict that omitting descendants helps over the
+  ordinary queue and that prior evidence still buys
+  more solutions after that check. For timing require
+  at least +0.50 solve points with a positive paired
+  lower 95% bound by input root over the ordinary
+  learner and a positive change on 4+. Before
+  crediting learned evidence require at least +0.50
+  with positive lower bound over the structural
+  check alone. Prefer the simpler rule in a tie.
+  No stack, dev or test. Evidence under
+  `checkpoints/learning-value-20261221/`,
+  prefix `d28qn`. 2026-12-30 Pacific.
