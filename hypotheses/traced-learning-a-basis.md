@@ -1196,3 +1196,70 @@ without a correction for selection.
   lower bound and positive 4+ change to
   advance to training tune. No dev or test.
   Prefix `d28rz`. 2026-12-30 Pacific.
+
+## Penalty 32 passes the short comparison on excluded sources
+
+![Whole job including the fit](../reports/learning-value-20261221/paying-for-the-constant-penalty.png)
+
+**Check on training tune.** The public
+`--reg 32` command matched the screen. At
+the same 10k limit it solved 72.67% against
+72.04% for penalty 16, with 15.44% wrong
+against 16.07%. CPU fell 0.90% and elapsed
+fell 0.74% including practice, fitting,
+deployment and grading. This is a narrow
+margin but both clocks favored the change
+in every rotation. The practice and stopping
+model were identical. Proposals can change
+the actual stopping decisions.
+
+* At 10k the gain was 0.63 points [0.05, 1.25]
+  and 0.70 [−0.44, 1.94] at 4+. Wrong fell
+  0.63 [0.10, 1.21]. The cheaper ordinary
+  9k fit both clocks in every rotation and
+  solved 71.94%, a difference of 0.73 points
+  [0.15, 1.34]. Source-paired 95% intervals
+  on the same requests as the screen.
+* Relative to ordinary 10k, 0.68% went from
+  no submission to correct and 0.29% in
+  reverse. Another 0.63% went from wrong
+  to correct and 0.39% in reverse. Total
+  submission rates tied. Giving penalty 32
+  more credit for generalization needs
+  evidence on another split.
+* Confirmed exclusion, recovered both sets of
+  prices, matched proposals and charges to the
+  screen, selected limits by time and regraded
+  practice and deployment. No tune, dev or
+  locked test. Registration `7dc16c68`. See
+  `d28rz-frozen.json`, `d28rz-results.json`,
+  `d28rz-every.json`, `launch/d28rzgrid.py`,
+  `launch/d28rzscore.py`, `launch/d28rzsens.py`
+  and `launch/plot-paying-for-the-constant-penalty.py`.
+  2026-12-30 Pacific.
+
+## Before checking the constant penalty on training tune
+
+* Use the public learner at 20k practice
+  on all mining sources, keeping every
+  other choice fixed. Compare `--reg 32` at
+  10k to ordinary 9k, 10k, 10.5k, 11k and
+  12.5k on their disjoint training tune.
+  Extend below by 1k to 5k then halve or
+  above to 15k then double as needed. Use
+  the same practice within each rotation,
+  paying for it and the complete fit and
+  search with verification. Fresh processes,
+  warm builds, reversed and rotated order.
+  Check every fitted price and repeated
+  answer. Choose an affordable limit and the
+  first ordinary limit covering both median
+  clocks before regrading.
+* Predict that the gain shrinks with more
+  sources to learn from. Require 0.50 points
+  over the covering control with positive
+  4+ change, and no loss at the same limit,
+  to test on reused dev. Report 95% intervals
+  by source and the 10.5k sensitivity. No
+  locked test. Prefix `d28sa` in the same
+  directory. 2026-12-30 Pacific.
