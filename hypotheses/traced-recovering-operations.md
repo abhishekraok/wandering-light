@@ -1102,3 +1102,50 @@ knowing which calls will disappear.
   Register before seeing the `d28lr` score.
   No dev or locked test. Prefix `d28lw`.
   2026-12-30 Pacific.
+
+## Before separating reuse from new compositions
+
+A gain after a change might be entirely
+due to remembering how to solve familiar
+problems. **Does it persist if we give
+no credit for any gain that looks like
+a previous computation?**
+
+* Use only the frozen `d28lr` decisions
+  and the verified practice histories.
+  Expand the functions learned for each
+  solver while keeping a recovered base
+  operation under its original name. Check
+  every complete path. Ignore input numbering
+  while preserving repeated uses of the same
+  input and operand order. Call a pattern
+  familiar if it occurs anywhere as a subtree
+  of any earlier solution in the original
+  practice fold. This includes proper parts.
+  Equivalent programs can have different trees.
+* For every comparison, credit an additional
+  solve only if the new answer is unfamiliar.
+  Still debit **all** solves lost, including
+  losses on familiar programs. Keep the
+  denominator and pairing fixed. Compare
+  to each restart, including short practice
+  with the restored calls. Record which wins
+  call a recovered operation, either directly
+  or inside a learned function. A program
+  containing a call need not depend on it.
+* Predict a positive conservative difference
+  against the two restarts without repairs.
+  As a sensitivity check, resample machines
+  and generating sources independently in
+  the same draw. Require positive lower 95%
+  bounds for this claim. Otherwise keep
+  any conclusion about new compositions
+  descriptive. Report the same sensitivity
+  for the ordinary difference.
+* From the already recorded times, describe
+  when sharing the earlier investment across
+  independent copies of the machine covers
+  both clocks. The full charge exceeded the
+  budget. The score is still pending. No new
+  timing, dev or locked test. Prefix `d28ly`.
+  2026-12-30 Pacific.
