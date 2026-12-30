@@ -456,3 +456,97 @@ clear at 10k, +0.68 [0.00, 1.40].
   before timing. Charge all practice and fitting
   costs against longer ordinary search. No dev
   or locked test. Prefix `d28qx`. 2026-12-30 Pacific.
+
+## Brief searches on every problem keep most of the improvement
+
+![Reducing the cost of measuring competition](../reports/learning-value-20261221/brief-practice-observations.png)
+
+**Time the shortest prefix using final calls.**
+At 10k deployment attempts the 64 prefix gained
+0.93 points [0.29, 1.60] overall and 2.11
+[0.86, 3.40] at 4+. At 50k the estimates were
++0.24 [−0.39, +0.87] and +1.40 [0.28, 2.58].
+At 10k, wrong answers stayed at 16.07%, attempts
+fell 2.68% and VM calls fell 2.30%. At 50k, wrong
+answers rose from 17.78% to 17.88%, attempts fell
+4.47% and VM calls fell 4.30%. Extra fitting and
+observations are still unpaid.
+
+| Observe | Work | 10k | 4+ | 50k | 4+ |
+|---|---:|---:|---:|---:|---:|
+| None | 0.00% | 72.04% | 53.51% | 75.11% | 59.41% |
+| Final, 64 | 3.40% | **72.97%** | **55.62%** | **75.35%** | **60.81%** |
+| Final, 256 | 10.59% | 73.11% | 55.76% | 75.40% | 60.67% |
+| Final, 1024 | 32.34% | 72.92% | 55.34% | 75.45% | 60.67% |
+| Final, 4096 | 100.00% | 73.02% | 55.48% | 75.35% | 60.53% |
+| Tree, 64 | 3.40% | 72.77% | 55.20% | 75.16% | 60.67% |
+| Tree, 256 | 10.59% | 72.72% | 55.34% | 75.16% | 60.53% |
+| Tree, 1024 | 32.34% | 72.72% | 55.20% | 75.21% | 60.53% |
+| Tree, 4096 | 100.00% | 72.77% | 55.06% | 75.55% | 60.96% |
+| Sample, final | 6.01% | 72.53% | 54.07% | 75.16% | 59.27% |
+| Sample, tree | 6.01% | 72.38% | 53.93% | 75.11% | 59.13% |
+| Sample, intercept | 6.01% | 72.53% | 53.93% | 75.35% | 59.69% |
+
+* Work measures attempts relative to observing the
+  same problems up to 4096, averaged over splits.
+  On practice, cosine similarity of the rounded
+  final-call price changes with 4096 was 87.51%,
+  91.87% and 96.78% for prefixes of 64, 256 and
+  1024. Sampling 1.5625%, 6.25% or 25% at 4096
+  gave 24.89%, 43.65% and 72.48% for 1.17%,
+  6.01% and 25.27% of the work. For trees the
+  similarities were 86.22%, 90.44%, 95.94% and
+  26.54%, 49.32%, 77.86% respectively.
+* On excluded problems the shortest final-call
+  update had 86.69% similarity with the longest
+  one, versus 48.30% for the 6.25% sample.
+  Sampling concentrates work on fewer problems
+  and misses distinctions relevant to the prices.
+  The 256 prediction passed. The sample alone
+  missed the advance rule. No new labels.
+* The first replay compared Python tuples with
+  stored lists. After normalizing, all cutoff
+  programs and charges matched. The first cosine
+  calculation for excluded problems used the tree
+  norm for a final-call reference. The correction
+  reproduced every other statistic and checked
+  the reference against itself. Use
+  `d28qx-verified-results.json`. Registered in
+  `b2dac1b6`. See `d28qx-practice.json`,
+  `d28qx-frozen.json`, `launch/d28qxfirst.py`,
+  `launch/d28qxfix.py`, `launch/d28qxfit.py`,
+  `launch/d28qxgrid.py`, `launch/d28qxscore.py`,
+  `launch/d28qxcorrect.py` and
+  `launch/plot-brief-practice-observations.py`.
+  2026-12-30 Pacific.
+
+## Before charging for brief observations
+
+* Repeat 20k practice with selective verification
+  and the combined solver at 10k on the same
+  excluded training sources. Compare unchanged
+  prices with a single update from the first
+  64 attempted calls per practice request,
+  stopping at a visible solution. Keep scale 1
+  and count final calls. Check learned functions,
+  prices, programs and charges against the screen.
+* Expect shorter deployment to recover some of
+  the extra fit cost. Include practice, fitting
+  with observations, search and grading. Share
+  practice, warm compiled code on both sides,
+  rotate separate processes as before and use
+  medians of totals over folds. Compare both
+  CPU and elapsed. Starting at 10k give ordinary
+  search 11k, 12.5k, 15k, 20k, 25k, 30k, 40k,
+  50k then double until it covers both clocks.
+  If necessary decrement from 10k by 1k to 5k
+  then halve to find an affordable point. Choose
+  by time alone. Independently regrade.
+* Advance to training tune for at least +0.50
+  points overall with a positive paired lower
+  bound and positive 4+ change at the first
+  covering cost. If cost consumes the gain, use
+  these measurements to decide whether to reduce
+  the cost or to change what gets learned.
+  No dev or test. Prefix `d28qy`.
+  2026-12-30 Pacific.
