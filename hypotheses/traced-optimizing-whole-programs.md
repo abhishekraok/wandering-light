@@ -59,3 +59,53 @@ guarantee on other inputs.
   timing claim. No dev or locked test. Prefix
   `d28ir` under `checkpoints/learning-value-20261221/`
   in the main checkout. 2026-12-29 Pacific.
+
+## The extra freedom buys little and changes answers
+
+![Fuel and agreement after coordinated changes](../reports/learning-value-20261221/optimizing-across-calls.png)
+
+**Keep the original programs.** Choosing
+operations together saved 2.73% of fuel on
+the visible inputs, versus 1.05% with every
+intermediate value fixed. On the withheld
+training examples, the joint method saved
+2.00% after giving zero credit for failed
+replacements. Only 78.63% of the changed
+programs still worked on all those inputs.
+Even the version preserving every observed
+intermediate value broke previously working
+programs.
+
+| Requirement or objective | Changed | Still correct overall | Still correct among changes | Unseen fuel saved |
+|---|---:|---:|---:|---:|
+| Keep all intermediate values | 5.58% | 98.95% | 81.25% | 0.87% |
+| Allow one edit | 6.28% | 98.67% | 78.89% | 1.50% |
+| Choose together | 8.16% | 98.26% | 78.63% | 2.00% |
+| Minimize tokens | 6.84% | 98.33% | 75.51% | 1.97% |
+
+* In the joint version, changed intermediate
+  values contributed 1.14% of total unseen
+  fuel. Programs with no cheaper single edit
+  on visible examples saved only 0.37%. The
+  errors were wrong answers. No refusals.
+  The original programs had been selected
+  for passing all training checks. The optimizer
+  saw only their visible examples.
+* At each internal value, retained the
+  cheapest surviving expression under
+  the selected objective. Exhaustive comparison
+  was possible on 100% of the completed
+  graphs and agreed throughout. Completion
+  was 96.65%. The ordinary interpreter checked
+  every emitted program and its full charge.
+  A synthetic identity using two negations
+  became increment then decrement, which
+  required changing both calls in the control.
+* Registration `6f984977`. The first driver
+  stopped on an import before choosing anything.
+  The corrected one imports the archive reader
+  directly. See `d28ir-frozen.json`,
+  `d28ir-results.json`, `d28ir.log`,
+  `d28irfix.log`, `launch/d28irfix.py`,
+  `launch/d28irchoose.py` and
+  `launch/d28irreport.py`. 2026-12-29 Pacific.

@@ -2108,6 +2108,7 @@ for a historical replay.
 | [Check more examples only for unresolved choices](../hypotheses/traced-learning-shared-choices.md#more-examples-help-recovery-more-than-synthesis) | `d28in-bills.json`, `d28in-results.json` | `d28ingrid.py`, `d28inscore.py` |
 | [Which calls take time](../hypotheses/traced-specializing-execution.md#the-expensive-operations-change-after-practice) | `d28io-frozen.json`, `d28io-results.json` | `d28iogrid.py`, `d28iocreate.py` |
 | [Pay for expensive exploration during practice](../hypotheses/traced-learning-while-practising.md#both-combined-rules-retain-the-tune-score) | `d28ip-frozen.json`, `d28ip-results.json` | `d28ipgrid.py`, `d28ipread.py` |
+| [Retain final answers while changing implementations](../hypotheses/traced-optimizing-whole-programs.md#the-extra-freedom-buys-little-and-changes-answers) | `d28ir-frozen.json`, `d28ir-results.json` | `d28irfix.py`, `d28irchoose.py`, `d28irreport.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
