@@ -3115,6 +3115,7 @@ for a historical replay.
 | [Checking only priorities](../hypotheses/learning-which-solutions-to-verify.md#feedback-helps-decide-when-to-use-an-invention) | `d28sl-frozen.json`, `d28sl-results.json` | `d28slgrid.py`, `d28slscore.py` |
 | [Choosing influential grades](../hypotheses/learning-which-solutions-to-verify.md#finding-influential-mistakes-does-not-improve-solving) | `d28sm-results.json`, `d28sm-frozen.json` | `d28smcore.py`, `d28smgrid.py`, `d28smscore.py` |
 | [Pooling success counts by action](../hypotheses/learning-from-aggregate-feedback.md#overlapping-groups-teach-more-than-a-random-subset-of-grades) | `d28sn-feedback.json`, `d28sn-results.json` | `d28snteach.py`, `d28sncore.py`, `d28sngrid.py`, `d28snscore.py` |
+| [Compressing successful action totals](../hypotheses/learning-from-aggregate-feedback.md#compressed-individual-grades-narrow-the-gap) | `d28so-results.json`, `d28so-feedback.json`, `d28sp-results.json` | `d28socore.py`, `d28sogrid.py`, `d28soscore.py`, `d28spgrid.py`, `d28spscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

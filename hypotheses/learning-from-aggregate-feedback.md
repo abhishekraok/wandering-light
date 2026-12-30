@@ -198,3 +198,67 @@ lossless message for the same totals.
   95% lower bound before preferring the
   pooled lesson. No speed claim or new
   sources. Prefix `d28so`, 2026-12-30 Pacific.
+
+## Compressed individual grades narrow the gap
+
+![Compressed individual and pooled feedback](../reports/learning-value-20261221/how-much-feedback-fits.png)
+
+**At 100k, teaching with operation totals
+solved 75.55% vs 75.40% with individual
+grades in the same space.** The gap is
++0.15 points [−0.36, +0.65]. The rule
+passed both point estimate screens. The
+intervals do not support favoring it over
+compressed individual grades.
+
+* Average size was **49.97%** of a bit per
+  submission, ranging from 49.50% to 50.21%
+  across training complements. A uniform
+  range used 55.08%, using the predicted
+  frequencies without resolving known
+  labels used 52.95%, and resolving in the
+  original action order used 52.10%. All
+  these encodings recover the exact same
+  totals.
+* Compressing every individual label used
+  74.33%. Thus the message used 67.25%
+  of the compressed full cost on average.
+  With exactly those bits a prefix of the
+  rank of the individual labels determined
+  66.86% of them. Giving the rest the
+  remaining success rate worked better than
+  trusting them, at both search limits.
+* At 10k the comparison to that stronger
+  control was +0.26 [−0.28, +0.80] overall,
+  +0.37 [−0.66, +1.42] on 4+. At 100k
+  the latter gap was +0.37 [−0.65, +1.41].
+  Relative to trust, 100k gained 1.26
+  [0.00, +2.61] on 4+, retaining **64.29%**
+  of the gain from checking prices. Wrong
+  answers fell by 0.93 [0.29, 1.55] overall.
+* At 100k, shuffling the groups within length
+  reduced 4+ by 1.50 [0.38, 2.69]. This
+  control also used fewer bits. Resolving
+  certain labels and using the remaining
+  success fraction alone reached 60.11%
+  vs 61.24% on 4+. Some of the information
+  seems to come from mixed groups.
+* Same excluded training sources as before.
+  Average over draws before 95% intervals
+  paired by source. Verified decoding with
+  enumeration and checked all real messages,
+  known labels, weights and the earlier
+  decisions. The 100k run used the frozen
+  10k messages. No checks or runtime savings
+  established. Keep individual grades when
+  available. Registration `51331812`.
+  2026-12-30 Pacific.
+
+Under `checkpoints/learning-value-20261221/`
+see `d28so-feedback.json`, `d28so-frozen.json`,
+`d28so-results.json`, `d28sp-frozen.json`,
+`d28sp-results.json`, `d28sogrid.log`,
+`d28soscore.log`, `d28sp.log`, `d28spscore.log`
+and under `launch/` see `d28socore.py`,
+`d28soteach.py`, `d28sogrid.py`, `d28soscore.py`,
+`d28spgrid.py` and `d28spscore.py`.
