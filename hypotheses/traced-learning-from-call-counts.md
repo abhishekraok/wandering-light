@@ -740,3 +740,48 @@ of its own candidate functions.
   with a positive paired lower bound. Track
   the 4+ subset and wrong submissions. Prefix
   `d28jw`. 2026-12-29 Pacific.
+
+## Counts and answers can teach a solver
+
+![Learning a library with no signatures](../reports/learning-value-20261221/a-library-without-signatures.png)
+
+**The inferred library preserved 87.70% of
+the solve gain from the original programs.**
+Knowing how often each anonymous function ran,
+with external examples and a common menu of
+candidates, raised solves from 69.80% for fixed
+search to 75.01% on excluded training sources.
+Using counts to learn prices alone gave 73.75%.
+The library increment was 1.27 percentage
+points [0.29, 2.26], rising to 2.67 points
+[0.84, 4.57] at 4+ (60.11% versus 57.44%).
+Wrong submissions fell from 19.05% to 18.22%.
+
+* Revealing arities gave 75.21%, full types
+  gave 75.26%, and the original names and
+  wiring gave 75.74%. The counts learner
+  lost 0.73 points [0.05, 1.44] to the
+  original. It used 4.73% more CPU and
+  9.77% more elapsed on the full job.
+  Use the original programs when available.
+* Spending up to 10k per lesson to recover
+  names before the same 1k reconstruction
+  gave 75.21% and 60.81% at 4+. The overall
+  gain over 1k was 0.19 points [−0.05, 0.48].
+  Only 1.12% of submissions changed between
+  full types and no types at 1k. The typed
+  control reproduced the original decisions.
+* All comparisons use 100k search attempts.
+  Single timings. Only the earlier typed
+  comparison has established an advantage
+  against a longer fixed solver at covered
+  cost. Reproduced the frozen dictionaries,
+  paths and models, checked all exclusions
+  and regraded independently. Source-paired
+  95% intervals. Registration `225635f4`.
+  See `d28jw-bills.json`, `d28jw-results.json`,
+  `launch/d28jwteach.py`, `launch/d28jwconnect.py`,
+  `launch/d28jwlearn.py`, `launch/d28jwgrid.py`,
+  `launch/d28jwscore.py`, `d28jw.log` and
+  `d28jwscore.log` in the same directory.
+  2026-12-29 Pacific.
