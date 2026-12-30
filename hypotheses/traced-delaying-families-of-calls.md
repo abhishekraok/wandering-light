@@ -560,3 +560,58 @@ forward search never uses them.
   Prefer the coarser rule if both qualify.
   No timing, tune, dev or locked test.
   Prefix `d28nb`. 2026-12-30 Pacific.
+
+## Output ranges exclude valid answers and leave little work to avoid
+
+![Possible savings shrink with later demand and the rules reject verified answers](../reports/learning-value-20261221/when-the-output-rule-breaks.png)
+
+**Keep type delays alone.** The synthetic
+panel never saw addition or subtraction
+return one. Both did in verified solutions.
+More broadly, the first rule disagreed on
+0.81% of successful practice calls with
+a prediction but excluded the final step
+of 5.49% of all verified solutions.
+
+| Bins and work | Initially | After forward | After known operand | After missing operand |
+|---|---:|---:|---:|---:|
+| Coarse proposals | 11.34% | 9.89% | 8.36% | 4.56% |
+| Coarse executions | 6.05% | 4.65% | 3.84% | 2.78% |
+| Coarse fuel | 4.28% | 3.21% | 2.49% | 1.42% |
+| Fine proposals | 18.85% | 16.41% | 12.51% | 5.47% |
+| Fine executions | 9.10% | 6.87% | 5.20% | 3.21% |
+| Fine fuel | 7.39% | 5.57% | 3.31% | 1.81% |
+
+* Denominators are all attempts, VM
+  executions and VM fuel respectively.
+  Count only the first call at screening.
+  After an unsuccessful lookup, any compatible
+  backward query debits every cost of that
+  operation. This conservatively estimates
+  which groups stay unused. Caching can
+  move work to later calls.
+* On fresh synthetic probes the disagreement
+  rates were 0.14% and 1.45%. The checks
+  covered 96.07% of successful practice calls.
+  With parity and length the disagreement
+  reached 2.95% there and 12.93% of verified
+  solutions ended with a contradiction.
+  Among all submitted programs ending with
+  a predicted operation the corresponding
+  rates were 7.05% coarse and 15.71% fine.
+* Reproduced all work, answers, decisions
+  and grades at 100k practice. Recomputed
+  both final flags independently from the
+  displayed outputs. Neither rule meets
+  the 5% opportunity or reliability criteria.
+  No scheduling change, time claim or
+  evaluation. Registered in `815d58b0`.
+  See `checkpoints/learning-value-20261221/`
+  for `d28nb-results.json`, `d28nb.log`,
+  `d28nb-practice-panel.json`,
+  `d28nb-practice.rows.jsonl`,
+  `launch/d28nbgrid.py`, `launch/d28nbcreate.py`,
+  `launch/d28nbprobe.py`, `launch/d28nbwatch.hpp`,
+  `launch/d28nbentry.py`, `launch/d28nbcell.sh`
+  and `launch/plot-when-the-output-rule-breaks.py`.
+  2026-12-30 Pacific.
