@@ -384,6 +384,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Learning to select a repair](../hypotheses/traced-alternative-fragments.md#a-judge-of-single-edits-barely-changes-the-solve-rate) moved 76.57% to 76.67% on excluded sources. The interval crosses zero. The judge learned from edits to earlier submissions. Allowing growth yielded 76.38%.
 * [Comparing behavior after an edit](../hypotheses/traced-alternative-fragments.md#seeing-a-disagreement-still-leaves-the-choice-unresolved) revealed 74.19% of possible cheap repairs but reached 76.52% versus 76.57% for leaving the program alone. Keep the original.
 * [Using an edit as a lesson](../hypotheses/traced-alternative-fragments.md#more-verified-repairs-improve-practice-but-not-transfer) raised practice coverage from 70.04% to 74.09%. Excluded solves moved from 76.94% to 76.91% and 4+ from 63.97% to 63.27%. Keep ordinary practice.
+* [Learning which substitutions recur](../hypotheses/traced-alternative-fragments.md#most-useful-substitutions-have-no-earlier-direct-comparison) reached 76.91% with a weight per pair versus 76.96% with separate scores. At 4+ the short search had 0.00% possible repairs from previously compared pairs.
 * [Paying for reranking](../hypotheses/traced-behavioural-evidence.md#a-larger-first-search-wins-at-lower-cost) lost 2.48 points to a longer first search that used 21.06% less CPU.
 
 </details>

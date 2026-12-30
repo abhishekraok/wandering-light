@@ -653,3 +653,62 @@ even if they have the same overall record.
   a reason to stop direct memorization even
   with a perfect judge. No dev or locked test.
   Prefix `d28ow`. 2026-12-30 Pacific.
+
+## Most useful substitutions have no earlier direct comparison
+
+![Which repairs recur across sources and which help when selected](../reports/learning-value-20261221/recurring-substitutions.png)
+
+**Do not pay to remember specific pairs.**
+The additional pair term gave 76.91% on
+excluded sources, +0.34 points [−0.05, +0.78]
+over the first submission and −0.05 points
+[−0.15, 0.00] against separate strengths.
+It matched the earlier count predictor.
+At 4+ it left the first score unchanged.
+
+| Within 32 attempts | Solved | 4+ | Wrong | Repaired | Spoiled |
+|---|---:|---:|---:|---:|---:|
+| First answer | 76.57% | 63.06% | 17.97% | 0.00% | 0.00% |
+| Edit and counts | 76.91% | 63.06% | 17.63% | 0.78% | 0.44% |
+| Separate strengths | 76.96% | 63.06% | 17.58% | 0.63% | 0.24% |
+| Specific pair only | 76.62% | 62.92% | 17.92% | 0.29% | 0.24% |
+| Both | 76.91% | 63.06% | 17.63% | 0.63% | 0.29% |
+| Random vote directions | 76.72% | 62.92% | 17.83% | 0.49% | 0.34% |
+
+* **The hard cases require transfer.** At
+  the short limit, prior decisive comparisons
+  included 38.71% of possible repairs and
+  31.58% of possible spoils. At 4+ none of
+  the repairs even had both alternatives
+  previously observed in distinct comparisons.
+  A perfect judge had 0.84 points of possible
+  gain there. The key uses expanded
+  strings with a common prefix and suffix
+  removed, so equivalent code in a different
+  form could look new.
+* Within 256 attempts, previously compared
+  pairs could repair 0.73% of all requests
+  or spoil 2.63%. At 4+ the corresponding
+  shares were 0.14% and 2.25%. Coverage alone did
+  not trigger the 0.50 point stopping rule.
+  Actual selection with both terms reached
+  76.77% and 62.92% at 4+. Separate scores
+  reached 76.86% and 62.92%. The first
+  favorable majority matched pair-only solve
+  rates at both limits. Requiring direct
+  evidence with both terms reached 76.62%
+  and 76.47% respectively.
+* Verified antisymmetry, a cyclic preference,
+  disjoint practice sources, normal equations,
+  first submissions, earlier count decisions
+  and replayed costs in attempts for the
+  selected substitutions. Froze decisions before
+  looking up independent grades. No deployment
+  clocks, dev or locked test. Registration
+  `314b7270`. See
+  `checkpoints/learning-value-20261221/` for
+  `d28ow.log`, `d28ow-decisions.json`,
+  `d28owscore.log`, `d28ow-results.json`,
+  `launch/d28owcore.py`, `launch/d28owgrid.py`,
+  `launch/d28owscore.py` and
+  `launch/d28opfit.py`. 2026-12-30 Pacific.
