@@ -2214,6 +2214,7 @@ for a historical replay.
 | [Compare call profiles with longer fixed search](../hypotheses/traced-learning-from-call-counts.md#longer-fixed-search-nearly-closes-the-gap) | `d28jr-bills.json`, `d28jr-results.json` | `d28jrrepeat.py`, `d28jrteach.py`, `d28jrscore.py` |
 | [Recover a library from unordered profiles](../hypotheses/traced-learning-from-call-counts.md#reconnecting-calls-recovers-an-executable-library) | `d28js-results.json` | `d28jsconnect.py`, `d28jsgrid.py`, `d28jsscore.py` |
 | [Teach search with the reconstructed library](../hypotheses/traced-learning-from-call-counts.md#the-inferred-library-recovers-most-of-the-library-gain) | `d28jt-results.json`, `d28jt-bills.json` | `d28jtlearn.py`, `d28jtgrid.py`, `d28jtscore.py` |
+| [Charge the full cost of recovering the library](../hypotheses/traced-learning-from-call-counts.md#learning-from-profiles-beats-longer-search-at-covered-cost) | `d28ju-bills.json`, `d28ju-results.json` | `d28julearn.py`, `d28jugrid.py`, `d28juscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

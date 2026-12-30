@@ -550,3 +550,99 @@ fixed search?
   CPU versus serial reconstruction. Training
   exclusions only. Prefix `d28ju`.
   2026-12-29 Pacific.
+
+## Learning from profiles beats longer search at covered cost
+
+![Synthesis at covered cost](../reports/learning-value-20261221/cost-of-recovering-a-library.png)
+
+**Reconstructing the library pays for this
+workload.** From unordered anonymous calls
+with signatures and visible examples the
+parallel learner solved 75.26% on excluded
+sources. Spending the training budget on
+fixed search gave 73.70%. The difference was
++1.56 percentage points [0.19, 2.96].
+At 4+ steps the comparison was 60.81%
+versus 58.01%, +2.81 points [0.29, 5.31].
+Wrong submissions fell from 20.12% to 18.02%.
+
+* The first fixed limit of 650k covered
+  the learner with 100k in practice and
+  100k at deployment. The learner used 18.04%
+  less CPU and 3.72% less elapsed. The elapsed
+  margin was below 1% in the closest repeat.
+  Parallel reconstruction saved 10.39% of
+  serial elapsed and added 1.46% CPU.
+  Paths, dictionaries, libraries, weights
+  and submissions matched serial inference.
+* With the original names and wiring the
+  learner solved 75.74% and gave 17.29%
+  wrong answers. Recovering the connections
+  used 4.23% more CPU and 8.93% more elapsed.
+  Keep the original programs when available.
+  This comparison shows what is possible
+  with less supervision. Training still uses
+  the teacher's successes and assumes that
+  a small menu includes the true functions.
+* Reused and charged the earlier repeated
+  practice and extraction. Repeated fitting,
+  fresh deployment, fixed search and grading.
+  Chose the limit from median summed costs
+  on both clocks before scoring. Verified
+  all grades independently. Intervals pair
+  by generating source at 95%. These training
+  exclusions are reused across hypotheses.
+  Registration `104b75e6`. See
+  `d28ju-bills.json`, `d28ju-results.json`,
+  `launch/d28julearn.py`, `launch/d28jugrid.py`,
+  `launch/d28juscore.py`, `d28ju.log`,
+  `d28juscore.log` and the `audit-d28ju`
+  records in the same directory.
+  2026-12-29 Pacific.
+
+## Before erasing all call signatures
+
+Could summaries from an external profiler
+teach the same solver if they never recorded
+any argument or result types, even the
+number of arguments? Keep just an unordered
+multiset of identifier counts per program
+and its visible examples. Count literal
+constructors. Omit every input read. This
+requires a common identifier across programs
+and observations of all calls in a single
+expression.
+
+* Use the same excluded training sources,
+  practice profiles and shuffled examples.
+  Write a separate file after erasing
+  all type hints, pooling identical opaque
+  names and sorting by opaque identifier.
+  Compare to providing arities only and
+  the full typed profile. The learner knows
+  candidate functions and how to execute
+  them. Their connection to the identifier
+  space remains hidden.
+* In the subset chart let a candidate decide
+  how many argument subtrees to try. Partition
+  the remaining calls among them, enforce
+  that every call participates and check
+  that original inputs and intermediate
+  answers match what each candidate consumes.
+  Require only the final answer at the root.
+  Retain the same shared propagation and
+  budgets of 1k and 10k applications per
+  caller, plus the check excluding single-call
+  lessons. Retry no exhausted charts. Check
+  every original assignment after freezing,
+  test different arities against independent
+  enumeration, and reproduce the typed control.
+* I expect most of the cost to move to
+  early calls, before the learner has grounded
+  common operations. Seek at least 70% exact
+  identification on excluded calls at 1k
+  and 85% at 10k. Report whole profiles and
+  multiple-call lessons separately. If either
+  works, test whether this weaker information
+  can still teach a solver. No dev or locked
+  test. Prefix `d28jv`. 2026-12-29 Pacific.
