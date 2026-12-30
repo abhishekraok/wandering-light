@@ -256,3 +256,90 @@ value has become too expensive to use.
   costs and correct fuel including correct
   costs separately. Seed 894161, `d28hz`.
   No dev or test. 2026-12-29 Pacific.
+
+## A learned difference predicts the remaining work
+
+![Predicting answers and costs](../reports/learning-value-20261221/predicting-the-work-after-a-hit.png)
+
+**All the accepted models used the same
+simple rule.** Subtract the cost of the key
+when storing a successful answer. Add the
+current cost of the key on a hit. Call the
+original program if the result is outside its
+fuel budget.
+
+| Cache on the new inputs | Correct hit | Correct answer and cost | Correct fuel saved | Check cost |
+|---|---:|---:|---:|---:|
+| Answer | 99.7342% | 77.2074% | 7.10% | 11.40% |
+| Successful answer | 99.8865% | 77.2294% | 7.04% | 11.40% |
+| Require same key cost | 100.0000% | 100.0000% | 4.72% | 11.41% |
+| Predict remaining work | 100.0000% | 100.0000% | 7.04% | 11.36% |
+| Same with short random checks | 99.9951% | 99.9951% | 7.04% | 0.30% |
+
+* The first methods used long grouped checks.
+  For answer caches the cost diagnostic reuses
+  the cost of the stored call. Only the last
+  two rows adjust the prediction for a change
+  in the cost of the key. Fuel saved with both
+  correct was 2.93%, 2.85%, 4.72%, 7.04% and
+  7.04% respectively. Discovery was another
+  12.09%. Storage, lookup and CPU remain open.
+* On the new mixed inputs the grouped model
+  saved 5.79% of total fuel, on the list
+  boundary 8.56%, and across both it kept
+  99.24% of the answer cache's correct savings.
+  It also fixed every observed budget error on
+  the previous broader panels at 9.96% saved.
+* An older input still breaks the rule. For
+  −1 and 0 an earlier program produces the same
+  empty list at cost 404. Another produces
+  `[]` and `[0]` respectively. Zero was excluded
+  from all later draws by design. Matching
+  costs adds evidence about a dependency and
+  cannot prove it.
+* Registration `cd3249d2`, `d28hz-frozen.json`,
+  `d28hz-results.json`, `d28hz-witness.json`,
+  `launch/d28hzgrid.py`, `launch/d28hzfit.py`
+  and `launch/d28hzwitness.py`. Matched the old
+  controls and tested cost propagation and
+  exhausted budgets. 2026-12-29 Pacific.
+
+## Before looking up a cheaper key during actual search
+
+The table experiment asks every program
+about every input. In a search, an earlier
+answer may never have been computed or
+the target may already be cheap. Measure the
+opportunity before investing in safety.
+
+* Use the same verified one-pass model, budgets
+  (25k and 100k) and training tune as the
+  [earlier execution trace](traced-staging-calculations.md).
+  Learn partitions from synthetic rows across
+  the entire vocabulary, separately per
+  signature, with the preceding discovery and
+  cost fit. Try short random checks and a
+  variant that includes simple inputs, zero,
+  and neighborhoods of small integers.
+* In a private copy observe direct executions
+  after the existing transition table. Per
+  request, on a miss consult a raw key or a key
+  computed previously on those inputs. Store a
+  successful result and its difference in fuel.
+  Only count a hit if the cost prediction fits.
+  Also count matches allowing the key to arrive
+  **after** the first call but before reuse.
+  Use the direct run to check every prediction,
+  with no change to subsequent executions.
+  Count potential errors, correct direct fuel
+  reached and correct predictions including cost.
+* Compare to the fuel reached if previous
+  availability were free, by counting all the
+  work on selected targets. Check identical
+  programs, grades, work and ordinary fuel
+  against the prior trace. Pursue a live
+  implementation if correct hits reach 5%
+  of execution fuel at 100k and mistakes can
+  be addressed. This optimistic screen ignores
+  training, lookup and storage. No dev or test.
+  Seed 894171, `d28ia`. 2026-12-29 Pacific.
