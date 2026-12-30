@@ -1928,3 +1928,28 @@ that external function.
   an identification study without timing, dev
   or locked test. Prefix `d28nt`.
   2026-12-30 Pacific.
+
+## A previously successful expression can exceed a single call's allowance
+
+The [history test](#before-asking-a-function-about-its-possible-callers)
+stopped while checking the old executions,
+before matching. Between 0.11% and 0.98% of
+the distinct observed template inputs per
+fold had an answer in the original sequence
+but none when repacked into a single native
+call. Single-input native replay also failed.
+Independent program replay recovered **100%**
+of these answers. All required more than
+2,048 fuel, the per-call limit.
+
+Keep the observations the receiver actually
+made. If a new handle refuses such a call,
+that counts as a disagreement. Check exceptions
+with full program replay and recorded fuel.
+Do not relax search limits or drop any calls.
+See `checkpoints/learning-value-20261221/`
+for `d28nt.log`, `d28ntdiag.log`,
+`d28ntwhy.log`, `d28ntfuel.log`,
+`launch/d28ntcore.py`, `launch/d28ntgrid.py`,
+`launch/d28ntdiag.py`, `launch/d28ntwhy.py`
+and `launch/d28ntfuel.py`. 2026-12-30 Pacific.
