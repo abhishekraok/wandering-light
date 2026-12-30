@@ -489,3 +489,119 @@ ordinary practice. No access to it after the change.
   only if its lower bound is positive too.
   No dev or locked test. Prefix `d28ln`.
   2026-12-30 Pacific.
+
+## Recovering more names can restore fewer solutions
+
+![Where missing operations mattered](../reports/learning-value-20261221/which-missing-calls-block-recovery.png)
+
+**The most important missing calls differ by
+machine.** On change C the solver found the most
+substitutes as a fraction of missing names, yet
+covered the fewest affected programs. It missed
+the length operation. That was the most common
+blocker on every fold of C. Conversely, on B it
+restored a much more useful set than a random
+choice with the same argument signatures.
+
+| Change | Eligible to replay | Random recovery | Random within signature | Leading blocker | Share of still-lost answers | Sole missing call |
+| --- | ---: | ---: | ---: | --- | ---: | ---: |
+| A | 67.46% | 43.21% | 54.42% | Remainder | 23.53% | 22.88% |
+| B | 76.02% | 49.33% | 40.27% | Zero | 37.23% | 32.98% |
+| C | 39.00% | 58.65% | 56.25% | Length | 39.43% | 33.75% |
+| Selected | 80.82% | 85.29% | 84.90% | Increment | 64.74% | 62.63% |
+
+* Eligibility requires every missing operation
+  in an old answer to have passed the panel.
+  The random columns integrate over assignments
+  without replacement of the observed number
+  of successes, within each fold. The last two
+  columns both use all answers still lost after
+  replay as their denominator. A substitute
+  can pass these checks and still change
+  behavior. The leading blocker changed to
+  powers of two on the last fold of A and to
+  taking a prefix on the last selected fold.
+* The initial answers for remainder and length
+  failed broader checks. For zero, the proposed
+  computation read an input supplied only because
+  the interface requires a nonempty stack, so it
+  was rejected. More informed demonstrations and
+  binding free arguments are different remedies.
+* Retrospective analysis registered in `4e751607`.
+  See `checkpoints/learning-value-20261221/`
+  for `d28llfreq-results.json`, `d28ll-results.json`,
+  `launch/d28llfreq.py` and the models there, for
+  example `d28ll-651533-0-inline.npz`.
+  2026-12-30 Pacific.
+
+## Before choosing which failures to teach again
+
+**Can a learner prioritize repairs by the work
+it could restore?** A missing operation may be
+popular yet always appear beside another lost
+one. Estimate the value of an attempt from the
+current damage to whole solutions. Use
+[counterexample-guided synthesis](https://people.csail.mit.edu/asolar/papers/Solar-LezamaTBSS06.pdf)
+to correct a proposed substitute. The check here
+is a finite panel, so even a pass can be wrong.
+
+* Use the saved old forward practice on the
+  existing source folds. Choose new random
+  machines removing the same fraction uniformly
+  without replacement, Python seeds 197647,
+  80153, 223889, 577831, 389381 and 654379.
+  No selection by recovery. Use identical initial
+  demonstrations for each method. Keep the old
+  success panels and the same fresh challenge
+  panel from the earlier transfer. Reserve seed
+  392999 for an additional check after freezing.
+* First reproduce one search per used missing
+  action with up to eight examples and 100k
+  attempts. Include a control binding dummy
+  reads to an available constant of the same
+  type, testing the closed result on the empty
+  stack. Use this binding throughout the rest.
+  If a proposed action fails a known successful
+  example, append the first counterexample and
+  retry. Compare adding a random unused example
+  instead. Stop at sixteen examples, a miss,
+  or a cumulative 100k attempts for the action.
+  Compare to drawing up to sixteen examples
+  once. Check every retained replacement against
+  all successful calls in the supplied panels.
+* For a scarce budget of 10k attempts per used
+  missing action **pooled** across losses,
+  compare active teaching with a separate 10k
+  allowance each and with the same pool
+  distributed in random order or by frequency.
+  The proposed priority is the sum, over old
+  answers, of one divided by the number of
+  distinct missing operations still needed in
+  that answer. Drop answers already blocked by
+  a final failure. Update after each operation.
+  The frequency control counts old answers
+  containing an operation once. Keep the same
+  cumulative 100k ceiling per action. Break ties
+  by the same seeded random order.
+* Replay archived answers in full after
+  substitution. Report the fraction of damaged
+  programs recovered, 95% intervals resampling
+  machines, the share of substitutes that pass
+  the extra panel, attempts, CPU and elapsed.
+  Average folds within a machine using damaged
+  solutions as weights. Rotate timed fits and
+  charge for generating the examples, search,
+  checking and rewriting. This measures migration
+  only. No deployment comparison yet.
+* Take active feedback to deployment if it gains
+  five recovery points over binding alone, wins
+  over both random additions and a longer initial
+  lesson on average and gives up at most two
+  points on the extra check versus binding.
+  Prefer adaptive priorities if they gain at least
+  two points over frequency and five over random
+  order while recovering at least 90% of the
+  unrestricted active gain over no repairs.
+  Otherwise retain the simplest competitive rule.
+  No dev or locked test. Prefix `d28lo`.
+  2026-12-30 Pacific.

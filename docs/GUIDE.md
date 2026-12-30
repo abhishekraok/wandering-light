@@ -2385,6 +2385,8 @@ for a historical replay.
 | [Less confidence in easy lessons](../hypotheses/traced-composing-practice-questions.md#less-confident-advice-matched-the-shuffled-lessons-on-tune) | `d28lk-results.json` | `d28lkfit.py`, `d28lkgrid.py` |
 | [Cost of running an answer](../hypotheses/traced-composing-practice-questions.md#a-correct-but-expensive-answer-explains-most-of-the-extra-cpu) | `d28lkclock-results.json` | `d28lkclock.py` |
 | [Random changes of machine](../hypotheses/traced-recovering-operations.md#migration-after-random-changes-comes-close-to-starting-over) | `d28ll-results.json` | `d28llgrid.py`, `d28llentry.py`, `d28llmentor.py` |
+| [Weaker advice from easy answers](../hypotheses/traced-composing-practice-questions.md#a-smaller-conditional-effect-after-short-practice) | `d28lm-results.json` | `d28lmgrid.py`, `d28lmfit.py` |
+| [Missing calls that block transfer](../hypotheses/traced-recovering-operations.md#recovering-more-names-can-restore-fewer-solutions) | `d28llfreq-results.json` | `d28llfreq.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

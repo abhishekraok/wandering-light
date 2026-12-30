@@ -269,3 +269,50 @@ and [changing advice for unfamiliar questions](traced-uncertain-predictions.md#m
   repeated clocks. Do not select the amount of
   shrinkage on these results. No dev or locked
   test. Prefix `d28lm`. 2026-12-30 Pacific.
+
+## A smaller conditional effect after short practice
+
+![Price advice at two levels of practice](../reports/learning-value-20261221/how-much-to-trust-the-question.png)
+
+**Keep the full fit.** Using just a third of
+the question-dependent adjustment gained 0.34
+solve points [−0.73, +1.39] after short practice
+and lost 0.88 [−1.97, +0.19] after deep practice.
+The difference between effects is 1.22 points
+[0.00, +2.50]. The short-practice result fails
+the screen for a larger cost comparison.
+
+| Practice and advice | Solved | 4+ solved | Wrong | CPU seconds | Elapsed seconds |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| None, equal prices | 64.34% | 45.65% | 21.33% | 130.95 | 18.24 |
+| None, expert prices | 69.80% | 51.83% | 18.36% | 75.47 | 11.01 |
+| Short, prior | 68.39% | 50.28% | 18.66% | 110.98 | 18.51 |
+| Short, one third | 69.41% | 51.26% | 19.29% | 107.75 | 18.12 |
+| Short, full | 69.07% | 49.72% | 20.17% | 107.01 | 18.13 |
+| Deep, prior | 70.09% | 52.53% | 19.39% | 301.92 | 44.44 |
+| Deep, one third | 72.82% | 56.32% | 19.19% | 289.38 | 42.82 |
+| Deep, full | 73.70% | 58.29% | 19.19% | 292.99 | 43.40 |
+
+* Conditioning on the question with full
+  weights gained 0.68 points [−0.58, +1.95]
+  over the prior after short practice and
+  **3.60 [+2.27, +4.99]** after deep practice.
+  Keeping one third gained 1.02 [+0.29, +1.78]
+  over the short prior but hurt 4+ relative to
+  full after deep practice by 1.97 points
+  [−3.85, −0.14]. Easy examples teach useful
+  frequencies. They supply weaker evidence about
+  which particular operation to use.
+* Paired 95% intervals by source, with those
+  sources excluded from fitting. Short practice
+  used 4V and deep practice 100k. Sum of single
+  whole costs over folds, including the same
+  price fit for all advice at each level.
+  Independent grading and policy checks passed.
+  The deep fit spent substantially more than
+  expert search. No equal-cost win claimed.
+* Registration `4e751607`. In
+  `checkpoints/learning-value-20261221/` see
+  `d28lm-results.json`, `d28lm.log`,
+  `launch/d28lmfit.py` and `launch/d28lmgrid.py`.
+  2026-12-30 Pacific.
