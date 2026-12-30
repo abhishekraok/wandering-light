@@ -427,3 +427,51 @@ since they can still make useful intermediates.
   Keep the simplest method that survives the cost
   comparison in each direction. No stack or test
   claim. Prefix `d28qp`. 2026-12-30 Pacific.
+
+## The public solver preserves every search decision
+
+![Solve rate and savings with typed search](../reports/learning-value-20261221/stopping-a-unary-search.png)
+
+**Use [pruning with learned inverses](../docs/GUIDE.md#keep-the-differences-the-answer-needs).**
+The [public solver](../experiments/typed_prices.py)
+matched the pilot on 100% of programs, charges,
+inverse proposals and learned updates at 256.
+The paired differences and intervals for the
+comparisons in the preceding table are unchanged.
+Independent replay also passed.
+
+| Targets | Change | Solve | CPU saved | Elapsed saved |
+|---|---|---:|---:|---:|
+| Original | Inverses, prune | 39.38% → **42.59%** | 7.76% | 7.37% |
+| Changed | Inverses, prune | 38.76% → **42.34%** | 4.58% | 1.22% |
+| Original | Forward, prune | 35.00% → 38.40% | 10.57% | 5.86% |
+| Changed | Forward, prune | 34.02% → 37.25% | 10.72% | 7.86% |
+| Original | Forward, also delay | 39.88% → 41.28% | 3.34% | 0.21% |
+| Changed | Forward, also delay | 39.10% → 40.71% | 2.94% | 1.75% |
+
+* Pruning compares to the optimized solver at
+  256. The optimization alone saved 21.40% to
+  23.90% CPU and 18.07% to 21.64% elapsed
+  without changing decisions. The public code
+  looks up a required answer for each value in
+  one pass instead of comparing every pair.
+* [Delay](../experiments/typed_evidence.py)
+  compares to pruning at 304. Treat elapsed as
+  close. Relative to optimized forward search
+  at 256 it took **3.61% more** elapsed on the
+  original and 0.44% more on changed targets.
+  Giving ordinary search 272 covered both clocks
+  in both streams and reached 35.50% and 34.61%.
+  The first 12.5% paid to collect responses and
+  later requests used a frozen table. The overall
+  cost includes fitting, use and verification.
+* Unit tests cover unsuccessful practice, price
+  ties, reopening, signed zero and exhaustive
+  search on a small finite machine. No new
+  independent inputs, stack evaluation or test.
+  Registered in `2281b514`, code in `76f36f3f`.
+  See `d28qp-frozen.json`, `d28qp-results.json`,
+  `launch/d28qporiginal.py`, `launch/d28qpentry.py`,
+  `launch/d28qpgrid.py`, `launch/d28qpscore.py`
+  and `launch/plot-stopping-a-unary-search.py`.
+  2026-12-30 Pacific.

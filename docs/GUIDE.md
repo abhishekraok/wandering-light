@@ -3023,6 +3023,7 @@ for a historical replay.
 | [Waiting to look up a state](../hypotheses/learning-when-a-call-cannot-finish.md#waiting-to-look-up-a-state-saves-time-in-forward-search) | `d28qm-results.json`, `d28qmrep-results.json` | `d28qmcore.py`, `d28qmentry.py`, `d28qmgrid.py`, `d28qmscore.py`, `d28qmrepgrid.py`, `d28qmrepscore.py` |
 | [Stopping a branch that lost a distinction](../hypotheses/traced-preserving-distinctions.md#a-lost-distinction-rules-out-the-remaining-branch) | `d28qn-results.json`, `d28qn-undofrozen.json` | `d28qnfcore.py`, `d28qnfix.py`, `d28qnscore.py` |
 | [Checking the result before expanding a branch](../hypotheses/traced-preserving-distinctions.md#both-search-directions-benefit-from-rejecting-lost-distinctions) | `d28qo-results.json`, `d28qorep-results.json` | `d28qocore.py`, `d28qoentry.py`, `d28qogrid.py`, `d28qoscore.py`, `d28qorepgrid.py`, `d28qorepscore.py` |
+| [The reusable typed solver](../hypotheses/traced-preserving-distinctions.md#the-public-solver-preserves-every-search-decision) | `d28qp-frozen.json`, `d28qp-results.json` | `d28qporiginal.py`, `d28qpentry.py`, `d28qpgrid.py`, `d28qpscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
@@ -3081,6 +3082,54 @@ print(result.trajectory)   # TL<int>([1, 2, 3]) -> double, inc -> TL<int>([3, 5,
 ```
 `budget` counts basis-function executions for BFS and candidate programs for
 random and LLM solvers; `result.cost` reports what was charged.
+
+#### Keep the differences the answer needs
+
+From the `wandering-light` root, try a typed solver
+that can learn even from a search that failed.
+
+```bash
+uv run python - <<'PY'
+from experiments.typed_evidence import ItemHistory
+from experiments.typed_prices import TypedSearch
+from wandering_light.common_functions import basic_fns
+from wandering_light.typed_list import TypedList
+
+by_name = {fn.name: fn for fn in basic_fns.functions}
+solver = TypedSearch([by_name[n] for n in ("dec", "inc")])
+rules = solver.rules(int, [1, 1])
+history = ItemHistory()
+solver.solve(TypedList([4]), TypedList([9]), rules, 1, collect=history)
+x, y = TypedList([2, 4]), TypedList([3, 5])
+print(solver.solve(x, y, rules, 1, delays=history.compile(), prune_conflicts=True))
+# (('inc',), 1)
+
+solver = TypedSearch([by_name[n] for n in ("mod2", "inc")])
+x, y = TypedList([1, 3]), TypedList([3, 5])
+print(solver.solve(x, y, rules=solver.rules(int, [1, 1]), limit=4, prune_conflicts=True))
+# (('inc', 'inc'), 4)
+PY
+```
+
+* The earlier search learned that decrementing 4
+  gives 3. The new answer needs 5. Postpone the
+  decrement since using it will require another
+  step. Collect successful forward calls in
+  `ItemHistory`, then compile once and reuse with
+  the same vocabulary. For parallel practice,
+  combine histories with `merge` before compiling.
+* In the second example, reducing modulo 2 gives
+  identical values. No sequence of pure functions
+  of one item can make those equal values differ.
+  `prune_conflicts` counts the attempt and discards
+  the branch. Both options check only ordinary
+  integers, booleans, strings and bytes, and
+  assume deterministic functions of item values.
+* [At matched cost](../hypotheses/traced-preserving-distinctions.md#the-public-solver-preserves-every-search-decision)
+  use pruning after practice. Add delays for
+  forward search alone. With learned inverses,
+  keep just pruning. A stack program can access
+  a second argument and recover a lost distinction.
 
 ### Run the stack machine
 ```bash

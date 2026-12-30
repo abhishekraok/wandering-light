@@ -466,6 +466,23 @@ operations closes the gap with 25% more attempts. Dev transfer is open.
 
 [Figure](../reports/learning-value-20261221/inverse-scope.png) · [Comparisons and limits](../hypotheses/traced-synthesizing-inverses.md#does-the-learner-need-the-extra-inverse-operations) · [Future work](STATUS.md#future-work)
 
+## Knowing when a branch cannot work
+
+On typed lists a chain of deterministic itemwise
+functions can never separate equal values. **Drop
+the branch when the answers must differ.** With
+learned inverses at 256 calls this improved
+39.38% to **42.59%** while saving 7.76% CPU and
+7.37% elapsed. After changing destinations on
+the same starting inputs, solve rate rose from
+38.76% to **42.34%**, using 4.58% less CPU and
+1.22% less elapsed. These comparisons include
+practice, fitting and replay. Both sides already
+prepare the goal once. A program with another
+operand available can regain a distinction.
+
+[Figure](../reports/learning-value-20261221/stopping-a-unary-search.png) · [Experiment](../hypotheses/traced-preserving-distinctions.md#the-public-solver-preserves-every-search-decision) · [Example](GUIDE.md#keep-the-differences-the-answer-needs)
+
 ## Learning when to postpone a call
 
 A typed solver can remember how a function
