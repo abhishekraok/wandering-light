@@ -526,7 +526,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Learning from requested answers](../hypotheses/traced-learning-changes-of-state.md#requested-answers-teach-the-rules-but-miss-rare-failures) recovered 100% of the actively learned updates on stack and numbers, but only 98.92% of the proposed stack replacements were exact throughout.
 * [Checking every symbol](../hypotheses/traced-learning-changes-of-state.md#covering-every-position-can-miss-a-rare-interaction) in both positions left a wrong update that disagreed on just 0.49% of ordered pairs.
 * [Changing the alphabet](../hypotheses/traced-learning-changes-of-state.md#all-pairs-pass-on-a-range-where-longer-requests-fail) to multiples of four left 100% of active stack replacements exact on pairs but just 95.41% on longer blocks. Prior timing applies to the original workload.
-* [Mixing short and long checks](../hypotheses/traced-learning-changes-of-state.md#a-short-test-and-a-long-reversal-caught-the-false-updates) with partners chosen by contrasting outputs caught all observed failures. Setup took 20.98% of separate practice calls and 140.81% of its input symbols on original stack programs.
+* [Mixing short and long checks](../hypotheses/traced-learning-changes-of-state.md#a-short-test-and-a-long-reversal-caught-the-false-updates) with partners chosen by contrasting outputs caught all failures on the original panel. [Fresh joint histories](../hypotheses/traced-merging-updates.md#matching-local-operations-is-insufficient-on-mixed-inputs) exposed incorrect updates. Setup took 20.98% of separate practice calls and 140.81% of its input symbols on original stack programs.
 * [Timing the new learner](../hypotheses/traced-learning-changes-of-state.md#the-first-direct-answers-pay-for-learning-at-different-rates) on dense requests saved 9.63% CPU and 9.70% elapsed on stack and 10.93% and 11.05% on numbers. Separate practice was still faster on stack.
 * [Public prefix updates](../hypotheses/traced-learning-changes-of-state.md#replaying-the-reusable-prefix-learner) reproduced 100% of the queries, installation decisions and audited answers on both machines. See the [guide example](GUIDE.md#learn-from-prefix-answers-already-requested) and the limits of finite checks.
 * [Balancing each timing position](../hypotheses/traced-learning-changes-of-state.md#learning-on-requests-paid-by-375-of-demand) put the first clear savings at 37.5% of dense demand on both machines. Final CPU and elapsed savings were 9.66% and 9.64% on stack and 11.50% on both clocks on Python numbers.
@@ -535,6 +535,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Batch prefix evaluation](../hypotheses/traced-learning-changes-of-state.md#batch-serving-preserved-the-decisions-and-the-refusals) matched 100% of the earlier decisions, probes and audited predictions on both machines. The [same API](GUIDE.md#learn-from-prefix-answers-already-requested) works with lists and iterators.
 * [Timing the batch learner](../hypotheses/traced-learning-changes-of-state.md#learning-still-pays-after-batching-but-the-incremental-gain-varies) gave savings over the faster direct control of 9.48% CPU and 9.49% elapsed on stack and 5.30% and 5.28% on Python numbers. The smaller difference from the earlier learner changed sign across orders.
 * [Ranking long checks](../hypotheses/traced-learning-changes-of-state.md#previous-failures-rank-long-checks-but-cannot-safely-remove-them) caught 85.71% of fresh stack failures at 30.37% of the input symbols. Accuracy among accepted rules fell to 99.31%. Keep the full checks.
+* [Merging rules across input ranges](../hypotheses/traced-merging-updates.md#matching-local-operations-is-insufficient-on-mixed-inputs) passed 100% of the mixed audit after short and long cross-checks. A fresh joint fit on irregular stack inputs passed 97.87%. Independent local rules also made mistakes.
 * [Run the state learner](GUIDE.md#learn-a-state-from-changes-in-an-answer) to reproduce the fits.
 * [Learning programs for unseen items](../hypotheses/traced-programming-state-transitions.md#learning-the-state-is-easier-than-writing-the-update) recovered 6.99% of new integer stack procedures. Supplying correct updates reached 23.53%.
 * [Learning a cycle in the changes](../hypotheses/traced-programming-state-transitions.md#learning-a-cycle-in-how-the-updates-change) recovered 20.59% on new stack and 15.91% on new Python without those extra answers.
@@ -1449,6 +1450,13 @@ Six designs were set aside after exploratory, unreviewed probes on 2026-09-20: [
 (Session note, 2026-09-22: `~/.claude/history.jsonl` logs only CLI prompts on this machine, so it cannot show that no owner input was lost in a Desktop session; the transcript's queue records can.)
 
 ## Superseded
+
+* **2026-12-30.** The short and long probes
+  caught every incorrect prefix update on the
+  original audit. [New histories](../hypotheses/traced-merging-updates.md#matching-local-operations-is-insufficient-on-mixed-inputs)
+  refute extending that observation to all
+  inputs, even within a previously tested alphabet.
+  Recheck the deployment workload.
 
 * **2026-12-27.** The [earlier lesson removal rates](../hypotheses/traced-teaching-by-example.md#some-lessons-depend-on-the-earlier-function)
   let a delayed lesson call its own saved answer. Use the

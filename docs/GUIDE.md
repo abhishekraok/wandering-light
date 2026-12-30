@@ -2041,8 +2041,9 @@ PY
 * Use the original function when learning
   returns `None`, a teacher declines a query or
   a new item is outside the alphabet. A finite
-  check can still accept a wrong rule. Validate
-  on fresh inputs and lengths. Where mistakes
+  check can still accept a wrong rule, as happened
+  on [new histories and restricted alphabets](../hypotheses/traced-merging-updates.md#matching-local-operations-is-insufficient-on-mixed-inputs).
+  Validate on fresh inputs and lengths. Where mistakes
   are unacceptable, keep checking the original.
   The learner computes only the final
   answer on probes. Pass a list or tuple
@@ -2848,6 +2849,7 @@ for a historical replay.
 | [Ranking long checks](../hypotheses/traced-learning-changes-of-state.md#previous-failures-rank-long-checks-but-cannot-safely-remove-them) | `d28oo-frozen.json`, `d28oo-results.json` | `d28ooget.py`, `d28oofix.py`, `d28ooscore.py` |
 | [Comparing behavior after an edit](../hypotheses/traced-alternative-fragments.md#seeing-a-disagreement-still-leaves-the-choice-unresolved) | `d28oq-features.json`, `d28oq-decisions.json`, `d28oq-results.json` | `d28oqgrid.py`, `d28oqfit.py`, `d28oqscore.py` |
 | [Using an edit as a lesson](../hypotheses/traced-alternative-fragments.md#more-verified-repairs-improve-practice-but-not-transfer) | `d28os-results.json` | `d28osgrid.py`, `d28nigrid.py` |
+| [Merging rules across input ranges](../hypotheses/traced-merging-updates.md#matching-local-operations-is-insufficient-on-mixed-inputs) | `d28ot-frozen.json`, `d28ot-results.json` | `d28otgrid.py`, `d28otscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

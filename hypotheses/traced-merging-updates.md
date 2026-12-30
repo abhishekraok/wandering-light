@@ -68,3 +68,132 @@ sequence may exercise a new interaction.
   or solve claim. Prefix `d28ot`, evidence in
   `checkpoints/learning-value-20261221/`.
   2026-12-30 Pacific.
+
+## Matching local operations is insufficient on mixed inputs
+
+![Verification after merging independently learned rules](../reports/learning-value-20261221/when-two-local-programs-meet.png)
+
+**Check new interactions before trusting a
+merged program.** On ordinary Python numbers
+the local rules passed every test but only
+90.00% of direct merges did. A short pair
+and a long reversal across the boundary
+cleared all observed failures on both
+machines. Choosing a random partner on the
+other side worked just as well.
+
+| Accuracy among accepted rules | Joint fit | Direct merge | Short | Short and long | Joint successes retained |
+|---|---:|---:|---:|---:|---:|
+| Stack, ordinary | 100.00% | 97.01% | 100.00% | 100.00% | 94.20% |
+| Stack, irregular | 97.87% | 98.14% | 98.14% | 100.00% | 95.65% |
+| Python, ordinary | 100.00% | 90.00% | 100.00% | 100.00% | 90.00% |
+| Python, irregular | 100.00% | 90.00% | 100.00% | 100.00% | 90.00% |
+
+* **The earlier [finite audit](traced-learning-changes-of-state.md#replaying-the-reusable-prefix-learner)
+  has a concrete limit.** The same public
+  learner on fresh joint histories over the
+  irregular stack alphabet accepted incorrect
+  rules. Its correct coverage was still
+  18.40%. Local fits over restricted alphabets
+  failed too. On ordinary stack inputs 98.18%
+  of left and 98.73% of right installations
+  passed their own stress panels. Retaining
+  them on unmixed traffic does not guarantee
+  correct service.
+* On ordinary stack inputs, among merges of
+  independently correct local programs, 9.09%
+  failed after splitting by sign. On Python
+  numbers 23.08% failed after splitting by
+  parity. No such failures on random splits.
+  On the sign split the operation names matched
+  on just 70.00% of jointly eligible Python
+  procedures. A constant local answer can
+  hide which operation was intended.
+* With both specialists in hand the long and
+  short checks used 6.09% to 6.56% of fresh
+  joint calls and 11.61% to 12.30% of symbols.
+  When joint histories were needed anyway,
+  the corresponding shares of additional
+  queries were 82.52% to 91.17% and 94.12%
+  to 98.85%. The merged programs covered
+  17.33% and 17.60% of the full stack inventory
+  and 15.00% of Python in each setting.
+* Used a common joint fit per order across
+  splits. Matched total histories. Froze
+  tables and decisions before checking the
+  local ranges and the union separately on
+  ordered repeated blocks and fresh streams,
+  including forced crossings on the union.
+  Compared against the original procedures.
+  Tested final answers including refusals.
+  No time or solve-rate claim.
+* Registration `f292c2d6`. See
+  `checkpoints/learning-value-20261221/`
+  for `d28ot-frozen.json`, `d28ot.log`,
+  `d28ot-results.json`, `d28otscore.log`,
+  `d28ot-stack-irregular-review.json`,
+  `launch/d28otgrid.py`, `launch/d28otscore.py`.
+  2026-12-30 Pacific.
+
+## Before merging the possible meanings of a rule
+
+On a set where all contributions agree,
+choosing the first element, the last or
+an extreme can yield the same output.
+Two local learners may pick different
+operations and still admit a single exact
+implementation.
+
+**For the public update family on a fixed
+finite ordered alphabet, agreement on
+all singletons and pairs implies agreement
+on every nonempty stream.** Singletons
+determine the table. Distinct selectors
+can agree on both orders of every pair
+only for a constant table. Comparing a
+selector and an accumulator on each repeated
+symbol forces every contribution to be
+zero or empty. The two concatenation orders
+agree on every pair precisely when the
+contributions commute. Adjacent swaps then
+give equality on every length. The result
+uses integer addition and tuple concatenation
+and is about the learner's language, with
+no assumption that a teacher is in it.
+
+* Keep the same frozen local installations.
+  Derive the set of all operations equivalent
+  on each domain. Check it against exhaustive
+  pair evaluation and validate the argument on
+  small synthetic tables. Intersect the two
+  sets. Test whether this recovers the jointly
+  correct programs lost by name matching.
+* For each nonempty intersection, use the
+  joint table. While remaining operations
+  disagree, ask the cross-domain ordered pair
+  that separates the most pairs of currently
+  possible operations. Eliminate any contradicting
+  the reply, rejecting if none remain. Prefer
+  the public order for ties. Compare using the
+  first candidate without asking. As a control,
+  infer just from singleton values without
+  requiring equivalence to either specialist.
+* Compare all proposals with and without
+  the same short and long cross-checks,
+  including the name-matched baseline.
+  Check also requiring agreement on both
+  specialists after learning from singletons.
+  Charge every extra query. Freeze the choices
+  before the same stress audit. Report exact
+  preservation of the two local functions
+  separately from agreement with the original
+  on fresh queries.
+* Expect at least 95% retention of the joint
+  correct rules on both machines and improved
+  retention over matching names. Require full
+  stress accuracy after validation and lower
+  query and symbol costs than learning afresh.
+  If local ambiguity never needs resolution,
+  prefer the simpler equivalence check. Test
+  no dev or locked set. Prefix `d28ou`.
+  2026-12-30 Pacific.

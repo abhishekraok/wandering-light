@@ -1448,6 +1448,13 @@ reference answers or stack-specific logic.
 
 ## Replaying the reusable prefix learner
 
+**Scope update, 2026-12-30.** The 100%
+agreement below is specific to this panel.
+A [new joint fit](traced-merging-updates.md#matching-local-operations-is-insufficient-on-mixed-inputs)
+on irregular stack inputs accepted incorrect
+rules. Keep checking the teacher where
+mistakes matter.
+
 [PrefixPlan](../experiments/traced_fragments/prefix_updates.py)
 takes the histories a caller had to serve
 and their answers. Its only access to the
