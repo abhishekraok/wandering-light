@@ -188,3 +188,58 @@ amounts of attention.
   separate 100k check and paid comparison
   before a recommendation. No dev or test.
   Prefix `d28sm`, 2026-12-30 Pacific.
+
+## Finding influential mistakes does not improve solving
+
+![How many errors and how many new solves each review buys](../reports/learning-value-20261221/choosing-influential-grades.png)
+
+**No selector passed the 10k screen.** Using
+25.00% of the grades, the proposed ranking
+by shared gradient direction found 36.68%
+of the errors. It left 36.26% of the initial
+squared gradient discrepancy. Asking randomly
+found 24.33% of errors and left 66.05% of
+the discrepancy. Yet the student solved
+70.45% versus 70.77% for random, a difference
+of −0.32 points [−0.75, +0.08]. The comparison
+on 4+ was even at 52.86%.
+
+* The simpler rule of asking about long
+  paths after the pilot found 42.16% of
+  errors and left only 24.00% of the
+  discrepancy. Solves moved by −0.03 points
+  [−0.53, +0.47] vs random and +0.26
+  [−0.35, +0.88] vs trust. Errors on new
+  problems were 16.20% vs 16.42% for random.
+  The most useful checks for matching the
+  **initial** gradient need not be the ones
+  that change the ordering after fitting.
+* The pilot alone used 5.00% and reached
+  70.34%, both when trusting all other
+  programs and with a fractional vote from
+  their estimated reliability. All variants
+  used the library from every submitted
+  program. Full grade information for prices
+  reached 71.31%. With the shared direction
+  rule the gap to this was −0.86 points
+  [−1.52, −0.21]. Leave all these review
+  rules out of the solver.
+* Used length in compressed actions without
+  reads, and a success weight of exactly
+  one on checked successes. For the grade
+  predictor used the pilot for centering and
+  all unlabelled features for scaling. Checked
+  the gradient criterion by exhaustive
+  enumeration on a small example. Recomputed
+  every query set and fit, matched the prior
+  controls and replayed the frozen programs.
+  Averaged pilots before 95% intervals by
+  generating source. No longer run or timing.
+  Registration `d9f53e7a`. 2026-12-30 Pacific.
+
+See `checkpoints/learning-value-20261221/` for
+`d28sm-results.json`, `d28sm-frozen.json`,
+`d28sm-0-choices.json` and its counterparts,
+`d28sm.log`, `d28smscore.log`, and under
+`launch/` the code `d28smcore.py`, `d28smgrid.py`,
+`d28smscore.py`, `d28slgrid.py` and `d28slscore.py`.

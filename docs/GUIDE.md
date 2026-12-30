@@ -3113,6 +3113,7 @@ for a historical replay.
 | [Combining anonymous answers](../hypotheses/learning-a-basis-of-answers.md#position-reveals-a-hidden-branch-but-arithmetic-transfers-better) | `d28sj-frozen.json`, `d28sj-results.json` | `d28sjcore.py`, `d28sjgrid.py`, `d28sjscore.py` |
 | [Checking cached mismatches](../hypotheses/learning-which-call-is-unnecessary.md#cached-counterexamples-usually-leave-the-call-necessary) | `d28sk-results.json`, `d28sk-practice.rows.jsonl` | `d28skgrid.py`, `d28skwatch.hpp`, `d28skcreate.py` |
 | [Checking only priorities](../hypotheses/learning-which-solutions-to-verify.md#feedback-helps-decide-when-to-use-an-invention) | `d28sl-frozen.json`, `d28sl-results.json` | `d28slgrid.py`, `d28slscore.py` |
+| [Choosing influential grades](../hypotheses/learning-which-solutions-to-verify.md#finding-influential-mistakes-does-not-improve-solving) | `d28sm-results.json`, `d28sm-frozen.json` | `d28smcore.py`, `d28smgrid.py`, `d28smscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
