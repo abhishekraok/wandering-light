@@ -765,3 +765,67 @@ new model already knows how to solve?
   These are diagnostics with access to both
   histories. No cost claim, tune, dev or test.
   Prefix `d28ph`. 2026-12-30 Pacific.
+
+## A bias in which requests get solved can survive retraining
+
+![Changing the training requests separately from changing their answers](../reports/learning-value-20261221/which-solutions-the-student-teaches.png)
+
+**Recovering as many answers did not recover
+the same knowledge.** On typed lists, holding
+the answer choice fixed and changing which
+requests supplied training solutions lost
+0.48 points [−0.78, −0.17]. The loss from
+changing how shared answers were written was
+0.08 [−0.20, +0.03]. The difference was
+−0.40 [−0.73, −0.07]. On stack neither
+component had a clear overall effect.
+
+| Verified practice requests | Answer on shared successes | Typed lists | Typed 4+ | Stack | Stack 4+ |
+|---|---|---:|---:|---:|---:|
+| Teacher | Teacher | 41.30% | 10.86% | 76.94% | 63.97% |
+| Teacher | Student | 41.26% | 10.73% | 76.89% | 63.34% |
+| Student | Teacher | 40.86% | 10.81% | 77.13% | 63.20% |
+| Student | Student | 40.74% | 10.61% | 77.16% | 63.69% |
+| Union | Teacher | 41.18% | 10.98% | 77.42% | 64.54% |
+| Union | Student | 41.17% | 10.92% | 77.45% | 64.68% |
+
+* On typed lists the selection effects were
+  −0.55 and −0.41 points on the original and
+  changed destinations. At 4+ pooled, the
+  expression effect was larger, −0.17
+  [−0.33, −0.02] against −0.08 [−0.48, +0.32]
+  for selection. On stack, selection gave
+  +0.23 [−0.37, +0.83] overall and −0.21
+  [−1.36, +0.95] at 4+. Corresponding
+  expression effects were −0.01 [−0.40, +0.37]
+  and −0.07 [−0.92, +0.76]. Each averages
+  over both settings of the other factor.
+  The [earlier test of expressions](traced-inventing-small-functions.md#earlier-inventions-change-which-lessons-survive)
+  used a different control, a student with
+  the same prices and calls disabled.
+* Among pending typed requests, the teacher
+  solved 12.66%, the student 12.77%, and both
+  9.17%. Of the shared successes 11.16% had
+  different paths. On stack the corresponding
+  rates were 24.49%, 26.80% and 14.64%, with
+  different normalized trees in 47.80%.
+* **Do not pay for both searches on this
+  evidence.** Adding teacher-only lessons to
+  student practice gave +0.43 [0.15, 0.70]
+  on typed lists and +0.29 [−0.29, +0.86]
+  on stack, both below the 0.50 point target.
+  The stack 4+ change of +0.98 [0.07, 1.98]
+  is suggestive. These are interventions on
+  recorded experience with no cost claim.
+* Reconstructed the original fits, checked
+  excluded roots or source programs and
+  independently replayed answers. Paired
+  95% intervals include all budgets and
+  both typed destinations together. No tune,
+  dev or test. Registration `9ba07ded`.
+  See `checkpoints/learning-value-20261221/`
+  for `d28ph-results.json`, `d28phs-results.json`,
+  `d28phs-fits.json`, `d28ph.log`, `d28phs.log`,
+  `launch/d28phcore.py`, `launch/d28phtyped.py`,
+  `launch/d28phstack.py`, `launch/d28pcgrid.py`
+  and `launch/d28oyfix.py`. 2026-12-30 Pacific.

@@ -2939,6 +2939,7 @@ for a historical replay.
 | [Learning under changing demand](../hypotheses/traced-learning-changes-of-state.md#learning-still-saves-time-when-demand-changes) | `d28or-results.json`, `d28or.log`, `study-d28or.log` | `d28orgrid.py`, `d28orcell.py`, `d28odcell.py` |
 | [Remembering earlier typed calls](../hypotheses/search-learning-across-machines.md#free-repeats-recover-practice-solutions-but-little-transfer) | `d28pf-results.json`, `d28pf-deep-repeats.json`, `d28pf-deep2-repeats.json` | `d28pfgrid.py`, `d28pcgrid.py` |
 | [Public student practice](../hypotheses/traced-sampling-deep-practice.md#public-student-practice-reproduced-the-lessons-and-saved-time) | `d28pe-results.json`, `d28pe-parity.json`, `d28pe-frozen.json` | `d28pegrid.py`, `d28pafix.py` |
+| [Which requests get solved](../hypotheses/search-learning-across-machines.md#a-bias-in-which-requests-get-solved-can-survive-retraining) | `d28ph-results.json`, `d28phs-fits.json`, `d28phs-results.json` | `d28phcore.py`, `d28phtyped.py`, `d28phstack.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
