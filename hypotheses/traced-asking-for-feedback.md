@@ -570,3 +570,63 @@ right the rule must recover it.
   Price collection before any efficiency
   claim. No tune, dev or test. Prefix `d28pm`.
   2026-12-30 Pacific.
+
+## Before learning from a rejected behavior and a binary reply
+
+On the training panel the rejection by itself
+corrected 30.87% of errors. A bit to distinguish
+the first two remaining behaviors raised this to
+35.39%. Does this change what the learner knows
+on **other** requests? At the same communication
+budget it could ask to verify one entire program.
+These questions can differ in computation.
+
+* Start at [the verified student handoff](traced-sampling-deep-practice.md#rebuilding-after-a-short-student-search-preserves-more-of-the-solve-rate).
+  Keep every lesson it already teaches. Use
+  only mistakes from **forward** fits on the
+  first 20k search for the additional practice.
+  This avoids using any later grade to decide
+  which requests get another chance. The
+  regular handoff already retries rejected
+  joins. Use frozen menus from `d28pm`.
+* With 10k search on these errors, try
+  teaching the raw first student fit after
+  visible replay, the first available behavior
+  other than the rejected one, and the program
+  selected with the separating bit. No further
+  verification of any of those labels for
+  teaching. Compare asking for the output at
+  the same position. Then compare **one bit
+  verifying the first distinct program** and
+  discarding it on rejection. Finally, try
+  verifying the answer chosen by a bit, and
+  verifying the output-based choice. Recheck
+  the bit with the short 2k menus with and
+  without final verification.
+* Rebuild the library from all allowed paths
+  in original task order, retrain PCG and
+  keep the same stopping decisions at fixed
+  program and request. Verify the fits and
+  compare the original handoff and full
+  teacher. Keep all training disjoint from
+  evaluation by source. Search excluded
+  sources at 100k and 200k using both extra
+  questions and prediction. Regrade and pair
+  by generating program across both budgets.
+* Expect more reliable practice answers
+  with the bit but less than half a point
+  in transfer unless also verified. Test the
+  bit without final verification first, then
+  verified and then verification alone. For
+  whole-job pricing require at least 0.50
+  points over the handoff, a positive lower
+  95% bound, higher 4+, at most 0.25 points
+  more wrong and a lead over full practice.
+  Before crediting the binary question
+  require a positive lower bound vs using
+  the rejection alone under the same final
+  verification. Keep the 2k option if it
+  passes that solve screen too. Other arms
+  are diagnostics. This is a transfer
+  comparison, no timing, tune, dev or test.
+  Prefix `d28pn`. 2026-12-30 Pacific.
