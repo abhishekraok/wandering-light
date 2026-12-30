@@ -192,3 +192,89 @@ often precisely because it is tried a lot.
   full credit helps over them. Charge training
   and both clocks before any cost claim. No
   dev or test. Prefix `d28qu`. 2026-12-30 Pacific.
+
+## Prices learned from competing programs help forward search
+
+![Predicting prices from every search attempt](../reports/learning-value-20261221/learning-the-price-of-competition.png)
+
+**Try the stronger solver.** The largest step gained
+0.83 points [0.19, 1.49] at 10k and 1.40 [0.28,
+2.62] at 4+. At 50k the estimates were 0.49
+[−0.14, 1.11] and 1.12 [−0.14, 2.43]. The
+primary 0.5 step gained 0.44 overall at both
+limits and missed the screen. Counting only
+last calls at scale 0.5 gained 0.73 [0.19, 1.29]
+at 10k. The difference between this and the
+larger full update was 0.10 [−0.48, 0.67].
+There is no clear advantage for tracing operands
+in the **learned update** yet.
+
+| Change | 10k | 4+ | 50k | 4+ | Wrong at 50k | Shared work at 50k |
+|---|---:|---:|---:|---:|---:|---:|
+| None | 63.47% | 42.42% | 69.02% | 50.28% | 13.01% | 100.00% |
+| Step 0.25 | 63.76% | 42.98% | 69.12% | 50.14% | 13.05% | 93.00% |
+| Step 0.5 | 63.91% | 43.26% | 69.46% | 51.26% | 13.30% | 90.71% |
+| Step 1 | **64.30%** | **43.82%** | **69.51%** | **51.40%** | 13.25% | **90.40%** |
+| Reverse | 63.08% | 41.85% | 68.63% | 49.30% | 12.96% | 112.13% |
+| Last calls | 64.20% | 43.40% | 69.22% | 50.70% | 12.91% | 91.28% |
+| Shared bias | 64.05% | 43.26% | 69.07% | 50.70% | 13.40% | 92.15% |
+| Shuffle | 63.91% | 43.40% | 69.22% | 50.98% | 13.20% | 94.14% |
+| Sharpen | 63.81% | 42.84% | 68.97% | 49.72% | 13.10% | 95.25% |
+
+* Shared work compares attempts on requests both
+  solvers solved. Step 1 cut those by 9.64% at
+  10k and 9.60% at 50k. Across all requests
+  the savings were 2.57% and 3.38%. At 10k
+  1.56% were newly solved and 0.73% lost.
+  Wrong submissions increased to 11.06% from
+  10.81%. At 50k, 1.27% were gained and
+  0.78% lost.
+* Step 1 changed 38.54% of prices and increased
+  log loss on actions of the ordinary correct
+  50k solutions by 4.66%. The old practice
+  searches took 1.65% fewer attempts with these
+  prices. The correction itself had to collect
+  those earlier searches. **Unpaid so far.**
+  Neither reusing training requests nor predicting
+  their answers more efficiently establishes a
+  system speedup.
+* Excluded training groups, with every ordinary
+  answer and charge reproduced. Full counts matched
+  recursive counts and all returned programs were
+  regraded. Registered in `d0f5538e`. See
+  `d28qu-practice.json`, `d28qu-frozen.json`,
+  `d28qu-results.json`, `launch/d28quprobe.py`,
+  `launch/d28qufirst.py`, `launch/d28qufit.py`,
+  `launch/d28qugrid.py`, `launch/d28quscore.py` and
+  `launch/plot-learning-the-price-of-competition.py`.
+  2026-12-30 Pacific.
+
+## Before applying the work correction to the full solver
+
+* Retain the same frozen corrections. Change prices
+  in the combined solver including subquestions.
+  Preserve learned stopping, backward work, indexed
+  searches and a final formula. Compare with the
+  unchanged learner on the same excluded training
+  groups at 10k and 50k. Primary uses the step of 1
+  from full competing trees. Include 0.5 and both
+  scales for last calls and shared bias. Compare
+  to shuffled corrections and sharpening at 1.
+  The preconditioner and centering stay the same.
+* Require parity with prior weights and every
+  ordinary program and work count. Freeze submissions
+  before regrading. Pair by source. I expect a
+  smaller but still positive gain at 4+. Check
+  whether work decreases on the remaining searches
+  and whether it goes into wrong answers.
+* Investigate cheaper ways of estimating the update
+  if a method gains at least 0.50 points with a
+  positive change at 4+ at either limit and loses
+  at most 0.25 points overall at the other, or
+  saves 10% of attempts on shared successes while
+  preserving overall solves at both. Otherwise
+  separate the discovery effect from changes of
+  answer before attempting further optimization.
+  Retain ordinary learning for deployment until
+  the cost of the correction is covered. No dev
+  or test. Prefix `d28qv`. 2026-12-30 Pacific.
