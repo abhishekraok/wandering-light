@@ -2380,6 +2380,7 @@ for a historical replay.
 | [Predicting early exits on dev](../hypotheses/traced-pricing-answers.md#prediction-saves-time-at-200k-on-dev-and-misses-the-smaller-budget) | `d28lf-frozen.json`, `d28lf-results.json` | `d28lfcost.py`, `d28lfchecked.py`, `d28abentry.py` |
 | [Learning from easy answers](../hypotheses/traced-shallow-to-deep.md#easy-answers-help-set-the-next-prices-but-leave-a-gap) | `d28lg-results.json`, `d28lg-first.rows.jsonl` | `d28lggrid.py`, `d28lgentry.py`, `d28lgcell.sh` |
 | [Discovering an unfamiliar menu](../hypotheses/traced-using-an-unfamiliar-computer.md#the-solver-recovered-the-interface-but-still-needed-search-advice) | `d28lh-discovery.json`, `d28lh-results.json` | `d28lhdiscover.py`, `d28lhentry.py`, `d28lhgrid.py` |
+| [Making harder exercises](../hypotheses/traced-composing-practice-questions.md#making-harder-questions-did-not-improve-the-price-model) | `d28li-results.json`, `d28li-chain.exercises.json` | `d28lifit.py`, `d28ligrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

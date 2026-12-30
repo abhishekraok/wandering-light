@@ -145,3 +145,63 @@ reloaded definitions and replayed grading. See
 `lost-language.log`, `lost-ops.json`,
 `lost-probe.json` and `lost-results.json` in the same
 directory. 2026-12-26 Pacific.
+
+## Before asking a departing machine to teach its successor
+
+A working solution may depend on a call the next
+machine lacks. If that call is used in many places,
+can its behavior teach a substitute for all those
+old solutions at once? This differs from [learning
+the same operations by chance](#rebuilding-familiar-operations-leaves-a-large-gap)
+and from [recoding answers with more choices](traced-recoding-solutions.md).
+The old operations can be queried during migration.
+Only the smaller machine runs after migration.
+
+* Start with verified non-tune experience at 100k
+  using equal prices. Drop the same 20.59% of
+  actions as in the first comparison. These are
+  known to have short approximate replacements.
+  Pass only their identities to the learner. Keep
+  the old answers and visible training examples.
+  Do not pass along any replacement code, old
+  probes, reference solutions or withheld pairs.
+* For each missing action in a verified path,
+  generate examples of its behavior using the
+  earlier synthetic type panel. Ask a forward
+  solver with the surviving operations to match
+  up to eight random successful examples at
+  100k attempts using equal prices and no joins.
+  Check the returned implementation against all
+  successes on that panel and independent inputs.
+  Save the first matching program only when it
+  passes both, with no retry or adaptation.
+  No old bodies anywhere in the new executable
+  menu except as constituents of surviving actions.
+  Audit expansions and agreement on the archived
+  examples. Report domain mismatches too. Neither
+  a finite test nor equality on past calls proves
+  the learned implementation correct.
+* Retain old solutions that use only available
+  calls. Compare to also restoring usable
+  replacements as functions. Include a control
+  learning from the same additional solutions
+  by inlining the substitute code. Fit the same
+  PCG policy and 96 new functions using the new
+  vocabulary. Deploy each at 100k on tune,
+  with equal fallback prices and no backward
+  steps. Include starting over at 100k practice
+  and retaining access to all the original calls.
+  Charge for probes, search, checking migrated
+  examples, fitting, deployment and grading. Treat
+  old experience as already paid for and show
+  total costs including it for a new learner.
+* Predict recovering at least half the lost
+  practice paths without searching on them. Try
+  on excluded sources if recovering the calls
+  also gains a point of tune solves over keeping
+  just the surviving solutions, loses no 4+
+  solves and remains cheaper than starting over.
+  Before claiming broader transfer, test removals
+  chosen without checking reconstructibility.
+  No dev or locked test. Prefix `d28lj`.
+  2026-12-29 Pacific.
