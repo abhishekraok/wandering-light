@@ -160,3 +160,102 @@ tasks first?
   meets both thresholds, try that schedule.
   No dev or locked test here. Prefix
   `d28ks`. 2026-12-29 Pacific.
+
+## Probing before practice makes the first search cheaper
+
+![Cost of predicting result kinds before the first search](../reports/learning-value-20261221/probing-before-practice.png)
+
+**Practice saved 12.39% CPU and 10.47% elapsed
+with the same lessons.** The solver probes its
+available operations on synthetic values once,
+before seeing a problem. If the observed result
+kind cannot finish the job directly, charge the
+proposals now and execute them only when later
+search first needs their results. This estimates
+a property of operations without inspecting
+their names or any example answers.
+
+| Schedule | CPU saved | Elapsed saved | Tune solved after fitting |
+|---|---:|---:|---:|
+| Ordinary | 0.00% | 0.00% | 74.91% |
+| Unmodified copy | 0.18% | 0.28% | 74.91% |
+| Delay disabled | 0.04% | 0.15% | 74.91% |
+| Individual delays | 10.65% | 8.66% | 74.91% |
+| Grouped delays | 12.39% | 10.47% | 74.91% |
+
+* Practice on non-tune training, 100k, selective
+  verification. Median fresh process costs include
+  probing and checking lessons, before fitting
+  or deployment. Grouped saved 12.23% CPU and
+  10.22% elapsed against the unchanged copy.
+  Both schedules delayed 34.17% of proposals,
+  leaving 29.82% unexecuted and saving 10.04%
+  of VM executions after caching. Grouping
+  avoids visiting each operand pair separately.
+* The panel includes mixed and nested lists long
+  enough to exercise the earlier failures. It
+  predicted 95.10% of the vocabulary, with 100%
+  agreement on checked successful calls on both a
+  fresh panel and ordinary practice. Unknowns
+  run normally. This finite check can miss other
+  exceptions. Observed programs, actions, attempts,
+  grades and decisions all matched. Refitting
+  with PCG gave identical libraries and prices
+  and identical deployment decisions. Independent
+  regrading passed. No dev or locked test.
+* Registration `dc0d3d6a`. See `d28ks-panel.json`,
+  `d28ks-checks.json`, `d28ks-results.json`,
+  `d28ks.log`, `launch/d28ksprobe.py`,
+  `launch/d28ksgrid.py`, `launch/d28ksentry.py`,
+  `launch/d28kscell.sh` and the delay builds above.
+  2026-12-29 Pacific.
+
+## Before reinvesting a faster first pass
+
+Practice is the expensive place to be wrong
+about how long to search. Can the learner
+reduce the physical cost of each lesson
+without changing what it learns? Try the
+grouped schedule on the full job, including
+the probe in each training process. Keep
+selective verification, 100k practice, 96
+learned functions and PCG. No change to
+deployment. No reference to the original
+answers when deciding what to delay.
+
+* On each training exclusion compare ordinary
+  and grouped practice, then fit each from
+  its own solutions. Rotate the order across
+  repeated timings. Check equal proposals,
+  actions, grades, vocabulary and prices.
+  Also check forecast errors on every
+  observed call in ordinary practice in a
+  separate audit. Exclude these audits and
+  native compilation from the costs as before.
+* Run ordinary deployment once per fitted
+  model at 100k. Charge practice, fitting,
+  deployment and grading. Increase only
+  deployment for the new learner, trying
+  112.5k, 125k, 137.5k, 150k, 175k, 200k,
+  250k, 300k and doubling until both median
+  clocks cover the original. Choose the
+  largest consecutive limit fitting both
+  clocks, without inspecting the new grades.
+  Check also the limit fitting every repeat.
+  Regrade and pair by generating program.
+  The outcomes at some limits are known
+  from earlier experiments on these sources.
+* Expect at least 5% savings in practice on
+  both clocks, reaching 125k in the full job
+  and a gain of at least 0.25 points without
+  a loss at 4+. Advance to the public option
+  and a frozen dev comparison if the equal-cap
+  job preserves the submissions and saves at
+  least 3% on both clocks, practice has no
+  observed type errors and reinvestment meets
+  the solve target. Require a positive paired
+  lower bound to claim the solve gain is clear.
+  Budget stops when the clocks no longer fit,
+  never based on solve results. No dev or
+  locked test here. Prefix `d28kt`.
+  2026-12-29 Pacific.
