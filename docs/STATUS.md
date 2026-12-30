@@ -432,6 +432,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Reconsidering one function at a time](../hypotheses/learning-from-unreliable-callers.md#reconsidering-one-function-at-a-time-repairs-most-clear-mistakes) Fixing all other guesses improved whole program recovery from 90.34% to 94.14% with fresh tests on multi-operation lessons.
 * [Checking each guess on new lessons](../hypotheses/learning-from-unreliable-callers.md#one-revision-works-on-new-lessons-at-a-quarter-of-the-matching-work) At 25.07% of full matching applications, revising plain votes once recovered 92.00% vs 88.11% on multi-operation lessons. Ties depend on the menu.
 * [Testing one replacement on the costly lessons](../hypotheses/learning-from-unreliable-callers.md#try-one-change-when-full-matching-costs-too-much) On multi-operation lessons short matching and one change recovered 93.13% vs 92.00% with 36.62% of the applications.
+* [Timing the learner from raw examples](../hypotheses/learning-from-unreliable-callers.md#full-learning-costs-less-with-a-short-initial-search) Including simple lessons, short matching plus changes cut CPU by 57.77% and elapsed by 57.75% with recovery up from 93.39% to 95.20%.
 
 </details>
 

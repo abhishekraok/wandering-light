@@ -3123,6 +3123,7 @@ for a historical replay.
 | [Reconsidering one function at a time](../hypotheses/learning-from-unreliable-callers.md#reconsidering-one-function-at-a-time-repairs-most-clear-mistakes) | `d28su-results.json`, `d28su-frozen.json` | `d28sucore.py`, `d28sulearn.py`, `d28suscore.py` |
 | [Checking each guess on new lessons](../hypotheses/learning-from-unreliable-callers.md#one-revision-works-on-new-lessons-at-a-quarter-of-the-matching-work) | `d28sv-results.json`, `d28sv-frozen.json`, `d28sv-key.json` | `d28svteach.py`, `d28svlearn.py`, `d28svscore.py` |
 | [Testing one replacement on the costly lessons](../hypotheses/learning-from-unreliable-callers.md#try-one-change-when-full-matching-costs-too-much) | `d28sw-results.json`, `d28sw-frozen.json` | `d28swcore.py`, `d28swcall.cpp`, `d28swlearn.py`, `d28swscore.py` |
+| [Timing the learner from raw examples](../hypotheses/learning-from-unreliable-callers.md#full-learning-costs-less-with-a-short-initial-search) | `d28sx-results.json`, `d28sx-bills.json` | `d28sxfit.py`, `d28sxgrid.py`, `d28sxscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

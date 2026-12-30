@@ -646,3 +646,156 @@ See `checkpoints/learning-value-20261221/` for
   This alone would not establish a gain in
   solving from scratch. Training only. Prefix
   `d28sx`, 2026-12-30 Pacific.
+
+## Full learning costs less with a short initial search
+
+![Complete learner timings](../reports/learning-value-20261221/timing-one-change.png)
+
+**The saving survives actual execution.**
+Given multi-operation lessons, short search
+followed by direct changes reduced CPU by
+58.42% and elapsed by 58.45% while
+raising recovery from 92.00% to 93.13%.
+Including simple lessons reduced CPU by
+57.77% and elapsed by 57.75% with
+recovery up from 93.39% to 95.20%.
+
+* Summed within each draw and panel,
+  CPU savings ranged from 57.25% to
+  59.33%. Elapsed savings ranged from
+  57.24% to 59.30%. On all lessons,
+  the initial matching still accounted for
+  85.98% of the short learner's CPU.
+  Direct checks took 8.07%.
+* Spending the original 10k on initial
+  matching and adding the checks reached
+  94.83% on multi-operation lessons and
+  95.48% on all. The respective CPU costs
+  were 102.19% and 101.90% of
+  standard search. Use the short version
+  to test how much survives in new solvers.
+* Every cell started from its anonymous
+  file in a separate process, with warm
+  compiled code and rotated order. Checked
+  predictions, application counts and
+  direct cache hits exactly against the
+  earlier replay. Costs cover learning the
+  shared functions. Producing the training
+  programs and solving new requests are
+  outside the timer. Training only.
+  Registration `1c34c03e`, 2026-12-30 Pacific.
+
+See `checkpoints/learning-value-20261221/` for
+`d28sx-bills.json`, `d28sx-results.json`,
+`d28sx.log`, `d28sxscore.log`, individual
+timings such as `d28sx-941270-0-all-short.monotonic.json`,
+and under `launch/` see `d28sxfit.py`,
+`d28sxgrid.py` and `d28sxscore.py`.
+
+## Before using the guesses to solve new tasks
+
+Does identifying functions help an actual
+solver? A learner receives one potentially
+contradictory desired input and output per
+submitted program, the wiring and an arbitrary
+persistent name per shared function. No grades,
+old examples or internal values. Can it learn
+what to try on entirely new requests? Keep
+the distinction between learning to recognize
+the original calls and learning to search.
+
+* Take the short search on **all** lessons
+  and compare the first guesses with guesses
+  after one simultaneous revision, the standard
+  10k search without the extra checks, and an
+  answer key revealing just the original names.
+  Omit any program missing a binding. Also try
+  keeping for training prices only those revised
+  programs that actually produce the desired
+  answer. Keep every rebuilt program when
+  inventing functions, as in the
+  [feedback comparison](learning-which-solutions-to-verify.md).
+  Compare to the same filter with known names.
+* Train on **the same one pair** even for
+  learning when to use a function. Use the
+  same feature means at deployment, with the
+  ordinary full examples of the new request.
+  Use 96 inventions, the same price fit with
+  PCG and regularization 16. Compare to no
+  learning and to the usual full observations
+  with original names, with and without full
+  training grades. Keep the old copy-only
+  tasks only in the usual full controls.
+  Exclude all related source programs, average
+  seeds 941270 through 941272 within request,
+  compare by source with paired intervals.
+* Use 10k and 100k deployment attempts. New
+  requests have no wiring, identity hints,
+  grades or opportunities to ask questions.
+  Cache calls, delay by type and reserve 10%
+  for joins as before. Reproduce the previous
+  full controls, freeze all answers before
+  scoring and replay independently. Check errors
+  and costs in executions, and report 4+.
+* I expect at least 75% of the verified
+  control's gain over fixed search at 100k.
+  Count revision as material if it adds 0.50
+  points vs the first guesses at either budget
+  without losing more than 0.25 at the other.
+  Use the same rule to assess filtering. If
+  close to known names but still short of
+  the full learner, study which information
+  the training examples provide. This screen
+  reuses training folds. Charge all steps
+  before claiming a fixed-cost gain. No dev
+  or test. Prefix `d28sy`, 2026-12-30 Pacific.
+
+## Before using repeated corrections as the initial search
+
+Is the expensive matching stage necessary at
+all? Earlier, starting with the first function
+for each signature and testing changes helped
+only a little in one pass. A new guess may
+give another function its first useful signal.
+
+This is related to [iterated conditional modes](https://doi.org/10.1111/j.2517-6161.1986.tb01412.x).
+Each choice aims to maximize the number of
+correct callers conditional on all other
+choices. Update simultaneously here, which
+can cycle. Borrow [change propagation](https://www.cs.cmu.edu/afs/cs.cmu.edu/Web/People/guyb/papers/ABBHT09.pdf)
+to skip a caller if none of the guesses it
+uses changed. A caller using just one name
+already tried all of its implementations
+and also needs no refresh.
+
+* Keep both lesson panels, new draws, source
+  exclusions and tie rules from the one-change
+  comparison. Start with no search, or spend
+  up to 500 or 2k applications on ordinary
+  matching per lesson. Reuse completed graphs.
+  For the others, test changes directly under
+  the same 10k application limit per caller
+  and pass. Count failed and abandoned work.
+  Repeat until no changes, an assignment
+  repeats or eight passes finish. On a cycle
+  keep the first repeated assignment. Repeat
+  with random order for equal votes.
+* Verify the first pass against the frozen
+  results where available and compare cached
+  updates with refreshing all callers on one
+  draw. Report whole program identification
+  on excluded sources, averaging by request
+  before paired intervals. Separate ordinary
+  and random ties, and include training
+  agreement and work by pass.
+* Prefer eliminating matching if within one
+  point of the short one-pass method on each
+  panel, above 90% recovery with all lessons,
+  and below half its application budget. If
+  it requires an initial search, ask the same
+  of 500. A drop of more than three points
+  relative to the corresponding one-pass
+  method under random ties would make this
+  too sensitive to initialization. Confirm
+  full timings before drawing speed conclusions.
+  Training only, prefix `d28sz`, 2026-12-30 Pacific.
