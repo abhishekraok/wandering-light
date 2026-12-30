@@ -335,3 +335,110 @@ What can we learn by asking questions then?
   of their testable input signatures. No
   dev or locked test. Prefix `d28kz`.
   2026-12-29 Pacific.
+
+## Python exposes more working inputs than declarations
+
+![What can be recovered with and without checking the arguments](../reports/learning-value-20261221/recovering-python-signatures.png)
+
+**Checking types makes the declaration observable.**
+On the typed Python interface, asking in order of
+frequency was as good as learning a sequence that
+avoids misleading probes. With type checks removed,
+88.98% of procedures worked on every test value of
+several types. Maximizing success and breaking ties
+alphabetically recovered 16.95% of the intended
+types, worse than a random order.
+
+| Method at wider limit | Guarded recovery | Guarded calls | Raw recovery | Raw calls | Raw output type agrees with declaration |
+|---|---:|---:|---:|---:|---:|
+| Full panel | 100.00% | 100.00% | 16.95% | 100.00% | 78.81% |
+| Random | 100.00% | 33.71% | 35.06% | 8.82% | 82.28% |
+| Short rounds | 100.00% | 16.65% | 16.95% | 5.12% | 80.51% |
+| Rounds by frequency | 100.00% | 9.87% | 18.64% | 3.95% | 77.97% |
+| Cover any success | 100.00% | 9.87% | 32.20% | 3.52% | 86.44% |
+| Avoid misleading probes | 100.00% | 9.87% | 17.80% | 4.07% | 78.81% |
+
+* At the smaller 5% allowance the last rule got
+  a response before fallback on 55.93% guarded
+  and 93.22% raw. Including fallback it recovered
+  100% at 46.40% of calls and 16.95% at 10.15%.
+  At the wider limit both reached 100% coverage
+  before fallback. The wider allowance equals the
+  number of input kinds. Costs include the
+  complete panel on failure. The planner relearned
+  the order on Python with identical bodies kept
+  in the same fold.
+* Even remembering the best input label per
+  complete response table, including returned
+  values, would give 77.97% on the raw functions.
+  With success flags alone it falls to 61.02%.
+  Identical source bodies put the corresponding
+  ceiling at 78.81%. Names are hidden. An identity
+  operation illustrates why its preferred use can
+  be unknowable from examples.
+* **Working alternatives are common.** Test an
+  undeclared input kind if the body worked and
+  returned the same type throughout the initial
+  examples. Among those with new inputs available,
+  97.07% kept that output type everywhere on the
+  fresh set, and 75.12% also returned varying
+  values. Among the cases with a new output type
+  all stayed stable, 98.06% with varying values.
+  The fresh panel is small and Boolean inputs
+  were already exhausted. No claim of safety
+  or novelty relative to the available routines.
+* Registration `b24f6294`. See `d28kz-frozen.json`,
+  `d28kz-results.json`, `d28kz.log`,
+  `launch/d28kzgrid.py`, `launch/d28kyplan.py`
+  and the [Python basis](../wandering_light/basis_sets/wl-core-v1.json).
+  2026-12-29 Pacific.
+
+## Before asking how much new behavior is available
+
+High stability of the type prediction does
+not tell us if the new calls do anything
+useful. Multiplying by two duplicates a
+string as well as doubling an integer, but
+the string library may already offer that.
+
+* Work with the frozen Python training panel.
+  Take all additional input signatures with
+  consistent return type, including those with
+  no distinct Boolean examples left. Compare
+  to the original typed functions and to an
+  identity. Group by the response vector on
+  the initial inputs including result kinds.
+  Use the first representative in basis order.
+  Also consider all variants to measure what
+  the grouping misses. Check fresh responses
+  separately and report any accidental ties.
+* Use ordinary verified solutions from the
+  [typed discovery streams](traced-first-prices.md#starting-with-a-function-recovers-most-of-the-typed-loss)
+  at the 1024 call limit. Verify the saved
+  paths independently. At each reached state
+  ask whether a single application to the
+  whole batch of examples can replace at least
+  two consecutive operations. Compute the
+  shortest expression along the path with any
+  combination of replacements. Give the
+  original library and identity the same
+  opportunity. Also test direct solutions for
+  unanswered requests. The answer must match
+  on every input. Do not search beyond the
+  recorded intermediate states.
+* This is a diagnostic on an expanded Python
+  interface. No change to the original grader
+  or any existing search. Record failures
+  including unsupported data. Use bounded
+  probes for operations allocating outputs
+  from arbitrary numbers. Report changed
+  lengths, use beyond original primitives and
+  any fills on each stream. Expect at least
+  20% of signatures to give distinct new
+  responses and 5% of verified paths to
+  shorten further on either stream, or a
+  direct gain of 1% on all requests. If so
+  try live search. Otherwise separate a lack
+  of demand from lack of generality. No dev
+  or locked test. Prefix `d28la`.
+  2026-12-29 Pacific.
