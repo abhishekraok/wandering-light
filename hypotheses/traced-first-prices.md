@@ -1810,3 +1810,121 @@ prediction failed.
   see `d28nq-results.json`, `d28nq.log`,
   `launch/d28nqgrid.py` and `launch/d28nogrid.py`.
   2026-12-30 Pacific.
+
+## Recognizing a function in an independent search history
+
+![Recognizing what a new function can replace](../reports/learning-value-20261221/recognition-between-learners.png)
+
+**Two checks recovered 87.59% of exact call
+occurrences but narrowly missed the reliability
+target.** Rewriting the receiver's solutions
+with the opaque calls left 98.93% of the changed
+programs correct. The target was at least 99%.
+Even the full panel had 0.80% failures. All
+these mistakes were visible on the original
+examples. A cheaper check using actual callers
+looks useful.
+
+| Matching rule | Call recall | Same labels | Rewritten | Correct if rewritten | Future reach |
+|---|---:|---:|---:|---:|---:|
+| Exact, own library | 81.33% | 80.00% | 23.12% | 100.00% | 70.60% |
+| Exact, local catalogue | 96.02% | 95.66% | 25.83% | 100.00% | 86.14% |
+| First match | 85.54% | 83.68% | 27.47% | 90.76% | 83.25% |
+| Two checks | 87.59% | 86.45% | 26.04% | 98.93% | 79.52% |
+| Full panel | 87.47% | 86.45% | 25.97% | 99.20% | 79.40% |
+| Exact, no cutoff | 100.00% | 100.00% | 26.43% | 100.00% | 92.89% |
+| Shuffled within type | 12.17% | 11.58% | 26.04% | 13.62% | 64.82% |
+
+* Exact controls see the provider's expression.
+  Recall measures agreement in which new calls
+  and how often per solution. Same labels
+  requires the full action sequence on paths
+  that an exact rewrite could shorten. Of all
+  the calls assigned with checks, 89.09% matched
+  exact labels. Distinct calls can agree in value.
+* The receiver and provider practised separately
+  on disjoint generating sources. Future reach
+  asks which new calls in exact recodings of
+  **independent** solutions had been assigned
+  somewhere in the receiver's history. Even
+  incorrect assignments count here. Shuffling
+  retains some reach while largely destroying
+  correct use.
+* The receiver observed all local candidates
+  first. That cost **927.60%** of the calls in
+  a complete external panel, before any queries
+  to the provider. First matches took 2.17% of
+  the external panel, with checks 4.54%.
+  38.16% of offers were unfamiliar to the
+  panel. False acceptance among those fell
+  from 28.45% to 1.72%. Local observation
+  could be reused, counted here per pairing.
+* Verified archived paths and source separation,
+  inlining of exact rewrites, adaptive replies
+  and all changed receiver programs with the
+  original grader. No live solving, timing, dev
+  or locked test. Registration `6aa353f3`.
+  In `checkpoints/learning-value-20261221/` see
+  `d28nr-results.json`, `d28nr.log`,
+  `launch/d28nrcore.py`, `launch/d28nrgrid.py`
+  and `launch/d28nngrid.py`.
+  2026-12-30 Pacific.
+
+## Before asking a function about its possible callers
+
+The [independent learners](#recognizing-a-function-in-an-independent-search-history)
+paid for a full table of local observations
+to find a few useful external calls. Try to
+use the earlier search as the observation
+table. The receiver already executed the
+proposed templates on some operands. On
+these operands a disagreement is evidence
+against giving the template's credit to
+that external function.
+
+* Same disjoint provider, receiver, scoring
+  sources, handles and receiver candidates.
+  Recover the operand and answer of each
+  template occurrence on the receiver's
+  displayed examples. Check this table by
+  replay and count the base operations needed
+  to reconstruct it separately. This history
+  can be logged at solution time. No provider
+  request, frequency or body goes to the rule.
+* Start with buckets by argument signature.
+  Within each surviving bucket choose an
+  observed operand tuple that gave the most
+  different answers in the earlier traces,
+  then prefer wider support. Compare taking
+  the most frequent tuples, random historical
+  tuples and random transfer-panel inputs.
+  Use seed 368048 plus pairing identifiers.
+  Ask every remaining local and external
+  candidate for its answer unless cached.
+  Partition by that answer. Drop buckets
+  without both local and external candidates.
+  Try four rounds, also two and eight.
+* Choose the first remaining handle for each
+  pattern. Challenge that choice with one
+  further earlier call of the pattern if
+  available. Discard the binding on a mismatch.
+  Report also without this challenge. Apply it
+  to the previous two-check identifications
+  too. Repeat exact label comparisons, displayed
+  tests and independent grading. Record actual
+  external calls and new local template queries.
+  Report the share of calls in independent
+  solutions that receive local credit.
+* Predict four rounds with the diverse tuple
+  and a challenge will recover at least 80%
+  of exact uses, leave at least 99% of changed
+  programs correct, reach at least half of
+  future calls and take under 10% of a full
+  external panel in external calls, under 100%
+  in new local calls. Require these for a live
+  comparison. Credit diversity only if it beats
+  frequency and random history on recall with
+  at least as many correct rewrites. This is
+  an identification study without timing, dev
+  or locked test. Prefix `d28nt`.
+  2026-12-30 Pacific.
