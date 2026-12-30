@@ -268,3 +268,59 @@ of full supervision on the harder problems.
   `launch/d28ltgrid.py`, `launch/d28lspool.py`
   and `launch/d28lsteach.py`.
   2026-12-30 Pacific.
+
+## Before choosing groups using earlier totals
+
+**Can a learner design a better batch for
+itself?** The earlier grouping only knew what
+each problem looked like. Two problems with
+different features may need the same actions.
+Try grouping by what the learner expects to
+do on each one.
+
+* Use the same fixed practice, excluded
+  training sources, orders, width 8 and
+  PCG settings. No inventions. Set aside a
+  seeded quarter of the requests with verified
+  solutions, rounded down to full groups.
+  Group just those by nearest standardized
+  request features, and use their total
+  action counts with even division to predict
+  probabilities on the remaining requests.
+  The pilot never sees individual assignments.
+  Fit no part of this on the evaluation folds.
+* Ask for the remaining totals in groups
+  formed by the same nearest neighbor rule
+  on a new representation. Concatenate request
+  features and square roots of predicted
+  action probabilities after centering each
+  block and giving it unit mean squared norm.
+  Also use the predictions alone. Compare
+  features alone with and without the pilot
+  split. Shuffle the predictions across the
+  remaining requests as a control. Use the
+  same pilot, order of anchors and feedback
+  budget. Cover each problem exactly once.
+* For the final fit give the learner only the
+  features, group assignment and summed counts
+  per group. Try even division first, then the
+  mean feature rule and the earlier iterative
+  redistribution. Measure the overlap with
+  true action counts, loss on actions of new
+  verified programs and retention of the
+  reduction in loss from global to individual
+  supervision. Check the original partition,
+  inputs to both fits, total counts, fixed
+  controls and group assignments independently.
+* Predict the combined representation keeps
+  at least two points more of the loss
+  reduction under even division than both
+  feature controls. Require a positive 95%
+  lower bound on the change against both,
+  a lead over shuffling, and no loss on 4+
+  before a solve comparison. Pair by source
+  after averaging across orders. Look for
+  this same pattern separately with iteration.
+  A prediction gain can still hurt search.
+  No dev or locked test. Prefix `d28mt`.
+  2026-12-30 Pacific.
