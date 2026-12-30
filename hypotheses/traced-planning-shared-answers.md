@@ -904,3 +904,65 @@ unavailable outputs.
   learning on top of code sharing. No new
   solver, dev or test. Prefix `d28qf`.
   2026-12-30 Pacific.
+
+## The public learner saves time when the caller can see only answers
+
+![Service CPU and elapsed including fitting and challenges](../reports/learning-value-20261221/reuse-answers-in-batches.png)
+
+**Use checked shortcuts on these Python workloads
+when the implementation is hidden.** Against
+direct service, the [public learner](../experiments/shared_answers.py)
+saved **16.65% CPU and 16.63% elapsed** on
+numbers and **12.19% and 12.17%** on text at
+the long horizon. Even the least favorable
+rotation saved 14.96% and 9.80% or more on
+the respective groups. Agreement was 100% on
+the original stream and all fresh replays.
+
+| Group and method | CPU 1× | CPU 4× | CPU 16× | Elapsed 16× |
+|---|---:|---:|---:|---:|
+| Numbers, learned | 89.44% | 86.68% | 83.35% | 83.37% |
+| Numbers, code prefixes | 40.81% | 41.41% | 41.32% | 41.35% |
+| Numbers, both | 42.63% | 40.42% | 40.34% | 40.37% |
+| Text, learned | 98.62% | 90.12% | 87.81% | 87.83% |
+| Text, code prefixes | 67.49% | 65.33% | 64.39% | 64.41% |
+| Text, both | 72.15% | 66.00% | 65.06% | 65.09% |
+
+* Ratios of median times to calling every
+  program. The long direct jobs took 1.959
+  and 0.501 CPU seconds respectively. Include
+  selecting challenges from a prepared menu,
+  obtaining answers, learning and executing the
+  plan with all fallbacks. Net calls avoided
+  were 19.85% and 19.29%. Direct overlap between
+  challenges and served requests was below
+  0.03% in every stream.
+* When source is available, **share exact
+  prefixes first**. The extra gain over code
+  sharing failed to replicate. On numbers it
+  fell from 7.07% to 2.37% on both clocks
+  and at least one rotation lost time.
+  On text adding the learner cost 1.05%
+  more on both clocks.
+* Recovered both the mistaken screening-only
+  rules and the challenged plans. The original
+  stream matched the previous replay in every
+  batch. Checked the fresh streams against the
+  independent teacher. The [tests](../tests/test_shared_answers.py)
+  compare root selection to exhaustive search
+  and exercise the fallback path. Initial test
+  expectations for round-robin order and the
+  order of independent calls were corrected.
+  [Runnable example](../docs/GUIDE.md#learn-shortcuts-for-a-batch-of-answers).
+* The rules are empirical. A program may
+  return a different answer or refuse outside
+  the checked workload. The two groups are
+  functions discovered by search, served on
+  batches of common inputs. No stack solve-rate
+  or timing claim. Registration `c2e84172`,
+  implementation `e91d2741`. Evidence in
+  `checkpoints/learning-value-20261221/`,
+  `d28qf-frozen.json`, `d28qf-reference.json`,
+  `d28qf-results.json`, `launch/d28qfcell.py`,
+  `launch/d28qfgrid.py` and `launch/d28qfscore.py`.
+  2026-12-30 Pacific.

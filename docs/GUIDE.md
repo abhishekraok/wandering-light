@@ -3013,6 +3013,7 @@ for a historical replay.
 | [Reserving checks for new errors](../hypotheses/traced-planning-shared-answers.md#one-learned-check-and-a-reserve-for-novel-failures-work-together-on-python) | `d28qc-orders.json`, `d28qc-frozen.json`, `d28qc-results.json` | `d28qcapply.py`, `d28qcscore.py` |
 | [Forecasting whether to check](../hypotheses/traced-choosing-when-to-check.md#a-useful-forecast-still-makes-search-slower) | `d28qd-frozen.json`, `d28qd-results.json` | `d28qdfix.py`, `d28qdread.py` |
 | [Paying to challenge shortcuts](../hypotheses/traced-planning-shared-answers.md#systematic-checks-preserve-the-savings-on-longer-jobs) | `d28qe-frozen.json`, `d28qe-reference.json`, `d28qe-results.json` | `d28qecell.py`, `d28qegrid.py`, `d28qescore.py` |
+| [The shared learner](../hypotheses/traced-planning-shared-answers.md#the-public-learner-saves-time-when-the-caller-can-see-only-answers) | `d28qf-frozen.json`, `d28qf-reference.json`, `d28qf-results.json` | `d28qfcell.py`, `d28qfgrid.py`, `d28qfscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

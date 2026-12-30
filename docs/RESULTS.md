@@ -179,6 +179,25 @@ predicts saved **27.56% and 27.48% on Python text**.
 Neither check reliably saved time on Python numbers.
 [Example and times](../reports/learning-value-20261221/checking-the-basis.png) · [Commands](GUIDE.md#check-the-state-before-relying-on-it)
 
+## Learning shared answers during service
+
+When the caller needs a table of outputs from
+opaque functions on common inputs, the
+[shared learner](../hypotheses/traced-planning-shared-answers.md#the-public-learner-saves-time-when-the-caller-can-see-only-answers)
+can use the first batch to infer which calls
+can supply other answers. On the long Python
+jobs this saved **16.65% CPU and 16.63% elapsed**
+on numbers and **12.19% and 12.17%** on text,
+including fitting and checking. Every result and
+refusal matched on the tested streams. With code
+access, sharing literal prefixes was faster.
+
+These are execution savings on programs found
+by earlier searches. The [same checks on stack](../hypotheses/traced-planning-shared-answers.md#one-learned-check-and-a-reserve-for-novel-failures-work-together-on-python)
+missed errors. There is no change to synthesis
+or grading. [Figure](../reports/learning-value-20261221/reuse-answers-in-batches.png)
+· [Example](GUIDE.md#learn-shortcuts-for-a-batch-of-answers)
+
 ## Reusing computations after an edit
 
 [Undoing a replaced value](../hypotheses/traced-learning-predictive-state.md#undoing-helps-when-all-procedures-must-answer)
