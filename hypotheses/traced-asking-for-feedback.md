@@ -981,3 +981,68 @@ No ground truth arrives on unqueried problems.
   the cost of a teacher and elapsed time. No claim
   on unaided search, transfer to other requests,
   dev or test. Prefix `d28ps`. 2026-12-30 Pacific.
+
+## Before learning from the first failure index
+
+A verifier checks a proposed program in order
+and stops when it fails. The position alone
+gives **a negative constraint and a prefix of
+confirmed predictions**. All earlier checks
+passed. This is richer than a rejection and
+requires no correct value from the verifier.
+Can it change what the next search *finds*,
+beyond choosing among existing programs?
+
+* Use the same excluded training sources and
+  [forward menus](#two-bits-leave-little-room-for-better-selection).
+  Start from the first executable behavior at
+  2k and query only when there is one. Keep a
+  confirmed solution and leave missing offers
+  unanswered. For a rejected answer, allow a
+  fresh 10k search. Compare 2k and 50k as well.
+  Freeze the original prices. Check the panel
+  in seeded random order and separately in
+  reverse of this order. Seed 762104. Both
+  sides know the order and the unlabelled
+  panel. Only the verifier sees correct values.
+* Ask the ordinary solver for the next behavior,
+  excluding the rejected one. Then filter the
+  same menu for a mismatch at the failing input,
+  for the earlier successes plus that mismatch,
+  and separately for equality with the teacher
+  on the failed example. Compare a fresh search
+  with each of these last three requirements
+  built in. Also try building in the confirmed
+  prefix alone and excluding the rejected behavior
+  afterwards. The output control receives one
+  correct answer at the reported location.
+* **Keep two partial programs distinct when
+  they disagree on the challenge.** Include the
+  extra inputs as columns of the forward search
+  and change the final equality to inequality
+  on the failed column in the negative condition.
+  Keep the earliest confirmed predictions that
+  fit alongside the challenge in the native
+  solver. Preserve the original constraints.
+  As before take the first usable proposal with
+  full execution on the panel, from at most 64
+  fits per search. Verify agreement with ordinary
+  search on unmodified requests. Independently
+  regrade all proposed repairs after freezing
+  the choices.
+* Expect the prefix plus negative condition at
+  10k to recover at least five points more among
+  rejected answers than filtering the same menu,
+  and to improve on just the negative condition.
+  Require both gains with positive lower 95%
+  bounds by source, and a positive direction at
+  the other limits, before adapting verification
+  order to exploit these implicit confirmations.
+  Report the fraction of rejected requests with
+  a nonempty prefix, conditional recovery and
+  the score across all requests. This is an
+  interactive training comparison, with two
+  orders averaged per source. New questions,
+  program executions, and time are separate
+  costs. No deployment, dev or locked test.
+  Prefix `d28pv`. 2026-12-30 Pacific.
