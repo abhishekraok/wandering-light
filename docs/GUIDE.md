@@ -2119,6 +2119,7 @@ for a historical replay.
 | [Choosing deeper searches](../hypotheses/traced-sampling-deep-practice.md#selecting-for-the-whole-set-passes-an-approximate-comparison) | `d28iy-results.json` | `d28iyfit.py` |
 | [Deeper practice and new solves](../hypotheses/traced-sampling-deep-practice.md#the-policy-improves-slightly-and-longer-solves-slip) | `d28iz-results.json` | `d28izgrid.py`, `d28izscore.py` |
 | [Predicting which student wins](../hypotheses/traced-predicting-search-changes.md#the-price-and-the-competition-predict-who-finishes-sooner) | `d28ja-results.json` | `d28jagrab.py`, `d28jascore.py` |
+| [Forecasting changes in effort](../hypotheses/traced-predicting-search-changes.md#half-the-predicted-change-in-log-volume-works-better) | `d28jb-results.json` | `d28jbgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

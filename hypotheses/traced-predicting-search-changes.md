@@ -150,3 +150,87 @@ the ratio of the two estimated search volumes.
   before testing a more distant student.
   No training on these outcomes. Prefix
   `d28jb`, 2026-12-29 Pacific.
+
+## Half the predicted change in log volume works better
+
+![Estimating the attempts needed by a different student](../reports/learning-value-20261221/forecasting-search-effort.png)
+
+**For the same solution, 55.31% less effort
+error [53.40%, 57.13%].** With the square root
+of the ratio of estimated search volumes,
+88.43% of predictions were within a factor
+of 1.25, up from 64.99% by copying the earlier
+attempt count. When a different program was
+found, this method increased error by 3.62%.
+Those changes were rare. Among successful
+forward returns, 95.00% used the same path.
+
+| Forecast | Same path gain | Different path gain | Cutoff error | Error where label changed |
+|---|---:|---:|---:|---:|
+| Copy | Same | Same | 2.62% | 100.00% |
+| Learned probabilities | +18.05% | −18.68% | 2.00% | 53.45% |
+| Integer prices | +32.21% | −33.86% | 1.91% | 46.15% |
+| Volume ratio | +37.85% | −39.47% | 1.99% | 43.88% |
+| Square root | +55.31% | −3.62% | 1.65% | 55.96% |
+
+* Gains measure the reduction in mean
+  absolute log error against copying.
+  The square root saved 48.34% on all
+  successful forward returns. It lowered
+  pooled cutoff error by 36.82% [28.39%,
+  45.22%] against copying and by 0.25
+  points [0.09, 0.41] against price alone.
+  The full adjustment recovered more flips
+  but raised too many false alarms elsewhere.
+* The comparison uses correct independent
+  forward references with positive attempts.
+  Other students solved in forward search
+  98.14% of the time here. Cutoffs test
+  prefixes of the recorded forward phase
+  with all other outcomes considered a miss.
+  No backward rescue. This is local evidence
+  from closely related policies.
+* Registration `d7797e43`. See `d28jb-paths.json`,
+  `d28jb-results.json`, `launch/d28jbevidence.py`,
+  `launch/d28jbgrid.py` and `d28jb.log`.
+  2026-12-29 Pacific.
+
+## Before predicting the change from learning
+
+Now change the strategy itself. Predict effort
+after training from the search before training,
+then reverse the roles. No new fitting or
+threshold selection. Use the [matched deployments](traced-learning-shared-choices.md#recovered-functions-can-teach-a-solver-without-hints-at-deployment)
+in `d28im`. They used the same forward allowance
+and the same operations with fixed and
+learned prices on excluded training sources.
+
+* Keep the same reference restrictions and
+  readouts. Predict in both directions.
+  Compare the price of the path, the full
+  ratio and its square root with repeating
+  the effort. Use a fixed exponential slope
+  of one half as another price control since
+  the fixed solver has no probability model.
+* Also try the policy with a new library.
+  Reuse the original path unchanged, then
+  allow calling a new function where the
+  original computation matches its definition.
+  Prefer the least priced representation of
+  the observed tree, retaining the original
+  on ties. Compare paths by expanding learned
+  operations. Check the rewritten solutions
+  against the old trees. The estimates cannot
+  know if search will find another solution.
+* Require at least 20% lower same-path error
+  and 10% lower cutoff error for the square
+  root compared to copying, with a gain over
+  price alone, from fixed to learned prices.
+  Expect compression to help with the new
+  library. If transfer fails, locate the
+  failure in identical computations, competing
+  answers, or large changes in search volume.
+  Report the fraction of problems for which
+  a forecast was possible. Keep training tune,
+  dev and the locked test closed. Evidence
+  prefix `d28jc`. 2026-12-29 Pacific.
