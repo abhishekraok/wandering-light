@@ -82,3 +82,57 @@ clipping break the equivalence too.
   dev or locked test. Prefix `d28ri` under
   `checkpoints/learning-value-20261221/`.
   2026-12-30 Pacific.
+
+## Local prices hurt on input types and tie on output types
+
+![Action frequencies, solves and costs per solution](../reports/learning-value-20261221/prices-at-a-choice.png)
+
+**Keep the global prices.** Dividing by predicted visits
+to the input type lost 2.02 points [−2.93, −1.17]
+overall and 2.52 [−3.69, −1.34] on reference paths
+of at least four steps. Calls per solution increased
+6.47%. Removing the prediction of stopping still
+lost 1.38 points overall [−2.18, −0.59].
+
+| Adjustment | Solve | 4+ | Later | Calls per solve |
+|---|---:|---:|---:|---:|
+| None | 43.14% | 15.11% | 44.92% | 100.00% |
+| Source | 41.12% | 12.59% | 42.61% | 106.47% |
+| Destination | 42.77% | 14.95% | 44.50% | 101.63% |
+| Split | 42.50% | 14.36% | 44.19% | 102.55% |
+| Source, half | 43.03% | 15.03% | 44.80% | 100.57% |
+| Destination, half | 43.19% | 15.28% | 44.98% | 99.98% |
+| Split, half | 43.19% | 15.11% | 44.98% | 100.09% |
+| Source without stop | 41.76% | 13.77% | 43.34% | 104.88% |
+| Common shift | 42.02% | 14.11% | 43.65% | 103.59% |
+| Shuffled | 38.94% | 11.25% | 40.12% | 114.75% |
+| Common shift, half | 42.29% | 14.44% | 43.95% | 102.53% |
+| Shuffled, half | 42.18% | 14.19% | 43.83% | 103.30% |
+
+* Half of the destination adjustment beat the
+  corresponding shift by 0.90 points [0.32, 1.49]
+  and shuffle by 1.01 [0.05, 1.97]. Both controls
+  hurt. Against ordinary prices the gain was only
+  0.05 [−0.48, +0.59]. Later excludes the first
+  12.5%. The paired intervals use starting inputs,
+  in one order only. No timing comparison.
+* Measured on the ordinary trajectory, the two
+  predicted visit distributions disagreed by 26.27%
+  total variation on average after allowing for
+  starting and stopping. Forward and backward
+  conditional prices differed on 100.00% of
+  actions before rounding and 76.63% after rounding
+  and clipping. The algebraic checks concern
+  **shared** visit masses. They hold on actual paths.
+  They need not hold for two separately normalized
+  sets of predictions.
+* The forward depth bound blocked expansion on
+  0.48% of ordinary requests. Programs and charges
+  still matched the unrestricted ordinary archive.
+  Counted all primitive calls and replayed answers
+  independently. Registered in `4704bf1b`. See
+  `d28ri-results.json`, `d28ri-frozen.json`,
+  `launch/d28ricore.py`, `launch/d28rigrid.py`,
+  `launch/d28riscore.py` and
+  `launch/plot-prices-at-a-choice.py`.
+  2026-12-30 Pacific.

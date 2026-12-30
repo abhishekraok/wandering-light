@@ -3041,6 +3041,7 @@ for a historical replay.
 | [Restarting from promising values](../hypotheses/learning-where-to-restart-search.md#restarting-helps-on-long-paths-but-falls-short-overall) | `d28rf-results.json`, `d28rf-frozen.json` | `d28rfcore.py`, `d28rfgrid.py`, `d28rfscore.py` |
 | [Counting possible programs](../hypotheses/traced-learning-from-search-boundaries.md#counting-possible-programs-nearly-matches-executing-them) | `d28rg-frozen.json`, `d28rg-results.json` | `d28rgcore.py`, `d28rggrid.py`, `d28rgscore.py` |
 | [Paying to count programs](../hypotheses/traced-learning-from-search-boundaries.md#counting-costs-less-than-observing-but-extra-search-catches-up) | `d28rh-training.json`, `d28rh-frozen.json`, `d28rh-results.json`, `d28rh-every.json` | `d28rhfit.py`, `d28rhgrid.py`, `d28rhscore.py`, `d28rhsens.py` |
+| [Conditioning prices on available choices](../hypotheses/action-prices-and-available-choices.md#local-prices-hurt-on-input-types-and-tie-on-output-types) | `d28ri-frozen.json`, `d28ri-results.json` | `d28ricore.py`, `d28rigrid.py`, `d28riscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
