@@ -403,3 +403,99 @@ rows.
   charged in a separate test. No dev or
   test. Seed 894191, prefix `d28ig`.
   2026-12-29 Pacific.
+
+## Each example makes the next cheaper to check
+
+![Completion and cost of recovering compatible programs using staged inference](../reports/learning-value-20261221/refining-coupled-choices.png)
+
+**Adding one example at a time cut CPU by 33.63%
+and elapsed by 33.67%.** Completion rose
+from 92.88% to 96.65% under the
+same cumulative application limit. On the
+completed overlaps, 100% of the sets of
+compatible programs agreed.
+
+| Method | Complete | Longer | Sites covered | Applications saved | Executions saved | CPU saved | Elapsed saved |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| All examples at once | 92.88% | 81.25% | 84.61% | 0.00% | 0.00% | 0.00% | 0.00% |
+| One, then the rest | 96.37% | 90.44% | 91.57% | 35.73% | 50.40% | 30.92% | 30.98% |
+| One at a time | 96.65% | 91.18% | 92.21% | 37.34% | 53.74% | 33.63% | 33.67% |
+
+* Longer means at least three hidden
+  choices. Applications count a call on
+  a vector of arguments. Executions count
+  the individual examples that call runs
+  on, including failures. Count all passes
+  and unfinished questions.
+* Each surviving value groups programs
+  that agree on the examples so far. New
+  observations can split a group. Keeping
+  each old group separate preserves all
+  constraints. A dead group can never
+  contribute to a full match, so it needs
+  no further work.
+* Of all questions, the single-step schedule
+  completed an additional 3.77% and gave
+  up 0.00% compared with direct inference.
+  The two-stage method added 3.49% and
+  gave up 0.00%. Checked every overlap
+  by canonicalizing the full graph of
+  operations and children, including overlaps
+  outside direct coverage. Checked each
+  original path. Direct inference reproduced
+  the previous graph and counters exactly.
+* Timings are medians over rotations in
+  isolated processes for inference alone.
+  Savings on CPU ranged from 33.60%
+  to 33.90% for one example at a time.
+  No claim here about learning or solving
+  cost. Registration `315bff8f`.
+  See `d28ig-results.json`, `launch/d28igstage.cpp`,
+  `launch/d28igcell.py`, `launch/d28iggrid.py`
+  and `launch/d28igscore.py`. 2026-12-29 Pacific.
+
+## Before learning to solve from entire anonymous programs
+
+Does the staged method actually teach a
+search order? Compare full inference to
+stopping early on expensive demonstrations.
+A cheaper observation might suffice if
+most useful choices recur in easy examples.
+
+* Use the same audited 100k fixed practice
+  outside each source group, the typed tree
+  with all operation names and intermediate
+  values erased, and all external examples.
+  Permute them independently for each
+  exclusion with seed 894191 and the group
+  index. Run the best qualifying staged
+  method at the original cap and 1% of it.
+  Give incomplete questions no votes. Check
+  the new assignments against the earlier
+  results wherever both completed.
+* Use three joint frequency updates, then
+  fit the same conditional prices. Keep
+  the primitive menu fixed. Do a fresh
+  deployment at 10k and 100k with the two
+  learners, the earlier named model and
+  fixed prices. No hints on the new requests.
+  Audit submissions. Estimate the change
+  paired by source and report errors and 4+
+  separately. At 100k predict at least 80%
+  retention of the named gain for the full
+  method and 60% for the cheap version.
+* Include practice, emitting the observations,
+  matching, fitting, search and grading.
+  Report the new costs against known names
+  and the earlier teacher that supplied
+  internal observations. Use separate
+  processes with warm builds. Timings are
+  directional. Ask whether 10k can beat
+  fixed 100k after amortizing the one-time
+  training over equally sized deployments.
+  A crossover needs a solve gain and lower
+  per-deployment costs on both clocks.
+  No claim at equal compute without repeating
+  a promising contrast and testing more
+  search at the boundary. No dev or locked
+  test. Prefix `d28ih`. 2026-12-29 Pacific.
