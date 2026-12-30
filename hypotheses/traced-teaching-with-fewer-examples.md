@@ -273,3 +273,70 @@ find useful, or make examples slower to run.
   matched total CPU and elapsed on excluded
   sources before dev. Prefix `d28na`.
   2026-12-30 Pacific.
+
+## Diversity gives more correct lessons with no clear benefit on new requests
+
+![Practice cases and solves from equally wide exams](../reports/learning-value-20261221/teaching-with-a-different-exam.png)
+
+**Keep the original cases for practice.**
+At full depth the diverse selection gained
+4.68 points [+3.23, +6.18] in verified
+solutions. It lost 0.34 points at each
+deployment budget. At half depth it saved
+29.08% of practice executions but missed
+the requirement to hold both average
+solve rates.
+
+| Practice exam | Verified | Wrong | Attempts | Executions | Tune 100k | Tune 200k | 4+ at 100k | 4+ at 200k |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Original 100k | 70.04% | 18.07% | 100.00% | 100.00% | 76.98% | 77.32% | 68.14% | 69.03% |
+| Uniform 100k | 73.65% | 11.30% | 110.76% | 136.80% | 75.60% | 76.29% | 65.49% | 67.26% |
+| Diverse 100k | 74.72% | 9.79% | 114.13% | 113.44% | 76.63% | 76.98% | 67.26% | 68.14% |
+| Original 50k | 67.36% | 17.63% | 59.89% | 64.76% | 76.29% | 76.63% | 67.26% | 68.14% |
+| Uniform 50k | 71.07% | 10.91% | 64.72% | 83.32% | 76.98% | 75.95% | 67.26% | 65.49% |
+| Diverse 50k | 71.65% | 9.06% | 66.12% | 70.92% | 76.63% | 77.32% | 67.26% | 69.03% |
+
+* Extra examples in the teacher's exam
+  comprised 69.40% on average for diversity
+  and 80.99% for uniform selection. All
+  lessons were checked on the original
+  complete exam. The practice columns and
+  relative work are privileged teacher
+  results. The gain for diversity over uniform
+  was 1.07 points [0.00, +2.13] at 100k practice.
+  Against original, diversity added verified
+  solutions on 7.06% of all practice requests,
+  lost them on 2.39% and changed actions on
+  0.88% while both stayed correct.
+* New requests used the original examples.
+  Full-depth diversity changed solves against
+  the original by −0.34 [−2.17, +1.43] and
+  −0.34 [−2.37, +1.74]. Wrong answers were
+  17.87% and 18.90% versus 17.87% at both
+  limits. Half-depth diversity cost 8.50%
+  and 14.00% extra VM executions on tune,
+  eroding the practice savings. Paired 95%
+  intervals by generating source. No clock
+  claim, dev or locked test.
+* The first launch expected a null policy.
+  The runner wraps the untrained policy
+  with an empty model. Fixed the assertion
+  before practice. An audit combined disjoint
+  practice and tune requests and flagged the
+  other split as missing. Ran independent
+  audits on each split using the same
+  outputs. Reconstructed selections, checked
+  exclusions, refitted prices and stopping
+  rules, recovered the original model and
+  deployment, and verified all grades.
+* Registered in `7f1f5c86`. See
+  `checkpoints/learning-value-20261221/`
+  for `d28na.log`, `d28na-original-100000-train.log`,
+  `d28nav.log`, `d28nacheck.log`, `d28naread.log`,
+  `d28na-cells.json`, `d28na-results.json`,
+  `launch/d28nagrid.py`, `launch/d28naentry.py`,
+  `launch/d28navgrid.py`, `launch/d28naventry.py`,
+  `launch/d28navcell.sh`, `launch/d28naout.sh`,
+  `launch/d28nacheck.py`, `launch/d28naread.py`,
+  `launch/d28myselect.py` and `launch/d28mfcheck.py`.
+  2026-12-30 Pacific.
