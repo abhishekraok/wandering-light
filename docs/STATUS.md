@@ -504,6 +504,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Live cost adjustment](../hypotheses/traced-compute-allocation.md#the-live-typed-learner-does-not-clear-both-controls) lost to a matched mixture on the original typed goals. On changed goals it tied a fixed limit using nearly identical CPU.
 * [Transferring a feature basis](../hypotheses/traced-learning-a-basis.md#better-forecasts-did-not-transfer-to-live-search) improved forecasts while losing solves.
 * [Adding features from forecasts](../hypotheses/traced-learning-from-activations.md#more-accurate-search-at-the-longer-limit-despite-worse-action-predictions) increased forecast loss 2.16% while tune solves moved −1.03 points at 25k and +1.37 at 100k.
+* [Learning what examples share](../hypotheses/learning-from-what-examples-share.md#the-direction-shared-by-examples-predicts-successful-operations) cut action log loss by 0.52% and changing only direction cut it by 0.57%. Test both during search.
 * [Keeping the linear part](../hypotheses/traced-learning-from-activations.md#keeping-the-linear-part-loses-the-tune-advantage) gained 0.86 points on tune and lost 0.27 on excluded sources. Keep the original observations.
 * [Removing a label before forecasting it](../hypotheses/traced-learning-to-calibrate.md#removing-the-label-recovers-part-of-the-gap) cut loss by 3.01% vs the moment rule but left a 3.16% gap to the full fit.
 * [Using action frequency](../hypotheses/traced-learning-to-calibrate.md#accounting-for-action-frequency-closes-little-of-the-gap) narrows that to 2.99%. Keep the full fit.

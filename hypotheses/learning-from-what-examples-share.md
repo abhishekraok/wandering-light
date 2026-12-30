@@ -73,3 +73,81 @@ including those the solver cannot yet answer.
   No tune, dev or locked test. Prefix `d28rj`
   under `checkpoints/learning-value-20261221/`.
   2026-12-30 Pacific.
+
+## The direction shared by examples predicts successful operations
+
+![Action predictions from a request-dependent summary](../reports/learning-value-20261221/what-the-examples-share.png)
+
+**Try both full adjustment and direction alone.**
+At a = 0.1 these reduced pooled action log loss
+by 0.52% [0.22%, 0.84%] and 0.57% [0.25%, 0.90%].
+The full adjustment beat shrinking alone by 0.63%
+[0.35%, 0.91%] and scrambling the correlations
+by 0.50% [0.20%, 0.80%]. The reduction at 4+ was
+uncertain, 0.22% [−0.25%, 0.70%] and 0.08%
+[−0.45%, 0.62%]. All intervals are paired 95%
+by source. This tests prediction on earlier
+successes, with no credit yet for solving anything.
+
+| Pooling at a = 0.1 | Loss reduction | Learned calls only | Mean norm retained | Dot product variance retained |
+|---|---:|---:|---:|---:|
+| Full | +0.52% | +0.69% | 92.60% | 5.03% |
+| Direction only | +0.57% | +1.10% | 100.00% | 7.24% |
+| Diagonal | +0.18% | +0.14% | 92.57% | 58.36% |
+| Scale only | −0.11% | −0.36% | 92.60% | 66.38% |
+| Scramble correlations | +0.02% | +0.01% | 97.96% | 91.12% |
+| Full at prediction only | +0.28% | +0.75% | 92.60% | 5.03% |
+
+Norm and variance concern just the per-example
+description block. Variance is summed over requests.
+Using a = 1 retained 44.72% of this variance and
+improved overall loss by 0.43%. Almost eliminating
+the variance at a = 0.01 left an improvement of
+only 0.03%. The comparison with scale alone also
+matters for the diagonal variant, which reduced
+norm by a similar amount and did better.
+
+Matched the earlier prices' fitted weights and
+loss on every scoring request, reconstructed
+the pooled features, and checked the direct
+system, duplication and order invariance on a
+regular subsample. No scoring examples in the
+fit. Registered in `44499af4`. See
+`d28rj-results.json`, the fold outputs listed
+there, `launch/d28rjcore.py`,
+`launch/d28rjgrid.py` and
+`launch/plot-what-the-examples-share.py`.
+2026-12-30 Pacific.
+
+## Before using the summary during search
+
+* Test the [combined solver](traced-pricing-answers.md#more-questions-fit-the-same-budget-and-improve-solves)
+  on excluded training sources. Start from
+  the same 20k practice and 10k and 50k search
+  as in the [competition comparison](traced-learning-from-search-boundaries.md#counting-possible-programs-nearly-matches-executing-them).
+  Also check the full 100k practice and 200k
+  deployment from the combined solver. Keep the
+  learned language, early decisions' predictor
+  and its features fixed. Change only the model
+  for pricing calls on the original problems
+  and every generated question.
+* Use a = 0.1, full adjustment first, then
+  direction alone. Compare to the original
+  learner, rescaling alone and the fixed sign
+  control. Fit on the earlier verified paths
+  after compression. Check the ordinary model
+  and all original submissions and charges.
+  Freeze all new decisions before independently
+  grading. Record work and source-paired changes.
+* Expect the largest gain at 10k. Time a variant
+  with at least +0.50 points overall and a
+  positive paired 95% lower bound at any limit,
+  positive change at 4+ there and at most 0.25
+  points lost at either other limit. Alternatively
+  time a variant saving at least 10% of executions
+  at equal or better solve, with the same loss
+  tolerance elsewhere. Check the lead over scale
+  alone and scrambled correlations before
+  attributing it to a shared direction.
+  No tune, dev or test. Prefix `d28rk`.
+  2026-12-30 Pacific.

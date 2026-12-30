@@ -3042,6 +3042,7 @@ for a historical replay.
 | [Counting possible programs](../hypotheses/traced-learning-from-search-boundaries.md#counting-possible-programs-nearly-matches-executing-them) | `d28rg-frozen.json`, `d28rg-results.json` | `d28rgcore.py`, `d28rggrid.py`, `d28rgscore.py` |
 | [Paying to count programs](../hypotheses/traced-learning-from-search-boundaries.md#counting-costs-less-than-observing-but-extra-search-catches-up) | `d28rh-training.json`, `d28rh-frozen.json`, `d28rh-results.json`, `d28rh-every.json` | `d28rhfit.py`, `d28rhgrid.py`, `d28rhscore.py`, `d28rhsens.py` |
 | [Conditioning prices on available choices](../hypotheses/action-prices-and-available-choices.md#local-prices-hurt-on-input-types-and-tie-on-output-types) | `d28ri-frozen.json`, `d28ri-results.json` | `d28ricore.py`, `d28rigrid.py`, `d28riscore.py` |
+| [Learning what examples share](../hypotheses/learning-from-what-examples-share.md#the-direction-shared-by-examples-predicts-successful-operations) | `d28rj-results.json` | `d28rjcore.py`, `d28rjgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
