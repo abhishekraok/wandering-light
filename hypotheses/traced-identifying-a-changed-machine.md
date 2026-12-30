@@ -478,3 +478,88 @@ Registration `8d30e344`. See
 `launch/d28msgrid.py`, `launch/d28msinspect.py`,
 `launch/d28msmatch.py` and `launch/d28msorder.py`.
 2026-12-30 Pacific.
+
+## A learned policy survives the loss of operation names
+
+![Solver behavior after renaming surviving operations and changing argument order](../reports/learning-value-20261221/taking-a-policy-across-renamed-operations.png)
+
+**The action sequence matched on 99.96% of
+requests answered with known names.** Solves
+were within the registered one point margin.
+The first consistent match sufficed. Using
+every compatible name also worked.
+
+| Interface | Solved | Solved on 4+ | Wrong | Same actions | Same expanded code |
+|---|---:|---:|---:|---:|---:|
+| Told surviving names and order | 65.42% | 46.37% | 15.17% | 100.00% | 100.00% |
+| First match | 65.43% | 46.38% | 15.17% | 99.96% | 91.15% |
+| All matches | 65.42% | 46.35% | 15.17% | 99.98% | 91.17% |
+
+* Compared to knowing the changes, solves
+  changed by +0.01 points [0.00, +0.05] with
+  the first match and −0.01 [−0.04, 0.00]
+  with all matches. Wrong changed by 0.00
+  [−0.03, +0.04] and 0.00 [0.00, 0.00].
+  Intervals pair 95% over generating sources
+  and changes of machine. Differences use
+  unrounded rates.
+* With the first match, 98.61% of the known
+  menu was present and 99.87% of the prices
+  on shared operations matched. The entire
+  shared price table agreed on 82.68% of
+  requests. With all matches the rates were
+  100.00%, 99.94% and 90.87%. All retained
+  92.63% of previously invented functions.
+  Different names for equivalent operations
+  can change the expanded code, as can extra
+  swaps of the operands.
+* Deployment after installation took 90.54,
+  91.14 and 91.12 CPU seconds, with 13.13,
+  13.18 and 13.21 elapsed in table order.
+  These sum over folds and average over
+  changes. Single timing screen excluding the
+  old policy, recognizing calls and installing
+  the menu. No cost claim.
+* This comparison assumes a familiar catalog.
+  The source knew how to call the old machine.
+  The pupil queried typed handles with unknown
+  order and used a separate executor for their
+  expansions. It restored the [portable
+  model](traced-recovering-operations.md#the-public-transfer-procedure-reproduces-the-saved-policy)
+  without new practice. No backward rules.
+  Checked probes, handle assignments, swaps,
+  repairs, invented code, aligned weights and
+  all grades at 100k on excluded training
+  sources. For unfamiliar additions see the
+  [challenge tests](#learned-challenges-expose-unfamiliar-operations-on-this-panel).
+* Registered in `16bc118b`. See
+  `checkpoints/learning-value-20261221/`
+  for `d28mk-views.json`, `d28mk-frozen.json`,
+  `d28mk-results.json`, `d28mk.log`,
+  `launch/d28mkbind.py`, `launch/d28mkrestore.py`,
+  `launch/d28mkpilot.py`, `launch/d28mkgrid.py`,
+  `launch/d28lwentry.py` and `launch/d28lwcell.sh`.
+  2026-12-30 Pacific.
+
+## Before connecting identification to policy restoration
+
+* Expose the [planner](../experiments/diagnostic_queries.py)
+  and stack binding rule together. Observe
+  names and behavior on the old machine. A new
+  machine supplies handles, input signatures,
+  query access and an executor to compile
+  a bound operation. Keep first and all matches,
+  optional checks for unfamiliar operations
+  and old menu order. Do not keep the old
+  implementations in the plan. Leave existing
+  search and restore behavior unchanged.
+* Recreate the preceding changes. Require
+  exactly the old query order and matches
+  without challenges. Check the bound menus
+  and replay portable restoration for every
+  fold, including prices, bodies and repairs.
+  Test unknown signatures, identical operations,
+  swaps, constants, failed calls and unknown
+  behavior. Confirm the guide example. No new
+  grades or timing claim. Prefix `d28nh`.
+  2026-12-30 Pacific.

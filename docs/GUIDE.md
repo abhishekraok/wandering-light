@@ -2705,6 +2705,7 @@ for a historical replay.
 | [Teaching before any tasks](../hypotheses/traced-recovering-operations.md#a-teacher-without-task-history-improves-the-whole-job) | `d28mb-frozen.json`, `d28mb-results.json` | `d28mbpaired.py`, `d28mbteach.py`, `d28mbentry.py` |
 | [Separating what the teacher changes](../hypotheses/traced-teaching-with-fewer-examples.md#a-different-exam-helps-prices-but-hurts-function-selection-on-tune) | `d28nc-results.json` | `d28nccross.py`, `d28naread.py` |
 | [Correcting only price lessons](../hypotheses/traced-teaching-with-fewer-examples.md#correcting-failed-answers-for-prices-alone-misses-the-target) | `d28ne-results.json`, `d28na-cells.json` | `d28negrid.py`, `d28nccross.py`, `d28naread.py` |
+| [Moving a solver without operation names](../hypotheses/traced-identifying-a-changed-machine.md#a-learned-policy-survives-the-loss-of-operation-names) | `d28mk-views.json`, `d28mk-results.json` | `d28mkbind.py`, `d28mkrestore.py`, `d28mkgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
