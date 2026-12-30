@@ -3049,6 +3049,7 @@ for a historical replay.
 | [Swapping training histories](../hypotheses/learning-by-refitting-search-prices.md#what-the-forecast-got-right-and-the-search-got-wrong) | `d28rn-frozen.json`, `d28rn-results.json` | `d28rngrid.py`, `d28rnscore.py` |
 | [Splitting the stack predictions](../hypotheses/learning-by-refitting-search-prices.md#the-logistic-fit-still-works-well-on-stack-programs) | `d28ro-frozen.json`, `d28ro-results.json` | `d28rogrid.py`, `d28roscore.py` |
 | [Fitting for a search budget](../hypotheses/learning-for-a-search-budget.md#a-mixture-helps-at-the-shortest-limit) | `d28rp-results.json`, `d28rpcheck-accuracy.json` | `d28rpcore.py`, `d28rpgrid.py`, `d28rpscore.py`, `d28rpcheck.py` |
+| [Charging for the budget loss](../hypotheses/learning-for-a-search-budget.md#the-short-search-gain-survives-whole-job-timing) | `d28rq-results.json`, `d28rq-every.json` | `d28rqopt.py`, `d28rqfit.py`, `d28rqgrid.py`, `d28rqscore.py`, `d28rqsens.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

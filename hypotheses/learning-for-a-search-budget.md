@@ -171,3 +171,77 @@ are screens on reused folds.
   question of which training signals matter
   separate. No dev or test. Prefix `d28rq`.
   2026-12-30 Pacific.
+
+## The short search gain survives whole job timing
+
+![Charging all stages](../reports/learning-value-20261221/paying-for-the-budget-loss.png)
+
+**Advance to training tune.** After fresh practice
+and independent grading the 10k mix solved 72.63%
+against 72.04% for ordinary 10k. At that first
+limit covering both median clocks the lead was
+0.58 points [+0.09, +1.11]. At 4+ it was 0.98
+[0.00, +2.07]. Wrong submissions changed by
+−0.39 [−0.89, +0.10]. The 95% intervals are
+paired by training source on the same requests
+as the screen. This reproduces the same answers.
+
+* Call time tied. Relative to ordinary 10k,
+  median CPU for the fit rose 1.05% and
+  elapsed rose 1.18%. Deployment cost 1.31%
+  less CPU and 0.35% less elapsed. Median
+  whole jobs cost 0.14% less CPU and 0.02%
+  less elapsed. **Every** rotation had a
+  different winner on CPU and elapsed. The
+  median comparison is sensitive to noise.
+  The cheaper ordinary 9k fit both clocks in
+  every order and solved 71.94%. Against it
+  the mix gained 0.68 points [+0.15, +1.23]
+  and 1.12 [+0.13, +2.26] at 4+.
+* Confirmed training source exclusion, checked
+  weights and rounded prices against the
+  untimed fit, matched submissions and charges,
+  froze limits on times alone and regraded
+  training and deployment. No tune, dev or
+  test in this run. Registered in `1113898e`.
+  See `d28rq-training.json`, `d28rq-frozen.json`,
+  `d28rq-results.json`, `d28rq-every.json`,
+  `launch/d28rqopt.py`, `launch/d28rqfit.py`,
+  `launch/d28rqgrid.py`, `launch/d28rqscore.py`,
+  `launch/d28rqsens.py` and
+  `launch/plot-paying-for-the-budget-loss.py`.
+  2026-12-30 Pacific.
+
+## Before isolating the source of the gain
+
+The search uses two ways to prove a solution.
+The mix downweights the common forward route
+but leaves the others alone. A simple form of
+learning from search would be to pay more
+attention to solutions the usual direction
+failed to discover first.
+
+* At the same limits, compare the equal mix to
+  **half-strength** versions of initial weights,
+  practice weights and permuted offsets. Match
+  regularization to the mix's final effective
+  mass. Include fixed weights 0.5 on eligible
+  forward solutions and 1 elsewhere, then swap
+  these weights. Also fit a constant per group
+  that reproduces both final group masses from
+  the mix, keeping the same penalty per unit
+  of weight. This last diagnostic uses a second
+  fit. Check the mix with quadruple optimizer
+  steps. Reproduce ordinary and mixed decisions,
+  freeze before grading, pair by training source.
+* Expect the fixed forward discount to explain
+  most of the gain. Credit the forecast only
+  if it beats each matched control at 10k,
+  including the group-mass control, by at least
+  0.20 points with a positive paired 95% lower
+  bound. Prefer a cheaper fixed rule if it
+  qualifies under the initial timing screen
+  and is within 0.20 points of the best. If
+  none qualify, keep ordinary training. No
+  tuning, dev or locked test. Prefix `d28rr`.
+  2026-12-30 Pacific.
