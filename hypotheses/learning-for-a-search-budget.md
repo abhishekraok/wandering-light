@@ -245,3 +245,79 @@ failed to discover first.
   none qualify, keep ordinary training. No
   tuning, dev or locked test. Prefix `d28rr`.
   2026-12-30 Pacific.
+
+## Static weights recover nearly all the gain
+
+![Matching the strength of each control](../reports/learning-value-20261221/matching-the-budget-weights.png)
+
+**No evidence the forecast has to track individual
+solutions.** The 10k mix tied shuffled offsets at
+72.63%, a paired change of 0.00 points [−0.19,
++0.20]. It also tied matching the total weight
+in each search direction [−0.20, +0.20]. Fixed
+weights from the initial forecast and from
+practice attempts both solved 72.58%.
+
+* The mix ended with 51.01%, 50.23% and 50.12%
+  as much weight per action for eligible forward
+  solutions as for the rest, averaging folds at
+  10k, 50k and 200k. Just halving forward
+  weights gave +0.49 [−0.05, +1.03] against
+  ordinary at 10k, missing the timing criterion.
+  Halving the other weights gave −0.15
+  [−0.63, +0.34]. The difference was +0.63
+  [0.00, +1.27]. This is suggestive evidence
+  for learning more from other routes.
+* **Try the cheaper eligible rule.** On a
+  forward practice solution costing N attempts,
+  use weight 0.5 + 0.5 N / (N + B). Use 1
+  elsewhere and normalize as before. Compared
+  to ordinary the change was +0.54 [+0.10, +0.98],
+  −0.24 [−0.73, +0.24] and +0.34 [−0.05, +0.74].
+  At 4+ the respective changes were +0.56,
+  0.00 and +0.14. These intervals are paired
+  95% by source, on the same training folds.
+* Reproduced base and mix decisions and charges.
+  Confirmed static weights and relative masses.
+  Quadrupling optimizer steps in the mix left
+  the solve rates unchanged at every budget.
+  Froze before regrading. No tune, dev or test.
+  Registered in `58b47fd5`. See
+  `d28rr-frozen.json`, `d28rr-results.json`,
+  `launch/d28rrcore.py`, `launch/d28rrgrid.py`,
+  `launch/d28rrscore.py` and
+  `launch/plot-matching-the-budget-weights.py`.
+  2026-12-30 Pacific.
+
+## Before transferring the short search gain
+
+* Fit on all ordinary mining sources at 20k.
+  Use the same library learner and stopping rule.
+  Evaluate the 10k equal mix and the
+  simpler practice weights against ordinary
+  on disjoint training-tune sources. Use the
+  existing ordinary fit with weighted counts
+  for the latter. Check agreement with the
+  screen optimizer. Reuse
+  practice per rotation, pay for it in each job
+  and time fresh processes. Include ordinary
+  9k, 10k, 10.5k, 11k and 12.5k for sensitivity
+  to noise, extending outward to cover both
+  median CPU and elapsed and find an affordable
+  point on both. Freeze limits before independent
+  grading. Check all repeat decisions and recover
+  the price fits and training sources.
+* Predict some improvement at 10k but expect
+  uncertainty on this smaller split. Require
+  at least 0.50 points over the first covering
+  ordinary job and a positive 4+ change, with
+  no loss against the same attempt limit, for
+  a frozen dev comparison. Apply the rule
+  separately to each method. Prefer the
+  simpler method within 0.20 points. Require
+  a paid fold check for the practice weights
+  too if they qualify. Inspect 95% intervals
+  paired by source and whether the gain survives
+  at 10.5k. If this misses, retain the existing
+  learner. No test. Prefix `d28rt`.
+  2026-12-30 Pacific.
