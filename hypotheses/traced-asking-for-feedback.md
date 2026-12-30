@@ -910,3 +910,74 @@ those proposals. Increasing forward search to
   `launch/d28ppgrid.py`, `launch/d28ppfix.py`,
   `launch/d28ppscore.py`, `launch/d28pptree.py`
   and `launch/d28pmgrid.py`. 2026-12-30 Pacific.
+
+## Before spending a limited number of replies
+
+**Checking the alternative gives the value of the
+question as its label.** Let A and B be the first
+distinct executable behaviors on the unlabelled
+panel of a new practice exercise. Without a reply
+submit A. With one whole-program yes/no check,
+ask about B and switch only when it passes.
+Since they disagree, an affirmative answer means
+exactly one extra success. A negative answer means
+zero. Checking A and falling back to B on rejection
+solves exactly the same exercises, but its reply
+only tells us whether A was wrong. If neither works,
+this can send attention to unfixable mistakes.
+
+Can the learner use that difference to decide
+**which** new problems deserve questions? This
+also compares [ranking by likely error](traced-agreement-across-searches.md#selecting-likely-errors-buys-expensive-reviews)
+with estimating the benefit of a known alternative.
+No ground truth arrives on unqueried problems.
+
+* Reuse [the alternatives](#two-bits-leave-little-room-for-better-selection)
+  at 10k, with 2k and 50k as sensitivity tests.
+  Keep all problems and check every original rate.
+  Allow replies on 25% of eligible requests and
+  separately 50%. A request is eligible if A and
+  B exist. Queries cost one verdict, with no failure
+  location or other feedback. Per excluded fold,
+  simulate eight batches in sequence, each source
+  belonging to just one batch. Use the same batches
+  and same number of queries in each condition.
+  Carry fractional allowances forward, never borrow.
+  Reset between folds, budgets, limits and seeded
+  repeats. Charge questions during learning.
+* Fit a linear ridge predictor of benefit, with
+  centered standardized features (scale floor 0.25),
+  penalty 32 and a free intercept. Update only from
+  questions actually asked in preceding batches.
+  With the same code fit to rejection of A instead.
+  Both begin with the smallest price gap and
+  break ties randomly. If no target variation use
+  that starting rule again. Features are costs,
+  lengths, attempts, support and discovery order
+  of A and B, similarity of their actions, visible
+  diversity, the number of available alternatives
+  and refusals, and how often the predictions differ
+  on unlabelled inputs. Also try learning from
+  prices and search records alone, without the
+  amount of disagreement. The teacher returns a single bit.
+  No teacher features, gradients or other labels.
+* Compare random choice, smallest price gap, late
+  first success, maximum disagreement, greatest
+  support for B among proposals, and asking about
+  every alternative B. Only that last reference
+  may exceed the allowance. Average over 16 orders
+  from seed 759124, then resample generating programs
+  for paired 95% intervals. The intervals describe
+  this stream simulation conditional on the learned
+  rankings. Feedback links the batches.
+* Predict a gain of at least 0.25 points over
+  random at 10k with 25% of eligible requests.
+  Require a positive lower bound too, and to credit
+  learning the benefit specifically, positive lower
+  bounds over the gap and predicting error, with
+  the same direction at 50% and no reversal at 50k.
+  This is a simulation of interactive **training**
+  tasks. Reply budgets exclude program execution,
+  the cost of a teacher and elapsed time. No claim
+  on unaided search, transfer to other requests,
+  dev or test. Prefix `d28ps`. 2026-12-30 Pacific.
