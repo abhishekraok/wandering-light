@@ -799,3 +799,152 @@ carry through to the next policy?
   the change, test reinvestment with repeated
   timings. No dev or locked test. Prefix
   `d28lq`. 2026-12-30 Pacific.
+
+## The most useful repairs remain callable
+
+![Repaired programs and new solves](../reports/learning-value-20261221/does-better-repair-help-search.png)
+
+**New tasks benefit from the new operations.**
+On excluded training sources, starting from
+scratch after the change solved 63.41%.
+Teaching with counterexamples and rewriting
+old solutions solved 65.53%. Keeping the same
+repairs as callable operations raised that to
+**66.76%**. The solver still has to implement
+every call with surviving operations.
+
+| After losing operations | Solved | 4+ solved | Wrong | CPU seconds | Elapsed seconds |
+|---|---:|---:|---:|---:|---:|
+| Single lesson with binding | 64.82% | 45.95% | 15.43% | 92.55 | 18.23 |
+| Add random examples | 65.38% | 46.72% | 15.25% | 93.29 | 18.62 |
+| Add counterexamples | 65.53% | 47.00% | 15.17% | 93.28 | 18.55 |
+| Use 10% of the allowance | 64.45% | 45.25% | 15.42% | 94.11 | 17.88 |
+| Keep active repairs callable | 66.76% | 48.41% | 15.16% | 89.50 | 18.03 |
+| Start over | 63.41% | 44.80% | 15.90% | 251.77 | 37.63 |
+
+The first lines expand replacements inside
+old solutions before relearning functions and
+prices. The callable version can also use the
+replacements directly on new requests.
+
+| Solve difference in points | Estimate | 95% by source | 95% by machine |
+|---|---:|---:|---:|
+| Active rewrite vs binding | +0.71 | [+0.48, +0.96] | [+0.20, +1.41] |
+| Active rewrite vs random additions | +0.15 | [+0.04, +0.27] | [+0.07, +0.24] |
+| Active rewrite vs restart | +2.12 | [+1.47, +2.77] | [+1.31, +2.74] |
+| Callable vs active rewrite | +1.23 | [+0.77, +1.69] | [+0.70, +1.78] |
+| Callable vs restart | +3.34 | [+2.60, +4.11] | [+2.27, +4.42] |
+
+* At 4+ active rewriting gained 1.05 points
+  over binding [+0.64, +1.49] by source and
+  [+0.42, +1.73] by machine. The callable
+  approach beat restarting on each change
+  overall and gained 3.60 points on average at
+  4+ [+2.17, +5.06] by source and [+1.83, +5.15]
+  by machine. Paired intervals hold the other
+  dimension fixed. Differences use unrounded
+  rates. The machine interval only reflects the
+  changes sampled here.
+* Timings include the archive, examples,
+  repairs, verification, training, deployment
+  and grading. Active rewriting saved 62.95%
+  CPU and 50.70% elapsed over starting over.
+  Callable replacements saved 64.45% CPU
+  and 52.10% elapsed. Charge the earlier
+  search too and the savings for callable
+  replacements shrink to 10.20% and 1.08%.
+  Rewriting saved 8.70% CPU and used 0.33%
+  more elapsed with that charge. Both clear
+  the follow-up threshold after the change.
+  Test the callable version on fresh changes.
+* On a separate synthetic panel, 98.81% of
+  nonconstant active replacements agreed on
+  every new successful input. The share was
+  100.00% for binding and random additions
+  and 98.33% with the smaller active budget.
+  Full active agreed on 99.991% of individual
+  successful calls. A learned version of
+  `filter-ne` disagreed on some fresh inputs.
+  Coverage was 100.00%. Constants matched on
+  100.00% of their empty inputs. Newly accepted
+  inputs were 0.00%. No corrections or
+  selection based on these checks.
+* Machine changes remove 20.59% of available
+  actions at random. All use the same underlying
+  interpreter. Practice and search were forward
+  only at 100k with equal initial prices.
+  Excluded whole training sources in each fold.
+  No tune, dev or locked test. Verified rewrites,
+  new function bodies, training coverage and
+  submitted grades independently. Single timings
+  per cell, summed over folds then averaged
+  over changes. Regrading excluded.
+* Registration `e1007b76`. In
+  `checkpoints/learning-value-20261221/` see
+  `d28lq-check.json`, `d28lq-results.json`,
+  `d28lo-frozen.json`, `d28ln0-archive.npz`,
+  `d28lqcheck.log`, `d28lq.log`,
+  `d28lq-cells.log`, `launch/d28lqcheck.py`,
+  `launch/d28lqfit.py`, `launch/d28lqgrid.py`,
+  `launch/d28llentry.py`, `launch/d28lofit.py`.
+  2026-12-30 Pacific.
+
+## Before spending the savings on new tasks
+
+**Does a portable skill buy more correct
+answers at the same cost after a change?**
+Test fresh machines drawn without inspecting
+what they remove. Use the full active
+teacher and keep successful replacements as
+calls, with 100k attempts allowed per
+missing operation. Compare from the same
+instant of change on the same history. Charge
+creating the archive, asking the old machine
+for examples, verifying rewrites, fitting,
+searching and grading. Also report the cost
+of collecting the original history separately.
+
+* Draw new losses of 20.59% for seeds 2017,
+  179281, 432433, 725171, 83059 and 642487
+  using the previous procedure. No selection.
+  Same excluded training sources, 96 inventions,
+  equal starting prices, PCG, forward search
+  only. New requests have no access to
+  demonstrations or hidden answers. Deploy
+  the migrated policy at 200k. Restart
+  practice on the smaller machine at 100k
+  and deploy at 100k. Also try cheaper 25k
+  practice followed by deployment at 200k.
+  This tests if a short fresh experience
+  can buy as much additional search.
+* To distinguish the learned operations
+  from reuse of the old solutions, also
+  pay for the same repairs and take only
+  their implementation into new practice
+  at 25k on the restored menu. Repeat the
+  200k deployment. Compare to both reuse
+  and short practice without repairs.
+  Reusing solutions has a separate benefit
+  only if it beats short practice on that
+  same menu. Choosing which operations to
+  teach already uses the old solutions.
+* Repeat the whole change with rotated order.
+  Sum over folds then average over machines
+  within a repeat. Compare median CPU and
+  elapsed times, also each paired repeat.
+  Require both medians to fit. No adapting
+  limits after comparison. Independent regrade
+  outside timing. Verify repeat decisions,
+  exclusions, new implementations, archived
+  examples and learned parameters.
+* Predict at least a one-point solve gain
+  over ordinary restarting, positive at 4+
+  and under two points extra wrong. Report
+  95% intervals paired by source holding
+  machines fixed and by machine holding
+  sources fixed. Require positive lower
+  bounds on both for a solve gain. Test the
+  same comparisons with both short practice
+  controls.
+  No dev or locked test. Prefix `d28lr`.
+  2026-12-30 Pacific.
