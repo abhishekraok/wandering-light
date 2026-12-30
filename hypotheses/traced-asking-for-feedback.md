@@ -1099,3 +1099,62 @@ allowance it recovered 85.98% of the gain.
   `d28ps.log`, `d28psscore.log`,
   `launch/d28psgrid.py`, `launch/d28pspick.py`
   and `launch/d28psscore.py`. 2026-12-30 Pacific.
+
+## Searching with the failed check repairs more programs
+
+![Comparison of search with filtering](../reports/learning-value-20261221/first-failure-in-search.png)
+
+**Give the search the failed input and preserve
+the distinctions it exposes.** At 10k, searching
+with the first failure and the confirmed prefix
+recovered 43.14% of rejected programs. Filtering
+the ordinary menu with the same constraints
+recovered 38.29%. The gain of 4.86 points
+[+1.34, +8.68] fell just short of the five-point
+threshold. Skip adaptive verification order.
+
+| Recovery among rejected programs | Retry at 2k | Retry at 10k | Retry at 50k |
+|---|---:|---:|---:|
+| Exclude rejected behavior | 29.14% | 34.86% | 36.57% |
+| Filter with failed input | 30.29% | 36.57% | 38.29% |
+| Filter with first failure and prefix | 31.14% | 38.29% | 40.29% |
+| Filter with correct value | 34.57% | 44.86% | 48.29% |
+| Search with prefix only | 30.29% | 36.29% | 38.57% |
+| Search with failed input | 34.86% | 41.14% | 43.43% |
+| Search with first failure and prefix | 35.71% | 43.14% | 46.29% |
+| Search with correct value | 39.14% | 50.00% | 55.71% |
+
+* A rejection confirmed earlier predictions
+  in 41.14% of checks. In 3.43% the available
+  space truncated that prefix. Including the
+  prefix in search added 2.00 points
+  [+0.30, +4.04] at 10k over using the failure
+  alone. With any confirmed examples, recovery
+  rose from 38.89% to 43.75%. With none the
+  answers agreed. The full procedure recovered
+  42.86% in one order and 43.43% in reverse.
+* Initial 2k search solved 56.02% with the
+  first usable proposal. It requested a check
+  on 64.54% of problems. Just 8.52% of the
+  population reached the retry. Across all
+  problems the main comparison at 10k was
+  59.69% versus 59.28%, +0.41 points
+  [+0.10, +0.75]. A fresh search with the
+  correct value reached 60.28%. Requests with
+  no executable initial offer stayed unanswered.
+* This is a teaching experiment. Price
+  predictions and calls came from verified
+  search on disjoint training sources. The
+  negative search kept the failed input in the
+  chart and tested inequality at the root. The
+  correct-value comparison saw that one answer.
+  Reproduced the unmodified lists, verified
+  each constraint and independently regraded
+  every selected program. Intervals pair by
+  source, averaging the two orders. No claim
+  on time, transfer to fresh requests or dev.
+* Registration `fc988ab2`. Evidence in
+  `checkpoints/learning-value-20261221/` includes
+  `d28pv-frozen.json`, `d28pv-results.json`,
+  `launch/d28pvcore.py`, `launch/d28pvgrid.py`
+  and `launch/d28pvscore.py`. 2026-12-30 Pacific.
