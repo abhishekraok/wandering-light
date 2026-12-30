@@ -605,3 +605,75 @@ is a finite panel, so even a pass can be wrong.
   Otherwise retain the simplest competitive rule.
   No dev or locked test. Prefix `d28lo`.
   2026-12-30 Pacific.
+
+## Final answers taught substitutions useful inside other programs
+
+![Transfer after losing access to the old machine](../reports/learning-value-20261221/rebuilding-from-old-answers-alone.png)
+
+**An incomplete replacement can preserve useful
+experience.** On average the learner recovered
+51.58% of damaged programs without access to the
+old machine. It repaired 36.67% of damaged programs
+that supplied no demonstrations. Reusing the
+repairs on those programs raised solve rates on
+new sources from 59.83% to **60.71%**, a gain of
+0.88 points [+0.43, +1.33]. At 4+ the gain was
+0.80 [+0.05, +1.54].
+
+| What survives | Solved | 4+ solved | Wrong | CPU seconds | Elapsed seconds |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Intact answers | 54.93% | 36.38% | 17.60% | 102.28 | 16.16 |
+| Also partial counts | 55.17% | 36.66% | 17.62% | 99.44 | 16.19 |
+| Also repaired demonstrations | 59.83% | 40.40% | 16.59% | 96.04 | 17.06 |
+| Intact and all repairs | 60.71% | 41.20% | 16.54% | 95.49 | 17.23 |
+| Ask the old machine and rewrite | 61.75% | 42.65% | 15.94% | 87.87 | 16.30 |
+| Start over | 61.97% | 42.74% | 16.72% | 239.40 | 35.73 |
+
+* The archive exposed examples for 72.01%
+  of missing calls used in old solutions.
+  Implementations for 52.07% agreed on every
+  available example. Of those, only **60.29%**
+  passed all successful examples in an independent
+  synthetic check. Some even worked where the
+  originals refused (11.74%). Look for correctness
+  in context before requiring exact substitution
+  everywhere. Here a rewritten program had to
+  pass its old visible examples. This gives no
+  guarantee about inputs outside them.
+* Averages mask important differences. On A,
+  B and C, respectively, the archive recovered
+  61.53%, 62.50% and 30.69% of damaged answers.
+  The resulting models solved 63.03%, 63.91%
+  and 55.19% on excluded sources. Keeping just
+  the repaired demonstrations in addition to
+  the intact answers solved 62.74%, 62.01%
+  and 54.75%. The latter control computes all
+  repairs too, but withholds repairs learned
+  from other programs from its policy fit.
+* Reuse gained 5.78 points [+4.93, +6.64]
+  over intact answers and lost 1.04
+  [−1.84, −0.29] versus asking before losing
+  access. Against restarting it lost 1.27
+  [−2.10, −0.42] while saving 60.11% CPU
+  and 51.78% elapsed including archival,
+  migration, deployment and grading. With old
+  practice charged too it saved 3.06% CPU and
+  spent 1.97% more elapsed. Single timings per
+  cell, same controls as the preceding study.
+  Paired 95% intervals by source conditional on
+  these machines. Both follow-up criteria pass.
+* The first audit compared Python tuples with
+  JSON arrays. Verified that converting only
+  the paths to lists resolved all mismatches.
+  Recomputed demonstrations and substitutions
+  agreed, every transferred answer replayed and
+  independent grading passed. No rerun of the
+  frozen fits, timing or searches.
+* Registration `4e751607`. In
+  `checkpoints/learning-value-20261221/` see
+  `d28ln0-archive.npz`, `d28ln-41213-machine.json`,
+  `d28ln-frozen.json`, `d28ln-results.json`,
+  `d28ln.log`, `d28lnverify.log`,
+  `launch/d28lnsnapshot.py`, `launch/d28lnentry.py`,
+  `launch/d28lncell.sh`, `launch/d28lngrid.py`
+  and `launch/d28lnverify.py`. 2026-12-30 Pacific.

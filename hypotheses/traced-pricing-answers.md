@@ -1206,3 +1206,47 @@ Keep the simpler learner as the reference.
   `launch/d28lfchecked.py`, `launch/d28abentry.py`,
   `launch/d28lcpractice.py` and
   `launch/d28lefit.py`. 2026-12-29 Pacific.
+
+## Before checking a public implementation of the stopping rule
+
+**Can anyone reproduce the speed result with
+the ordinary commands?** Implement the early
+decision per solve. Allow training labels during
+verified practice only. Save the predictor in the
+price checkpoint. Include the type probes that
+made practice cheaper. Keep these as optional
+experiments, leaving the ordinary strategy and
+checkpoint format unchanged when disabled.
+
+* Freeze the [preceding comparison](#prediction-saves-time-at-200k-on-dev-and-misses-the-smaller-budget).
+  Use full non-tune training and reused traced
+  dev only to reproduce it. No change to the
+  procedure or thresholds based on accuracy.
+  Keep fixed requests, ordering, 100k practice,
+  selective verification, PCG and 96 inventions.
+  Compare warm builds on the same machine in
+  fresh processes and rotate the order. Include
+  verification, grading, fitting and the entire
+  deployment. Exclude independent regrading.
+* At 200k predict errors using practice labels
+  versus waiting at the same cap. Both probe
+  the base operations and delay groups in
+  practice. Require the same solved sets and
+  5% savings on both median clocks to reproduce
+  the speed result. Report every repeat and
+  whether public deployment alone preserves
+  the savings. Check 175k against the ordinary
+  100k job with the tighter of its historical
+  and new budgets. Report 200k there too.
+  Keep the earlier solve conclusion even if
+  timing noise moves a limit.
+* Compare ordinary practice to type probes
+  alone at 100k, preserving the same model.
+  Report the change in executions as well as
+  paid time. Check actual predictions against
+  the synthetic panel. Verify prices, functions,
+  stopping coefficients, coverage and every
+  submitted program, grade and attempt count
+  against saved references. Require the same
+  answers as in the prototypes. No locked test.
+  Prefix `d28lp`. 2026-12-30 Pacific.

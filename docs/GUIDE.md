@@ -2387,6 +2387,7 @@ for a historical replay.
 | [Random changes of machine](../hypotheses/traced-recovering-operations.md#migration-after-random-changes-comes-close-to-starting-over) | `d28ll-results.json` | `d28llgrid.py`, `d28llentry.py`, `d28llmentor.py` |
 | [Weaker advice from easy answers](../hypotheses/traced-composing-practice-questions.md#a-smaller-conditional-effect-after-short-practice) | `d28lm-results.json` | `d28lmgrid.py`, `d28lmfit.py` |
 | [Missing calls that block transfer](../hypotheses/traced-recovering-operations.md#recovering-more-names-can-restore-fewer-solutions) | `d28llfreq-results.json` | `d28llfreq.py` |
+| [Learning from final answers alone](../hypotheses/traced-recovering-operations.md#final-answers-taught-substitutions-useful-inside-other-programs) | `d28ln-frozen.json`, `d28ln-results.json` | `d28lnsnapshot.py`, `d28lnentry.py`, `d28lngrid.py`, `d28lnverify.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
