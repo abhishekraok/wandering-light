@@ -163,3 +163,121 @@ in `463efbdd`. See `d28qh-frozen.json`,
   and a check on unseen behavior in training tune.
   No dev or test here. Prefix `d28qi`.
   2026-12-30 Pacific.
+
+## More search beats the planner after charging for it
+
+![The stronger solver can buy more solutions](../reports/learning-value-20261221/charging-for-coarse-planning.png)
+
+**Keep the ordinary model.** At the largest tested
+limits that fit both clocks of planning at 10k, the
+plan's 0.63 point gain in forward search shrank to
+0.05 [−0.52, +0.63]. The stronger solver's change
+went from +0.34 [−0.15, +0.87] to −1.12 [−1.78,
+−0.48]. For 4+ it went from +0.56 to −2.53 points.
+The ordinary solver did give more wrong answers at
+the larger limits.
+
+| Deployment | Attempts | Solve | 4+ | Wrong | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| Forward + planning | 10k | 64.10% | 43.40% | 10.91% | 100.00% | 100.00% |
+| Forward | 10k | 63.47% | 42.42% | 10.81% | 95.85% | 93.33% |
+| Forward | 11k | 64.05% | 43.26% | 11.25% | 97.83% | 94.65% |
+| Forward | 12.5k | 64.83% | 44.52% | 11.35% | 100.76% | 96.44% |
+| Forward | 15k | 65.61% | 45.22% | 11.45% | 104.59% | 99.06% |
+| Forward | 20k | 66.49% | 46.49% | 11.64% | 109.52% | 101.90% |
+| Strong + planning | 10k | 72.38% | 54.07% | 15.88% | 100.00% | 100.00% |
+| Strong | 10k | 72.04% | 53.51% | 16.07% | 95.94% | 92.96% |
+| Strong | 11k | 72.53% | 54.49% | 16.12% | 96.63% | 93.57% |
+| Strong | 12.5k | 72.72% | 54.92% | 16.42% | 99.28% | 95.09% |
+| Strong | 15k | 73.50% | 56.60% | 16.51% | 99.08% | 95.20% |
+| Strong | 20k | 73.94% | 57.58% | 16.66% | 100.54% | 95.63% |
+| Strong | 25k | 74.23% | 57.72% | 17.15% | 103.95% | 98.27% |
+| Strong | 30k | 74.48% | 58.15% | 17.34% | 105.96% | 99.67% |
+| Strong | 40k | 74.87% | 59.27% | 17.34% | 110.26% | 102.38% |
+
+* Times include shared practice, fitting, deployment
+  and grading. Each deployment uses its own 10k
+  planning job as reference. With the stronger solver
+  the extra table cost 23.95% more CPU at fit and
+  7.20% more in deployment. The whole job cost 4.23%
+  more CPU and 7.57% more elapsed at the same cap.
+  The elapsed difference at 30k is small enough for
+  noise to move the crossing. The loss already appears
+  inside the budget.
+* At the first ordinary limits covering both clocks,
+  the plan lost 2.39 points [−3.19, −1.63] and
+  2.48 [−3.36, −1.64] respectively. Do not advance
+  to training tune or dev.
+* The cached forecasts reproduced the reference prices
+  on every excluded request. Forward programs matched
+  the earlier screen. Practice, price fits, stopping
+  rules, charge calculations, repeated decisions and
+  independent regrading passed. Registered in
+  `3e2a8922`. See `d28qi-training.json`,
+  `d28qi-frozen.json`, `d28qi-results.json`,
+  `launch/d28qifit.py`, `launch/d28qientry.py`,
+  `launch/d28qicell.sh`, `launch/d28qigrid.py`,
+  `launch/d28qiscore.py` and
+  `launch/plot-charging-for-coarse-planning.py`.
+  2026-12-30 Pacific.
+
+## Before replacing the tree calculation with counts of reads
+
+What can the solver infer from the way its old
+solutions used the inputs? A value read from an
+input is cheap to describe. A learned transition
+table for all intermediate values costs more.
+Consider storing the number of visits to each
+kind of input in programs using a particular
+operation. The broad idea of retaining expected
+feature visits for reuse is related to
+[successor features](https://proceedings.neurips.cc/paper/2017/file/350db081a661525235354dd3e19b8c05-Paper.pdf).
+Here there is no temporal discount or policy
+improvement guarantee.
+
+* Use the same verified compressed practice programs,
+  argument and result classes, and read weights as
+  in the tree experiment. For every shown example
+  of a solution, count all operations in the program
+  under the displayed result class. For each operation
+  also accumulate the histogram of the whole program's
+  input reads, normalized to unit mass. Repeated
+  reads count. Assign each request unit weight before
+  counting actions. No intermediate replay.
+* For a new pair, reweight each operation count by
+  the **mean** importance of its associated reads.
+  For a read of class c use the ratio of the frequency
+  of c in the new input to that in old program reads,
+  clipped as before. Treat a constant program as
+  having weight one. Normalize to an action distribution.
+  Average across pairs and add the same 25% marginal
+  smoothing. Divide by the same forecast with unit
+  weights. Add half the log ratio to the usual logits.
+  This needs one small table of read frequencies
+  by operation and displayed result class.
+* Check against explicitly weighting intact paths.
+  Compare multiplying the read weights instead of
+  averaging, counting all arguments instead of actual
+  reads, and dividing the previous direct lookup
+  forecast by the result-conditional forecast. Also
+  ignore result class to test whether a single table
+  suffices. The intact path product uses the same
+  read factor as the tree model but cannot combine
+  parts of different programs.
+* Predict that averaging over actual reads retains
+  the tree gain. Repeat 10k forward on the same
+  excluded training sources. Compare the original,
+  planning and each table, checking first programs,
+  4+ performance and paired intervals by source.
+  Bound probes to these visible inputs. Freeze first
+  programs before regrading. Advance at +0.50 solve
+  points over original, positive lower 95% bound,
+  positive 4+ change, and within 0.20 points of
+  planning. Prefer a single table, then mean reads,
+  then equal availability, then direct lookup and
+  intact products. For a claim about actual reads
+  require a positive lower bound over equal
+  availability. Confirm the direction at 50k and
+  with the stronger solver at 10k before the
+  next timing. No tune, dev or test. Prefix
+  `d28qj`. 2026-12-30 Pacific.
