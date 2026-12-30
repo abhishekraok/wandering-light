@@ -250,3 +250,104 @@ examples is available as one typed value.
   discovery streams with a different unit of
   computation. No dev, test or stack
   tuning. Prefix `d28jz`. 2026-12-29 Pacific.
+
+## Early spending transfers to Python with a smaller role for ambiguity
+
+![Early spending when learning Python functions](../reports/learning-value-20261221/partial-answers-on-python.png)
+
+**On typed lists the early allowance
+raised recovery from 92.39% to 95.86%
+while using 57.29% fewer candidate
+applications.** Calls that passed the type
+check also fell 50.55%. CPU fell 44.34%
+in these runs. Unlike the stack, the
+learner could start at the small uniform
+limit. All the functions here are unary.
+A successful search gives an entire vector
+of results on its input examples.
+
+* Allowing only certain answers reached
+  95.12%. The gain from passing ambiguous
+  choices was just 0.74 points, missing the
+  ten-point target. Partial choices did save
+  25.83% of applications versus certain
+  ones alone. The initial lessons already
+  identified 58.18% of excluded calls.
+  Withholding the restrictions from later
+  proposals gave 62.92% in the end.
+* With all restrictions through the 10%
+  schedule the learner identified every
+  name on 90.23% of excluded profiles.
+  Of excluded calls 98.61% used a name
+  present in the eligible lessons and
+  98.01% were represented in a completed
+  chart. Allowing up to 10k throughout gave
+  96.30% identification. Including simple
+  lessons at 1k reached 96.72% with a
+  different set of eligible callers.
+* Replayed the original searches' submissions
+  and learning histories. Excluded starting
+  inputs by root across discovery streams.
+  Recovered every proposed menu from the
+  saved evidence and verified that every
+  compatible chart retained the original
+  assignment. Counted attempts including
+  type rejections. CPU covers the Python
+  inference loop including audit logging.
+  Recognition here says nothing yet about
+  solving a new synthesis request faster.
+* Registration `089154e6`. See
+  `d28jz-results.json`, `launch/d28jzteach.py`,
+  `launch/d28jzlearn.py`, `launch/d28jzscore.py`,
+  `d28jzteach.log`, `d28jz.log` and
+  `d28jzscore.log` in the same directory.
+  2026-12-29 Pacific.
+
+## Before choosing a lesson from what is still possible
+
+How quickly can a learner become useful with
+only a small fraction of the pool? Give it
+access to all the anonymous profiles at once,
+still hiding the connection between identifiers
+and implementations. Ask it to prioritize
+the next example based on what it has learned.
+
+* On both machines keep just the multi-call
+  lessons. Use the same information, pools,
+  orders and exclusions. Give up to 10k for
+  lessons begun within the first 10% of work
+  and 1k after. Within each pass skip profiles
+  whose meanings are already certain. Compare
+  length order with and without this skip.
+  Reproduce the complete earlier comparison.
+* Predict work from the number of call
+  orderings times the product of remaining
+  menu sizes, including repeated names.
+  Refresh priorities when a menu shrinks.
+  Prefer lower predicted work, breaking ties
+  by larger total frequency of the unresolved
+  names in the training profiles. Keep the
+  initial order for otherwise equal lessons.
+  Compare with omitting the frequency term
+  and with frequency as a tie break on
+  length alone. The work prediction ignores
+  actual values, types and opportunities to
+  merge equivalent results.
+* Record the first cost of each identification.
+  Report excluded calls identified by 10%,
+  20% and the full allowance. A chart crossing
+  a threshold only counts when complete.
+  Also record the work needed for 90%
+  identification as a diagnostic, including
+  failures to reach it. No excluded calls
+  guide the scheduling or stopping. Track
+  CPU including the queue and propagation.
+* Against skipping in length order seek a
+  ten-point lead at 10% on each machine with
+  at most one point lost at the full allowance.
+  Use the same true choice and profile checks.
+  If work falls enough to matter, take the
+  partial dictionaries through synthesis
+  without revealing extra hints at deployment.
+  No dev or test. Prefix `d28ka`.
+  2026-12-29 Pacific.
