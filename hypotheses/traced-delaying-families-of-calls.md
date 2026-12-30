@@ -63,3 +63,56 @@ and scheduling alone.
   the deferred work came due. Evidence prefix
   `d28iv` under `checkpoints/learning-value-20261221/`
   in the main checkout. 2026-12-29 Pacific.
+
+## Charging for proposals before executing them saves work
+
+![Postponing groups of calls](../reports/learning-value-20261221/waiting-to-expand-a-group.png)
+
+**The delay worked. Grouping added little.**
+With both kinds of evidence, 15.59% of attempts
+waited. Only 19.70% of those came due. The rest
+never ran. Grouping removed 88.60% of the pending
+entries for those calls, yet saved little over
+individual delays. Every schedule gave the same
+programs and 74.91% solved on training tune.
+The 5% solver CPU target missed against the
+unchanged copy at 4.91%.
+
+| Type evidence and schedule | Never ran | VM executions saved | Solver CPU saved | Deployment CPU saved | Elapsed saved |
+|---|---:|---:|---:|---:|---:|
+| Verified practice | 13.14% | 4.35% | 7.08% | 4.53% | 2.37% |
+| Synthetic calls | 12.51% | 4.24% | 3.83% | 2.21% | 1.31% |
+| Both, individual | 12.52% | 4.25% | 5.09% | 3.39% | 2.79% |
+| Both, grouped | 12.52% | 4.25% | 5.61% | 3.03% | 2.08% |
+
+* Savings against the public solver. The
+  changed build with the delay off used
+  1.11% more solver CPU. Median fresh
+  timings with cached builds. The deployment
+  includes grading. Charged once, marginal
+  estimation on loaded examples including
+  a cold probe in the learner left grouped
+  deployment with 1.86% less CPU and 9.44%
+  more elapsed. No training charge here.
+  Used the monotonic wrapper for elapsed.
+  The system time utility reported implausible
+  wall times on some cells.
+* **The inference can be wrong.** On the
+  ordinary calls before changing the schedule,
+  types from practice alone disagreed on
+  0.017% of checked results. They changed
+  the attempts or join attempts on 0.34%
+  of problems. The combined evidence
+  disagreed on 0.004%, from reading a fourth
+  or fifth item. The probe panel included
+  nested lists too short to expose those
+  cases. Combined evidence preserved every
+  decision and attempt count on this run.
+  Independent regrading passed. No general
+  soundness claim. Keep the ordinary schedule.
+* Registration `2c4be075`. See `d28iv-frozen.json`,
+  `d28iv-diag.json`, `d28iv-results.json`,
+  `launch/d28ivtypes.py`, `launch/d28ivdefer.hpp`,
+  `launch/d28ivcreate.py`, `launch/d28ivprime.py`,
+  `launch/d28iventry.py`, `launch/d28ivcell.sh`
+  and `launch/d28ivgrid.py`. 2026-12-29 Pacific.
