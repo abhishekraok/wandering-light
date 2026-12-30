@@ -594,3 +594,62 @@ held-out sources exactly.
   `launch/d28nhgrid.py`, `launch/d28mkgrid.py`
   and `launch/d28mkbind.py`.
   2026-12-30 Pacific.
+
+## Before moving a policy onto a machine with new functions
+
+An [unfamiliar program](#learned-challenges-expose-unfamiliar-operations-on-this-panel)
+can look like an old operation on the
+questions used to identify it. A false match
+only matters if the caller uses it. Test the
+public [stack adapter](../experiments/traced_fragments/rebind.py)
+end to end.
+
+* Start from the [renamed machines](#a-learned-policy-survives-the-loss-of-operation-names)
+  and their held-out generating sources. Keep
+  the same surviving operations and swaps.
+  Mix in all local inventions from the
+  [short restart](traced-recovering-operations.md#a-teacher-without-task-history-improves-the-whole-job)
+  that used these survivors and excluded the
+  scoring sources. Include nullary functions.
+  Check bodies and fit memberships. Shuffle
+  handles using seed 368045 plus the machine
+  draw and fold. Reverse each new binary
+  signature with probability 50%. No filtering
+  by match or usage.
+* Use the first matching name for each handle
+  and the first handle for each name. Compare
+  no extra questions with the two public
+  checks and the full original panel. Also
+  skip the two checks when that first matching
+  name already has a binding. Verify identical
+  bindings to always asking both checks
+  when recognition succeeds. Count distinct requests per
+  handle, including those on failed matches.
+  Report incorrect selected bindings against
+  full responses. Distinguish rejection of
+  each offer from selection for the final menu.
+  The full panel is a reference for these
+  inputs. A match might still behave differently
+  on real tasks.
+* Restore the same policy from the original
+  demonstrations and prices. Use up to 100k
+  attempts per repair and the same forward
+  100k deployment. Reuse a deployment only
+  for exactly identical menus and models.
+  Compare to the earlier machine without new
+  offers and to full-panel recognition. Check
+  prices, answers and independent grades. Pair
+  95% by changes of machine and generating
+  sources. Keep the complete earlier deployment
+  population unless a timeout requires a
+  common exclusion.
+* Expect two checks to remove at least 80%
+  of selected false matches and restore at
+  least half of any solve loss of one point
+  or more against full recognition. Require
+  a positive lower bound for improved solving.
+  If no incorrect name is ever selected or
+  the observed loss is small, still report
+  query costs and changes in answers. No
+  timing, dev or locked test. Prefix `d28nm`.
+  2026-12-30 Pacific.
