@@ -799,3 +799,80 @@ and also needs no refresh.
   too sensitive to initialization. Confirm
   full timings before drawing speed conclusions.
   Training only, prefix `d28sz`, 2026-12-30 Pacific.
+
+## Repeated corrections can replace the initial search
+
+![Program recovery by pass](../reports/learning-value-20261221/learning-without-a-joint-search.png)
+
+**Start with the first function of the right
+type. Try changing each guess separately
+and then apply all improving changes together.
+Repeat.** On multi-operation lessons this
+recovered 94.25% vs 93.13% with short search
+and one pass, up 1.12 points [0.61, 1.66].
+With all lessons it reached 95.37% vs 95.20%,
+up 0.17 [−0.02, 0.39]. It used 26.77% and
+25.37% of the respective applications. No
+packed graphs or search over combinations
+were needed for this method.
+
+* Starting without matching, multi-operation
+  recovery jumped from 35.31% after one pass
+  to 87.01% after two and 93.80% after three.
+  Including simple lessons the progression
+  was 54.05%, 90.77% and 95.25%. Initial
+  matches with 500 applications gave a much
+  better first pass but final recovery only
+  rose to 94.58% and 95.44%. Keep the simpler
+  approach for timing.
+* After three passes the fraction of lessons
+  to revisit was down to 9.15% and 5.19%.
+  With no initial search, every draw and
+  fold converged. Training agreement climbed
+  from 3.52% to 87.20% and from 5.90% to
+  87.65%. On the first draw, skipping
+  unchanged callers used 52.05% and 47.60%
+  of refreshing every caller. Checked exact
+  agreement on all updates in this comparison.
+* **Tie order remains important.** Starting
+  from a shuffled order recovered 90.77% and
+  91.10% vs 89.97% and 91.33% for the short
+  one-pass learner with the same shuffle.
+  The repeated 2k variant cycled on 11.11%
+  of multi-operation fits in each order.
+  Counted the first repeated assignment.
+* Reproduced the prior first passes including
+  application counts. All direct checks finished.
+  The 500 and 2k comparisons replay matching
+  costs. Measurements here count calls, with
+  paired 95% intervals over generating sources
+  for recovery. Training only. Registration
+  `53859d8e`, 2026-12-30 Pacific.
+
+See `checkpoints/learning-value-20261221/` for
+`d28sz-frozen.json`, `d28sz-results.json`,
+`d28sz.log`, `d28szscore.log` and under
+`launch/` see `d28szcore.py`, `d28szlearn.py`
+and `d28szscore.py`.
+
+## Before timing the corrections without any pilot
+
+* Time the new rule directly from anonymous
+  examples with no file of previous matches.
+  Use the first implementation in the supplied
+  order, update until stable, repeated or
+  eight passes and charge the same checks as
+  in the previous comparison. Rerun the short
+  search with one update alongside it. Rotate
+  within each fold, lesson panel and example
+  draw. Use separate processes. Charge complete
+  CPU and elapsed including reading lessons,
+  inference and writing predictions. Compare
+  both clocks summed by panel, and check each
+  draw. Verify predictions against replay.
+* I expect at least 25% lower CPU and elapsed
+  on both panels. Also time recomputing every
+  check on the first draw to measure actual
+  savings from skipping unchanged callers.
+  Training only. No further speed claim for
+  a full solver. Prefix `d28ta`, 2026-12-30 Pacific.
