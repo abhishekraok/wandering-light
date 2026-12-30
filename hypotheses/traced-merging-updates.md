@@ -394,3 +394,80 @@ withhold the items that were odd before
 scaling. For the other alphabets use actual
 parity. For the upper half split keep the
 lower half rounded down. No runs yet.
+
+## Unfamiliar symbols can break a locally correct update
+
+![Checking new symbols without retraining](../reports/learning-value-20261221/asking-only-about-new-symbols.png)
+
+**Keep the original teacher available.** Testing
+only interactions across the old and new sets
+with one partner per new symbol retained 100%
+of the correct joint installations, at lower
+cost than repeating the joint learner's checks.
+It admitted incorrect stack rules too. Small
+changes cleared the cost target but failed
+the accuracy test on scaled inputs.
+
+| Checked extensions | Passed audit | Correct coverage | Small change | Large change | Calls¹ | Symbols¹ |
+|---|---:|---:|---:|---:|---:|---:|
+| Stack, ordinary | 98.92% | 18.40% | 100.00% | 97.87% | 53.85% | 37.98% |
+| Stack, scaled | 98.11% | 20.80% | 99.52% | 96.74% | 49.93% | 35.93% |
+| Stack, irregular | 100.00% | 18.40% | 100.00% | 100.00% | 42.65% | 30.41% |
+| Python, ordinary | 100.00% | 16.67% | 100.00% | 100.00% | 45.92% | 37.07% |
+| Python, scaled | 100.00% | 26.67% | 100.00% | 100.00% | 39.24% | 31.98% |
+| Python, irregular | 100.00% | 16.67% | 100.00% | 100.00% | 41.57% | 34.09% |
+
+¹ Relative to extra checks when fresh joint
+histories are needed anyway. Relative to
+collecting the joint histories as well, the
+cost ranged from 3.06% to 4.41% of calls and
+3.97% to 5.61% of symbols. For small changes,
+the most expensive case took 18.48% of checks
+and 13.15% of symbols relative to checks alone.
+The old fit is assumed available throughout.
+
+* **New symbols can interact with one another.**
+  On ordinary stack inputs, a teacher returned
+  the empty list on negative symbols. On
+  nonnegative singletons it returned that
+  symbol. Concatenating the contributions
+  survived every comparison to a negative
+  symbol. On [1, 0] the program put zero
+  first. The new learner kept the input order.
+  A mixed stream could expose the same failure.
+  Checking both orientations at both lengths
+  missed it too. Copying the old operation
+  and checking it instead lost correct rules,
+  retaining 85.00% after large changes on
+  ordinary Python inputs.
+* On scaled stack, 0.24% of accepted rules
+  inherited an observed error on old symbols
+  and another 1.65% failed on mixed inputs.
+  Even with correct old rules on the audit,
+  acceptance accuracy was 98.35%. A separate
+  failure first appeared in blocks of length
+  16. Forcing checks from the old side too
+  raised accuracy to 98.81% and took 116.82%
+  of joint check calls and 106.69% of symbols.
+  Choosing a random partner gave 97.88%
+  against 98.11% with directed partners.
+  On ordinary stack the contrast was 98.66%
+  against 98.92%. These are small differences
+  on the same inventory. All fresh joint fits
+  passed this panel.
+* The extension saw the old operation and its
+  table, new singleton results, replies to
+  distinguishing pairs and the checks. No
+  training on audit replies. Inspected failure
+  witnesses after freezing the decisions.
+  Audit includes refusals. Finite tests give
+  no proof beyond their inputs. No timing or
+  solve claim. Registered `7d325d5c`, parity
+  clarification `c4d7655d`. In
+  `checkpoints/learning-value-20261221/`
+  see `d28pl-frozen.json`, `d28pl-results.json`,
+  `d28pl-stack-common-review.json`,
+  `d28pl-stack-scaled-review.json`, `d28pl.log`,
+  `d28plscore.log`, `launch/d28plcore.py`,
+  `launch/d28plgrid.py`, `launch/d28plscore.py`
+  and `launch/d28otgrid.py`. 2026-12-30 Pacific.
