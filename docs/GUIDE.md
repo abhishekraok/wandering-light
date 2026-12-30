@@ -2037,6 +2037,7 @@ for a historical replay.
 | [Availability of learned keys in search](../hypotheses/traced-learning-cache-keys.md#few-learned-keys-arrive-in-time-to-help-search) | `d28ia-results.json` | `d28iafix.py`, `d28iabuild.py`, `d28iafixed.hpp` |
 | [Learning only the unexplained part](../hypotheses/traced-learning-a-residual.md#a-single-correction-rarely-recovers-a-missing-answer) | `d28ib-results.json` | `d28ibgrid.py`, `d28ibunits.py`, `d28ibscore.py` |
 | [Using all guesses to price verified ones](../hypotheses/traced-learning-from-plausibility.md#guidance-loses-at-the-shorter-budget) | `d28ic-results.json` | `d28icgrid.py`, `d28icfit.py` |
+| [Learning coupled choices](../hypotheses/traced-learning-coupled-choices.md#a-hidden-value-still-lets-an-answer-teach-two-choices) | `d28id-matches.json`, `d28id-results.json` | `d28idteach.py`, `d28idmatch.py`, `d28idcredit.py`, `d28idlearn.py`, `d28idscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
