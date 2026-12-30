@@ -104,3 +104,56 @@ inputs for 22.99% of the original nonconstant operations.
   `necessary-observations.log`, `pdi-results.json`,
   `launch/lcwarm.py` and `lc-pdi-warm.json`.
   2026-12-26 Pacific.
+
+## Before delaying a call with a conflict
+
+The earlier run skipped calls and lost useful
+intermediates. What if the search could keep
+every one available? Use a fact about the
+proposed operands. A deterministic operation
+has the same answer on two equal inputs.
+When all its arguments agree on two examples
+and their goal values differ, the call cannot
+finish the problem. This applies even with an
+unfamiliar instruction set. Count the attempt
+as usual. Ask when the first example actually
+needs to be run.
+
+* Instrument ordinary 100k training tune,
+  with the one-pass library, learned prices,
+  type delays, cached calls, refined ordinary
+  joins and the usual 10% reserve. Repeat with
+  the fixed learner before practice. Also check
+  learned prices at 25k. Verify that the new
+  observer leaves answers, work and grades
+  unchanged. No tuning or learning from these
+  measurements on dev.
+* Consider the first visit to each proposed
+  operand tuple, before evaluating anything.
+  Count conflicts from the complete input
+  columns. Try a single witness pair, any
+  witness, and adding the earlier learned
+  [result-kind prediction](traced-delaying-families-of-calls.md).
+  Keep the latter separate since it can
+  be wrong. Compare to an oracle identifying
+  every call that cannot match the first
+  goal result.
+* Charge a postponed proposal in full once
+  forward promotion could consume it or
+  backward search starts. Check how much
+  remains without that blanket backward charge
+  when the number of actual probes and their
+  required distinctions are known. Inspect
+  cache misses and fuel as well as attempts.
+  A saved first miss may have to be paid later
+  on another call. Account for repeated keys.
+* I expect conflicts on at least 20% of the
+  proposals. Try a timed schedule if postponing
+  them alone until any backward lookup could
+  avoid 5% of VM executions or 10% of fuel.
+  If only the finer measure clears this threshold,
+  investigate an index. Otherwise check where
+  the lost opportunity went. No dev or locked
+  test. Prefix `d28kp` in the main checkout's
+  `checkpoints/learning-value-20261221/`.
+  2026-12-29 Pacific.

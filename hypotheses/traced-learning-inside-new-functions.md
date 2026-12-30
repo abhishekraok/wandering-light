@@ -637,3 +637,140 @@ for the first step.
   ingredients to try paying all costs against
   longer fixed search. No dev or locked test.
   Prefix `d28km`. 2026-12-29 Pacific.
+
+## Keeping uncertain functions recovers most of the gap
+
+![Letting search use several meanings of one name](../reports/learning-value-20261221/choosing-uncertain-functions.png)
+
+**Allowing several possible implementations
+closed 65.31% of the gap to complete definitions.**
+Simply picking one at random worked at least
+as well here. A function that differs from
+the original tree can still be useful.
+
+| Handling an unresolved name | Solved | Solved at 4+ | Wrong | Recovered |
+|---|---:|---:|---:|---:|
+| Omit the definition | 74.75% | 59.04% | 18.22% | 0.00% |
+| Draw one remaining tree | 75.35% | 60.91% | 17.62% | 90.91% |
+| Split if two remain | 75.30% | 60.81% | 17.62% | 63.64% |
+| Split if up to eight remain | 75.27% | 60.86% | 17.70% | 70.45% |
+| Supply the right tree among them | 75.35% | 60.91% | 17.63% | 90.91% |
+| Supply all definitions | 75.55% | 61.10% | 17.49% | — |
+
+* Recovered means the share of the previous
+  blocked wins now solved. Drawing one made
+  just 47.73% of their exact expressions
+  available. New trees absent in the complete
+  library appeared in 2.76% of correct
+  submissions under this rule.
+* Splitting up to eight added 0.52 points
+  [0.02, 1.04] over omission, 1.83 [0.57,
+  3.16] at 4+. Relative to ingredients alone
+  the lift was 1.10 [0.14, 2.09] overall
+  and 2.53 [0.60, 4.52] at 4+. This retains
+  80.00% of the lift from complete definitions.
+  The difference from drawing one was −0.08
+  [−0.34, 0.16]. There is no clear advantage
+  to splitting over committing. The draw and
+  supplied-choice solve rates agreed even
+  at the paired interval endpoints.
+* Same excluded training sources at 100k,
+  groupings averaged before pairing by
+  generating program. Including practice,
+  observation and grading, sharing cost
+  1.34% more CPU and 1.48% more elapsed
+  than omission in these single timings.
+  Repeat with a covering control. Reproduced
+  the original prices with the public count
+  learner. Rebuilt the observation data,
+  checked inputs to each learner and verified
+  the new prices, programs and grades.
+* Registration `38665967`. See
+  `d28km-results.json`, `d28km-bills.json`,
+  `launch/d28kmrecover.py`, `launch/d28kmlearn.py`,
+  `launch/d28kmgrid.py`, `launch/d28kmscore.py`,
+  `d28km.log` and `d28kmscore.log`. No dev or
+  locked test. 2026-12-29 Pacific.
+
+## Before giving fixed search the entire training bill
+
+Use the new [standalone count learner](../docs/GUIDE.md#identify-operations-from-batch-totals)
+inside the student without signatures.
+Keep the repeated-argument rule. For the
+remaining short menus split the votes up to
+eight as in the primary comparison.
+Repeat with the original grouping and
+894210. Verify implementation order,
+arrays, answers and grades.
+
+* Charge the instructor's verified practice,
+  compressing the solutions, recording both
+  sets of counters, recovering the ingredients
+  and bodies, fitting prices, answering the
+  excluded questions at 100k and grading.
+  Use the repeated timed practice with the
+  same submissions. Generate the recordings
+  from those archives. Repeat the other steps
+  in separate processes, rotating with the
+  original program learner, ingredient votes
+  alone on the original grouping and fixed
+  search.
+* Start fixed search at 650k. Increase to
+  700k, 750k, 800k, 900k, 1M and double until
+  it covers both students' median summed
+  CPU and elapsed. Also check 600k if 650k
+  exceeds both by 10%. Freeze the first
+  covering limit tested before grading the
+  comparison. These sources have appeared
+  in previous budget studies.
+* For the original grouping also give the
+  ingredient-only solver longer search until
+  it covers both clocks for splitting on that
+  grouping. Start at 100k and step by 25k to
+  200k, then 250k, 300k and double. Reuse
+  its fit and charge it each time. Require
+  a positive paired lower bound here to credit
+  using invented functions at covered cost.
+* Seek half a percentage point and a
+  positive paired lower bound over the
+  covering control for the original grouping
+  without a loss at 4+. Check agreement on
+  the direction with 894210. Use the same
+  fixed control to report the value of
+  keeping the original programs. No dev or
+  locked test. Prefix `d28kn`. 2026-12-29
+  Pacific.
+
+## Before checking whether different definitions really disagree
+
+Picking randomly among plausible definitions
+matched being told which one was intended.
+Is this genuine robustness to uncertainty?
+With a second kind of ambiguity, a different
+syntax could always give the same answer.
+
+* Take the previously frozen inferred choices,
+  draws and answers. Inspect all differences
+  against using the correct choice, including
+  which new trees were actually used. Compare
+  by semantic meaning on a new input panel.
+  Check all permutations matching argument
+  types. Distinguish shared failure, one-sided
+  failure and different values on joint successes.
+* Use small integer and list inputs drawn
+  independently of the corpus. Include empty,
+  repeated and ordered lists, signs, zeros,
+  pairs of like and unlike arguments and
+  lists of pairs. Separately execute both
+  functions on the actual operands of calls
+  in correct submissions from the previous
+  draw. No changes to search or selection.
+* I expect at least half the drawn functions
+  used in place of the correct one to agree
+  on the panel up to permutation. If so, try
+  recognizing these aliases at learning time.
+  Otherwise check where the examples disagree.
+  Do not infer equivalence from a finite test.
+  Keep unused alternatives visible separately.
+  No dev or locked test. Prefix `d28ko`.
+  2026-12-29 Pacific.
