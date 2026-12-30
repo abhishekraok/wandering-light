@@ -890,3 +890,42 @@ unbiased estimation.
   cross-machine claim. No time claim, tune,
   dev or locked test. Prefix `d28pj`.
   2026-12-30 Pacific.
+
+## Before testing the discount on fresh goals
+
+On typed lists the discount moved 40.74% to
+41.02% on the original pair of goals. Its
++0.13 point lead over a shuffle remained
+uncertain. Does it help because the weights
+go to the right requests?
+
+* Freeze the typed training fits. Test on
+  other goals from the same discovery roots.
+  Keep the earlier split by input root. Select
+  up to six other goals per root in the order
+  of the SHA256 of each task ID with prefix
+  `d28pk:`. Drop any goal equal to a previous
+  goal or one already selected for that input.
+  Do not select on difficulty. Check the
+  original model digests before scoring.
+* Use the original student, the discount,
+  the opposite sign, the full uniform teacher
+  and the mean of four shuffled controls
+  (seeds 0 through 3). Keep lesson weights,
+  search, features, training sources and
+  the 256 and 1024 limits fixed. Use both
+  training fits on every new goal from
+  their excluded roots. Bootstrap by root
+  across budgets, fits and new goals. Also
+  show results for each original fit and
+  each budget. Independently replay successes.
+* Expect the discount to gain 0.20 points
+  over the student. To credit targeting
+  require positive lower 95% bounds over
+  ordinary weight, mean shuffle and opposite
+  sign, with no overall loss at 4+. Report
+  distance to the full teacher separately.
+  These are new goals on familiar roots,
+  conditional on earlier fits, with no time
+  claim. No dev or locked test. Prefix
+  `d28pk`. 2026-12-30 Pacific.
