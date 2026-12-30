@@ -386,3 +386,102 @@ or vice versa.
   The crossed combinations require both
   sets of practice runs and are diagnostic
   only. Prefix `d28nc`. 2026-12-30 Pacific.
+
+## A different exam helps prices but hurts function selection on tune
+
+![Factorial comparison of the sources of three kinds of learning](../reports/learning-value-20261221/what-the-teacher-changes.png)
+
+**Test using corrections for prices alone.**
+The average price change gained 0.52 points
+and the average vocabulary change lost 0.69.
+The intervals include zero. Replacing only the
+price examples reached **77.84%** against
+77.15% for the original learner. Both teachers
+had to run to produce the mixed models.
+
+| Use diverse lessons for | 100k | 200k | Average | 4+ average | Wrong | VM executions vs original |
+|---|---:|---:|---:|---:|---:|---:|
+| Nothing | 76.98% | 77.32% | 77.15% | 68.58% | 17.87% | 0.00% |
+| Prices | 77.32% | 78.35% | 77.84% | 69.47% | 17.35% | −0.43% |
+| Functions | 76.29% | 76.63% | 76.46% | 67.70% | 18.38% | +3.96% |
+| Stopping | 76.98% | 76.98% | 76.98% | 68.14% | 18.04% | +5.93% |
+| Prices and stopping | 77.32% | 78.01% | 77.66% | 69.03% | 17.53% | +3.79% |
+| Functions and stopping | 76.63% | 76.63% | 76.63% | 68.14% | 18.21% | +7.44% |
+| Functions and prices | 76.63% | 77.32% | 76.98% | 68.14% | 18.21% | +4.59% |
+| Everything | 76.63% | 76.98% | 76.80% | 67.70% | 18.38% | +8.05% |
+
+| Change averaged across the other settings | Solves in points, paired 95% | 4+, points | Wrong, points | Newly solved | Lost | Attempts | VM executions |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Functions | −0.69 [−1.59, +0.13] | −0.88 | +0.60 | 0.26% | 0.95% | +1.08% | +3.60% |
+| Prices | +0.52 [−0.84, +1.90] | +0.44 | −0.26 | 1.33% | 0.82% | −2.34% | −0.32% |
+| Stopping | −0.09 [−0.40, +0.12] | −0.22 | +0.09 | 0.04% | 0.13% | +5.34% | +4.19% |
+
+* The sets of new functions overlapped by
+  82.29%. Changing them lost solves at
+  every setting, but prices changed
+  **more** outcomes. That part of the
+  prediction failed. The isolated price gain
+  of 0.69 points [−0.53, +1.98] compares to
+  changing nothing. Intervals vary the
+  generating sources, keeping paired settings
+  and budgets together.
+* Recompressed verified lessons under each
+  vocabulary and checked the expansions.
+  An initial check compared literal sequences,
+  which can reorder arguments of commutative
+  operations. Corrected it to compare the
+  solver's canonical trees. Reproduced both
+  original fits, checked exclusions and
+  decisions and regraded the deployments.
+  Training tune only. No timing claim.
+  Registered in `de3749f5`. See
+  `checkpoints/learning-value-20261221/`
+  for `d28nc.log`, `d28nccross.log`,
+  `d28nc-results.json`, `launch/d28ncgrid.py`,
+  `launch/d28nccross.py`, `launch/d28naread.py`,
+  `launch/d28navgrid.py` and `launch/d28mfcheck.py`.
+  2026-12-30 Pacific.
+
+## Before assigning a different job to corrected solutions
+
+Can a learner use a hard exam only when its
+first answer fails? The [factorial result](#a-different-exam-helps-prices-but-hurts-function-selection-on-tune)
+suggests letting the corrections teach prices
+while ordinary solutions still supply the
+language and early decisions. This lets us
+ask each teacher for less work and cap the
+combined attempts.
+
+* Replay the original exam at 50k on training.
+  If it returned an incorrect program, let
+  the diverse exam try for 50k. Keep the first
+  verified path and otherwise any verified
+  correction. Use the original 50k inventions,
+  fit prices on the union after fixed-vocabulary
+  compression and leave stopping trained on
+  the original 50k checks. Pair by original
+  question, preserving training order.
+  Compare repricing with relearning both
+  functions and prices, substituting a
+  uniform exam, and letting the diverse teacher
+  also try blanks. Charge requests for the
+  second search only where selected. This
+  replay uses saved independent practice rows.
+  Check all selections, path expansions, fits,
+  exclusions and grades.
+* Compare against original at 50k and 100k and
+  diverse at 50k. Test on training tune at
+  100k and 200k deployment. Predict at least
+  15% fewer practice executions than original
+  100k, an average solve advantage of half a
+  point over original 50k and no average loss
+  compared with original 100k on overall and
+  4+. Allow at most half a point more wrong
+  and 5% extra deployment executions. Average
+  scores equally over budgets. Sum work over
+  both. Require prices alone to beat changing
+  both for a claim about separating the
+  roles. Prefer a uniform exam if tied. Advance
+  a passing rule to a fresh live cost screen.
+  No dev or locked test. Prefix `d28ne`.
+  2026-12-30 Pacific.
