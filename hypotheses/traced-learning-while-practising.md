@@ -280,3 +280,60 @@ estimates still allow material losses.
   higher solve rate before a dev test.
   No dev or locked test here. Prefix
   `d28iq`. 2026-12-29 Pacific.
+
+## Learning the cost buys more search with an uncertain solve gain
+
+![Cost of exploration and solve rates on excluded sources](../reports/learning-value-20261221/spending-exploration-savings.png)
+
+**The time saving replicated. Keep the
+original dev recipe.** Using measured work
+with successful call counts reduced training
+CPU by 20.91% and elapsed time by 16.82%.
+Using length with counts saved 13.65% and
+10.71%. Length alone saved 8.62% and 7.45%.
+The extra search from measured work gained
+0.52 points [−0.25, +1.31] over ordinary
+practice, missing the positive lower bound.
+
+| Practice and deployment | Solved | 4+ | Wrong | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|
+| Original 100k | 75.74% | 61.52% | 17.29% | Same | Same |
+| Length alone 100k | 75.89% | 61.56% | 17.21% | −6.39% | −5.99% |
+| Counts and length 100k | 75.43% | 61.28% | 17.49% | −10.52% | −8.79% |
+| Counts and measured work 100k | 75.68% | 61.24% | 17.36% | −15.23% | −12.98% |
+| Length alone 125k | 76.07% | 61.80% | 17.31% | −2.07% | −2.33% |
+| Counts and length 150k | 75.86% | 61.99% | 17.86% | −2.51% | −2.08% |
+| Counts and measured work 175k | 76.15% | 62.03% | 17.96% | −4.15% | −3.39% |
+| Counts and measured work 200k | 76.26% | 62.08% | 18.02% | −0.42% | −0.19% |
+
+* At 100k measured work changed solves by
+  −0.06 points [−0.81, +0.69]. Every order
+  could afford 175k, gaining 0.41 points
+  [−0.36, +1.19]. Only the medians could
+  afford 200k. The other methods kept the
+  same limits under the stricter comparison.
+  At 250k the gain of 0.81 [0.02, 1.63] came
+  with 5.59% **more** CPU and 4.79% more
+  elapsed time than ordinary 100k.
+* With each method at its median affordable
+  limit, measured work beat counts with
+  length by 0.41 points [0.05, 0.77]. That
+  comparison fell to 0.29 [−0.06, 0.65] at
+  the stricter limits. Against length alone
+  the gains were 0.19 [−0.45, 0.87] and
+  0.08 [−0.57, 0.76]. No clear advantage
+  over that simple control.
+* All learners used the same final fit.
+  Length alone still used the original
+  prior and learned the final policy. It
+  did not update frequencies during practice.
+  Rebuilt earlier schedules, models and total
+  costs. Rechecked source exclusions, search
+  controls and all grades. Intervals resample
+  source programs, keeping training orders
+  together. No dev or test.
+* Registration `7d9a23e9`. See
+  `d28iq-frozen.json`, `d28iq-results.json`,
+  `launch/d28iqgrid.py`, `launch/d28iqteach.py`,
+  `launch/d28iqcell.sh`, `launch/d28iqentry.py`
+  and `launch/d28iqscore.py`. 2026-12-29 Pacific.
