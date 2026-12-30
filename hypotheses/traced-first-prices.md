@@ -2033,3 +2033,101 @@ rewrite reliability. Check sensitivity to the draw.
   This is still a test of matching and the
   resulting training labels. No dev or locked
   test. Prefix `d28nu`. 2026-12-30 Pacific.
+
+## Test the proposed use before trusting a match
+
+![Checking possible uses](../reports/learning-value-20261221/checking-prior-uses.png)
+
+**Take the first few historical inputs.**
+Up to three checks of a proposed use after
+four rounds of identification left 99.56% of
+the receiver's changed solutions correct.
+This took fewer calls than eight rounds of
+identification alone. Preferring different
+answers made little difference, with the
+same call bill.
+
+| Rule on fresh draws | Local calls | External calls | Exact call recall | Correct rewrites | Lowest draw | Worst pairing | Future reach |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Eight rounds | 14.66% | 9.59% | 87.35% | 99.19% | 98.66% | 96.52% | 79.43% |
+| Four and one check | 14.36% | 6.51% | 86.72% | 98.30% | 96.67% | 91.30% | 79.22% |
+| Four and first three | 14.36% | 8.68% | 86.84% | **99.56%** | 99.18% | 97.35% | 79.10% |
+| Four and varied checks | 14.36% | 8.68% | 86.84% | 99.53% | 99.18% | 97.35% | 79.10% |
+
+* Correctness refers to changed solutions
+  after independent grading. Lowest draw
+  pools all pairings for that draw. Worst
+  pairing takes the minimum within a draw
+  as well. Neither guarantees correctness
+  on another distribution. The original draw
+  reproduced 99.06% for eight rounds and
+  98.01% for a single check. Both extended
+  checks gave 99.20% there.
+* Costs relative to a complete external panel.
+  As [before](#random-old-inputs-beat-the-diversity-rule),
+  add 240.44% in individual base calls if
+  rebuilding history. No time or search claim.
+  Reproduced original matches and histories,
+  replayed new queries and verified the new
+  labels. No dev or locked test.
+  Registered in `debeeb04`. See
+  `checkpoints/learning-value-20261221/` for
+  `d28nu-results.json`, `d28nu.log`,
+  `launch/d28nugrid.py`, `launch/d28nuexamine.py`
+  and `launch/d28ntpast.py`. 2026-12-30 Pacific.
+
+## Before using a stranger's inventions to solve new requests
+
+Can a learner turn an unfamiliar function into
+a useful addition to search without seeing
+its definition, a single problem from its
+provider or any evidence about its callers?
+[Identification](#test-the-proposed-use-before-trusting-a-match)
+gave the receiver labels for training. Now
+deploy the **real** offered calls with what
+the receiver learned about them.
+
+* Keep the same disjoint generating sources,
+  swapping provider and receiver. Use the
+  first fresh draw, offset 1000, with up to
+  three checks in historical order. Rebuild
+  the queries. Keep every assigned label
+  including mistakes. Fit from the receiver's
+  changed solutions and all remaining unchanged
+  ones. No provider information in this fit
+  except opaque handles, argument types and
+  the results of queries. Supply native code
+  only to the executor for deployment.
+* Compare with receiver base operations only,
+  the receiver's own invented library, adding
+  the external functions at fixed price 13,
+  permuting matched labels among handles of
+  the same signature and an oracle revealing
+  the exact pattern. Also copy just the new
+  conditional weights of the receiver's
+  adapted model over the original base scores
+  with the common new prior −6.5. Keep the
+  provider order identical on all external
+  menus. Use PCG with penalty 16 and receiver
+  early-exit labels only.
+* Deploy at 100k and 200k on the independent
+  scoring sources with the same joins, exit
+  predictor, indexed reserve and affine answers.
+  Check producer and receiver memberships,
+  prices, attempt limits and independent grades.
+  Pair by generating source across limits and
+  directions. Report where an assigned function
+  appears in a larger solution and the rates of
+  wins and losses against the fixed-price menu.
+* Expect adapting to beat fixed prices by at
+  least half a point, better 4+ and better
+  overall than shuffling. For timing require
+  positive lower 95% bounds on both overall
+  comparisons, no more than half a point
+  extra wrong versus fixed and no more than
+  5% extra executions. Promote as an improvement
+  over local invention only if also ahead of
+  the receiver's own menu with a positive lower
+  bound. There is no free provider in a paid
+  comparison. No dev or locked test.
+  Prefix `d28nv`. 2026-12-30 Pacific.
