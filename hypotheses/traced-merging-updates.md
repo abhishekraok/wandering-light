@@ -320,3 +320,68 @@ the previous audit.
   and `launch/d28ovgrid.py`, using the frozen
   offers and reviews from the preceding study.
   2026-12-30 Pacific.
+
+## Before extending a program to unfamiliar symbols
+
+What if only **one** trained rule is available?
+Suppose an existing procedure works on familiar
+symbols and the next batch contains unfamiliar
+ones. There are no histories or specialist for
+the new range. Can the learner update its rule
+at a cost proportional to the new symbols?
+
+* Start with the public prefix learner on the
+  old alphabet. For each installed procedure,
+  ask about each new singleton. Consider the
+  operations equivalent to the old rule on
+  its entire alphabet. Collapse operations
+  equivalent on the union. While interpretations
+  still disagree, ask the pair separating the
+  most of them, including pairs of new items.
+  Eliminate incompatible proposals. This step
+  cannot change old predictions. It costs fewer
+  pair queries than the initial number of
+  candidate operations.
+* For each new symbol ask one short pair with
+  a contrasting old partner and a reversal in
+  blocks of length 16. Choose partners as in
+  [the joint learner](traced-learning-changes-of-state.md#a-short-test-and-a-long-reversal-caught-the-false-updates).
+  Compare a random old partner, checking both
+  orders at both lengths, rechecking both old
+  and new symbols with partners on the opposite
+  side, and stopping after disambiguation.
+  Include copying the old operation without
+  disambiguation with and without checks.
+  Count all queries including failures.
+* Use fresh training streams and the same
+  inventory on stack and Python numbers.
+  Try ordinary, scaled and irregular alphabets.
+  Withhold 12.5% rounded up by random choice
+  or at the upper end. Separately withhold
+  the upper half and the odd symbols. Use
+  the same history budget as a fresh joint
+  learner, with four orders. Seed 68154918.
+  Measure incremental query and symbol cost
+  after the old models exist, against both a
+  fresh joint fit and its checks alone.
+* Freeze offers before independent stress
+  tests through length 32 as in the [mixed
+  audit](#matching-local-operations-is-insufficient-on-mixed-inputs).
+  Include refusals. On old alphabets at least
+  test every ordered repeated pair at block
+  widths 1, 3, 8 and 16 and ordinary, constant
+  and alternating streams. Separate damage
+  inherited from old proposals from failures
+  that really require new symbols.
+* Expect disambiguation to improve retention
+  after a large change. For adoption require
+  100% agreement for every installed program
+  and at least 95% of the joint learner's
+  correct coverage on each machine and
+  alphabet, with lower query **and** symbol
+  counts than just repeating its checks. Aim
+  for a saving of at least 70% on each count
+  at small changes. Require strictly better
+  results to prefer directed over random
+  partners. No time, solve, dev or test claim.
+  Prefix `d28pl`. 2026-12-30 Pacific.
