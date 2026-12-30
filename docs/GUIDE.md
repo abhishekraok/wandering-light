@@ -2104,6 +2104,7 @@ for a historical replay.
 | [Use earlier calls to avoid repeated inference](../hypotheses/traced-learning-shared-choices.md#earlier-calls-remove-nearly-all-of-the-matching-work) | `d28ij-frozen.json`, `d28ij-results.json` | `d28ijgrid.py`, `d28ijscore.py` |
 | [Forget a caller after all combinations work](../hypotheses/traced-learning-shared-choices.md#forget-callers-that-admit-all-remaining-choices) | `d28ik-frozen.json`, `d28ik-results.json` | `d28ikgrid.py`, `d28ikscore.py` |
 | [Check the reusable learner](../hypotheses/traced-learning-shared-choices.md#reusable-python-learner) | `d28il-results.json` | `d28ilbounded.py`, `d28ilprobe.py`, `d28ilconfirm.py` |
+| [Synthesize after recovering anonymous calls](../hypotheses/traced-learning-shared-choices.md#recovered-functions-can-teach-a-solver-without-hints-at-deployment) | `d28im-bills.json`, `d28im-results.json` | `d28imgrid.py`, `d28imscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

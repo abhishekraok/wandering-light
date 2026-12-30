@@ -466,3 +466,116 @@ Look for a cheaper alternative to the
   both clocks for an equal-compute claim.
   Prefix `d28im`, seed 894191. No dev or
   locked test. 2026-12-29 Pacific.
+
+## Recovered functions can teach a solver without hints at deployment
+
+![Solve rates and costs after sparse anonymous teaching](../reports/learning-value-20261221/synthesis-after-identifying-functions.png)
+
+**Sharing the anonymous IDs raised solves
+from 70.34% to 72.77% at 100k.** A library
+of reusable functions induced from complete
+reconstructions reached 73.79%. Knowing
+the actual names still won at similar cost.
+Every solver had to find a program from
+the ordinary request.
+
+| Teacher and policy | Solved 10k | Solved 100k | 4+ at 100k | Wrong at 100k |
+|---|---:|---:|---:|---:|
+| Fixed prices | 60.20% | 69.80% | 51.83% | 18.36% |
+| Independent matching | 63.86% | 70.34% | 51.54% | 20.75% |
+| Carry the current menus | 68.87% | 72.77% | 55.76% | 19.53% |
+| Revisit callers too | 68.87% | 72.77% | 55.76% | 19.53% |
+| Names | 70.24% | 74.18% | 58.57% | 18.85% |
+| Library from recovered programs | 69.07% | 73.79% | 58.71% | 18.56% |
+| Library from names | 70.87% | 75.74% | 61.52% | 17.29% |
+
+* At 100k the gain from sharing over
+  independent matching was 2.44 points
+  [1.24, 3.64]. Both sharing methods
+  resolved 96.20% of the calls and 91.59%
+  of the programs, but kept just 67.78%
+  of the solve gain from names. They both
+  completed 99.37% of matching attempts,
+  versus 59.53% without sharing. A completed
+  graph can still be ambiguous.
+* The recovered library added 1.02 points
+  [0.05, 1.98] overall and 2.95 [1.01,
+  4.87] at 4+. That kept 65.63% of the
+  original library's incremental solve gain
+  overall. Both recovery predictions missed.
+* Including practice through grading at
+  100k, sharing with revisits took 15.20%
+  less CPU and 12.27% less elapsed than
+  independent matching. Compared with the
+  earlier full-panel teacher it saved 29.88%
+  CPU and 26.26% elapsed while losing solves.
+  Against names it took 0.44% more CPU and
+  3.75% more elapsed. The recovered library
+  took 1.14% more CPU and 4.10% more elapsed
+  than the library from names. Single timing
+  comparisons. Keep the latter when available.
+* Checked every recovered program against
+  the practice trace after freezing. Rebuilt
+  the price models and libraries, verified
+  the shared example order and hidden names,
+  reproduced the controls and regraded
+  all answers. Registration `6f5a4a21`.
+  See `d28im-bills.json`, `d28im-results.json`,
+  `launch/d28imgrid.py`, `launch/d28imteach.py`,
+  `launch/d28imlearn.py` and `launch/d28imscore.py`.
+  2026-12-29 Pacific.
+
+## Before using more examples only where choices remain
+
+The cheap learner used 2.01% of its total
+matching allowance. It also dropped entire
+programs because of one unresolved operation.
+Can it use the remaining allowance to
+recover the missing decisions?
+
+* Reuse exactly the same earlier practice,
+  IDs, prices, features, and seeded order of
+  external examples. The teacher now records
+  the order of all shown examples. Process
+  the first observation of every question
+  as before. Repeat in the same question
+  order with the next external example
+  **only for still incomplete programs**.
+  Apply the new constraint independently
+  and revisit earlier callers. Each program
+  has 1k total applications across all
+  observations, including failed attempts.
+  A used-up budget gives no more evidence.
+  Unresolved calls can still be settled
+  by another program.
+* Compare the first observation alone with
+  the additional observations. Fit primitive
+  prices and a library using the same
+  complete-reconstruction rule. Also fit
+  primitive prices counting all identifiable
+  sites after the first pass, even inside
+  partial programs. Keep unresolved sites
+  out of the labels. Charge the cost of
+  carrying the full order, inference, fitting
+  and deployment, plus original practice.
+* Use excluded training sources and perform
+  fresh 100k deployments. Reproduce the
+  earlier one-example and named control
+  submissions, verify each observed and
+  reconstructed choice, and independently
+  check grading. Report the fraction of
+  possible observations taken as an
+  inference measure. The full visible
+  question is available for price features.
+  No savings in acquiring example labels
+  are implied.
+* Seek 95% retention of the named solve
+  gain over fixed, at under 5% extra CPU
+  and elapsed versus names, and improved
+  recovery of the library gain. Seek at
+  least half a point over using partial
+  counts. Allow single timings for screening.
+  A fixed-compute claim would need repeats
+  and longer searches as controls. Prefix
+  `d28in`, seed 894191. No dev or test.
+  2026-12-29 Pacific.
