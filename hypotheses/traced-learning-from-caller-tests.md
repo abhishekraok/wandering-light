@@ -1,0 +1,84 @@
+# Can the callers locate a change in their shared functions?
+
+## Before asking whole programs to report success or failure
+
+Software can lose a capability when a
+shared function changes. Direct probing of
+[anonymous operations](traced-identifying-a-changed-machine.md)
+assumed access to the individual interfaces.
+Here only old **callers** are available as
+tests. A result need not change just because
+a caller used the changed function. What
+does it buy to predict which calls would
+actually fail? This adapts [sequential
+diagnosis](https://cdn.aaai.org/ojs/7844/7844-13-11372-1-2-20201228.pdf)
+to programs found by earlier searches.
+
+* Start with [verified training programs](traced-learning-shared-choices.md)
+  from the fixed 100k searches. For each
+  exclusion, form a library of tests from
+  the other sources. Use only programs containing
+  multiple operations, discarding reads from the
+  operation count. Take one preselected shown
+  input per program. Recheck the old result with
+  the native probe and retain only tests whose
+  old execution reproduces that result. Account
+  for the coverage. The probe has a smaller
+  fuel limit than the grader.
+* Model a new interface as unchanged or having
+  one pair of handles exchanged. Within each
+  training fold take the 32 most frequently
+  called nonconstant operations with a consistent
+  observed result type. Tie by declaration order.
+  Include every exchange between these with
+  identical argument and result types. The
+  old library and this restriction are known
+  to the learner. It receives no information
+  about which exchange actually happened.
+  Weight possible versions equally. Version
+  changes are simulated. The callers and inputs
+  come from real solutions.
+* On the old machine compute the final answer
+  predicted by each change. A refusal is a
+  failure. Use no intermediate values in test
+  selection. Ask the caller only whether its
+  final answer is unchanged. Pick the next
+  test giving the most even split of surviving
+  hypotheses. Compare a fixed order greedily
+  separating the most unresolved pairs, a
+  random informative order, and balancing on
+  whether the caller mentions a changed handle.
+  For that last option update using the same
+  actual predicted answers as in the main
+  learner. Skip tests that give no information
+  on the surviving set in every condition.
+  Use seed 815331, average over eight tie orders.
+  Also compare receiving the full result rather
+  than the bit.
+* Check active decisions, answer predictions
+  and consistency independently. Freeze
+  decisions before scoring on excluded callers.
+  Resolve a handle only if all surviving
+  versions agree. Report identification and
+  exact re-linking of complete new programs,
+  separately for those using affected operations.
+  Compare at twice the ceiling of the log base
+  two of the number of versions in binary
+  queries and at complete separation. Compare
+  median and mean questions, and normalize to
+  the information bound for distinguishable
+  classes. Include the expense of predicting
+  outcomes as a separate diagnostic. No claim
+  about total time saved.
+* Expect at least 90% exact identification with
+  full separation, and recovery of at least
+  80% of affected programs at the short budget.
+  Require both and at least 20% fewer questions
+  than random informative and 10% fewer than
+  fixed to test a less restrictive change model.
+  To credit forecasting over using call incidence
+  require a further 5% saving over that control.
+  This measures adaptation of earlier solutions.
+  No new synthesis, tune, dev or test. Evidence
+  in `checkpoints/learning-value-20261221/`,
+  prefix `d28pz`. 2026-12-30 Pacific.
