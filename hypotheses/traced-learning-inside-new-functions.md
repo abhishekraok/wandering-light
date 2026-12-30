@@ -471,3 +471,91 @@ student must fit prices too.
   test against longer fixed search paying
   all costs. No dev or locked test.
   Prefix `d28kk`. 2026-12-29 Pacific.
+
+## Much of the solve gain is still missing
+
+![Using inferred functions to answer new requests](../reports/learning-value-20261221/synthesis-after-inference.png)
+
+**Identifying 88.83% of later calls to
+inventions retained just 42.35% of their
+solve gain.** The reference for the gain
+is the change from primitive votes to all
+definitions in canonical order. This is
+close to [the earlier result with wiring](traced-learning-from-callers.md#the-recovered-library-retains-less-than-half-the-gain-on-ordinary-synthesis).
+Look at the answers that still differ.
+
+| What practice reveals | Solved | Solved at 4+ | Wrong |
+|---|---:|---:|---:|
+| No practice | 69.80% | 51.83% | 18.36% |
+| Original primitive names | 74.18% | 58.57% | 18.85% |
+| Inferred ingredients only | 74.17% | 58.33% | 18.83% |
+| Unique surviving definitions | 74.35% | 58.90% | 18.41% |
+| Also tie repeated arguments | 74.75% | 59.04% | 18.22% |
+| Unique with signatures given | 74.78% | 59.04% | 18.18% |
+| Complete definitions in canonical order | 75.55% | 61.10% | 17.49% |
+| Original programs and compressor | 75.74% | 61.52% | 17.29% |
+
+* The gain over ingredients was 0.58
+  percentage points [−0.34, 1.51] overall
+  and 0.70 [−1.08, 2.46] at 4+. Tying
+  arguments added 0.41 [−0.07, 0.91].
+  Of the wins over ingredients, 79.22%
+  used an invention alongside another call.
+  The gap below complete definitions was
+  0.80 [0.23, 1.38] overall and 2.06
+  [0.75, 3.46] at 4+.
+* Same 100k deployment limit on excluded
+  training sources. Rates averaged over
+  groupings before pairing by source. Including
+  practice, teaching, learning and grading,
+  the tie rule used 0.09% less CPU and 3.04%
+  more elapsed than ingredients, 3.54% more
+  elapsed than retaining programs. One timing
+  per grouping. Fixed search cost far less.
+  The result misses the screen for a longer
+  fixed comparison.
+* Rebuilt the observations and models, checked
+  inputs to each learner and verified deployment
+  grades. The [standalone count learner](../docs/GUIDE.md#identify-operations-from-batch-totals)
+  agreed on 100% of the recovered contents
+  in a separate replay. No dev or locked test.
+  Registration `b869a342`. The first fit read a
+  digest under the wrong key. Restarted with
+  `d28kkb`. The monitor disconnected, but the
+  capped run finished with successful exit. The
+  first analysis assumed a zero entry was stored
+  explicitly. Repeated scoring on unchanged runs.
+  See `d28kkb-results.json`, `d28kkb-bills.json`,
+  `d28kkb-public.json`, `launch/d28kkteach.py`,
+  `launch/d28kklearn2.py`, `launch/d28kkgrid2.py`,
+  `launch/d28kkscore2.py`, `launch/d28kkpubcheck.py`,
+  `d28kkb.log`, `d28kkscore2.log` and
+  `d28kkpubcheck.log`. 2026-12-29 Pacific.
+
+## Before carrying several possible definitions forward
+
+Is each missing answer blocked by a missing
+function, or did the rest of the search change
+enough to lose it? Reconstruct the available
+trees after tying arguments, for each grouping
+in the previous deployment. Map the saved
+calls back to canonical trees. Where complete
+definitions solve and the learner fails, I
+expect over half the wins to use an unavailable
+tree. Check 4+ separately and distinguish wrong
+answers from blanks. Compare to the reverse
+losses and to answers both solve.
+
+For each unresolved function consider keeping
+all surviving trees if at most eight remain.
+Count a win as covered only if every missing
+tree in that answer is available. Track growth
+relative to the complete library. If this would
+cover at least half the blocked wins for at most
+double the library, test splitting each ambiguous
+call's vote across its surviving trees. Otherwise
+look at whether the missing function lacked
+ingredients, exceeded an enumeration limit or
+remained ambiguous. These are descriptive checks
+on previous decisions, with no new solves or
+cost claim. Prefix `d28kl`. 2026-12-29 Pacific.
