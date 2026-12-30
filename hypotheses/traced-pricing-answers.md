@@ -923,3 +923,65 @@ percent are fragile. No locked test. See
 `d28ao-frozen.json`, `d28ao-results.json`, `d28ao.log`,
 `d28aoreport.log`, `launch/d28aocost.py` and
 `launch/d28aoreport.py`. 2026-12-29 Pacific.
+
+## Before using the verifier to learn when to stop in the cheaper system
+
+**Will the learner pay for twice the ordinary
+deployment and use it well?** [Delaying groups
+during verified practice](traced-delaying-families-of-calls.md#early-verification-and-delayed-execution-save-different-work)
+almost paid for 200k. The verifier generates
+a training example about whether to stop each
+time it sees a provisional answer. Fit the
+[same predictor](#sharing-the-fit-buys-more-search-by-a-narrow-margin)
+alongside the faster PCG price model. Ask it
+about provisional answers at deployment. A
+mistake prediction lets the search carry on.
+There is no verifier at deployment.
+
+* Use the preceding source exclusions and
+  charge their measured 100k practice costs.
+  Use delayed execution with one verified
+  early check during practice. Fit PCG and
+  96 learned functions. Only the predictor
+  learns from provisional labels. Keep the
+  earlier ridge features, regularization and
+  70% training threshold. Repeat with length
+  at the same training quantile, accepting
+  every early answer, and waiting until the
+  end without any early check. Keep a cost
+  comparison without the practice delays,
+  which yielded exactly the same policies.
+* Retime the ordinary fit and 100k deployment
+  with the original practice. Use the tighter
+  of that total and the earlier ordinary bill
+  on each clock as the budget. Confirm fit,
+  policy, grades and early decisions. Timings
+  include the fit, threshold, features,
+  deployment and grading, with warm builds,
+  rotated order and separate processes.
+  Independent regrading excluded.
+* Primary prediction for the complete system
+  is that 200k fits in every repeat on both
+  clocks, gains at least 0.50 solve points
+  with a positive lower 95% paired bound and
+  no loss on 4+ against ordinary 100k. Require
+  this before a frozen dev comparison. Report
+  wrong answers. These same training sources
+  have informed prior choices, including search
+  limits and the stopping rule. This tests
+  whether the savings combine. It cannot
+  establish a fresh accuracy gain.
+* Measure 175k and 200k for each strategy,
+  adding 150k, 125k, 100k then halving if
+  necessary for a covered cost. Try 225k,
+  250k, 275k, 300k then double where the
+  medians have yet to cover both reference
+  clocks. Freeze affordable limits before
+  reading new grades. Use the highest
+  consecutive one fitting every repeat and
+  also report median choices. Pair by
+  generating program. Credit the learned
+  stopping rule only for a clear gain over
+  each simpler control at covered cost.
+  No dev or locked test. Prefix `d28le`.
+  2026-12-29 Pacific.

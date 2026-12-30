@@ -138,3 +138,46 @@ vocabulary. No universal prediction claim.
   attributing any benefit to recognizing
   productive calls. No dev or locked test.
   Prefix `d28ld`. 2026-12-29 Pacific.
+
+## Operation cost predicts time better than usefulness
+
+![Setting prices before practice](../reports/learning-value-20261221/setting-prices-before-practice.png)
+
+**Keep the expert prior for practice.** The
+work rule saved 50.95% of practice CPU against
+equal prices but solved fewer requests. It
+saved 12.19% of total CPU against expert prices
+while losing 4.81 points on later requests.
+Adding a preference for calls that changed
+their inputs lost 2.29 points to equal prices
+in practice. Neither rule qualifies for a
+comparison on excluded sources.
+
+| Initial preference | Practice | Tune | Tune 4+ | Wrong on tune | Total CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| Expert | 69.80% | 74.91% | 67.26% | 17.87% | base | base |
+| Equal | 64.34% | 72.16% | 62.83% | 20.62% | +67.26% | +53.10% |
+| Short code | 65.85% | 71.13% | 60.18% | 21.31% | +2.07% | +1.19% |
+| Cheap calls | 63.81% | 70.10% | 57.52% | 21.65% | −12.19% | −9.11% |
+| Change | 64.15% | 72.51% | 63.72% | 19.93% | +87.18% | +99.88% |
+| Change per unit work | 62.06% | 70.45% | 58.41% | 21.99% | −8.19% | −6.16% |
+| Shuffle joint prices | 56.21% | 72.16% | 63.72% | 20.96% | +193.59% | +182.35% |
+
+* On fresh synthetic inputs the measured mean
+  work stayed within a factor of two for 100%
+  of operations taking arguments. The corresponding
+  rates were 94.65% for change and 97.33% for
+  change per unit of work. Every response matched
+  the ordinary evaluator. The panel measures
+  interpreter steps on small inputs. It cannot
+  tell which operations are worth paying for.
+* Verified practice, fresh PCG fits and ordinary
+  100k deployment, with uniform fallback. Expert
+  practice, fit and deployment reproduced. Grades
+  checked independently. Single timings, training
+  tune only. Registration `88417bd1`. See
+  `d28ld-panel.json`, `d28ld-results.json`,
+  `d28ld.log`, `launch/d28ldgrid.py`,
+  `launch/d28ldprior.py`, `launch/d28ldmake.py`,
+  `launch/d28ldentry.py`, `launch/d28ldcell.sh`
+  and `launch/d28ksprobe.py`. 2026-12-29 Pacific.
