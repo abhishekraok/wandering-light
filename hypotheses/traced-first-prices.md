@@ -2188,3 +2188,53 @@ alone has little apparent room to help.
   see `d28nv-results.json`, `d28nv.log`,
   `d28nv-cells.log` and `launch/d28nvgrid.py`.
   2026-12-30 Pacific.
+
+## Before preferring inventions confirmed in a separate search
+
+[Learning on another library](#learning-from-unfamiliar-functions-reaches-the-exact-match-baseline)
+gave a small lead over inventing one locally.
+Maybe a solver should prefer functions for
+which two independent search histories show
+demand. Test this **without buying extra
+practice** or halving the examples for fitting.
+
+* Use the verified 100k practice from the
+  [joint fit](#useful-functions-but-little-benefit-from-the-predicted-prices)
+  on both training partitions together.
+  For a pattern seen in a requests on one
+  side and b on the other, replace support
+  a + b by 4ab / (a + b). This interpolates
+  between ordinary support for equal demand
+  and zero for exclusive use. Keep the original
+  costs for defining the function. Recode
+  **all** training examples under the chosen
+  vocabulary. Keep the same PCG fit, early
+  decisions and deployment on excluded
+  sources at 100k and 200k, with joins,
+  indexed reserve and affine answers.
+* Primary choice splits requests with a fixed
+  random permutation of the verified histories
+  (seed 368051 plus fold), matching the sizes
+  of the original partitions. Also use the
+  actual source partitions as a diagnostic,
+  and contrast with favoring lopsided use by
+  adding the discount instead of subtracting
+  it. A binary alternative only drops exclusive
+  patterns. For each rule take the same 96
+  slots, filling from the original ranking
+  where necessary. Use ordinary savings order
+  among selected entries and compare to that
+  order with the original 96. Check row counts,
+  menu overlap, compression, price and
+  independent grades. Never use the generating
+  source for the deployable learner.
+* Expect the split to change the library and
+  improve longer programs. For timing require
+  at least half a point overall with a positive
+  lower 95% paired bound over ordinary and
+  lopsided, improvement at 4+, at most half
+  a point more wrong and at most 5% more VM
+  calls. Average over limits within source.
+  Only try a fresh permutation if the conclusion
+  depends on the split. No dev or locked test.
+  Prefix `d28ny`. 2026-12-30 Pacific.
