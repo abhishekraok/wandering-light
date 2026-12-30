@@ -660,3 +660,108 @@ engineering storage and retrieval.
   optimistic for time because it ignores
   storage and lookup. No dev or test.
   Prefix `d28pf`. 2026-12-30 Pacific.
+
+## Free repeats recover practice solutions but little transfer
+
+![Replayed executions on typed lists](../reports/learning-value-20261221/giving-the-learner-its-past-executions.png)
+
+**The new search repeated 80.75% of its calls
+at 128.** Even with perfect recall at no cost,
+solving more practice requests led to only
++0.12 points [−0.15, +0.39] on other inputs.
+At 256, with 59.74% repeats, the student
+recovered slightly more than the original
+full teacher using 51.94% of the calls, yet
+lost 0.56 points [−0.88, −0.23] on new inputs.
+Skip the live cache for this purpose.
+
+| Practice after 256 | Relative calls | Recovered | New inputs | 4+ |
+|---|---:|---:|---:|---:|
+| Teacher to 1024 | 100.00% | 12.66% | 41.30% | 10.86% |
+| Continue for 128 | 40.97% | 3.78% | 40.66% | 10.17% |
+| Student, 128 | 41.04% | 3.61% | 40.45% | 10.21% |
+| Free repeats, 128 | 40.48% | 9.17% | 40.57% | 10.40% |
+| Continue for 256 | 53.24% | 5.98% | 40.97% | 10.33% |
+| Student, 256 | 53.17% | 8.26% | 40.72% | 10.58% |
+| Free repeats, 256 | 51.94% | 12.77% | 40.74% | 10.61% |
+
+* Free repeats at 128 gained 0.48 points
+  [+0.05, +0.90] on original destinations
+  and lost 0.24 [−0.59, +0.11] on changed
+  destinations. Against just continuing,
+  pooled changes were −0.09 [−0.41, +0.23]
+  at 128 and −0.23 [−0.57, +0.12] at 256.
+  At 4+ those contrasts were +0.23 and +0.27.
+  Intervals pair both destinations and search
+  limits by input root.
+* Recomputed each call, including failures.
+  Checked matching operations, ordered input
+  values with signed zeros, results or
+  exception classes. Excluded repeats from
+  the simulated allowance. Verified the
+  original prefix, charged restarts and
+  fitted parameters. All returned chains
+  replayed. No storage or lookup charges.
+  [Earlier live retries](traced-unfinished-requests.md#accounting-for-the-cost-of-keeping-a-search-open)
+  measured how expensive those could be in
+  a different setting.
+* Discovery split only. Registration
+  `5069582e`. Under
+  `checkpoints/learning-value-20261221/` see
+  `d28pf.log`, `d28pf-results.json`,
+  `d28pf-deep-repeats.json`,
+  `d28pf-deep2-repeats.json`,
+  `launch/d28pfgrid.py` and `launch/d28pcgrid.py`.
+  2026-12-30 Pacific.
+
+## Before separating which questions were solved from how they were solved
+
+Both [stack](traced-sampling-deep-practice.md#changing-teachers-saves-time-with-a-loss-on-longer-problems)
+and [typed list](#free-repeats-recover-practice-solutions-but-little-transfer)
+students found about as many practice answers
+as longer uniform or fixed-price search.
+What is the cost of training on problems the
+new model already knows how to solve?
+
+* Reuse those practice histories without new
+  exploration. Compare the original teacher
+  to the library student in 10k on stack, and
+  to the student with 256 new calls on typed
+  lists. Both use the same prefix as their
+  respective teachers. Reconstruct all the
+  original fits and check the extremes before
+  interpreting any change.
+* Build a common intervention on the verified
+  lessons. Vary which requests supply solutions
+  and which solution is taught when both
+  solvers got one. A unique solution is used
+  only if its request is selected. Compare
+  also the union of successes with either
+  shared solution. Retain request order,
+  independent price estimation, and, on stack,
+  the full final library induction. Recheck
+  exclusion and answers.
+* Average the difference from changing either
+  factor over both settings of the other.
+  Report the interaction and effect of the
+  union. Use the same excluded inputs,
+  both deployment limits and paired 95%
+  intervals by source or root as in the
+  original experiments. Analyze the typed
+  destinations separately as well as together.
+  Include the overlap of solved practice
+  requests after the shared prefix and how
+  often the shared answers differ.
+* Expect the loss on typed lists to come
+  mainly from **which requests** supplied
+  lessons. Predict a smaller selection loss
+  on stack. Require a negative upper 95%
+  bound for selection on typed lists and a
+  larger point loss than the answer effect
+  to pursue correcting selection. Consider
+  more exploration only if the union wins
+  by at least 0.50 points over the student
+  with a positive lower bound and no 4+ loss.
+  These are diagnostics with access to both
+  histories. No cost claim, tune, dev or test.
+  Prefix `d28ph`. 2026-12-30 Pacific.

@@ -2937,6 +2937,7 @@ for a historical replay.
 | [Changing teachers on typed lists](../hypotheses/search-learning-across-machines.md#a-short-student-restart-loses-on-typed-lists) | `d28pc-results.json`, `d28pc.log` | `d28pcgrid.py` |
 | [Deferring invention](../hypotheses/traced-sampling-deep-practice.md#a-simpler-intermediate-learner-loses-useful-lessons) | `d28pd-fits.json`, `d28pd-results.json`, `d28pd.log` | `d28pdgrid.py`, `d28oyfix.py` |
 | [Learning under changing demand](../hypotheses/traced-learning-changes-of-state.md#learning-still-saves-time-when-demand-changes) | `d28or-results.json`, `d28or.log`, `study-d28or.log` | `d28orgrid.py`, `d28orcell.py`, `d28odcell.py` |
+| [Remembering earlier typed calls](../hypotheses/search-learning-across-machines.md#free-repeats-recover-practice-solutions-but-little-transfer) | `d28pf-results.json`, `d28pf-deep-repeats.json`, `d28pf-deep2-repeats.json` | `d28pfgrid.py`, `d28pcgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
