@@ -437,3 +437,44 @@ and `launch/d28lafix.py`. 2026-12-30 Pacific.
   machines. Keep this optional. No new tuning,
   timing, dev or locked test.
   Prefix `d28ms`. 2026-12-30 Pacific.
+
+## The shared planner reproduces both machines
+
+**100% agreement on both the stack and Python
+interfaces.** The [public planner](../experiments/diagnostic_queries.py)
+in `f9b0d271` reproduced every query, stopping
+decision and surviving candidate set in the
+[previous comparison](#old-response-tables-teach-challenges-on-a-different-machine).
+This includes recognition alone and one or
+two challenges, for both the diverse rule
+and composition. The [example](../docs/GUIDE.md#recognize-a-call-without-its-name)
+runs without any saved artifacts.
+
+* The first lint check caught a loop capture
+  and a test parameter style error. Corrected
+  both. Lint, the guide example and the
+  [focused tests](../tests/test_diagnostic_queries.py)
+  all pass.
+* First replay matched stack and stopped at
+  the Python response table. The set returned
+  for dictionary keys printed in a different
+  order. The seed setting in the original
+  launch applied to warmup only. Python hash
+  seed 1 reproduced the archived representation
+  and matched the original decisions exactly.
+  With seed 0, checked set equality on changed
+  responses and aligned by the underlying
+  sequence of functions. The representation
+  digest changed for 0.05% of behaviors and
+  all questions, sequences, decisions and
+  scores were identical.
+
+No new search grades or timing conclusions.
+Registration `8d30e344`. See
+`checkpoints/learning-value-20261221/` for
+`d28ms.log`, `d28msinspect.log`,
+`d28msmatch.log`, `d28msorder.log`,
+`d28ms-results.json`, `d28ms-alternate.json`,
+`launch/d28msgrid.py`, `launch/d28msinspect.py`,
+`launch/d28msmatch.py` and `launch/d28msorder.py`.
+2026-12-30 Pacific.
