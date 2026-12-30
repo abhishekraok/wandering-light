@@ -70,3 +70,104 @@ are cheap. Measure both.
   screen assumes all survivors really came
   from the old machine. No dev or locked test.
   Prefix `d28mi`. 2026-12-30 Pacific.
+
+## A few adaptive tests recognize familiar behavior
+
+![Test calls and costs after changing names and arguments](../reports/learning-value-20261221/recognizing-operations-after-an-interface-change.png)
+
+**Use an adaptive test tree when new calls are
+expensive and the old menu is known.** It used
+1.95% of the calls required for the exhaustive
+panel. It saved 29.65% against a random informative
+test at each step and 12.62% against a shared
+greedy order. The savings over the latter ranged
+from 11.35% to 13.86% across machine changes.
+All methods agreed on 100% of the panel classes.
+
+| Rule | New calls vs exhaustive | Planning CPU | Planning elapsed | Identification CPU | Identification elapsed |
+|---|---:|---:|---:|---:|---:|
+| Exhaustive batches | 100.00% | 17.99 ms | 18.92 ms | 167.31 ms | 175.95 ms |
+| Shared random order | 5.97% | 4.17 ms | 4.39 ms | 24.40 ms | 25.66 ms |
+| Shared greedy order | 2.23% | 108.68 ms | 114.33 ms | 9.60 ms | 10.10 ms |
+| Random informative test | 2.83% | 3.89 ms | 4.09 ms | 11.89 ms | 12.51 ms |
+| Adaptive greedy test | **1.95%** | 36.29 ms | 38.16 ms | 8.57 ms | 9.02 ms |
+
+* The common old menu observations cost 292.22 ms
+  CPU and 307.31 ms elapsed. Timing is a screen,
+  with medians across changes. Planning can be
+  shared. With cheap calls and a single change,
+  the random informative rule is cheaper overall.
+  Weighting each operation equally instead of
+  summing its panel calls gives 11.04% of the
+  panel on average for the adaptive method.
+* 96.14% had a unique old name and 91.74% had a
+  unique name and order. The first consistent
+  candidate recovered the original name 98.15%
+  of the time and both name and order 96.22%.
+  Weighted by use in successful archived practice
+  the name match was 100%. Name collisions include
+  less-than with reversed greater-than. Commutative
+  calls conceal their argument order.
+* **100% of nonconstant calls** agreed on the
+  entire fresh panel, including failures. This
+  result concerns old operations in an unknown
+  order with their input types supplied. A new
+  meaning or a difference outside both panels
+  could defeat identification. Reusing a policy
+  also requires binding executable code and
+  handling missing operations.
+* Registration `2b410bea`. See
+  `checkpoints/learning-value-20261221/` for
+  `d28mi-results.json`, `d28mi.log`,
+  `launch/d28miidentify.py`, `launch/d28migrid.py`
+  and `launch/d28lqcheck.py`. No dev or locked
+  test. 2026-12-30 Pacific.
+
+## Before moving a working solver across an unknown naming convention
+
+**Do behavioral matches carry the learned search
+order and its solutions?** Retain the previous
+[portable policy](traced-recovering-operations.md#the-public-transfer-procedure-reproduces-the-saved-policy),
+old operation descriptors and the adaptive test
+tree. Keep the same changes as above. Give the
+pupil only the surviving opaque handles, types
+and query outcomes. Let the executor compile a
+handle call, including the cost of any argument
+swap in the resulting VM program. The pupil
+cannot inspect its body to decide what it does.
+
+* For each handle, assign the first matching
+  candidate and keep the first handle when
+  assignments collide. Restore calls in old menu
+  order. As a secondary comparison bind every
+  equivalent old name to its first matching
+  handle. Prefer the unflipped explanation on
+  ties for a name. Use original symmetry
+  declarations after matching and the same
+  uniform initial prices. Compare to being told
+  the true name and order for each handle on
+  the same new machine. Use the same adapters.
+* Rebuild missing operations from stored
+  examples with up to 100k attempts as in
+  `portable.restore`. Check each body comes
+  from the handles and the indicated wiring.
+  Use the old parameters with all surviving
+  and rebuilt calls and all available inventions.
+  No new practice or backward search. Run at
+  100k on the same excluded training sources
+  as the portable policy, grading every result.
+  Report common prices, programs, correct,
+  wrong, 4+ and deployment costs. Measure
+  how often *action sequences* agree, since
+  expansions can differ. Pair by machine
+  change and generating source.
+* Predict at least 95% action agreement among
+  requests answered with known names, a loss
+  below one point in solves and no more than
+  one point extra wrong. Require the lower
+  paired 95% bound above minus one point to
+  claim solve retention. Report the same
+  contrasts for all matches. Use a single
+  timing screen with no efficiency claim.
+  Keep dev and the locked test closed.
+  Prefix `d28mk`. 2026-12-30 Pacific.

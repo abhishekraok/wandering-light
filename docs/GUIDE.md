@@ -2639,6 +2639,7 @@ for a historical replay.
 | [Extra questions at a measured limit](../hypotheses/traced-pricing-answers.md#more-questions-fit-the-same-budget-and-improve-solves) | `d28mf-frozen.json`, `d28mf-results.json` | `d28mfgrid.py`, `d28mfentry.py`, `d28mfcheck.py` |
 | [Combined solver on traced dev](../hypotheses/traced-pricing-answers.md#the-short-job-improves-from-6583-to-6783-on-reused-dev) | `d28mg-training.json`, `d28mg-frozen.json`, `d28mg-results.json` | `d28mggrid.py`, `d28mgcheck.py`, `d28mfentry.py` |
 | [Paying once for unfamiliar calls](../hypotheses/traced-nested-languages.md#a-shared-charge-rarely-gets-shared) | `d28mh-cells.json`, `d28mh-results.json` | `d28mhgrid.py`, `d28mhentry.py`, `d28mhcreate.py` |
+| [Identifying calls without names](../hypotheses/traced-identifying-a-changed-machine.md#a-few-adaptive-tests-recognize-familiar-behavior) | `d28mi-results.json` | `d28miidentify.py`, `d28migrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
