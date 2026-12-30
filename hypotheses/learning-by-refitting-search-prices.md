@@ -149,3 +149,113 @@ forecast has to learn that.
   source of error to reconsider the objective.
   This is diagnostic. No dev or test.
   Prefix `d28rn`. 2026-12-30 Pacific.
+
+## What the forecast got right and the search got wrong
+
+![Swap histories and split forecast gains](../reports/learning-value-20261221/swap-search-history.png)
+
+**Changing the fit explains most of the loss.**
+Switching to the logistic predictor on online
+history lost 1.33 points on original goals and
+1.49 on changed goals. On logistic history it
+lost 1.17 and 1.12. Averaging the effects of
+changing fit in each history and changing
+history under each fit accounts for the live
+differences exactly before rounding. The history
+effect was −0.13 [−0.51, +0.27] and −0.29
+[−0.80, +0.21]. Intervals are paired 95% by
+input, conditional on the fits.
+
+**Most of the gain in log loss came from
+predicting the argument type.** Replacing
+predictions for individual operations, conditional
+on both argument and result types, actually made
+the forecast worse. That effect is expressed as
+a negative share of the net improvement.
+
+| Split on online history | Share of forecast gain from groups | Solve effect of group mass, points | Solve effect within groups, points |
+|---|---:|---:|---:|
+| Input | 87.54%, 91.59% | −0.59, −0.85 | −0.74, −0.64 |
+| Output | 72.89%, 77.99% | −0.16, −0.43 | −1.17, −1.06 |
+| Both | 115.02%, 119.42% | −0.61, −0.72 | −0.72, −0.77 |
+| Shuffled input groups | 21.87%, 19.61% | −0.43, −0.24 | −0.90, −1.25 |
+| Shuffled joint groups | 63.46%, 57.19% | −1.09, −0.90 | −0.24, −0.59 |
+
+Each pair lists original then changed goals.
+Replacements use the same averaging convention
+as for changing the fit. The last two columns
+sum to the effect of changing fit on online
+history, up to rounding. Both parts hurt. The
+within-input part costs well over a quarter
+of the solve loss on each set, so skip training
+a separate predictor for it. Predicting argument
+types across a program is still nontrivial. The
+queue knows which calls are available at a
+given state, but the distribution of states it
+will reach depends on these very prices.
+
+The gain in forecasting extended even to
+successes using more than half the allowance,
+which account for 56.61% and 60.07% of the
+gain. It cannot all be credited to easy cases.
+Checked decomposition, normalization, forecasts,
+all original prices via their models, paths and
+charges. Replayed submissions and measured on
+both fixed histories. First order only, no
+timings. Registered in `5cf7b8eb`. See
+`d28rn-frozen.json`, `d28rn-results.json`,
+`launch/d28rngrid.py`, `launch/d28rnscore.py`
+and `launch/plot-swap-search-history.py`.
+2026-12-30 Pacific.
+
+## Before checking which decisions matter in expression search
+
+Does a similar reversal hold for stack programs?
+The logistic fit is the current stack policy. The
+searcher again enforces argument types. This time
+it must also decide when to use leaves, unary and
+binary calls. Their competition affects the size
+of the search even among programs with the same
+result type. The [earlier ridge comparison](traced-sampling-deep-practice.md#the-policy-improves-slightly-and-longer-solves-slip)
+changed an intermediate learner. Change the
+final learner alone here.
+
+* Keep the [combined solver and limits](learning-from-what-examples-share.md#before-using-the-summary-during-search)
+  on excluded sources. Fit running totals on
+  exactly the verified compressed solutions used
+  by the logistic predictor. Keep its prior,
+  learned language and early answer model.
+  Compare both predictors and their equal
+  geometric mean, normalized before rounding.
+  Swap group mass and within-group probabilities
+  on the original requests and all proposed
+  subquestions, as in the typed experiment.
+  Group by required arguments first, then by
+  arity. Include a permutation of each grouping
+  with seed 0. Use the same clipping. Check
+  ordinary decisions, charges and grades, plus
+  reconstruction of losses and normalization.
+* Only after freezing decisions, evaluate forecasts
+  on successful **practice** paths of held-out
+  sources, from the same untrained search on
+  another split with the same practice allowance.
+  Encode them in the training complement's
+  language. Report log loss for groups and
+  within groups. Report solves and work on all
+  requests. Pair by source.
+* Expect the type split to account for less of
+  the forecast gain on stack than on typed lists.
+  Predict that keeping logistic prices for
+  choices within an argument group and using
+  running totals for the groups will help at
+  low compute. Time a rule gaining 0.50 points
+  or more at any limit with a positive paired
+  95% lower bound and a 4+ improvement, and
+  no loss exceeding 0.25 points elsewhere.
+  Also time a rule saving at least 10% of
+  executions with equal or better solve and
+  the same loss tolerance. Prefer pure running
+  totals then equal blending for similar
+  results. Require beating the permuted control
+  to credit types. No dev or test. Prefix
+  `d28ro`. 2026-12-30 Pacific.

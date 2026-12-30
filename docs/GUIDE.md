@@ -3046,6 +3046,7 @@ for a historical replay.
 | [Testing the summary in search](../hypotheses/learning-from-what-examples-share.md#better-action-prediction-did-not-improve-live-search) | `d28rk-frozen.json`, `d28rk-results.json` | `d28rkgrid.py`, `d28rkscore.py` |
 | [Transferring the summary](../hypotheses/learning-from-what-examples-share.md#the-prediction-gain-depends-on-which-learner-uses-it) | `d28rl-results.json` | `d28rlgrid.py` |
 | [Keeping earlier examples](../hypotheses/learning-by-refitting-search-prices.md#better-forecasts-and-fewer-solutions-on-both-streams) | `d28rm-frozen.json`, `d28rm-results.json` | `d28rmcore.py`, `d28rmgrid.py`, `d28rmscore.py` |
+| [Swapping training histories](../hypotheses/learning-by-refitting-search-prices.md#what-the-forecast-got-right-and-the-search-got-wrong) | `d28rn-frozen.json`, `d28rn-results.json` | `d28rngrid.py`, `d28rnscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
