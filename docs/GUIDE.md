@@ -2769,6 +2769,7 @@ for a historical replay.
 | [Independent learners recognizing calls](../hypotheses/traced-first-prices.md#recognizing-a-function-in-an-independent-search-history) | `d28nr-results.json` | `d28nrcore.py`, `d28nrgrid.py` |
 | [Asking about earlier inputs](../hypotheses/traced-first-prices.md#random-old-inputs-beat-the-diversity-rule) | `d28nt-results.json` | `d28ntpast.py`, `d28ntpastgrid.py` |
 | [Checking proposed uses](../hypotheses/traced-first-prices.md#test-the-proposed-use-before-trusting-a-match) | `d28nu-results.json` | `d28nugrid.py`, `d28nuexamine.py` |
+| [Learning on changing workloads](../hypotheses/traced-learning-changes-of-state.md#learning-pays-on-top-of-a-selective-cache) | `d28ns-results.json` | `d28nsgrid.py`, `d28nscell.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

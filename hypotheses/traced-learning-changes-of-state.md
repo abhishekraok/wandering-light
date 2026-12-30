@@ -848,3 +848,63 @@ and elapsed on stack relative to choosing when
 to cache for immediate learning, with a smaller
 gain on numbers. No solve-rate or benchmark
 evaluation. Prefix `d28ns`. 2026-12-30 Pacific.
+
+## Learning pays on top of a selective cache
+
+![Matched timing with changing callers](../reports/learning-value-20261221/learning-with-changing-requests.png)
+
+**Learning a simple update helped on both
+machines.** When the cache rule would have
+executed directly, start learning at the
+first batch that needs every prefix. Compared
+to choosing when to cache without learning,
+this saved **5.05% CPU and 4.95% elapsed**
+on stack, **5.49% and 5.51%** on Python.
+The gain survived every order and both
+copies of the control. The stack elapsed
+saving fell just below the predicted 5%.
+
+| Savings over direct execution | Stack CPU | Elapsed | Python numbers CPU | Elapsed |
+|---|---:|---:|---:|---:|
+| Cache always | 2.87% | 2.87% | 2.09% | 2.11% |
+| Learn without caching | 9.96% | 10.01% | 6.64% | 6.59% |
+| Learn and cache always | **11.98%** | **11.78%** | 7.29% | 7.27% |
+| Choose when to cache | 4.14% | 4.24% | 4.66% | 4.63% |
+| Repeat that control | 3.67% | 3.75% | 5.48% | 5.47% |
+| Also learn after seeing demand | 7.83% | 7.81% | 8.14% | 8.21% |
+| Also learn at first demand | 8.98% | 8.98% | **9.89%** | **9.88%** |
+
+* Always combining learning and caching beat
+  immediate selective learning on stack.
+  The latter cost 3.41% more CPU and 3.18%
+  more elapsed. On Python the latter saved
+  2.81% and 2.82% in total, with at least
+  1.21% savings on both clocks in every
+  order. Immediate learning led waiting on
+  medians but lost in some orders.
+* Median differences between repeated cache
+  rules were 0.49% CPU and 0.50% elapsed on
+  stack, 0.85% and 0.88% on numbers. Immediate
+  learning saved at least 2.85% and 2.46%
+  across orders against either copy on stack
+  and 2.25% and 2.23% on numbers. The first
+  batch alone cost 0.45% and 0.51% more than
+  direct on stack, 9.96% and 9.95% more on
+  numbers. Service must last long enough.
+* Compared to [the initial timing](#the-changing-workload-needs-closer-timing-pairs),
+  the same dense Python path with an added
+  repeat check went from apparently saving
+  11.85% CPU to costing 1.90% more. Rotate
+  at every batch for future service studies.
+  The program inventories and requests are
+  the same. All choices, models and outputs
+  reproduced. Checked that clocks did not
+  overlap. The terminal watcher ended before
+  the service. The capped service finished
+  and wrote all results. No search score,
+  dev or locked test.
+* Registration `fc554f86`. In
+  `checkpoints/learning-value-20261221/` see
+  `d28ns-results.json`, `d28ns.log`,
+  `launch/d28nsgrid.py`, `launch/d28nscell.py`
+  and `launch/d28npcell.py`. 2026-12-30 Pacific.
