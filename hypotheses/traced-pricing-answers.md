@@ -1332,3 +1332,61 @@ are guesses that can delay useful operations.
   `d28lp-cells.log`, `d28lf-frozen.json`,
   `launch/d28lpgrid.py` and `launch/d28lpfit.py`.
   2026-12-30 Pacific.
+
+## Before using a stopping rule on problems the solver invents
+
+When a search can pose smaller questions to
+itself, a promising intermediate answer has
+two effects. It may save the time for another
+call. A mistake can also spoil the entire
+assembled program. Can a rule learned by
+checking early answers to ordinary requests
+carry over to these new calls?
+
+* On training tune use the public one-pass
+  fit with verified early exits and type
+  probes, PCG, 96 learned functions and
+  100k practice. Use its original threshold.
+  Keep the unmodified selective practice fit
+  and deployment at 100k as a cost reference.
+  Compare with the faster practice model at
+  100k and 200k deployment. Use it both for
+  direct search and for a solver with a
+  [10% reserve for list problems](traced-solving-inferred-questions.md#the-dev-gain-from-a-second-question-is-uncertain)
+  and a [final formula](traced-finding-an-output-transformation.md#public-replay-and-the-cost-of-five-percent-more-search).
+  These ingredients were evaluated separately
+  on the same benchmarks.
+* Wait for ordinary search, take every early
+  answer, or predict mistakes as above.
+  The primary combination applies the predictor
+  separately to the original question and to
+  every generated subquestion, with its own
+  shown pairs. Include a control that predicts
+  on the original and waits on the subquestions.
+  A separate replay declines every early
+  proposal. Recompute the decisions outside
+  search. Verify the full program and the
+  shared attempt budget. Check the original
+  procedure against the unmodified solver.
+* Measure how often the learner gets a choice
+  on a subquestion before interpreting that
+  contrast. Require different decisions on
+  at least 0.5% of all requests for a claim
+  about choosing between subanswers. If the
+  predictor and waiting inside subquestions
+  give identical programs and grades at both
+  limits, keep the simpler rule of waiting
+  there for the cost comparison.
+* Expect more of the gain to come from being
+  able to ask the extra question than from
+  predicting within it. Advance the combined
+  learner to excluded sources if at 200k
+  it gains at least a point over the original
+  100k fit and improves at 4+, with under two
+  points extra wrong, and averages at least
+  a quarter point over direct prediction
+  across limits. Charge training, inference,
+  checking and deployment in a new rotated
+  comparison before considering a dev run.
+  No dev or locked test here. Prefix
+  `d28lx`. 2026-12-30 Pacific.
