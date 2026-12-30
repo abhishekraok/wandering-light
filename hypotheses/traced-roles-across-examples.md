@@ -58,3 +58,103 @@ examples and outputs](traced-pairing-evidence.md).
   deployment. Treat the partial changes as
   diagnostics. No dev or locked test.
   Prefix `d28oc`. 2026-12-30 Pacific.
+
+## Preserving roles changes the single input solves
+
+![How costs learned from one shape transfer to another](../reports/learning-value-20261221/tracking-the-same-argument.png)
+
+**No improvement on the requests whose inputs
+we tracked.** Multi-input solves stayed at
+76.73%, a difference of 0.00 points [−0.74,
++0.73]. Overall solves fell 0.32 [−0.88,
++0.23] and 4+ fell 1.33 [−2.46, −0.28].
+Keep the original pooling order.
+
+| Aggregation | Solved | Multi-input | Single input | 4+ solved | Wrong |
+|---|---:|---:|---:|---:|---:|
+| Arguments first | 76.94% | 76.73% | 77.30% | 63.97% | 18.14% |
+| Keep argument roles | 76.62% | 76.73% | 76.43% | 62.64% | 18.29% |
+| Shuffle each row | 76.40% | 76.77% | 75.77% | 62.92% | 18.46% |
+| Only change means | 76.62% | 76.61% | 76.63% | 63.13% | 18.41% |
+| Only change spreads | 76.52% | 76.69% | 76.23% | 62.64% | 18.46% |
+| Average both orders | 76.77% | 76.77% | 76.76% | 63.55% | 18.29% |
+
+* Multi-input examples account for 63.42% of
+  requests. Keeping their alignment led the
+  shuffle by 0.22 points [−0.35, +0.79]
+  overall and trailed it by 0.04 [−0.87,
+  +0.81] on the intended subset. It cost
+  1.59% more attempts and 0.64% fewer
+  executions than the original.
+* The change on single-input tasks was
+  −0.87 points [−1.74, −0.07] despite
+  identical features for the original
+  question. Changing the multi-input
+  representation can affect shared
+  normalization and fitted weights.
+  [Indexed subquestions](../experiments/traced_fragments/indexed.py)
+  can also introduce extra arguments.
+  Neither mechanism has been isolated yet.
+* Reproduced the original fit and deployment.
+  Verified the reduction, permutation
+  invariants, prices, attempts, early decisions
+  and grades. Paired 95% intervals over sources,
+  averaging 100k and 200k. No timing or dev.
+  Registration `26e7a50c`. In
+  `checkpoints/learning-value-20261221/` see
+  `d28oc-results.json`, `d28oc.log`,
+  `d28oc-cells.log`, `launch/d28ocgrid.py`,
+  `launch/d28ocentry.py`, `launch/d28occell.sh`.
+  2026-12-30 Pacific.
+
+## Before separating shared training from changes in subquestions
+
+Why did a change in representing some
+examples affect a different group of tasks?
+Could we instead control how much the search
+policy shares across groups?
+
+* First use both preceding fits. On each
+  call to the policy choose the original
+  or alternative fit by the arity of that
+  **call**, including subproblems. Swap just
+  the single-input calls or just the others.
+  Reproduce both original endpoints. Average
+  the marginal contribution of changing each
+  over both orders of replacement. Report it
+  separately on single-input requests. Their
+  own representation never changed, so a
+  difference on their single-input calls
+  implicates fitting including normalization.
+* Now keep the original features, scale,
+  centering, priors, actions and stopping
+  rule. Let the policy share half or none
+  of its similarity across requests of
+  different arity groups. Use a positive
+  sign for multiple inputs, negative for
+  single. For sharing fraction r, concatenate
+  the original standardized row times
+  sqrt((1+r)/2) and the signed row times
+  sqrt((1−r)/2). Inner products within
+  group are unchanged. At zero use separate
+  PCG fits with the same original scaling,
+  prior and penalty. At deployment collapse
+  to a coefficient matrix for each sign.
+  This is a normalized version of
+  [feature augmentation for domain adaptation](https://aclanthology.org/P07-1033/).
+  Contrast each to a split by hashing shown
+  examples with the same expected training
+  proportions.
+* Use the same sources, verified practice,
+  100k and 200k deployments and checks. Pair
+  effects within generating source across
+  limits. Expect most of the single-input
+  effect to come from changing its own policy
+  via training, and expect partial sharing to
+  outperform both extremes. Take it to timing
+  if it gains half a point overall with
+  positive lower 95% bounds versus full and
+  random sharing, gains at 4+, costs at most
+  half a point more wrong and at most 5%
+  extra executions. Prefix `d28of`. No
+  dev or locked test. 2026-12-30 Pacific.

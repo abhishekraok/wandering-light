@@ -2777,6 +2777,7 @@ for a historical replay.
 | [Changing the alphabet](../hypotheses/traced-learning-changes-of-state.md#all-pairs-pass-on-a-range-where-longer-requests-fail) | `d28nz-results.json` | `d28nzgrid.py`, `d28nzcore.py` |
 | [Mixing short and long checks](../hypotheses/traced-learning-changes-of-state.md#a-short-test-and-a-long-reversal-caught-the-false-updates) | `d28ob-results.json` | `d28obgrid.py`, `d28obcore.py` |
 | [Fresh splits](../hypotheses/traced-first-prices.md#the-split-bonus-behaves-like-independent-noise) | `d28oa-results.json` | `d28oagrid.py` |
+| [Following the same argument across examples](../hypotheses/traced-roles-across-examples.md#preserving-roles-changes-the-single-input-solves) | `d28oc-results.json` | `d28ocgrid.py`, `d28ocentry.py`, `d28occell.sh` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
