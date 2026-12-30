@@ -1422,3 +1422,68 @@ See `launch/{tip-cell.sh,tipgrow.py,tipcheck.py,tipreport.py}`,
 `typed-first.log`, `tip-verify.log`, `tip-orders0.json`
 and `launch/plot-first-call-typed.py` in the same
 directory. 2026-12-26 Pacific.
+
+## Before using a guessed implementation to price a new call
+
+[Knowing the implementation](#inheriting-context-gets-close-to-learning-it-from-examples)
+gave the learner a prior about where to use
+a new function. What if it only has an opaque
+handle? Ask it for examples, find a program
+over familiar operations that explains them,
+and inherit the average conditional weights
+of that program. The explanation can be wrong.
+The solver would execute the **real** new call.
+This makes the consequence of a bad explanation
+a poor search order.
+
+* Reuse the [ordinary full practice](traced-teaching-with-fewer-examples.md#a-retry-pays-for-more-lessons-but-misses-on-long-programs)
+  with each scoring source left out in turn.
+  Fit base action weights with PCG, penalty 16.
+  In parallel a provider induces the same
+  library as the combined solver. Offer its
+  functions in shuffled order with opaque names,
+  input signatures and access to the outputs
+  of calls. No bodies, internal steps, usage
+  counts or old requests are available to the
+  new pricing procedure. No second price fit.
+  Hold all marginal prices for the new calls
+  equal. Keep the original base weights fixed.
+* Demonstrate on the standard [transfer panel](../experiments/traced_fragments/migrate.py).
+  With the base vocabulary and uniform prices
+  try 25k attempts per explanation. Blanks and
+  explanations without priced operations get
+  zero context. Count repetitions. Also try
+  2k. Check recovery, acceptance on successful
+  calls on fresh inputs and agreement on action
+  counts with the hidden implementation.
+  Use seed 368046 plus the fold for order and
+  demonstration seed 40477.
+* Compare the true implementation, no context
+  and shuffling recovered vectors among calls
+  with the same input signature. Also compare
+  matching effects directly, and using old
+  actions weighted by their probability given
+  the demonstrations. The latter uses the
+  old policy as a soft translation. Use cosine
+  similarity times two for direct matching in
+  the old standardized request representation.
+  Use zero for missing demonstrations or no
+  arguments. These controls summarize behavior
+  from examples, related to [property signatures](https://arxiv.org/abs/2002.09030).
+* Predict new calls in independent static
+  practice solutions on held-out sources
+  recoded by the provider. Check eligibility,
+  recoding, word order, labels and old models.
+  Compare the chance of beating a different
+  new call of the same input signature with
+  ties split, top ten recall and log loss
+  among new calls. Pair 95% by source, score
+  4+ separately. Predict at least five points
+  above chance for the main explanation and
+  a lead over shuffling and direct similarity.
+  Require positive lower bounds on the latter
+  two and at least half the gain over chance
+  with true code for a live search. If soft
+  translation or the shorter search also
+  qualifies, test it too. No timing, dev or
+  locked test. Prefix `d28nn`. 2026-12-30 Pacific.
