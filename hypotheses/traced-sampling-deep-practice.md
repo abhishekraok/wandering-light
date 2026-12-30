@@ -918,3 +918,113 @@ the screen for timing.
   `launch/d28pdgrid.py`, `launch/d28oyfix.py`,
   `launch/d28oxgrid.py` and `launch/d28nigrid.py`.
   2026-12-30 Pacific.
+
+## Public student practice reproduced the lessons and saved time
+
+![Timing the public practice command](../reports/learning-value-20261221/repeating-student-practice-with-public-commands.png)
+
+**At equal deployment the [public commands](../docs/GUIDE.md#let-a-student-finish-practice)
+saved 16.66% CPU and 5.25% elapsed.** This
+passed the 5% test on the same excluded
+training sources. Savings held in every
+order. Reproduced 100% of practice decisions,
+expanded actions, learned definitions,
+fitted parameters and answers. Independently
+checked the grades and source separation.
+
+| Public practice | Search | Solved | 4+ | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|
+| Full | 200k | 77.30% | 64.89% | budget | budget |
+| Early stop | 200k | 76.42% | 61.94% | −26.42% | −21.77% |
+| Early stop | 350k | 76.91% | 62.92% | −10.32% | −7.72% |
+| Student | 200k | 77.20% | 63.76% | −16.66% | −5.25% |
+| Student | 225k | 77.30% | 63.90% | −15.28% | −4.31% |
+| Student | 250k | 77.45% | 64.04% | −18.29% | −6.79% |
+| Student | 275k | 77.40% | 64.04% | −14.29% | −3.25% |
+
+* At 200k the savings against the old
+  reference were 15.98% CPU and 5.76%
+  elapsed. Practice with both fits saved
+  35.61% CPU and 10.64% elapsed against
+  contemporary full practice.
+* **250k** fit in every order of both
+  experiments. 275k fit in this repetition,
+  with +0.10 points [−0.73, +0.93] overall
+  and −0.84 [−2.63, +0.87] on 4+. It missed
+  the elapsed budget in the prototype. The
+  early stop at 350k also fit only in this
+  repetition when requiring every order.
+* Timings vary. The 250k job even ran faster
+  than 225k in the repeat. Other workloads
+  on separate logical CPUs ended during the
+  run. The same-limit reference and student
+  were interleaved. The larger limits came
+  later. Do not rely on the boundary or on a
+  gain in solves. Dev and test stayed closed.
+* Registration `23ba26ae`. Implementation
+  `2a6df6e9`. Under
+  `checkpoints/learning-value-20261221/` see
+  `d28pe-training.json`, `d28pe-frozen.json`,
+  `d28pe-results.json`, `d28pe-parity.json`,
+  `d28pe.log`, `launch/d28pegrid.py`,
+  `launch/d28pagrid.py`, `launch/d28pafix.py`,
+  `launch/d28papilot.py` and `launch/d28lpfit.py`.
+  2026-12-30 Pacific.
+
+## Before paying for the public handoff on reused dev
+
+Do the practice savings survive a different
+ratio of training to deployment? Compare the
+[combined solver](../docs/GUIDE.md#learn-when-to-accept-an-early-answer)
+with full practice and 175k deployment to
+[the public handoff](../docs/GUIDE.md#let-a-student-finish-practice)
+and to stopping after 20k practice. Also
+repeat the ordinary 100k practice and 100k
+deployment reference. This is one frozen
+comparison on reused dev.
+
+* Keep the public 20k first search, 10k
+  student, PCG, verified early decisions,
+  library size 96 and fixed solver settings.
+  Fit only on non-tune training with disjoint
+  sources. Never update on dev responses.
+  Use fresh processes and fits, cached native
+  builds, rotating orders. Charge all work
+  through verification. Recheck the earlier
+  controls, fit, programs and grades.
+* First repeat all methods at the reference
+  limits, including 175k for both shorter
+  methods. Then step up in 25k increments
+  until each misses the current combined
+  budget on at least one median clock. Above
+  400k step by 50k, above 600k double. If
+  needed step down from 175k to find a limit
+  covered in all repeats on the tighter
+  clocks. Halve below 50k. Freeze limits
+  before reading scores.
+* The primary budget is the simultaneous
+  combined job. Also compare to the smaller
+  per-clock budget among this job, current
+  ordinary, the earlier public combined job
+  in `d28mj` and its historical ordinary
+  budget. Choose the largest measured limit
+  covered by both median clocks in each
+  comparison. Report the limits covered in
+  every repeat as well. No accuracy selection.
+* Expect savings at the same deployment
+  limit with a possible loss on 4+. To
+  recommend replacing full practice for
+  accuracy require a positive lower 95%
+  bound against combined, no loss at 4+ and
+  at most 0.50 points more wrong. To call
+  it a cheaper alternative require at least
+  5% savings on both clocks at 175k and a
+  saving in every repeat, with losses at
+  most 0.25 points overall, 1.25 at 4+ and
+  at most 0.50 extra wrong. Report all
+  paired intervals by source and separate
+  risks to longer problems. Require the
+  accuracy test to hold at the every-repeat
+  limit for a robust gain. Keep the locked
+  test closed. Prefix `d28pi`. 2026-12-30
+  Pacific.
