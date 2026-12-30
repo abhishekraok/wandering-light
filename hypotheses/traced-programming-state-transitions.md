@@ -160,3 +160,92 @@ set.
   replacement until timing it.
 * Prefix `d28hq`, reuse seed 625917, no new
   dev or test questions. 2026-12-29 Pacific.
+
+## Learning a cycle in how the updates change
+
+![Cycles fill in updates on new integers](../reports/learning-value-20261221/cycles-in-the-updates.png)
+
+**Try a single cycle first, then learn each
+side of zero separately.** On new stack this
+recovers 20.59% against 6.99% for program
+search, an extra 13.60 points. On new Python
+it reaches 15.91%, matching the diagnostic
+that saw the large inputs. Each acceptance
+decision and grade agreed across the practice
+draws. States may still have different names.
+Every accepted correct program also passed
+the stress panel through 64. There were no
+unavailable teacher answers on offers.
+
+| Ordered columns | New stack | New Python | Earlier stack | Earlier Python |
+|---|---:|---:|---:|---:|
+| Changes with one state | 11.76% | 6.82% | 20.16% | 17.46% |
+| Repeat absolute rows | 11.76% | 13.64% | 16.13% | 23.02% |
+| Repeat changes across zero | 11.76% | 9.09% | 19.35% | 30.16% |
+| Separate sides | 17.65% | 13.64% | 26.61% | 30.16% |
+| Across first, then separate | **20.59%** | **15.91%** | **26.61%** | **30.16%** |
+| Relax the evidence | 17.65% | 15.91% | 23.39% | 30.16% |
+
+* The columns for the rounded half of the sum
+  of absolute values repeat every two steps,
+  with a gain of one per cycle. The parity
+  of half the signed sum takes a cycle of four
+  steps with zero net change. The same learner
+  recovers both rules. Comparing state names
+  only for equality removes the burden of
+  generating the particular integers previously
+  assigned to them.
+* Precision of the combined rule was 100.00%
+  except on earlier Python, at 95.00%. The
+  exceptions use the bit length of a list
+  minimum. The last few sizes in training
+  stay on a plateau. The machine predicts
+  that this will continue indefinitely.
+* Requiring only one extra matching step
+  reduced stack precision to 80.00% on new and
+  67.44% on earlier procedures. An apparent
+  cycle across zero can also preempt a correct
+  split. Keep the stronger check.
+* Registration `d2ce391e`, `launch/d28hqseq.py`,
+  `launch/d28hqgrid.py`, `d28hq-frozen.json`
+  and `d28hq-results.json`. Small state fits
+  come from `d28hp-frozen.json`. These are
+  tests of procedures induced from training
+  search. No original PBE score or timing
+  claim. 2026-12-29 Pacific.
+
+## Before charging for how late a cycle begins
+
+On a branch with an initial transient, charge
+the transient to the evidence required of a
+cycle. The complete rule first explains a
+prefix of length transient plus period. Ask
+it to predict at least that many unused steps
+correctly. This leaves the across-zero model
+unchanged. Compare this with requiring no
+transient and with the previous learner. Use
+only the same small tables for all choices.
+
+* Freeze and verify agreement with the prior
+  complete panel on retained fits. Check fresh
+  repeated, alternating and random streams
+  through 32 at larger magnitudes up to 1024,
+  both signs of powers of two and their immediate
+  neighbors, and all pairs of those boundary
+  values. Report teacher refusals separately.
+  Check whether different labelings produced
+  behaviorally identical expanded machines by
+  a joint traversal including every symbol up
+  to magnitude 1024.
+* Predict the longer confirmation fixes the
+  known bit-length errors while losing at most
+  1 point on each new domain and keeping 95%
+  precision. The old mistakes informed this
+  choice. For a negative control, include a
+  simple threshold just above the original
+  range. No fit on −6 through 6 can prove
+  there is no such threshold. Check whether
+  the identified cycle formulas for both
+  half-sum procedures hold by induction.
+* Prefix `d28hr`. Seed 625917, fresh offset
+  20000. No dev or test. 2026-12-29 Pacific.
