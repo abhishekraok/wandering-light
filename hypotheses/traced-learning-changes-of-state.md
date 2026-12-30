@@ -1035,3 +1035,97 @@ than one position earn its cost?
   pairs and longer repeated blocks before
   timing. Report misses. Prefix `d28nx`.
   2026-12-30 Pacific.
+
+## Covering every position can miss a rare interaction
+
+![How pair tests fail](../reports/learning-value-20261221/the-limits-of-pair-coverage.png)
+
+**Do not time the cycle.** Checking each
+item once in either position caught the false
+first-item rule on fresh streams. It missed
+a program that filters items into different
+groups before concatenating them. Turning that
+program into a map that concatenates individual
+results can silently change the order.
+
+| Early checks on stack proposals | Ordinary calls saved | Exact throughout service | Exact on every ordered pair |
+|---|---:|---:|---:|
+| Separate practice | 15.97% | 100% | 100% |
+| Requests alone | 17.97% | 98.96% | — |
+| Fill missing singletons | 18.17% | 97.87% | 97.87% |
+| Also repeat each symbol | 17.94% | 97.87% | 97.87% |
+| Also random pairs | 17.75% | 98.92% | 98.92% |
+| Also pairs in a cycle | 17.75% | 98.92% | 98.92% |
+
+* All methods recovered 100% of the actively
+  learned programs. Without filling missing
+  entries later, we lose a chance to catch
+  an error. Requests alone triggered fallback
+  on 3.13% of stack proposals. With singleton
+  completion they never did. The pair tests
+  cost the same, including early rejections.
+  Discovery took 0.27% of a full direct stack
+  workload with the cycle versus 2.43% with
+  separate practice.
+* Tested each complete rule on the Cartesian
+  product of the alphabet, then on those
+  pairs with each element repeated 16 times.
+  The spurious concatenation failed on 0.49%
+  of pairs or blocks. The spurious first-item
+  rule failed on 1.96% of pairs, rising to
+  7.84% for blocks. Separate practice made
+  no errors on this panel. Python numbers
+  passed every check at 16.67% coverage.
+  The cycle saved 15.82% of original calls
+  there against 14.52% with separate practice.
+* Registration `d1e742d4`. No timings, new
+  solver grades, dev or test. In
+  `checkpoints/learning-value-20261221/` see
+  `d28nx-results.json`, `d28nx-stress.json`,
+  `d28nx.log`, `d28nxstress.log`,
+  `launch/d28nxgrid.py`, `launch/d28nxcore.py`
+  and `launch/d28nxstress.py`. 2026-12-30 Pacific.
+
+## Before asking each item for a contrasting partner
+
+Can the proposed function suggest a context
+that exposes its own error? To test whether
+items update the answer independently, a
+neighbor making a different, nonempty
+contribution may be a better probe than one
+that disappears. A contrast on outputs
+should also work when the input order has
+little meaning.
+
+* Use the same early learner and complete its
+  missing singleton values. Test each item
+  in both orders with another item. Prefer a
+  different singleton answer that contributes
+  data (nonempty sequence or nonzero number),
+  then any different answer, then any other
+  item. Take the first eligible partner in
+  a fresh shuffled order for each item.
+  Compare with the next member of a shuffled
+  cycle, either extreme of the alphabet chosen
+  to maximize input distance and independent
+  random pairs at equal query cost. Keep
+  all duplicates and also repeat active
+  practice and completion without pair checks.
+* Seed 68136115. Keep the schedule from
+  [the cycle test](#covering-every-position-can-miss-a-rare-interaction)
+  with fresh streams. Repeat on a new alphabet
+  of evenly spaced multiples of four from
+  −200 to 200. Separately challenge every
+  learned rule on all ordered pairs and
+  repeated blocks on its own alphabet.
+  Verify against original programs without
+  using the challenges to choose installations.
+* Expect output contrasts to miss fewer
+  interactions. For timing require all
+  answers correct including the audit,
+  at least 90% of active coverage and
+  larger savings in ordinary calls on
+  both alphabets and both inventories.
+  Prefer a passing cycle if it works just
+  as well. No claim about unrestricted inputs.
+  Prefix `d28nz`. 2026-12-30 Pacific.
