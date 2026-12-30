@@ -91,3 +91,75 @@ All observation modes reproduced original search outcomes
 and work. See `launch/{domain-observe-guo.sh,localdomains.py,gucheck.py}`,
 `guo{10,50}-proof.json`, `audit-guo{10,50}.json` and
 `guo-gate.json`.
+
+## Before asking which arguments prevent a successful call
+
+The first local table often had to learn the
+same lesson from scratch on each request. A
+[probe before practice](traced-delaying-families-of-calls.md#probing-before-practice-makes-the-first-search-cheaper)
+can amortize what the solver learns about a
+result. Try learning about arguments this way.
+If every call with an empty list fails, one
+empty list in a whole column of proposed
+arguments could save the cost of trying the
+operation on any of them.
+
+[Daikon](https://plse.cs.washington.edu/daikon/)
+suggests looking for properties that always hold
+on successful trials. [PreCA](https://ijcai.org/proceedings/2022/260)
+asks for new examples to learn preconditions
+of unfamiliar programs. Here an experiment can
+**change just one argument in a successful call**.
+For example, a call on an empty list and zero
+might fail only because of the zero. Try the
+empty list again with a partner that has worked.
+
+* Start with the panel used for learning return
+  types. Consider sign, size and magnitude classes
+  of numbers, and length and nesting of lists.
+  Include larger integers in the experiments.
+  Infer a possible reason for failure if no
+  successful call exhibits that property in that
+  slot. On ambiguous arguments, try exchanging
+  one slot at a time with a successful call.
+  Revoke the rule on any success. Also try
+  random partners with the same probe allowance
+  and the original panel alone. Compare failures
+  and mistaken exclusions on fresh synthetic
+  operands including corners not in the panel.
+  No operation names or program text as features.
+* Compile the remaining conditions into masks.
+  Pool each over the examples of a single
+  operand with bitwise OR. Independently check
+  whether a proposed call matches either mask
+  on its first example alone and on any.
+  Tag forward applications in ordinary search
+  without suppressing them. Count VM misses
+  and fuel attributed to such calls, including
+  delayed evaluation. Track disagreements on
+  actually observed values, complete retained
+  results and winners. A call producing a value
+  on one example can still fail on another.
+  Unexecuted proposals are outside the evidence.
+* Use 100k practice with selective verification
+  and probed return types. Also inspect the
+  one-pass PCG learner with 96 inventions on
+  training tune at 100k. Keep lazy evaluation,
+  call caching, type delays and 10% joins.
+  Check every decision against the ordinary
+  solver. Regrade independently. The measure
+  of work is optimistic because another use
+  might have to populate the same cache entry.
+* Expect changing one argument to reduce false
+  exclusions on fresh synthetic calls relative
+  to the initial screen. Expect at least 10%
+  of actual forward fuel or executions flagged
+  in either phase with fewer than 0.1% of
+  retained results and no winning call blocked.
+  If so test the corresponding rule in live
+  search. For a live claim require savings on
+  both clocks including discovery, an exit for
+  wrong predictions and independent replay on
+  excluded sources. No dev or locked test.
+  Prefix `d28lv` in the same directory.
+  2026-12-30 Pacific.
