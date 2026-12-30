@@ -158,3 +158,52 @@ policy shares across groups?
   half a point more wrong and at most 5%
   extra executions. Prefix `d28of`. No
   dev or locked test. 2026-12-30 Pacific.
+
+## Changing shared training explains the single input loss
+
+![Attribution by switching policies on selected calls](../reports/learning-value-20261221/separating-the-influence-of-training.png)
+
+**Keep sharing across tasks.** On single-input
+requests the full −0.87 percentage point change
+[−1.74, −0.07] came from changing the policy
+for single-input calls. Those calls have
+identical features before normalization.
+Changing the policy for all other calls
+contributed 0.00 points [0.00, 0.00].
+This identifies an effect through shared
+training including normalization. It does
+not distinguish normalization from weights.
+
+| Policy | Solved | Multi-input | Single input | 4+ solved | Wrong |
+|---|---:|---:|---:|---:|---:|
+| Original | 76.94% | 76.73% | 77.30% | 63.97% | 18.14% |
+| Keep argument roles | 76.62% | 76.73% | 76.43% | 62.64% | 18.29% |
+| Switch only single-input calls | 76.62% | 76.73% | 76.43% | 63.20% | 18.31% |
+| Switch only other calls | 76.94% | 76.73% | 77.30% | 63.41% | 18.12% |
+| Half sharing | 76.91% | 77.00% | 76.76% | 63.55% | 18.17% |
+| Separate fits | 76.69% | 76.92% | 76.30% | 62.85% | 18.27% |
+| Half sharing by hash | 76.33% | 76.31% | 76.36% | 61.87% | 18.68% |
+| Separate by hash | 76.25% | 76.34% | 76.10% | 62.08% | 18.58% |
+
+* The loss at 4+ also involved the other
+  calls. Switching those alone lost 0.56
+  points [−1.48, +0.29]. Attribution above
+  averages both orders of switching the fits.
+* With the original features, partial sharing
+  beat the same degree of random partitioning
+  by 0.58 points [−0.12, +1.31] but trailed
+  full sharing by 0.02 [−0.59, +0.53], with
+  1.12% more executions. Differences computed
+  before rounding. Neither variant earned
+  a timing run.
+* Paired 95% intervals over generating sources
+  averaging 100k and 200k. Reproduced both
+  prior policies, checked the partial model's
+  algebra, prices and decisions, and replayed
+  grades independently. No dev or locked test.
+  Registration `3d0c793f`. In
+  `checkpoints/learning-value-20261221/` see
+  `d28of-results.json`, `d28of.log`,
+  `d28of-cells.log`, `launch/d28ofgrid.py`,
+  `launch/d28ofentry.py` and
+  `launch/d28ofcell.sh`. 2026-12-30 Pacific.
