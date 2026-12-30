@@ -663,3 +663,93 @@ and stopping decisions.
   Choose uniform on ties. No timing, dev
   or locked test. Prefix `d28ng`.
   2026-12-30 Pacific.
+
+## A short retry adds useful lessons inside the original attempt limit
+
+![Practice retries, scores and later work](../reports/learning-value-20261221/spending-the-unused-practice-budget.png)
+
+**Test the 2k retry at measured cost.** Across
+both limits it raised tune solves from 77.15%
+to 78.01%. It added 1.20% to practice executions
+and saved 1.98% of deployment executions.
+The solve difference of 0.86 points [0.00, +1.96]
+is uncertain. The control with uniform examples
+also did well at 10k.
+
+| Retry | Verified practice | Extra attempts | Extra executions | Recovered | Tune 100k | Tune 200k | 4+ average | Wrong | Later executions |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| None | 70.04% | 0.00% | 0.00% | 0.00% | 76.98% | 77.32% | 68.58% | 17.87% | 100.00% |
+| Diverse up to 2k | 73.50% | 0.86% | 1.20% | 47.59% | 78.01% | 78.01% | 69.03% | 17.18% | 98.02% |
+| Diverse up to 10k | 74.96% | 3.41% | 4.34% | 68.28% | 77.66% | 78.01% | 69.47% | 17.18% | 96.89% |
+| Uniform up to 10k | 74.82% | 3.27% | 4.87% | 61.38% | 77.66% | 78.01% | 69.47% | 17.35% | 97.85% |
+| Diverse remainder | 76.67% | 17.64% | 17.44% | 93.79% | 77.66% | 78.35% | 69.03% | 16.84% | 98.72% |
+
+* Only 13.49% of practice qualified to try
+  again. Recovered is the share of [additional
+  lessons from two full searches](#the-price-gain-comes-from-adding-lessons-and-changing-paths)
+  also verified by the retry. The 10k prediction
+  passed, with solves up 0.69 points
+  [−0.53, +1.97]. The 2k rule passed the
+  deployment screen at the lowest extra cost.
+  Its change at 4+ was +0.44 [0.00, +1.44]
+  points and in wrong answers −0.69
+  [−1.85, +0.18]. Paired 95% by source.
+* Replayed the first search then ran the
+  retries on eligible training requests.
+  Refit prices on the original displayed
+  examples using both sets of verified paths.
+  Checked the per-request combined limit,
+  selection, paths, exclusions, decisions
+  and grades. No timing, dev or locked test.
+  Registered in `a1b2e0a0`. See
+  `checkpoints/learning-value-20261221/`
+  for `d28ng-results.json`, `d28ng.log`,
+  `d28ng-retry.jsonl.gz`,
+  `launch/d28nggrid.py`, `launch/d28ngentry.py`,
+  `launch/d28ngcell.sh`, `launch/d28nfgrid.py`,
+  `launch/d28negrid.py` and `launch/d28myselect.py`.
+  2026-12-30 Pacific.
+
+## Before paying for a second exam inside one practice job
+
+* Run the [2k retry](#a-short-retry-adds-useful-lessons-inside-the-original-attempt-limit)
+  inline. Only an incorrect final program
+  with attempts left triggers the second exam.
+  Allow up to 2k and at most 100k total
+  practice attempts. Test diversity and
+  uniform selection separately. Use corrections
+  for prices only. Keep the first verified
+  paths, the definitions and stopping learned
+  from the original practice. Check reproduction
+  against the separate 2k search on full
+  practice. Include time to choose examples,
+  search, check and fit. Use the same public
+  [combined deployment](traced-pricing-answers.md#public-commands-reproduce-the-combined-solver).
+* Hold out generating sources in turn. Run
+  fresh practice and deployment in rotated
+  orders with warm native builds and separate
+  processes. Compare against the combined
+  learner with ordinary full practice at
+  100k and deployment at 200k. Sum costs
+  over folds then take medians over orders.
+  Starting at 200k choose the highest measured
+  deployment limit that fits both CPU and
+  elapsed. Step by 25k up to the first miss
+  or down to the first fit. Halve below 100k
+  or double above 300k if needed. Freeze by
+  timing before comparing grades. Report
+  agreement between orders. Verify control
+  answers, correction checks and original
+  fits and independently regrade.
+* Expect at least half a point in extra
+  solves at the chosen limit with a positive
+  lower paired 95% bound by source, no average
+  loss at 4+ and under half a point more wrong
+  against the combined learner. Require all
+  for dev. To claim diversity adds value
+  require a positive lower bound against
+  uniform too. If both pass without such a
+  difference, prefer uniform. Report the
+  same 200k attempt comparison separately.
+  No dev or locked test. Prefix `d28ni`.
+  2026-12-30 Pacific.
