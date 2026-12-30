@@ -1506,3 +1506,134 @@ language with access to a source of lessons.
   keep the simpler method for that comparison.
   No dev or locked test. Prefix `d28mb`.
   2026-12-30 Pacific.
+
+## The policy and tests work without the practice archive
+
+![Costs of retaining the policy and tests](../reports/learning-value-20261221/transfer-without-keeping-the-training-problems.png)
+
+**A policy can move with a description of its
+calls.** Keep prices, function trees and
+synthetic unit tests. Discard the old requests,
+solutions and executable bodies. After losing
+20.59% of the available actions, the solver
+recovered **63.53%** solved against **55.61%**
+for dropping unusable calls. Relearning from
+the archive reached **63.41%**. Practicing
+again on the rebuilt menu still led at 65.20%.
+
+| What is available to search at 200k | Solved | 4+ solved | Wrong | CPU seconds | Elapsed seconds |
+|---|---:|---:|---:|---:|---:|
+| Drop unusable calls | 55.61% | 37.99% | 18.52% | 183.67 | 28.03 |
+| Rebuild, keep global frequencies | 61.26% | 42.18% | 15.47% | 137.94 | 23.16 |
+| Rebuild, omit learned functions | 62.18% | 42.74% | 17.97% | 162.77 | 26.75 |
+| Rebuild and keep the policy | 63.53% | 44.62% | 17.00% | 151.52 | 25.28 |
+
+* Rebuild with the policy gained 7.92 points
+  [+7.11, +8.76] by source and [+5.12, +11.65]
+  by machine over dropping calls. The 4+
+  gain was 6.62 points [+5.34, +8.00] and
+  [+2.95, +11.14]. The wrong rate fell
+  1.52 points.
+* Keeping invented calls contributed 1.36
+  points [+0.61, +2.13] and [+1.13, +1.63].
+  Keeping conditional prices contributed 2.27
+  [+1.43, +3.13] and [+2.01, +2.54], at 1.53
+  points more wrong than global frequencies.
+  Against relearning prices and functions
+  from the archive, the difference was +0.12
+  [−0.14, +0.39] and [−0.20, +0.40]. Paired
+  95% intervals vary one dimension at a time.
+  Differences use unrounded rates.
+* The old prior and function definitions
+  identified every base call used in practice,
+  64.05% of the original menu on average.
+  Stored synthetic tests only for these.
+  Recovered 66.56% of the missing calls
+  with tests. This made 86.76% of the learned
+  functions available versus 59.84% without
+  repairs. The learner kept the old parameters
+  and normalized over the available actions.
+  Stable names and compatible implementations
+  for surviving calls are assumed.
+* The extra tests required **68.26%** of
+  the compressed size of the archived examples
+  and programs. But the weights take most of
+  the space. With a policy in both packages,
+  the smaller one still took **96.66%** as
+  much space. This measures compressed contents,
+  excluding provenance and container overhead.
+  It makes no privacy claim.
+* Single timings include packaging, recovery,
+  adapting the policy, solving and grading.
+  Rebuilding saved 17.51% CPU and 9.83%
+  elapsed over dropping calls. Adding the
+  original practice and fit to both saved
+  9.96% and 5.52%, costing 290.61 CPU seconds
+  and 47.17 elapsed. This exceeded a fresh
+  100k restart by 6.64% and 17.70% including
+  history. The latter comparison uses earlier
+  medians. Some checks and other work ran
+  on separate cores. Repeat before making
+  a cost claim.
+
+### A verified difference between the learners
+
+The first audit expected identical accepted
+repairs from the repository code and the old
+teacher. For `filter-divides?` they differed.
+The learner found a program that located
+indices and gathered elements. A full replay
+of it exceeded the fast probe's fuel limit
+of 2,048 on already shown examples. Those
+examples passed ordinary replay using 2,202
+or 2,417 fuel. The public learner stopped.
+The older teacher first found an additional
+unseen counterexample and succeeded after
+trying another program.
+
+Independently repeated recovery from the saved
+tests and checked both paths in this disagreement.
+Kept the public learner's original refusals,
+all measured bills and programs. This difference
+limits the archive comparison. Verified all
+available function bodies by expansion, model
+columns, data sources, fold coverage and grades.
+No dev or locked test.
+
+Registration `5d673397`. Under
+`checkpoints/learning-value-20261221/` see
+`d28lw-frozen.json`, `d28lw-results.json`,
+`d28lw.log`, `d28lwchecked.log`,
+`launch/d28lwpack.py`, `launch/d28lwport.py`,
+`launch/d28lwentry.py`, `launch/d28lwgrid.py`
+and `launch/d28lwchecked.py`.
+2026-12-30 Pacific.
+
+## Before moving the policy using the public learner
+
+Make the compact description usable without
+any of the archived jobs. Keep the learner's
+existing stopping rule. Separate the **saved
+policy** (which includes no implementations)
+from the **new menu** of executable operations.
+
+* Implement export of conditional price
+  parameters, dependencies and demonstrations
+  before knowing which operations will vanish.
+  Assume a single layer of learned functions
+  with stable references to the original menu.
+  Implement loading on a subset with and
+  without rebuilding. Verify that repricing
+  excludes missing calls, and that body
+  expansion uses only the supplied menu.
+* On the frozen `d28lw` changes require exact
+  agreement on stored test answers, resulting
+  menus, functions, price arrays and prices on
+  the excluded training requests. Test round
+  trips, no available replacement, a learned
+  call whose dependency disappears and a
+  working repair. If this fails explain the
+  discrepancy before using it for a repeated
+  cost comparison. No new solves, dev or
+  locked test. Prefix `d28me`.
+  2026-12-30 Pacific.

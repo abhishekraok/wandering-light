@@ -147,7 +147,7 @@ dev for a frozen comparison. The locked test remains closed.
 
 | Direction | Next experiment | Key control |
 |---|---|---|
-| Solve more at a fixed cost | [Restore prices and functions](../hypotheses/traced-recovering-operations.md#before-discarding-the-practice-archive) or [start with synthetic tests alone](../hypotheses/traced-recovering-operations.md#before-paying-for-a-teacher-with-no-practice-history) after losing operations. | Drop unusable calls, practice from scratch and try the restored calls without task practice. |
+| Solve more at a fixed cost | [Move a trained policy using tests](../hypotheses/traced-recovering-operations.md#before-moving-the-policy-using-the-public-learner) or [start with tests alone](../hypotheses/traced-recovering-operations.md#before-paying-for-a-teacher-with-no-practice-history) after losing operations. | Compare to dropping calls, practicing from scratch and rebuilding without task practice. |
 | Learn from less supervision | When only [batch totals](../hypotheses/traced-learning-from-pooled-calls.md#even-division-preserved-most-of-the-solve-gain) are available, test grouping requests by the actions predicted from earlier batches. | Use the same number of groups. Compare with even division among neighbors chosen from request features alone. |
 | Decide what to observe | Choose whether to ask about a [missing input connection](GUIDE.md#choose-a-lesson-from-current-knowledge) based on how often the learner will call the function. | Withhold later requests when making the decision. |
 | Make learned programs cheaper | [Combine learning what to practice with learning when to stop](../hypotheses/traced-learning-while-practising.md#before-learning-what-to-practice-and-when-to-stop-together) on the intact machine. | Static prices, counts alone and the simpler length correction. |
@@ -251,6 +251,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Keeping repairs callable](../hypotheses/traced-recovering-operations.md#the-most-useful-repairs-remain-callable) raised solves from 63.41% after a fresh start to 66.76%, saving 64.45% CPU and 52.10% elapsed after the change. With earlier search charged the savings were 10.20% and 1.08%.
 * [Practicing again after repair](../hypotheses/traced-recovering-operations.md#fresh-practice-with-rebuilt-operations-solves-the-most) reached 65.20% versus 60.29% starting over on fresh changes, saving 16.56% CPU and 5.62% elapsed after the change. Reusing solutions cost less and solved 63.41%. The full prior search exceeds the budget.
 * [Only counting unfamiliar wins](../hypotheses/traced-recovering-operations.md#new-combinations-after-rebuilding-and-practicing-again) left a 3.56 point advantage [+2.12, +5.30] over a full restart on those same decisions.
+* [Keeping a policy and synthetic tests](../hypotheses/traced-recovering-operations.md#the-policy-and-tests-work-without-the-practice-archive) restored 63.53% solved versus 55.61% dropping broken calls and 63.41% retraining from the archive. The whole package took 96.66% of the space of a policy plus the archive.
 * The [public transfer learner](GUIDE.md#keep-learned-calls-when-operations-disappear) recovered identical policies.
 
 </details>
