@@ -79,3 +79,100 @@ meanings.
   on new synthesis without any profile.
   Prefix `d28jp`, seed 894191.
   2026-12-29 Pacific.
+
+## Shared counts recover the meanings of most calls
+
+![Operation recovery from a profile](../reports/learning-value-20261221/operations-without-wiring.png)
+
+**On profiles from excluded sources, 95.69%
+of calls had a unique implementation.** The
+wired comparison reached 96.06%. Even without
+any single-call lessons the profile learner
+reached 95.40%. There were no incorrect
+identifications. These are results on a
+known candidate set with a consistent opaque
+code per function. We do not yet have the
+missing connections.
+
+* In the main comparison the learner
+  identified 88.92% of the distinct names
+  seen in practice. Those names covered
+  96.98% of practice calls. On excluded
+  profiles 90.58% had all their operations
+  identified. No examples from excluded
+  programs were shown to the learner.
+* Without sharing choices **between
+  questions**, 17.69% of practice calls
+  had unique answers. This comparison
+  also lost the computational benefit of
+  sharing. It exhausted the allowance for
+  63.05% of programs, versus 3.87% with
+  shared choices. The shared learner read
+  21.81% of available examples and used
+  8.53% of its application allowance.
+  The wired learner used 2.15%. Ordering
+  lessons by profile length also differs
+  from that earlier run.
+* No profile exceeded the chart size limit.
+  Reconstructed all frozen decisions after
+  checking typed profiles against the
+  original verified searches and all source
+  exclusions. Every finished chart kept
+  the teacher's assignment, including at
+  repeated calls. Independent enumeration
+  of small synthetic programs reproduced
+  the complete sets of expression trees.
+* Registration `365b8e59`. See
+  `d28jp-results.json`, `launch/d28jpbag.cpp`,
+  `launch/d28jpengine.py`, `launch/d28jptoy.py`,
+  `launch/d28jpteach.py`, `launch/d28jplearn.py`,
+  `launch/d28jpscore.py`, `d28jptoy.log`,
+  `d28jpteach.log`, `d28jp.log` and
+  `d28jpscore.log` in
+  `checkpoints/learning-value-20261221/`.
+  2026-12-29 Pacific.
+
+## Before training action prices without connections
+
+An operation count is sufficient to fit the
+[price model](traced-fitting-search-prices.md).
+Can the learner deploy a useful search policy
+without reconstructing any practice programs?
+
+* Repeat the same training sources and 1k
+  application allowance. Build the profiles
+  directly and learn from them in a separate
+  process. For a request, count all identified
+  calls. Also try restricting to profiles with
+  all calls known, and giving each ambiguous
+  call uniform weight over its remaining
+  options. When no evidence is available
+  in the latter, use all operations with
+  matching input signature. Compare with
+  the same signature alone, with learning
+  identities from multi-call lessons only,
+  with wired and named prices and with
+  no training. All price fits see the
+  visible examples as features. The
+  multi-call restriction applies to learning
+  the dictionary only.
+* Keep the primitive vocabulary fixed. Fit
+  with the same optimizer and regularization.
+  Reproduce the complete dictionary before
+  grading. Check the wired and named control
+  submissions and independently verify all
+  grades. At deployment use the standard
+  100k search without any hints. No dev or
+  locked test. Pair outcomes by generating
+  source and charge practice, producing
+  profiles, decoding, fitting, deploying
+  and grading. Use single timings as a screen.
+* Seek a point over fixed with a positive
+  paired lower limit, 70% of the gain from
+  named primitive prices and a gap of under
+  half a point to the wired model. The
+  primary profile model uses all identified
+  calls. If the learner transfers, ask
+  whether it can induce a library by
+  inferring the wiring as well. Prefix
+  `d28jq`. 2026-12-29 Pacific.
