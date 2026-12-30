@@ -2212,6 +2212,7 @@ for a historical replay.
 | [Identify operations from unordered call counts](../hypotheses/traced-learning-from-call-counts.md#shared-counts-recover-the-meanings-of-most-calls) | `d28jp-results.json` | `d28jpbag.cpp`, `d28jpengine.py`, `d28jplearn.py`, `d28jpscore.py` |
 | [Train primitive prices from unordered calls](../hypotheses/traced-learning-from-call-counts.md#ambiguous-calls-teach-useful-search-prices) | `d28jq-bills.json`, `d28jq-results.json` | `d28jqteach.py`, `d28jqlearn.py`, `d28jqgrid.py`, `d28jqscore.py` |
 | [Compare call profiles with longer fixed search](../hypotheses/traced-learning-from-call-counts.md#longer-fixed-search-nearly-closes-the-gap) | `d28jr-bills.json`, `d28jr-results.json` | `d28jrrepeat.py`, `d28jrteach.py`, `d28jrscore.py` |
+| [Recover a library from unordered profiles](../hypotheses/traced-learning-from-call-counts.md#reconnecting-calls-recovers-an-executable-library) | `d28js-results.json` | `d28jsconnect.py`, `d28jsgrid.py`, `d28jsscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

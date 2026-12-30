@@ -376,3 +376,91 @@ the library already contains A and B.
   their original operation counts. Same
   training exclusions. No dev or locked test.
   Prefix `d28js`. 2026-12-29 Pacific.
+
+## Reconnecting calls recovers an executable library
+
+![Reconstructing programs and functions](../reports/learning-value-20261221/reconnecting-anonymous-calls.png)
+
+**An unordered profile often suffices.**
+With every name identified, the decoder
+recovered 85.94% of the original trees up
+to commutative exchange. It reproduced 83.33%
+of the original library functions by definition.
+Letting unresolved names take part raised
+these to 90.82% and 86.11%, respectively.
+
+* Including ambiguous names reconstructed
+  a program on 96.34% of verified practice
+  problems. The rest exhausted the application
+  allowance. Exactly the same sequence of
+  actions came back on 80.01%. The cost of
+  reading an input from below another
+  argument can break a tie even if both
+  trees compute the same thing.
+* Of reconstructed programs, 99.93% still
+  passed held-out examples. Among those with
+  genuinely different trees 98.73% passed.
+  These are problems already solved by the
+  teacher. Failure is possible even when
+  every operation is identified. The learner
+  received no held-out grades or examples.
+* Requiring a unique tree left 79.38%
+  reconstructed and no observed errors,
+  recovering 74.31% of original functions.
+  The broader rule restored definitions
+  accounting for 91.21% of actual library
+  uses in the original compressed training
+  paths. Compared argument signatures and
+  expanded bodies. Increasing the allowance
+  tenfold lifted this use coverage to 93.43%.
+* Checked cheapest code, ties, ambiguity
+  and replay by independent enumeration on
+  synthetic examples. Verified frozen
+  dictionaries and regraded after saving all
+  reconstructed programs. Registration
+  `ff65be9c`. See `d28js-results.json`,
+  `launch/d28jsconnect.py`, `launch/d28jstoy.py`,
+  `launch/d28jsgrid.py`, `launch/d28jsscore.py`,
+  `d28js.log` and `d28jsscore.log` in the
+  same directory. 2026-12-29 Pacific.
+
+## Before giving the solver an inferred library
+
+A learner can compress the paths it recovered
+from unrelated programs. Which uncertainty
+matters more to subsequent synthesis, a missing
+connection or a missing operation vote?
+
+* Rebuild the profile learner, taking all
+  surviving implementations through the
+  1k reconstruction pass. Learn the same
+  96-function library. Count compressed paths
+  when a path survived. On failures distribute
+  a vote across the remaining possibilities
+  for each action exactly as in the
+  [profile learner](#ambiguous-calls-teach-useful-search-prices).
+  The main model thus sees both the inferred
+  functions and the remaining evidence. Charge
+  reading practice, producing the profiles,
+  inference, replay, fitting and deployment
+  including grading. No connections can reach
+  the learner through teacher files.
+* Compare allowing only known names, excluding
+  failed reconstructions entirely, the price
+  learner with no extra functions, original
+  names and wiring with and without functions,
+  and the wired anonymous library. Reproduce
+  all control decisions. Regrade independently.
+  Inspect scores on excluded training sources,
+  source-paired 95% intervals and the 4+
+  subset at 100k. Single timings pending
+  a cost-controlled comparison.
+* Expect a positive gain over the price-only
+  learner, retention of at least 80% of the
+  library increment over known primitive
+  prices and a gap of at most half a point
+  to the original library. If scores suggest
+  a drop, inspect a matching control with
+  identical price supervision and supplied
+  connections. Prefix `d28jt`. No dev or
+  locked test. 2026-12-29 Pacific.
