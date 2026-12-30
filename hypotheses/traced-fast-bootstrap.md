@@ -170,3 +170,76 @@ cannot rescue the pooled comparison. Stop before dev.
 All independent regrades agree. See `launch/{boot-folds.sh,boot-extend.sh,bootcomp.py}`,
 `bf*-*.{json,rows.jsonl,monotonic.json}`, `bf-grouped.json` and
 `audit-bf*.json` in the campaign directory.
+
+## Before asking when learning first pays for itself
+
+[Cheap training](#single-pass-results-outside-the-fitting-groups)
+once lost to spending more on fixed search.
+Since then the learner can [create and price
+its own operations in one pass](traced-practice-horizon.md),
+[check its practice economically](traced-selective-verification.md)
+and [learn which early answers to trust](traced-pricing-answers.md).
+Does this whole system earn its training bill
+when used once on a small job? How little
+practice would suffice?
+
+* Use training only, rotating the excluded
+  source groups. No overlap by source within
+  a job. The reference clock is **20k** fixed
+  practice with selective verification and
+  output kind probes (`--student-attempts 0`),
+  then the combined learner at **50k**.
+  Fit 96 functions, PCG with penalty 16 and
+  the early stopping model as before. Use
+  lifted calls, delay and cache, 10% joins,
+  refined lookups, indexed questions with
+  10% reserve and affine completion.
+* Give the very same extra questions and
+  completion to a solver that never practises.
+  Use kind probes and try both always taking
+  the early join and waiting, separately.
+  No learned functions or learned prices.
+  Give the cheaper job extra search until
+  it covers **both** median CPU and median
+  elapsed of the entire reference. Also check
+  the largest limit fitting both clocks. Start
+  at 100k and use the ladder below. Include
+  fixed 50k for orientation.
+* Separately cut the 20k practice to 2k.
+  Try stopping there, or letting that learner
+  finish the unanswered problems and rejected
+  joins with a fresh 10k. Rebuild from verified
+  paths at the end. Charge for both fits. Keep
+  the already tested 20k plus 10k handoff as
+  a longer comparison. Compare each at 50k
+  and the largest tested limit fitting the
+  reference. Measure full 100k practice and
+  the usual combined solver at 200k for
+  perspective on the budget.
+* Ladder in thousands of attempts per request
+  is 2, 5, 10, 20, 30, 40, 50, 75, 100, 125,
+  150, 200, 250, 300, 400, 500 then double.
+  For practice variants from 50k step up or
+  down to the first change in affordability.
+  For fixed search step until the first
+  covering limit in addition to finding the
+  affordability boundary. Use separate
+  processes with warmed builds, one job
+  per fold and repeat, rotate orders, include
+  startup, every stage, fitting, new words,
+  search and grading. Sum across folds then
+  use medians. Freeze limits before reading
+  scores. Report sensitivity to order, check
+  regenerated models and independently grade.
+* Expect the 20k learner to beat **both**
+  covering fixed controls by at least two
+  points overall with a positive lower 95%
+  bound by generating program and higher 4+.
+  Require those tests for a dev comparison.
+  Among learners prefer the shorter practice
+  only if it gains 0.50 points with a positive
+  lower bound, higher 4+ and at most 0.50
+  points more wrong at the affordable limit.
+  Otherwise keep the reference. No development
+  or locked test during this screen. Prefix
+  `d28pq`. 2026-12-30 Pacific.
