@@ -1881,3 +1881,123 @@ and less consistent effect.
   `launch/d28omgrid.py`, `launch/d28omprior.py`,
   `launch/d28omold.py`, `launch/d28oicell.py`
   and `launch/d28odcell.py`. 2026-12-30 Pacific.
+
+## Previous failures rank long checks but cannot safely remove them
+
+![How often shorter checks catch a wrong update](../reports/learning-value-20261221/ranking-long-validation-probes.png)
+
+**Keep full validation.** After the short
+pairs, ranking the long checks using
+previous failures exposed 85.71% of the
+remaining bad stack proposals on fresh
+orders at the main budget. Random order
+exposed 71.43%. The accepted rules were
+only 99.31% correct on the independent
+audit, against 100% with full checks.
+
+| Long checks | Learned detection | Random | Correct among accepted | Calls | Symbols |
+|---|---:|---:|---:|---:|---:|
+| None | 0.00% | 0.00% | 95.36% | 54.64% | 6.45% |
+| 12.5% | 64.29% | 64.29% | 98.29% | 60.44% | 18.41% |
+| 25% | 85.71% | 71.43% | 99.31% | 66.24% | 30.37% |
+| 50% | 92.86% | 92.86% | 99.65% | 77.39% | 53.38% |
+| All | 100.00% | 100.00% | 100.00% | 99.70% | 99.38% |
+
+* Fresh stack orders, pooled across the
+  original, scaled and irregular alphabets.
+  The last three columns use the learned
+  ranking. Each method retained 100% of
+  the originally verified rules. Calls and
+  input symbols include completion and the
+  short pairs, relative to the original
+  mixed schedule. A short failure now avoids
+  the long checks in this replay. Rounded up
+  the budget within each proposal.
+* At 25%, testing large inputs, large
+  predicted answers or evenly spaced ranks
+  each exposed 64.29%. Earlier stack orders
+  gave 80.00% detection for the learned
+  order and 40.00% for random. The most
+  common offending procedure accounted
+  for 80.00% of earlier failures and
+  50.00% of fresh failures. The average
+  share of long checks exposing a bad
+  rule jumped from 2.18% to 44.20%.
+  Limited evidence for transfer. Python
+  numbers had no such failures to detect.
+* Excluded every appearance of a target
+  procedure from its training. Reconstructed
+  all decisions and charges for the full
+  mixed test. Every rule it rejected after
+  the short checks also failed the independent
+  [stress audit](#a-short-test-and-a-long-reversal-caught-the-false-updates).
+  The first driver compared a single direction
+  with a historical two-direction check and
+  stopped at its charge assertion. Corrected
+  the reference to use the complete mixed
+  schedule. No timings, dev or locked test.
+* Registration `49680042`. Under
+  `checkpoints/learning-value-20261221/`
+  see `d28oo.log`, `d28oofix.log`,
+  `d28oo-frozen.json`, `d28ooscore.log`,
+  `d28oo-results.json`,
+  `launch/d28oogather.py`, `launch/d28oocore.py`,
+  `launch/d28ooget.py`, `launch/d28oofix.py`
+  and `launch/d28ooscore.py`. 2026-12-30 Pacific.
+
+## Before choosing what to remember after learning an update
+
+Does a learner still pay when callers
+change how much intermediate work they
+ask for? A cheap update can cost less
+than a lookup followed by rebuilding a
+row. **Learn and remember different things.**
+Use a cache for calls still executed by
+the teacher. Run learned functions once
+over the requested streams, with no cache
+writes for their outputs.
+
+* Use [the changing demand schedule](#learning-pays-on-top-of-a-selective-cache)
+  on both machines, including the earlier
+  orders and their reversals. Fit the current
+  public rule only on the first quarter of
+  the first batch requesting every prefix.
+  Keep every check. Teach from those paid
+  answers. Retain the installed functions.
+  Verify all returned values and refusals,
+  query charges, decisions and cache contents.
+  No access to future demand.
+* Compare direct execution, caching every
+  direct call, [selective caching](#learning-pays-on-top-of-a-selective-cache)
+  at 20% within-batch reuse and a repeat of
+  that control. For the new method use
+  selective caching on the teacher and use
+  the installed rules on all subsequent
+  requests. Compare remembering all teacher
+  calls, also remembering learned answers,
+  and using learned rules only on dense
+  requests with little duplication. For
+  rules answering only the final request
+  use their final-only method.
+* Balance every position within a batch
+  across rotations and include all startup,
+  learning and checks, conversions and
+  reconstruction. Keep a single warm process
+  per strategy in each rotation and require
+  disjoint timing intervals. Sum over rotations
+  per order. Compare median costs and minimum
+  savings across orders. Also check the bill
+  if demand stops after each batch. A policy
+  that has not learned cannot spend on probes.
+* Expect savings of at least 3% on CPU and
+  elapsed against each selective control on
+  both machines, exceeding their absolute
+  difference, with a lead in every order.
+  Compare to always caching too. To credit
+  skipping writes for learned outputs require
+  a lead over caching them above the duplicate
+  gap when caching the same teacher calls.
+  Expect small or negative gains on short
+  jobs. Execution only. No search scores, dev
+  or locked test. Prefix `d28or`. 2026-12-30
+  Pacific.

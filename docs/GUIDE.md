@@ -2845,6 +2845,7 @@ for a historical replay.
 | [Adding or changing a call](../hypotheses/traced-alternative-fragments.md#adding-a-missing-operation-exposes-more-possible-repairs) | `d28on-frozen.json`, `d28on-results.json` | `d28ongrid.py`, `d28onedit.py`, `d28onscore.py` |
 | [Learning to select a repair](../hypotheses/traced-alternative-fragments.md#a-judge-of-single-edits-barely-changes-the-solve-rate) | `d28op-lessons.json`, `d28op-decisions.json`, `d28op-results.json` | `d28oppractice.py`, `d28opmodel.py`, `d28opfit.py`, `d28opscore.py` |
 | [Timing the batch learner](../hypotheses/traced-learning-changes-of-state.md#learning-still-pays-after-batching-but-the-incremental-gain-varies) | `d28om-results.json` | `d28omgrid.py`, `d28omprior.py`, `d28oicell.py` |
+| [Ranking long checks](../hypotheses/traced-learning-changes-of-state.md#previous-failures-rank-long-checks-but-cannot-safely-remove-them) | `d28oo-frozen.json`, `d28oo-results.json` | `d28ooget.py`, `d28oofix.py`, `d28ooscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
