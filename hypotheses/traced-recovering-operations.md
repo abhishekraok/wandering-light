@@ -1753,3 +1753,24 @@ over the frozen changes.
   see `d28me-results.json`, `d28me.log`,
   `d28lw-frozen.json`, `launch/d28megrid.py`
   and `launch/d28lwport.py`. 2026-12-30 Pacific.
+
+### Incomplete grading during the first timing order
+
+The shorter plain restart submitted a program
+for `kodcode-Taco_42306_C@5` on change seed
+809707. Ordinary grading hit its safety timeout
+and left it unscored. The first timing pass
+stopped before selecting the control. Keep
+the incomplete files under
+`checkpoints/learning-value-20261221/` with
+prefix `d28mb-0-809707-1-short-out`.
+
+Leave that request out of deployment for **all**
+changes, arms and orders in this comparison.
+Repeat the affected fold with the same budgets
+and charge the new timings. Keep practice
+unchanged, including exclusions in every fold.
+Report the paired coverage and identify any
+further incomplete work before selecting results.
+No training or evaluation carve in the repository
+changes. Registration `68db4b21`. 2026-12-30 Pacific.
