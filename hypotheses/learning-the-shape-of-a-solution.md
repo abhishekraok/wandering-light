@@ -185,3 +185,109 @@ Use the same frozen practice and targets.
   executions. No new solves, tune, dev or
   locked test. Prefix `d28ru`.
   2026-12-30 Pacific.
+
+## The missing structures matter more than input names
+
+![Diagnosing sketch recurrence and operation ranking](../reports/learning-value-20261221/missing-program-structures.png)
+
+**Try generating new trees.** At 100k practice,
+allowing free reassignment of compatible inputs
+raised late coverage from 16.67% to 22.86%.
+Even keeping only the ordered tree of argument
+counts gave 56.67%. In contrast, supplying the
+exact typed structure and read positions even
+for novel trees put 61.43% of the late targets
+within 2048 proposals. All are oracle checks.
+
+| Among late successes | 20k practice | 100k practice |
+|---|---:|---:|
+| Same structure, tied reads can change names | 32.35% | 20.00% |
+| Same structure, any compatible reads | 35.29% | 22.86% |
+| Any read or constant at a leaf | 39.71% | 30.00% |
+| Given exact tree, learned choices at 256 | 47.06% | 35.24% |
+| Given exact tree, learned choices at 2048 | 72.06% | 61.43% |
+| Given exact tree, marginal choices at 2048 | 63.24% | 40.48% |
+| Also given repeated choice identities, learned at 2048 | 77.94% | 65.71% |
+
+* Among parsable late targets with multiple
+  operations after full practice, the learned
+  ordering with the tree supplied reached
+  38.54% by 256. Revealing the root gave
+  57.81% and revealing a deepest operation
+  gave 73.44%. To rank within 256, revealing
+  calls deepest first required 23.58% of the
+  operations on average, compared with 29.73%
+  for shallowest first. The direction agreed
+  with shorter practice.
+* The original 256 learned proposals covered
+  answers accounting for only 0.91% and 0.60%
+  of all executions respectively. Even at 2048
+  this rose to just 3.00% and 2.09%. Skip the
+  fast path. Reused the frozen excluded-source
+  ranks. Matched structure coverage, checked
+  that revealing a call cannot worsen rank,
+  and counted unsupported paths as misses.
+  No new solves, tune, dev or test. Registered
+  in `53140d57`. See `d28ru-results.json`,
+  `launch/d28rugrid.py` and
+  `launch/plot-missing-program-structures.py`.
+  2026-12-30 Pacific.
+
+## Before generating new structures
+
+Use an ordinary probabilistic tree grammar to
+generalize beyond the templates. [PHOG](https://proceedings.mlr.press/v48/bielik16.html)
+motivates looking at where each call occurs.
+The [earlier grammar](traced-expression-grammar.md)
+changed word or parent-child costs during
+bottom-up execution. Here predict the complete
+tree from the goal. How much of a late answer
+can a small search over structures recover?
+
+* Keep the verified training paths, held-out
+  requests, ordinary actions and target paths
+  from the sketch experiment. For each required
+  output type, choose a compatible read by index
+  or expand an argument signature. Fit with
+  one vote per occurrence, add-one priors and
+  the same task features, optimizer and penalty.
+  Separate the root from all child positions.
+  Compare pooling the positions, using only
+  frequencies and shuffling the training labels
+  among requests with the same input and goal
+  types. Use the earlier conditional operation
+  model to fill a signature.
+* Compare the raw grammar with separately
+  predicting how many operations to use.
+  For each size compute its total probability
+  recursively. Divide it out and substitute
+  the learned size distribution or the marginal
+  distribution. Include the true size as an
+  oracle. Use up to 16 operations, including
+  constants, with input reads free of the size
+  count. Include ordinary rounded action prices
+  on this larger support. Allow calls of either
+  return type, soft-weighted as before.
+* Freeze predictors, then compute ranks of
+  the previous answer's structure alone and of
+  the complete ordered program. Use additive
+  rounded costs with 32 ticks per nat. Count
+  ties at both ends. Verify small cases by
+  explicit enumeration. The [k-best parsing
+  problem](https://aclanthology.org/W05-1506/)
+  motivates retaining just the cheapest costs
+  at each size and type. Continue to count
+  unsupported targets as misses.
+* Predict that separating the root and size
+  will help late structures more than complete
+  programs. Use the same 256 and 2048 proposal
+  screens for a live solver. If those fail but
+  64 shapes cover at least half the late
+  successes, check whether executing partial
+  programs can eliminate enough combinations.
+  Credit task-specific shape prediction if
+  it beats the prior and shuffled controls on
+  late answers with positive source-paired 95%
+  lower bounds. Compare structure rank at 8
+  too. No new solve claim, tune, dev or test.
+  Prefix `d28rv`. 2026-12-30 Pacific.
