@@ -1768,3 +1768,64 @@ unfamiliar symbol.
   `checkpoints/learning-value-20261221/` see
   `d28ol-results.json`, `d28ol.log` and
   `launch/d28olgrid.py`. 2026-12-30 Pacific.
+
+## Before learning a shorter challenge from previous failures
+
+A [short pair followed by a long reversal](#a-short-test-and-a-long-reversal-caught-the-false-updates)
+covers the finite audit but takes more input
+symbols than separate practice. Can the
+learner pay for fewer long checks by using
+**how other proposals failed**? This uses the
+idea of selecting tests by [previous outcomes](traced-identifying-a-changed-machine.md#old-response-tables-teach-challenges-on-a-different-machine).
+
+* Keep the public proposal, any missing
+  singletons, partner order and every short
+  pair. Only if the short tests pass, keep
+  the long test for 25% of the anchors,
+  rounding up. Compare also at 12.5% and
+  50%. Reconstruct all replies for the old
+  and fresh cohorts on the three alphabets
+  and both machines. Keep the existing full
+  check as reference. Require no errors on
+  the independent audit of ordered repeated
+  blocks and fresh long streams. Recheck
+  that the full decisions match exactly.
+* Rank a proposed test by how often a test
+  with a similar input or predicted answer
+  refuted another proposal. Build individual
+  histograms over rank of the anchor and
+  partner and their separation, absolute
+  magnitude, amount contributed and predicted
+  answer magnitude. Use quantile bins, reduce
+  the influence of repeated appearances by
+  giving each failed proposal unit total
+  mass over the tests that exposed it, and
+  give the background unit mass over all
+  its tests. Add a uniform pseudocount and
+  sum the log ratios. Train only on the old
+  cohorts, excluding every appearance of the
+  target procedure. Hold the fresh orders,
+  including irregular inputs, for transfer.
+  Only stack has demonstrated a need for
+  long checks. Include numbers for regression.
+* Compare a fixed random order, largest input
+  magnitude, largest predicted answer and
+  evenly spaced input ranks. Seed 688204.
+  Give no learner the refuting input or
+  the teacher answer from its target. Track
+  the concentration of the long failures by
+  procedure and the share of checks catching
+  them. Count queries and symbols separately,
+  including singleton completion and short
+  tests. Do not charge a rejected proposal
+  for the long test it would never receive.
+* Seek all correct installations, 100% of
+  the full method's verified coverage, at
+  most 40% of its symbols at 25% of anchors,
+  and a gain over random and the best simple
+  rule on exposing failures on fresh orders
+  before crediting learning. A single source
+  of failures is insufficient for a transfer
+  claim. This is a replay with previously
+  paid checks, no speed claim, dev or locked
+  test. Prefix `d28oo`. 2026-12-30 Pacific.
