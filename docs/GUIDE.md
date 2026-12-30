@@ -2698,6 +2698,7 @@ for a historical replay.
 | [Choosing totals to match the model](../hypotheses/traced-learning-from-pooled-calls.md#choose-groups-for-the-features-the-learner-uses) | `d28mw-results.json` | `d28mwgrid.py`, `d28mwplan.py` |
 | [Choosing a compact practice exam](../hypotheses/traced-teaching-with-fewer-examples.md#unusual-pairs-miss-many-errors-as-a-first-test) | `d28my-results.json` | `d28myselect.py`, `d28mygrid.py` |
 | [Solving with overlapping totals](../hypotheses/traced-learning-from-pooled-calls.md#overlap-keeps-most-of-the-gain-and-misses-longer-programs) | `d28mv-results.json` | `d28mvgrid.py`, `d28ltgrid.py` |
+| [Starting with a typical pair](../hypotheses/traced-teaching-with-fewer-examples.md#a-typical-first-example-helps-once) | `d28mz-results.json` | `d28mzcheck.py`, `d28myselect.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

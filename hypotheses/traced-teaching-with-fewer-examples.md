@@ -165,3 +165,111 @@ Keep the alternatives as diagnostics.
 These are follow-ups on the same mistakes.
 No tune, dev or locked test. Prefix
 `d28mz`. 2026-12-30 Pacific.
+
+## A typical first example helps once
+
+![Detection under different choices of the first example](../reports/learning-value-20261221/a-typical-first-example.png)
+
+**Keep the original exam width for the next
+comparison.** A typical first pair caught
+61.96% of mistakes, up from 44.58% for the
+initial outlier. At half width it gave
+86.15%, almost the same as random. The full
+greedy exam was consistently more informative
+than random selection regardless of the start.
+
+| Start, then greedy | First | Half width | Full width | Full length vs random |
+|---|---:|---:|---:|---:|
+| Largest initial residual | 44.58% | 89.17% | 96.98% | 98.21% |
+| Closest to the mean | 61.96% | 86.15% | 97.23% | 97.88% |
+| Median length | 59.45% | 86.65% | 97.23% | 98.02% |
+| Longest | 62.47% | 88.92% | 97.23% | 98.80% |
+| Random first | 61.25% | 87.70% | 97.01% | 98.07% |
+| Uniform throughout | 61.25% | 86.07% | 93.77% | 100.00% |
+
+* Against uniform sampling the typical start
+  gave +0.08 points [−3.39, +3.56] at half
+  width and +3.46 [+1.53, +5.45] at full
+  width. Compared to the original greedy
+  rule the half-width change was −3.02
+  [−6.28, +0.25]. No shorter exam passes.
+  The full-width result uses the same mistakes.
+  All intervals are paired 95% by source.
+* The first check compared different placeholders
+  for previously chosen examples and stopped.
+  Matched them in the independent calculation,
+  restarted and verified the residuals, stored
+  choices, replayed failures and uniform rates.
+  Training only, no new search. Registration
+  `431c585d`. See
+  `checkpoints/learning-value-20261221/` for
+  `d28mz-results.json`, `d28mz.log`,
+  `d28mzcheck.log`, `launch/d28mzgrid.py`,
+  `launch/d28mzcheck.py` and
+  `launch/d28myselect.py`. 2026-12-30 Pacific.
+
+## Before giving the practice solver a different exam of the same size
+
+**Can selecting across the full teaching pool
+improve the programs we learn from?** The
+half-width idea missed. At the original
+width the simple diverse set rejected more
+mistaken programs with every start. Now test
+it on actual practice. Extra cases can also
+disqualify solutions the search would still
+find useful, or make examples slower to run.
+
+* Keep the [combined procedure](traced-pricing-answers.md#public-commands-reproduce-the-combined-solver)
+  on mining data with the public optimizer,
+  stopping fit and 96 learned functions.
+  Compare original questions, uniform
+  selection, and diversity from text features
+  with the original greedy start. All sets
+  have the same width as the displayed pairs.
+  Combine the displayed and additional pairs
+  **only during practice** and shuffle before
+  either selection with the same seed per
+  request, derived from 942773 and its
+  displayed inputs. No training tune or
+  evaluation pairs in the teacher.
+* Only the search for a practice program
+  sees the selected panel. Grade proposed
+  early exits and final lessons on the
+  complete original exam. Fit prices,
+  functions and early decisions from the
+  original requests as before. Check the
+  controls against stored rows and weights.
+  Verify each panel selection, source
+  exclusions, training checks, price fit,
+  learned functions, stopping decisions
+  and grades. Measure verified practice,
+  changed lessons, search work and new
+  errors. These practice rates include
+  privileged evidence and are not deployment
+  scores.
+* Try 100k practice. Also compare all three
+  methods with 50k practice to ask whether
+  a better exam can replace some depth.
+  Deploy at 100k and 200k on training tune
+  with the same indexed reserve, final
+  formula and early prediction. Compare
+  attempts and calls. No wall or
+  CPU claim from this diagnostic. No dev
+  or locked test.
+* Expect at least five points more verified
+  practice with diversity over original at
+  100k and a point over uniform. For the
+  next comparison require at least half
+  a point more mean tune solves than original
+  100k, no loss on 4+ on average and no more
+  than half a point lost at either budget.
+  Also advance a shorter practice run with
+  no average loss overall or on 4+ and at
+  least 15% fewer practice executions.
+  Prefer cheaper search on ties. Separate a
+  benefit of diversity from offering different
+  examples by requiring it to beat uniform.
+  Survivors need a separate comparison at
+  matched total CPU and elapsed on excluded
+  sources before dev. Prefix `d28na`.
+  2026-12-30 Pacific.
