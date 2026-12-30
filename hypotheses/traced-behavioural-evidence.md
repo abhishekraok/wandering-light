@@ -598,3 +598,58 @@ extra search or probes.
   `d28eo-frozen.json`, `d28eo-results.json`,
   `launch/d28eodom.py` and `launch/d28eogrid.py`
   in the campaign directory. 2026-12-29 Pacific.
+
+## Before learning a preference by hiding examples
+
+[Hiding part of a question](traced-counterexample-teacher.md#can-each-request-supply-its-own-test)
+let the learner decide whether to study its
+own answer. Now teach it to **rank competing
+solutions**. Give a fixed search part of a
+practice question and check every solution on
+the remaining shown examples. A solution that
+still works supplies a preferred alternative
+to one that fails. Can this evidence transfer
+to a different solver on full questions?
+
+* On training mine only, hide one example
+  or show a random half rounded up. Try two
+  draws of each with seed 804071. Keep original
+  example order and use unique splits of
+  nonempty questions. Use the lifted fixed
+  vocabulary, 10k forward attempts and at
+  most eight hits. Replay on shown examples
+  with the ordinary interpreter. Record failed
+  replays. No external grades for learning.
+* Fit the existing [pairwise ranker](../experiments/traced_fragments/rank.py)
+  with L2 penalty 8, weighting each exercise
+  equally. Compare all features, removing
+  position and price, using just operation
+  identities, or just shape and support with
+  position and cost. Compare the two hiding
+  policies separately, and a control with
+  randomized preferences. Check held-out
+  exercises and the [same archived alternatives](#headroom-in-the-same-chart)
+  from the learned solver. Default to its
+  first eight fits within 4096 further
+  attempts. Check 512 extra attempts and
+  requiring a logit advantage of one as
+  stricter comparisons. All offers and misses
+  of the original solver stay in the denominator.
+* Keep generating sources disjoint for
+  preference training, including upstream
+  search for its labels. Tune receives a
+  ranker fitted on mine only. Use no family,
+  reference or additional inputs in decisions.
+  Freeze rankings before scoring. Measure
+  paired changes in solves, rescues and losses,
+  and preference on programs with differing
+  grades. Pairing by source is descriptive
+  because training folds overlap.
+* Predict gains on hidden exercises. Require
+  0.50 points on ordinary answers in both
+  training splits, positive change on 4+ and
+  positive lower paired bound on excluded
+  sources to justify timing the additional
+  search. Do not treat a preference score as
+  a solve gain. No dev or test. Prefix `d28hu`
+  in the same directory. 2026-12-29 Pacific.
