@@ -471,3 +471,61 @@ The old fit is assumed available throughout.
   `d28plscore.log`, `launch/d28plcore.py`,
   `launch/d28plgrid.py`, `launch/d28plscore.py`
   and `launch/d28otgrid.py`. 2026-12-30 Pacific.
+
+## Before testing pairs from the new range
+
+An [incorrect extension](#unfamiliar-symbols-can-break-a-locally-correct-update)
+passed cross checks when every old contribution
+was empty. The old symbol in each pair hid
+whether the order of two contributions mattered.
+Can the proposed program tell us which inputs
+will make the check meaningful?
+
+* Use the original training and incremental
+  disambiguation. For each new symbol take
+  a partner from **either** range. Prefer an
+  observable swap. The proposed operation
+  gives different answers on (a,b) and
+  (b,a). Then prefer different nonempty
+  singleton values and a nearby input in
+  sorted rank. Prefer the earlier partner in
+  a tie. Never pair an item with itself. Test
+  the short pair and the long reversed
+  blocks. The same query and symbol budget
+  as the previous extension. This protocol
+  assumes ordered input symbols.
+* Compare the original cross checks, a
+  uniform partner from either side, a random
+  order instead of rank as the final choice,
+  and rank alone. Also try the same questions
+  with long blocks in **both** orders at
+  greater cost. A check of a transferred
+  program is still just a test. No use of
+  teacher internals or previous failures
+  at inference.
+* First rerun on the original frozen
+  candidate rules and audited panels. Then
+  collect new answers with the same teachers
+  and fresh orders over multiples of three,
+  multiples of five and an irregular draw
+  without replacement from [−300,300],
+  including zero. Keep the same domain size,
+  holdouts, histories and audit. Parity is
+  unambiguous on these new domains. Seed
+  68157495. Evaluate old and joint rules
+  independently and distinguish errors
+  already present in the old program.
+* Expect interactions within new values to
+  account for the largest gain when the
+  upper half arrives together. Require 100%
+  accuracy among accepted rules on **fresh**
+  audits with at least 95% of joint correct
+  coverage, and at least 70% saving in
+  calls and symbols against the checks of
+  a fresh joint fit for small changes. Show
+  old errors even on a successful repeat.
+  Credit observed swaps only if the method
+  beats rank alone and random partners in
+  detection with no loss in correct coverage.
+  No timing, dev, solve or test claim.
+  Prefix `d28po`. 2026-12-30 Pacific.
