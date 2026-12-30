@@ -1129,3 +1129,99 @@ little meaning.
   Prefer a passing cycle if it works just
   as well. No claim about unrestricted inputs.
   Prefix `d28nz`. 2026-12-30 Pacific.
+
+## All pairs pass on a range where longer requests fail
+
+![Pairs and long blocks on different alphabets](../reports/learning-value-20261221/pair-tests-and-longer-inputs.png)
+
+**Keep the timing claim restricted to the
+original requests.** Changing the alphabet
+to multiples of four gave perfect agreement
+on all ordered pairs for every method. Even
+[separate practice](#learning-pays-on-top-of-a-selective-cache)
+missed wrong updates. Just 95.41% of its
+stack replacements passed repeated blocks.
+Testing every symbol with a contrasting
+response passed 96.30% and did no better
+than random tests. Skip new timing.
+
+| Within each alphabet | Original stack | Scaled stack | Original numbers | Scaled numbers |
+|---|---:|---:|---:|---:|
+| Coverage after separate practice | 18.40% | 21.80% | 16.67% | 26.67% |
+| Coverage after contrasts | 18.40% | 21.60% | 16.67% | 26.67% |
+| Exact throughout, separate | 100% | 95.41% | 100% | 100% |
+| Exact throughout, contrasts | 100% | 96.30% | 100% | 100% |
+| Calls saved, separate | 15.97% | 19.26% | 14.52% | 24.25% |
+| Calls saved, contrasts | 17.32% | 20.33% | 15.61% | 24.97% |
+
+* On ordinary requests over multiples of
+  four, contrast agreement reached 100%
+  but fell to 99.9819% on alternating
+  inputs. Separate practice reached
+  99.9775% even on ordinary requests.
+  These are agreements on predictions,
+  including refusals. A shorter menu would
+  have avoided some spurious coverage.
+* On the original alphabet filling missing
+  singletons alone left 97.87% of stack
+  rules exact throughout. All pair methods
+  agreed with the original on every check
+  on these draws. This did not reproduce
+  the same set of false proposals as
+  [before](#covering-every-position-can-miss-a-rare-interaction).
+  The new alphabet also changes congruence
+  classes. Models were trained separately
+  within each alphabet.
+* Registration `54193195`. No dev or test.
+  In `checkpoints/learning-value-20261221/`
+  see `d28nz-results.json`, `d28nz.log`,
+  `launch/d28nzgrid.py` and `launch/d28nzcore.py`.
+  2026-12-30 Pacific.
+
+## Before varying the length of a deliberate contrast
+
+If increasing the number of items changes
+what a function does, checking the same
+pair twice in different orders can miss
+the failure. Use the second call to change
+the length at the same time. How costly
+is a reliable check?
+
+* Fit early and complete singleton entries
+  as above. For every item choose a partner
+  on a shuffled cycle or by differing output.
+  Compare testing both orders as pairs with
+  making the reversed test a pair of blocks
+  of length 16 each, or using blocks in both
+  directions. Keep the number of queries the
+  same. Also try windows of 32 covering the
+  alphabet in two orders, sorted or shuffled,
+  pairing each window with its reverse. Keep
+  track of both calls and symbols.
+* Reproduce early proposals on the requests
+  of the preceding passive tests, including
+  the ones known to fail. Add fresh draws
+  with seed 68138115 on each preceding
+  alphabet and on integers from −200 to
+  200 sampled without replacement to give
+  the same alphabet size, keeping zero.
+  On these matched alphabets, use the same
+  stream of indices. Give the new draws
+  separately. Audit each distinct candidate
+  including the active practice control
+  against all ordered pairs, both blocks of
+  width 16, new random inputs, alternating
+  and constant inputs and intermediate-length
+  blocks of widths 3 and 8. Check original
+  refusals as well.
+* Expect long interventions to improve over
+  pairs. Require zero errors across this
+  reference, no more than 10% loss in
+  coverage of accurate active procedures
+  and fewer setup calls on both inventories.
+  Prefer the least input work meeting these
+  tests across orders. Count setup alone
+  here, with the first direct 25% of a batch
+  separated from discovery queries. Measure
+  end-to-end cost before making any speed
+  claim. Prefix `d28ob`. 2026-12-30 Pacific.
