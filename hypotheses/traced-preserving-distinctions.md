@@ -349,3 +349,81 @@ still unpaid.
   both. Require the same results on both streams
   after the repeats. No stack or test. Prefix
   `d28qo`. 2026-12-30 Pacific.
+
+## Both search directions benefit from rejecting lost distinctions
+
+![Solve rates and costs including learning](../reports/learning-value-20261221/when-equal-items-must-differ.png)
+
+**Stop expanding an itemwise chain when it merges
+values that must end differently.** With learned
+inverses, this saved 7.16% CPU and 4.97% elapsed
+on the original destinations, with still larger
+savings on changed destinations. It also solved
+more. In forward search alone it paid to remember
+the earlier calls that rule out one last step.
+[Delay those calls](learning-when-a-call-cannot-finish.md#waiting-to-look-up-a-state-saves-time-in-forward-search)
+since they can still make useful intermediates.
+
+| Targets | Method | Comparison | Solve | Difference in points, paired 95% | 4+ vs comparison |
+|---|---|---:|---:|---:|---:|
+| Original | Inverses, stop | 39.38% | **42.59%** | +3.21 [2.61, 3.83] | 14.47% vs 10.97% |
+| Changed | Inverses, stop | 38.76% | **42.34%** | +3.58 [2.91, 4.27] | 14.09% vs 10.47% |
+| Original | Forward, stop | 35.00% | 38.40% | +3.40 [2.80, 4.02] | 7.39% vs 4.34% |
+| Changed | Forward, stop | 34.02% | 37.25% | +3.23 [2.62, 3.87] | 6.42% vs 3.35% |
+| Original | Forward, stop and delay | 39.88% | 41.28% | +1.40 [0.89, 1.93] | 10.75% vs 8.96% |
+| Changed | Forward, stop and delay | 39.10% | 40.71% | +1.61 [1.08, 2.15] | 9.97% vs 8.17% |
+
+* Stop compares to optimized ordinary at 256.
+  Adding delay at 256 compares to stopping alone
+  at 304, the first limit covering both median
+  clocks. The margins on elapsed for delay were
+  only 0.81% and 1.05%. Each effect was positive
+  in each order. The streams share starting inputs.
+  Each method starts learning from scratch and pays
+  for reading requests, observing the first 12.5%,
+  fitting, using the model and verifying submissions.
+  Intervals resample starting inputs.
+* Preparing the goal once and comparing types first
+  saved 20.61% to 26.42% CPU and 17.60% to 21.58%
+  elapsed across deployments without changing a
+  single path or call count. No credit for these
+  savings in the comparisons above.
+* In the initial order, predicting a merge before
+  execution lost to stopping alone at higher limits,
+  40.00% vs 40.80% forward and 44.10% vs 45.80%
+  with inverses. Adding delay to prediction reached
+  42.45% vs 41.54% and 44.26% vs 46.54%. Just
+  stopping and delaying was simpler and passed the
+  forward screen at 41.60% vs 40.11%. With inverses
+  it lost at 43.72% vs 44.63%. No repeat there.
+* The replay audit reproduced the earlier pilot's
+  paths and charges and rebuilt each fit. A stack
+  program can read another operand. This proof
+  only applies where no later step can restore
+  lost distinctions. Registered in `a784cb49`.
+  See `d28qo-frozen.json`, `d28qo-results.json`,
+  `d28qorep-frozen.json`, `d28qorep-results.json`,
+  `launch/d28qocore.py`, `launch/d28qoentry.py`,
+  `launch/d28qogrid.py`, `launch/d28qoscore.py`,
+  `launch/d28qorepgrid.py`, `launch/d28qorepscore.py`
+  and `launch/plot-when-equal-items-must-differ.py`.
+  2026-12-30 Pacific.
+
+## Before using the reusable typed solver
+
+* Recheck the qualifying methods through the public
+  Python interface. Compare the old solver, preparing
+  the goal once, rejecting merged values, and in
+  forward search also delaying calls from item
+  observations. Use the same typed streams, orders
+  and total cost accounting. Verify the same paths,
+  charges and updated weights against the pilot at
+  256, including every practice batch. Verify all
+  answers independently after freezing costs.
+* Expect at least 10% savings on both clocks from
+  preparing the goal once with identical solutions.
+  Apply the previous comparisons, control limits
+  and decision rule to each additional method.
+  Keep the simplest method that survives the cost
+  comparison in each direction. No stack or test
+  claim. Prefix `d28qp`. 2026-12-30 Pacific.
