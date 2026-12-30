@@ -605,3 +605,112 @@ for the action model and the stopping rule.
   `launch/d28ozcell.sh`, `launch/d28oyfix.py`
   and `launch/d28iwarchive.py`.
   2026-12-30 Pacific.
+
+## Rebuilding after a short student search preserves more of the solve rate
+
+![Letting the learner complete and then recode its own practice](../reports/learning-value-20261221/letting-the-learner-finish-practice.png)
+
+**Time the rebuild.** Starting the student
+on just the unfinished requests, then
+rebuilding from all verified programs,
+used 43.07% of ordinary practice attempts.
+On excluded sources this gave 77.16%
+against 76.94% for full practice, +0.22
+points [−0.57, +1.01]. At 4+ the difference
+was −0.28 [−1.83, +1.28]. The intervals
+allow losses. No CPU or elapsed claim.
+
+| Practice | Verified | Attempts vs full | Transfer | 4+ | Wrong |
+|---|---:|---:|---:|---:|---:|
+| Full search | 70.04% | 100.00% | 76.94% | 63.97% | 18.14% |
+| Stop at first fit | 63.57% | 35.09% | 76.06% | 61.24% | 18.78% |
+| Fixed prices, early library, 10k | 63.88% | 45.28% | 76.01% | 61.03% | 18.75% |
+| Student, 2k | 67.92% | 36.90% | 76.08% | 61.59% | 18.75% |
+| Student, 10k | 70.65% | 43.07% | 76.50% | 62.50% | 18.49% |
+| Student, 10k and rebuild | 70.65% | 43.07% | 77.16% | 63.69% | 17.85% |
+| Full search, early library | 70.04% | 100.00% | 76.62% | 62.99% | 18.58% |
+
+* The primary method kept the first library.
+  It lost 1.47 points at 4+ [−2.92, −0.07].
+  **Rebuilding from the same solutions**
+  gained 0.66 [0.12, 1.22] overall and 1.19
+  [0.14, 2.28] at 4+ versus keeping it. This
+  changes both available functions and the
+  encoding of earlier lessons. Against just
+  stopping practice the gain was 1.10 points
+  [0.41, 1.79]. These are training comparisons
+  with multiple alternatives.
+* Transfer averages 100k and 200k attempts.
+  At 100k rebuilding led 77.11% to 76.57%.
+  At 200k it trailed 77.20% to 77.30%.
+  The 95% intervals pair by generating program.
+  Verification rates pool overlapping practice
+  complements. The student improved 4+
+  practice from 52.11% to 53.02%.
+* The first check compared literal action order
+  and stopped before deployment. The library
+  sorts operands of commutative operations.
+  Compared normalized expression trees after
+  expanding learned calls and checked student
+  programs against their actions. Verified
+  unchanged early outcomes, training exclusions,
+  both fits, stopping decisions and independent
+  grades. Kept dev and locked test closed.
+  Registration `fdb02b64`. Under
+  `checkpoints/learning-value-20261221/`
+  see `d28oy.log`, `d28oyfix.log`,
+  `d28oy-fits.json`, `d28oy-results.json`,
+  `launch/d28oygrid.py`, `launch/d28oyfix.py`,
+  `launch/d28oxgrid.py`, `launch/d28nogrid.py`
+  and `launch/d28nigrid.py`. 2026-12-30 Pacific.
+
+## Before paying for a change of teacher
+
+Does replacing work on the rest of practice
+buy more solves? Charge for the intermediate
+fit even though it is used only once.
+
+* Start every job from scratch. Compare the
+  original combined 100k practice and 200k
+  deployment to (a) [ordinary 20k practice](#ordinary-short-practice-reproduced-the-prefix)
+  and (b) the same 20k first stage followed
+  by the 10k student and library rebuild.
+  Keep the 96 functions, PCG, selective
+  verification and early stopping labels as
+  in the preceding screen. Run the student
+  within the practice job and save its
+  proposals. Charge every method a separate
+  final fitting process. Compare the fitted
+  arrays, practice decisions, student programs,
+  expanded definitions and 200k deployments to
+  the archived results. Regrade independently.
+* Warm builds first. Rotate execution order
+  over practice complements and independent
+  repeats. Count training searches, all
+  verification, fitting, deployment and
+  grading together. Use median sums across
+  folds per order for CPU and elapsed.
+  Measure every method at 200k first. For
+  each shorter training procedure step up
+  by 25k through 300k then by 50k until one
+  clock exceeds the reference. If initially
+  over, step down by 25k to 100k, then halve.
+  Freeze the largest measured limit fitting
+  both clocks before looking at scores. Show
+  individual order exceptions. Independent
+  audits are outside the job.
+* Expect rebuilding to beat stopping after
+  the prefix despite the latter buying more
+  search. Require agreement with the screen
+  and either a positive paired lower 95%
+  solve bound against full practice without
+  a 4+ loss at covered cost, or at least
+  5% savings on both clocks at 200k with
+  at most 0.25 points lost overall, 1.25
+  at 4+ and 0.50 added wrong. Compare with
+  the affordable early stop too before any
+  dev proposal. Differences pair by source.
+  Report the 4+ uncertainty even for a cost
+  win. Repeat close timings before relying
+  on a threshold. No tune, dev or locked
+  test. Prefix `d28pa`. 2026-12-30 Pacific.
