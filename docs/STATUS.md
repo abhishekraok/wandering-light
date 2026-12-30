@@ -153,7 +153,7 @@ dev for a frozen comparison. The locked test remains closed.
 
 | Direction | Next experiment | Key control |
 |---|---|---|
-| Solve more at a fixed cost | Start from [the combined procedure](GUIDE.md#learn-when-to-accept-an-early-answer). Learn from practice which plausible answers deserve more search. | Clear the [whole-job comparison](../hypotheses/traced-pricing-answers.md#public-commands-reproduce-the-combined-solver) against waiting and direct prediction, tracking wrong answers too. |
+| Solve more at a fixed cost | Start from [the combined procedure](GUIDE.md#learn-when-to-accept-an-early-answer). Test whether comparisons during practice teach which [local edits](../hypotheses/traced-alternative-fragments.md#adding-a-missing-operation-exposes-more-possible-repairs) repair a plausible answer. | Cover [the whole job](../hypotheses/traced-pricing-answers.md#public-commands-reproduce-the-combined-solver), including generating and grading the lessons. Report both repairs and spoiled answers. |
 | Learn from less supervision | [Disjoint totals](../hypotheses/traced-learning-from-pooled-calls.md#better-action-predictions-did-not-mean-better-solutions) kept 90.00% of the solve gain with 44.97% of the bytes. | Keep individual counts for long programs when available. Revisit compression only with a measure of which errors change the search order. |
 | Decide what to observe | Choose whether to ask about a [missing input connection](GUIDE.md#choose-a-lesson-from-current-knowledge) based on how often the learner will call the function. | Withhold later requests when making the decision. |
 | Make learned programs cheaper | Predict which computations will actually change after an update from comparable practice traces under each policy. | [Predicting whether a request supplied a correction](../hypotheses/traced-selecting-a-policy.md#correction-likelihood-predicts-a-lesson-better-than-its-use) failed to improve the choice. Separate fixes from newly broken successes and charge for duplicate practice. |
@@ -380,6 +380,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [With a deliberate teacher](../hypotheses/traced-teaching-intent.md#some-teaching-intent-transfers-without-sharing-the-same-mistakes) a pupil recognized 55.15% of otherwise ambiguous choices against 50% chance using a different model of mistakes. Keep that protocol separate from ordinary solving.
 * [Learning a preference by hiding examples](../hypotheses/traced-behavioural-evidence.md#hiding-examples-teaches-a-preference-that-loses-on-ordinary-questions) gained 0.52 points on new exercises but lost 0.49 on ordinary excluded questions.
 * [Holding the solver fixed](../hypotheses/traced-behavioural-evidence.md#learned-prices-and-a-final-preference-can-help-together) gives +0.54 points under learned prices at 10k, before extra work.
+* [Adding or changing a call](../hypotheses/traced-alternative-fragments.md#adding-a-missing-operation-exposes-more-possible-repairs) could fix 5.31% of requests, or spoil 53.73%. Only a chooser with access to grades could attain the ceiling. Focus on cheap substitutions before allowing growth.
 * [Paying for reranking](../hypotheses/traced-behavioural-evidence.md#a-larger-first-search-wins-at-lower-cost) lost 2.48 points to a longer first search that used 21.06% less CPU.
 
 </details>

@@ -162,3 +162,136 @@ can recover before training a judge.
   and document where the limit lies. Prefix
   `d28on`. No dev or locked test.
   2026-12-30 Pacific.
+
+## Adding a missing operation exposes more possible repairs
+
+![Where a local edit can help or harm](../reports/learning-value-20261221/which-edits-can-repair-a-solution.png)
+
+**There is room for a judge, with ten times
+as much room for mistakes.** Starting from
+76.57% correct, perfect selection among all
+the local edits could recover 5.31 percentage
+points overall and 6.18 at 4+. Keeping an
+extra input or inserting a unary call made
+2.92 points possible beyond substitution.
+An edit passing the visible examples could
+also spoil a success on 53.73% of requests.
+No selection rule gets to observe these
+grades at deployment.
+
+| Change | Possible repair | Possible loss | 4+ repair | 4+ loss |
+|---|---:|---:|---:|---:|
+| Swap operation or read | 2.39% | 6.97% | 2.39% | 8.29% |
+| Insert unary operation | 2.34% | 37.75% | 3.65% | 35.67% |
+| Insert binary operation and read | 2.63% | 39.06% | 2.67% | 26.40% |
+| Remove a call | 0.00% | 0.00% | 0.00% | 0.00% |
+| Either insertion | 4.29% | 53.19% | 5.48% | 43.96% |
+| Any | 5.31% | 53.73% | 6.18% | 44.52% |
+
+* **Start with substitutions.** Within 32
+  attempts per edit family these had 1.51%
+  repairs and 1.85% risk. All edits together
+  had 2.87% and 15.64%. At 256 these became
+  4.43% and 44.62%. Mere existence of an
+  alternative is uninformative. In the full
+  comparison every ordinary solution had
+  at least one accepted edit. No deletion
+  reached the goal.
+* All shares are of the full indicated
+  workload. Preserved 5.46% blanks and
+  1.85% special submissions without editing.
+  On the rest, the edit or fit cap affected
+  11.46% of unary and 5.31% of binary
+  additions. The ceiling applies to retained
+  programs. Generation deduplicates within
+  family. Overlapping opportunities across
+  families count once in the union.
+* Verified source exclusions, price model
+  and expansion of the original paths, and
+  tested edits on a small tree. Generated
+  candidates from shown examples alone and
+  froze each fold before grading any. All
+  originals matched the prior scores and
+  all retained candidates passed the shown
+  inputs in the independent grader. No time
+  comparison, dev or test.
+* Registration `ab0a936f`. Under
+  `checkpoints/learning-value-20261221/` see
+  `d28on-frozen.json`, `d28on-results.json`,
+  `d28on.log`, `d28onscore.log`,
+  `launch/d28ongrid.py`, `launch/d28onedit.py`,
+  `launch/d28onscore.py`, `launch/editwide.py`
+  and the screen in `launch/edits-more-src/`.
+  2026-12-30 Pacific.
+
+## Before teaching a judge on edits of its own practice programs
+
+Does a repair on an ordinary search teach
+the solver which changes to make after
+it has learned new functions? A lesson
+is a comparison between two complete
+solutions to the same displayed request.
+A verifier during practice can tell us
+when exactly one generalizes. A weak
+opponent or an easily recognized change
+in program length could give a misleading
+sense of progress.
+
+* Generate the same edits on fixed-menu,
+  fixed-price practice at 100k, before
+  learning. Use the archived submissions,
+  successful or wrong. Use up to 256
+  attempts and the first 16 fitting edits
+  per family ordered by price change.
+  Use the original menu and read prices.
+  Check agreement across archived runs,
+  retain the source exclusions in fitting,
+  freeze options and independently grade
+  them. No evaluation programs or choices
+  in practice.
+* For each held-out training fold learn
+  a regularized binary preference on
+  comparisons from other sources. Use
+  only decisive comparisons in the main
+  fit. Within each request give them
+  equal shares of one vote. Use a logistic
+  model with a bias and penalty 16 on
+  standardized features, no penalty on
+  the bias. Include change in expanded
+  primitive counts, depth and position,
+  family, program lengths, price change,
+  input coverage and features of the
+  displayed task. No specific new name
+  is shared across folds.
+* Compare features of the edit without
+  the task or operation counts, adding
+  counts alone, adding the task alone,
+  and the full model. Contrast learning
+  from decisive comparisons with predicting
+  net gain by ridge on all comparisons
+  including ties. Check a fixed rule using
+  the cheapest edit if strictly cheaper,
+  and choice by unconditional repair rate
+  per family. For the learned rules make
+  the best predicted change only on positive
+  net advantage. On the logistic fit also
+  report requiring odds above three.
+* Primary screen on [the frozen alternatives](#adding-a-missing-operation-exposes-more-possible-repairs)
+  is the full logistic rule on substitutions
+  within 32 attempts. Also allow additions
+  and extend to 256, keeping the same cap
+  on accepted alternatives as in practice.
+  Freeze choices before loading the archived
+  evaluation grades. Include all requests.
+  Compare swaps, repairs, spoils, solves and
+  wrong answers. Check the expansion, scores
+  and source isolation. No tuning on dev.
+* Expect a gain from the cheap substitutions,
+  and more mistakes with additions. Advance
+  for at least 0.50 points overall, positive
+  source-paired lower 95% bounds against the
+  original and the cheap fixed rule, a gain
+  at 4+ and no increase in wrong answers.
+  Real training and selection costs would
+  still have to be paid before any dev run.
+  Prefix `d28op`. 2026-12-30 Pacific.
