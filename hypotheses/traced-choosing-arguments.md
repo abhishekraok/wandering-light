@@ -133,3 +133,88 @@ only 0.24 came from filling blanks.
   investigate how to tell which answer to keep.
   Otherwise stop. No dev or test. Prefix
   `d28qr`. 2026-12-30 Pacific.
+
+## Backward search leaves few blanks for smaller problems
+
+![What the stronger solver misses](../reports/learning-value-20261221/fewer-arguments-with-backward-search.png)
+
+**Keep the original answer.** With the combined
+solver, choosing the predicted projection on
+blanks gained 0.10 points [0.00, 0.25] at both
+limits. It took 18.00% more attempts at 10k and
+15.84% more at 50k. At 50k a strict-subset rule
+replaced an answer if the predictor preferred
+reading fewer of its inputs. This gained 0.05%,
+lost 1.61% and took 18.66% more attempts.
+
+| Smaller problem | 10k | 4+ | 50k | 4+ | Wrong at 50k |
+|---|---:|---:|---:|---:|---:|
+| None | 72.04% | 53.51% | 75.11% | 59.41% | 17.78% |
+| On blank | 72.14% | 53.65% | 75.21% | 59.55% | 17.97% |
+| First if preferred | 70.53% | 51.97% | 72.72% | 56.88% | 20.31% |
+| Smallest first | 65.95% | 49.30% | 65.32% | 51.54% | 27.76% |
+| Replace on strict subset | 71.21% | 52.39% | 73.55% | 57.44% | 19.34% |
+| Oracle on blanks | 72.24% | 53.79% | 75.26% | 59.55% | — |
+| Oracle on all | 73.89% | 54.63% | 76.96% | 60.53% | — |
+
+* Even so, an oracle that inspects all projected
+  submissions after grading could gain 1.85 points
+  at both limits, with intervals [1.25, 2.51] and
+  [1.26, 2.51]. Generating all of them used
+  411.69% and 511.92% of direct attempts. Allowing
+  the oracle to pick earlier forward-only projections
+  as well reaches 74.33% and 77.11%. Most of this
+  opportunity requires identifying **which answers
+  are incorrect**.
+* Source groups are excluded from practice as
+  above. Every direct program and attempt count
+  matched the archives, including backward
+  probes and indexed calls. Each lifted program
+  passed replay. No time or test claim.
+  Registered in `4bc890ec`. See `d28qr-frozen.json`,
+  `d28qr-results.json`, `launch/d28qrgrid.py`,
+  `launch/d28qrscore.py` and
+  `launch/plot-fewer-arguments-with-backward-search.py`.
+  2026-12-30 Pacific.
+
+## Before comparing alternative answers on the same question
+
+The last projection can change both the available
+reads and what the solver expects to do with them.
+A program found that way might use **more** inputs
+than the mistaken direct solution. Check which
+repairs require an additional read, change the
+read set entirely, or do the same work differently.
+
+* Use the frozen full solver, both limits and
+  ordinary projected answers above. Keep the first
+  submission on ties. No blank filling. Compare
+  only programs with ordinary action traces.
+  Count how often each relation between actual
+  read sets allows a correction, and how often
+  a change in that direction could break a correct
+  answer. Count at most once per relation and
+  request. Relations can overlap across proposals.
+* Compare whole-program prices under the
+  original question, the question restricted
+  to the inputs the program actually uses and
+  the action prior. Charge three per input read.
+  Also add twice the negative log probability
+  of the observed read set to the original
+  price or the restricted price. Reuse the
+  fitted input model, with independent inclusion
+  probabilities as above. Also compare the
+  existing early error predictor on both answers
+  on the original inputs. Use deterministic
+  projection order after preferring the original.
+  Freeze all choices before checking hidden grades.
+* I expect a strict subset to account for less
+  than half the reachable repairs. Investigate
+  restricting the extra search only if a ranking
+  rule gains at least 0.50 points and improves
+  4+ on both limits, or there is a read relation
+  with a positive balance even under the worst
+  choice on each request and room for 0.50
+  points overall. Otherwise move on. All
+  proposals paid in the preceding table, no new
+  search. Prefix `d28qs`. 2026-12-30 Pacific.
