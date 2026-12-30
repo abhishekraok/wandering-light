@@ -340,3 +340,49 @@ solve rates.
   `launch/d28nacheck.py`, `launch/d28naread.py`,
   `launch/d28myselect.py` and `launch/d28mfcheck.py`.
   2026-12-30 Pacific.
+
+## Before changing one part of a learner at a time
+
+**Were the extra lessons helpful in one
+role but harmful in another?** A verified
+program teaches a price model what to
+predict and a compressor which functions
+to keep. Early proposals also teach when
+to stop. The teacher using more examples
+might discover a better vocabulary while
+teaching a miscalibrated stopping rule,
+or vice versa.
+
+* Use the [original and diverse exams at
+  100k](#diversity-gives-more-correct-lessons-with-no-clear-benefit-on-new-requests)
+  as separate sources for each of the three
+  decisions. For each choice of vocabulary,
+  recompress both sets of verified paths
+  with that vocabulary fixed before fitting
+  prices. Transfer the stopping rule unchanged.
+  Reproduce the two original fits. Check
+  expansions, grades, stopping decisions
+  and training exclusions. Keep original
+  examples at deployment on training tune
+  at both 100k and 200k.
+* Average the paired change in correct, wrong,
+  VM executions and attempts for each switch
+  over settings of the other two switches
+  and both budgets. Also report each
+  combination and order of magnitude of
+  the gains and losses hidden by averaging.
+  Pair by source for uncertainty. No timing,
+  dev or locked test.
+* Predict the main reason the practice gain
+  disappears is the change of vocabulary.
+  Expect it to change which requests are
+  solved the most and cost at least half a
+  point on average. Treat a role as worth
+  isolating in a new affordable single-pass
+  learner if it adds at least half a point
+  on average, does not lose on longer tasks
+  and adds less than half a point wrong.
+  Otherwise keep the original procedure.
+  The crossed combinations require both
+  sets of practice runs and are diagnostic
+  only. Prefix `d28nc`. 2026-12-30 Pacific.
