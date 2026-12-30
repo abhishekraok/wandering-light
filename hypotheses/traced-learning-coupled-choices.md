@@ -176,3 +176,114 @@ on excluded training sources, before search.
   deployment comparisons. Include practice
   and teaching before any cost claim. No dev
   or test. Seed 894191, `d28ie`. 2026-12-29 Pacific.
+
+## Most of the solve gain survives hiding the middle value
+
+![Transferring credit from coupled demonstrations to new tasks](../reports/learning-value-20261221/synthesis-from-paired-demonstrations.png)
+
+**Joint updates retained 65.56% of the gain
+from seeing operation names with one example
+and 91.11% with all examples at 100k.**
+Learning the frequencies helped on sparse
+demonstrations. The solve gain from knowing
+which combinations worked together remains
+uncertain.
+
+| Teaching signal | Solved 10k | Solved 100k | 4+ at 100k | Wrong at 100k |
+|---|---:|---:|---:|---:|
+| Fixed prices | 60.20% | 69.80% | 51.83% | 18.36% |
+| One, first feasible pair in random order | 63.61% | 70.24% | 51.69% | 21.19% |
+| One, equal assignment weights | 65.56% | 70.53% | 52.95% | 21.72% |
+| One, separate updates | 67.22% | 72.38% | 55.48% | 19.87% |
+| One, joint updates | 67.80% | 72.67% | 55.76% | 19.87% |
+| All, first feasible pair in random order | 70.04% | 74.23% | 58.57% | 18.51% |
+| All, separate updates | 69.41% | 73.75% | 57.87% | 19.14% |
+| All, joint updates | 69.80% | 73.79% | 58.15% | 19.24% |
+| Names | 70.24% | 74.18% | 58.57% | 18.85% |
+
+* With one example, joint updates beat first
+  choice by 4.19 points [2.83, 5.59] at 10k
+  and 2.44 [1.24, 3.64] at 100k. The corresponding
+  changes against separate updates were 0.58
+  [0.00, 1.20] and 0.29 [−0.29, 0.89]. The
+  mean falls short of 0.50 points. With all
+  examples, the first choice was competitive
+  even with seeing names. No evidence that
+  it improves over names.
+* All policies used the same primitive menu
+  and search budgets on excluded training
+  sources. Verified the frozen weights after
+  pairing them with the public vocabulary,
+  reproduced the original fixed and named
+  submissions and checked all grades. This
+  is a transfer test. It leaves open how much
+  search the costs of observing and teaching
+  could have bought.
+* Registration `52eaeda0`. See `d28ie-frozen.json`,
+  `d28ie-results.json` and `launch/d28iegrid.py`.
+  2026-12-29 Pacific.
+
+## Before hiding every internal value
+
+For two choices the learner can try every
+assignment. For a whole computation the
+number of assignments grows as the product
+of the menu sizes. Share work by packing
+together all assignments that produce the
+same observations at the same site. Record
+what could have produced each value. Keep
+only paths to the required final result.
+
+* Use the same verified practice and source
+  exclusions. Preserve the tree of operation
+  signatures and reads of original inputs.
+  Strip all operation names, literal values
+  and internal results. Show either one seeded
+  external example or all of them. As in the
+  pair study, use the original shown question
+  to condition prices. Match with bounded
+  calls, without an oracle for any intermediate.
+  Keep intermediates of the required kind,
+  including constant and repeated values.
+* Merge equal output vectors within each
+  site. For the root, only complete matches
+  survive. Give each question up to 100k
+  distinct applications to operand vectors,
+  trying all operations of the required
+  signature. Abort inference at this limit.
+  Report coverage separately. Use no votes
+  for incomplete questions. Count a failed
+  application. Check exact enumerations of
+  small trees and replay the original choices
+  on completed questions. The compatibility
+  model uses the bounded per-call semantics,
+  not an assertion about final program fuel.
+* Sum the probability of compatible assignments
+  and propagate credit to choices by
+  [differentiating through those sums and
+  products](https://aclanthology.org/W16-5901/).
+  Check against explicit probabilities,
+  independent enumeration and finite
+  differences. Compare equal assignments,
+  independent selection from the feasible
+  actions at each site and three frequency
+  updates. Keep known names as a control
+  with the same missing data, plus the
+  original full named learner and frequencies.
+* Predict at least 80% completed questions
+  and 70% retention of the action log loss
+  improvement with all examples. Seek 50%
+  with one. Test on the entire excluded
+  distribution and the longer programs
+  separately. Expect at least 1% lower loss
+  on actions in multi-operation programs
+  from joint updates versus separate updates
+  with one example. Check whether sharing
+  avoids at least half the nominal search
+  space of completed multi-operation trees
+  using the product of menu sizes only as
+  a scale reference. A live solver must also
+  beat guessing, and must pay all practice
+  and teaching costs to claim efficiency.
+  Seed 894191, prefix `d28if`. No dev or
+  locked test. 2026-12-29 Pacific.
