@@ -781,3 +781,90 @@ of operations strongly influences the search.
   pay for fitting, deployment and grading and transfer
   to training tune. No dev or locked test. Prefix
   `d28rg`. 2026-12-30 Pacific.
+
+## Counting possible programs nearly matches executing them
+
+![Solve and other outcomes after counting competitors](../reports/learning-value-20261221/counting-possible-programs.png)
+
+**Time the short typed count.** At 10k it gained
+0.83 points [0.19, 1.48] overall and 2.25 [0.86, 3.68]
+at 4+. At 50k it tied overall [−0.53, +0.53] and
+gained 0.42 [−0.70, +1.55] at 4+. Its 10k lead over
+ignoring types was 0.29 [−0.28, +0.85], and over
+permuting inferred return kinds 0.15 [−0.20, +0.53].
+The point estimates meet the screen. They leave the
+contribution from learning return kinds unresolved.
+
+| Distribution used for updating | Distance | Solve 10k | 4+ | Solve 50k | 4+ |
+|---|---:|---:|---:|---:|---:|
+| No update | 52.26% | 72.04% | 53.51% | 75.11% | 59.41% |
+| Price alone | 74.84% | 72.09% | 53.51% | 75.06% | 59.27% |
+| Untyped | 46.46% | 72.58% | 55.06% | 75.16% | 60.11% |
+| Typed | 46.53% | 72.87% | 55.76% | 75.11% | 59.83% |
+| Shuffled | 47.17% | 72.72% | 55.34% | 74.77% | 59.27% |
+| Price alone, large | 89.96% | 72.04% | 53.93% | 74.87% | 59.13% |
+| Untyped, large | 54.23% | 72.19% | 54.07% | 74.87% | 59.41% |
+| Typed, large | 55.60% | 72.63% | 55.34% | 74.96% | 59.69% |
+| Shuffled, large | 55.80% | 72.28% | 54.49% | 74.67% | 59.41% |
+| Observe verified | 0.00% | 72.72% | 55.34% | 74.91% | 60.11% |
+| Observe all | — | 72.97% | 55.62% | 75.35% | 60.81% |
+
+* Distance is mean total variation from the observed
+  operation shares on the verified practice requests,
+  averaged across folds. Compare short to short
+  observations and large to large. Price alone gives
+  every operation one possible proposal, stopping
+  at menu exhaustion when necessary. On problems
+  with a single input kind, typed distance at the
+  short limit was 41.32% vs 41.11% for untyped.
+  Predicting operation shares did **not** improve
+  as expected from modeling types. At the large
+  limit even the original model at 48.95% was closer
+  to the observed distribution than every counting
+  method.
+* Short typed counting changed 50.96% of prices.
+  Its changes had just 41.80% cosine similarity
+  with the observed all-practice correction. At
+  10k attempts fell 2.09% but executions rose
+  1.82% and wrong answers rose from 16.07% to
+  16.27%. No timing conclusion. At 50k attempts
+  fell 5.40%, executions fell 1.80% and wrong
+  answers rose from 17.78% to 18.12%.
+* Checked counts against distinct ordered trees
+  on small grammars, including fractional ties.
+  Matched the ordinary solver and the all-practice
+  observation control, froze answers then regraded.
+  No dev or test. Registered in `064d6079`. See
+  `d28rg-frozen.json`, `d28rg-results.json`,
+  `launch/d28rgcore.py`, `launch/d28rggrid.py`,
+  `launch/d28rgscore.py` and
+  `launch/plot-counting-possible-programs.py`.
+  2026-12-30 Pacific.
+
+## Before charging for simulated competition
+
+* Repeat 20k practice on the same excluded training
+  sources. Time the combined solver at 10k using
+  the short typed count at the end of the ordinary
+  fit. Share compressed paths and standardized
+  features. Keep the price model and stopping
+  interface unchanged. Require the same rounded
+  prices, programs and charges as in the screen.
+  No competition records used in the timed fit.
+* Compare repeated whole jobs with ordinary search,
+  charging practice, fit, solve and grading. Share
+  practice per rotation. Use fresh processes, warm
+  compiled code, rotate order and take medians over
+  rotations of totals across folds. Bracket 10k
+  with 10.5k, 11k, 12.5k, 15k, 20k, 25k, 30k, 40k,
+  50k then double, or decrease in 1k steps to 5k
+  then halve. Freeze before regrading. Show both
+  the largest affordable ordinary limit and the
+  first covering both clocks. Check each rotation.
+* Predict a smaller overhead than actually observing
+  the calls. Advance to training tune if at the
+  first covering cost the advantage is at least
+  0.50 points with positive source-paired 95%
+  lower bound and positive 4+ change. Otherwise
+  ask where the time went. No dev or locked test.
+  Prefix `d28rh`. 2026-12-30 Pacific.
