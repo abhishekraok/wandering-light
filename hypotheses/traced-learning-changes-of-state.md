@@ -2008,3 +2008,66 @@ writes for their outputs.
   jobs. Execution only. No search scores, dev
   or locked test. Prefix `d28or`. 2026-12-30
   Pacific.
+
+## Learning still saves time when demand changes
+
+![Learning and caching as the requests change](../reports/learning-value-20261221/what-to-remember-when-requests-change.png)
+
+**Learn from first answers even with a good
+cache.** Against the faster selective cache,
+the [prefix learner](../docs/GUIDE.md#learn-from-prefix-answers-already-requested)
+saved **3.73% CPU and 3.81% elapsed** on
+stack and **6.94% on both clocks** on Python
+numbers. It passed the test in both settings.
+Whether to cache the learner's own answers
+had a smaller and inconsistent effect.
+
+| Savings with selective caching of teacher answers | Stack CPU | Elapsed | Python CPU | Elapsed |
+|---|---:|---:|---:|---:|
+| vs direct execution | 7.89% | 7.89% | 12.68% | 12.68% |
+| vs cache everything without learning | 5.96% | 5.95% | 10.82% | 10.81% |
+| vs selective cache | 4.69% | 4.69% | 7.80% | 7.79% |
+| vs selective cache repeat | 3.73% | 3.81% | 6.94% | 6.94% |
+| vs also caching learned answers | 0.62% | 0.70% | −1.27% | −1.27% |
+| vs always caching teacher answers after learning | −2.95% | −2.97% | 2.93% | 2.93% |
+
+* The smallest savings vs either selective
+  control across orders were 2.80% CPU and
+  2.89% elapsed on stack and 5.08% on both
+  clocks on numbers. Median savings on
+  both clocks in each setting exceeded the
+  gaps between controls, 1.00% and 0.92%
+  on stack and 0.92% on both for numbers.
+  Keeping the teacher cache always active
+  saved the most on stack. Also caching
+  learned answers selectively saved the
+  most on numbers.
+* Stopping after the first batch would cost
+  an extra 4.97% CPU and 4.92% elapsed on
+  stack and 2.53% on both for numbers against
+  the primary selective control. The median
+  savings against both controls persisted
+  from 8.33% of the workload. A lead in
+  **every** order on both clocks persisted
+  only from 79.17%. Orders include reversed
+  demand. Learning waits for full traces.
+* 100% of answer and refusal digests matched
+  direct execution. Checked every learned
+  choice, probe total, cache decision and
+  cached answer. Each batch was timed with
+  balanced positions, warmed code, disjoint
+  intervals and all learner costs. Other jobs
+  used separate logical CPUs. The terminal
+  watcher closed early. The capped service
+  completed both workloads and all checks.
+  These results concern execution on the
+  original alphabet. They establish neither
+  accuracy on new symbols nor a solve gain.
+* Registration `c56b12d8`. See
+  `checkpoints/learning-value-20261221/` for
+  `d28or-results.json`, `d28or-numbers.json`,
+  `d28or-stack.json`, `d28or.log`,
+  `study-d28or.log`, `launch/d28orgrid.py`,
+  `launch/d28orcell.py`, `launch/d28npcell.py`,
+  `launch/d28nscell.py` and `launch/d28odcell.py`.
+  2026-12-30 Pacific.
