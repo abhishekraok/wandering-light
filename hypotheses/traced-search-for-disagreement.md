@@ -132,3 +132,63 @@ watcher exited early. The bounded worker
 completed and the final manifest passed
 verification. Training sources only.
 2026-12-30 Pacific.
+
+## Before staying in the first search after an answer
+
+[Changing advice to challenge an early program](learning-which-answer-to-challenge.md#the-same-learner-seldom-corrects-itself-by-changing-advice)
+left little room to choose. The next ordinary
+match looked more useful in the smaller
+forward search above. Does that opportunity
+survive the current solver and the cost of
+finding it? A close rival on a problem that
+took very little work might need only a
+correspondingly short continuation.
+
+* Take the [combined 175k search with 100k
+  practice](learning-how-to-read-search-memory.md#retrieval-loses-on-excluded-program-sources)
+  on excluded training sources. Leave joins,
+  decompositions, affine answers and misses
+  unchanged. Rerun each initial forward success
+  with the same model, early decision, order
+  and charges. After finding it, retain the
+  effect for future use if eligible, continue
+  forward with the same state, and disable
+  any future backward search. Honor the original
+  forward limit, including any earlier join
+  charges. Keep up to 16 matches including
+  the first within a further 8192 attempts.
+* Freeze proposals and validate the initial
+  programs, costs, attempts and executions,
+  the nesting of shorter continuations and the
+  displayed examples. Replay independently.
+  Use 32, 128, 512, 2048 and 8192 more attempts,
+  and a relative rule that adds the attempts
+  paid so far, clipped to 32 through 2048.
+  Separate the first distinct program and
+  the rest. Price a decision by the additional
+  attempts within its cutoff. Measure actual
+  executions when replaying the relative rule.
+* On all requests and on 4+, report the
+  opportunity to change a wrong submission
+  into a correct one, and the risk of replacing
+  a success with an error. These require knowing
+  the grades. Also compare a choice using
+  the exact conditional code length, the
+  marginal, the learned early error prediction,
+  and the ordinary second program. Use the same
+  read charge, first on ties. No new labels
+  for making a choice. Keep the original answer
+  on missing evidence.
+* Expect at least 1.50 points of room overall
+  and 1 point on 4+ for at most 5% extra
+  attempts on the relative rule. If this fails,
+  try learning a selector only where at least
+  one absolute cap meets the same requirements,
+  or a fixed choice gains 0.50 points with
+  positive paired 95% lower bound by source
+  and better 4+. Compare to the smallest useful
+  cap and longer first search at matched CPU
+  and elapsed before any dev proposal. No
+  tune, dev or locked test. Prefix `d28uk` in
+  `checkpoints/learning-value-20261221/`.
+  2026-12-30 Pacific.
