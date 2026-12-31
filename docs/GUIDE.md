@@ -3522,6 +3522,7 @@ for a historical replay.
 | [Choose the limit by uncertainty](../hypotheses/traced-conditional-library.md#a-fixed-limit-captures-most-of-the-benefit) | `d28wa-results.json` | `d28wagrid.py`, `d28wascore.py` |
 | [Try a small language first](../hypotheses/traced-nested-languages.md#the-short-search-accepts-too-many-mistakes) | `d28wb-results.json` | `d28wbgrid.py`, `d28wbscore.py` |
 | [Check which answers survive longer search](../hypotheses/traced-nested-languages.md#stable-early-answers-leave-little-work-to-save) | `d28wc-results.json` | `d28wcgrid.py` |
+| [Estimate the value of early specialists](../hypotheses/traced-finding-an-output-transformation.md#early-decomposition-has-more-promise-than-an-early-formula) | `d28wd-results.json` | `d28wdgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

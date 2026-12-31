@@ -1218,3 +1218,99 @@ tested whether to change a final answer.
   selections. No dev or locked test. Evidence
   in `checkpoints/learning-value-20261221/`,
   prefix `d28wd`, 2026-12-30 Pacific.
+
+## Early decomposition has more promise than an early formula
+
+![Optimistic savings with suspension and cost with restart](../reports/learning-value-20261221/where-an-early-specialist-could-help.png)
+
+**Test suspending the main search.** On
+excluded training sources, accepting any early
+answer from an inferred subquestion passed
+the screen. So did accepting either type.
+The primary early formula rule failed.
+Restarting made every alternative more
+expensive.
+
+| 10k offer | Accepted | Solve change | 4+ change | Executions | Search CPU with suspension | Search CPU with restart |
+|---|---:|---:|---:|---:|---:|---:|
+| Formula by risk | 1.17% | −0.05 | −0.14 | −4.58% | −3.87% | +15.12% |
+| All formulas | 1.27% | −0.10 | −0.28 | −4.92% | −4.12% | +14.78% |
+| Single column | 0.83% | 0.00 | 0.00 | −3.33% | −2.57% | +16.57% |
+| Inferred by risk | 0.44% | 0.00 | 0.00 | −1.79% | −2.01% | +17.10% |
+| All inferred | 1.66% | +0.19 | +0.28 | −4.51% | −3.79% | +13.73% |
+| Either | 2.92% | +0.10 | 0.00 | −9.43% | −7.91% | +8.73% |
+
+* Changes in solve rate in percentage points
+  relative to full 175k at 77.20%. The primary
+  difference had a 95% paired interval
+  [−0.15, 0.00]. All inferred gave [0.00, +0.44]
+  and either gave [−0.15, +0.38]. Wrong answers
+  fell 0.19 and 0.10 points respectively.
+  On the inferred offers alone, 85.29% solved
+  early and 73.53% after waiting.
+* The inferred route solves a filter or a
+  list's length and items. Suspension optimistically
+  charges nothing for checking the early route
+  on continuations. It assumes the pair of
+  searches has a shared prefix, even though the
+  backward checkpoints differ. The restart
+  calculation charges all of that extra work.
+  Neither figure measures a live decision.
+* Verified fold exclusions, archive digests,
+  attempt limits and all grades. No new
+  search, dev or test. Registration `74884512`,
+  2026-12-30 Pacific.
+
+Under `checkpoints/learning-value-20261221/`
+see `d28ui-frozen.json`, `d28wd-results.json`
+and `launch/d28wdgrid.py`.
+
+## Before asking a specialist while the chart is live
+
+Can a general search hand off to a narrower
+learner without losing its work? Test this
+inside the existing backward checkpoint of
+the [public solver](../docs/GUIDE.md#learn-when-to-accept-an-early-answer).
+That checkpoint is later than the 10k
+diagnostic and sees a different chart.
+
+* At 175k, after the early backward check
+  misses or declines, try the indexed
+  decomposition with up to 1k attempts taken
+  from the existing reserve for that route.
+  Use the same prices on the new requests.
+  Accept any verified fit to the shown
+  examples. On a miss resume the existing
+  forward chart, retaining the normal final
+  indexed search with its remaining reserve.
+  Also try using the entire indexed reserve
+  there. A failed check always costs work.
+* Primary combines the 1k check with fitting
+  a formula on the current forward chart if
+  the inferred answer is unavailable. Require
+  the normal shown-example replay before
+  acceptance. Compare the 1k indexed check
+  alone, the formula alone, full indexed
+  alone and the original engine with the
+  extra checks off. Preserve the old early
+  stopping predictor. Use the same frozen
+  fits on excluded sources. No other change
+  to limits or grading.
+* Reproduce the original answers, budgets
+  and work with the probe disabled. Verify
+  all grades and that subsearch attempts
+  are paid. Check the live cost against
+  original deployment in fresh processes
+  using a warm native build. Record solver
+  work and both CPU and elapsed including
+  setup and grading. Expect 5% lower CPU
+  with no solve loss. Repeat rotating the
+  order if CPU savings reach 3% with no
+  solve loss, at most 0.1 points lost at
+  4+ and at most 0.1 points more wrong,
+  or if a solve gain of 0.25 points or
+  more costs less than 3% on both clocks.
+  For a replicated saving require both
+  deployment clocks improve before paying
+  for the full job. No dev or locked test.
+  Prefix `d28we`, 2026-12-30 Pacific.
