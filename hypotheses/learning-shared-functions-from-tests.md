@@ -934,3 +934,41 @@ roles, use the sum of individual scores.
   in the guide. No new scores or timing
   comparisons. Prefix `d28ud`,
   2026-12-30 Pacific.
+
+## Public paired inference reproduces every choice
+
+![Accuracy by probability that a name changes meaning](../reports/learning-value-20261221/public-choice-of-shared-functions.png)
+
+The [public Python learner](../experiments/function_tests.py)
+matched **100%** of the reference final
+implementations, work counts, pass counts
+and stopping decisions. The replay used
+every training density and change rate in
+both Python domains, with the default
+tie rule and a split cost of one. The
+figure uses the earlier scores on new
+callers. See the [example in the guide](../docs/GUIDE.md#learn-functions-from-noisy-python-tests).
+
+* Supply disjoint pairs of names that
+  might refer to the same function.
+  If a test can use both, joint changes
+  can matter even when no single change
+  helps. Try joint substitutions for those
+  tests and keep any difference from the
+  sum of the single changes. This can
+  require the product of the menu sizes.
+* If no joint effects remain, the best
+  shared option and the best separate
+  choices suffice. The synthetic callers
+  permit that shortcut. The overlapping
+  case was checked separately against
+  exhaustive local optimization with
+  branching, different menu orders and
+  unpaired functions. Existing unpaired
+  tests and the example passed. No timing
+  claim. Registration `254afd48`, code
+  `6e5b881d`, 2026-12-30 Pacific.
+
+See `checkpoints/learning-value-20261221/`
+for `d28ud-frozen.json`, `d28ud-results.json`,
+`d28ud.log` and `launch/d28udpublic.py`.

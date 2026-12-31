@@ -3371,6 +3371,7 @@ for a historical replay.
 | [Reusing earlier implementations](../hypotheses/learning-shared-functions-from-tests.md#starting-from-the-earlier-language-beats-charging-per-split) | `d28uc-periods.json`, `d28uc-frozen.json`, `d28uc-results.json` | `d28ucteach.py`, `d28uclearn.py`, `d28ucfix.py` |
 | [Sharing to break ties](../hypotheses/learning-shared-functions-from-tests.md#reuse-breaks-ties-across-domains) | `d28ue-frozen.json`, `d28ue-results.json` | `d28uefit.py`, `d28uescore.py` |
 | [Simple tests first](../hypotheses/learning-shared-functions-from-tests.md#starting-from-simple-tests-saves-work-and-loses-some-programs) | `d28uf-frozen.json`, `d28uf-results.json` | `d28uflearn.py`, `d28ufscore.py` |
+| [Paired Python function learner](../hypotheses/learning-shared-functions-from-tests.md#public-paired-inference-reproduces-every-choice) | `d28ud-frozen.json`, `d28ud-results.json` | `d28udpublic.py`, `experiments/function_tests.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
