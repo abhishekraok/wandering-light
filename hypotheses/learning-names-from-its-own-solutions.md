@@ -68,3 +68,109 @@ could reinforce its own mistake.
   all fees, transitions, charges and answers.
   No elapsed claim, dev or locked test.
   Prefix `d28vk`, 2026-12-30 Pacific.
+
+## Native frequencies improve Python search without buying more tests
+
+![Successes teach a dictionary and a simpler count](../reports/learning-value-20261221/translating-by-solving.png)
+
+**Count native calls within each signature.**
+The primary translation gained 0.92 points
+[0.19, 1.57] over the frozen forecast but
+only 0.02 [−0.30, 0.30] over counting and
+−0.02 [−0.23, 0.21] over using the prior.
+Simple counting gained 0.90 points
+[0.30, 1.53] on noisy teaching and 0.80
+[0.16, 1.43] on clean teaching with
+slightly fewer applications than frozen
+in both cases.
+
+| After each success | Noisy | Noisy 4+ | Clean | Clean 4+ | Noisy name accuracy | Noisy budget spent |
+|---|---:|---:|---:|---:|---:|---:|
+| No updates | 36.70% | 5.70% | 37.71% | 6.89% | 21.19% | 70.09% |
+| Count native uses | 37.61% | 7.17% | 38.51% | 8.14% | 22.70% | 69.72% |
+| Prior and dictionary | 37.64% | 7.31% | 38.46% | 8.14% | 23.92% | 69.72% |
+| Forecast alone for credit | 37.70% | 7.39% | 38.30% | 7.89% | 25.72% | 69.64% |
+| Forecast and dictionary | 37.62% | 7.31% | 38.40% | 7.97% | 26.73% | 69.63% |
+
+* At the longer horizon, counting gave
+  1.47 points [0.60, 2.47] more at 4+ on
+  noisy lessons and 1.25 [0.25, 2.36] on
+  clean. At the short horizon the noisy
+  gain was just 0.12 [−0.12, 0.37]. The
+  primary learner gained 0.20 [−0.07, 0.46]
+  there. A fresh 256-call cap applied to
+  each request. Fitting and updating the
+  small table are outside that limit.
+* The primary dictionary gave the right
+  native function 23.56% mean probability,
+  compared to 21.84% for frequency alone
+  and 21.19% with no updates. Name accuracy
+  gives shared credit to tied maxima. Both
+  average equally over ambiguous names
+  then streams at the end. Identifying the
+  correct action and learning its usefulness
+  for a request are distinct achievements.
+* Only a program that matches the requested
+  Python result teaches later requests.
+  Checked previous answers and costs, policy
+  fits, all transitions, every price and
+  every answer. The renaming is fixed.
+  Paired intervals resample whole streams
+  after averaging teaching draws. The clean
+  forecast repeats identically. No claim on
+  fresh renamings, timing, dev or locked test.
+  Registration `efd45cca`, 2026-12-30 Pacific.
+
+In `checkpoints/learning-value-20261221/`
+see `d28vk-prepared.json`, `d28vk-frozen.json`
+and `d28vk-results.json`. Under `launch/` see
+`d28vkprepare.py`, `d28vkgrid.py` and
+`d28vkscore.py`.
+
+## Before learning from ungraded stack solutions
+
+[Earlier online learning](traced-stream-learning.md#first-encounter-at-10k)
+used request features directly. Here the only
+request information used for changing prices
+is a frozen forecast with hidden action names.
+
+* On the stack use the same anonymous plans
+  and excluded training streams as the
+  [paid tests](learning-to-use-uncertain-functions.md#even-a-tied-vote-improves-stack-synthesis).
+  Start with no assignments. Group consecutive
+  short streams in blocks of 16 for a horizon
+  of at most 128. Respect source and fold
+  boundaries. Reset after each block.
+* Use the frozen plan to predict a distribution
+  of primitive names. Redistribute a template's
+  predicted use among its distinct dependencies
+  since no templates can yet be executed. Use
+  an anonymous distribution within input
+  signatures. Share unknown signatures among
+  all operations. Charge no tests. Update only
+  after a submission using its native calls
+  other than reads. The solver never sees
+  whether the program passed grading.
+* Compare the same frozen, frequency, prior,
+  forecast and full dictionary rules as
+  Python. Add the ordinary fixed search and
+  a native frequency control with no forecast
+  or signatures and one initial vote per
+  operation. Cap each search at 10k or 100k.
+  Keep the limits in independent streams.
+  Check the old fixed results. Compare
+  retrospectively to paid tests, reporting
+  both types of work separately.
+* Expect frequency with the anonymous plan
+  to gain a point at 10k over keeping the plan
+  frozen with a positive stream-paired 95%
+  lower bound, no loss at 100k or at 4+,
+  at most 0.5 more points wrong and no more
+  executions. Require positive lower bounds
+  against fixed and native counts without the
+  forecast to credit preparation. Require
+  positive lower bounds over frequency and
+  the prior to credit learned correspondences.
+  Reconstruct the updates and prices, grade
+  all programs independently. No dev, test
+  or timing. Prefix `d28vl`, 2026-12-30 Pacific.
