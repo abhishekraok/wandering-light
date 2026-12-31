@@ -3273,6 +3273,7 @@ for a historical replay.
 | [Count different uses of an operation](../hypotheses/traced-pricing-by-variety-of-use.md#different-surrounding-programs-do-not-improve-the-prior) | `d28tu-frozen.json`, `d28tu-results.json` | `d28tugrid.py`, `d28tuscore.py` |
 | [Fit before assigning meanings](../hypotheses/learning-a-plan-before-its-functions.md#better-functions-improve-a-frozen-search-policy) | `d28tt-plans.json`, `d28tt-names.json`, `d28tt-results.json` | `d28ttplan.py`, `d28ttnames.py`, `d28ttbind.py`, `d28ttgrid.py`, `d28ttscore.py` |
 | [Paying for a frozen policy](../hypotheses/learning-a-plan-before-its-functions.md#the-frozen-policy-beats-longer-search-on-the-full-bill) | `d28tv-bills.json`, `d28tv-results.json` | `d28tvgrid.py`, `d28tvscore.py` |
+| [Three bits per weight](../hypotheses/learning-a-plan-before-its-functions.md#three-bits-per-weight-save-a-third-of-the-compressed-archive) | `d28tw-plans.json`, `d28tw-ledgers.json`, `d28tw-results.json` | `d28twpack.py`, `d28twwhere.py`, `d28twgrid.py`, `d28twscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

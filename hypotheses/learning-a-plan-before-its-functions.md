@@ -338,3 +338,132 @@ experience.
   programs. No total time claim or dev
   comparison. Prefix `d28tw`, 2026-12-30
   Pacific.
+
+## Three bits per weight save a third of the compressed archive
+
+![Costs and solve rates after packing and compressing both sides](../reports/learning-value-20261221/three-bit-policies-and-compact-lessons.png)
+
+**After adjusting for rounding errors, three
+bits per weight worked.** A policy including
+templates, names and leads occupied **66.83%**
+of the compact archive, ranging from 65.51%
+to 68.28%. On excluded training sources it
+solved **74.73%** at 100k vs 74.81% at full
+precision, down 0.08 points [−0.30, 0.13].
+On longer tasks it reached 60.17% vs 60.11%.
+It used 100.16% of the attempts and 100.13%
+of the executions. At 10k it reached 68.69%
+vs 68.91%, down 0.22 [−0.46, 0.01].
+
+* At three bits, nearest rounding lost 0.80
+  points on longer tasks [0.30, 1.32] at
+  100k. Updating the remaining weights to
+  compensate raised agreement on rounded
+  prices from 74.58% to 88.34%, up 13.76
+  points [13.38, 14.13]. It raised solves
+  on longer tasks by 0.86 points [0.38,
+  1.36]. Overall it gained 0.17 points
+  [−0.13, 0.48] at 100k and lost 0.08
+  [−0.39, 0.23] at 10k. The evidence for
+  better solves is limited to longer tasks
+  at the higher limit.
+* **A simpler option** is four bits rounded
+  to nearest. It used 77.09% of the archive,
+  solved 74.79% [−0.23, 0.20 points vs full]
+  and used 100.15% of the attempts. At four
+  bits compensation improved price agreement
+  by 5.14 points but changed solves by only
+  0.04 [−0.17, 0.25] at 100k.
+* Both sides use zlib level 9. Recovering
+  each original demonstration and refit
+  choice was exact. With choices omitted
+  from the compact archive, the corrected
+  three-bit ratio was 68.28%. Against the
+  original compressed archive it was 60.27%.
+  The byte representation took 133.39% of
+  the compact archive. Its submissions and
+  work reproduced the earlier byte policy
+  throughout. The new packing also changed
+  the byte serialization slightly.
+* Rebuilt the evidence, decoded every
+  policy before binding it, checked a sample
+  of intermediate stationarity conditions
+  during compensation and regraded all
+  submissions. The paired 95% intervals
+  resample sources after averaging orders
+  and observation draws. The registered
+  rule used point estimates. The interval
+  for three bits still admits a loss over
+  0.25 points overall. These are retained
+  bytes, excluding runtime expansion and
+  training costs. The policy cannot recover
+  the original data. No claim about speed,
+  dev or test. Registered in `448cc151`,
+  2026-12-30 Pacific.
+
+See `checkpoints/learning-value-20261221/`
+for `d28tw-plans.json`, `d28tw-ledgers.json`,
+`d28tw-frozen.json`, `d28tw-results.json`,
+`d28tw.log` and `d28twscore.log`. Under
+`launch/` see `d28twpack.py`, `d28twwhere.py`,
+`d28twgrid.py` and `d28twscore.py`.
+
+## Before asking for a few meanings on a new request
+
+Imagine a solver with a familiar set of
+operations and an archive of plans written
+in a different language. It can ask a second
+learner which operation it thinks a name
+denotes. Can the solver learn **what to ask
+for** from the plans alone?
+
+* Give the solver the frozen double-precision
+  policy, templates and input signatures from
+  [the original comparison](#better-functions-improve-a-frozen-search-policy).
+  On each new request hide all assignments.
+  Allow a single round of questions on 12.5%
+  of the names in the teaching data, rounding
+  up, and repeat with 25%. Answers come from
+  the final estimates of the learner with
+  leads in forward order, including mistakes.
+  No truth key. No sharing across requests.
+* Use the predicted probabilities on this
+  request. Rank a name by the sum of its
+  own mass and the mass of each learned
+  function using it, once per function.
+  Compare the same rule on priors alone,
+  request-dependent probabilities ignoring
+  the learned functions, random names
+  and an independent permutation of which
+  request supplies the predictions. Freeze
+  all questions before reading any replies.
+  Break ties using the same seeded random
+  order. Report the union over requests too.
+* Assign meaning only to selected names.
+  Divide remaining primitive mass equally
+  among unassigned operations. All ordinary
+  operations remain available. Only build
+  templates whose dependencies are known.
+  Renormalize over available actions. Check
+  the unrestricted case against the earlier
+  solver and include fixed search and zero
+  replies. Track attempts and wrong answers.
+* Primary comparison at 100k and 12.5%.
+  Seek a point over prior, shuffled and
+  random choices with positive lower paired
+  95% bounds against prior and shuffle.
+  Require at least half the advantage of
+  full communication over fixed search,
+  no decline on longer requests vs prior
+  and at most 2% extra attempts vs prior.
+  Require a separate positive bound against
+  ignoring templates to credit them. Check
+  10k and 25% for consistency. Pair by
+  excluded training source, averaging the
+  same observation draws first. Verify
+  frozen answers independently. This tests
+  access to assignments on a cold request.
+  A long-lived cache could pay once for
+  each name and change the tradeoff.
+  No time claim, dev or test. Prefix
+  `d28tx`, 2026-12-30 Pacific.
