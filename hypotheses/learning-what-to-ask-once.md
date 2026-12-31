@@ -273,3 +273,64 @@ see `d28uqone.cpp`, `d28uqgrid.py` and
   search and learning work test. Whole-job
   time is a separate question. No dev or
   test. Prefix `d28ur`, 2026-12-30 Pacific.
+
+## Before transferring to ordinary Python functions
+
+Does learning on demand depend on the stack,
+its learned expressions or the native probe?
+Try [the Python function tests](learning-shared-functions-from-tests.md#opaque-python-tests-can-teach-the-functions-inside-them).
+Use the typed list searches and the original
+training exclusions. In this language the
+learner often knows the meaning of a name
+for free because only one implementation has
+its type. Give everyone those answers.
+
+* From the first stream use noisy callers
+  with one coordinate as the primary teacher
+  and all clean coordinates as a replication.
+  Include tests that mention one name. Hide the
+  implementations and target programs. Supply
+  only a Boolean predicate and the sequence of
+  names each test can call, and give each
+  name all compatible implementations. Count
+  applications including refusals with caching
+  inside a single test. Solve one unknown at
+  a time. Accept a unique leader after each
+  test and keep it. Charge for discarded
+  incomplete trials.
+* Fit the same conditional operation model
+  to the anonymous paths using the public
+  typed input and goal features with relations,
+  PCG regularization 16 and an add-one prior.
+  No learned functions in this test. Predict
+  demand on second-stream requests from
+  unseen roots. Also fit with endpoint types
+  alone. Use shuffled streams with capacity
+  eight within each exclusion, drawn once
+  with seed 4526.
+* Give each stream a new learner and 64 new
+  applications per request, carrying unused
+  work. Check 128 as well. Compare demand
+  per estimated cost and demand alone with
+  both encoders, prior per cost and prior
+  alone, cheapest test by estimated cost,
+  shortest test and random names. Use the
+  same choices and tie breaking as for the
+  stack. Include certainty from types alone
+  and paying to learn the whole mapping with
+  the earlier iterative learner.
+* Freeze all assignments before checking
+  complete programs and actual outputs on
+  new inputs. Treat missing assignments as
+  misses. Pair by stream after averaging
+  observation draws. Expect two points
+  in identification over both the prior per
+  cost and the cheapest test with positive
+  lower bounds, also positive for execution
+  and on clean lessons. Require a separate
+  gain over type-only predictions to credit
+  relations. Check demand without costs as
+  a simpler alternative. This tests learning
+  across languages. No timing, stack dev or
+  locked test. Prefix `d28us`, 2026-12-30
+  Pacific.
