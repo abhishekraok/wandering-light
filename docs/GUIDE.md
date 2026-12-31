@@ -3539,6 +3539,7 @@ for a historical replay.
 | [Estimate the value of early specialists](../hypotheses/traced-finding-an-output-transformation.md#early-decomposition-has-more-promise-than-an-early-formula) | `d28wd-results.json` | `d28wdgrid.py` |
 | [Ask a specialist without restarting](../hypotheses/traced-finding-an-output-transformation.md#pausing-for-a-subquestion-recovers-some-answers) | `d28we-results.json` | `d28welib.py`, `d28weentry.py`, `d28wegrid.py`, `d28wescore.py` |
 | [Restrict early formulas](../hypotheses/traced-finding-an-output-transformation.md#a-formula-using-one-computed-value-passes-the-training-screen) | `d28wf-results.json`, `d28wg-results.json` | `d28wfgrid.py`, `d28wfscore.py`, `d28wgtime.py` |
+| [Test early completion on reused dev](../hypotheses/traced-finding-an-output-transformation.md#early-completion-trades-away-solves-on-reused-dev) | `d28wh-results.json`, `d28wi-results.json` | `d28whgrid.py`, `d28whscore.py`, `d28wigrid.py`, `d28wiscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

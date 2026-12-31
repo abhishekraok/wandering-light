@@ -1523,3 +1523,108 @@ and `d28wgtime.py`.
   more expensive control. No other limits
   or locked test. Prefixes `d28wh`, `d28wi`,
   2026-12-30 Pacific.
+
+## Early completion trades away solves on reused dev
+
+![Paired deployment and whole-job comparison](../reports/learning-value-20261221/early-completion-on-traced-dev.png)
+
+**Keep the [combined learner](../docs/GUIDE.md#learn-when-to-accept-an-early-answer)
+with `--compile-loops` at 175k and leave
+`--early-completion` off.** The public option
+reproduced the prototype on excluded training
+sources. On reused dev the gain reversed.
+The change in solve rate was −0.50 points
+[−1.16, 0.00] and −0.67 [−1.77, 0.00] at
+length 4+. It lost 0.50% of all requests
+and recovered none. Wrong answers increased
+by 0.50 points. Buying more attempts instead
+at 200k changed some programs but left
+every solve decision the same as at 175k.
+
+| Reused dev | Solved | 4+ | Wrong | Executions | Whole CPU | Whole elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| Continue to 175k | **67.83%** | **43.67%** | 20.67% | — | — | — |
+| Early completion at 175k | 67.33% | 43.00% | 21.17% | −4.35% | −1.98% | −1.25% |
+| Continue to 200k | 67.83% | 43.67% | 20.83% | +10.75% | +4.70% | +4.05% |
+
+* The early list answer stopped 1.83% of
+  requests and the formula stopped 0.83%.
+  Deployment CPU fell 3.53% and elapsed
+  fell 3.25%. Job medians include a fresh
+  100k practice run, learning and deployment
+  with grading, in rotated order with warm
+  builds. Charging one search build per
+  job with the probe build warm left 1.87%
+  and 0.90% savings. On training exclusions
+  the public option reached 77.50% versus
+  77.20% with deployment savings of 2.73%
+  and 2.83%.
+* [Search](../experiments/traced_fragments/search.cpp)
+  offers a copy of a formula after restoring
+  the chart. [The runner](../experiments/traced_fragments/run.py)
+  charges nested searches against the list
+  reserve and returns to the same chart on
+  failure. The option requires offline
+  early joins, indexed search and formula
+  completion. It changes no default.
+* Checked exact submissions, costs in search
+  units, early predictions, practice and policy
+  fits. Regraded all answers. Reproduced the
+  previous ordinary solver and the prototype
+  including the work spent on failed probes.
+  Intervals pair by source. The full corpus test
+  skipped for missing payloads in the worktree.
+  Checked train and dev hashes, split membership,
+  sizes and disjoint sources separately. A
+  launcher syntax error stopped before any dev
+  run. Fixed and reran. Locked test closed.
+  Registered in `32b16e19`, code `75972d6b`,
+  2026-12-30 Pacific.
+
+See `d28wh-build.json`, `d28wh-frozen.json`,
+`d28wh-results.json`, `d28wi-full.json` and
+`d28wi-results.json` in
+`checkpoints/learning-value-20261221/`.
+In `launch/` see `d28whgrid.py`, `d28whscore.py`,
+`d28wigrid.py` and `d28wiscore.py`.
+
+## Before separating changes in practice and changes in requests
+
+A decision to stop can only help when a
+different final prediction would be worse.
+Measure how often that comparison survives
+a change in what the learner has seen.
+
+* First use only the frozen training exclusions
+  and dev comparison above. Compare the rate of
+  early exits and the gains and losses per
+  request. Give the training bands the same
+  weight as in dev. Predict this does not
+  reverse the change. Check the range of effects
+  across the training folds. Describe errors
+  by route without changing any rule based on
+  dev. No new dev queries or test.
+* On training tune only, run the identical 175k
+  comparison, once per excluded-source fit and
+  once with all practice. The same tune requests
+  are outside every fit. Measure transfer of an
+  early exit, its program and the incremental
+  correctness of taking it versus continuing.
+  Compare agreement on ordinary submissions
+  and the share of requests where both solve,
+  just one solves, or neither solves when
+  practice changes. Verify programs and work
+  and group paired intervals by source.
+* Expect less than 75% of early exits under
+  full practice to submit the same early program
+  on average with partial practice. If gains
+  change sign or vanish, require a comparison
+  on identical requests with multiple fits
+  before extrapolating small deployment gains.
+  If ordinary submissions also differ in solve
+  status on at least 3% of requests on average,
+  investigate whether the variation itself can
+  teach the learner, starting from the choice
+  of functions and their prices. This is a
+  transfer diagnostic. All models are prefit.
+  Prefix `d28wj`, 2026-12-30 Pacific.
