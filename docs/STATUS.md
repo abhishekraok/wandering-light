@@ -438,6 +438,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Time saved by repeating changes](../hypotheses/learning-from-unreliable-callers.md#dropping-the-initial-search-saves-another-61-on-all-lessons) With all lessons, skipping initial matching saved 61.04% CPU and 61.03% elapsed against short matching and one revision.
 * [One desired example at full cost](../hypotheses/learning-from-unreliable-callers.md#at-full-cost-the-clearest-benefit-is-fewer-wrong-answers) Solves reached 74.70% vs 73.70% with longer search, an uncertain gain. Wrong answers fell from 20.12% to 18.12%, CPU by 21.46% and elapsed by 8.25%.
 * [Learn functions from noisy Python tests](GUIDE.md#learn-functions-from-noisy-python-tests) by changing one choice at a time. The learner tracks branches used only during a trial too.
+* [Recover Python functions through pass or fail](../hypotheses/learning-shared-functions-from-tests.md#opaque-python-tests-can-teach-the-functions-inside-them) With 53.78% of multi-call programs wrong on their new example, repeated changes raised identification from 45.28% to 73.38% on other inputs.
 
 </details>
 
