@@ -3508,6 +3508,7 @@ for a historical replay.
 | [Update from forecast errors](../hypotheses/learning-from-errors-in-call-forecasts.md#better-prediction-of-submitted-calls-with-no-clear-gain-in-solves) | `d28vm-results.json` | `d28vmgrid.py`, `d28vmscore.py` |
 | [Shorten the history](../hypotheses/learning-from-errors-in-call-forecasts.md#short-memory-helps-on-repeats-and-loses-the-effect-after-shuffling) | `d28vn-results.json` | `d28vngrid.py`, `d28vnscore.py` |
 | [Transfer a change in forecast](../hypotheses/learning-names-from-its-own-solutions.md#keep-the-local-solver-and-transfer-a-change-in-forecast) | `d28vo-results.json` | `d28vogrid.py`, `d28voaudit.py` |
+| [Learn from a Python policy on stack](../hypotheses/learning-to-use-a-foreign-policy.md#advice-from-python-helps-short-stack-searches) | `d28vp-results.json` | `d28vpgrid.py`, `d28vpscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

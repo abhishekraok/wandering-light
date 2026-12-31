@@ -119,3 +119,61 @@ fixed within each request.
   limit. Check each price, update, previous
   answer and grade. No dev, timing or locked
   test. Prefix `d28vq`, 2026-12-30 Pacific.
+
+## Advice from Python helps short stack searches
+
+![Unaligned Python policies and controls on stack](../reports/learning-value-20261221/python-advice-for-stack-search.png)
+
+**The stack solver learned to use the advice.**
+Its only link to Python was a shared description
+of the examples and a vector of probabilities.
+At 10k with shuffled requests, solves gained
+1.19 points [0.30, 2.12] over fixed, 0.73
+[0.03, 1.45] over permuted Python solutions
+and 1.10 [0.15, 2.06] over permuting the
+feature weights. But wrong answers rose
+0.85 points [0.26, 1.45]. The gain was
+uncertain at 100k and the longer programs
+lost ground there. Keep the distinction
+between evidence of transfer and readiness
+for deployment.
+
+| Advice | Solve 10k | 4+ at 10k | Wrong 10k | Solve 100k | 4+ at 100k | Wrong 100k | Executions vs fixed at 10k |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| No advice | 60.20% | 35.96% | 14.52% | 69.80% | 51.83% | 18.36% | 100.00% |
+| Python policy | 61.40% | 38.34% | 15.37% | 70.31% | 51.33% | 19.17% | 96.45% |
+| Shuffled training solutions | 60.67% | 36.52% | 14.64% | 69.85% | 51.62% | 18.63% | 99.01% |
+| Permuted weight rows | 60.30% | 36.31% | 14.73% | 70.07% | 51.54% | 18.29% | 96.82% |
+| Direct features | 60.20% | 35.96% | 14.52% | 69.80% | 51.83% | 18.36% | 100.00% |
+
+* The two Python donors scored 61.47% and
+  61.32% at 10k. The mean 4+ gain was 2.39
+  points [0.56, 4.35]. At 100k the overall
+  change was 0.51 [−0.43, 1.53], at 4+ it
+  was −0.49 [−2.02, 1.10]. In the separate
+  source-grouped order the gains were 1.46
+  [0.36, 2.62] at 10k and 1.10 [0.37, 1.83]
+  at 100k.
+* On the fixed solver's own 10k calls, the
+  transferred prediction gained 24.95% in
+  geometric mean probability, compared with
+  5.65% for permuted training solutions,
+  11.22% for permuted rows and 3.11% for
+  direct features. All observed the same
+  frozen decisions. This uses unrounded
+  distributions. The direct control barely
+  changes the rounded prices, motivating
+  [matched confidence](#before-matching-the-concentration-of-the-advice).
+* Recovered all donor fits, prices, updates,
+  previous fixed answers and grades. Paired
+  whole blocks including all requests from
+  each source, averaging the two donors
+  first. Only excluded training sources.
+  No donor or adaptation charge, timing,
+  dev or locked test. Registration
+  `447c74be`, 2026-12-30 Pacific.
+
+In `checkpoints/learning-value-20261221/`
+see `d28vp-donors.npz`, `d28vp-frozen.json`
+and `d28vp-results.json`. Under `launch/`
+see `d28vpgrid.py` and `d28vpscore.py`.
