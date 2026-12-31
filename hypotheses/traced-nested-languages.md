@@ -182,3 +182,81 @@ the learned prices remain identical.
   and elapsed on excluded training sources
   before dev. No dev or locked test.
   Prefix `d28wb`, 2026-12-30 Pacific.
+
+## The short search accepts too many mistakes
+
+![The short search saves calls and loses answers](../reports/learning-value-20261221/small-search-before-full-search.png)
+
+**Keep one full search.** The small language
+with the frozen stopping model saved 11.97%
+of executions, losing 1.72 points [−3.37,
+−0.17] on average across teachers. Neither
+a gain nor a loss involved an empty submission.
+At 4+ it lost 2.21 [−4.51, −0.32]. The policy
+solved 75.26% with ordinary practice, against
+77.32% for one full search.
+
+| Selection between searches | Mean solve | Wrong | Gained | Lost | Executions |
+|---|---:|---:|---:|---:|---:|
+| Single 175k | 76.12% | 19.19% | — | — | — |
+| Top 32 then full by risk | 74.40% | 20.79% | 0.63% | 2.35% | −11.97% |
+| Accept every small hit | 71.53% | 23.65% | 0.80% | 5.38% | −19.44% |
+| Try small only on a miss | 76.17% | 19.01% | 0.06% | 0.00% | −1.29% |
+| Choose by risk after both | 75.49% | 19.70% | 0.46% | 1.09% | +10.70% |
+| Full vocabulary twice by risk | 75.37% | 19.82% | 0.23% | 0.97% | −13.86% |
+
+* Gained and lost are shares of all training
+  tune requests relative to a single search.
+  The primary tried the second search on 36.43%
+  of requests. A perfect selector with access
+  to grades could solve 76.92%. The prior-only
+  short search gives a higher combined ceiling
+  of 77.61%, yet solves only 74.28% with the
+  same risk rule. No method passed the screen.
+* Saved proposals before grading. Checked the
+  vocabulary choices, work and stopping rules,
+  recovered reference grades and replayed
+  selection on the same requests. Paired by
+  generating source. Execution counts omit
+  preparation and grading. No timing, dev or
+  locked test. Registration `39cb24c2`,
+  2026-12-30 Pacific.
+
+Under `checkpoints/learning-value-20261221/`,
+see `d28wb-frozen.json`, `d28wb-choices.pkl`,
+`d28wb-results.json`, `launch/d28wbgrid.py`
+and `launch/d28wbscore.py`.
+
+## Before looking for proposals that survive more work
+
+Use the frozen 10k and 165k proposals above.
+A forward answer in the full language should
+be hard to dislodge. A backward answer could
+change with the contents of the chart. Narrowing
+even the forward search could hide a cheaper
+answer depending on an omitted operation.
+
+* Split the first proposal by direct forward,
+  joined, indexed or affine, and whether it
+  was accepted by the outer risk rule. Use
+  top 32 and the full vocabulary with the
+  same budget. Check how often the exact
+  program survives and how much work the
+  accepted proposals save. Separate changes
+  from 165k to 175k. Predict at least 99%
+  agreement on direct forward in the full
+  language and a lower share with the smaller
+  menu. Treat this as an empirical bound.
+* Keep the outer risk rule, allowing an early
+  return only for a forward answer or for an
+  answer already relying solely on an early
+  backward exit. Try the union too. If the
+  early answer is declined, prefer any 165k
+  proposal, then the original. Check that the
+  control without restriction reproduces the
+  earlier grades and charges. The earlier
+  screen for further work still applies.
+  This is a follow-up after seeing performance
+  of the full policy. No new solve, timing,
+  dev or locked test. Prefix `d28wc`,
+  2026-12-30 Pacific.

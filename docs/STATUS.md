@@ -504,6 +504,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Select functions by predicted use](../hypotheses/traced-conditional-library.md#a-quarter-of-the-library-covers-most-successful-paths) The predicted top 25% covered 95.29% of visible successful call paths on training tune. Mean executions only fell 2.89%.
 * [Grow the library at fixed active capacity](../hypotheses/traced-conditional-library.md#a-fixed-small-selection-limits-the-value-of-a-larger-library) More memory lost 0.63 points with 24 calls active and gained an uncertain 0.86 with 96 active, averaged over training teachers.
 * [Choose the limit by uncertainty](../hypotheses/traced-conditional-library.md#a-fixed-limit-captures-most-of-the-benefit) Covering 90% of predicted use beat shuffled limits by 0.63 points but a fixed limit by only 0.06.
+* [Try a small language first](../hypotheses/traced-nested-languages.md#the-short-search-accepts-too-many-mistakes) Early acceptance saved 11.97% of executions but lost 1.72 solve points in the mean.
 * [Pricing the parts of a function](../hypotheses/traced-pricing-dependencies.md#the-same-credit-loses-ground-when-every-operation-is-known) Sharing predictions with the components dropped ordinary 175k tune from 77.32% to 76.29%. Use those predictions to request bindings only.
 
 </details>

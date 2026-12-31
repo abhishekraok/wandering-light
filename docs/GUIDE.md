@@ -3520,6 +3520,7 @@ for a historical replay.
 | [Select functions by predicted use](../hypotheses/traced-conditional-library.md#a-quarter-of-the-library-covers-most-successful-paths) | `d28vy-results.json` | `d28vygrid.py`, `d28vyscore.py` |
 | [Grow the library at fixed active capacity](../hypotheses/traced-conditional-library.md#a-fixed-small-selection-limits-the-value-of-a-larger-library) | `d28vz-results.json` | `d28vzgrid.py`, `d28vzscore.py` |
 | [Choose the limit by uncertainty](../hypotheses/traced-conditional-library.md#a-fixed-limit-captures-most-of-the-benefit) | `d28wa-results.json` | `d28wagrid.py`, `d28wascore.py` |
+| [Try a small language first](../hypotheses/traced-nested-languages.md#the-short-search-accepts-too-many-mistakes) | `d28wb-results.json` | `d28wbgrid.py`, `d28wbscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
