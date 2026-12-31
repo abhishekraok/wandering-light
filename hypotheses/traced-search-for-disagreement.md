@@ -295,3 +295,112 @@ of **correct than incorrect** practice submissions.
   timing vs longer search. No extra query for
   training. No tune, dev or test. Prefix `d28ul`,
   2026-12-30 Pacific.
+
+## Practice errors improve the preference but only reach a tie
+
+![Using programs that read different sets of inputs](../reports/learning-value-20261221/choosing-by-ignored-inputs.png)
+
+**Leave the first program in place.** At 128
+extra attempts the contrast between input use
+on successes and mistakes gained 0.44 points
+over studying successes alone. It tied the
+original solver [−0.39, +0.38]. At 512 the same
+rule lost 0.54 points [−1.04, −0.05]. Both
+gained 0.14 points at 4+.
+
+| Choice | 128 solve | Fix | Spoil | 512 solve | 512 wrong |
+|---|---:|---:|---:|---:|---:|
+| First | 77.20% | 0.00% | 0.00% | 77.20% | 18.27% |
+| Contrast | 77.20% | 0.39% | 0.39% | 76.67% | 18.80% |
+| Require a margin | 77.16% | 0.10% | 0.15% | 76.96% | 18.51% |
+| Successes alone | 76.77% | 0.24% | 0.68% | 75.65% | 19.82% |
+| Type alone | 76.57% | 0.29% | 0.93% | 75.50% | 19.97% |
+| Shuffle grades | 76.67% | 0.24% | 0.78% | 75.50% | 19.97% |
+| Reverse positions | 76.52% | 0.44% | 1.12% | 75.21% | 20.26% |
+| More reads | 76.77% | 0.24% | 0.68% | 75.01% | 20.46% |
+
+* Fix and spoil use 128. Only 4.09% of
+  requests offered a change of input set
+  there. Perfect choice among the different
+  sets could fix 0.88% overall, 1.31% on
+  multiple inputs, 0.13% on a single input
+  and 0.42% on 4+. At 512 the ceiling was
+  1.22% overall and 0.84% at 4+.
+* The contrast changed 1.56% at 128. At
+  the exploratory 32 it gained 0.19 points
+  [0.05, 0.40] with no 4+ change. Matching
+  first effort gained 0.15 [−0.10, +0.39].
+  Neither reaches the target. Verified the
+  logit identity and froze choices before
+  rejoining grades. Registration `ebbba2b2`.
+  See `d28ul-frozen.json`, `d28ul-results.json`,
+  `launch/variable_fit.py`, `launch/d28ulgrid.py`
+  and `launch/d28ulscore.py` in
+  `checkpoints/learning-value-20261221/`.
+  2026-12-30 Pacific.
+
+## Before learning the value of changing an answer
+
+An [earlier preference model](traced-behavioural-evidence.md#fitting-a-preference-rule-on-disagreements)
+learned from pairs with opposite grades.
+Usually a change does nothing. A solver
+might learn when a new program is more
+likely to help if it sees the many harmless
+changes as well. Also distinguish a good
+direction of change from one with frequent
+ties. This is a comparison between earlier
+and later solutions to the **same** request.
+
+* Repeat the continuation for the fixed
+  100k practice teacher, using the same
+  early verification and type probes. Keep
+  up to 16 matches within 512 extra attempts,
+  freezing before grading any alternatives.
+  Reproduce the original decisions, charges,
+  and the data in each student training
+  complement. Discard any new candidate
+  failing an independent replay of the visible
+  pairs. The shared teacher has no learned
+  weights. Exclude the scored sources throughout
+  each fit. No tuning, dev or locked test.
+* Compare each distinct option with the first.
+  Use a regularized linear score of differences
+  in base instruction counts, total and distinct
+  instructions, input reads, program size and
+  log search effort. Include the gap in search
+  price and the log additional effort, with
+  an intercept. Use no learned function names,
+  task identity, hidden pairs or guesses from
+  a model trained on the scoring requests.
+  The order of arrival can matter.
+* Fit a ridge predictor of the change in reward
+  (correctness) including zeros, and a logistic
+  model on decisions that change it. Compare
+  multiplying the latter's signed preference
+  by a separate logistic prediction of any
+  change, ridge on decisive cases alone, order
+  alone, program alone, omitting operation names,
+  and shuffling the signed improvements. Use
+  a unit of total weight per request split among
+  its comparisons. Standardize inputs with a
+  scale floor of 0.25. Use a penalty of 16 and
+  a free intercept. Check linear and logistic
+  solutions. Keep the earliest maximal score
+  including the first at zero.
+* Train and compare at matching extra attempt
+  limits of 128 and 512 on excluded sources,
+  with 32 and matching first effort up to
+  512 as diagnostics. Check opportunities
+  against the prior continuation and pair
+  outcomes by source. Report the frequency
+  of predicted improvements, actual repairs,
+  spoils, longer solves and wrong answers.
+  Expect including ties to help on 512. Take
+  any method gaining at least 0.50 points at
+  either primary limit with positive lower
+  bound, positive 4+ and at most 0.25 points
+  lost at the other to a full-cost comparison.
+  Prefer simpler models within 0.10 points.
+  Measure training and decision costs before
+  any claim of speed. Prefix `d28um`,
+  2026-12-30 Pacific.
