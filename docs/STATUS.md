@@ -485,6 +485,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Solving with confirmed guesses](../hypotheses/learning-what-to-ask-once.md#confirming-guessed-functions-improves-search-on-the-stack) rose from 70.99% to 72.82% on excluded stack requests at 100k. Attempts fell 5.96% and VM executions 7.74%.
 * [Repeat the tests with the public learner](../hypotheses/learning-what-to-ask-once.md#public-confirmation-matches-both-languages) for 100% agreement in both languages. Use `confirm=True` on the stack.
 * [Use tentative answers without teaching them](../hypotheses/learning-what-to-ask-once.md#using-tentative-guesses-helps-a-little-on-both-machines) for a 0.79-point gain in stack identification. This recovers only part of the loss on Python.
+* [Test combinations only after solo tests](../hypotheses/learning-what-to-ask-once.md#joint-tests-help-little-even-with-the-unused-calls) for a small 0.12-point gain. Early joint tests lost 2.88 points.
 * [Pricing the parts of a function](../hypotheses/traced-pricing-dependencies.md#the-same-credit-loses-ground-when-every-operation-is-known) Sharing predictions with the components dropped ordinary 175k tune from 77.32% to 76.29%. Use those predictions to request bindings only.
 
 </details>

@@ -1102,3 +1102,45 @@ could settle both ties.
   rule. Charge application counts only.
   No timing, dev or test. Prefix `d28vf`,
   2026-12-30 Pacific.
+
+## Joint tests help little even with the unused calls
+
+![Testing combinations now or later](../reports/learning-value-20261221/when-to-test-in-combination.png)
+
+**Keep testing one unknown at a time.**
+Adding joint tests as soon as the estimated
+cost looked attractive lost 2.88 points
+[−3.86, −1.97] compared with using tentative
+guesses in answers. Waiting for the solo
+tests to run out gained 0.12 points
+[0.00, 0.30]. Neither qualified for
+synthesis.
+
+| Evidence | Identified | 4+ | First half | Second half | Calls vs full |
+|---|---:|---:|---:|---:|---:|
+| Confirmed only | 79.39% | 70.91% | 75.47% | 83.48% | 5.73% |
+| Allow tentative answers | 80.18% | 71.91% | 76.06% | 84.47% | 5.73% |
+| Early joint tests | 77.30% | 68.29% | 73.37% | 81.39% | 6.31% |
+| Early with at most one free choice | 77.04% | 67.57% | 73.28% | 80.96% | 5.89% |
+| Late joint tests | 80.30% | 72.36% | 76.06% | 84.71% | 6.12% |
+
+* With early tests the share of independent
+  solutions with every call assigned moved
+  from 86.02% to 85.74%. Most of the loss
+  came from wrong assignments in covered
+  programs. Later tests increased the share
+  of names assigned at the end from 75.55%
+  to 78.28%. The extra names rarely helped
+  with these requests.
+* Recomputed joint votes and application
+  counts by enumerating settings in Python
+  with the public VM. Matched solo tests
+  and earlier trajectories. Estimates pair
+  streams after averaging masking draws.
+  Registration `80690a65`, 2026-12-30 Pacific.
+  No timing, dev or locked test.
+
+Under `checkpoints/learning-value-20261221/`
+see `d28vf-frozen.json`, `d28vf-results.json`,
+`launch/d28vfgrid.py`, `launch/d28vfcombo.cpp`
+and `launch/d28vfscore.py`.

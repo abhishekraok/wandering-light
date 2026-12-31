@@ -3474,6 +3474,7 @@ for a historical replay.
 | [Predict the total use of an interface](../hypotheses/learning-which-type-of-call.md#predicting-the-totals-qualifies-on-short-stack-search-alone) | `d28vb-results.json`, `d28vc-results.json` | `d28vbcore.py`, `d28vbgrid.py`, `d28vclearn.py`, `d28vcgrid.py` |
 | [Check the forecast on excluded sources](../hypotheses/learning-which-type-of-call.md#separate-type-forecasts-lose-on-excluded-stack-sources) | `d28vd-results.json` | `d28vdgrid.py`, `d28vdcell.sh`, `d28vdscore.py` |
 | [Repeat the tests with the public learner](../hypotheses/learning-what-to-ask-once.md#public-confirmation-matches-both-languages) | `d28ve-results.json`, `d28ve-python.json` | `d28vegrid.py`, `d28vepy.py`, `d28vetrace.py` |
+| [Test combinations only after solo tests](../hypotheses/learning-what-to-ask-once.md#joint-tests-help-little-even-with-the-unused-calls) | `d28vf-results.json` | `d28vfgrid.py`, `d28vfcombo.cpp`, `d28vfscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
