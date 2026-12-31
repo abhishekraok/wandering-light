@@ -907,6 +907,31 @@ marginal prices. `learner.nbytes` measures the numerical
 statistics held between requests. Actions outside the vocabulary
 carry no weight, e.g. input reads in the stack solver.
 
+If an existing policy can forecast calls for the same requests
+in another language, use those probabilities to measure
+[request similarity](../hypotheses/learning-by-agreement-between-forecasts.md).
+Supply the donor's positive marginal frequencies once. For each
+request quote costs from its forecast before recording which
+local actions the solver actually submitted.
+
+```python
+from experiments.search_prices import ForecastMemory
+
+memory = ForecastMemory(["left", "right"], reference=[0.2, 0.5, 0.3])
+base = [6, 6]
+first = [0.9, 0.0, 0.1]
+memory.observe(first, ["read", "left", "left"])
+cost = memory.prices([0.8, 0.1, 0.1], base)
+assert cost[0] < cost[1]
+```
+
+Use the same donor coordinates throughout the stream. No shared
+function names or grades are needed. Each local call contributes
+one forecast, including repeats. An unseen action gets neutral
+weight before normalization. Memory grows with the product of
+the two vocabulary sizes. This is an experimental option for
+fixed initial costs. Keep the trained local policy when available.
+
 For [typed function chains](../experiments/typed_prices.py),
 build the learner with `ActionMoments(solver.names)` where
 `solver = TypedSearch(basic_fns)` and `basic_fns` is from

@@ -5,6 +5,7 @@ the actions in its submitted path. A snapshot is a dictionary of arrays.
 Storage between requests is independent of the length of the stream.
 """
 
+from collections import Counter
 from dataclasses import dataclass
 from itertools import islice
 
@@ -81,6 +82,71 @@ class Candidates:
                         del self.entries[item]
 
 
+def _action_index(names):
+    names = tuple(names)
+    index = {name: i for i, name in enumerate(names)}
+    if not names or len(names) != len(index):
+        raise ValueError("expected a nonempty vocabulary of distinct actions")
+    return index
+
+
+def _distribution(weights):
+    x = np.asarray(weights, dtype=float)
+    total = x.sum()
+    if x.ndim != 1 or (x < 0).any() or not 0 < total < np.inf:
+        raise ValueError("expected a nonnegative vector with positive finite mass")
+    return x / total
+
+
+class ForecastMemory:
+    """Use similarity in a donor policy to reprice local actions online.
+
+    For forecasts p and r the similarity is sum(p * r / reference).
+    Store summed forecasts per local action, with one reference forecast
+    per column for smoothing. No mapping between vocabularies is needed.
+    """
+
+    def __init__(self, names, reference):
+        self.index = _action_index(names)
+        self.reference = _distribution(reference)
+        if (self.reference == 0).any():
+            raise ValueError("expected a strictly positive reference")
+        self.sums = np.tile(self.reference[:, None], (1, len(self.index)))
+
+    @property
+    def nbytes(self):
+        """Size of the numerical state, independent of the stream length."""
+        return self.reference.nbytes + self.sums.nbytes
+
+    def _forecast(self, forecast):
+        p = _distribution(forecast)
+        if p.shape != self.reference.shape:
+            raise ValueError("forecast and reference must have the same length")
+        return p
+
+    def observe(self, forecast, actions):
+        """Record each priced call in a submitted path, including repeats."""
+        p = self._forecast(forecast)
+        for name, count in Counter(actions).items():
+            if name in self.index:
+                self.sums[:, self.index[name]] += count * p
+
+    def prices(self, forecast, base):
+        """Multiply local probabilities by mean similarity, preserving cost scale.
+
+        Local probabilities are proportional to exp(-base / 2).
+        Round and clip in the solver after this update.
+        """
+        costs = np.asarray(base, dtype=float)
+        if costs.shape != (len(self.index),) or not np.isfinite(costs).all():
+            raise ValueError("expected one finite cost per local action")
+        p = self._forecast(forecast)
+        ratio = ((p / self.reference) @ self.sums) / self.sums.sum(axis=0)
+        native = np.exp((costs.min() - costs) / 2)
+        native /= native.sum()
+        return costs - 2 * np.log(ratio / (ratio @ native))
+
+
 class ActionMoments:
     """Predict relative action frequencies by ridge regression on past paths.
 
@@ -90,10 +156,7 @@ class ActionMoments:
     """
 
     def __init__(self, names):
-        names = tuple(names)
-        self.index = {name: i for i, name in enumerate(names)}
-        if not names or len(names) != len(self.index):
-            raise ValueError("expected a nonempty vocabulary of distinct actions")
+        self.index = _action_index(names)
         self.frequency = np.zeros(len(self.index))
         self.gram = self.cross = None
 
