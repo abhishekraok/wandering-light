@@ -126,3 +126,59 @@ be missing from that distribution.
   `d28mh.log`, `launch/d28mhcreate.py`,
   `launch/d28mhentry.py`, `launch/d28mhcell.sh`
   and `launch/d28mhgrid.py`. 2026-12-30 Pacific.
+
+## Before trying a small language first
+
+A [small selection of learned functions](traced-conditional-library.md#a-quarter-of-the-library-covers-most-successful-paths)
+usually covered the calls in a good answer.
+Can we give a small language of **all**
+operations a head start without giving up
+the programs it misses? Unlike the earlier
+shared charge, the small language gets an
+independent chart. Unlike [switching policies
+after a miss](traced-another-policy.md),
+the learned prices remain identical.
+
+* Give 10k attempts to the most likely 32
+  operations including primitives and learned
+  functions together. Input reads are always
+  allowed. Freeze the membership for follow-up
+  queries. Use the full 96-function fit to
+  quote prices throughout. Also try 16 and
+  64, a fixed 32 by marginal prior, and the
+  full language with the same split. Use
+  unrounded scores to break price ties and
+  preserve ordinary menu order within a set.
+* Primary uses the existing stopping model
+  to accept the small proposal. On a rejection
+  or miss, allow an independent 165k in the
+  full language. Prefer its returned answer,
+  retaining a rejected fit if this also misses.
+  Compare accepting the small answer whenever
+  present, taking the longer search first
+  and retrying misses only, and doing both
+  then choosing the lower predicted error.
+  Existing checks on early joins remain in
+  each search. Compare with full 175k.
+* On training tune use the ordinary and updated
+  practice policies, submitted programs only.
+  Replay choices, work, stopping decisions and
+  grades from the frozen submissions. Report
+  4+ and wrong changes, where gains and losses
+  arise and what an oracle choosing between
+  proposals could gain. Pair by source.
+  Do not score incomplete searches as misses.
+* Expect half a solve point over full with
+  the primary. Require that on the ordinary
+  teacher and in the average across all
+  teachers, no mean loss at 4+, at most 0.25
+  points more wrong and at most 5% more
+  executions. Also advance a tie or better
+  on both with the same safeguards and 10%
+  fewer executions. Require improvement over
+  the full-language split to attribute the
+  gain to narrowing. Screen alternatives the
+  same way. Confirm at matched total CPU
+  and elapsed on excluded training sources
+  before dev. No dev or locked test.
+  Prefix `d28wb`, 2026-12-30 Pacific.
