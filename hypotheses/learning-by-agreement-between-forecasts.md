@@ -722,3 +722,72 @@ a discount. Can that explain the gain?
   and at most 0.5 points more wrong for
   fresh timing. No dev or test.
   Prefix `d28ws`, 2026-12-30 Pacific.
+
+## The link to a particular solution carries information
+
+![Transfer with the connection between forecasts and solutions removed](../reports/learning-value-20261221/which-earlier-solution-matters.png)
+
+**At 90k, matching a forecast to its own
+solution gained 0.97 points [0.12, 1.89]
+over replacing similarities by their mean,
+and 1.97 [1.15, 2.79] over reassigning
+them at random.** Both contrasts passed.
+The mean preserves a shared discount or
+penalty for familiar actions. This alone
+does not explain transfer.
+
+| Stack search | Solved | 4+ | Wrong | Executions vs fixed 100k |
+|---|---:|---:|---:|---:|
+| Fixed 100k | 69.80% | 51.83% | 18.36% | — |
+| Fixed 90k | 69.46% | 50.98% | 18.36% | −6.22% |
+| Full 90k | 70.51% | 51.76% | 18.46% | −10.11% |
+| Replace by mean | 69.53% | 50.98% | 18.24% | −7.94% |
+| Permute | 68.53% | 49.86% | 18.70% | −4.64% |
+| Divide by mean | 70.00% | 51.47% | 18.92% | −7.50% |
+
+* The gain over fixed 90k was 1.05 points
+  [0.24, 1.92]. The full rule gained 0.51
+  [0.00, 1.12] against dividing by the mean.
+  At 4+ it gained 0.77 [−0.49, +2.16]
+  over replacing by the mean and 1.90
+  [0.52, 3.37] over permutation. Permutation
+  can actively hurt, so the contrast with
+  the mean is the more informative one.
+* Verified the earlier transfer choices,
+  direct sums, work and grades. Every
+  update uses the method's own history.
+  Only full transfer and fixed 100k have
+  [matched timings](#a-ready-donor-improves-the-overall-score-at-the-original-time-budget).
+  No other method qualified. Same training
+  requests. No dev or test. Registration
+  `cb6caca7`, 2026-12-30 Pacific.
+
+See `d28ws-frozen.json`, `d28ws-results.json`,
+`launch/d28wsgrid.py` and `launch/d28wsscore.py`
+under `checkpoints/learning-value-20261221/`.
+
+## Before allowing only one request per source
+
+* Keep only the first request of each
+  generating source in each shuffled stream.
+  No other requests from that source enter
+  learning or scoring. Verify source
+  disjointness across streams and report
+  any repeated visible inputs. This changes
+  the request mix and history length. It
+  tests whether repeated sources are needed
+  on these training exclusions.
+* Repeat the 90k Python transfer comparison
+  with the same donors, mean and permutation
+  controls and fixed prices at 90k and 100k.
+  Use ungraded submissions for updates.
+  Verify charges and grades independently.
+  Predict positive gains over both controls,
+  both fixed baselines and no loss on 4+
+  against fixed 90k. Require positive lower
+  bounds by stream vs the mean and fixed 100k
+  before calling the gain clear. Separate
+  this diagnostic from matched timing and
+  generalization to independent data.
+  No dev or test. Prefix `d28wt`,
+  2026-12-30 Pacific.
