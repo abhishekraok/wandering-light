@@ -641,3 +641,84 @@ See `d28wq-frozen.json`, `d28wq-results.json`,
 `launch/d28wofit.py`, `launch/d28wqcell.py`,
 `launch/d28wqgrid.py` and `launch/d28wqscore.py`
 under `checkpoints/learning-value-20261221/`.
+
+## Shared inputs explain only part of the gain
+
+![Identical and different input histories](../reports/learning-value-20261221/shared-inputs-and-forecast-agreement.png)
+
+**Remembering identical inputs alone gained
+0.19 points [−0.05, +0.51] on shuffled
+requests.** That saved 2.13% of executions
+and kept 4+ at 64.61% with 18.22% wrong
+versus 18.27%. The gain over all history
+was 0.05 [−0.42, +0.49] and over other
+inputs 0.05 [−0.39, +0.44]. Below the
+criterion for timing.
+
+| Earlier solutions available | Original | Regrouped | Shuffled | Shuffled first | Shuffled later | Shuffled 4+ |
+|---|---:|---:|---:|---:|---:|---:|
+| None | 77.20% | 77.20% | 77.20% | 78.48% | 73.25% | 64.61% |
+| All | 78.03% | 77.59% | 77.35% | 78.54% | 73.65% | 64.33% |
+| Same inputs | 77.55% | 77.55% | 77.40% | 78.48% | 74.05% | 64.61% |
+| Different inputs | 77.69% | — | 77.35% | 78.54% | 73.65% | 64.33% |
+
+* Earlier work had identical visible
+  inputs for 24.40% of requests. On the
+  original order the gain over frozen
+  was 0.34 points [0.10, 0.63] using
+  only that history and 0.49 [0.05, 0.93]
+  excluding it. Other inputs can still
+  be from related sources. The contrast
+  measures the value of the input table,
+  without establishing transfer to new tasks.
+* Reordering input groups preserved every
+  same-input submission, as required. The
+  gain with all history was 0.39 [−0.10,
+  +0.88] in this order. Reproduced every
+  original and shuffled all-history decision
+  with the public update, verified costs
+  directly and regraded. No timings, dev
+  or test. Registration `dfbdc3e7`,
+  2026-12-30 Pacific.
+
+See `d28wr-frozen.json`, `d28wr-results.json`,
+`launch/d28wrgrid.py` and `launch/d28wrscore.py`
+under `checkpoints/learning-value-20261221/`.
+
+## Before removing the association with particular earlier solutions
+
+The [fixed-budget result](#a-ready-donor-improves-the-overall-score-at-the-original-time-budget)
+leaves an alternative to transferring
+which problems are alike. If the donor
+produces high similarity to earlier requests
+in general, *any* action seen before gets
+a discount. Can that explain the gain?
+
+* Keep the Python donor forecasts, their
+  prior, and the shuffled training streams.
+  Use 90k for every method. Include fresh
+  fixed 90k, the earlier fixed 100k and
+  reproduce full transfer. Average donor
+  results before pairing by stream.
+* Permute similarities among the earlier
+  submitted solutions with priced actions
+  (seed zero, updated on each request).
+  Separately replace each similarity by
+  their mean. This is the expected multiplier
+  under permutation before normalization.
+  Finally divide all similarities by that
+  mean, preserving relative association
+  while removing the global scale. Use
+  each solver's own ungraded submissions.
+  Verify with direct sums.
+* Expect the full rule to beat both the
+  shuffled and averaged controls by at least
+  0.5 points with positive lower 95% bounds.
+  Otherwise withhold credit for matching
+  particular previous questions. A new
+  method would need at least a 0.5 point
+  gain over fixed 100k, a positive lower
+  bound, no lost 4+ solves or extra calls
+  and at most 0.5 points more wrong for
+  fresh timing. No dev or test.
+  Prefix `d28ws`, 2026-12-30 Pacific.
