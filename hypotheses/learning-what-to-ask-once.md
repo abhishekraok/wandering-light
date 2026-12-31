@@ -668,3 +668,102 @@ for `d28uv-frozen.json`, `d28uv-results.json`,
   the prior in place of demand. Separate timing
   and synthesis from this test. No dev or
   locked test. Prefix `d28ux`, 2026-12-30 Pacific.
+
+## Confirmation costs too much coverage in Python
+
+![Coverage and identification for the Python tests](../reports/learning-value-20261221/confirmation-in-python.png)
+
+**Keep the first unique match on these short
+Python streams.** Mandatory confirmation lost
+5.67 points [4.47, 6.92] on both identification
+and execution for noisy lessons at 64 applications.
+It also lost 7.80 [6.03, 9.65] on clean lessons.
+Testing the leaders first without requiring
+confirmation stayed within a point of the
+original procedure throughout.
+
+| Programs identified | Noisy 64 | Noisy 128 | Clean 64 | Clean 128 |
+|---|---:|---:|---:|---:|
+| First unique leader | 24.45% | 33.74% | 66.39% | 82.87% |
+| Test leaders first | 24.37% | 33.66% | 66.91% | 83.72% |
+| Confirm if possible | 15.52% | 23.24% | 35.22% | 62.65% |
+| Both, using the prior | 13.15% | 20.91% | 37.35% | 65.42% |
+| Both | 19.26% | 27.46% | 59.79% | 80.50% |
+| Both, always require confirmation | 18.78% | 26.82% | 58.58% | 78.73% |
+
+* On noisy lessons at 64, requiring confirmation
+  reduced coverage of whole programs from 30.24%
+  to 22.84%. Allowing an unconfirmed lead
+  on the last test got back 0.48 points of
+  identification [0.20, 0.84]. Both rules
+  used 1.38% of full learning calls. With a
+  clean teacher every covered program was
+  correct, so confirmation could only help
+  by changing which names become available.
+* At 128 on clean lessons, testing leaders
+  first alone gained 0.84 points [0.12, 1.64]
+  and used 2.96% vs 3.44% of full learning
+  work. With noise the corresponding change
+  in identification was −0.08 [−0.88, 0.72].
+  Intervals pair streams, averaging draws.
+* Exact reproduction of the original test
+  sequences, charges and choices. Independent
+  execution confirmed the votes, clipped costs
+  and final outcomes. No timing or new search.
+  Registered in `c3473a20`, 2026-12-30 Pacific.
+  See `checkpoints/learning-value-20261221/`
+  for `d28ux-frozen.json`, `d28ux-results.json`,
+  `launch/d28uxactive.py`, `launch/d28uxlearn.py`
+  and `launch/d28uxscore.py`.
+
+## Before separating a useful guess from a trusted lesson
+
+A learner can use its best guess in a new
+program and still require more evidence
+before using the guess as a premise in the
+next test. A candidate with one vote can
+fail a follow-up and make the test expensive.
+Can we learn how much to spend on checking
+these guesses from earlier tests?
+
+* Repeat the [stack streams](#concentrating-tests-on-leaders-improves-identification)
+  and the [Python comparison](#confirmation-costs-too-much-coverage-in-python).
+  Keep testing leaders first, opening the
+  whole menu on failure. Use unique guesses
+  as soon as available. Only a unique leader
+  with at least two votes can unlock another
+  test. Compare to withholding guesses
+  entirely until confirmed and to the
+  original immediate commitment.
+* A single leader can be challenged by the
+  next test. Use the observed rate p at
+  which these challenges fail, adding one
+  pass and one failure at the start of each
+  stream. Estimate its gain by p times
+  demand and its cost by length times
+  (one plus p times the number of remaining
+  alternatives). Keep the same priority
+  as before for new names and ties. This
+  estimates the chance the current guess
+  fails a test, which can differ from its
+  chance of being wrong.
+* Compare the new readout alone, estimating
+  cost alone with that readout, both
+  adjustments with p fixed at 50%, and
+  both with the observed p. Freeze before
+  looking up answers. Check all votes and
+  charges and the previous mandatory rule.
+  Pair by stream. Use the mandatory and
+  immediate rules as the strong controls
+  on stack and Python respectively. Expect
+  a point over mandatory on stack and a
+  recovery to within one point of immediate
+  for both teachers at 64 on Python. Check
+  128 on Python and 4+ on stack separately. Require a positive lower
+  bound against fixed p to favor adaptation.
+  Prefer the simpler readout if it passes
+  without the adjustment. Measure the work
+  on each stream and do not claim a search
+  or timing benefit. Training only.
+  Prefixes `d28uy` on stack and `d28uz` on
+  Python, 2026-12-30 Pacific.
