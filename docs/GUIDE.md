@@ -3190,6 +3190,7 @@ for a historical replay.
 | [Recover Python functions through pass or fail](../hypotheses/learning-shared-functions-from-tests.md#opaque-python-tests-can-teach-the-functions-inside-them) | `d28tb-results.json`, `d28tb-frozen.json` | `d28tbteach.py`, `d28tblearn.py`, `d28tbfit.py`, `d28tbscore.py` |
 | [Reinvesting after imperfect practice](../hypotheses/learning-from-unreliable-callers.md#repeated-corrections-beat-longer-search-after-reinvesting-the-savings) | `d28td-results.json`, `d28td-bills.json` | `d28tdgrid.py`, `d28tdscore.py` |
 | [Check only changes suggested by failures](../hypotheses/learning-shared-functions-from-tests.md#passing-tests-can-veto-changes-without-considering-all-proposals) | `d28te-results.json`, `d28te-frozen.json` | `d28tecore.py`, `d28telearn.py`, `d28tescore.py` |
+| [Share calls between Python tests](../hypotheses/learning-shared-functions-from-tests.md#sharing-candidate-results-pays-off-when-lessons-conflict) | `d28tf-results.json`, `d28tf-bills.json` | `d28tfgrid.py`, `d28tfentry.py`, `d28tfscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

@@ -291,3 +291,43 @@ Many lessons can share those calls as well.
   public learner unchanged if the work units
   and times disagree. Discovery streams only,
   prefix `d28tf`, 2026-12-30 Pacific.
+
+## Sharing candidate results pays off when lessons conflict
+
+![Applications saved and both clocks on the same Python tests](../reports/learning-value-20261221/sharing-candidate-results.png)
+
+**Keep the public learner simple.** Reusing a
+call across tests helps most with unreliable
+lessons, where tests change their answers and
+get reconsidered. Checking failures first
+helps most on clean lessons, where there are
+few promising changes. Combining them saved
+time on both panels but missed the 25% target
+on clean lessons.
+
+| Multi-call lessons | Shortcut | Applications saved | CPU saved | Elapsed saved |
+|---|---|---:|---:|---:|
+| Clean | Failures first | 41.93% | 16.08% | 16.01% |
+| Clean | Shared cache | 4.71% | −14.78% | −14.84% |
+| Clean | Both | 48.11% | 18.44% | 18.42% |
+| Unreliable | Failures first | 16.15% | −6.52% | −6.41% |
+| Unreliable | Shared cache | 80.43% | 24.50% | 24.46% |
+| Unreliable | Both | 82.29% | 27.32% | 27.29% |
+
+Every fit reproduced the original assignments,
+stopping pass and convergence flag. The direction
+of each timing change held on every draw. The
+reference already reuses calls within a test.
+Additional cache lookups cost more than they
+save when calls are cheap and mostly distinct.
+These measurements cover one fresh Python fit
+per cell with known signatures, from launch
+through writing the choices. They exclude
+lesson collection and deployment. Registration
+`167ea8a3`, 2026-12-30 Pacific.
+
+See `checkpoints/learning-value-20261221/` for
+`d28tf-results.json`, `d28tf-bills.json`,
+`d28tf.log`, `d28tfscore.log` and under
+`launch/` see `d28tfgrid.py`, `d28tfentry.py`
+and `d28tfscore.py`.
