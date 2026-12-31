@@ -3378,6 +3378,7 @@ for a historical replay.
 | [Replacing the memory with decision trees](../hypotheses/learning-how-to-read-search-memory.md#a-more-expensive-summary-misses-the-average-target) | `d28uj-results.json` | `d28ujlayer.py`, `d28ujfit.py`, `d28ujgrid.py`, `d28ujscore.py` |
 | [Looking just beyond the first match](../hypotheses/traced-search-for-disagreement.md#a-short-continuation-finds-useful-alternatives) | `d28uk-results.json` | `d28ukshadow.py`, `d28ukgrid.py`, `d28ukgrade.py`, `d28ukscore.py` |
 | [Judging which inputs to ignore](../hypotheses/traced-search-for-disagreement.md#practice-errors-improve-the-preference-but-only-reach-a-tie) | `d28ul-results.json` | `d28ulgrid.py`, `d28ulscore.py` |
+| [Learning the value of switching programs](../hypotheses/traced-search-for-disagreement.md#the-selector-trained-on-harmless-changes-switches-too-often) | `d28um-results.json` | `d28umcore.py`, `d28umpick.py`, `d28umscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

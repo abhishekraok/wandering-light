@@ -404,3 +404,112 @@ and later solutions to the **same** request.
   Measure training and decision costs before
   any claim of speed. Prefix `d28um`,
   2026-12-30 Pacific.
+
+## The selector trained on harmless changes switches too often
+
+![How often each selector repairs or spoils a first answer](../reports/learning-value-20261221/when-changing-an-answer-matters.png)
+
+**Keep the first answer.** At 512 additional
+attempts, predicting the change directly
+lost 2.97 points [−3.95, −2.06]. Predicting
+the probability of a change and the direction
+separately lost 0.93 [−1.56, −0.34]. No
+selector beat the first answer at either
+primary limit. At 128 the direct predictor
+had more repairs, but they came with even
+more spoils.
+
+| Practice lesson | 128 solved | 512 solved | 512 wrong | Switch | Repair | Spoil |
+|---|---:|---:|---:|---:|---:|---:|
+| Keep first | 77.20% | 77.20% | 18.27% | 0.00% | 0.00% | 0.00% |
+| Regression | 76.72% | 74.23% | 21.24% | 27.72% | 0.63% | 3.60% |
+| Direction among changes | 76.91% | 76.18% | 19.29% | 12.37% | 0.58% | 1.61% |
+| Chance and direction | 76.91% | 76.28% | 19.19% | 12.37% | 0.58% | 1.51% |
+| Regression on changes | 76.86% | 75.50% | 19.97% | 19.00% | 0.54% | 2.24% |
+| Order alone | 76.47% | 76.81% | 18.66% | 11.79% | 0.34% | 0.73% |
+| Code alone | 76.72% | 74.43% | 20.27% | 27.33% | 0.73% | 3.51% |
+| Drop instruction names | 75.99% | 74.91% | 20.56% | 21.33% | 0.39% | 2.68% |
+| Shuffle changes | 76.13% | 75.94% | 19.53% | 28.25% | 0.93% | 2.19% |
+
+* The last three columns use 512. At 4+
+  the two-stage selector lost 0.42 points
+  at 128 and 0.56 points at 512. At 512 in
+  practice, only 10.33% of alternatives changed
+  the grade when requests had equal weight.
+  Of all comparisons 4.15% helped and 6.18%
+  hurt. That balance can change with learning.
+* Verified that the same practice programs and
+  bills supplied each complement. Checked the
+  continuations and regraded all choices,
+  including exact replay of the initial
+  decisions and failed early exits. Checked
+  fit residuals, recomputed preferences from
+  coefficients, and reproduced the earlier
+  opportunity estimates. The exploratory
+  relative rule here stops at 512. No timing
+  warranted. Registration `a07650af`,
+  2026-12-30 Pacific.
+
+In `checkpoints/learning-value-20261221/` see
+`d28um-practice.json`, `d28um-practice-checked.json`,
+`d28um-frozen.json` and `d28um-results.json`.
+Under `launch/` see `d28umshadow.py`,
+`d28umgrid.py`, `d28umgrade.py`,
+`d28umcore.py`, `d28umpick.py` and
+`d28umscore.py`.
+
+## Before teaching the choice with a different search policy
+
+A learner can see many useful changes when
+another solver makes mistakes **it has already
+learned to avoid**. Check that shift before
+adding features to the judge. Hold out every
+scored source from every policy and selection
+decision, including the upstream teachers.
+
+* Keep the same scored students and 175k
+  programs. Train the judge on continuations
+  of the first match within 8192 efforts on
+  practice problems plus 128 or 512 more
+  attempts. This is before the early backward
+  check. Use only forward matches with this
+  allowance, both for training and for switching
+  answers. Keep later and other answers as they
+  are. Verify the shortened student reproduces
+  the eligible programs and costs.
+* Compare the original fixed teacher, the
+  very student to be served solving its own
+  earlier practice problems, and a student
+  trained **without** the program source it
+  must produce alternatives for. For the latter
+  train on one other fold at a time, still
+  excluding the outer assessment fold.
+  Rebuild each policy from the original
+  verified lessons, with 96 inventions where
+  possible. This last student has less training.
+* Measure the opportunity for repair or
+  regression and the probability of a good
+  revision among revisions that change the
+  grade. Keep weighting alternatives equally
+  per request and distinguish that estimate
+  from a perfect decision per task. Use the
+  same direction-only logistic model as before
+  and the two-stage and direct regressions.
+  Include a transfer of just the class odds
+  from each new teacher added to the fixed
+  teacher's logit. Train controls for switching
+  less often by requiring odds of two and four
+  on the original predictor.
+* Predict fewer repairs relative to spoils
+  as the policy improves. Expect the separately
+  trained student to predict this balance better
+  than the in-sample one. Advance on a 0.50
+  point gain over keeping the first answer with
+  positive lower bound by source, positive 4+
+  at either primary limit and no more than
+  0.25 lost at the other. Check the simpler
+  threshold before crediting the new teacher.
+  Freeze before grade comparisons. Charge
+  for teacher search and verification before
+  any dev comparison. No tune or locked test.
+  Prefix `d28un`, 2026-12-30 Pacific.
