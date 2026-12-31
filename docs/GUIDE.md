@@ -3523,6 +3523,7 @@ for a historical replay.
 | [Try a small language first](../hypotheses/traced-nested-languages.md#the-short-search-accepts-too-many-mistakes) | `d28wb-results.json` | `d28wbgrid.py`, `d28wbscore.py` |
 | [Check which answers survive longer search](../hypotheses/traced-nested-languages.md#stable-early-answers-leave-little-work-to-save) | `d28wc-results.json` | `d28wcgrid.py` |
 | [Estimate the value of early specialists](../hypotheses/traced-finding-an-output-transformation.md#early-decomposition-has-more-promise-than-an-early-formula) | `d28wd-results.json` | `d28wdgrid.py` |
+| [Ask a specialist without restarting](../hypotheses/traced-finding-an-output-transformation.md#pausing-for-a-subquestion-recovers-some-answers) | `d28we-results.json` | `d28welib.py`, `d28weentry.py`, `d28wegrid.py`, `d28wescore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

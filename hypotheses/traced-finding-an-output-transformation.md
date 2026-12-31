@@ -1314,3 +1314,93 @@ diagnostic and sees a different chart.
   deployment clocks improve before paying
   for the full job. No dev or locked test.
   Prefix `d28we`, 2026-12-30 Pacific.
+
+## Pausing for a subquestion recovers some answers
+
+![Live deployment of an early specialist](../reports/learning-value-20261221/asking-a-specialist-without-restarting.png)
+
+**The live combined check saved time but lost
+solves.** It saved 4.77% CPU and 6.03% elapsed
+with −0.05 points [−0.39, +0.29] overall and
+−0.42 at length 4+. Asking only the inferred
+question at 1k produced +0.24 points [+0.05,
++0.48] with no lost solves. Its unrounded
+gain of 0.244 missed the 0.25 threshold for
+repetition at higher cost. No variant passed.
+
+| Check | Solved | 4+ | Wrong | Executions | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| Public | 77.20% | 64.61% | 18.27% | — | — | — |
+| Prototype disabled | 77.20% | 64.61% | 18.27% | 0.00% | +1.17% | −0.65% |
+| Inferred 1k | 77.45% | 65.03% | 18.02% | −3.06% | +1.92% | −0.04% |
+| Inferred with full reserve | 77.25% | 64.61% | 18.22% | −4.61% | −0.11% | −2.50% |
+| Formula | 76.96% | 64.04% | 18.51% | −9.37% | −4.11% | −5.41% |
+| Inferred 1k then formula | 77.16% | 64.19% | 18.31% | −11.47% | −4.77% | −6.03% |
+
+* The 1k subquestion returned an early
+  answer on 1.17% of requests. On that slice
+  it solved 87.50% versus 66.67% for public.
+  The formula alone returned on 3.02%, solving
+  only 37.10% there versus 45.16%. The new
+  checkpoint sees a different set of questions
+  from the diagnostic. This suggests different
+  stopping criteria for the specialists.
+* The disabled prototype reproduced all
+  ordinary programs and work. Verified that
+  probes and retries together fit the original
+  175k budget. Checked original early decisions
+  and regraded. Intervals pair sources. The
+  deployment cost sums fresh-process runs with
+  warm builds across training exclusions and
+  includes startup and grading. Single timings
+  are noisy. No dev or locked test. Registration
+  `376799eb`, 2026-12-30 Pacific.
+
+Under `checkpoints/learning-value-20261221/`,
+see `d28we-frozen.json`, `d28we-results.json`.
+In `launch/` see `d28welib.py`, `d28we-pause.cpp`,
+`d28weentry.py`, `d28wecell.sh`, `d28wegrid.py`
+and `d28wescore.py`.
+
+## Before deciding whether to trust the formula
+
+The costs and success rates of these specialist
+answers differ. Can a rule learned to stop on
+one kind of answer predict whether a different
+specialist deserves to stop search?
+
+* Keep the early 1k subquestion on eligible
+  requests. On its failure, or where the question
+  is unavailable, try the same formula. Primary
+  accepts it only when the [stopping predictor](traced-pricing-answers.md#the-short-job-improves-from-6583-to-6783-on-reused-dev)
+  would accept its expanded program. It was
+  trained on backward answers. No new fit or
+  threshold. Keep the full ordinary continuation
+  after rejection, including the final formula.
+* Compare taking only single-column proposals
+  as in the replay, their intersection and union
+  with the risk check. Also use a simple
+  description length control. Accept if the price
+  in twice natural log units is no greater than
+  encoding the distinct shown output strings as
+  UTF-8 literals at eight bits per byte. This
+  proxy ignores order and repeats. Compare to
+  the unchanged public search. Verify choices
+  against the preceding all-or-none runs,
+  contributions to the attempt cap and grades.
+* Apply the same live scheduling and exclusions.
+  Predict a gain of 0.2 points over accepting
+  everything, without losing solves relative to
+  public, at least 3% CPU saved and no increase
+  in elapsed. Require no loss overall or at 4+
+  versus public, at most 0.1 points more wrong,
+  and either 3% saved on both clocks or a gain
+  of 0.25 points with both clocks within 2%.
+  For evidence of transfer require the learned
+  rule to improve solves over the unconditional
+  rule and match or beat the simple single-column
+  rule in solves. Test alternatives under the
+  same cost and solve screen, repeating a winner
+  in rotated order. This is exploration on
+  reused training exclusions. No dev or locked
+  test. Prefix `d28wf`, 2026-12-30 Pacific.
