@@ -130,3 +130,55 @@ and later teaches a frozen policy?
   Only compare to the ordinary procedure for
   adoption. No dev or test. Prefix
   `d28vu`, 2026-12-30 Pacific.
+
+## Small corrections help short stack search but increase wrong answers
+
+![A direct memory update versus simple controls](../reports/learning-value-20261221/a-correction-after-each-program.png)
+
+**The half step gets close.** It gained 1.22
+points [0.05, 2.44] over fixed at 10k, 0.93
+[0.05, 1.80] over counts and 3.09 [0.40, 5.63]
+over fixed on longer problems. Executions fell
+8.88%. But wrong answers rose 0.68 points
+[−0.36, 1.64]. At 100k it gained just 0.15
+[−0.81, 1.31], with a small loss on longer
+problems. It trailed counting in Python.
+
+| Update | 10k | Wrong 10k | 100k | 4+ at 100k | Executions vs fixed at 100k | Python |
+|---|---:|---:|---:|---:|---:|---:|
+| Fixed | 60.20% | 14.52% | 69.80% | 51.83% | 100.00% | 33.56% |
+| Count | 60.50% | 14.81% | 69.26% | 51.26% | 95.59% | 35.85% |
+| Correct the forecast | 61.32% | 15.83% | 69.95% | 51.69% | 98.30% | 35.64% |
+| Subtract counts prediction | 61.23% | 15.88% | 69.07% | 51.26% | 103.82% | 35.96% |
+| Add uses only | 60.79% | 15.78% | 69.07% | 51.26% | 103.01% | 35.90% |
+| Correct a fixed prior | 60.89% | 15.54% | 69.85% | 52.11% | 101.65% | 35.43% |
+| Half step | 61.42% | 15.20% | 69.95% | 51.69% | 95.69% | 35.59% |
+| Double step | 61.18% | 15.93% | 69.70% | 51.69% | 99.31% | 35.74% |
+| Scramble each request | 60.30% | 14.81% | 69.70% | 51.40% | 96.23% | 35.96% |
+
+* The full step gained 1.12 points [−0.09, 2.29]
+  over fixed at 10k. It learned gradually.
+  The first half gained 0.78 points and the
+  second 1.46. At 100k, correcting the full
+  prediction beat subtracting counts alone
+  by 0.88 [0.34, 1.48] and simple addition
+  by 0.88 [0.21, 1.61]. In Python, it changed
+  solves by −0.21 [−0.65, 0.26] over counts.
+* On independent decisions from fixed search,
+  the full step increased geometric mean
+  probability by 42.95% at 10k, 46.24%
+  at 100k and 17.76% in Python. Counts gave
+  17.98%, 17.76% and 8.37% respectively.
+  Replay checked the matrix update through
+  a sum of past errors weighted by inner
+  products. Fixed and count submissions and
+  costs matched. Regraded after freezing.
+* Intervals pair whole shuffled streams.
+  Python allowed 256 applications. No charge
+  for fitting, timing claim, tune, dev or test.
+  Registration `4757344a`, 2026-12-30 Pacific.
+
+In `checkpoints/learning-value-20261221/` see
+`d28vt-frozen.json` and `d28vt-results.json`.
+Under `launch/` see `d28vtgrid.py` and
+`d28vtscore.py`.
