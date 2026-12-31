@@ -497,6 +497,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Reverse the transfer](../hypotheses/learning-to-use-a-foreign-policy.md#counting-local-python-calls-beats-advice-from-the-stack) on Python. Stack advice gained 1.38 points over equal prices and lost 0.90 points to local counts.
 * [Remove the donor](../hypotheses/learning-from-search-with-random-features.md#random-features-alone-do-not-reliably-improve-on-counts) and use a random map. Independent 100k calls became 41.76% more predictable with counts and context, but solves gained 0.08 points.
 * [Correct a prediction after each submission](../hypotheses/learning-to-correct-action-memory.md#small-corrections-help-short-stack-search-but-increase-wrong-answers) with a matrix update. A small step gained 1.22 points at 10k and saved 8.88% of executions but increased wrong answers by 0.68 points.
+* [Use verified calls during practice](../hypotheses/learning-to-correct-action-memory.md#more-verified-practice-successes-fail-to-improve-the-student) to gain 0.58 points on practice but lose 1.72 points on training tune. Keep ordinary practice.
 * [Pricing the parts of a function](../hypotheses/traced-pricing-dependencies.md#the-same-credit-loses-ground-when-every-operation-is-known) Sharing predictions with the components dropped ordinary 175k tune from 77.32% to 76.29%. Use those predictions to request bindings only.
 
 </details>

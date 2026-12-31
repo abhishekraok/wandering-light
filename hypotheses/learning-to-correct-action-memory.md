@@ -182,3 +182,51 @@ In `checkpoints/learning-value-20261221/` see
 `d28vt-frozen.json` and `d28vt-results.json`.
 Under `launch/` see `d28vtgrid.py` and
 `d28vtscore.py`.
+
+## More verified practice successes fail to improve the student
+
+![Practice and transfer on the same training split](../reports/learning-value-20261221/improving-the-teacher-versus-the-student.png)
+
+**Keep ordinary practice.** The verified
+updates gained 0.68 points [0.00, 1.32] in
+practice over updating on all submissions
+and 0.58 [−0.19, 1.41] over ordinary.
+The student's tune score changed by
+−1.72 points [−3.81, 0.00]. No variant
+cleared the comparison.
+
+| Teacher | Practice | Practice 4+ | Tune | Tune 4+ | Wrong on tune | CPU vs ordinary | Elapsed vs ordinary |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Ordinary | 70.04% | 52.11% | 77.32% | 69.03% | 17.87% | 100.00% | 100.00% |
+| Same teachers in blocks | 70.04% | 52.11% | 77.32% | 69.03% | 17.87% | 96.98% | 104.51% |
+| Count verified calls | 70.38% | 52.25% | 76.98% | 69.03% | 18.56% | 96.47% | 103.97% |
+| Update on verified answers | 70.63% | 52.39% | 75.60% | 66.37% | 19.59% | 98.19% | 104.64% |
+| Update on every answer | 69.95% | 51.54% | 75.60% | 67.26% | 20.27% | 97.96% | 106.16% |
+| Reverse on wrong answers | 70.24% | 51.69% | 75.26% | 66.37% | 19.93% | 99.03% | 106.08% |
+| Also reverse on early rejections | 70.38% | 51.69% | 75.95% | 68.14% | 18.90% | 99.80% | 106.29% |
+
+* At 175k, the student trained with verified
+  updates kept the same final program or
+  joint abstention on 80.76% of requests.
+  Check [what changed in the lessons and
+  final fit](learning-what-makes-a-good-teacher.md).
+  Training still used only correct solutions
+  for the final fit in every case.
+* Recovered all updates, verified early
+  proposals, vocabularies, prices, stopping
+  coefficients, decisions and grades. Both
+  ordinary schedules matched the earlier
+  public teacher and each other on the tune
+  programs. Time includes the full 100k
+  practice, fitting and tune job with a
+  warm build. One order. Intervals pair
+  blocks in practice and disjoint sources
+  on tune. No dev or test. Registration
+  `b8d200e0`, 2026-12-30 Pacific.
+
+In `checkpoints/learning-value-20261221/` see
+`d28vu-plan.json`, `d28vu-frozen.json`,
+`d28vu-results.json`, `audit-d28vu-train.json`
+and `audit-d28vu-tune.json`. Under `launch/`
+see `d28vuteach.py`, `d28vucell.sh`,
+`d28vugrid.py` and `d28vuscore.py`.
