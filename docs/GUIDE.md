@@ -3571,6 +3571,7 @@ for a historical replay.
 | [Transfer by forecast agreement](../hypotheses/learning-by-agreement-between-forecasts.md#similar-python-forecasts-improve-stack-search) | `d28wlr-results.json`, `d28wn-results.json` | `d28wlrgrid.py`, `d28wlrscore.py`, `d28wngrid.py`, `d28wnscore.py` |
 | [Paying for forecast agreement](../hypotheses/learning-by-agreement-between-forecasts.md#the-transfer-advantage-narrows-when-fixed-search-gets-the-time-back) | `d28wo-frozen.json`, `d28wo-results.json` | `d28wofit.py`, `d28wocell.py`, `d28wogrid.py`, `d28woscore.py` |
 | [Learning from nearby requests](../hypotheses/learning-by-agreement-between-forecasts.md#the-trained-solver-benefits-mainly-on-nearby-related-requests) | `d28wp-frozen.json`, `d28wp-results.json` | `d28wpgrid.py`, `d28wpscore.py` |
+| [A ready donor under a fixed budget](../hypotheses/learning-by-agreement-between-forecasts.md#a-ready-donor-improves-the-overall-score-at-the-original-time-budget) | `d28wq-frozen.json`, `d28wq-results.json` | `d28wofit.py`, `d28wqcell.py`, `d28wqgrid.py`, `d28wqscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

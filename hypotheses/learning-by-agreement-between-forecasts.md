@@ -587,3 +587,57 @@ available to a request.
   direct sums. Separate first and later
   visits by inputs. No dev or test. Prefix
   `d28wr`, 2026-12-30 Pacific.
+
+## A ready donor improves the overall score at the original time budget
+
+![Transfer under a fixed time budget](../reports/learning-value-20261221/forecast-transfer-under-a-fixed-budget.png)
+
+**Starting from fixed stack costs, a ready
+Python policy gained 0.71 points [0.05,
+1.45] with 6.29% less CPU and 3.80% less
+elapsed.** The improvement is on the training
+exclusions used to discover the method.
+It missed the criterion on longer tasks,
+−0.07 points [−1.17, +1.15]. Overall wrong
+answers rose 0.10 points [−0.35, +0.53].
+Keep [ForecastMemory](../experiments/search_prices.py)
+available for experiments. No change to
+the trained solver or dev result.
+
+| Limit | Solved | 4+ | Wrong | Ready CPU | Ready elapsed | Refit CPU | Refit elapsed |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Fixed 100k | 69.80% | 51.83% | 18.36% | — | — | — | — |
+| Transfer 100k | 70.82% | 52.46% | 18.41% | −1.15% | +0.77% | −0.36% | +5.65% |
+| Transfer 90k | 70.51% | 51.76% | 18.46% | −6.29% | −3.80% | −5.50% | +1.09% |
+| Transfer 80k | 70.09% | 51.12% | 18.51% | −12.10% | −9.26% | −11.31% | −4.37% |
+
+* Warm builds and fresh processes. At
+  90k with the donor ready, CPU fell
+  4.47% to 6.29% across rotations.
+  Elapsed fell 0.89% to 5.58%. Executions
+  fell 10.11%. The donors individually
+  gained 0.58 [−0.14, +1.36] and 0.83
+  [0.05, 1.71] points. The primary estimate
+  averages their outcomes before pairing
+  by stream. Running either donor once
+  costs the reported average in expectation.
+* With fitting from a log, 90k missed
+  median elapsed even though it fit in
+  one order. At 80k the gain was 0.29
+  [−0.44, +1.13] with 0.70 points fewer
+  longer solves. CPU fell 7.54% to 11.31%
+  and elapsed 1.50% to 6.15% by rotation.
+  Neither comparison pays for the
+  [source search](#the-transfer-advantage-narrows-when-fixed-search-gets-the-time-back).
+* The public code in `3c4fbba1` reproduced
+  all 100k prices, programs, work and grades.
+  Verified every price from direct sums,
+  every grade by replay and both budget
+  choices from the clocks. Decisions were
+  identical across rotations. No dev or test.
+  Registration `3068093d`, 2026-12-30 Pacific.
+
+See `d28wq-frozen.json`, `d28wq-results.json`,
+`launch/d28wofit.py`, `launch/d28wqcell.py`,
+`launch/d28wqgrid.py` and `launch/d28wqscore.py`
+under `checkpoints/learning-value-20261221/`.
