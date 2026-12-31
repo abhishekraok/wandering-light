@@ -3444,6 +3444,7 @@ for a historical replay.
 | [Compiling callers too](../hypotheses/traced-specializing-execution.md#compiling-callers-narrowly-misses-on-elapsed-time) | `d28uu-build.json`, `d28uu-frozen.json`, `d28uu-results.json` | `d28uubuild.py`, `d28uugrid.py`, `d28uuscore.py` |
 | [Recheck leading implementations](../hypotheses/learning-what-to-ask-once.md#concentrating-tests-on-leaders-improves-identification) | `d28uv-frozen.json`, `d28uv-results.json` | `d28uvgrid.py`, `d28uvone.cpp`, `d28uvscore.py` |
 | [Checking Python guesses twice](../hypotheses/learning-what-to-ask-once.md#confirmation-costs-too-much-coverage-in-python) | `d28ux-frozen.json`, `d28ux-results.json` | `d28uxactive.py`, `d28uxlearn.py`, `d28uxscore.py` |
+| [Solving with confirmed guesses](../hypotheses/learning-what-to-ask-once.md#confirming-guessed-functions-improves-search-on-the-stack) | `d28uw-frozen.json`, `d28uw-results.json` | `d28uwasks.py`, `d28uwgrid.py`, `d28uwscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

@@ -767,3 +767,119 @@ these guesses from earlier tests?
   or timing benefit. Training only.
   Prefixes `d28uy` on stack and `d28uz` on
   Python, 2026-12-30 Pacific.
+
+## Confirming guessed functions improves search on the stack
+
+![The effect of retesting on program synthesis](../reports/learning-value-20261221/solving-with-confirmed-names.png)
+
+**For noisy stack tests, check the leaders
+first and always require confirmation.** At
+100k on excluded training sources, this gained
+1.83 points [1.22, 2.48] over committing the
+first unique lead. Attempts fell 5.96%, VM
+executions fell 7.74% and identification
+work fell 32.97%. Full identification in
+advance was still better by 1.96 points
+[1.32, 2.64]. These are separate budgets for
+learning and search. The public solver with
+ordinary verified practice remains preferable
+where available.
+
+| Rule | 10k | 100k | 100k at 4+ | Wrong at 100k |
+|---|---:|---:|---:|---:|
+| Fixed | 60.20% | 69.80% | 51.83% | 18.36% |
+| First unique leader | 64.26% | 70.99% | 54.68% | 20.54% |
+| Test leaders first | 64.43% | 71.25% | 55.48% | 20.38% |
+| Confirm if possible | 64.93% | 71.57% | 54.96% | 19.56% |
+| Both with the practice prior | 64.05% | 70.95% | 55.06% | 20.15% |
+| Both | 65.51% | 72.17% | 56.51% | 19.61% |
+| Both, always require confirmation | 66.24% | 72.82% | 57.40% | 19.13% |
+| Full identification in advance | 69.05% | 74.78% | 60.07% | 18.05% |
+| Verified, named practice | 70.87% | 75.74% | 61.52% | 17.29% |
+
+* At 100k the mandatory rule gained 2.72
+  points [1.61, 3.93] at 4+, 2.03 [1.13, 3.00]
+  in the first half and 1.63 [0.88, 2.45]
+  in the second over the first lead. At
+  10k the gain was 1.98 [1.29, 2.72].
+* At 100k with confirmation when possible,
+  removing the focus on leaders lost 0.60
+  [0.16, 1.05], removing confirmation lost
+  0.93 [0.49, 1.39] and ignoring the request
+  lost 1.22 [0.65, 1.85]. Requiring a second
+  vote even when no other test was available
+  gained 0.65 [0.29, 1.05]. It used 5.73% of
+  full identification work per stream, with
+  10.15% more attempts and 13.41% more VM
+  executions than the full learner.
+* Checked the eligibility, test bills,
+  template availability and independent
+  grades. Reproduced the previous controls.
+  Paired by whole stream after averaging
+  masking draws. No timing, dev or locked
+  test. Registration `c3473a20`, 2026-12-30
+  Pacific. See `checkpoints/learning-value-20261221/`
+  for `d28uw-answers.json`, `d28uw-frozen.json`,
+  `d28uw-merged-frozen.json`, `d28uw-results.json`,
+  `launch/d28uwasks.py`, `launch/d28uwgrid.py`
+  and `launch/d28uwscore.py`.
+
+## Before measuring search and learning in the same units on Python
+
+It can be better to run the search a little
+longer than to learn the real names of the
+functions. Here both learning and search can
+pay for applications of ordinary Python calls.
+
+* Take **all** questions of the second typed
+  discovery workload, including those where
+  the old search had no solution. Keep the
+  earlier exclusions by input root. Shuffle
+  within folds with seed 4526 and use consecutive
+  streams of capacity eight. As in the
+  [identification comparison](#learning-on-demand-transfers-to-python-functions),
+  use anonymous programs obtained by
+  first-workload searches on the other roots.
+  Use noisy tests primarily. Repeat with clean
+  demonstrations. Retain the frozen anonymous
+  logistic policy, type hints, known operations
+  and the original first-lead learner.
+* Bind each named price to its implementation.
+  Sum probabilities of aliases. Spread the
+  mass of each unassigned name uniformly over
+  unused implementations with its signature,
+  falling back to all compatible implementations
+  if those are exhausted. Distribute mass without
+  a hint among unused operations or all if
+  necessary. Round twice the negative log to
+  [3, 24]. Use the public forward search with
+  the type bound and conflict pruning in every
+  arm. Count every attempted function on a
+  typed list including errors as one application,
+  even for a single coordinate. Independently
+  execute submissions.
+* At 256 applications per request, compare
+  64 reserved for learning and 192 for search
+  to all 256 spent on search with no paid
+  identification. Carry unused learning
+  allowance between requests, never borrowing
+  ahead. Try demand per cost, type demand
+  per cost, practice prior per cost and testing
+  leaders first. Compare at both search limits
+  to free singleton assignments only, the
+  fixed equal price search and the full
+  iterative learner as an expensive reference.
+  Report actual application use as well as caps.
+  No time claim. The common archive, policy fit
+  and independent evaluation are outside this
+  budget.
+* Pair by stream over averaged observation
+  draws. Expect at least a point more solves
+  from demand per cost over the prior per
+  cost and a positive paired lower bound
+  over the best free assignment control
+  at the larger limit. Check 4+ and both
+  halves. Report any gain on clean problems
+  separately. Keep the named recommendation
+  unchanged. No dev or locked test.
+  Prefix `d28va`, 2026-12-30 Pacific.
