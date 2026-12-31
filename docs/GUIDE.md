@@ -3574,6 +3574,7 @@ for a historical replay.
 | [A ready donor under a fixed budget](../hypotheses/learning-by-agreement-between-forecasts.md#a-ready-donor-improves-the-overall-score-at-the-original-time-budget) | `d28wq-frozen.json`, `d28wq-results.json` | `d28wofit.py`, `d28wqcell.py`, `d28wqgrid.py`, `d28wqscore.py` |
 | [Restricting memory to identical inputs](../hypotheses/learning-by-agreement-between-forecasts.md#shared-inputs-explain-only-part-of-the-gain) | `d28wr-frozen.json`, `d28wr-results.json` | `d28wrgrid.py`, `d28wrscore.py` |
 | [Matching forecasts to particular solutions](../hypotheses/learning-by-agreement-between-forecasts.md#the-link-to-a-particular-solution-carries-information) | `d28ws-frozen.json`, `d28ws-results.json` | `d28wsgrid.py`, `d28wsscore.py` |
+| [Transfer without repeated sources](../hypotheses/learning-by-agreement-between-forecasts.md#removing-repeated-sources-preserves-the-estimate-with-wider-uncertainty) | `d28wt-frozen.json`, `d28wt-results.json` | `d28wtgrid.py`, `d28wtscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

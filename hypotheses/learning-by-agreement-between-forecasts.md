@@ -791,3 +791,81 @@ under `checkpoints/learning-value-20261221/`.
   generalization to independent data.
   No dev or test. Prefix `d28wt`,
   2026-12-30 Pacific.
+
+## Removing repeated sources preserves the estimate with wider uncertainty
+
+![One request from each generating source](../reports/learning-value-20261221/forecast-agreement-on-distinct-sources.png)
+
+**On streams with no repeated source,
+90k transfer gained 1.15 points [0.10,
+2.21] over fixed 90k and 0.68 [−0.16,
++1.61] over fixed 100k.** The original
+estimate against 100k was 0.71 points.
+The diagnostic misses its required lower
+bounds. It supports testing on independent
+requests.
+
+| Method | Solved | 4+ | Wrong | Executions vs fixed 100k |
+|---|---:|---:|---:|---:|
+| Fixed 100k | 69.84% | 50.10% | 17.12% | — |
+| Fixed 90k | 69.36% | 48.89% | 17.26% | −6.34% |
+| Full 90k | 70.52% | 50.10% | 17.09% | −9.18% |
+| Mean 90k | 69.43% | 49.09% | 17.19% | −7.57% |
+| Permute 90k | 68.51% | 48.59% | 17.32% | −4.06% |
+
+* Transfer gained 1.09 points [0.00,
+  2.13] over the mean and 2.00 [1.01,
+  2.88] over permutation. At 4+ it
+  gained 1.21 [−0.24, +2.77] over
+  fixed 90k and tied fixed 100k.
+* Sources never repeat. Earlier identical
+  inputs occurred for 0.00% within a
+  stream, 0.27% pooling streams. The
+  learner resets between streams.
+  Rebuilt the selection and prices,
+  replayed the programs, checked fixed
+  90k against the full workload and
+  regraded the fixed 100k reference.
+  Paired by stream. No new timings,
+  dev or test. Registration `0ba7927d`,
+  2026-12-30 Pacific.
+
+See `d28wt-frozen.json`, `d28wt-results.json`,
+`launch/d28wtgrid.py` and `launch/d28wtscore.py`
+under `checkpoints/learning-value-20261221/`.
+
+## Before replacing the donor with signed features
+
+Could a solver learn from search just
+by storing the features of the questions
+each action helped solve? Keep the
+same mean-agreement update. Replace
+the Python forecast by a distribution
+over **feature and sign**.
+
+* Use the full 90k shuffled streams.
+  Center each coordinate of the shared
+  relation features using previous
+  requests and divide by its running
+  standard deviation floored at 0.25.
+  Put the positive and negative parts
+  in separate coordinates and normalize
+  by total absolute value. The reference
+  and the no-information prediction are
+  uniform. Start with zero residuals.
+  Each forecast stays fixed once made.
+* Compare using the raw features directly,
+  omitting the scale division, permuting
+  the history at each step and averaging
+  the similarities. Use the earlier
+  fixed 90k, 100k and full 90k Python
+  forecasts as references.
+* Expect a gain over the mean and
+  permuted controls but a loss against
+  full Python transfer. Require at
+  least 0.5 points over fixed 100k
+  with a positive lower bound by
+  stream, no loss at 4+, at most
+  0.5 more points wrong and no extra
+  executions for timing. No dev or test.
+  Prefix `d28wu`, 2026-12-30 Pacific.
