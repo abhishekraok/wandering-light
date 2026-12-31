@@ -3334,6 +3334,7 @@ for a historical replay.
 | [Paying for a frozen policy](../hypotheses/learning-a-plan-before-its-functions.md#the-frozen-policy-beats-longer-search-on-the-full-bill) | `d28tv-bills.json`, `d28tv-results.json` | `d28tvgrid.py`, `d28tvscore.py` |
 | [Three bits per weight](../hypotheses/learning-a-plan-before-its-functions.md#three-bits-per-weight-save-a-third-of-the-compressed-archive) | `d28tw-plans.json`, `d28tw-ledgers.json`, `d28tw-results.json` | `d28twpack.py`, `d28twwhere.py`, `d28twgrid.py`, `d28twscore.py` |
 | [Public symbolic planner](../hypotheses/learning-a-plan-before-its-functions.md#the-public-planner-reproduces-both-complete-and-partial-assignments) | `d28ty-policies.json`, `d28ty-results.json` | `d28tyfit.py`, `d28tycheck.py` |
+| [Which functions to ask about](../hypotheses/learning-a-plan-before-its-functions.md#a-plan-can-tell-the-learner-which-names-to-ask-about) | `d28tx-questions.json`, `d28tx-answers.json`, `d28tx-results.json` | `d28txask.py`, `d28txanswer.py`, `d28txfix.py`, `d28txscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

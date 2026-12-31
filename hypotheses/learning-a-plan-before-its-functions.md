@@ -548,3 +548,73 @@ See `checkpoints/learning-value-20261221/`
 for `d28ty-policies.json`, `d28ty-results.json`,
 `d28tyfit.log` and `d28tycheck.log`. Under
 `launch/` see `d28tyfit.py` and `d28tycheck.py`.
+
+## A plan can tell the learner which names to ask about
+
+![Request-specific choices and controls at two levels of access](../reports/learning-value-20261221/choosing-which-meanings-to-request.png)
+
+**Ask about the operations expected to be
+useful either directly or inside a learned
+function.** At a 12.5% allowance, the planner
+asked about 12.53% of the names after rounding.
+It solved **72.58%** at 100k vs 69.41% with
+a fixed list. This gained 3.17 points [2.01,
+4.31] and used 14.69% fewer attempts. On
+longer tasks it gained 2.67 [0.64, 4.78].
+Wrong answers were 18.96% vs 18.90%.
+
+* Choosing only by predicted direct calls
+  gave 70.68%. Accounting for learned
+  functions gained 1.90 points [1.13, 2.68]
+  and more than doubled the share that could
+  be compiled from 18.64% to 37.04%. The
+  prior made 59.03% available. Compiling
+  the right functions mattered more than
+  compiling many.
+* A different request's priorities gave
+  68.06%, a gap of 4.51 points [3.50, 5.55].
+  Random names gave 64.54% and no answers
+  gave 64.34%. With no answers the policy
+  charges all ordinary operations equally.
+  The ordinary fixed prices reached 69.80%.
+  All replies gave 74.78%. The learner kept
+  55.70% of that gain over fixed prices.
+* At the 25% allowance, 74.14% solved kept
+  86.97% of the gain. This cost 4.56% more
+  attempts than asking for everything. At
+  10k the smaller and larger allowances
+  reached 66.28% and 68.19% vs 61.15% and
+  64.54% with the prior. The smaller one
+  still cost 11.48% more attempts than
+  full communication at 100k.
+* **The restriction resets on each request.**
+  The union of the smaller sets reached
+  64.21% of names, and the larger sets
+  reached 83.70%. The sender already learned
+  every assignment. This result concerns
+  access to those guesses. Training them,
+  caching replies and time to compile the
+  smaller libraries are separate questions.
+* Froze queries before opening replies.
+  The initial run failed before producing
+  a fold. With zero replies, NumPy returned
+  an integer array for the empty weighted
+  count, losing fractional probabilities.
+  Retried from the identical frozen requests
+  and replies with floating point counts.
+  Verified queries, assignments, templates,
+  parity with unrestricted search and
+  regraded all submissions. Paired 95%
+  intervals by excluded training source
+  after averaging observation draws.
+  Registered in `8e73c997`, 2026-12-30
+  Pacific. No dev or test.
+
+See `checkpoints/learning-value-20261221/`
+for `d28tx-questions.json`, `d28tx-answers.json`,
+`d28tx-frozen.json`, `d28tx-results.json`,
+`d28tx.log`, `d28txfix.log` and
+`d28txscore.log`. Under `launch/` see
+`d28txask.py`, `d28txanswer.py`,
+`d28txgrid.py`, `d28txfix.py` and
+`d28txscore.py`.
