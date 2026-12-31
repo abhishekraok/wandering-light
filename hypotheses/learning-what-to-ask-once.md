@@ -509,3 +509,52 @@ Code `8d328287`, registration `e314ad04`,
 2026-12-30 Pacific. Evidence in
 `checkpoints/learning-value-20261221/` under
 `d28ut-results.json` and `launch/d28utrun.py`.
+
+## Before concentrating new tests on the leaders
+
+A first unique match is unreliable. Only
+64.78% of programs were identified even
+though 81.30% had every name filled in
+[on the stack](#demand-per-cost-learns-useful-names-early).
+Try spending a little more effort confirming
+a choice and much less effort retesting the
+alternatives. This follows the broad idea of
+[concentrating work on surviving competitors](https://papers.nips.cc/paper_files/paper/1993/file/02a32ad2669e6fe298e607fe7cc0e1a0-Paper.pdf).
+These votes have no confidence guarantee.
+Even a wrong leader can recover or propagate
+to other programs.
+
+* Use the same noisy stack lessons, streams,
+  masking draws, tie order, 2k allowance and
+  demand per cost. Test the implementations
+  tied for the highest positive vote total.
+  If none has any votes or none of the leaders
+  pass, run the entire menu, reusing calls
+  within this test. Give each passing candidate
+  tested one vote. Pay actual applications
+  even for a test that runs out of budget.
+  Estimate the next cost using just the
+  number of leaders when testing those first.
+* Commit a unique leader once it has passed
+  at least twice or there is no further ready
+  test for this name. Keep committed choices.
+  Compare testing all, focusing on leaders
+  only, confirming only, doing both, requiring
+  the extra vote even on the last test and
+  doing both with the practice prior in place
+  of demand. Freeze before scoring. Verify
+  every distinct result against the full
+  replacement engine and reproduce the old
+  choices and charges.
+* Expect both together to gain two points
+  on identifying all calls in independently
+  solved programs at time of use, with positive
+  paired 95% lower bound over the original
+  and the prior, and no loss at 4+. Pair by
+  stream after averaging masks. Also compare
+  coverage, the correctness of assigned names,
+  and the early and late halves. Test transfer
+  if a rule passes, separately credit each
+  ingredient only against its removal. No
+  timing, tune, dev or locked test.
+  Prefix `d28uv`, 2026-12-30 Pacific.

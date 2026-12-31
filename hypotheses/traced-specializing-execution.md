@@ -888,3 +888,44 @@ compiler and the result caches in both arms.
   and deployment together ends the test here.
   No dev or locked test. Prefix `d28uu`.
   2026-12-30 Pacific.
+
+## Compiling callers narrowly misses on elapsed time
+
+![Time saved after compiling whole functions](../reports/learning-value-20261221/translating-the-caller.png)
+
+**Keep the public loop compiler.** Translating
+the callers too saved 5.60% CPU and 4.73%
+elapsed in the complete warm job. Elapsed
+savings ranged from 2.50% to 5.76%. Charging
+a fresh search build in each arm with the
+verification probe warm reduced the median
+savings to 4.66% CPU and 1.27% elapsed.
+
+| Compared to compiling the loops | CPU saved | Elapsed saved |
+|---|---:|---:|
+| Practice | 6.40% | 5.58% |
+| Practice and fitting | 6.35% | 5.15% |
+| Deployment | 3.51% | 2.69% |
+
+* Every observed outer cache miss in practice
+  and in direct deployment without indexed
+  fallback used translated code. This includes
+  the newly invented operations. In a separate
+  stress test 98.40% of calls used translation.
+  All results and fuel charges agreed, including
+  on failed calls and short fuel.
+* The same verified practice generated the same
+  functions, prices and stopping decisions.
+  All submission traces matched and independent
+  grades agreed. The solve rate on training tune
+  was 77.32% overall and 69.03% at 4+, with
+  17.87% wrong overall. No dev or locked test.
+  Registered in `7676f63b`, 2026-12-30 Pacific.
+
+See `checkpoints/learning-value-20261221/` for
+`d28uu-build.json`, `d28uu-frozen.json`,
+`d28uu-results.json`, `d28uu.log`, `d28uugrid.log`
+and `d28uuscore.log`. Under `launch/`, see
+`d28uucreate.py`, `d28uubuild.py`,
+`d28uucheck.cpp`, `d28uuentry.py`, `d28uucell.sh`,
+`d28uugrid.py` and `d28uuscore.py`.
