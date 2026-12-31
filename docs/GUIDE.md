@@ -3502,6 +3502,7 @@ for a historical replay.
 | [Give tied choices a share of search](../hypotheses/learning-to-use-uncertain-functions.md#even-a-tied-vote-improves-stack-synthesis) | `d28vg-checked.json`, `d28vg-results.json` | `d28vgasks.py`, `d28vggrid.py`, `d28vgproof.py`, `d28vgscore.py` |
 | [Carry unused Python calls forward](../hypotheses/learning-to-use-uncertain-functions.md#carry-spare-python-calls-into-search) | `d28vh-results.json` | `d28vhgrid.py`, `d28vhscore.py` |
 | [Use the public planner with ties](../hypotheses/learning-to-use-uncertain-functions.md#the-public-planner-reproduces-every-vote-and-price) | `d28vi-results.json`, `d28vi-python.json` | `d28vigrid.py`, `d28vipy.py`, `d28vetrace.py` |
+| [Cache integer identities](../hypotheses/traced-specializing-execution.md#caching-integer-identities-does-not-improve-the-compiler) | `d28vj-build.json`, `d28vj-results.json` | `d28vjcreate.py`, `d28vjcheck.cpp`, `d28vjgrid.py`, `d28vjscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

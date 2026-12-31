@@ -204,7 +204,10 @@ clear the screen.
   learner spent 8.27% of its allowance on
   identification, the clean learner 8.44%.
   Intervals pair streams after averaging
-  masks. No timing, dev or locked test.
+  the teaching and tie-order draws. The
+  Python renaming stayed fixed. This corrects
+  the description of the draws in the plan.
+  No timing, dev or locked test.
   Registered in `f349f571`, 2026-12-30 Pacific.
 
 See `checkpoints/learning-value-20261221/`,

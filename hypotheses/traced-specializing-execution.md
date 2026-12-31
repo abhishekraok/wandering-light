@@ -972,3 +972,46 @@ this caches neither computations nor programs.
   adaptation earns the difference. No dev
   or locked test. Prefix `d28vj`, 2026-12-30
   Pacific.
+
+## Caching integer identities does not improve the compiler
+
+![The cost of two tables for repeated integer values](../reports/learning-value-20261221/caching-arithmetic-results.png)
+
+**Keep the public loop compiler.** Over
+compiling whole functions alone, remembering
+recent integers increased median job CPU
+by 0.51% and elapsed by 1.00%. The fixed
+range saved 0.07% CPU and increased elapsed
+by 0.36%. Neither alternative qualified.
+
+| Savings vs public | CPU | Elapsed | CPU with build | Elapsed with build |
+|---|---:|---:|---:|---:|
+| Compile whole functions | 6.01% | 4.52% | 5.41% | 2.66% |
+| Also remember recent values | 5.53% | 3.56% | 4.98% | 1.99% |
+| Also remember small signed values | 6.08% | 4.17% | 5.64% | 3.09% |
+
+* Whole functions with either table still
+  beat the public solver in every warm
+  rotation but missed the 5% elapsed
+  threshold. Adding the recent table
+  increased elapsed time in every rotation
+  against whole functions. The build column
+  charges for a fresh search engine with
+  the verification probe already available.
+* All training decisions, fits, answers,
+  grades and logical counters agreed. On
+  training tune each solved 77.32% overall
+  and 69.03% at 4+. The differential test
+  matched on all results and fuel charges.
+  Checked identities and storage growth in
+  the arena under collisions and extremes.
+  No dev or locked test. Registration
+  `6a23c34f`, 2026-12-30 Pacific.
+
+Under `checkpoints/learning-value-20261221/`
+see `d28vj-build.json`, `d28vj-frozen.json`,
+`d28vj-results.json`, `d28vjgrid.log` and
+`d28vjscore.log`. Under `launch/` see
+`d28vjcreate.py`, `d28vjcheck.cpp`, `d28vjbuild.py`,
+`d28vjentry.py`, `d28vjcell.sh`, `d28vjgrid.py`
+and `d28vjscore.py`.
