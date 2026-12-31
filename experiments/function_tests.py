@@ -3,7 +3,8 @@
 from collections import Counter
 from dataclasses import dataclass
 from functools import cache
-from math import fsum
+from itertools import product
+from math import fsum, isfinite
 from random import Random
 
 
@@ -21,7 +22,7 @@ class Inference:
     stable: bool
 
 
-def _trial(test, menus, current):
+def _trial(test, menus, current, partners=None):
     """Get every relevant replacement and every name that could affect its score."""
     base = set()
     dependencies = set()
@@ -30,12 +31,14 @@ def _trial(test, menus, current):
     def apply(fn, args):
         return fn(*args)
 
-    def succeeds(used, replacement=None):
+    def succeeds(used, replacement=None, other=None):
         def call(name, *args):
             used.add(name)
             fn = current[name]
             if replacement is not None and name == replacement[0]:
                 fn = replacement[1]
+            elif other is not None and name == other[0]:
+                fn = other[1]
             value = apply(fn, args)
             if value is NotImplemented:
                 raise _InvalidCallError
@@ -57,6 +60,21 @@ def _trial(test, menus, current):
             delta = succeeds(dependencies, (name, fn)) - accepted
             if delta:
                 votes[name, fn] = delta
+    if partners:
+        # A pair can interact only if one member is reached originally
+        # and a single substitution can reach the other. Keep the residual
+        # after both single changes so unrelated tests remain additive.
+        for left, right in {partners[k] for k in base if k in partners}:
+            if left not in dependencies or right not in dependencies:
+                continue
+            for f, g in product(menus[left], menus[right]):
+                if f == current[left] or g == current[right]:
+                    continue
+                joint = succeeds(dependencies, (left, f), (right, g))
+                residual = joint - accepted - votes[left, f] - votes[right, g]
+                if residual:
+                    votes[left, right, f, g] = residual
+                    votes[left, right, None] = 1
     return votes, dependencies, apply.cache_info().misses
 
 
@@ -67,7 +85,40 @@ def _menus(candidates):
     return menus
 
 
-def _fit(menus, tests, current, prior, passes, *, consolidate=False):
+def _pair_update(pair, menus, current, votes, penalty):
+    left, right = pair
+    a, b = menus[left], menus[right]
+
+    def score(f, g):
+        gain = votes[left, f] + votes[right, g] + votes[left, right, f, g]
+        return gain - penalty * (f != g)
+
+    if votes[left, right, None]:
+        proposals = product(a, b)
+    else:
+        # Only the best common choice and independent maxima can win.
+        common = set(b)
+        proposals = [(f, f) for f in a if f in common]
+        proposals.append(
+            (
+                max(a, key=lambda f: votes[left, f]),
+                max(b, key=lambda f: votes[right, f]),
+            )
+        )
+    best = max(proposals, key=lambda z: (score(*z), z[0] == z[1]))
+    old = current[left], current[right]
+    return best if score(*best) > score(*old) else old
+
+
+def _fit(
+    menus, tests, current, prior, passes, *, consolidate=False, pairs=(), penalty=0.5
+):
+    partners = {}
+    for left, right in pairs:
+        for k in (left, right):
+            if k not in menus or k in partners:
+                raise ValueError("expected disjoint pairs of known names")
+            partners[k] = left, right
     if type(passes) is not int or passes < 1:
         raise ValueError("expected a positive pass limit")
     seen = {tuple(current.values())}
@@ -81,7 +132,7 @@ def _fit(menus, tests, current, prior, passes, *, consolidate=False):
             # A name read only on a branch taken by a replacement matters too.
             if dependencies is not None and dependencies.isdisjoint(changed):
                 continue
-            row, read, attempts = _trial(test, menus, current)
+            row, read, attempts = _trial(test, menus, current, partners)
             # Counter subtraction with - would drop negative deltas.
             votes.subtract(old)
             votes.update(row)
@@ -94,7 +145,15 @@ def _fit(menus, tests, current, prior, passes, *, consolidate=False):
     for step in range(1, passes + 1):
         applications += refresh(changed)
         changed = set()
+        for pair in pairs:
+            new = _pair_update(pair, menus, current, votes, penalty)
+            for k, fn in zip(pair, new, strict=True):
+                if current[k] != fn:
+                    current[k] = fn
+                    changed.add(k)
         for name, fs in menus.items():
+            if name in partners:
+                continue
             best = max(fs, key=lambda f: votes[name, f])
             if votes[name, best] > votes[name, current[name]]:
                 current[name] = best
@@ -109,8 +168,8 @@ def _fit(menus, tests, current, prior, passes, *, consolidate=False):
     return Inference(current, applications, step, not changed), votes, previous
 
 
-def infer(candidates, tests, *, passes=8):
-    """Try to make more tests pass by changing one implementation at a time.
+def infer(candidates, tests, *, passes=8, pairs=(), split_cost=0.5):
+    """Infer shared implementations by trying local replacements.
 
     Supply ordered candidate functions per name and tests of the form
     test(call) -> bool. Inside a test, call(name, *args) runs the current
@@ -124,10 +183,25 @@ def infer(candidates, tests, *, passes=8):
     Prefer the first candidate on ties among improvements. Apply changes
     simultaneously. They can interfere. Stop on a repeated assignment or
     after the pass limit. The result includes guesses for untested names.
+
+    Optionally give disjoint pairs of names. Update each pair as a unit,
+    subtracting split_cost from the score if the implementations differ.
+    With the default, a shared implementation wins on equal test counts.
+    A test reading both names may need all pairs of candidates.
     """
+    if not isfinite(split_cost) or split_cost < 0:
+        raise ValueError("expected a finite nonnegative split cost")
     menus = _menus(candidates)
     current = {k: v[0] for k, v in menus.items()}
-    return _fit(menus, list(tests), current, Counter(), passes)[0]
+    return _fit(
+        menus,
+        list(tests),
+        current,
+        Counter(),
+        passes,
+        pairs=tuple((a, b) for a, b in pairs),
+        penalty=split_cost,
+    )[0]
 
 
 def _leads(menus, current, votes):

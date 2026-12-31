@@ -2457,10 +2457,40 @@ includes names read on an alternative branch.
 The default `passes=8` is a limit. Changes
 can interfere or cycle. Check `result.stable`
 for convergence. Even stable answers can be
-wrong and unused names retain their first
-guess. Prefer [hard constraints](#learn-shared-functions-from-final-answers)
+wrong. Unpaired names without evidence
+keep their first guess. Prefer [hard constraints](#learn-shared-functions-from-final-answers)
 when every example is correct and you want
 only unambiguous answers.
+
+To [let evidence decide whether to share](../hypotheses/learning-shared-functions-from-tests.md#reuse-breaks-ties-across-domains),
+give `infer` disjoint pairs of names. Each
+pair updates together. With the default
+`split_cost=0.5`, any extra passing test is
+worth specializing for. Among equal test
+counts the shared choice wins. A cost of 1
+charges a full test per split. If one test
+can read both names, the learner may need
+to try every combination of their candidates.
+Unpaired names still update individually.
+
+```bash
+uv run python - <<'PY'
+from experiments.function_tests import infer
+
+def up(x):
+    return x + 1
+
+def down(x):
+    return x - 1
+
+menus = {"old": [down, up], "new": [down, up]}
+checks = [lambda call: call("old", 4) == 5]
+pair = [("old", "new")]
+assert infer(menus, checks, pairs=pair).functions == {"old": up, "new": up}
+checks.append(lambda call: call("new", 4) == 3)
+assert infer(menus, checks, pairs=pair).functions == {"old": up, "new": down}
+PY
+```
 
 For a stream, keep the same menus and add
 one batch at a time. With `replay=0` the

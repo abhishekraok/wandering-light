@@ -171,3 +171,96 @@ def test_replay_without_evictions_matches_cumulative_training_when_votes_agree()
         FunctionLearner(menus, replay=-1)
     with pytest.raises(ValueError):
         learner.update([], passes=0)
+
+
+def test_pair_updates_keep_common_code_until_the_tests_demand_a_split():
+    candidates = {"a": [down, up], "b": [down, up]}
+    tests = [lambda c: c("a", 0) == 1, lambda c: c("a", 3) == 4]
+    pairs = [("a", "b")]
+    assert infer(candidates, tests, pairs=iter(pairs)).functions == {"a": up, "b": up}
+    tests.append(lambda c: c("b", 0) == -1)
+    assert infer(candidates, tests, pairs=pairs).functions == {"a": up, "b": down}
+    assert infer(candidates, tests, pairs=pairs, split_cost=1).functions == {
+        "a": up,
+        "b": up,
+    }
+    with pytest.raises(ValueError, match="disjoint"):
+        infer(candidates, tests, pairs=[("a", "b"), ("b", "a")])
+    with pytest.raises(ValueError, match="known"):
+        infer(candidates, tests, pairs=[("a", "missing")])
+    with pytest.raises(ValueError, match="finite"):
+        infer(candidates, tests, pairs=pairs, split_cost=float("nan"))
+
+
+def test_changes_revisit_branches_reachable_only_by_a_pair():
+    tests = [
+        lambda call: call("a", 0) > 0 and call("b", 0) > 0 and call("c", 0) > 0,
+        lambda call: call("c", 2) == 3,
+    ]
+    menus = dict.fromkeys("abc", (down, up))
+    assert infer(menus, tests).functions == {"a": down, "b": down, "c": up}
+    result = infer(menus, tests, pairs=[("a", "b")])
+    assert result.stable and result.functions == dict.fromkeys("abc", up)
+
+
+@pytest.mark.parametrize("penalty", [0, 0.5, 1, 2])
+def test_overlapping_reads_match_exhaustive_local_search(penalty):
+    menus = {"a": [neg, down, up], "b": [down, up, neg], "c": [down, up]}
+    tests = [
+        lambda call: call("a", call("b", 1)) == 2,
+        lambda call: call("a", 0) > 0 and call("b", 2) == 3,
+        lambda call: call("b", 0) == -1 or call("c", 0) > 0,
+        lambda call: call("b", call("a", call("c", 1))) < 0,
+        lambda call: call("a" if call("c", 0) > 0 else "b", 1) < 1,
+    ]
+    for answers in product([False, True], repeat=len(tests)):
+        checks = [
+            lambda c, t=t, y=y: t(c) == y for t, y in zip(tests, answers, strict=True)
+        ]
+
+        def score(pair, c, checks=checks):
+            a, b = pair
+            funcs = {"a": a, "b": b, "c": c}
+            return sum(t(lambda name, x: funcs[name](x)) for t in checks) - penalty * (
+                a != b
+            )
+
+        old = {k: v[0] for k, v in menus.items()}
+        seen = {tuple(old.values())}
+        for step in range(1, 9):
+            c = old["c"]
+            pair = (old["a"], old["b"])
+            val = score(pair, c)
+            best = max(
+                product(menus["a"], menus["b"]),
+                key=lambda p: (score(p, c), p[0] == p[1]),
+            )
+            other = max(menus["c"], key=lambda f: score(pair, f))
+            if score(best, c) > val:
+                old["a"], old["b"] = best
+            if score(pair, other) > val:
+                old["c"] = other
+            actual = infer(
+                menus, checks, pairs=[("a", "b")], split_cost=penalty, passes=step
+            )
+            assert actual.functions == old
+            state = tuple(old.values())
+            if state in seen:
+                break
+            seen.add(state)
+
+
+def test_disjoint_checks_only_try_individual_candidates():
+    calls = []
+
+    def positive(name):
+        def check(call):
+            calls.append(name)
+            return call(name, 0) > 0
+
+        return check
+
+    menus = {"x": [down, neg, up], "y": [neg, up]}
+    result = infer(menus, [positive("x"), positive("y")], pairs=[("x", "y")], passes=1)
+    assert result.functions == dict.fromkeys("xy", up)
+    assert result.applications == len(calls) == 5
