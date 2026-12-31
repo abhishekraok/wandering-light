@@ -3376,6 +3376,7 @@ for a historical replay.
 | [Learning a distance between requests](../hypotheses/learning-how-to-read-search-memory.md#better-predictions-fail-to-identify-the-best-search) | `d28uh-results.json` | `d28uhlayer.py`, `d28uhgrid.py`, `d28uhscore.py` |
 | [Retrieving old programs without the conditional model](../hypotheses/learning-how-to-read-search-memory.md#retrieval-loses-on-excluded-program-sources) | `d28ui-results.json` | `d28uilayer.py`, `d28uigrid.py`, `d28uiscore.py` |
 | [Replacing the memory with decision trees](../hypotheses/learning-how-to-read-search-memory.md#a-more-expensive-summary-misses-the-average-target) | `d28uj-results.json` | `d28ujlayer.py`, `d28ujfit.py`, `d28ujgrid.py`, `d28ujscore.py` |
+| [Looking just beyond the first match](../hypotheses/traced-search-for-disagreement.md#a-short-continuation-finds-useful-alternatives) | `d28uk-results.json` | `d28ukshadow.py`, `d28ukgrid.py`, `d28ukgrade.py`, `d28ukscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

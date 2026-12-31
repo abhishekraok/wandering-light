@@ -192,3 +192,54 @@ correspondingly short continuation.
   tune, dev or locked test. Prefix `d28uk` in
   `checkpoints/learning-value-20261221/`.
   2026-12-30 Pacific.
+
+## A short continuation finds useful alternatives
+
+![Extra work, repairs and risks on the same questions](../reports/learning-value-20261221/a-short-continuation.png)
+
+**Try a selector at 128 and 512 extra attempts.**
+At 128 at least one later answer fixes the
+first mistake on 1.95% of requests [1.34%, 2.60%].
+The solver would need to recognize those answers.
+On 4.48% a later submission could spoil a
+correct answer. Favoring the lowest predicted
+error fixed 0.83% and spoiled 0.83%. The
+initial solver got 77.20% right.
+
+| Extra limit | Attempts added | Alternative | Could fix | Could fix at 4+ | Could spoil | Next answer solves | Risk rule solves |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 32 | 0.12% | 17.63% | 1.51% | 0.70% | 1.85% | 76.91% | 77.30% |
+| 128 | 0.47% | 29.13% | 1.95% | 1.12% | 4.48% | 76.38% | 77.20% |
+| 512 | 1.85% | 43.69% | 2.73% | 1.69% | 9.06% | 75.84% | 77.11% |
+| 2,048 | 6.90% | 58.16% | 3.56% | 2.11% | 16.12% | 74.77% | 76.91% |
+| 8,192 | 24.05% | 69.22% | 4.63% | 3.37% | 24.21% | 73.94% | 76.04% |
+| Match first effort | 2.39% | 28.06% | 2.24% | 0.98% | 2.73% | 77.01% | 77.55% |
+
+* Match first effort clips the additional allowance
+  to 32 through 2,048. It used 2.57% more VM
+  executions but narrowly missed the 4+ screen.
+  Its risk rule gained 0.34 points [−0.29, +0.98],
+  with zero change at 4+. Choosing by exact
+  conditional cost gained at most 0.05 points
+  across limits. The marginal also gained at
+  most 0.05. No rule clears the solve target.
+* The original forward solver supplied the
+  answer on 83.73% of requests. The remaining
+  results stayed fixed. All alternative
+  percentages include these unchanged requests.
+  The maximum allowance used 26.82% more VM
+  calls. Smaller fixed budgets use the replayed
+  attempt prefixes. Checking and selection
+  costs are extra.
+* Matched the original forward programs, charges
+  and early choices. Independently ran the
+  relative limit and reproduced every prefix.
+  Regraded all retained programs including the
+  first and unchanged ones. No visible mismatch.
+  Registration `d57bd63b`. 2026-12-30 Pacific.
+
+See `d28uk-frozen.json`, `d28uk-checked.json`,
+`d28uk-results.json`, `launch/d28ukshadow.py`,
+`launch/d28ukgrid.py`, `launch/d28ukgrade.py`
+and `launch/d28ukscore.py` in
+`checkpoints/learning-value-20261221/`.
