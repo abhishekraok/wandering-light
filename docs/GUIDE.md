@@ -3475,6 +3475,7 @@ for a historical replay.
 | [Check the forecast on excluded sources](../hypotheses/learning-which-type-of-call.md#separate-type-forecasts-lose-on-excluded-stack-sources) | `d28vd-results.json` | `d28vdgrid.py`, `d28vdcell.sh`, `d28vdscore.py` |
 | [Repeat the tests with the public learner](../hypotheses/learning-what-to-ask-once.md#public-confirmation-matches-both-languages) | `d28ve-results.json`, `d28ve-python.json` | `d28vegrid.py`, `d28vepy.py`, `d28vetrace.py` |
 | [Test combinations only after solo tests](../hypotheses/learning-what-to-ask-once.md#joint-tests-help-little-even-with-the-unused-calls) | `d28vf-results.json` | `d28vfgrid.py`, `d28vfcombo.cpp`, `d28vfscore.py` |
+| [Give tied choices a share of search](../hypotheses/learning-to-use-uncertain-functions.md#even-a-tied-vote-improves-stack-synthesis) | `d28vg-checked.json`, `d28vg-results.json` | `d28vgasks.py`, `d28vggrid.py`, `d28vgproof.py`, `d28vgscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

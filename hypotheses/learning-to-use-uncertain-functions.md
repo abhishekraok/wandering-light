@@ -56,3 +56,109 @@ help with its components.
   calculations, charges and every submission
   independently. No timing, dev or test.
   Prefix `d28vg`, 2026-12-30 Pacific.
+
+## Even a tied vote improves stack synthesis
+
+![Splitting probability while a name is unresolved](../reports/learning-value-20261221/using-tied-implementations.png)
+
+**Use the simpler passing rule.** When
+several implementations tie for the most
+tests passed, divide the call's probability
+among them. With no positive evidence,
+use every compatible implementation. This
+gained 0.52 points [0.13, 0.93] over waiting
+for confirmation at 100k with 4.27% fewer
+executions and 3.27% fewer attempts. The
+gain was 1.12 points [0.42, 1.92] at 4+.
+With 10k attempts the overall gain rose
+to 0.89 points [0.42, 1.38].
+
+| Treatment of unknown calls | 10k | 100k | 4+ at 100k | Wrong at 100k |
+|---|---:|---:|---:|---:|
+| Fixed search | 60.20% | 69.80% | 51.83% | 18.36% |
+| Pool unless confirmed | 66.24% | 72.82% | 57.40% | 19.13% |
+| Also bind unique guesses | 66.34% | 72.84% | 57.40% | 19.11% |
+| Spread by signature | 66.60% | 72.87% | 57.63% | 19.42% |
+| Spread among leaders | 67.14% | 73.34% | 58.52% | 19.03% |
+| Signature and split templates | 66.70% | 72.87% | 57.58% | 19.37% |
+| Leaders and split templates | 67.19% | 73.34% | 58.61% | 18.96% |
+| Learn all names first | 69.05% | 74.78% | 60.07% | 18.05% |
+| Verified, named practice | 70.87% | 75.74% | 61.52% | 17.29% |
+
+* The primary combination passed at 100k.
+  It gained 0.52 points [0.11, 0.94] over
+  confirmation and 0.50 [0.10, 0.93] over
+  also binding unique guesses. Splitting
+  unavailable templates among their components
+  added 0.00 [−0.11, 0.11]. Using the tied
+  leaders added 0.47 [0.13, 0.84] over
+  signatures without splitting templates.
+* The simpler rule gained 0.48 points
+  [0.03, 0.97] in the first half and 0.56
+  [−0.07, 1.27] in the second at 100k
+  relative to confirmation. Every partial
+  learner used the same 5.73% of full
+  identification work. These are separate
+  caps on learning calls and search.
+  Verification and feature costs remain
+  outside these budgets.
+* Reconstructed per-request votes, tested
+  the prices against explicit probability
+  matrices and regraded all submitted
+  programs. Reproduced earlier controls.
+  Paired by stream after averaging masking
+  draws. Registration `a5e4512f`, 2026-12-30
+  Pacific. No timing, dev or locked test.
+
+In `checkpoints/learning-value-20261221/`
+see `d28vg-answers.json`, `d28vg-checked.json`,
+`d28vg-frozen.json`, `d28vg-merged-frozen.json`
+and `d28vg-results.json`. Under `launch/` see
+`d28vgasks.py`, `d28vggrid.py`, `d28vgproof.py`
+and `d28vgscore.py`.
+
+## Before using earlier savings to learn in Python
+
+On [ordinary Python calls](learning-what-to-ask-once.md#spending-the-calls-on-python-search-beats-learning-names)
+setting aside a quarter of the allowance for
+identification lost to spending it all on
+search. Yet easy answers leave a surplus.
+Can the next request learn names out of
+that surplus and still afford its usual search?
+
+* Repeat the second Python workload in
+  the same short streams. Each request
+  earns 256 applications. Treat a call to a
+  candidate and a call in search alike.
+  Carry unused applications forward only
+  within a stream. Reserve the full new
+  allowance for search. Spend up to 64
+  of the saved calls on learning before
+  the current search. Give the rest of
+  the balance to search too. If no test
+  remains, release unused funds immediately.
+* Use the original Python first unique
+  commitment, predicted demand per cost,
+  and the new distribution among leading
+  choices. Compare to signatures alone for
+  unassigned names after the same kind of
+  learning, to learning with all the savings
+  and to the earlier anonymous policy
+  spending the entire balance on search.
+  Also reproduce its independent 256 cap
+  per request with no carry. Keep each
+  learner responsible for its own savings.
+* Check every budget, choice, price and
+  returned program. Average masks and
+  pair whole streams. Require 0.5 points
+  more correct than spending the entire
+  balance on search with positive paired
+  95% lower bound on noisy lessons, no loss
+  with clean lessons or at 4+, and a positive
+  lower bound over the signature comparison
+  to favor using ties. Report early and
+  late effects. Exclude policy training,
+  candidate scheduling and external checks
+  from the application limit. No timing,
+  stack dev or locked test. Prefix `d28vh`,
+  2026-12-30 Pacific.
