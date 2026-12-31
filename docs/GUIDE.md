@@ -2579,11 +2579,35 @@ tests](#learn-functions-from-noisy-python-tests).
 The return value counts actual applications
 during the update. Unspent calls carry over.
 A test cut short by the budget gives no
-votes and is discarded. A unique leader in
-cumulative tests passed becomes permanent,
-even if wrong. Cycles of unknown calls can
-remain unresolved. Use `infer` to reconsider
+votes and is discarded. By default a unique
+leader in cumulative tests passed becomes
+permanent, even if wrong. Cycles of unknown
+calls can remain unresolved. Use `infer` to reconsider
 earlier choices when more work is available.
+
+For noisy tests with several chances to
+check a name, pass `confirm=True`. A name
+then needs a unique leader that passed at
+least two tests. After the first vote the
+learner prices and tries the leaders first.
+If none passes, it tests the rest with the
+same cache. A single passing test leaves a
+name open even if no further test is ready.
+For example, add a second test of `a` to
+the example above and start a new learner.
+
+```python
+more = tests + [(("a",), lambda call: call("a", 1) == 2)]
+careful = DemandLearner(menus, more, confirm=True)
+assert careful.update({"a": 1}, budget=2) == 2
+assert "a" not in careful.functions
+assert careful.update({"a": 1}, budget=1) == 1
+assert careful.functions == {"a": up}
+```
+
+[Confirmation helped masked stack search](../hypotheses/learning-what-to-ask-once.md#confirming-guessed-functions-improves-search-on-the-stack).
+For [sparser Python tests](../hypotheses/learning-what-to-ask-once.md#confirmation-costs-too-much-coverage-in-python)
+keep the default.
 
 #### Learn from unordered call profiles
 

@@ -360,3 +360,63 @@ def test_demand_accumulates_partial_evidence_and_skips_blocked_tests():
     assert learner.update({"x": 1}, 5) == 3
     assert learner.functions == {"z": down}
     assert learner.remaining == 2
+
+
+def test_confirmation_waits_and_prices_just_the_leaders():
+    menus = {"f": [up, down, neg], "g": [down, up]}
+    tests = [
+        (("f",), lambda c: c("f", 2) == 3),
+        (("g",), lambda c: c("g", 0) == -1),
+        (("f",), lambda c: c("f", 3) == 4),
+    ]
+    model = DemandLearner(menus, tests, confirm=True)
+    assert model.update({"f": 1}, 3) == 3 and not model.functions
+    # f wins because its second test needs only a single call.
+    assert model.update({"f": 2, "g": 3}, 1) == 1
+    assert model.functions == {"f": up}
+    assert model.update({}, 20) == 2 and model.remaining == 18
+    assert model.functions == {"f": up}
+
+
+def test_confirmation_reopens_an_alternative_and_shares_calls_on_failure():
+    tests = [
+        (("f",), lambda c: c("f", 1) == 2),
+        (("x", "f"), lambda c: c("f", c("x", -4)) == 3),
+        (("x", "f"), lambda c: c("f", c("x", -5)) == 4),
+    ]
+    model = DemandLearner({"x": [neg], "f": [up, down, neg]}, tests, confirm=True)
+    assert model.update({}, 3) == 3
+    # The previous leader fails. Reuse x across both rounds. Now tied.
+    assert model.update({}, 4) == 4 and model.functions == {"x": neg}
+    assert model.update({}, 3) == 3 and model.functions == {"x": neg, "f": down}
+
+
+def test_confirmation_does_not_count_interrupted_votes_or_duplicate_a_winner():
+    def partial(x):
+        return x + 1 if x == 0 else NotImplemented
+
+    tests = [
+        (("f",), lambda c: c("f", 0) == 1),
+        (("f",), lambda c: c("f", 1) == 0),
+        (("f",), lambda c: c("f", 2) == 1),
+    ]
+    model = DemandLearner({"f": [partial, down, neg]}, tests, confirm=True)
+    assert model.update({}, 3) == 3
+    # Interrupted after a passing alternative. The last test can only tie.
+    assert model.update({}, 2) == 2 and not model.functions
+    assert model.update({}, 8) == 3 and not model.functions
+    assert model.remaining == 5
+
+
+def test_confirmation_uses_an_independent_check_before_unlocking_a_caller():
+    tests = [
+        (("a",), lambda c: c("a", 1) == 2),
+        (("a",), lambda c: c("a", 2) == 3),
+        (("a", "b"), lambda c: c("b", c("a", 3)) == -4),
+        (("a", "b"), lambda c: c("b", c("a", 4)) == -5),
+    ]
+    model = DemandLearner({"a": [up, down], "b": [up, neg]}, tests, confirm=True)
+    assert model.update({"b": 1}, 6) == 6
+    assert model.functions == {"a": up}
+    assert model.update({}, 2) == 2
+    assert model.functions == {"a": up, "b": neg}

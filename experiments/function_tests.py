@@ -285,9 +285,14 @@ class DemandLearner:
     names a test can call. Repeats count toward the estimated test cost.
     A singleton menu costs nothing to identify. Other names need a unique
     winner in cumulative tests passed. A wrong choice can affect later tests.
+
+    With confirm=True, try the current leaders first, trying the rest only
+    if all leaders fail. Require a winner to have passed at least two tests.
     """
 
-    def __init__(self, candidates, tests):
+    def __init__(self, candidates, tests, *, confirm=False):
+        self._confirm = confirm
+        self._leaders = {}
         self._menus = _menus(candidates)
         self._known = {k: v[0] for k, v in self._menus.items() if len(v) == 1}
         self._tests = []
@@ -341,20 +346,26 @@ class DemandLearner:
                 raise _InvalidCallError
             return v
 
+        leaders = self._leaders.get(name, ())
+        others = (fn for fn in self._menus[name] if fn not in leaders)
         passed = []
-        for candidate in self._menus[name]:
-            try:
-                if test(call):
-                    passed.append(candidate)
-            except _InvalidCallError:
-                continue
+        for group in (leaders, others):
+            for candidate in group:
+                try:
+                    if test(call):
+                        passed.append(candidate)
+                except _InvalidCallError:
+                    continue
+            if passed:
+                break
         return passed
 
     def update(self, demand, budget):
         """Add budget and return the number of actual applications this turn.
 
         Rank each name by predicted use divided by its shortest eligible
-        test's length times its menu size. Ties favor earlier tests. Missing
+        test's length times the number of candidates to try first (the
+        leaders when confirming, else all). Ties favor earlier tests. Missing
         demand is zero. Tests are used once, caching by function and arguments
         within each test. An interrupted test costs work but gives no votes.
         """
@@ -367,7 +378,7 @@ class DemandLearner:
 
         def priority(name):
             length, index = self._ready[name][0]
-            cost = length * len(self._menus[name])
+            cost = length * len(self._leaders.get(name, self._menus[name]))
             return -demand.get(name, 0) / cost, index
 
         while self._balance and self._ready:
@@ -382,10 +393,15 @@ class DemandLearner:
                 break
             votes = self._votes.setdefault(name, Counter())
             votes.update(passed)
-            best = votes.most_common(2)
-            if not best or (len(best) > 1 and best[0][1] == best[1][1]):
+            if not votes:
                 continue
-            self._known[name] = best[0][0]
+            peak = max(votes.values())
+            top = tuple(fn for fn in self._menus[name] if votes[fn] == peak)
+            if len(top) > 1 or (self._confirm and peak < 2):
+                if self._confirm:
+                    self._leaders[name] = dict.fromkeys(top)
+                continue
+            self._known[name] = top[0]
             self._ready.pop(name, None)
             for i in self._waiting.pop(name):
                 self._schedule(i)

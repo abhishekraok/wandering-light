@@ -991,3 +991,27 @@ for `d28va-shown.json`, `d28va-prepared.json`,
 `d28va-frozen.json`, `d28va-results.json` and
 under `launch/`, `d28vashow.py`, `d28vaactive.py`,
 `d28valearn.py`, `d28vagrid.py` and `d28vascore.py`.
+
+## Before exposing confirmation in the public learner
+
+Keep the first unique lead as the default.
+Add an option to try only current leaders,
+reopen the remaining menu when they all fail,
+and require a unique winner to have passed
+two tests. Count each test once. A choice
+without enough tests can remain open.
+This is the rule called strict above.
+
+* Verify both modes using the public
+  `DemandLearner` and a wrapper that counts
+  every application. Compare names, work,
+  balances and interrupted tests after every
+  request to the earlier frozen records.
+  Use all stack streams with the public
+  planner and VM, and both Python teachers
+  at both budgets. May cache pure evaluations
+  underneath the counter across streams.
+  Require exact agreement. Keep the rules
+  and task splits fixed. No new grading,
+  timing, dev or locked test.
+  Prefix `d28ve`, 2026-12-30 Pacific.
