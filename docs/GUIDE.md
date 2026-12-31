@@ -3339,6 +3339,7 @@ for a historical replay.
 | [Learning through branches](../hypotheses/learning-shared-functions-from-tests.md#one-implementation-can-teach-two-roles-in-a-loop) | `d28ua-sources.json`, `d28ua-frozen.json`, `d28ua-results.json` | `d28uateach.py`, `d28ualearn.py`, `d28uascore.py` |
 | [Learning which names to specialize](../hypotheses/learning-shared-functions-from-tests.md#a-small-penalty-for-specialization-works-when-some-functions-change) | `d28ub-frozen.json`, `d28ub-results.json` | `d28ubteach.py`, `d28ublearn.py`, `d28ubscore.py` |
 | [Reusing earlier implementations](../hypotheses/learning-shared-functions-from-tests.md#starting-from-the-earlier-language-beats-charging-per-split) | `d28uc-periods.json`, `d28uc-frozen.json`, `d28uc-results.json` | `d28ucteach.py`, `d28uclearn.py`, `d28ucfix.py` |
+| [Sharing to break ties](../hypotheses/learning-shared-functions-from-tests.md#reuse-breaks-ties-across-domains) | `d28ue-frozen.json`, `d28ue-results.json` | `d28uefit.py`, `d28uescore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

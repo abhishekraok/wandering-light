@@ -761,3 +761,100 @@ a single rule to both this situation and
   vs warm start and at most 10% extra work
   too. No dev or test. Prefix `d28ue`,
   2026-12-30 Pacific.
+
+## Reuse breaks ties across domains
+
+![Using shared code to break ties in three settings](../reports/learning-value-20261221/sharing-as-a-tie-breaker.png)
+
+**First maximize passed tests. Among equal
+scores, prefer to share.** This simpler rule
+worked across the mixed settings. It increased
+whole-program recovery from 89.52% to
+**90.75%** after a simulated change to the
+stack language, up 1.23 points [0.67, 1.81]
+vs charging one test for a split. Python
+output accuracy rose from 94.95% to 95.86%
+on numbers and 94.47% to 95.94% on text.
+
+* On stack this gained 0.43 points [0.09,
+  0.78] over starting from the previous
+  implementations. **It cost 11.04% more
+  applications**, outside the 10% allowance.
+  Skip synthesis at this cost. With only
+  10% of eligible sources in the later
+  period it gained 0.22 [−0.24, 0.70] at
+  4.36% extra work.
+* On Python, gains over charging a test
+  were 0.92 points [0.20, 1.59] and 1.47
+  [0.86, 2.10]. Against learning independent
+  functions, gains were 4.84 [3.82, 5.91]
+  and 4.88 [4.00, 5.75] using 93.98% and
+  97.07% of the applications. With half
+  as much evidence this fell to 82.45%
+  and 81.76% correct and took more work
+  than learning separately.
+* With no change, full sharing still led,
+  most clearly with scarce data. At 10%
+  later allocation in the unchanged stack
+  language the new rule got 89.86% vs
+  95.37% for full sharing. With all meanings
+  changed in the primary settings, breaking
+  ties gave 78.09% vs 78.37% for learning
+  separately on stack, 90.57% vs 90.28% on
+  numbers and 90.64% vs 91.14% on text.
+* Verified the tie rule directly against
+  ordering first by passes then by sharing.
+  Regraded the earlier frozen controls.
+  Paired 95% intervals by generating source
+  for stack and by world for Python. These
+  follow-ups reuse the same training sources
+  and synthetic changes. No dev, locked test
+  or clock comparison. Registered in
+  `251493a9`, 2026-12-30 Pacific.
+
+See `checkpoints/learning-value-20261221/`
+for `d28ue-frozen.json`, `d28ue-results.json`,
+`d28ue.log` and `d28uescore.log`. Under
+`launch/` see `d28uefit.py` and
+`d28uescore.py`.
+
+## Before using simple tests to initialize an update
+
+Some callers depend on a single unknown
+name. Testing its alternatives gives a
+score table that can never go stale,
+regardless of what happens to other names.
+Can we use those scores to initialize
+everything else for free?
+
+* Repeat the [stack comparison](#reuse-breaks-ties-across-domains)
+  with the same programs, masks, periods
+  and candidate work accounting. Begin
+  with only the tests of one distinct
+  name, use the same update rule, then
+  add the other tests with the same limit
+  of eight passes. Reuse the single-name
+  scores on all passes. Charge every
+  operation, including initialization.
+* Apply this schedule to both the joint
+  tie rule and the earlier-then-later
+  learner. In the latter, do the same
+  initialization within each period,
+  starting the later one at the final
+  earlier choices. Include shared and
+  separate learners with this schedule.
+  Compare to ordinary simultaneous starts,
+  verifying correspondence when the early
+  update is suppressed.
+* Seek 10% fewer applications vs the old
+  tie rule and at most half a point lost
+  on the primary mixed setting. For a
+  deployment test require a gain vs both
+  ways of starting from earlier choices,
+  positive lower 95% bound against the
+  stronger one and at most 10% more
+  applications than the cheaper one.
+  Report no-change and full-change
+  controls plus scarce evidence. Exact
+  recovery by program. Training only.
+  Prefix `d28uf`, 2026-12-30 Pacific.
