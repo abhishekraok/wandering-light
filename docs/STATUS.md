@@ -480,6 +480,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Checking Python guesses twice](../hypotheses/learning-what-to-ask-once.md#confirmation-costs-too-much-coverage-in-python) lost 5.67 points on noisy lessons at 64 applications. Coverage fell from 30.24% to 22.84%.
 * [Solving with functions learned on demand](../hypotheses/learning-what-to-ask-once.md#learning-the-requested-functions-helps-search-early) Predicted use per cost gained 0.70 points at 100k and 1.53 at 10k vs the prior. [The public learner](GUIDE.md#learn-the-functions-a-request-is-likely-to-use) reproduced every choice and call bill in Python.
 * [Solving with confirmed guesses](../hypotheses/learning-what-to-ask-once.md#confirming-guessed-functions-improves-search-on-the-stack) rose from 70.99% to 72.82% on excluded stack requests at 100k. Attempts fell 5.96% and VM executions 7.74%.
+* [Use tentative answers without teaching them](../hypotheses/learning-what-to-ask-once.md#using-tentative-guesses-helps-a-little-on-both-machines) for a 0.79-point gain in stack identification. This recovers only part of the loss on Python.
 * [Pricing the parts of a function](../hypotheses/traced-pricing-dependencies.md#the-same-credit-loses-ground-when-every-operation-is-known) Sharing predictions with the components dropped ordinary 175k tune from 77.32% to 76.29%. Use those predictions to request bindings only.
 
 </details>

@@ -883,3 +883,48 @@ pay for applications of ordinary Python calls.
   separately. Keep the named recommendation
   unchanged. No dev or locked test.
   Prefix `d28va`, 2026-12-30 Pacific.
+
+## Using tentative guesses helps a little on both machines
+
+![How serving a guess differs from trusting it as a premise](../reports/learning-value-20261221/a-guess-and-a-lesson.png)
+
+**A useful guess can make a bad lesson.**
+On the stack, using tentative guesses for
+the answer while requiring confirmation
+before teaching another name improved
+identification by 0.79 points [0.42, 1.22]
+to 80.18%. On noisy Python tests at 64 it
+improved by 0.97 [0.60, 1.37] to 19.74%.
+This falls short of a point on stack and
+still loses 4.70 points [3.65, 5.79] to
+immediate commitment in Python.
+
+| All calls correct | Stack 2k | Stack 4+ | Noisy 64 | Noisy 128 | Clean 64 | Clean 128 |
+|---|---:|---:|---:|---:|---:|---:|
+| First unique lead | 64.78% | 54.38% | 24.45% | 33.74% | 66.39% | 82.87% |
+| Mandatory confirmation | 79.39% | 70.91% | 18.78% | 26.82% | 58.58% | 78.73% |
+| Allow tentative answers | 80.18% | 71.91% | 19.74% | 27.78% | 60.07% | 80.58% |
+| Also learn checking cost | 80.18% | 71.91% | 19.86% | 28.07% | 59.95% | 80.62% |
+| Adjust cost and value at 50% | 79.88% | 71.45% | 21.15% | 28.83% | 62.69% | 81.22% |
+| Fit both using observed failures | 79.76% | 71.36% | 21.23% | 28.91% | 63.73% | 81.83% |
+
+* Learning a failure rate instead of using
+  50% lost 0.12 points [0.02, 0.23] on stack
+  and gained 0.08 [−0.24, 0.44] and 1.05
+  [−0.12, 2.19] at 64 on noisy and clean
+  Python respectively. Skip the estimator.
+  The simple readout used 5.73% of full
+  learning work on stack, 1.38% and 1.72%
+  respectively on Python at 64.
+* Checked test results, budgets, provisional
+  choices and time of use. Reproduced the
+  earlier first and mandatory rules. Same
+  excluded streams and paired intervals. No
+  new search. Registration `454c69c3`,
+  2026-12-30 Pacific. Evidence under
+  `checkpoints/learning-value-20261221/`
+  in `d28uy-frozen.json`, `d28uy-results.json`,
+  `d28uz-frozen.json` and `d28uz-results.json`.
+  Under `launch/` see `d28uygrid.py`,
+  `d28uyscore.py`, `d28uzactive.py`,
+  `d28uzlearn.py` and `d28uzscore.py`.
