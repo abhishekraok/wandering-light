@@ -1404,3 +1404,25 @@ specialist deserves to stop search?
   in rotated order. This is exploration on
   reused training exclusions. No dev or locked
   test. Prefix `d28wf`, 2026-12-30 Pacific.
+
+## Before repeating the passing live checks
+
+The simpler single-column rule and its
+intersection with the stopping predictor
+passed the accuracy screen with no lost
+solves. The union passed the savings screen.
+Repeat all three alongside the public solver,
+rotating method order and fold order in
+fresh processes. Use three rotations. Compare
+median CPU and elapsed for the complete
+deployment across folds. Require exact work,
+decisions and grades against the initial
+runs. Use the same cost criteria on these
+medians. Prefer the simpler single-column
+rule over the intersection at equal solves
+if both pass. Prefer a gain with a positive
+lower bound by source over a saving alone.
+Before testing on dev account for practice,
+training, grading and the build, then compare
+to extra search at matched or greater cost.
+Prefix `d28wg`, 2026-12-30 Pacific.
