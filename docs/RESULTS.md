@@ -822,6 +822,16 @@ ceiling. The gain over 67.83% was uncertain and wrong
 answers rose 0.50 points.
 [Figure](../reports/learning-value-20261221/faster-loops-on-traced-dev.png)
 
+The [public register compiler](../hypotheses/traced-specializing-execution.md#the-public-loop-compiler-saves-time-even-after-a-build)
+reused the same loop body across changing input values.
+With [`--compile-loops`](GUIDE.md#learn-when-to-accept-an-early-answer)
+on practice and deployment the entire 175k learner kept
+**67.83%** solved with **16.17% less CPU and 13.46%
+less elapsed** against the original in the same comparison.
+With one search build charged per procedure the savings
+were 15.06% and 8.13%. Every submitted program matched.
+[Figure](../reports/learning-value-20261221/compiled-loops-in-the-public-solver.png)
+
 **When to stop.** On reused traced dev at 200k,
 [predicting early exits on dev](../hypotheses/traced-pricing-answers.md#prediction-saves-time-at-200k-on-dev-and-misses-the-smaller-budget)
 kept exactly the same **67.00%** solved as waiting

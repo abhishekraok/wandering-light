@@ -459,6 +459,15 @@ request uses the stopping rule. Generated questions
 wait for ordinary search. Remove `--early-joins`
 and `--predict-early` together to wait everywhere.
 
+For [faster execution](../hypotheses/traced-specializing-execution.md#the-public-loop-compiler-saves-time-even-after-a-build)
+add `--compile-loops` alongside `--cache-calls` in
+the `early.json` practice run and in the combined
+deployment below. Use the same policy command,
+attempt limits and audits. The timing comparison
+uses fresh processes with native builds reused.
+The separate build estimate adds one compilation
+of the search library per complete job.
+
 ```bash
 fragment_run run "$train" "$out/combined-tune.json" --slice tune --attempts 175000 \
   --lift --joins .1 --lazy --cache-calls --refine-joins --delay-by-type \
@@ -3220,6 +3229,7 @@ for a historical replay.
 | [Pass captured data to shared code](../hypotheses/traced-specializing-execution.md#sharing-code-across-captured-values-repays-translation) | `d28tn-build.json`, `d28tn-results.json` | `d28tnbuild.py`, `d28tncode.hpp`, `d28tngrid.py` |
 | [Replay tests of uncertain functions](../hypotheses/learning-which-changes-to-remember.md#replaying-tests-of-uncertain-functions-improves-recovery) | `d28to-frozen.json`, `d28to-results.json` | `d28tocore.py`, `d28togrid.py`, `d28toscore.py` |
 | [Repeat selective replay on fresh observations](../hypotheses/learning-which-changes-to-remember.md#replay-gains-repeat-but-the-credit-for-uncertainty-does-not) | `d28tq-frozen.json`, `d28tq-results.json` | `d28tqteach.py`, `d28tqcore.py`, `d28tqgrid.py`, `d28tqscore.py` |
+| [Enable translation in the public solver](../hypotheses/traced-specializing-execution.md#the-public-loop-compiler-saves-time-even-after-a-build) | `d28tp-results.json`, `d28tp-verified.json` | `d28tpbuild.py`, `d28tpgrid.py`, `d28tprepeat.py`, `d28tpverify.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

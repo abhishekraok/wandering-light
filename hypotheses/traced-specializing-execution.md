@@ -778,3 +778,71 @@ see `d28tnbuild.py`, `d28tncreate.py`,
   build against simultaneous stock. Keep
   the locked test closed. Prefix `d28tp`,
   2026-12-30 Pacific.
+
+## The public loop compiler saves time even after a build
+
+![Matched answers on reused dev with and without compilation](../reports/learning-value-20261221/compiled-loops-in-the-public-solver.png)
+
+**Add `--compile-loops` to both search
+commands in the [short procedure](../docs/GUIDE.md#learn-when-to-accept-an-early-answer).**
+At 175k on reused dev it recovered exactly
+the same programs and **67.83%** solved,
+including 43.67% at 4+. Wrong answers
+remained at 20.67%. The complete job saved
+16.17% CPU and 13.46% elapsed against the
+original engine. Charging a search build to
+both sides left savings of 15.06% and 8.13%.
+
+| Reference | Warm CPU saved | Warm elapsed saved | CPU saved with build | Elapsed saved with build |
+|---|---:|---:|---:|---:|
+| Original in this run | 16.17% | 13.46% | 15.06% | 8.13% |
+| Option disabled | 16.09% | 13.21% | 15.32% | 9.90% |
+| Earlier original run | 19.09% | 16.32% | 17.89% | 10.48% |
+
+* Fresh practice, fitting, search and
+  grading in rotated order. Warm savings
+  against the simultaneous original were
+  at least 14.87% CPU and 12.71% elapsed
+  in every rotation. The build estimate adds
+  one separately measured compilation of
+  the search engine to each median, holding
+  the common probe build warm. It assumes
+  reuse between practice and deployment.
+  The public build took 4.90 s vs 4.48 s.
+  Historical costs fluctuate. Prefer the
+  simultaneous comparison.
+* On training tune at 100k with the existing
+  policy, warm deployment saved 11.56% CPU
+  and 9.42% elapsed vs original, 11.03%
+  and 8.93% vs disabled. The public code and
+  research run agreed on programs, work and
+  grades at 74.91% solved. The option works
+  independently of result caching. The timing
+  comparison keeps result caching enabled.
+* Checked branches, changing arguments,
+  arithmetic extremes, nesting, fuel and
+  fallback in the [new tests](../tests/test_traced_fragment_lazy.py)
+  and against ordinary calls in a differential
+  build. Recomputed fitting and stopping.
+  Checked all practice and dev paths against
+  the earlier runs and replayed grading.
+  The full-corpus fixture skipped in the
+  worktree. Checked the training and dev
+  manifests, digests and disjoint sources
+  separately. Locked test closed. No new
+  limit selection. Registration `4dc6a5ab`,
+  implementation [e8db9db5](../experiments/traced_fragments/loops.hpp),
+  2026-12-30 Pacific.
+
+See `checkpoints/learning-value-20261221/`
+for `d28tp-build.json`, `d28tp-results.json`,
+`d28tp-full.json`, `d28tp-verified.json`,
+`d28tp.log`, `d28tpgrid.log`, `d28tprepeat.log`,
+`d28tpverify.log`, `audit-d28tp-order-0.json`,
+`audit-d28tp-public-train-0.json`,
+`audit-d28tp-public-dev-0.json` and the
+other rotations. Under `launch/` see
+`d28tpbuild.py`, `d28tpcreate.py`,
+`d28tpcheck.cpp`, `d28tpgrid.py`,
+`d28tprepeat.py`, `d28tpverify.py`,
+`d28tpentry.py` and `d28tpcell.sh`.

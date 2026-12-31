@@ -133,7 +133,11 @@ functions and the PCG optimizer. The [short deployment](../hypotheses/traced-sel
 at 100k solves 65.83%. [Combining verified practice and
 extra questions](../hypotheses/traced-pricing-answers.md#the-short-job-improves-from-6583-to-6783-on-reused-dev)
 at 175k solves **67.83%**. Wrong answers rise from
-19.33% to 20.67%. The [public procedure](GUIDE.md#learn-when-to-accept-an-early-answer)
+19.33% to 20.67%. For the same answers add `--compile-loops`
+to practice and deployment. [The public compiler](../hypotheses/traced-specializing-execution.md#the-public-loop-compiler-saves-time-even-after-a-build)
+saved **16.17% CPU and 13.46% elapsed** in the full job, or
+15.06% and 8.13% charging a separate search build.
+The [public procedure](GUIDE.md#learn-when-to-accept-an-early-answer)
 saved 4.12% CPU and 3.28% elapsed against ordinary 100k,
 with a [small overrun against history](../hypotheses/traced-pricing-answers.md#public-commands-reproduce-the-combined-solver)
 in one repeat. A [later comparison](../hypotheses/traced-sampling-deep-practice.md#full-practice-still-leads-on-reused-dev)
@@ -156,7 +160,7 @@ dev for a frozen comparison. The locked test remains closed.
 
 | Direction | Next experiment | Key control |
 |---|---|---|
-| Solve more at a fixed cost | Keep [full practice](GUIDE.md#learn-when-to-accept-an-early-answer) and 175k. On [reused dev](../hypotheses/traced-specializing-execution.md#on-reused-dev-the-faster-learner-keeps-the-same-successes) compiling inner loops saved 11.73% elapsed with identical answers. Test cheaper approaches to translating the loops. | Include a cold build as a separate comparison. Reinvesting in search raised solves by an uncertain 0.17 points and wrong answers by 0.50 points. |
+| Solve more at a fixed cost | Keep [full practice](GUIDE.md#learn-when-to-accept-an-early-answer), `--compile-loops` and 175k. Spend the [saved time](../hypotheses/traced-specializing-execution.md#the-public-loop-compiler-saves-time-even-after-a-build) testing which mistakes teach the next solver. | Compare to the same faster engine. [More deployment search](../hypotheses/traced-specializing-execution.md#on-reused-dev-the-faster-learner-keeps-the-same-successes) gained an uncertain 0.17 points and increased wrong answers by 0.50 points. |
 | Learn from less supervision | [One noisy example and a shared call tree](../hypotheses/learning-from-unreliable-callers.md#repeated-corrections-beat-longer-search-after-reinvesting-the-savings) reached 75.34% vs 73.70% for longer fixed search. Try [Python tests](GUIDE.md#learn-functions-from-noisy-python-tests) where changing a function changes which other functions get called. | Keep original programs and grades when available. [Disjoint totals](../hypotheses/traced-learning-from-pooled-calls.md#better-action-predictions-did-not-mean-better-solutions) preserved 90.00% of the solve gain at 44.97% of the bytes. |
 | Decide what to observe | Choose whether to ask about a [missing input connection](GUIDE.md#choose-a-lesson-from-current-knowledge) based on how often the learner will call the function. | Withhold later requests when making the decision. |
 | Make learned programs cheaper | Predict which computations will actually change after an update from comparable practice traces under each policy. | [Predicting whether a request supplied a correction](../hypotheses/traced-selecting-a-policy.md#correction-likelihood-predicts-a-lesson-better-than-its-use) failed to improve the choice. Separate fixes from newly broken successes and charge for duplicate practice. |
@@ -612,6 +616,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Reuse the loop compiler on dev](../hypotheses/traced-specializing-execution.md#on-reused-dev-the-faster-learner-keeps-the-same-successes) Identical 67.83% solved with 13.86% less CPU and 11.73% less elapsed at 175k. At 250k solves reached 68.00%, a gain consistent with zero.
 * [Translate exact programs during search](../hypotheses/traced-specializing-execution.md#translating-exact-programs-at-runtime-saves-little) Accumulating fuel saved only 1.01% CPU at 100k on training tune. Check whether passing captured values separately improves reuse.
 * [Pass captured data to shared code](../hypotheses/traced-specializing-execution.md#sharing-code-across-captured-values-repays-translation) A small cache saved 10.69% deployment CPU and 8.42% elapsed on training tune at 100k and 10.44% and 8.63% at 400k.
+* [Enable translation in the public solver](../hypotheses/traced-specializing-execution.md#the-public-loop-compiler-saves-time-even-after-a-build) At 175k `--compile-loops` preserved all answers at 67.83% solved on reused dev and saved 16.17% CPU and 13.46% elapsed. Charging one build preserved 15.06% and 8.13% savings.
 * [Allowing changes across operations](../hypotheses/traced-optimizing-whole-programs.md#the-extra-freedom-buys-little-and-changes-answers) saved 2.00% unseen fuel but retained only 78.63% accuracy on changed programs. Keep the originals.
 
 </details>
