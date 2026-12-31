@@ -1023,3 +1023,90 @@ See `checkpoints/learning-value-20261221/` for
 `d28ta.log`, `d28tascore.log` and under
 `launch/` see `d28tafit.py`, `d28tagrid.py`
 and `d28tascore.py`.
+
+## At full cost the clearest benefit is fewer wrong answers
+
+![Full cost of learning from a single example](../reports/learning-value-20261221/one-pair-at-full-cost.png)
+
+**The learner solved 74.70% vs 73.70% with
+longer fixed search**, up 1.01 points with
+a paired 95% interval of [−0.15, 2.16]. Wrong
+answers fell from 20.12% to 18.12%, down
+2.00 points [0.89, 3.13]. The full learner
+used 21.46% less CPU and 8.25% less elapsed
+time. This clears the practical threshold.
+Uncertainty still includes zero solve gain.
+
+* On programs of four or more steps, solves rose
+  from 58.01% to 59.74%, up 1.73 [−0.38, 3.89].
+  Wrong answers fell from 30.62% to 26.78%,
+  down 3.84 [1.74, 5.98]. Every draw improved
+  in both directions. Overall solves ranged
+  from 74.67% to 74.77%. The narrowest CPU
+  and elapsed savings were 21.00% and 7.51%.
+* Used ungraded 100k practice, then shared
+  anonymous names, wiring and one fresh desired
+  input and output per submitted program.
+  Guessed the first function for each name and
+  retried changes until stable. Kept every
+  reconstructed program to invent functions and
+  learn prices. No original names, grades or
+  other examples reached the student. At
+  deployment the learner got ordinary requests
+  and 100k search. The fixed 650k comparison
+  covered both clocks including producing lessons,
+  fitting and grading. This is a comparison
+  against longer fixed search. The usual learner
+  with names and full feedback reached 75.74%
+  in the [attempt comparison](#better-guesses-help-solve-new-requests).
+* The schedule was registered and running
+  before a diagnostic log check exposed a
+  partial student score. No schedule change.
+  Verified the automatic cost decision against
+  the raw times. All assignments stabilized.
+  Reproduced practice, lesson creation, every
+  binding, work count and fitted parameter and
+  independently regraded all deployments.
+  Average per request before pairing by
+  source. Reused training exclusions. No dev
+  or locked test. Registration `0dc0d647`,
+  2026-12-30 Pacific.
+
+See `checkpoints/learning-value-20261221/` for
+`d28tc-bills.json`, `d28tc-results.json`,
+`d28tc.log`, `d28tcscore.log`,
+`audit-d28tc0-deployment.json` and the other
+fold audits. Under `launch/` see
+`d28tcpractice.py`, `d28tcteach.py`,
+`d28tclearn.py`, `d28tcgrid.py` and
+`d28tcscore.py`.
+
+## Before spending the remaining margin
+
+The short deployment left 8.25% of elapsed
+time and 21.46% of CPU. Is this enough to
+resolve the uncertainty about solves?
+
+* Keep the same anonymous models. Charge
+  measured practice, observation and learning
+  from the full comparison. Keep the same
+  fixed 650k job, including its recorded costs.
+  Extend deployment only. Use 125k, 150k,
+  175k, 200k then double until a limit exceeds
+  the fixed budget on either CPU or elapsed.
+  Rotate the same folds across the same seeds.
+  Choose the last covered limit before reading
+  any additional grades. Fall back to 100k
+  if necessary. Keep median summed charges.
+* Report savings and individual overruns.
+  Compare solves and wrong answers to fixed
+  650k and to the learner at 100k, including
+  4+. Average across seeds before pairing by
+  generating source, regrade independently.
+  Seek positive lower 95% solve bound and
+  fewer wrong answers vs fixed search. Do
+  not tune the budget on grades. The earlier
+  measurement remains the primary result.
+  This checks reinvestment with the same
+  models and training requests. No dev or
+  test. Prefix `d28td`, 2026-12-30 Pacific.
