@@ -65,3 +65,38 @@ def test_template_priority_counts_distinct_names():
     tree = ("op0", ("op0", ("op1", (0,))))
     planner = prior_plan([0.1, 0.1, 0.3, 0.5], [(tree, "i")])
     assert planner.priorities(("2",), ("3",)) == pytest.approx({0: 0.6, 1: 0.6, 2: 0.3})
+
+
+def test_ties_share_predictions_with_aliases_and_leave_templates_inactive():
+    tree = ("op0", ("op1", (0,)))
+    planner = prior_plan([0.1, 0.1, 0.6, 0.2], [(tree, "i")])
+    words = menu(["inc", "sq", "dec"])
+    offered = {0: [2], 1: [0, 1, 1], 2: [0]}
+    bound = planner.bind_candidates(words, offered)
+    offered[1].pop(0)
+    assert bound.words == words
+    assert bound(("2",), ("3",)) == [3, 6, 4]
+    # Removing the tie unlocks the template. An explicit singleton is binding.
+    committed = planner.bind_candidates(words, offered)
+    ordinary = planner.bind(words, {0: 2, 1: 1, 2: 0})
+    assert committed.words == ordinary.words
+    assert len(committed.words) == len(words) + 1
+    assert committed(("2",), ("3",)) == ordinary(("2",), ("3",))
+    assert committed(("",), ("3",)) == [w.cost for w in committed.words]
+
+
+def test_ties_share_only_with_matches_and_unknown_signatures_use_unused_words():
+    state = prior_plan([0.02, 0.08, 0.9]).state
+    planner = symbolic.Plan({0: "i", 1: "l"}, [], state).prepare()
+    words = menu(["inc", "sq", "len"])
+    # Share the unknown 0.9 between unused sq and len. Only len accepts lists.
+    bound = planner.bind_candidates(words, {0: [0]})
+    assert bound(("2",), ("3",)) == [8, 3, 3]
+    assert planner.bind_candidates(words, {})(("2",), ("3",)) == [3, 3, 3]
+    strong = prior_plan([0.1, 0.1, 0.8])
+    assert strong.bind_candidates(words, {})(("2",), ("3",)) == [3, 3, 24]
+    for bad in ([], [0, 2], [-1], [3], [0.0], [True, False]):
+        with pytest.raises(ValueError, match="incompatible"):
+            planner.bind_candidates(words, {0: bad})
+    with pytest.raises(ValueError, match="unknown"):
+        planner.bind_candidates(words, {2: [0]})

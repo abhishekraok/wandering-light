@@ -2394,6 +2394,30 @@ use by name, including dependent templates.
 Partial bindings retain the ordinary operations
 and only compile templates with all names known.
 
+When tests leave several plausible answers, use
+`planner.bind_candidates(menu, candidates)`. Map
+each observed name to its leading word indices.
+A single index enables templates. A tie divides
+that name's predicted use equally among the
+leaders. An omitted name with a known signature
+shares among all compatible words. Include
+aliases if they pass the tests. In the example
+above, try the following after preparing the menu.
+
+```python
+tied = planner.bind_candidates(menu, {0: [0], 2: [1, 2]})
+assert tied.words == menu
+prices = tied(("4",), ("25",))
+assert len(prices) == len(menu)
+```
+
+From a [demand learner](#learn-the-functions-a-request-is-likely-to-use)
+whose callables carry a word index `i`, use
+`{k: [f.i for f in fs] for k, fs in learner.leaders.items()}`.
+This includes tentative guesses. Use `learner.functions`
+for permanent choices. See [the comparison with
+using only confirmed names](../hypotheses/learning-to-use-uncertain-functions.md#even-a-tied-vote-improves-stack-synthesis).
+
 Omit `bits` for full precision. Use `bits=4` alone
 for simple rounding. With `bits=3, correct=True`,
 the [packer](../experiments/compact_prices.py)

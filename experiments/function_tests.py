@@ -317,6 +317,17 @@ class DemandLearner:
         return self._known.copy()
 
     @property
+    def leaders(self):
+        """Known functions and current leaders, including unconfirmed ties.
+
+        Each tuple contains the candidates tied for the most tests passed.
+        Names without votes are omitted unless they have only one option.
+        Only permanent choices in functions can unlock further tests.
+        """
+        guesses = {k: tuple(v) for k, v in self._leaders.items()}
+        return guesses | {k: (v,) for k, v in self._known.items()}
+
+    @property
     def remaining(self):
         """Applications still available, including savings from earlier requests."""
         return self._balance
@@ -346,7 +357,7 @@ class DemandLearner:
                 raise _InvalidCallError
             return v
 
-        leaders = self._leaders.get(name, ())
+        leaders = self._leaders.get(name, ()) if self._confirm else ()
         others = (fn for fn in self._menus[name] if fn not in leaders)
         passed = []
         for group in (leaders, others):
@@ -378,7 +389,8 @@ class DemandLearner:
 
         def priority(name):
             length, index = self._ready[name][0]
-            cost = length * len(self._leaders.get(name, self._menus[name]))
+            choices = self._leaders.get(name) if self._confirm else None
+            cost = length * len(choices or self._menus[name])
             return -demand.get(name, 0) / cost, index
 
         while self._balance and self._ready:
@@ -398,10 +410,10 @@ class DemandLearner:
             peak = max(votes.values())
             top = tuple(fn for fn in self._menus[name] if votes[fn] == peak)
             if len(top) > 1 or (self._confirm and peak < 2):
-                if self._confirm:
-                    self._leaders[name] = dict.fromkeys(top)
+                self._leaders[name] = dict.fromkeys(top)
                 continue
             self._known[name] = top[0]
+            self._leaders.pop(name, None)
             self._ready.pop(name, None)
             for i in self._waiting.pop(name):
                 self._schedule(i)

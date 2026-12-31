@@ -1,5 +1,6 @@
 """Learn prices and reusable expressions before guessing what the calls mean."""
 
+from collections import defaultdict
 from dataclasses import dataclass
 
 import numpy as np
@@ -111,6 +112,37 @@ class Planner:
 
     def bind(self, words, choices):
         """Map any subset of observed IDs to word indices. Keep the full base menu."""
+        return self._bind(words, choices, {})
+
+    def bind_candidates(self, words, candidates):
+        """Bind unique guesses and share probability equally among tied indices.
+
+        For an observed name with no guesses, share among all words with
+        its argument types. Only explicit unique guesses unlock templates.
+        """
+        if not candidates.keys() <= self.signatures.keys():
+            raise ValueError("unknown call")
+        menus = defaultdict(list)
+        for j, word in enumerate(words):
+            menus[word.args].append(j)
+        choices, ties = {}, {}
+        for i, args in self.signatures.items():
+            options = list(dict.fromkeys(candidates.get(i, menus[args])))
+            if not options or any(
+                isinstance(j, bool)
+                or not isinstance(j, (int, np.integer))
+                or not 0 <= j < len(words)
+                or words[j].args != args
+                for j in options
+            ):
+                raise ValueError(f"incompatible candidates for call {i}")
+            if i in candidates and len(options) == 1:
+                choices[i] = options[0]
+            else:
+                ties[i] = options
+        return self._bind(words, choices, ties)
+
+    def _bind(self, words, choices, ties):
         if len(words) != self.slots or not choices.keys() <= self.signatures.keys():
             raise ValueError("wrong vocabulary size or unknown call")
         known = {}
@@ -124,20 +156,22 @@ class Planner:
         extra = [
             library._invent(self.templates[i], j, known) for j, i in enumerate(active)
         ]
-        return Bound(self, choices, active, [*words, *extra])
+        return Bound(self, choices, active, [*words, *extra], ties)
 
 
 class Bound:
     """Callable search policy with an executable menu in words."""
 
-    def __init__(self, planner, choices, active, words):
+    def __init__(self, planner, choices, active, words, ties=None):
         self.words = words
         self.state = planner.state
         self.slots = planner.slots
         self.keep = np.r_[np.arange(self.slots), np.array(active, int) + self.slots]
         self.source = np.array(list(choices), int)
         self.target = np.array(list(choices.values()), int)
-        self.unbound = np.setdiff1d(np.arange(self.slots), self.source)
+        self.ties = ties or {}
+        assigned = list(choices.keys() | self.ties.keys())
+        self.unbound = np.setdiff1d(np.arange(self.slots), assigned)
         self.unused = np.setdiff1d(np.arange(self.slots), self.target)
 
     def __call__(self, inputs, outputs):
@@ -152,6 +186,8 @@ class Bound:
         np.add.at(mass, self.target, p[self.source])
         if len(self.unused):
             mass[self.unused] = p[self.unbound].sum() / len(self.unused)
+        for i, options in self.ties.items():
+            mass[options] += p[i] / len(options)
         q = np.r_[mass, p[self.slots :]]
         # With every name assigned, aliases can leave some actions at zero.
         with np.errstate(divide="ignore"):

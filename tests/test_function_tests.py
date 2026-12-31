@@ -420,3 +420,35 @@ def test_confirmation_uses_an_independent_check_before_unlocking_a_caller():
     assert model.functions == {"a": up}
     assert model.update({}, 2) == 2
     assert model.functions == {"a": up, "b": neg}
+
+
+@pytest.mark.parametrize("confirm", [False, True])
+def test_leaders_snapshot_distinguishes_ties_from_committed_choices(confirm):
+    menus = {"a": [down, up, neg], "b": [up], "c": [down, up]}
+    tests = [
+        (("a",), lambda c: c("a", 3) > 0),
+        (("a",), lambda c: c("a", 1) == 2),
+    ]
+    learner = DemandLearner(menus, tests, confirm=confirm)
+    assert learner.leaders == {"b": (up,)}
+    assert learner.update({}, 3) == 3
+    old = learner.leaders
+    assert old == {"b": (up,), "a": (down, up)}
+    assert learner.functions == {"b": up}
+    assert learner.update({}, 3) == (2 if confirm else 3)
+    assert learner.leaders == {"b": (up,), "a": (up,)}
+    assert learner.functions == {"b": up, "a": up}
+    assert old["a"] == (down, up)
+    learner.leaders.clear()
+    assert learner.leaders["a"] == (up,)
+
+
+def test_tentative_leader_can_be_used_without_unlocking_another_test():
+    tests = [
+        (("f",), lambda c: c("f", 2) == 3),
+        (("f", "g"), lambda c: c("g", c("f", 2)) == 2),
+    ]
+    model = DemandLearner({"f": [up, neg], "g": [down, up]}, tests, confirm=True)
+    assert model.update({"g": 1}, 9) == 2
+    assert model.leaders == {"f": (up,)}
+    assert not model.functions and model.remaining == 7
