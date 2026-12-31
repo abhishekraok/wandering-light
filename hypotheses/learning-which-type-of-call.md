@@ -205,3 +205,44 @@ and `d28vc-results.json`. Under `launch/` see
   requests both solvers solved. No dev
   or locked test. Prefix `d28vd`,
   2026-12-30 Pacific.
+
+## Separate type forecasts lose on excluded stack sources
+
+![Comparisons with the ordinary policy and shuffled groups](../reports/learning-value-20261221/separate-type-forecasts.png)
+
+**Keep the ordinary policy.** Preserving
+the ranking within each interface and
+replacing only its probability lost 0.49
+points at 10k [−1.17, 0.19] and 0.83 at
+175k [−1.51, −0.15]. The earlier short
+search gain on tune did not transfer.
+The interval for each change includes
+variation across generating programs.
+
+| Attempts | Prices | Solved | 4+ | Wrong | Change in executions |
+|---|---|---:|---:|---:|---:|
+| 10k | Ordinary | 73.16% | 56.32% | 16.42% | — |
+| 10k | Group totals | 72.67% | 55.62% | 16.51% | −0.51% |
+| 10k | Shuffled | 72.97% | 55.34% | 16.03% | +1.18% |
+| 175k | Ordinary | 77.20% | 64.61% | 18.27% | — |
+| 175k | Group totals | 76.38% | 63.06% | 19.19% | +2.43% |
+| 175k | Shuffled | 76.96% | 63.20% | 18.31% | +1.68% |
+
+* Even restricting to requests solved by
+  both, replacing type totals changed
+  executions by −1.44% and +4.63%. The
+  evidence for a difference from shuffling
+  is weak at either budget. At 175k the
+  estimated advantage of *shuffling* was
+  0.58 points [−0.20, 1.38].
+* Rebuilt group fits and prices, checked
+  the unchanged library and stop rule,
+  matched earlier ordinary answers exactly
+  and audited all submissions. No timing
+  follow-up, dev or locked test.
+
+Registered in `378ac44e`, 2026-12-30 Pacific.
+Under `checkpoints/learning-value-20261221/`
+see `d28vd-frozen.json`, `d28vd-results.json`,
+`launch/d28vdgrid.py`, `launch/d28vdcell.sh`
+and `launch/d28vdscore.py`.
