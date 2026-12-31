@@ -177,3 +177,59 @@ In `checkpoints/learning-value-20261221/`
 see `d28vp-donors.npz`, `d28vp-frozen.json`
 and `d28vp-results.json`. Under `launch/`
 see `d28vpgrid.py` and `d28vpscore.py`.
+
+## Before asking a stack policy to guide Python
+
+Reverse the direction. A stack policy can
+describe its preferred operations without
+the Python solver having to implement them.
+There is an important difference. In the
+Python control all functions have the same
+initial price. Any useful preference must
+come from advice or experience.
+
+* Take the ungraded submissions of the
+  fixed stack solver at 100k on the excluded
+  training streams. Use only nonempty paths
+  after dropping input reads. Fit one model
+  predicting primitive calls with the same
+  shared relations, prior, scaling and PCG
+  settings as the forward transfer. Replicate
+  the input and target permutations with seed
+  441179. Only the fitted weights, scaling
+  and priors cross machines.
+* On the [longer Python streams](learning-names-from-its-own-solutions.md#native-frequencies-improve-python-search-without-buying-more-tests)
+  run each learner once with 256 applications
+  per request, counting failures. Reset the
+  table every 128 requests, respecting fold
+  boundaries. Use the same relative update
+  as on the stack, with no shared names or
+  signatures. Only earlier solved paths
+  teach the mapping. Use a uniform local
+  prior with the original constant integer
+  price. Check two matched controls that
+  reorder the donor's actual probabilities by
+  the permuted policies, with a uniform
+  reference across donor coordinates for
+  those two and their matched original.
+* Compare to keeping uniform prices and to
+  plain local frequency plus one per action.
+  Add a hybrid that multiplies frequency
+  by the main forecast ratio. Test all on
+  common past decisions from the uniform
+  solver as well as in live search. Check
+  the original fixed answers and costs, all
+  updates, prices and successful programs.
+* Expect the main relative rule to gain at
+  least 0.5 points over fixed with a positive
+  stream-paired 95% lower bound, no loss on
+  longer problems, and no increase in
+  applications. Require positive lower
+  bounds over both natural permutations and
+  local frequencies to prefer transfer, plus
+  the same comparison among the matched
+  policies to credit the rankings. Check
+  whether the hybrid improves over counts.
+  No time claim, grades during updates, dev
+  or locked test. Prefix `d28vr`,
+  2026-12-30 Pacific.
