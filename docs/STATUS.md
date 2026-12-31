@@ -606,6 +606,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Removing a label before forecasting it](../hypotheses/traced-learning-to-calibrate.md#removing-the-label-recovers-part-of-the-gap) cut loss by 3.01% vs the moment rule but left a 3.16% gap to the full fit.
 * [Using action frequency](../hypotheses/traced-learning-to-calibrate.md#accounting-for-action-frequency-closes-little-of-the-gap) narrows that to 2.99%. Keep the full fit.
 * [Update from forecast errors](../hypotheses/learning-from-errors-in-call-forecasts.md#better-prediction-of-submitted-calls-with-no-clear-gain-in-solves) after each named answer. At 175k the solver predicted its own calls 5.28% better but gained an uncertain 0.29 points.
+* [Shorten the history](../hypotheses/learning-from-errors-in-call-forecasts.md#short-memory-helps-on-repeats-and-loses-the-effect-after-shuffling) for grouped requests. Repeats gained 1.72 points but the overall gain vanished on shuffling. Full memory predicted independent calls 1.55% worse.
 
 </details>
 

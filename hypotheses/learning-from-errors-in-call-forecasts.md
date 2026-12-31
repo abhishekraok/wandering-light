@@ -161,3 +161,54 @@ the calls it measures itself on.
   that distinction in future work. No
   timing, dev or locked test. Prefix
   `d28vn`, 2026-12-30 Pacific.
+
+## Short memory helps on repeats and loses the effect after shuffling
+
+![Compare local history with independently predicted calls](../reports/learning-value-20261221/recent-calls-and-repeated-sources.png)
+
+**The benefit is local to related work.**
+At 175k, halving old counts after every
+request gained 1.72 points [0.79, 2.60] on
+another question from the same source,
+−0.07 [−0.38, 0.22] on a source's first
+request and 0.44 [0.00, 0.93] overall.
+The gain over full history was only 0.15
+[−0.53, 0.74]. Shuffling erased the gain
+over frozen, 0.00 [−0.47, 0.44].
+
+| Update | First | Later | All | Shuffled | 4+ shuffled | Wrong shuffled | Executions shuffled vs frozen |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Frozen | 77.99% | 75.22% | 77.20% | 77.20% | 64.61% | 18.27% | 100.00% |
+| Keep all | 77.85% | 76.59% | 77.50% | 77.20% | 63.48% | 18.17% | 99.85% |
+| Halve old counts | 77.92% | 76.94% | 77.64% | 77.20% | 64.19% | 18.36% | 99.45% |
+| Keep the last request | 77.99% | 76.08% | 77.45% | 77.01% | 64.04% | 18.46% | 99.84% |
+| Halve counts and effect | 77.85% | 75.90% | 77.30% | 77.01% | 64.04% | 18.51% | 100.28% |
+
+* First and later split the original order
+  by whether any earlier request came from
+  that generating program. Source labels
+  enter only the experiment design and
+  analysis. Related requests can share
+  [the input table itself](traced-reusing-answers.md#previous-solutions-occur-inside-later-answers).
+  The original order is exploratory.
+* On calls chosen by the frozen solver,
+  full history **lost 1.55%** in geometric
+  mean predictive probability in each order,
+  despite gaining 5.28% when predicting its
+  own choices. Halving counts gained 4.38%
+  in the original order, including 17.54%
+  on later visits. Shuffled, it lost 0.37%.
+  For future updates, measure on an
+  independent stream of decisions too.
+* Verified all charges, predictions, outcomes
+  and the previous baseline and full-history
+  paths. Both orders use the same whole
+  blocks for paired intervals. Shuffling
+  changes which request counts as first.
+  No timing, dev or locked test. Registration
+  `a209f2d0`, 2026-12-30 Pacific.
+
+In `checkpoints/learning-value-20261221/`
+see `d28vn-frozen.json` and `d28vn-results.json`.
+Under `launch/` see `d28vngrid.py` and
+`d28vnscore.py`.
