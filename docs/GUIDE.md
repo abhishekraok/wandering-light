@@ -3382,6 +3382,7 @@ for a historical replay.
 | [Practicing changes on unfamiliar sources](../hypotheses/traced-search-for-disagreement.md#the-learner-needs-a-different-balance-of-repairs-and-spoils) | `d28un-results.json` | `d28unfix.py`, `d28ungrade.py`, `d28unpick.py`, `d28unscore.py` |
 | [Keep replies across requests](../hypotheses/learning-what-to-ask-once.md#remembering-replies-narrows-the-advantage-of-choosing-questions) | `d28uo-results.json`, `d28uo-unions.json` | `d28uoask.py`, `d28uoanswer.py`, `d28uogrid.py`, `d28uoscore.py`, `d28uocost.py` |
 | [Share credit among descriptions](../hypotheses/learning-from-several-descriptions-of-one-program.md#summing-descriptions-improves-prediction-more-than-search) | `d28up-learn.json`, `d28up-results.json` | `d28upcore.py`, `d28upgrid.py`, `d28updeploy.py`, `d28upscore.py` |
+| [Learn names from callers on demand](../hypotheses/learning-what-to-ask-once.md#demand-per-cost-learns-useful-names-early) | `d28uq-results.json`, `d28uq-frozen.json` | `d28uqone.cpp`, `d28uqgrid.py`, `d28uqscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

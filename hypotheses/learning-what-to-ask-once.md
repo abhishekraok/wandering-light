@@ -180,3 +180,96 @@ A new answer makes more tests usable.
   calls to credit template information. Keep
   silent on elapsed time. No tune, dev or
   test. Prefix `d28uq`, 2026-12-30 Pacific.
+
+## Demand per cost learns useful names early
+
+![Identifying all operations at the time of use](../reports/learning-value-20261221/learning-on-demand-from-callers.png)
+
+**The planner can guide the experiment that
+teaches it how to execute its own plans.**
+With 8.55% of full identification work per
+stream, prioritizing demand divided by cost
+identified every required call on 64.78% of
+independently solved training programs. This
+gained 9.26 points [7.79, 10.77] over the
+prior and 12.24 [10.54, 13.98] over choosing
+the cheapest looking test by length. The next
+question is whether it helps synthesis.
+
+| Priority | First half | Second half | Identified | Long | Work vs full |
+|---|---:|---:|---:|---:|---:|
+| Random name | 17.51% | 54.18% | 35.47% | 30.53% | 8.60% |
+| Shortest test | 34.84% | 70.99% | 52.55% | 45.80% | 8.57% |
+| Practice prior | 41.31% | 70.32% | 55.52% | 45.35% | 8.53% |
+| Predicted direct use | 53.90% | 69.71% | 61.64% | 49.05% | 8.57% |
+| Include uses in templates | 56.73% | 70.80% | 63.62% | 52.30% | 8.56% |
+| Divide that by estimated cost | 58.82% | 70.99% | 64.78% | 54.38% | 8.55% |
+| Learn in advance with leads | 95.90% | 95.87% | 95.88% | 91.15% | 100.00% |
+
+* Accounting for templates added 1.98 points
+  [1.06, 2.90] over direct use. Accounting
+  for costs on top of this added 1.16
+  [0.40, 1.96]. With both, 81.30% had
+  assignments for all calls. Wrong guesses
+  cost the difference to 64.78%. Incomplete
+  tests used 1.95% of the work. They were
+  discarded. A wrong commitment can affect
+  choices throughout the stream.
+* Scores refer to correct original ordinary
+  practice solutions on excluded requests,
+  with at least one non-read call. Including
+  erroneous submissions too gave 62.35%
+  identification for demand per cost vs
+  53.51% for prior. Checked the masking,
+  recomputed tests against the full replacement
+  engine for every distinct selected context,
+  and checked every sequential vote and bill.
+  The simulator could reuse identical test
+  results between streams but charged in full.
+  Work counts actual uncached applications
+  inside a test. It excludes generating the
+  archive, learning the policy, choosing the
+  tests and searching for new programs.
+  The full control trains once per stream,
+  which matters for a long-lived service.
+  Paired by stream, 95% intervals.
+  Registration `0cb5aa4a`, 2026-12-30 Pacific.
+
+See `checkpoints/learning-value-20261221/`
+for `d28uq-frozen.json`, `d28uq-results.json`
+and `d28uq-*-chosen.json`. Under `launch/`
+see `d28uqone.cpp`, `d28uqgrid.py` and
+`d28uqscore.py`.
+
+## Before using the new assignments in search
+
+* Use the same frozen public planner, upper
+  limits and grouped streams. Recover the
+  guesses at each step and bind the known
+  functions. Include every request and all
+  ordinary operations. Use the same distribution
+  over unassigned operations as before.
+  Never reveal a correct name to the solver.
+  No training on the stream answers.
+* Compare all previous rules. Add dividing
+  direct use, the prior and constant demand
+  by estimated cost. Cross-check previous
+  answers with all replies and with fixed
+  and verified search. Freeze all guesses
+  before use. Regrade programs independently.
+  Measure attempts and executions as well as
+  application costs. Count the cost of asking
+  again in a different stream. Intervals by
+  entire stream after averaging draws.
+* At 100k expect demand per cost to beat
+  prior by at least a point with a positive
+  lower bound, no loss at 4+, and at most
+  2% extra attempts. Check at 10k and across
+  the halves. Require positive lower bounds
+  against the corresponding cost controls
+  before crediting the effect of templates
+  or the cost estimate. Compare to the
+  unrestricted language as well. This is a
+  search and learning work test. Whole-job
+  time is a separate question. No dev or
+  test. Prefix `d28ur`, 2026-12-30 Pacific.
