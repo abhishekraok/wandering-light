@@ -858,3 +858,79 @@ everything else for free?
   controls plus scarce evidence. Exact
   recovery by program. Training only.
   Prefix `d28uf`, 2026-12-30 Pacific.
+
+## Starting from simple tests saves work and loses some programs
+
+![Candidate calls and whole programs identified with two different starting orders](../reports/learning-value-20261221/starting-from-simple-tests.png)
+
+**The simple initialization missed the
+primary target.** Tests involving only one
+name represented 18.20% of the lessons.
+Starting with them saved 28.32% of the
+candidate applications of the tie rule but
+dropped whole-program recovery from 90.75%
+to 89.82%, down 0.93 points [0.55, 1.34].
+
+* The same schedule with the previous
+  language as the starting point reached
+  90.06% vs 90.32% with ordinary timing
+  of the updates, saving 23.84% of the
+  applications. Comparing both methods
+  with simple tests first, the joint rule
+  used 4.51% more work and scored 0.24
+  points lower [−0.64, 0.15].
+* When only 10% of eligible sources came
+  later, the tie rule gained 1.17 points
+  [0.82, 1.54] from starting simple. This
+  reached 80.07%, up 1.12 [0.70, 1.54]
+  over the similarly initialized earlier
+  choices. This was secondary.
+* With the primary allocation and no change,
+  learning one shared mapping from simple
+  examples first reached 95.50% vs 94.23%
+  for the joint rule. With a full change,
+  separate learning reached 77.74% vs 77.13%
+  jointly. No new synthesis run.
+* Reused the single-name evidence throughout.
+  With the preliminary update disabled, both
+  learners reproduced the earlier assignment
+  histories and all work. The checkout had
+  concurrent edits to the Python test learner.
+  This experiment used the separate native
+  stack evaluator. Paired 95% intervals by
+  excluded source. No time, dev or test claim.
+  Registered in `b0598300`, 2026-12-30 Pacific.
+
+See `checkpoints/learning-value-20261221/`
+for `d28uf-frozen.json`, `d28uf-results.json`,
+`d28uf.log`, `d28ufscore.log`, and under
+`launch/`, `d28uflearn.py` and `d28ufscore.py`.
+
+## Before verifying public paired inference
+
+The [tie rule](#reuse-breaks-ties-across-domains)
+only needs integer scores. Charging half
+a test per split implements it for two
+roles. Offer disjoint pairs of names in
+the public Python learner. A caller may
+use both members of a pair. For such
+checks try their joint substitutions,
+including branches reached only by
+replacements. When no caller reads both
+roles, use the sum of individual scores.
+
+* Test interactions against exhaustive
+  local optimization including overlapping
+  reads, mixed paired and unpaired names,
+  unequal menus and branches hidden from
+  single substitutions. Check the default
+  no-pair behavior with the existing tests.
+* Refit the earlier Python programs for
+  every observation density, probability of
+  a change and domain. Require identical
+  decisions, passes, application counts and
+  stopping status at both the tie rule and
+  the one-test penalty. Check the example
+  in the guide. No new scores or timing
+  comparisons. Prefix `d28ud`,
+  2026-12-30 Pacific.
