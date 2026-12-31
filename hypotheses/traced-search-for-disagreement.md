@@ -513,3 +513,76 @@ decision, including the upstream teachers.
   for teacher search and verification before
   any dev comparison. No tune or locked test.
   Prefix `d28un`, 2026-12-30 Pacific.
+
+## The learner needs a different balance of repairs and spoils
+
+![What fraction of changes improve the answer](../reports/learning-value-20261221/which-mistakes-survive-learning.png)
+
+**Teaching on unfamiliar problems predicts
+the balance better. Keep the first answer.**
+When a change affected the grade at 512 extra
+attempts, 38.98% of changes helped the original
+solver and only 24.30% helped the served learner.
+Revisiting familiar practice overshot in the
+other direction. A learner trained on fewer
+sources and tested on new ones was closer at
+both limits.
+
+| Solver producing lessons | Helpful at 128 | Helpful at 512 | Can repair at 512 | Can spoil at 512 |
+|---|---:|---:|---:|---:|
+| Original | 46.59% | 38.98% | 8.47% | 11.28% |
+| Familiar sources | 22.70% | 14.75% | 4.55% | 24.99% |
+| Unfamiliar sources | 33.92% | 27.20% | 7.18% | 20.05% |
+| Served learner on new sources | 29.62% | 24.30% | 6.36% | 21.11% |
+
+The first columns condition on a changed
+grade with equal weight per request and per
+distinct alternative within request. The
+last columns ask whether *any* choice helps
+or hurts among requests with alternatives.
+Average the teachers over outer splits.
+Pool the served learner's predictions.
+
+| Training and decision | 128 solved | 512 solved | 512 wrong | 512 switched |
+|---|---:|---:|---:|---:|
+| Keep first | 77.20% | 77.20% | 18.27% | 0.00% |
+| Original direction | 76.86% | 75.89% | 19.58% | 10.57% |
+| Familiar direction | 77.11% | 76.96% | 18.51% | 1.32% |
+| Unfamiliar direction | 77.25% | 77.06% | 18.41% | 3.36% |
+| Original chance and direction | 76.91% | 75.74% | 19.73% | 10.57% |
+| Familiar chance and direction | 77.11% | 77.01% | 18.46% | 1.32% |
+| Unfamiliar chance and direction | 77.25% | 77.01% | 18.46% | 3.36% |
+| Original regression | 76.33% | 74.18% | 21.29% | 26.30% |
+| Familiar regression | 77.25% | 77.50% | 17.97% | 14.52% |
+| Unfamiliar regression | 77.16% | 77.30% | 18.17% | 18.46% |
+| Original with familiar odds | 77.06% | 77.16% | 18.31% | 0.44% |
+| Original with unfamiliar odds | 77.06% | 76.57% | 18.90% | 3.36% |
+| Original requiring twice the odds | 77.20% | 77.11% | 18.36% | 1.75% |
+| Original requiring four times the odds | 77.11% | 77.16% | 18.31% | 0.44% |
+
+* The table includes requests without a
+  choice. The best gain, 0.29 points
+  [−0.24, +0.83] for familiar regression,
+  included +0.42 points on 4+. It missed
+  the screen before charging for extra
+  practice or any switching.
+* Reproduced the initial programs, prices,
+  attempts, executions and early alternatives
+  on the served learner. The first invocation
+  requested join refinement with no reserve
+  and failed before producing evidence.
+  Disabled the unused refinement for this
+  forward prefix. Checked the complementary
+  source sets, recomputed choices from
+  coefficients and compared grades only
+  after freezing. Registration `c8caa28f`,
+  2026-12-30 Pacific.
+
+In `checkpoints/learning-value-20261221/`
+see `d28un-same-*-frozen.json`,
+`d28un-part-*-frozen.json`,
+`d28un-checked.json`, `d28un-frozen.json`
+and `d28un-results.json`. Under `launch/`
+see `d28unshadow.py`, `d28ungrid.py` (failed),
+`d28unfix.py`, `d28ungrade.py`,
+`d28unpick.py` and `d28unscore.py`.

@@ -3379,6 +3379,7 @@ for a historical replay.
 | [Looking just beyond the first match](../hypotheses/traced-search-for-disagreement.md#a-short-continuation-finds-useful-alternatives) | `d28uk-results.json` | `d28ukshadow.py`, `d28ukgrid.py`, `d28ukgrade.py`, `d28ukscore.py` |
 | [Judging which inputs to ignore](../hypotheses/traced-search-for-disagreement.md#practice-errors-improve-the-preference-but-only-reach-a-tie) | `d28ul-results.json` | `d28ulgrid.py`, `d28ulscore.py` |
 | [Learning the value of switching programs](../hypotheses/traced-search-for-disagreement.md#the-selector-trained-on-harmless-changes-switches-too-often) | `d28um-results.json` | `d28umcore.py`, `d28umpick.py`, `d28umscore.py` |
+| [Practicing changes on unfamiliar sources](../hypotheses/traced-search-for-disagreement.md#the-learner-needs-a-different-balance-of-repairs-and-spoils) | `d28un-results.json` | `d28unfix.py`, `d28ungrade.py`, `d28unpick.py`, `d28unscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
