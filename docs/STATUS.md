@@ -502,6 +502,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Separate new functions from new prices](../hypotheses/learning-what-makes-a-good-teacher.md#changing-the-price-of-old-actions-explains-most-of-the-loss) Shared prices explained 73.17% of the mean training tune loss from changing the library. On longer programs the replacements cost more.
 * [Credit overlapping functions](../hypotheses/learning-from-overlapping-solutions.md#more-stable-prices-fail-to-improve-the-solver) Counting all matches and parts lowered shared price changes from 20.77% to 6.03% but lost 2.06 points for the ordinary teacher.
 * [Select functions by predicted use](../hypotheses/traced-conditional-library.md#a-quarter-of-the-library-covers-most-successful-paths) The predicted top 25% covered 95.29% of visible successful call paths on training tune. Mean executions only fell 2.89%.
+* [Grow the library at fixed active capacity](../hypotheses/traced-conditional-library.md#a-fixed-small-selection-limits-the-value-of-a-larger-library) More memory lost 0.63 points with 24 calls active and gained an uncertain 0.86 with 96 active, averaged over training teachers.
 * [Pricing the parts of a function](../hypotheses/traced-pricing-dependencies.md#the-same-credit-loses-ground-when-every-operation-is-known) Sharing predictions with the components dropped ordinary 175k tune from 77.32% to 76.29%. Use those predictions to request bindings only.
 
 </details>

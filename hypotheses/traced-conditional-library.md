@@ -250,3 +250,107 @@ from directly executing rare calls.
   Check total cost on excluded sources before
   any dev run. No dev or locked test.
   Prefix `d28vz`, 2026-12-30 Pacific.
+
+## A fixed small selection limits the value of a larger library
+
+![Changing the size of the fit and the number of available calls](../reports/learning-value-20261221/growing-a-library-with-limited-access.png)
+
+**The primary test failed.** With 24 active
+calls the larger library lost 0.69 points on
+ordinary practice and 0.62 on average over
+updated teachers. The mean change across all
+teachers was −0.63 [−1.86, +0.54]. Activating
+96 calls instead gave a mean change against
+full 96 of +0.86 [−0.64, +2.41] but tied on
+ordinary practice. No method passed the gate.
+
+| Limit learned | Available during search | Ordinary | Updated | Mean | Mean 4+ | Executions |
+|---|---|---:|---:|---:|---:|---:|
+| 96 | Top 24 | 77.32% | 76.29% | 76.46% | 69.03% | −2.89% |
+| 192 | Top 24 | 75.95% | 76.22% | 76.17% | 69.03% | −2.70% |
+| 384 | Top 24 | 76.63% | 75.67% | 75.83% | 68.58% | −1.67% |
+| 96 | All | 77.32% | 75.88% | 76.12% | 67.70% | — |
+| 192 | Top 96 | 76.29% | 76.98% | 76.86% | 69.47% | −1.54% |
+| 384 | Original 96 only | 76.63% | 75.33% | 75.54% | 65.93% | +3.04% |
+| 384 | Top 96 with original prices on shared calls | 77.32% | 76.56% | 76.69% | 69.47% | +0.89% |
+| 384 | Top 96 | 77.32% | 76.91% | 76.98% | 70.06% | −2.05% |
+| 384 | All | 77.66% | 77.04% | 77.15% | 70.50% | +2.11% |
+
+* Positive savings filled 63.76% of the
+  largest capacity on average. With ordinary
+  practice, training programs shrank by 21.99%
+  versus 15.36% for the small library. The
+  larger unrestricted model gained 1.03
+  [−0.44, +2.56] in the mean across teachers.
+  At 4+ that change was 2.80 [−0.15, +5.92].
+  Executions compare to the full small learner.
+* Of all requests across teachers, 15.18%
+  had a success visibly using an extra call
+  when selecting 96 from the largest library.
+  On 2.18% such an answer succeeded where the
+  same fit with only the original calls failed.
+  The net difference on allowing new functions
+  was +1.43 points [−0.34, +3.36]. These are
+  paired intervals by source. The ordinary
+  and updated teachers see the same tune set.
+* Verified nested definitions, reproduced the
+  original fits and deployments, checked the
+  selected actions and regraded after search.
+  No timing, dev or locked test. Registration
+  `310f32f2`, 2026-12-30 Pacific.
+
+Under `checkpoints/learning-value-20261221/`,
+see `d28vz-frozen.json`, `d28vz-choices.pkl`,
+`d28vz-results.json`, `launch/d28vzgrid.py`
+and `launch/d28vzscore.py`.
+
+## Before letting uncertainty determine the size of the active set
+
+A fixed limit can cut off too much of a
+diffuse prediction and waste effort on a
+confident one. Use the largest fit above.
+Keep its prices and ranking fixed. Vary
+only **how many** learned operations enter
+the search on a given request. Unlike the
+earlier shuffle of the selected set, a
+shuffled limit still gives this request
+its own best candidates.
+
+* Primary keep the smallest set covering
+  90% of predicted learned-call mass. Try
+  95% as well and use the ceiling of
+  exp(entropy) as a measure of how many
+  equally likely functions could give the
+  same uncertainty. Normalize over the
+  learned functions alone. Keep the same
+  set for follow-up queries.
+* Control with a fixed capacity equal to
+  the rounded-up mean of each rule on the
+  same teacher's **shown requests**. Also
+  give each request the next request's
+  capacity in stable digest order or assign
+  capacities in reverse order. These are
+  diagnostic comparisons with access to the
+  batch of visible requests. The proposals
+  themselves are online. Verify the ordering,
+  thresholds, capacity histograms, original
+  deployments and stopping decisions.
+* Use ordinary and updated teachers on
+  training tune at 175k. Expect 90% coverage
+  to gain 0.5 points against full 96 on
+  ordinary practice and in the mean over
+  updated teachers. Require those gains and
+  no overall mean loss on 4+, at most 0.25
+  points more wrong and no extra executions
+  on average. For an efficiency result at
+  equal accuracy accept 10% fewer executions
+  with the same safeguards. For evidence that
+  capacity should vary with uncertainty require
+  at least 0.25 points over both fixed and
+  shuffled in the mean and no loss against
+  reverse. Repeat these screens on the other
+  rules. If one passes test the same policy
+  on excluded sources, paying for the larger
+  fit and the selection before dev. No dev
+  or locked test. Prefix `d28wa`,
+  2026-12-30 Pacific.
