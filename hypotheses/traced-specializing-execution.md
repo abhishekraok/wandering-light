@@ -595,3 +595,89 @@ see `d28tk-training.json`, `d28tk-frozen.json`,
 rotations. Under `launch/` see `d28tkgrid.py`,
 `d28tkscore.py`, `d28tkverify.py`, `d28tigrid.py`
 and the compiler sources listed above.
+
+## Translating exact programs at runtime saves little
+
+![Translation cost and fuel coverage by trigger rule](../reports/learning-value-20261221/translating-loops-during-search.png)
+
+**The highest median job CPU saving was
+1.01% with the rule that accumulated fuel.**
+It saved 0.94% elapsed and 3.85% of search
+CPU. No trigger policy beat immediate
+translation by 2% on both job clocks or
+saved in every order. Stop before the 400k
+comparison. The earlier native compiler saved
+7.43% job CPU and 5.63% elapsed in this run.
+
+* Translating immediately covered 6.52%
+  of the charged fuel in the whole search.
+  It passed over 28.34% at the table or depth
+  limit. With a trigger at 64 fuel spent on
+  misses, 7.34% ran through the new code,
+  3.79% waited for translation and 23.73%
+  fell back at capacity or depth. The table
+  can keep 128 translations per search.
+  Delaying by four or 16 misses covered
+  6.58% either way.
+* A cold build of the register interpreter
+  took 4.77 s vs 4.47 s for stock. This is
+  much less than the previous 15.12 s
+  including generation for native code.
+  The reported deployment timings are warm
+  and include grading. Practice excluded.
+* Programs, work and independent grades
+  agreed at 74.91% on training tune at 100k.
+  Checked results and remaining fuel against
+  interpretation including low fuel, deep
+  and failing calls. Medians across rotated
+  orders. Registered in `7fd83229`,
+  2026-12-30 Pacific.
+
+In `checkpoints/learning-value-20261221/`
+see `d28tj-build.json`, `d28tj-results.json`,
+`d28tj.log`, `d28tjgrid.log` and
+`audit-d28tj0k100000.json`. Under `launch/`
+see `d28tjbuild.py`, `d28tjcreate.py`,
+`d28tjcode.hpp`, `d28tjcheck.cpp`,
+`d28tjgrid.py`, `d28tjentry.py` and
+`d28tjcell.sh`.
+
+## Before separating code from captured data
+
+A closure that captures a new integer for
+every call is a poor key for a compiler.
+The **rest of its program** can be identical.
+Use the same translation for all its values.
+This is separate from the result cache, which
+must still check the complete program.
+
+* Keep the register interpreter above. Use
+  the end of the prepared arena as a hint
+  about which programs came with the menu.
+  Try only translating those programs.
+  Next allow a new program starting with data
+  and ending with an existing program. Pass
+  the data as an extra input to the translation.
+  Decline when that input needs to be known
+  while translating. Keep arity and the
+  presence of a capture in the key.
+* Compare the same space and immediate
+  translation for exact keys, prepared keys
+  alone and keys that share across data. Also
+  check a larger table for exact and shared
+  keys. Preserve the ordinary and ahead of time
+  controls. Distinguish work missed because of
+  capacity, deliberately skipped programs
+  and unsupported translations, and count work
+  done by shared procedures.
+* Predict a gain of at least ten percentage
+  points of fuel coverage at the same capacity
+  over exact keys. Seek 3% lower search CPU
+  than just allowing prepared programs.
+  Check extreme data, changing captures, errors,
+  depth and fuel by differential execution.
+  Keep the comparison and thresholds above
+  for speed vs the ordinary engine. Stop
+  pursuing the register interpreter if none
+  clear the speed and build rule. Training
+  tune only. Prefix `d28tn`, 2026-12-30 Pacific.

@@ -607,6 +607,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Compile shared loop bodies](../hypotheses/traced-specializing-execution.md#translating-every-supported-loop-saves-time-without-profiling) Translating all supported literal bodies saved 8.01% CPU and 6.52% elapsed at 100k on training tune with a warm build.
 * [Reinvest after compiling loops](../hypotheses/traced-specializing-execution.md#faster-loops-save-a-tenth-of-the-full-job-at-the-original-limit) At 225k identical programs cost 12.41% less CPU and 10.45% less elapsed with cached builds. At 300k solves rose from 77.35% to 77.40%.
 * [Reuse the loop compiler on dev](../hypotheses/traced-specializing-execution.md#on-reused-dev-the-faster-learner-keeps-the-same-successes) Identical 67.83% solved with 13.86% less CPU and 11.73% less elapsed at 175k. At 250k solves reached 68.00%, a gain consistent with zero.
+* [Translate exact programs during search](../hypotheses/traced-specializing-execution.md#translating-exact-programs-at-runtime-saves-little) Accumulating fuel saved only 1.01% CPU at 100k on training tune. Check whether passing captured values separately improves reuse.
 * [Allowing changes across operations](../hypotheses/traced-optimizing-whole-programs.md#the-extra-freedom-buys-little-and-changes-answers) saved 2.00% unseen fuel but retained only 78.63% accuracy on changed programs. Keep the originals.
 
 </details>

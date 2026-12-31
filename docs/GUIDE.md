@@ -3195,6 +3195,7 @@ for a historical replay.
 | [Compile shared loop bodies](../hypotheses/traced-specializing-execution.md#translating-every-supported-loop-saves-time-without-profiling) | `d28th-results.json`, `d28th-build.json` | `d28thgrid.py`, `d28thlower.py`, `d28thcode.hpp`, `d28thcheck.cpp` |
 | [Reinvest after compiling loops](../hypotheses/traced-specializing-execution.md#faster-loops-save-a-tenth-of-the-full-job-at-the-original-limit) | `d28ti-frozen.json`, `d28ti-results.json` | `d28tigrid.py`, `d28tibuild.py`, `d28tilower.py`, `d28tiscore.py` |
 | [Reuse the loop compiler on dev](../hypotheses/traced-specializing-execution.md#on-reused-dev-the-faster-learner-keeps-the-same-successes) | `d28tk-frozen.json`, `d28tk-results.json` | `d28tkgrid.py`, `d28tkverify.py`, `d28tigrid.py` |
+| [Translate exact programs during search](../hypotheses/traced-specializing-execution.md#translating-exact-programs-at-runtime-saves-little) | `d28tj-build.json`, `d28tj-results.json` | `d28tjbuild.py`, `d28tjcode.hpp`, `d28tjgrid.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
