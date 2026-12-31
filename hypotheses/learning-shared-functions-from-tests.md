@@ -331,3 +331,76 @@ See `checkpoints/learning-value-20261221/` for
 `d28tf.log`, `d28tfscore.log` and under
 `launch/` see `d28tfgrid.py`, `d28tfentry.py`
 and `d28tfscore.py`.
+
+## Before learning tests with loops and branches
+
+A procedure that is hard to learn from
+a Boolean decision might also be used in
+a context that exposes its value. Can
+sharing that code across roles teach a
+learner to make the right decisions inside
+new programs?
+
+* Build a new synthetic test family from
+  Python functions found by [search](../experiments/typed_prices.py)
+  in the earlier numbers and text practice.
+  Use the integer-valued chains and prefixes
+  of `wxs-frozen.json`. Give a world its own
+  random set of opaque names. Each name gets
+  eight distinct candidates drawn without
+  replacement and a hidden uniform choice.
+  Names can share implementations. Keep
+  varying candidates defined throughout the
+  panels and merge exact duplicates on the
+  training panel only.
+* A program reads a sequence of arguments.
+  On each, call one name and test the parity
+  of the result. At the first match, return
+  the value of a second name on that argument.
+  If no match, return a third name applied to
+  the last argument. Draw the three names
+  without replacement. Randomize desired
+  parity. Supervise only the final integer.
+  Run with correct answers and with a 30%
+  chance of replacing each answer by that
+  of a different random program. Measure
+  actual disagreement.
+* Withhold entire combinations of names,
+  including permutations of the same names.
+  On these new programs score agreement
+  with the original output and with the
+  stopping position, counting fallthrough
+  separately. Use fresh arguments and a
+  second harder panel with a wider alphabet
+  and longer sequences of arguments. Average
+  within a world first. Use independent
+  worlds and paired 95% intervals across
+  them, seeds starting at 941310.
+* Compare the [public learner](../experiments/function_tests.py)
+  through eight passes with stopping after
+  one. Compare to giving each name separate
+  slots for decisions and return values,
+  with identical menus, starts and tests.
+  Track the work for the same limit on
+  passes. Check every shared update against
+  exhaustive recomputation from scratch
+  with local caching. Also try refreshing
+  tests only on changes to names the
+  original execution read, to measure the
+  risk of ignoring counterfactual branches.
+* Primary is the noisy panel on familiar
+  types of inputs. Seek a five-point gain
+  over one pass and over separate names on
+  outputs in both domains with positive
+  lower bounds and a positive change in
+  stopping position accuracy. Check sign
+  on clean and harder panels. Seek at least
+  25% fewer candidate applications vs
+  exhaustive recomputation at parity.
+  Count distinct applications within each
+  test refresh, with precomputed deterministic
+  outcomes. No wall time claim. These are
+  new synthetic programs using old functions.
+  No stack grades or held-out corpus in
+  this experiment. Prefix `d28ua`,
+  2026-12-30 Pacific.
