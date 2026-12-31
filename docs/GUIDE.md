@@ -3516,6 +3516,7 @@ for a historical replay.
 | [Use verified calls during practice](../hypotheses/learning-to-correct-action-memory.md#more-verified-practice-successes-fail-to-improve-the-student) | `d28vu-results.json` | `d28vuteach.py`, `d28vucell.sh`, `d28vugrid.py`, `d28vuscore.py` |
 | [Separate the effects of changing teachers](../hypotheses/learning-what-makes-a-good-teacher.md#changing-the-library-has-the-most-consistent-cost) | `d28vv-results.json` | `d28vvdeploy.py`, `d28vvcheck.py` |
 | [Separate new functions from new prices](../hypotheses/learning-what-makes-a-good-teacher.md#changing-the-price-of-old-actions-explains-most-of-the-loss) | `d28vw-results.json` | `d28vwgrid.py`, `d28vwscore.py` |
+| [Credit overlapping functions](../hypotheses/learning-from-overlapping-solutions.md#more-stable-prices-fail-to-improve-the-solver) | `d28vx-results.json` | `d28vxgrid.py`, `d28vxscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
