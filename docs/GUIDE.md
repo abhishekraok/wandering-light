@@ -907,6 +907,8 @@ marginal prices. `learner.nbytes` measures the numerical
 statistics held between requests. Actions outside the vocabulary
 carry no weight, e.g. input reads in the stack solver.
 
+#### Use forecast memory
+
 If an existing policy can forecast calls for the same requests
 in another language, use those probabilities to measure
 [request similarity](../hypotheses/learning-by-agreement-between-forecasts.md).
@@ -914,7 +916,10 @@ Supply the donor's positive marginal frequencies once. For each
 request quote costs from its forecast before recording which
 local actions the solver actually submitted.
 
-```python
+From the `wandering-light` root run
+
+```bash
+uv run python - <<'PY'
 from experiments.search_prices import ForecastMemory
 
 memory = ForecastMemory(["left", "right"], reference=[0.2, 0.5, 0.3])
@@ -923,6 +928,8 @@ first = [0.9, 0.0, 0.1]
 memory.observe(first, ["read", "left", "left"])
 cost = memory.prices([0.8, 0.1, 0.1], base)
 assert cost[0] < cost[1]
+print(cost)
+PY
 ```
 
 Use the same donor coordinates throughout the stream. No shared
@@ -931,6 +938,8 @@ one forecast, including repeats. An unseen action gets neutral
 weight before normalization. Memory grows with the product of
 the two vocabulary sizes. This is an experimental option for
 fixed initial costs. Keep the trained local policy when available.
+
+#### Learn from typed function chains
 
 For [typed function chains](../experiments/typed_prices.py),
 build the learner with `ActionMoments(solver.names)` where
@@ -3575,6 +3584,7 @@ for a historical replay.
 | [Restricting memory to identical inputs](../hypotheses/learning-by-agreement-between-forecasts.md#shared-inputs-explain-only-part-of-the-gain) | `d28wr-frozen.json`, `d28wr-results.json` | `d28wrgrid.py`, `d28wrscore.py` |
 | [Matching forecasts to particular solutions](../hypotheses/learning-by-agreement-between-forecasts.md#the-link-to-a-particular-solution-carries-information) | `d28ws-frozen.json`, `d28ws-results.json` | `d28wsgrid.py`, `d28wsscore.py` |
 | [Transfer without repeated sources](../hypotheses/learning-by-agreement-between-forecasts.md#removing-repeated-sources-preserves-the-estimate-with-wider-uncertainty) | `d28wt-frozen.json`, `d28wt-results.json` | `d28wtgrid.py`, `d28wtscore.py` |
+| [Forecasts versus local features](../hypotheses/learning-by-agreement-between-forecasts.md#the-learned-forecast-beats-signed-relation-features) | `d28wu-frozen.json`, `d28wu-results.json` | `d28wugrid.py`, `d28wuscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

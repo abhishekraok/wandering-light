@@ -869,3 +869,105 @@ over **feature and sign**.
   0.5 more points wrong and no extra
   executions for timing. No dev or test.
   Prefix `d28wu`, 2026-12-30 Pacific.
+
+## The learned forecast beats signed relation features
+
+![Sharing features and forecasts across earlier solutions](../reports/learning-value-20261221/sharing-features-or-forecasts.png)
+
+**The Python policy gained 0.51 points
+[0.03, 1.05] over standardizing local
+features in the same update.** At 90k,
+standardized features gained 0.54 points
+[−0.19, +1.27] against fixed 90k and
+0.19 [−0.39, +0.74] against fixed 100k.
+Against 100k the 4+ change was −0.28
+[−1.44, +0.77]. No new timing.
+
+| Input to memory | Solved | 4+ | Wrong | Executions vs fixed 100k |
+|---|---:|---:|---:|---:|
+| Fixed 100k | 69.80% | 51.83% | 18.36% | — |
+| Fixed 90k | 69.46% | 50.98% | 18.36% | −6.22% |
+| Python forecast | 70.51% | 51.76% | 18.46% | −10.11% |
+| Standardized features | 70.00% | 51.54% | 18.66% | −10.40% |
+| Center only | 69.85% | 51.12% | 18.51% | −11.51% |
+| Raw features | 68.83% | 49.44% | 18.02% | −18.75% |
+| Standardized, mean similarity | 69.51% | 50.98% | 18.36% | −6.78% |
+| Standardized, permuted similarity | 69.12% | 50.14% | 18.41% | −4.90% |
+
+* Standardizing gained 1.17 points [0.19,
+  2.18] over raw features, 0.15 [−0.37,
+  +0.63] over centering alone and 0.88
+  [0.14, 1.64] over permuted scores. The
+  advantage over the mean was 0.49
+  [−0.27, +1.26]. Most of the apparent
+  improvement over raw features is already
+  present with centering.
+* Rebuilt each prediction from previous
+  features, checked charges by summing
+  over preceding calls and regraded the
+  outputs and earlier references. The
+  prior Python policy was fitted on its
+  own search results. This comparison
+  charges neither fit nor deployment time.
+  Paired intervals by stream. Same training
+  exclusions, no dev or test. Registration
+  `1fc67298`, 2026-12-30 Pacific.
+
+See `d28wu-frozen.json`, `d28wu-results.json`,
+`launch/d28wugrid.py` and `launch/d28wuscore.py`
+under `checkpoints/learning-value-20261221/`.
+
+## Future work
+
+**Test whether similarity learned in one
+language transfers to a new workload cheaply
+enough to beat learning directly from that
+workload.** Use the
+[public memory](../experiments/search_prices.py)
+with the [existing deployment recipe](../docs/GUIDE.md#learn-when-to-accept-an-early-answer)
+as the local alternative.
+
+1. Freeze the donor, its input scaling,
+   and the 90k rule. Use a fresh set of
+   task-generating programs disjoint from
+   the streams in this record. Generate
+   from training material only. Begin with
+   one request per source. Keep repeated
+   requests separate. Reordering the same
+   tasks cannot answer the generalization
+   question.
+2. Compare to fixed 100k, a local policy
+   given the same whole-job budget, and
+   replacing similarity by the running
+   mean on the same stream. Use
+   standardized features for the lightweight
+   local comparison. Charge donor fitting
+   and source search separately when the
+   policy is unavailable. Time scripts in
+   new processes with both clocks and
+   freeze affordable limits before grading.
+3. If useful, try *learning which earlier
+   search changes the next decision*. As
+   a training label, draw a request before
+   seeing its outcome. Run it with and
+   without one randomly chosen earlier
+   submission, fixing all other history
+   and its search budget. Predict the change in
+   correct solves, mistakes and execution
+   cost on unseen sources. Compare against
+   forecast agreement, predicting future
+   calls and ignoring the submission. Count
+   the cost of producing the labels.
+   A better predictor of search's existing
+   decisions can still make it solve less.
+
+The runnable example is in the
+[guide](../docs/GUIDE.md#use-forecast-memory).
+For the timed comparison start from
+`launch/d28wqgrid.py` and `launch/d28wqscore.py`.
+The first-per-source variant starts at
+`launch/d28wtgrid.py`. Keep new results
+under a fresh prefix, with comparisons
+registered before running. These drivers
+are local to the experiment archive.
+Leave the locked test closed.
