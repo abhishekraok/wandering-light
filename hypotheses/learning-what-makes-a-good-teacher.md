@@ -61,3 +61,57 @@ early stopping can change the next search.
   remedy without training on the scoring
   sources. No timing, dev or locked test.
   Prefix `d28vv`, 2026-12-30 Pacific.
+
+## Before separating ordering from the choice of functions
+
+Changing the library lost solves in every
+comparison on tune. The change can affect
+the sequence of tied attempts, which functions
+are available, and even the prices of the
+ordinary operations. A new function can
+change prices even when the solver never
+ends up using it. Compression changes the
+training targets for all the action logits.
+
+* Use every frozen pair of prices and libraries
+  in the preceding intervention. Pair entries
+  across lists by exact learned tree and
+  argument types. Pair the remaining slots
+  according to their respective original ranks.
+  There is no claim that paired replacements
+  compute related functions.
+* Evaluate three binary switches. Choose the
+  ordering of paired slots in the search menu.
+  Choose the implementation of each replacement
+  and take its own fitted price along. Choose
+  which model sets the prices of **all common
+  operations**, including primitives. Keep
+  integer prices unchanged when combining them
+  and apply the same choice to indexed subqueries.
+  Preserve all existing stopping and deployment
+  settings at 175k. Replay the original endpoints.
+* Average the marginal contribution of each
+  switch over its possible positions among
+  those three. To reproduce the previous
+  library effect, then average over the
+  original switch positions of the library
+  relative to lesson choice, path and
+  stopping rule. Check that the parts add
+  to that effect per problem. Check each
+  endpoint's prices, answers and grades.
+  Resample tune sources together across all
+  teacher comparisons. Treat the averages as
+  diagnostics on these frozen runs.
+* Expect changing the prices of common
+  functions to account for over half the
+  mean solve loss attributed to the library.
+  If it costs at least 0.35 points on average
+  with a negative sign in at least 80% of
+  comparisons, test learning prices without
+  rewriting all the action labels. If the
+  replacements alone account for as much,
+  investigate which functions are worth
+  keeping. If the order has an effect of
+  that size, test ordering by evidence.
+  No timing, dev or locked test.
+  Prefix `d28vw`, 2026-12-30 Pacific.
