@@ -193,3 +193,115 @@ Here the decision is which tests to store.
   procedure without clear separation. Check
   order sensitivity. No claim about wall time.
   Prefix `d28to`, 2026-12-30 Pacific.
+
+## Replaying tests of uncertain functions improves recovery
+
+![When to keep an example and how much of the stream to remember](../reports/learning-value-20261221/choose-tests-with-uncertain-functions.png)
+
+**Keep tests involving several uncertain
+functions, even when changing one function
+alone cannot help yet.** On unreliable Python
+tests the learner identified every function
+in 71.99% of unseen programs. It beat a random
+memory by 2.17 points [1.41, 2.94] and
+keeping the most recent tests by 1.43
+[0.79, 2.09]. Against remembering the lead
+alone it gained 2.14 [1.41, 2.88].
+
+* Give each function a weight of one over
+  one plus its lead in tests passed over the
+  runner-up. For a test, sum products of
+  weights across pairs of names it can call.
+  Reconsider the top batch each time new
+  tests arrive. When dropping a test, add its
+  evidence to the margin for each name and
+  discard its inputs. Keep contributions of
+  the replayed tests separate.
+* Limiting replay to tests where a substitution
+  changed success **now** recovered 69.88%,
+  a loss of 2.10 [1.49, 2.72]. Carrying
+  the best choice supported by discarded tests
+  separately also worked at 72.19%. Its gain
+  of 0.20 [−0.03, 0.43] does not justify the
+  extra state. With the simpler rule, final
+  recovery varied from 71.29% to 72.70%
+  across orders. On clean data it matched
+  refitting at 96.38%.
+* Replaying uncertain pairs averaged 55.52%
+  over prefixes vs 54.62% refitting and
+  54.79% updating every old test. Final
+  recovery fell 1.39 points [0.58, 2.20]
+  below refitting at 73.38%, and 0.43
+  [−0.09, 0.94] below updating at 72.42%.
+  Correct execution on other roots was
+  73.02% with uncertain pairs.
+* Relative to refitting, the learner used
+  18.54% of serialized bytes and 24.65% of
+  applications on unreliable tests. It used
+  18.74% and 22.62% on clean tests. Updating
+  all stored tests with cached votes across
+  batches required only 16.04% and 12.72% of
+  the applications respectively. Replay saves
+  memory at a real computational cost compared
+  with that procedure.
+* Reconstructed the random reservoir and
+  both time controls. The no-replay control
+  reproduced every previous choice and work
+  count. Paired 95% intervals over roots,
+  averaging over draws and orders first.
+  This comparison reuses the discovery tasks.
+  It leaves open whether test length alone or
+  the frequency of each name explains the gain.
+  Registered in `cefa6906`, 2026-12-30 Pacific.
+
+See `checkpoints/learning-value-20261221/`
+for `d28to-frozen.json`, `d28to-results.json`,
+`d28to.log`, `d28toscore.log`,
+`launch/d28tocore.py`, `launch/d28togrid.py`
+and `launch/d28toscore.py`.
+
+## Before giving credit to the uncertainty calculation
+
+A long test has more pairs of names.
+An uncertain name may just have appeared
+rarely. Determine whether to simplify
+the replay rule. Use the exact procedure
+above on the unreliable panel and the
+same streams with new draws. Replicate
+on seeds 941298 through 941300 from the
+same task pool. The goals and held-out
+roots stay fixed. Only the observed and
+checked coordinates change.
+
+* Rerun the pair rule, no replay, recent,
+  random, all tests kept with affected
+  updates and refitting. Compare summing
+  one per pair, summing the pair products
+  with named margins randomly reassigned
+  within the menu type and with uncertainty
+  given by inverse one plus cumulative
+  observations of a name. Count an
+  observation once per lesson containing
+  the name. Every name has a known type.
+* Distinguish multiplicity from interaction.
+  Try the average pair product among
+  tests with at least two names, the single
+  largest product, and sum and maximum
+  uncertainty over names. Keep assigning zero
+  uncertainty to a name with no alternatives,
+  except in the pure count of pairs.
+  Shuffle leads with a separate generator
+  using 14814 in place of 14813.
+* Report the same scores and order checks.
+  Expect at least one point on final recovery
+  over counting pairs, shuffled leads and
+  recent tests with positive paired lower
+  bounds on the new draws. Demand a positive
+  lower bound over the best single-name rule
+  and inverse frequency before attributing the
+  gain to pairwise uncertainty itself. Prefer a
+  simple rule within half a point on average
+  and at the end on both panels of draws.
+  Repeat and audit the original rule exactly.
+  Training discovery only. Prefix `d28tq`,
+  2026-12-30 Pacific.

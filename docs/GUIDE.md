@@ -3198,6 +3198,7 @@ for a historical replay.
 | [Translate exact programs during search](../hypotheses/traced-specializing-execution.md#translating-exact-programs-at-runtime-saves-little) | `d28tj-build.json`, `d28tj-results.json` | `d28tjbuild.py`, `d28tjcode.hpp`, `d28tjgrid.py` |
 | [Remember choices after discarding tests](../hypotheses/learning-which-changes-to-remember.md#a-margin-beats-the-full-table-on-unreliable-tests) | `d28tl-frozen.json`, `d28tl-results.json` | `d28tlcore.py`, `d28tlgrid.py`, `d28tlscore.py` |
 | [Pass captured data to shared code](../hypotheses/traced-specializing-execution.md#sharing-code-across-captured-values-repays-translation) | `d28tn-build.json`, `d28tn-results.json` | `d28tnbuild.py`, `d28tncode.hpp`, `d28tngrid.py` |
+| [Replay tests of uncertain functions](../hypotheses/learning-which-changes-to-remember.md#replaying-tests-of-uncertain-functions-improves-recovery) | `d28to-frozen.json`, `d28to-results.json` | `d28tocore.py`, `d28togrid.py`, `d28toscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
