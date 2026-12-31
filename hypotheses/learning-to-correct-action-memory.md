@@ -62,3 +62,71 @@ requests beyond moments, counts and a matrix.
   This screen omits learning time. No tune,
   dev or locked test. Prefix `d28vt`,
   2026-12-30 Pacific.
+
+## Before changing how the solver finds practice programs
+
+The small step helped short stack search but
+also increased wrong answers. During practice
+the [ordinary learner](traced-pricing-answers.md#public-commands-reproduce-the-combined-solver)
+already checks its submissions. Can updating
+from checked paths improve what it discovers
+and later teaches a frozen policy?
+
+* Use the full mining part of training for a
+  screen on training tune. Use the original
+  100k procedure with type probes, early
+  proposals, verification, selective checks
+  and compilation of loops. No second attempt.
+  Within practice use the same shuffled blocks
+  as the previous experiment. Each worker
+  learns from its own block, starting afresh,
+  and submits each request before receiving
+  feedback. Restore the original task order
+  before fitting any deployment model. No
+  identifiers or source labels in a predictor.
+* Set the delta learning rate to one. Use
+  the normalized anonymous relations, keeping
+  moments for every request. Primary rule adds
+  a count and weight update only on a correct
+  final submission. Include accepting every
+  submitted path as an update, using only
+  counts of correct paths, and keeping fixed
+  prices. Also try a negative update when
+  wrong. Subtract the same outer product on
+  an incorrect submission without updating
+  counts. Separately include doing this for
+  a rejected early proposal as well. Updates
+  use the original forecast before the search.
+  Keep the earlier independent solver without
+  the block schedule as a cost control.
+* Fit the usual 96 functions, PCG policy and
+  early stopping predictor from verified
+  paths and early labels in every arm. Only
+  the practice policy changes. Deploy frozen
+  at 175k on tune, with the compiler, early
+  exits, indexed and affine proposals. Check
+  the baseline against the public procedure.
+  Replay verification, updates, learned weights,
+  deployment proposals and grades. Measure
+  process CPU and elapsed over the whole job,
+  including the update, practice, final fit
+  and deployment. Keep the original solver
+  build warm. No decision on time from a
+  single comparison.
+* Expect checked updates to outperform
+  ignoring verification by at least half a
+  point on practice, improve frozen tune
+  solves by half a point over ordinary
+  practice with no loss at 4+, and add at
+  most 0.5 points wrong. Require the latter
+  three conditions with at most 5% extra
+  CPU and 10% extra elapsed to advance any
+  method to paired excluded-source trials.
+  Also advance a method preserving solves
+  and 4+ while saving 10% on both clocks.
+  If block execution alone exceeds the time
+  margin, distinguish that cost from the
+  update before a scheduling decision.
+  Only compare to the ordinary procedure for
+  adoption. No dev or test. Prefix
+  `d28vu`, 2026-12-30 Pacific.
