@@ -495,6 +495,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Learn from a Python policy on stack](../hypotheses/learning-to-use-a-foreign-policy.md#advice-from-python-helps-short-stack-searches) without shared operations. On shuffled streams at 10k, solves gained 1.19 points and wrong answers rose 0.85. The gain at 100k is uncertain.
 * [Match forecast concentration](../hypotheses/learning-to-use-a-foreign-policy.md#consistent-random-rankings-compete-with-learned-rankings) to separate learned rankings from a consistent map. At 100k the learned rankings gained an uncertain 0.05 points over a random projection.
 * [Reverse the transfer](../hypotheses/learning-to-use-a-foreign-policy.md#counting-local-python-calls-beats-advice-from-the-stack) on Python. Stack advice gained 1.38 points over equal prices and lost 0.90 points to local counts.
+* [Remove the donor](../hypotheses/learning-from-search-with-random-features.md#random-features-alone-do-not-reliably-improve-on-counts) and use a random map. Independent 100k calls became 41.76% more predictable with counts and context, but solves gained 0.08 points.
 * [Pricing the parts of a function](../hypotheses/traced-pricing-dependencies.md#the-same-credit-loses-ground-when-every-operation-is-known) Sharing predictions with the components dropped ordinary 175k tune from 77.32% to 76.29%. Use those predictions to request bindings only.
 
 </details>

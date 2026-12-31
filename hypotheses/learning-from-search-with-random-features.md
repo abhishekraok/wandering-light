@@ -72,3 +72,62 @@ and a small table of counts.
   controls. No donor or tuning set. No dev
   or locked test. Prefix `d28vs`,
   2026-12-30 Pacific.
+
+## Random features alone do not reliably improve on counts
+
+![Random projections in the two search procedures](../reports/learning-value-20261221/random-features-without-a-teacher.png)
+
+**Keep counts as a control.** At 10k on stack
+the fixed random map gained 1.30 points
+[0.61, 2.02] over drawing a fresh map each
+request, but just 0.24 [−0.35, 0.81] over
+the original solver. At 100k it lost 0.24
+points and raised wrong answers by 1.07
+[0.56, 1.61]. In Python it gained 1.86 points
+[1.17, 2.54] over equal prices and changed
+solves by −0.43 [−0.98, 0.14] vs counts.
+
+| Update | 10k | 100k | 4+ at 100k | Executions vs fixed at 100k | Python | Python 4+ |
+|---|---:|---:|---:|---:|---:|---:|
+| Fixed | 60.20% | 69.80% | 51.83% | 100.00% | 33.56% | 1.58% |
+| Count | 60.50% | 69.26% | 51.26% | 95.59% | 35.85% | 4.32% |
+| Random map | 60.45% | 69.56% | 51.22% | 102.14% | 35.43% | 4.10% |
+| Direct credit | 60.37% | 70.24% | 51.83% | 99.27% | 35.23% | 3.93% |
+| Redraw each time | 59.15% | 68.81% | 50.05% | 111.61% | 34.59% | 2.99% |
+| Sharper | 59.31% | 67.98% | 49.30% | 109.55% | 35.20% | 4.49% |
+| Softer | 60.63% | 70.21% | 52.15% | 98.03% | 35.02% | 3.43% |
+| Count and mix | 60.94% | 69.88% | 51.40% | 96.71% | 35.64% | 4.73% |
+| Replace prices | 57.10% | 67.43% | 50.19% | 111.21% | 35.80% | 5.01% |
+
+* Using the table to assign credit in
+  proportion to its own predictions changed
+  solves by −0.68 points [−0.98, −0.37]
+  against direct credit at 100k, but gained
+  0.20 [0.02, 0.37] on Python. The softer
+  version scored 70.04% to 70.29% across
+  seeds at 100k, a pooled gain of 0.41
+  [−0.07, 0.86] over fixed. The evidence
+  falls short of a common rule.
+* Giving the same method both local counts
+  and context raised geometric mean probability
+  on independent 100k choices by 41.76%.
+  Its solve gain against fixed was only 0.08
+  points [−0.76, 1.10]. An easier prediction
+  target can hide missing skills. Try a
+  [direct correction](learning-to-correct-action-memory.md)
+  without projecting each request.
+* Verified the fixed programs, submissions,
+  grades and every price. The first check
+  compared serialized lists with in-memory
+  tuples. Confirmed the underlying sequences
+  matched and reran after normalizing storage.
+  Intervals pair streams after averaging
+  projection seeds. The Python cap is 256
+  applications. No charge for learning, no
+  timing, tune, dev or locked test. Registration
+  `6ccb32d4`, 2026-12-30 Pacific.
+
+In `checkpoints/learning-value-20261221/`
+see `d28vs-frozen.json` and `d28vs-results.json`.
+Under `launch/` see `d28vsgrid.py` and
+`d28vscheck.py`.
