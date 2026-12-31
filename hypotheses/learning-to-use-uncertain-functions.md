@@ -232,3 +232,35 @@ See `checkpoints/learning-value-20261221/`,
   invalid options. No new timing, dev or
   locked test. Prefix `d28vi`, 2026-12-30
   Pacific.
+
+## The public planner reproduces every vote and price
+
+[Use `bind_candidates`](../docs/GUIDE.md#learn-a-planner-before-identifying-the-calls)
+with the leading indices from
+[`DemandLearner.leaders`](../docs/GUIDE.md#learn-the-functions-a-request-is-likely-to-use).
+The learner uses only permanent choices as
+premises. The planner can use tentative
+ones to instantiate a template while it
+continues to split a tied vote.
+
+* Replayed the public learner with VM calls
+  on every stack stream. The permanent
+  choices, tied votes, tentative choices,
+  test charges, interruptions, executable
+  menus and prices on every request agreed
+  100% with the archived experiment.
+  Repeated both Python modes at both limits
+  with 100% agreement on permanent choices
+  and test bills.
+* The code in `3703b091` includes a working
+  example and tests of aliases, missing
+  names, duplicate indices, invalid signatures
+  and ties. Existing `bind` retains its
+  earlier behavior. No new solve or timing
+  estimate. Registered in `50586077`,
+  2026-12-30 Pacific.
+
+See `checkpoints/learning-value-20261221/`,
+`d28vi-results.json`, `d28vi-python.json`,
+`launch/d28vigrid.py`, `launch/d28vipy.py` and
+`launch/d28vetrace.py`.

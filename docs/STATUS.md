@@ -487,6 +487,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Use tentative answers without teaching them](../hypotheses/learning-what-to-ask-once.md#using-tentative-guesses-helps-a-little-on-both-machines) for a 0.79-point gain in stack identification. This recovers only part of the loss on Python.
 * [Test combinations only after solo tests](../hypotheses/learning-what-to-ask-once.md#joint-tests-help-little-even-with-the-unused-calls) for a small 0.12-point gain. Early joint tests lost 2.88 points.
 * [Give tied choices a share of search](../hypotheses/learning-to-use-uncertain-functions.md#even-a-tied-vote-improves-stack-synthesis) to improve 100k solves from 72.82% to 73.34% with 4.27% fewer executions.
+* [Use the public planner with ties](../hypotheses/learning-to-use-uncertain-functions.md#the-public-planner-reproduces-every-vote-and-price) for 100% agreement on votes, prices, menus and application bills.
 * [Carry unused Python calls forward](../hypotheses/learning-to-use-uncertain-functions.md#carry-spare-python-calls-into-search) to improve noisy solves from 36.70% to 38.90% by using more of the allowance. Buying tests gave no further gain.
 * [Pricing the parts of a function](../hypotheses/traced-pricing-dependencies.md#the-same-credit-loses-ground-when-every-operation-is-known) Sharing predictions with the components dropped ordinary 175k tune from 77.32% to 76.29%. Use those predictions to request bindings only.
 
