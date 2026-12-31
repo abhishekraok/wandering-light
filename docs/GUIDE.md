@@ -2529,6 +2529,62 @@ entire batch. The returned snapshot gives
 the work for the latest update, including
 any final pass to refresh the leads.
 
+#### Learn the functions a request is likely to use
+
+When a library of tests is available and
+only a few calls are affordable, try
+[`DemandLearner`](../experiments/function_tests.py).
+Each test declares the names it can call.
+List repeated calls too, since the learner
+estimates the cost of a test from its length
+and the number of implementations to try.
+Pass a mapping of names to expected use,
+for example `planner.priorities(inputs, outputs)`
+from [the symbolic planner](#learn-a-planner-before-identifying-the-calls).
+Run from the `wandering-light` root.
+
+```bash
+uv run python - <<'PY'
+from operator import neg
+from experiments.function_tests import DemandLearner
+
+def up(x):
+    return x + 1
+
+menus = {k: [neg, up] for k in ("a", "b", "c")}
+tests = [
+    (("c",), lambda call: call("c", 3) == -3),
+    (("a", "b"), lambda call: call("b", call("a", 2)) == -3),
+    (("a",), lambda call: call("a", 0) == 1),
+]
+learner = DemandLearner(menus, tests)
+assert learner.update({"a": 0.3, "b": 0.7}, budget=5) == 5
+assert learner.functions == {"a": up, "b": neg}
+assert learner.update({"c": 1.0}, budget=3) == 2
+assert learner.functions["c"] is neg and learner.remaining == 1
+PY
+```
+
+A test is available once it has only one
+unknown name. Here the test of `a` unlocks
+the test of `b`. The latter runs `a` once,
+reusing its result across both choices for
+`b`. Each update favors expected use per
+estimated call. Missing priorities are zero.
+Ties favor earlier tests. Menus with one
+choice are free. The same purity, error and
+hashability rules apply as for [noisy function
+tests](#learn-functions-from-noisy-python-tests).
+
+The return value counts actual applications
+during the update. Unspent calls carry over.
+A test cut short by the budget gives no
+votes and is discarded. A unique leader in
+cumulative tests passed becomes permanent,
+even if wrong. Cycles of unknown calls can
+remain unresolved. Use `infer` to reconsider
+earlier choices when more work is available.
+
 #### Learn from unordered call profiles
 
 Use [`Choices.observe_profile`](../experiments/shared_choices.py)

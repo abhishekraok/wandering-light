@@ -3,7 +3,7 @@ from operator import neg
 
 import pytest
 
-from experiments.function_tests import FunctionLearner, infer
+from experiments.function_tests import DemandLearner, FunctionLearner, infer
 
 
 def up(x):
@@ -264,3 +264,99 @@ def test_disjoint_checks_only_try_individual_candidates():
     result = infer(menus, [positive("x"), positive("y")], pairs=[("x", "y")], passes=1)
     assert result.functions == dict.fromkeys("xy", up)
     assert result.applications == len(calls) == 5
+
+
+def test_demand_unlocks_a_caller_and_keeps_its_cached_inputs():
+    tests = [
+        (("f", "g"), lambda c: c("g", c("f", 4)) == -5),
+        (("f",), lambda c: c("f", 2) == 3),
+    ]
+    learner = DemandLearner({"f": [up, down], "g": [up, neg]}, tests)
+    assert learner.update({"g": 1}, 2) == 2
+    snapshot = learner.functions
+    assert snapshot == {"f": up}
+    assert learner.update({"g": 1}, 5) == 3
+    assert learner.functions == {"f": up, "g": neg}
+    assert learner.remaining == 2
+    snapshot.clear()
+    assert learner.functions["f"] is up
+
+
+def test_demand_divides_by_length_and_menu_size():
+    tests = [
+        (("a", "a"), lambda c: c("a", c("a", 0)) == 2),
+        (("b",), lambda c: c("b", 1) == 2),
+        (("c",), lambda c: c("c", 2) == -2),
+    ]
+    menus = {"a": [up, down], "b": [up, neg, down], "c": [up, neg]}
+    learner = DemandLearner(menus, tests)
+    assert learner.update({"a": 3, "b": 2, "c": 2}, 2) == 2
+    assert learner.functions == {"c": neg}
+    assert learner.update({"a": 4, "b": 3}, 4) == 4
+    assert learner.functions == {"a": up, "c": neg}
+
+
+def test_demand_stops_before_overspending_and_discards_partial_votes():
+    events = []
+
+    def refused(x):
+        events.append(x)
+        return NotImplemented
+
+    def noisy(x):
+        events.append(x)
+        return x
+
+    tests = [
+        (("k",), lambda c: c("k", 1) == 1),
+        (("k",), lambda c: c("k", 2) == 3),
+    ]
+    learner = DemandLearner({"k": [noisy, refused, up]}, tests)
+    assert learner.update({}, 0) == 0 and events == []
+    assert learner.update({}, 1) == 1 and events == [1]
+    assert learner.functions == {}
+    assert learner.update({}, 3) == 3 and events == [1, 2, 2]
+    assert learner.functions == {"k": up}
+
+
+def test_demand_waits_for_a_unique_leader_then_never_revises():
+    tests = [
+        (("a",), lambda c: c("a", 0) <= 1),
+        (("a",), lambda c: c("a", 2) == 3),
+        (("a",), lambda c: c("a", 2) == 1),
+        (("a",), lambda c: c("a", 2) == 1),
+    ]
+    learner = DemandLearner({"a": [up, down], "b": [neg, neg]}, tests)
+    assert learner.update({}, 2) == 2
+    assert learner.functions == {"b": neg}
+    assert learner.update({}, 10) == 2
+    assert learner.functions == {"b": neg, "a": up}
+
+
+def test_demand_requires_declared_test_names_and_valid_budgets():
+    menus = {"a": [up, down], "b": [up, neg]}
+    with pytest.raises(ValueError, match="unknown"):
+        DemandLearner(menus, [(("z",), lambda c: True)])
+    learner = DemandLearner(menus, [(("a",), lambda c: c("b", 1) == 2)])
+    for k in (-1, 1.5, True):
+        with pytest.raises(ValueError, match="budget"):
+            learner.update({}, k)
+    for q in (-1, float("nan"), float("inf")):
+        with pytest.raises(ValueError, match="demand"):
+            learner.update({"a": q}, 5)
+    with pytest.raises(ValueError, match="undeclared"):
+        learner.update({}, 1)
+
+
+def test_demand_accumulates_partial_evidence_and_skips_blocked_tests():
+    tests = [
+        (("x", "y"), lambda c: c("y", c("x", 2)) == 5),
+        (("z",), lambda c: c("z", 3) > 0),
+        (("z",), lambda c: c("z", 3) < 3),
+    ]
+    learner = DemandLearner({k: [up, down, neg] for k in "xyz"}, tests)
+    assert learner.update({"z": 1}, 3) == 3
+    assert learner.functions == {}
+    assert learner.update({"x": 1}, 5) == 3
+    assert learner.functions == {"z": down}
+    assert learner.remaining == 2

@@ -3,6 +3,7 @@
 from collections import Counter
 from dataclasses import dataclass
 from functools import cache
+from heapq import heappop, heappush
 from itertools import product
 from math import fsum, isfinite
 from random import Random
@@ -271,3 +272,121 @@ class FunctionLearner:
         )
         self._current = current.copy()
         return result
+
+
+class _OutOfCallsError(Exception):
+    pass
+
+
+class DemandLearner:
+    """Learn permanent bindings from tests with one unknown function left.
+
+    Pass the candidate menus of infer() and pairs (names, test). List all
+    names a test can call. Repeats count toward the estimated test cost.
+    A singleton menu costs nothing to identify. Other names need a unique
+    winner in cumulative tests passed. A wrong choice can affect later tests.
+    """
+
+    def __init__(self, candidates, tests):
+        self._menus = _menus(candidates)
+        self._known = {k: v[0] for k, v in self._menus.items() if len(v) == 1}
+        self._tests = []
+        self._ready = {}
+        self._waiting = {}
+        self._votes = {}
+        self._balance = 0
+        for calls, test in tests:
+            names = tuple(calls)
+            deps = frozenset(names)
+            if not deps <= self._menus.keys():
+                raise ValueError("unknown name in test")
+            index = len(self._tests)
+            self._tests.append((len(names), deps, test))
+            for k in deps - self._known.keys():
+                self._waiting.setdefault(k, []).append(index)
+            self._schedule(index)
+
+    @property
+    def functions(self):
+        """A snapshot of known names, suitable for binding a partial plan."""
+        return self._known.copy()
+
+    @property
+    def remaining(self):
+        """Applications still available, including savings from earlier requests."""
+        return self._balance
+
+    def _schedule(self, index):
+        length, deps, _ = self._tests[index]
+        unknown = deps - self._known.keys()
+        if len(unknown) == 1:
+            (name,) = unknown
+            heappush(self._ready.setdefault(name, []), (length, index))
+
+    def _compare(self, name, index):
+        _, deps, test = self._tests[index]
+
+        @cache
+        def apply(fn, args):
+            if not self._balance:
+                raise _OutOfCallsError
+            self._balance -= 1
+            return fn(*args)
+
+        def call(k, *args):
+            if k not in deps:
+                raise ValueError("undeclared name in test")
+            v = apply(candidate if k == name else self._known[k], args)
+            if v is NotImplemented:
+                raise _InvalidCallError
+            return v
+
+        passed = []
+        for candidate in self._menus[name]:
+            try:
+                if test(call):
+                    passed.append(candidate)
+            except _InvalidCallError:
+                continue
+        return passed
+
+    def update(self, demand, budget):
+        """Add budget and return the number of actual applications this turn.
+
+        Rank each name by predicted use divided by its shortest eligible
+        test's length times its menu size. Ties favor earlier tests. Missing
+        demand is zero. Tests are used once, caching by function and arguments
+        within each test. An interrupted test costs work but gives no votes.
+        """
+        if type(budget) is not int or budget < 0:
+            raise ValueError("expected a nonnegative application budget")
+        if any(not isfinite(p) or p < 0 for p in demand.values()):
+            raise ValueError("expected finite nonnegative demand")
+        self._balance += budget
+        start = self._balance
+
+        def priority(name):
+            length, index = self._ready[name][0]
+            cost = length * len(self._menus[name])
+            return -demand.get(name, 0) / cost, index
+
+        while self._balance and self._ready:
+            name = min(self._ready, key=priority)
+            queue = self._ready[name]
+            _, index = heappop(queue)
+            if not queue:
+                del self._ready[name]
+            try:
+                passed = self._compare(name, index)
+            except _OutOfCallsError:
+                break
+            votes = self._votes.setdefault(name, Counter())
+            votes.update(passed)
+            best = votes.most_common(2)
+            if not best or (len(best) > 1 and best[0][1] == best[1][1]):
+                continue
+            self._known[name] = best[0][0]
+            self._ready.pop(name, None)
+            for i in self._waiting.pop(name):
+                self._schedule(i)
+        return start - self._balance
