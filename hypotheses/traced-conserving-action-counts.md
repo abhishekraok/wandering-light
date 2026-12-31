@@ -76,3 +76,52 @@ additional features at inference.
   New training and timing are unpaid until
   explicitly compared. No dev or test.
   Prefix `d28wk`, 2026-12-30 Pacific.
+
+## Matching practice frequencies makes unseen programs less likely
+
+![Action calibration and search](../reports/learning-value-20261221/balancing-action-prices.png)
+
+**Keep the original intercepts.** The learner
+had a 7.64% mismatch in total variation between
+its forecast and smoothed action counts on
+its own solutions. Removing the mismatch
+increased log loss on independent solutions
+by 0.36% [+0.10%, +0.62%]. Geometric mean
+probability fell 1.29% [0.37%, 2.18%]. The
+mean posted price rose 0.19% [−0.13%, +0.52%].
+Prediction loss increased in every fold.
+
+| Change | Mass to move | Log loss | Solved 10k | Solved 175k | 4+ at 175k | Wrong 175k | Executions 175k |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Ordinary | 7.64% | — | 73.16% | 77.20% | 64.61% | 18.27% | — |
+| Match exactly | 0.00% | +0.36% | 73.02% | 76.91% | 63.76% | 18.56% | +2.34% |
+| Adjust once | 0.68% | +0.34% | 72.92% | 76.91% | 63.62% | 18.46% | +1.95% |
+| Half adjustment | 4.21% | −0.06% | 73.26% | 77.25% | 64.47% | 18.27% | +0.59% |
+| Reverse | 13.15% | +1.02% | 73.02% | 77.20% | 64.33% | 18.22% | −0.76% |
+| Shuffle | 4.31% | +0.65% | 73.06% | 77.06% | 64.04% | 18.41% | +2.28% |
+| Match entropy | 5.55% | +0.31% | 73.36% | 77.16% | 64.19% | 18.22% | −0.38% |
+
+* Exact matching changed solves by −0.15
+  points [−0.64, +0.34] at 10k and −0.29
+  [−0.85, +0.25] at 175k. No rule passed
+  the accuracy or execution screen. Actions
+  in old verified solutions need not have
+  the frequency a search should give them
+  on new questions.
+* Verified original fits, stopping rules,
+  row and column sums, odds ratios, unchanged
+  predictions on a constant model, expansion
+  of compressed programs and every rounded
+  price on the independent solutions. The
+  ordinary runs reproduced prior programs,
+  work and grades. Replayed each distinct
+  submission on each question after freezing
+  the comparison. Source-paired 95% intervals.
+  No timing, tune, dev or locked test.
+  Registration `f93d7b85`, 2026-12-30 Pacific.
+
+See `d28wk-predictions.json`, `d28wk-predictive.json`,
+`d28wk-frozen.json` and `d28wk-results.json`
+in `checkpoints/learning-value-20261221/`.
+Under `launch/` see `d28wkgrid.py`, `d28wkpred.py`
+and `d28wkscore.py`.
