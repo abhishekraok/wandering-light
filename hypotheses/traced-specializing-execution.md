@@ -102,3 +102,57 @@ generating a range to computing a power.
   `launch/d28iogrid.py`, `launch/d28ioentry.py`,
   `launch/d28iocreate.py`, `launch/d28ioprofile.hpp`
   and `launch/d28iocell.sh`. 2026-12-29 Pacific.
+
+## Before looking for repeated work inside the operations
+
+A range, an aggregate and an invented
+function might all use the same loop body.
+If the useful unit of learning is the **inner
+program**, specializing on the outer operation
+name can understate how much of deployment the
+learner can speed up. Focus on a very simple
+generalization. Keep the instructions in a
+loop and erase the values bound by its caller.
+Count one occurrence of an outermost loop
+including its whole execution, even if it
+contains another loop. Separate map, filter
+and fold. Compare two forms of identity.
+
+* Group by all instructions in the body,
+  identifying non-code arguments by kind.
+  Treat a nested list as an argument. For a
+  finer view distinguish the literal values
+  of small integers and expand nested lists
+  to bounded depth. Use a deterministic key.
+  Check the observed keys for collisions.
+* Use the previous 100k training procedure
+  and learned policy. Measure loop time on
+  an independent sample of loop entries,
+  including failures. Subtract a neighboring
+  empty interval in randomized order. Measure
+  ordinary total CPU separately. Verify the
+  original search decisions, work and grades.
+  The estimates include the effects of profiling
+  on inner execution. This is only a measure
+  of opportunity.
+* Freeze the leading 16 keys of each kind of
+  grouping in practice, by time, entry count
+  or fuel consumed. Also report coverage for
+  the leading four. Compare on training tune
+  with the share of ordinary CPU inside all
+  loops, the share in the same number of outer
+  operations selected by time in practice
+  (from the [earlier profile](#the-expensive-operations-change-after-practice))
+  and the best selection in hindsight. Repeat
+  with new profiling seeds. Check the share of
+  time in loops from the invented operations.
+* Expect better transfer by body than by outer
+  name. Consider an implementation if the median
+  share available to the 16 most expensive keys
+  exceeds 15% of ordinary deployment CPU and
+  beats the outer name control. If the keys
+  cover less, distinguish fragmented identities
+  from little time in the loops at all. If all
+  loops together reach 15%, consider a change
+  common to every iteration. No dev or test.
+  Prefix `d28tg`, 2026-12-30 Pacific.
