@@ -156,3 +156,106 @@ and fold. Compare two forms of identity.
   loops together reach 15%, consider a change
   common to every iteration. No dev or test.
   Prefix `d28tg`, 2026-12-30 Pacific.
+
+## Loop bodies predict more of the next job than operation names
+
+![Coverage of deployment time by targets selected during practice](../reports/learning-value-20261221/which-loops-survive-learning.png)
+
+**The leading 16 loop bodies in practice
+accounted for 28.87% of deployment CPU.**
+Choosing by operation name gave 15.28%.
+Even the leading four bodies captured 15.83%.
+Try compiling reusable loop bodies. These
+percentages measure where time goes. Removing
+the entire cost of the loop is unrealistic.
+
+| Time covered on training tune | Leading four | Leading 16 |
+|---|---:|---:|
+| Outer operations by time | 5.47% | 15.28% |
+| Detailed loop bodies by time | 11.60% | 23.57% |
+| Abstract bodies by entry count | 15.59% | 22.62% |
+| Abstract bodies by fuel | 15.83% | 26.60% |
+| Abstract bodies by time | 15.83% | 28.87% |
+| Abstract bodies in hindsight | 16.78% | 29.59% |
+
+* Count a loop at its outermost call, including
+  nested execution. Folds that carry a previous
+  value took an estimated 23.54% of CPU, maps
+  8.96%, filters 3.86%. Together they reached
+  36.45%, including 5.39% from invented functions.
+  Medians over sampling seeds need not add.
+* Exact keys keep the loop kind and the ordered
+  instructions. Abstract keys retain the types
+  of bound values and hide nested quotations.
+  Detailed keys reveal lists through depth three,
+  booleans and integers from −8 through 8. Checked
+  totals and unique coarsening. The most expensive
+  abstract fold passes part of its state through
+  a program and then chooses between two branches.
+* Sampled thread CPU on 3.125% of entries in
+  expectation, with an adjacent empty interval.
+  The profiling job used 11.79% more CPU in the
+  median. The denominator uses separate ordinary
+  jobs. The outer control reuses the earlier
+  profiler with its own ordinary jobs. Confirmed
+  identical submissions, work and grades across
+  both studies. Both used the same 100k one-pass
+  policy. Registration `70824315`, 2026-12-30
+  Pacific.
+
+Under `checkpoints/learning-value-20261221/`
+see `d28tg-frozen.json`, `d28tg-measured.json`,
+`d28tg-results.json`, `d28tg.log` and under
+`launch/` see `d28tggrid.py`, `d28tgscore.py`,
+`d28tgcreate.py`, `d28tgprofile.hpp`,
+`d28tgentry.py` and `d28tgcell.sh`.
+
+## Before turning recurrent computations into straight line code
+
+Use the [cost profile](#loop-bodies-predict-more-of-the-next-job-than-operation-names)
+to choose what to translate. A loop body can
+use stack instructions to describe an ordinary
+computation on local values. Symbolically trace
+that stack. Emit instructions for the actual
+work, with local variables for the data and a
+branch for each supported conditional. This is
+a form of partial evaluation. A compiler needs
+the body but can serve different enclosing
+programs, operands and learned functions.
+
+* Take literal quotations passed to fold, map
+  and filter in the original lifted menu. Try the
+  leading 16 abstract keys by practice time, a
+  smaller version with the leading four, and all
+  supported literal bodies. No extensions chosen
+  from tune. Keep exact syntax checks. Handle
+  unsupported bodies and dynamic quotations with
+  the original interpreter. Permit nested loops
+  to use it too. Retain the existing call cache.
+* Test on fresh cases with little fuel, deep
+  calls, failures and extreme values. Have a
+  separate audit build re-execute accelerated
+  calls, checking results, failures and remaining
+  fuel. Compare the complete search submissions,
+  counters and grades against stock. Measure
+  the share of execution fuel reaching translated
+  bodies on misses, and its distribution across
+  old and invented actions.
+* Measure 100k on the same training tune with
+  the frozen learner. Rotate fresh processes for
+  ordinary, the two selections and all supported
+  code. Also try a disabled control for the
+  integration cost. Check 400k if median whole
+  deployment CPU falls at least 4% for a method
+  with exact checks. Require 5% median savings
+  in CPU and elapsed with savings in each order
+  at either limit to take it further. Prefer the
+  all-body version if within 2% on both clocks
+  because it needs no profile. Compare preparation
+  and native compilation costs separately. Warm
+  deployment excludes practice, profiling and
+  compilation. A new job would need to account
+  for those before claiming more solves.
+* Only training data. No grade feedback for code
+  generation. Leave the public engine alone.
+  Prefix `d28th`, 2026-12-30 Pacific.
