@@ -928,3 +928,66 @@ immediate commitment in Python.
   Under `launch/` see `d28uygrid.py`,
   `d28uyscore.py`, `d28uzactive.py`,
   `d28uzlearn.py` and `d28uzscore.py`.
+
+## Spending the calls on Python search beats learning names
+
+![When learning and search both cost applications](../reports/learning-value-20261221/spend-the-calls-on-search.png)
+
+**Keep the anonymous policy and the types.**
+On the whole second workload, using these
+with all 256 applications for search beat
+reserving 64 for identification by 1.56 points
+[0.89, 2.26] with noisy teaching and by 0.99
+[0.09, 1.92] with clean teaching. The
+[identification advantage](#learning-on-demand-transfers-to-python-functions)
+over the prior did not transfer to search.
+
+| Policy and search allowance | Noisy | Noisy 4+ | Clean | Clean 4+ |
+|---|---:|---:|---:|---:|
+| Equal prices, 192 | 32.23% | 0.91% | 32.23% | 0.91% |
+| Equal prices, 256 | 33.56% | 1.58% | 33.56% | 1.58% |
+| Types, 192 | 35.11% | 3.96% | 35.74% | 4.98% |
+| Types, 256 | 36.70% | 5.70% | 37.71% | 6.89% |
+| Learn by prior, 192 | 35.39% | 4.84% | 36.81% | 6.78% |
+| Learn by type demand, 192 | 34.86% | 4.73% | 37.02% | 7.34% |
+| Learn by demand, 192 | 35.14% | 5.18% | 36.72% | 6.89% |
+| Test leaders first, 192 | 35.14% | 5.15% | 36.84% | 6.92% |
+| Full learning, 192 | 34.65% | 6.78% | 37.61% | 7.89% |
+| Full learning, 256 | 37.02% | 8.55% | 39.73% | 9.80% |
+
+* With 192 for search, demand per cost vs
+  prior per cost changed noisy solves by
+  −0.25 points [−0.80, 0.29]. Against types
+  alone, paid identification added 0.04
+  [−0.62, 0.69] on noisy data and 0.98
+  [0.02, 1.94] on clean data. Types alone
+  distribute the probability of an unknown
+  name among compatible implementations. The
+  predictor still learned from anonymous
+  solutions and request features.
+* Demand with search used 79.21% of the total
+  allowance with noisy lessons and 77.76%
+  with clean ones. With types at 256 this
+  fell to 70.09% and 69.54%. Full learning
+  at 256 used 1874.89% and 1514.57% when
+  repeated for each short stream. Applications
+  are counted once per typed list even when
+  the lengths differ. The archived lessons,
+  policy fit and external checks are excluded.
+  These percentages are not measures of time.
+* Rebuilt all exclusions and checked the
+  partial assignments, prices and actual
+  charges. A live test stops at the cap.
+  Every answer passed independent execution.
+  We shared identical searches between
+  simulations and charged each in full.
+  Checked shorter prefixes on a deterministic
+  subset. Paired by stream after averaging
+  draws. No dev or locked test. Registration
+  `a45049eb`, 2026-12-30 Pacific.
+
+See `checkpoints/learning-value-20261221/`
+for `d28va-shown.json`, `d28va-prepared.json`,
+`d28va-frozen.json`, `d28va-results.json` and
+under `launch/`, `d28vashow.py`, `d28vaactive.py`,
+`d28valearn.py`, `d28vagrid.py` and `d28vascore.py`.

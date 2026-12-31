@@ -3446,6 +3446,7 @@ for a historical replay.
 | [Checking Python guesses twice](../hypotheses/learning-what-to-ask-once.md#confirmation-costs-too-much-coverage-in-python) | `d28ux-frozen.json`, `d28ux-results.json` | `d28uxactive.py`, `d28uxlearn.py`, `d28uxscore.py` |
 | [Solving with confirmed guesses](../hypotheses/learning-what-to-ask-once.md#confirming-guessed-functions-improves-search-on-the-stack) | `d28uw-frozen.json`, `d28uw-results.json` | `d28uwasks.py`, `d28uwgrid.py`, `d28uwscore.py` |
 | [Use tentative answers without teaching them](../hypotheses/learning-what-to-ask-once.md#using-tentative-guesses-helps-a-little-on-both-machines) | `d28uy-results.json`, `d28uz-results.json` | `d28uygrid.py`, `d28uyscore.py`, `d28uzlearn.py`, `d28uzscore.py` |
+| [Spend the typed calls on search](../hypotheses/learning-what-to-ask-once.md#spending-the-calls-on-python-search-beats-learning-names) | `d28va-prepared.json`, `d28va-frozen.json`, `d28va-results.json` | `d28vashow.py`, `d28valearn.py`, `d28vagrid.py`, `d28vascore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
