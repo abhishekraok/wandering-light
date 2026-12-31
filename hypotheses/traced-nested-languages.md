@@ -260,3 +260,51 @@ answer depending on an omitted operation.
   of the full policy. No new solve, timing,
   dev or locked test. Prefix `d28wc`,
   2026-12-30 Pacific.
+
+## Stable early answers leave little work to save
+
+![How often a short answer survives](../reports/learning-value-20261221/when-an-early-answer-survives.png)
+
+**Keep the full language.** Direct forward
+answers were identical in 100% of cases when
+changing from 10k to 165k in the full language.
+Starting with the top 32 reduced that to 90.94%.
+Early acceptance by risk on these direct answers
+then gained 0.29 points [−0.47, +1.23] over
+the ordinary single 175k comparison averaged
+across teachers but spent 9.11% more executions.
+None of the restrictions passed the screen.
+
+| Route at 10k | Share with full | Same program at 165k | Same after starting narrow | Work gap |
+|---|---:|---:|---:|---:|
+| Forward | 70.45% | 100.00% | 90.94% | −0.08% |
+| Early backward | 11.00% | 49.48% | 37.58% | 5.06% |
+| Final backward | 5.67% | 44.44% | 8.89% | 6.83% |
+| Inferred subquestion | 1.89% | 42.42% | 0.00% | 7.70% |
+| Fitted formula | 0.92% | 75.00% | 27.14% | 8.28% |
+
+* Route groups depend on the first search.
+  All columns except the narrow comparison
+  start with the full vocabulary. Work gap is
+  the increase from 10k to 165k within each
+  group, divided by all 175k executions. It
+  ignores restarts. Shifting from 165k to 175k
+  kept the program unchanged on 99.77% of
+  requests, counting a repeated miss as unchanged,
+  and lost 0.06 points. The full 165k run
+  alone saved 4.22% of executions versus 175k.
+* The formulas found by the short full search
+  all passed, as did the longer proposals there.
+  In the smaller language, just 50.00% of
+  formulas passed and the accepted formulas
+  contributed −0.40 points versus waiting.
+  Check the apparent savings from offering
+  a formula early on other sources. The small
+  share and repeated requests make this a lead
+  only. No new search, timing, dev or locked
+  test. Verified the original selection and
+  regraded the proposals. Registration
+  `a4ec07a6`, 2026-12-30 Pacific.
+
+In `checkpoints/learning-value-20261221/` see
+`d28wc-results.json` and `launch/d28wcgrid.py`.
