@@ -530,3 +530,68 @@ and [self-optimizing interpreters](https://lafo.ssw.uni-linz.ac.at/pub/papers/20
   disabled to claim a gain from adaptation.
   No test or dev. Prefix `d28tj`, 2026-12-30
   Pacific.
+
+## On reused dev the faster learner keeps the same successes
+
+![Timing and paired gains on the reused dev questions](../reports/learning-value-20261221/faster-loops-on-traced-dev.png)
+
+**Keep 175k and reuse the build.** The
+translated engine gave exactly the same
+programs and 67.83% solved with 13.86%
+less CPU and 11.73% less elapsed. Reinvesting
+in search reached 68.00%, a gain of 0.17
+points [0.00, 0.53] with the lower bound
+at zero. Wrong answers rose by 0.50 points
+[−0.17, 1.26]. At 4+ the solve gain was 0.33
+[0.00, 1.12].
+
+| Reused dev | Solved | At 4+ | Wrong | CPU saved | Elapsed saved |
+|---|---:|---:|---:|---:|---:|
+| Original 175k | 67.83% | 43.67% | 20.67% | reference | reference |
+| Same search translated | 67.83% | 43.67% | 20.67% | 13.86% | 11.73% |
+| Learner translated 250k | **68.00%** | **44.00%** | 21.17% | 2.72% | 2.43% |
+| Fixed translated 450k | 65.67% | 41.00% | 23.67% | 0.30% | 14.62% |
+| Fixed translated 400k | 65.83% | 41.33% | 23.50% | 9.68% | 22.52% |
+
+* Against longer fixed search at the median
+  ceiling, the 250k learner gained 2.33 points
+  [0.16, 4.62] and reduced wrong answers by
+  2.50 [0.17, 4.81]. The 4+ gain was 3.00
+  [−0.73, 7.09]. With **every** order required
+  to fit, fixed search fell to 400k and the
+  advantage narrowed to 2.17 [0.00, 4.47].
+  These comparisons include fresh practice,
+  fitting, deployment and grading. Both
+  procedures use the reserve and final formula.
+  Only the learner uses early exits.
+* Selected limits by costs alone. The tighter
+  historical comparison gave the same choices.
+  At 175k the least savings in any order against
+  that tighter comparison were 12.09% CPU and
+  10.66% elapsed. At 250k they were 0.70% and
+  1.26%. The 275k job exceeded both median
+  clocks and fixed 500k exceeded median CPU.
+* Reusing a build matters. Adding one build
+  per procedure as above makes the identical
+  175k search save 3.26% CPU but take 44.93%
+  longer. The extra build cost pays back after
+  six equivalent jobs at the observed medians.
+* Verified practice hashes, fitted parameters,
+  deployment decisions, program and work
+  equality against the prior public 175k run,
+  source separation and independent regrades.
+  The first audit expected a training-only key
+  on dev. Corrected it to require absence. No
+  selection or search changed. Paired 95%
+  intervals by generating program on reused
+  dev. Locked test closed. Registered in
+  `7fd83229`, 2026-12-30 Pacific.
+
+Under `checkpoints/learning-value-20261221/`
+see `d28tk-training.json`, `d28tk-frozen.json`,
+`d28tk-results.json`, `d28tk.log`, `d28tkscore.log`,
+`d28tkverify.log`, `audit-d28tk-practice-0.json`,
+`audit-d28tk-deployment-0.json` and the other
+rotations. Under `launch/` see `d28tkgrid.py`,
+`d28tkscore.py`, `d28tkverify.py`, `d28tigrid.py`
+and the compiler sources listed above.

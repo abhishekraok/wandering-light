@@ -812,6 +812,16 @@ less CPU and 1.97% less elapsed than original 175k.
 At equal attempts it cost more on both clocks.
 [Figure](../reports/learning-value-20261221/paying-for-reads-on-traced-dev.png)
 
+With a cached build, [translating the inner loops](../hypotheses/traced-specializing-execution.md#on-reused-dev-the-faster-learner-keeps-the-same-successes)
+kept the same programs at **67.83%** with **13.86% less
+CPU and 11.73% less elapsed** for the full job. With
+one build per engine it took 44.93% longer. Spending
+the warm savings on search reached 68.00% against
+65.67% with longer fixed search at the same median
+ceiling. The gain over 67.83% was uncertain and wrong
+answers rose 0.50 points.
+[Figure](../reports/learning-value-20261221/faster-loops-on-traced-dev.png)
+
 **When to stop.** On reused traced dev at 200k,
 [predicting early exits on dev](../hypotheses/traced-pricing-answers.md#prediction-saves-time-at-200k-on-dev-and-misses-the-smaller-budget)
 kept exactly the same **67.00%** solved as waiting
