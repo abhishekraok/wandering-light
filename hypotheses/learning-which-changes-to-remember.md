@@ -305,3 +305,132 @@ checked coordinates change.
   Repeat and audit the original rule exactly.
   Training discovery only. Prefix `d28tq`,
   2026-12-30 Pacific.
+
+## Replay gains repeat but the credit for uncertainty does not
+
+![Recovery on both observation draws and the final contrast on the new one](../reports/learning-value-20261221/which-uncertainty-matters-for-replay.png)
+
+**There is a gain over random replay.
+The need for a separate uncertainty
+estimate per function remains unclear.**
+On new draws the pair rule recovered 72.24%
+of complete programs vs 70.86% with random
+replay, 71.48% with recent examples and
+71.49% counting pairs. Its smallest lead
+over these was 0.75 points [0.29, 1.22].
+That misses the one-point prediction.
+
+* Reassigning the leads at random among
+  names with the same signature recovered
+  72.23%. The gain over this control fell
+  from 0.70 [0.20, 1.19] on the original
+  draws to **0.01 [−0.51, 0.56]**. Only
+  replay priorities were shuffled. The
+  margin for discarded evidence stayed
+  attached to its own name.
+* Summing weights for individual names
+  gave 72.20% and using the maximum 71.46%.
+  Pair products gained 0.04 [−0.31, 0.38]
+  over summing weights and 0.35 [−0.03,
+  0.72] over inverse frequency. Summing
+  weights trailed by 0.55 points at the end
+  and 0.59 on average on the original draws.
+  Taking only the strongest pair trailed by
+  0.74 [0.44, 1.03] on new draws. Keep both
+  sums in the next comparison.
+* Across orders the pair rule finished at
+  71.77% to 72.54% on new draws. It used
+  24.39% of refitting calls and 18.59% of
+  saved bytes. It recovered 56.45% on
+  average over prefixes. Updating every
+  old test gave 56.84% on average and
+  73.62% finally at 15.72% of refitting
+  calls. Refitting reached 73.74%.
+* This is fresh observation noise on the
+  same roots and targets. Rechecked the
+  search and withheld coordinates, source
+  exclusions, repeated work and choices.
+  The original replay runs reproduced.
+  Paired 95% intervals by root. Registered
+  in `00d2c32b`, 2026-12-30 Pacific.
+
+See `checkpoints/learning-value-20261221/`
+for `d28tq-teacher.json`, `d28tq-frozen.json`,
+`d28tq-results.json`, `d28tq.log`,
+`d28tqgrid.log`, `d28tqscore.log` and
+under `launch/` see `d28tqteach.py`,
+`d28tqcore.py`, `d28tqgrid.py` and
+`d28tqscore.py`.
+
+## Before transferring the memory rule to stack programs
+
+Can the same memory handle tree-shaped
+programs with larger menus? It is enough to
+estimate **differences** in the success of
+alternative functions. If an old test no
+longer passes because of a separate edit,
+it can give the wrong incentive to change a
+function now. Track this first by how well
+the learner identifies functions at each
+prefix of a stream.
+
+* Start with the [single-pair training
+  observations](learning-from-unreliable-callers.md#repeated-corrections-can-replace-the-initial-search).
+  Include the erroneous submissions.
+  Use multi-operation lessons first and
+  also include all callers. No evaluation
+  grades, original names or held-out
+  training sources available to the learner.
+  Keep the typed interfaces. No mark for
+  using each operation exactly once.
+* Split into eighths, use forward, reverse
+  and seeded shuffled order as above. Use
+  all original draws from the archived
+  anonymous lessons. Try the same choices,
+  margin and signed table methods. Compare
+  to keeping all tests with affected updates
+  and to a fresh fit after each batch.
+  Count all bounded calls, including the
+  refresh before discarding tests. For a
+  test of one shared name, the set of
+  passing alternatives stays valid across
+  changes. Reuse that set without testing
+  it again while the test remains live.
+  Measure serialized evidence size and
+  compare to refitting just at the end too.
+* Add the same one-batch replay of uncertain
+  pairs and the sum of single uncertainties.
+  Use all names in the supplied tree as
+  dependencies. Compare with random, most
+  recent, counting pairs and shuffling the
+  leads within argument signature. Keep
+  the leads for discarded tests only. Reuse
+  the random tie and shuffle rules above.
+  Measure final serialized bytes and calls
+  across all updates. A temporary live cache
+  is outside the comparison of saved states.
+* On excluded sources report the fraction of
+  complete programs recovered, paired by
+  generating source after averaging orders
+  and draws. Unseen names are errors. Verify
+  the last refit against the earlier one.
+  Check the computational tradeoff with a
+  learner that keeps and updates old tests.
+* Seek a positive gain over choices alone
+  with the lower paired 95% bound above
+  zero, no more than two points behind
+  refitting in the final and average
+  predictions, at least 50% fewer calls
+  than repeated refits and at most 25%
+  of the bytes on the all-caller panel.
+  Require at most three points lost with
+  multi-call lessons alone. Prefer the
+  margin if within half a point of a more
+  expensive qualifying approach. Require
+  a positive lower bound over random and
+  recent replay for a claim about selection.
+  Take a qualifying procedure to a solving
+  study that reports what else must be
+  kept to learn the search policy.
+  Training only. Prefix `d28tm`,
+  2026-12-30 Pacific.
