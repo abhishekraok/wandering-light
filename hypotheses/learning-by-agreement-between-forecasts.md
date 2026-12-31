@@ -405,3 +405,82 @@ very bias that led the search to it.
   training tune requests under different
   fits. No dev or locked test. Prefix
   `d28wp`, 2026-12-30 Pacific.
+
+## The transfer advantage narrows when fixed search gets the time back
+
+![Charging for transferred forecasts](../reports/learning-value-20261221/paying-for-forecast-agreement.png)
+
+**At equal attempts the gain held. At
+the first fixed limit covering both clocks
+it shrank to 0.49 points [−0.10, 1.16].**
+This was 70.82% against 70.34% with
+52.46% against 52.39% on 4+ and 18.41%
+against 18.56% wrong. No promotion.
+
+| What the 100k learner pays for | CPU vs fixed 100k | Elapsed vs fixed 100k | Covering fixed limit | CPU vs cover | Elapsed vs cover | Fixed solves |
+|---|---:|---:|---:|---:|---:|---:|
+| Using a trained donor | +1.38% | +2.87% | 125k | −10.28% | −9.41% | 70.34% |
+| Also fitting from a log | +2.22% | +7.86% | 125k | −9.54% | −5.01% | 70.34% |
+| Also searching in Python | +76.34% | +66.01% | 500k | −31.61% | −33.97% | 73.06% |
+
+* With the donor ready, time against fixed
+  100k changed sign with run order. Relative
+  CPU ranged from −5.22% to +1.38% and
+  elapsed from −2.11% to +2.87%. At 125k
+  every rotation covered both clocks even
+  with fitting. The gap between rungs leaves
+  substantial time unused.
+* The Python search bill comes from earlier
+  runs. Against fixed 250k, charging it cost
+  6.12% more CPU and 0.69% less elapsed.
+  Fixed 250k already solved 71.75%. At
+  500k the learner lost 2.24 points
+  [1.46, 2.95]. A transfer study makes
+  sense when the source policy has other uses.
+* Refit from ungraded solutions, reproduced
+  every coefficient, price and submission at
+  100k, checked identical results across
+  rotations at every limit and independently
+  regraded. The timed processes included
+  grading after submission. The choice of
+  comparison used only time. Intervals by
+  shuffled stream. No dev or test.
+  Registration `d1dc23ff`, 2026-12-30 Pacific.
+
+See `d28wo-frozen.json`, `d28wo-results.json`
+and `launch/d28wo{fit,cell,grid,score}.py`
+under `checkpoints/learning-value-20261221/`.
+
+## Before holding fixed search to its original allowance
+
+* Make mean agreement a small optional
+  streaming update in
+  [search_prices](../experiments/search_prices.py).
+  Check the 100k programs, prices, work and
+  grades against the previous implementation.
+  One trained donor is used at a time. No
+  target grades during learning. Leave the
+  ordinary solver alone.
+* On the same shuffled stack training
+  exclusions compare to fresh fixed 100k.
+  Allow the learner 100k, 90k and 80k.
+  Pick the largest limit fitting **both**
+  median CPU and elapsed with a pretrained
+  donor before reading scores. Separately
+  charge for fitting from existing logs.
+  Repeat with warm builds in rotated order,
+  averaging donors within each rotation.
+  Report changes by order. Use independent
+  fresh processes for each search and fit.
+* Predict that 90k with a donor ready
+  fits, gains at least 0.5 points with
+  a positive lower 95% bound by stream,
+  holds 4+ solves and adds at most
+  0.5 points wrong. Use the same criteria
+  with fitting as a secondary comparison.
+  This checks a fixed resource cap, on the
+  same questions used to discover the method.
+  Require a repeat on different requests
+  before claiming transfer generalizes.
+  No dev or locked test. Prefix `d28wq`,
+  2026-12-30 Pacific.
