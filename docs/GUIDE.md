@@ -3192,6 +3192,7 @@ for a historical replay.
 | [Check only changes suggested by failures](../hypotheses/learning-shared-functions-from-tests.md#passing-tests-can-veto-changes-without-considering-all-proposals) | `d28te-results.json`, `d28te-frozen.json` | `d28tecore.py`, `d28telearn.py`, `d28tescore.py` |
 | [Share calls between Python tests](../hypotheses/learning-shared-functions-from-tests.md#sharing-candidate-results-pays-off-when-lessons-conflict) | `d28tf-results.json`, `d28tf-bills.json` | `d28tfgrid.py`, `d28tfentry.py`, `d28tfscore.py` |
 | [Look inside the operations](../hypotheses/traced-specializing-execution.md#loop-bodies-predict-more-of-the-next-job-than-operation-names) | `d28tg-results.json`, `d28tg-measured.json` | `d28tggrid.py`, `d28tgcreate.py`, `d28tgprofile.hpp`, `d28tgscore.py` |
+| [Compile shared loop bodies](../hypotheses/traced-specializing-execution.md#translating-every-supported-loop-saves-time-without-profiling) | `d28th-results.json`, `d28th-build.json` | `d28thgrid.py`, `d28thlower.py`, `d28thcode.hpp`, `d28thcheck.cpp` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

@@ -604,6 +604,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [In actual search](../hypotheses/traced-learning-cache-keys.md#few-learned-keys-arrive-in-time-to-help-search) correct reuse with simple checks reached just 2.50%. Keep the ordinary transition table.
 * [Selecting expensive operations by fuel](../hypotheses/traced-specializing-execution.md#the-expensive-operations-change-after-practice) located 35.58% of practice CPU but 12.91% after learning.
 * [Look inside the operations](../hypotheses/traced-specializing-execution.md#loop-bodies-predict-more-of-the-next-job-than-operation-names) Expensive loop bodies in practice covered 28.87% of deployment CPU versus 15.28% by outer name.
+* [Compile shared loop bodies](../hypotheses/traced-specializing-execution.md#translating-every-supported-loop-saves-time-without-profiling) Translating all supported literal bodies saved 8.01% CPU and 6.52% elapsed at 100k on training tune with a warm build.
 * [Allowing changes across operations](../hypotheses/traced-optimizing-whole-programs.md#the-extra-freedom-buys-little-and-changes-answers) saved 2.00% unseen fuel but retained only 78.63% accuracy on changed programs. Keep the originals.
 
 </details>

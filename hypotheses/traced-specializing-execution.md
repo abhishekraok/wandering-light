@@ -259,3 +259,109 @@ programs, operands and learned functions.
 * Only training data. No grade feedback for code
   generation. Leave the public engine alone.
   Prefix `d28th`, 2026-12-30 Pacific.
+
+## Translating every supported loop saves time without profiling
+
+![Warm search and deployment costs with equally charged operations](../reports/learning-value-20261221/faster-execution-inside-loops.png)
+
+**Try translating every supported literal body.**
+At 100k this saved 8.01% CPU and 6.52% elapsed
+for a whole warm deployment. At 400k the
+savings rose to 10.94% and 9.01%. Every order
+saved on both clocks. The selection learned
+from practice was slightly faster, within
+one percentage point on both clocks.
+
+| Which bodies | 100k CPU saved | 100k elapsed saved | 400k CPU saved | 400k elapsed saved |
+|---|---:|---:|---:|---:|
+| Disabled in translated build | 0.71% | 1.56% | 2.58% | 2.00% |
+| First four groups by time | 5.31% | 4.25% | 7.92% | 6.31% |
+| First 16 groups by time | 8.42% | 7.11% | 10.99% | 9.80% |
+| All supported bodies | 8.01% | 6.52% | 10.94% | 9.01% |
+
+* Each translated procedure receives just
+  its arguments, remaining fuel and execution
+  context. Instructions that only move values
+  become changes in which variable to read.
+  Branches can compute different values for
+  a shared variable. Older operations and new
+  inventions can use the same procedure.
+* All bodies together handled 23.92% of fuel
+  at 100k and 23.78% at 400k inside translated
+  calls on cache misses. Inventions accounted
+  for 19.45% and 21.06% of this work. Replayed
+  the accelerated calls against interpretation
+  including failures and fuel. Also checked
+  extreme arguments, short fuel and depth.
+  Search work, programs and grades agreed
+  throughout at 74.91% and 76.63% solved.
+* These are median changes vs stock on training
+  tune. The small difference with acceleration
+  disabled cautions against attributing all of
+  the savings to faster calls. Generation took
+  0.04 s. Compilation took 15.30 s vs 4.66 s.
+  These charges and practice are **outside**
+  the comparison. Registration `c355b862`,
+  2026-12-30 Pacific.
+
+See `checkpoints/learning-value-20261221/` for
+`d28th-build.json`, `d28th-results.json`,
+`d28th.log`, `d28thgrid.log` and under
+`launch/` see `d28thbuild.py`, `d28thgrid.py`,
+`d28thcreate.py`, `d28thlower.py`,
+`d28thcode.hpp`, `d28thcheck.cpp`,
+`d28thcell.sh` and `d28thentry.py`.
+
+## Before giving the faster interpreter a full job
+
+**Does the time saved in practice and search
+buy any correct programs?** Use all supported
+literal bodies, so no selection or compilation
+depends on an observed training or evaluation
+question. Generate from the original menu,
+discard even the unused rankings, and build
+once. Check build cost against stock separately.
+
+* On excluded training sources repeat the
+  [combined procedure](traced-pricing-answers.md#more-questions-fit-the-same-budget-and-improve-solves)
+  at 225k on both engines. Use the public
+  options for verification in practice, PCG,
+  96 functions, early prediction, 10% indexed
+  reserve and a final formula. Verify source
+  exclusions, prices, choices, work and grades.
+  Practice and fit afresh in every rotation.
+  Require agreement at 225k. Also run fixed
+  search without practice on the faster engine
+  with the same reserve and formula.
+* Pay for the full job including practice,
+  fitting, deployment and grading. Sum across
+  folds then take medians in rotated orders
+  with fresh processes. Match the ordinary
+  **combined** 225k bill on both clocks.
+  Report each order as well. The primary
+  comparison uses warm builds, just as the
+  reference does. Also charge each engine one
+  generation and build per complete set of
+  folds. Estimate the repetitions needed to
+  repay an extra build at 225k.
+* Start at 300k learned or 700k fixed,
+  moving by 50k or 100k respectively up
+  to the first miss or down to the first
+  affordable point. Include the translated
+  225k measurement when choosing. Below
+  100k halve, above 1M double. Choose the
+  largest covered limit per procedure by
+  measured costs alone before scoring.
+  Independently grade the submitted programs.
+* Expect at least 5% less CPU and elapsed
+  at 225k. Pair 95% intervals by generating
+  program. Take it to reused dev if it saves
+  at least 5% on both clocks and in every
+  order at the same limit, or reinvestment
+  raises solves by at least 0.25 points with
+  a positive lower bound and positive change
+  at 4+ with at most a point more wrong.
+  Report the difference from longer fixed
+  search on the common engine separately.
+  No locked test. Prefix `d28ti`, 2026-12-30
+  Pacific.
