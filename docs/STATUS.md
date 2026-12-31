@@ -458,6 +458,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Three bits per weight](../hypotheses/learning-a-plan-before-its-functions.md#three-bits-per-weight-save-a-third-of-the-compressed-archive) Correcting rounding errors kept 74.73% vs 74.81% with 66.83% of the compact archive. Plain four bits reached 74.79% at 77.09%.
 * [Public symbolic planner](../hypotheses/learning-a-plan-before-its-functions.md#the-public-planner-reproduces-both-complete-and-partial-assignments) The [runnable example](GUIDE.md#learn-a-planner-before-identifying-the-calls) uses the same public code that matched all templates and prices. Its corrected three-bit encoding used 67.44% of archive bytes.
 * [Which functions to ask about](../hypotheses/learning-a-plan-before-its-functions.md#a-plan-can-tell-the-learner-which-names-to-ask-about) Request-specific priorities reached 72.58% vs 69.41% with a fixed list while asking about 12.53% of names. See the cumulative cost before applying this to a stream.
+* [Pricing the parts of a function](../hypotheses/traced-pricing-dependencies.md#the-same-credit-loses-ground-when-every-operation-is-known) Sharing predictions with the components dropped ordinary 175k tune from 77.32% to 76.29%. Use those predictions to request bindings only.
 
 </details>
 

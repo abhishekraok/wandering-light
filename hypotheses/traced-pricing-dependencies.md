@@ -51,3 +51,48 @@ functions. Here keep those predictions fixed.
   No dev or locked test. Prefix `d28tz`
   under `checkpoints/learning-value-20261221/`.
   2026-12-30 Pacific.
+
+## The same credit loses ground when every operation is known
+
+![Passing predicted function use down to the components](../reports/learning-value-20261221/credit-for-the-parts-of-a-function.png)
+
+**Keep ordinary prices.** A planner needs
+to identify the components to compile a
+function. Once it can use the function,
+the evidence for trying its components
+separately is weaker.
+
+* At 175k on training tune, giving each
+  component half the predicted mass of the
+  function before rescaling lowered solves
+  from 77.32% to 76.29%. The change was
+  −1.03 points [−2.60, 0.35]. At four or
+  more steps it was 68.14% vs 69.03%.
+  Wrong answers rose from 17.87% to
+  18.90%. Attempted calls rose 1.14%.
+* The intervention changed 37.86% of
+  request and operation prices and 7.22%
+  of submissions. Shuffling which functions
+  got which predictions yielded 77.32%.
+  Substituting the prior in this step
+  gave 76.29%. Full strength reached
+  75.26% vs 76.98% for the shuffle and
+  76.63% using the prior.
+* At 10k half and full strength gave
+  71.13% and 69.76% vs 73.20% normally.
+  Full strength lost 3.44 points [0.65,
+  6.46]. Both rules missed the screen.
+  The failures give no reason to expect
+  that reversing the rule would help.
+* Rebuilt the fit, checked prices separately
+  from the trees, checked early decisions
+  and baseline parity, and regraded all
+  submissions. Paired 95% intervals by
+  source. No new cost, dev or test claim.
+  Registered in `1cf3c319`, 2026-12-30 Pacific.
+
+See `checkpoints/learning-value-20261221/` for
+`d28tz-frozen.json`, `d28tz-results.json`,
+`d28tz.log` and `d28tzscore.log`. Under
+`launch/` see `d28tzentry.py`, `d28tzcell.sh`,
+`d28tzgrid.py` and `d28tzscore.py`.
