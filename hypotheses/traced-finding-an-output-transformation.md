@@ -1628,3 +1628,56 @@ a change in what the learner has seen.
   of functions and their prices. This is a
   transfer diagnostic. All models are prefit.
   Prefix `d28wj`, 2026-12-30 Pacific.
+
+## Different practice on identical requests
+
+![Which effects last when the requests stay fixed](../reports/learning-value-20261221/same-requests-different-practice.png)
+
+**The length mix explains little of the
+reversal.** Giving the excluded sources the
+dev distribution over reference length bands
+reduced the solve gain from 0.29 points to
+0.21. Every training fold gained, from 0.15
+to 0.44 points. All losses on reused dev
+came from early list answers. No change
+came from the reduced reserve on a later
+retry. This describes what changed. It does
+not identify why those answers were wrong.
+
+On identical training tune requests the
+ordinary full learner reached 77.32%.
+Averaging fits on partial practice gave
+75.95%. Early completion left every solve
+decision unchanged with every fit. Starting
+from an early exit for full practice, a
+partial fit exited by the same method 81.48%
+of the time and returned the same early
+program 66.67% of the time.
+
+| Ordinary search on tune with changed practice | Request share |
+|---|---:|
+| Both correct | 75.14% |
+| Only full practice correct | 2.18% |
+| Only partial practice correct | 0.80% |
+| Neither correct | 21.88% |
+
+* Ordinary answers agreed exactly including
+  abstentions on 79.50% [75.89%, 82.97%].
+  Solve status differed on 2.98% [1.64%,
+  4.47%], just below the 3% threshold for
+  pursuing variation across fits. Use the
+  same requests under multiple fits to
+  stress-test small gains before moving to
+  dev. Agreement on sparse early proposals
+  alone says little about incremental accuracy.
+* Averaged fits within request before pairing
+  source groups. The fits share practice data.
+  Checked training separation, work, early
+  decisions and independent regrades. Used
+  frozen earlier comparisons for excluded
+  sources and dev. No new dev or test calls.
+  Registered in `868dd96d`, 2026-12-30 Pacific.
+
+In `checkpoints/learning-value-20261221/`
+see `d28wj-frozen.json`, `d28wj-results.json`,
+`launch/d28wjgrid.py` and `launch/d28wjscore.py`.
