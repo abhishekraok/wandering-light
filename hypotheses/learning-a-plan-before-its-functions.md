@@ -467,3 +467,43 @@ for** from the plans alone?
   each name and change the tradeoff.
   No time claim, dev or test. Prefix
   `d28tx`, 2026-12-30 Pacific.
+
+## Before sharing the implementation
+
+The [planner](../experiments/traced_fragments/symbolic.py)
+trains on anonymous postfix paths. The
+[packing code](../experiments/compact_prices.py)
+can be used independently with a linear
+action policy. Check the public versions
+against the research versions without
+revising any comparison.
+
+* Repeat fitting on the same masked
+  training programs, using only call
+  IDs, argument types, input references
+  and one desired example per submission.
+  Require identical templates and
+  coefficients. Compare both public
+  compact recipes, nearest four bits and
+  compensated three bits, to the earlier
+  decoded models. Check the public
+  eight-bit version too.
+* Start from these policies without the
+  old demonstrations. For all orders
+  and observation draws compare every
+  final word and every rounded price on
+  every excluded training request. Also
+  compare the original and shuffled
+  assignments in full precision. Replay
+  the selections for the smaller round
+  of questions in the current-request
+  comparison. Check priority, active
+  templates, words and prices.
+* Require 100% agreement on executable
+  inputs to claim reproduction. The
+  results use the same unmodified solver,
+  whose answers have already been graded.
+  No new solver timing, dev or test.
+  New Python serialization headers can
+  change stored size. Report it separately.
+  Prefix `d28ty`, 2026-12-30 Pacific.

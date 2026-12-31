@@ -2344,6 +2344,65 @@ Propagation can leave alternatives that cannot
 all coexist, especially for repeated names.
 [How forgetting works](../hypotheses/traced-learning-shared-choices.md#forget-callers-that-admit-all-remaining-choices).
 
+#### Learn a planner before identifying the calls
+
+The [symbolic planner](../experiments/traced_fragments/symbolic.py)
+learns when to call anonymous functions and which
+combinations recur. The caller supplies argument
+types and postfix paths. A nonnegative integer
+is a shared name. Negative integers copy inputs
+starting from the top at `-1`. Names remain stable
+across training tasks. Each `behaviour` key must
+identify a different example for library induction.
+
+From the `wandering-light` root, fit on anonymous
+paths, try a wrong binding, then revise it using
+the same learned policy. This example supplies
+the assignments. For a learner that infers them
+from tests, see [noisy Python tests](#learn-functions-from-noisy-python-tests).
+
+```bash
+systemd-run --user --scope -p MemoryMax=12G -p MemorySwapMax=0 -- uv run python - <<'PY'
+from types import SimpleNamespace
+from experiments.traced_fragments import symbolic
+from experiments.traced_fragments.words import vocabulary
+from wandering_light.stack_machine import parse_stack
+from wandering_light.stack_pbe import BASIS, run_program
+
+def practice():
+    for i in range(1, 8):
+        task = SimpleNamespace(behaviour=i, inputs=(str(i),), outputs=(str((i+1)**2),))
+        yield task, [-1, 2, 0]
+
+plan = symbolic.fit(practice(), {2: "i", 0: "i"}, slots=4, bits=3, correct=True)
+planner = plan.prepare()
+by_name = {w.name: w for w in vocabulary()}
+menu = [by_name[k] for k in ["sq", "inc", "dec", "len"]]
+for op in (2, 1):
+    bound = planner.bind(menu, {2: op, 0: 0})
+    result, _ = run_program(bound.words[-1].body, parse_stack("4", basis=BASIS))
+    print(result)
+PY
+```
+
+The learned composite changes from `(4−1)² = 9`
+to `(4+1)² = 25`. In search use
+`Solver(bound.words, ...)` and supply
+`costs=bound(inputs, outputs)` to `solve`. Call
+`planner.priorities(inputs, outputs)` for estimated
+use by name, including dependent templates.
+Partial bindings retain the ordinary operations
+and only compile templates with all names known.
+
+Omit `bits` for full precision. Use `bits=4` alone
+for simple rounding. With `bits=3, correct=True`,
+the [packer](../experiments/compact_prices.py)
+uses training features to compensate for each
+rounding error. Keep `plan` for storage. Call
+`prepare()` once to unpack it. The [storage
+comparison](../hypotheses/learning-a-plan-before-its-functions.md#three-bits-per-weight-save-a-third-of-the-compressed-archive)
+also compresses the serialized data with zlib.
+
 #### Learn functions from noisy Python tests
 
 Use [`infer`](../experiments/function_tests.py)
