@@ -67,3 +67,87 @@ problems can agree on individual steps.
   Seed 0. No locked test. Evidence prefix
   `d28uh` under `checkpoints/learning-value-20261221/`.
   2026-12-30 Pacific.
+
+## Better predictions fail to identify the best search
+
+![Forecasting excluded practice and solving on training tune](../reports/learning-value-20261221/learning-a-search-distance.png)
+
+**Keep the conditional solver for now.**
+Retrieving 25% of the probability mass using
+a learned distance reduced operation loss by
+0.60% [0.16%, 1.06%] on excluded training
+sources, below the 1% target. On training
+tune it gained 0.34 points at 10k but lost
+0.34 at 175k. The surprise is that the learner
+using the marginal instead of the conditional
+model passed the solve screen.
+
+| Prediction | Loss change | 10k solve | 10k 4+ | 175k solve | 175k 4+ | 175k wrong |
+|---|---:|---:|---:|---:|---:|---:|
+| Conditional | — | 73.20% | 61.06% | 77.32% | 69.03% | 17.87% |
+| 25% retrieval | −0.60% | 73.54% | 64.60% | 76.98% | 68.14% | 18.90% |
+| Common weight | +0.20% | 72.51% | 61.95% | 76.98% | 68.14% | 18.21% |
+| Shuffled weights | +0.83% | 72.16% | 61.95% | 77.32% | 69.03% | 17.87% |
+| Shuffled teachers | +4.22% | 71.13% | 54.87% | 77.32% | 69.03% | 17.87% |
+| 50% retrieval | +1.32% | 73.54% | 62.83% | 77.32% | 69.03% | 18.90% |
+| Common weight | +2.28% | 71.82% | 59.29% | 76.29% | 67.26% | 19.24% |
+| Shuffled weights | +3.93% | 71.82% | 60.18% | 76.98% | 68.14% | 18.56% |
+| 50% with marginal | +9.69% | 73.88% | 61.06% | 78.35% | 69.91% | 17.18% |
+
+* The last row gained 1.03 points at 175k
+  [−1.35, +3.50] while paying 4.40% more
+  attempts and 7.80% more deployment CPU.
+  Its corresponding controls without the
+  conditional model still need testing. Fitting
+  both distance models, including derivative
+  checks, cost another 2.58 CPU seconds.
+  Timing uses a single order and the models
+  include unused controls. The 25% conditional
+  mix changed 54.29% of prices, 7.90% of
+  submitted answers and used 7.19% more CPU
+  at 175k.
+* Recovered original prices and training
+  paths, checked batched vs individual prices,
+  early decisions, work for the unchanged
+  solver and independent regrading. The
+  teacher shuffle used seed 1 separately from
+  weight permutation with seed 0. Registration
+  `7dc3f9b5`, 2026-12-30 Pacific.
+
+See `d28uh-learn.json`, `d28uh-frozen.json`,
+`d28uh-results.json`, `launch/d28uhlayer.py`,
+`launch/d28uhentry.py`, `launch/d28uhcell.sh`,
+`launch/d28uhgrid.py` and `launch/d28uhscore.py`
+in `checkpoints/learning-value-20261221/`.
+
+## Before replacing the conditional model on excluded sources
+
+* Use the same training folds and saved memories
+  with the practice source of every scored
+  request excluded. Repeat the mixture of equal
+  parts learned retrieval and marginal. Compare
+  to conditional alone, marginal alone, and
+  replacing the learned weights with their
+  permutation or a common fitted weight in
+  the same mixture. Include the original
+  25% conditional mix as a diagnostic.
+* Keep 10k and 175k, the same practice,
+  vocabulary, stopping model, compiler, joins,
+  and additional search methods. Verify prices,
+  unchanged decisions and grade every submission
+  independently after freezing. Pair by source.
+  Include solve, 4+, wrong, and work. Inspect
+  executed calls on successes shared with
+  the conditional policy.
+* Predict the marginal mix at 175k gains
+  0.50 points and solves more at 4+. Require
+  a positive lower bound and at most 0.25
+  points lost at 10k. Also check the same
+  rule exchanging limits. Compare to all
+  simpler controls before giving credit to
+  selection of the metric. Charge practice,
+  fitting and deployment against longer
+  conditional search on either success.
+  Preliminary timings here include unused
+  parameters. No dev or locked test. Prefix
+  `d28ui`, 2026-12-30 Pacific.
