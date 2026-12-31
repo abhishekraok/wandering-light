@@ -115,3 +115,60 @@ training targets for all the action logits.
   that size, test ordering by evidence.
   No timing, dev or locked test.
   Prefix `d28vw`, 2026-12-30 Pacific.
+
+## Changing the library has the most consistent cost
+
+![How each practice change affected tune solves](../reports/learning-value-20261221/what-a-better-teacher-changed.png)
+
+**A library swap lost solves for every teacher.**
+Across the alternatives it accounted for −0.70
+points [−1.53, −0.04] of the mean −1.44
+[−3.04, 0.07] on training tune. The contribution
+at 4+ was −0.69 [−1.57, −0.03]. In the primary
+comparison alone the changed requests accounted
+for a larger share and no single contribution
+was decisive.
+
+| Teacher vs ordinary | Lessons | Common paths | Library | Stopping | Overall | Functions retained |
+|---|---:|---:|---:|---:|---:|---:|
+| Update on verified answers | −0.97 | −0.11 | −0.46 | −0.17 | −1.72 | 82.29% |
+| Update on all submissions | +0.14 | −0.49 | −1.35 | −0.03 | −1.72 | 80.21% |
+| Count verified calls | −0.09 | +0.43 | −0.54 | −0.14 | −0.34 | 84.38% |
+| Reverse on wrong answers | −0.80 | +0.06 | −0.80 | −0.52 | −2.06 | 81.25% |
+| Also reverse on early rejections | −0.37 | −0.26 | −0.37 | −0.37 | −1.37 | 84.38% |
+| Mean change in points | −0.42 | −0.07 | −0.70 | −0.25 | −1.44 | — |
+
+* Contributions are changes in solve rate
+  in percentage points. They add to the
+  total before rounding. The reported mean
+  compares the same tune requests and
+  ordinary teacher in every row. Intervals
+  pair generating sources across the full
+  set of interventions. Mean library minus
+  common path contribution was −0.63 points
+  [−1.45, 0.05].
+* Verified updates changed the action path
+  for 10.25% of common successes. The
+  intersection of successful requests was
+  93.44% of the union. The updated teacher
+  alone solved 2.68% of all practice requests,
+  the ordinary teacher alone 2.09%. The
+  mean library change increased wrong answers
+  by 0.72 points and executions by 1.85%
+  relative to ordinary deployment.
+* Recovered the saved endpoint weights,
+  submissions, costs and grades. The first
+  trajectory check assumed literal argument
+  order. The compressor canonicalizes
+  commutative arguments. Compared expanded
+  expression trees using that convention.
+  The first summary tried to divide integer
+  arrays in place. Repeated it in floating
+  point on the same submissions. No timing,
+  dev or locked test. Registration
+  `70a8b816`, 2026-12-30 Pacific.
+
+In `checkpoints/learning-value-20261221/`
+see `d28vv-choices.pkl`, `d28vv-frozen.json`
+and `d28vv-results.json`. Under `launch/`
+see `d28vvdeploy.py` and `d28vvcheck.py`.

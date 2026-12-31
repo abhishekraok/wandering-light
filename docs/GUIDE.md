@@ -3514,6 +3514,7 @@ for a historical replay.
 | [Remove the donor](../hypotheses/learning-from-search-with-random-features.md#random-features-alone-do-not-reliably-improve-on-counts) | `d28vs-results.json` | `d28vsgrid.py`, `d28vscheck.py` |
 | [Correct a prediction after each submission](../hypotheses/learning-to-correct-action-memory.md#small-corrections-help-short-stack-search-but-increase-wrong-answers) | `d28vt-results.json` | `d28vtgrid.py`, `d28vtscore.py` |
 | [Use verified calls during practice](../hypotheses/learning-to-correct-action-memory.md#more-verified-practice-successes-fail-to-improve-the-student) | `d28vu-results.json` | `d28vuteach.py`, `d28vucell.sh`, `d28vugrid.py`, `d28vuscore.py` |
+| [Separate the effects of changing teachers](../hypotheses/learning-what-makes-a-good-teacher.md#changing-the-library-has-the-most-consistent-cost) | `d28vv-results.json` | `d28vvdeploy.py`, `d28vvcheck.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
