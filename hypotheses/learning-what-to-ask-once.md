@@ -58,3 +58,125 @@ once, or wait until a problem needs a function?
   second halves and 10k. Separate a gain
   from a reduction in average communication.
   Prefix `d28uo`, 2026-12-30 Pacific.
+
+## Remembering replies narrows the advantage of choosing questions
+
+![One library across a stream](../reports/learning-value-20261221/a-library-for-a-stream.png)
+
+**The advantage over a fixed list was
+uncertain at 100k.** Demand above the learned
+threshold solved 72.37% vs 71.67% for the
+fixed prior, up 0.70 points [−0.21, +1.60].
+Long programs fell 0.70 [−2.18, +0.76].
+The rule missed the primary target despite
+5.05% fewer attempts, 3.08% fewer executions
+and 11.11% fewer replies.
+
+| How to ask | Names at end | 10k solved | 100k solved | 100k long | 100k wrong |
+|---|---:|---:|---:|---:|---:|
+| Prior | 25.06% | 64.54% | 71.67% | 56.32% | 18.85% |
+| First request | 25.06% | 64.59% | 71.85% | 56.51% | 18.53% |
+| Even | 24.93% | 65.16% | 71.89% | 53.46% | 19.09% |
+| Half remaining | 25.05% | 65.50% | 72.19% | 55.38% | 18.96% |
+| Direct calls | 21.98% | 63.05% | 70.35% | 52.62% | 20.17% |
+| Rank | 22.83% | 65.61% | 72.32% | 55.24% | 18.95% |
+| Score | 22.28% | 65.84% | 72.37% | 55.62% | 18.96% |
+| All | 100.00% | 69.05% | 74.78% | 60.07% | 18.05% |
+
+* At 100k, scoring by demand including
+  templates gained 2.01 points [1.22, 2.86]
+  over looking at direct calls alone. It
+  gained only 0.05 [−0.26, +0.36] over
+  calibrated rank and 0.18 [−0.42, +0.80]
+  over halving. Choice based only on the
+  first request started well at 73.48%
+  in the first half but fell to 70.19% in
+  the second, vs 72.77% and 71.96% for
+  score. Interleaving requests preserved
+  its overall 72.37%. At 10k the score
+  gained 1.30 points [0.26, 2.36] over
+  prior but again lost on long tasks.
+* The score asked about 2.80% of names
+  per request on average and exhausted
+  the budget on 33.72% of streams. In
+  a subsequent accounting check, charging
+  the earlier cold 12.5% policy only for
+  distinct names gave 29.92% per stream.
+  That exceeded the cap on 85.14% of
+  streams. Score saved 25.55% of those
+  replies and lost 0.21 points [−0.75,
+  +0.34] against its 72.58%.
+* Regenerated all requests and thresholds.
+  Verified incremental purchases, replies
+  and activated libraries. Regraded all
+  programs, including the previous controls.
+  Intervals pair entire streams. Purchase
+  rates per stream weight streams equally.
+  Scores weight requests equally. The
+  sender still learned everything in advance.
+  Registration `41374779`, 2026-12-30 Pacific.
+
+In `checkpoints/learning-value-20261221/` see
+`d28uo-questions.json`, `d28uo-answers.json`,
+`d28uo-frozen.json`, `d28uo-results.json`
+and `d28uo-unions.json`. Under `launch/`
+see `d28uoask.py`, `d28uoanswer.py`,
+`d28uogrid.py`, `d28uoscore.py` and
+`d28uocost.py`.
+
+## Before paying to identify the functions
+
+Remove the sender. The only evidence about
+meaning is the same archive of anonymous
+practice programs with a noisy desired input
+and output per program. Can the planner learn
+the names it will actually need by running a
+few tests? A test can identify a function when
+all its other functions have been identified.
+A new answer makes more tests usable.
+
+* Use the same grouped streams and observation
+  draws. Allow 2k actual candidate applications
+  per request, unused balance carried forward.
+  Never see later requests. Keep the archive
+  and frozen policy. Start every stream with
+  no assignments. At a test with exactly one
+  distinct unknown name, try every compatible
+  function at all occurrences of that name.
+  One vote for each that passes, no vote for
+  an inconsistent test. Combine votes across
+  tests and accept a unique leader with at
+  least one vote. Freeze that name, even if
+  mistaken. Continue from the new assignments.
+  Burn incomplete test work without a vote.
+* For each accessible name use its shortest
+  available test, ties in seeded order. Prioritize
+  names by predicted demand, compared to demand
+  from direct calls only, the practice prior,
+  shortest test regardless of name, random
+  names and demand per estimated application.
+  For the last divide by test length times the
+  number of compatible functions. Count the
+  work to identify each name once, even when a
+  physical cache speeds up repeated simulations.
+* Freeze assignments before consulting names
+  and grades. First ask what share of the
+  independently **solved** original practice
+  programs on excluded requests have *every*
+  operation correctly identified at time of use.
+  This is coverage of an existing solution,
+  distinct from generating a new one. Compare
+  to learning the full language in advance
+  and report the share of its work. Verify
+  the focused test against all replacements
+  on sampled traces. Use paired 95% intervals
+  by entire stream, averaging draws first.
+* Expect two points over prior and shortest
+  test with positive lower bounds at 2k. Run
+  actual synthesis if either demand rule passes
+  or covers 65% of independent solutions with
+  at most 15% of full identification work.
+  Require a positive lower bound over direct
+  calls to credit template information. Keep
+  silent on elapsed time. No tune, dev or
+  test. Prefix `d28uq`, 2026-12-30 Pacific.
