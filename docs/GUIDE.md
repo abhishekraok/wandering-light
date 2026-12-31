@@ -3193,6 +3193,7 @@ for a historical replay.
 | [Share calls between Python tests](../hypotheses/learning-shared-functions-from-tests.md#sharing-candidate-results-pays-off-when-lessons-conflict) | `d28tf-results.json`, `d28tf-bills.json` | `d28tfgrid.py`, `d28tfentry.py`, `d28tfscore.py` |
 | [Look inside the operations](../hypotheses/traced-specializing-execution.md#loop-bodies-predict-more-of-the-next-job-than-operation-names) | `d28tg-results.json`, `d28tg-measured.json` | `d28tggrid.py`, `d28tgcreate.py`, `d28tgprofile.hpp`, `d28tgscore.py` |
 | [Compile shared loop bodies](../hypotheses/traced-specializing-execution.md#translating-every-supported-loop-saves-time-without-profiling) | `d28th-results.json`, `d28th-build.json` | `d28thgrid.py`, `d28thlower.py`, `d28thcode.hpp`, `d28thcheck.cpp` |
+| [Reinvest after compiling loops](../hypotheses/traced-specializing-execution.md#faster-loops-save-a-tenth-of-the-full-job-at-the-original-limit) | `d28ti-frozen.json`, `d28ti-results.json` | `d28tigrid.py`, `d28tibuild.py`, `d28tilower.py`, `d28tiscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

@@ -365,3 +365,168 @@ once. Check build cost against stock separately.
   search on the common engine separately.
   No locked test. Prefix `d28ti`, 2026-12-30
   Pacific.
+
+## Faster loops save a tenth of the full job at the original limit
+
+![Solve rates and cost at the limits selected by time alone](../reports/learning-value-20261221/spending-the-loop-savings.png)
+
+**Keep the original search limit and save the
+time.** On excluded training sources, translating
+all supported loop bodies saved 12.41% CPU
+and 10.45% elapsed with identical programs
+and 77.35% solved. Spending the savings on
+more search gave 77.40%, up 0.05 percentage
+points [−0.15, +0.29]. Wrong answers rose
+0.29 points [0.05, 0.58].
+
+| Job | Limit | Solved | At 4+ | Wrong | CPU saved | Elapsed saved |
+|---|---:|---:|---:|---:|---:|---:|
+| Original learner | 225k | 77.35% | 64.89% | 18.36% | reference | reference |
+| Same job translated | 225k | 77.35% | 64.89% | 18.36% | 12.41% | 10.45% |
+| Translate and search longer | 300k | 77.40% | 64.89% | 18.66% | 4.28% | 3.24% |
+| Fixed search translated | 500k | 74.91% | 58.43% | 20.60% | 6.55% | 19.04% |
+
+* **Learning helped on the common engine.**
+  At the chosen limits the gain over fixed
+  search was 2.48 points [1.16, 3.84] overall
+  and 6.46 [3.92, 9.09] at 4+, with 1.95
+  points fewer wrong overall [0.64, 3.28].
+  Under the same ceiling the 300k learner
+  used 2.42% more CPU and 19.51% more elapsed
+  than fixed 500k. As a sensitivity check,
+  the fixed 700k job exceeded both original
+  clocks and solved 75.40%.
+* The smallest saving in any order at 225k
+  was 12.30% CPU and 10.45% elapsed. At
+  350k the learner exceeded median CPU by
+  0.06% and elapsed by 0.50%. Fixed 600k
+  exceeded CPU by 5.85%. Chose limits by
+  cost alone, including practice, fitting,
+  deployment and grading with warm builds.
+* **Cold start changes the decision.** With
+  one build per job the same 225k search saved
+  6.96% CPU but took 20.84% longer. At 300k
+  CPU and elapsed rose 0.98% and 27.14%.
+  The extra 10.63 s of compilation is repaid
+  in elapsed time after four equivalent 225k
+  jobs at the observed medians.
+* Verified practice paths, fitted arrays,
+  early decisions, limits and source exclusions.
+  Replayed grades independently and checked
+  repeated programs and work. Paired 95%
+  intervals resample generating programs.
+  Training only. Registration `a9357d70`,
+  2026-12-30 Pacific.
+
+Under `checkpoints/learning-value-20261221/`
+see `d28ti-build.json`, `d28ti-training.json`,
+`d28ti-frozen.json`, `d28ti-results.json`,
+`d28ti.log`, `d28tiscore.log` and the fold
+audits starting with `audit-d28ti-train-0.json`.
+Under `launch/` see `d28tigrid.py`,
+`d28tiscore.py`, `d28tibuild.py`, `d28tilower.py`,
+`d28ticreate.py`, `d28thcode.hpp`,
+`d28tientry.py` and `d28ticell.sh`.
+
+## Before spending the savings on reused dev
+
+Freeze the compiler and solver. Use all
+supported bodies from the original menu
+regardless of the practice profile. Compare
+with the [short combined procedure](traced-pricing-answers.md#public-commands-reproduce-the-combined-solver)
+at its original 175k on `stack_pbe_traced_v1`
+dev. The question is whether the full job
+gets cheaper, and what else the learner can
+solve for that same budget.
+
+* Fit on all non-tune training with type probes,
+  verified early answers, 96 learned functions
+  and PCG. Compare early prediction, a 10%
+  indexed reserve and the final formula with
+  identical options and code before translation.
+  Separately use the translated engine without
+  learning or early exits, keeping the reserve
+  and formula.
+* Give both the simultaneous reference and the
+  tighter of current and earlier 175k public
+  timings from `d28mj`. Include practice,
+  fitting, deployment and grading. Primary
+  comparison is against the simultaneous
+  reference with warm builds. Show each rotation
+  and also add one build per complete procedure
+  using the generation and compilation times
+  from the previous study.
+* Include 175k translated. Start the additional
+  trials at 225k translated and 450k fixed.
+  Move in steps of 25k or 50k respectively,
+  down until both clocks fit in every order
+  against the tighter bill and up until one
+  clock exceeds the median simultaneous bill.
+  Below 50k halve, at 1M or more double.
+  Determine the highest limit covered on each
+  comparison from costs alone and freeze before
+  opening results. No tuning by grades.
+* Expect at least 5% lower median CPU and
+  elapsed in the identical search. Verify
+  practice, model, decisions, programs,
+  counters, repeated runs and independent
+  regrades. Compare wrong answers and 4+
+  solves at the chosen limits, with 95%
+  intervals paired by generating program.
+  Require a positive lower bound, improvement
+  at 4+ and no more than one point added
+  wrong for a new claim of better solving
+  at the old budget. Keep the original
+  answers otherwise. This is reused dev.
+  The locked test stays closed. Prefix
+  `d28tk`, 2026-12-30 Pacific.
+
+## Before translating loop bodies during search
+
+Could an interpreter learn when to translate
+a running program without generating native
+code? Static compilation required a known menu
+and a comparatively expensive build. The next
+approach can also follow a loop that a program
+constructs from its inputs. This borrows from
+[stack to register translation](https://www.usenix.org/legacy/events/vee05/full_papers/p153-yunhe.pdf)
+and [self-optimizing interpreters](https://lafo.ssw.uni-linz.ac.at/pub/papers/2012_SPLASH_Truffle.pdf).
+
+* Observe calls to an inner program that miss
+  the existing result cache. Record usage by
+  exact program and arity within one search.
+  After repeated work, symbolically execute the
+  movement of values once. Retain instructions
+  for the actual calculations and branches,
+  identifying inputs by register. Cache the
+  translation separately from computed results.
+  Never specialize on observed outputs. Fall
+  back on ambiguity or overflow of the internal
+  representation.
+* Compare translating immediately, after four
+  or 16 misses, a version that learns based
+  on 64 units of accumulated execution fuel,
+  and leaving translation off. Measure missed opportunities
+  from the threshold and failures of translation.
+  Keep the direct native compilation and original
+  engine as controls. No time spent generating
+  a new native function in response to a program.
+* Use the same 100k policy and training tune.
+  Keep the fuel charges, work and programs.
+  Cross-check results, errors, low fuel and
+  nesting at the call level, and independently
+  verify the complete searches. Measure total
+  CPU, monotonic elapsed and search CPU in
+  rotated fresh processes with warm builds.
+  Measure cold build cost separately. Repeat
+  at 400k if median deployment CPU falls by
+  at least 4% at 100k.
+* Look for 5% median savings on both clocks
+  at either limit, savings in every order,
+  and a build under twice the original time.
+  Prefer the simplest qualifying policy
+  within 2% of the best on both clocks.
+  Look for a 2% advantage over immediate and
+  disabled to claim a gain from adaptation.
+  No test or dev. Prefix `d28tj`, 2026-12-30
+  Pacific.
