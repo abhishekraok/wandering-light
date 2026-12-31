@@ -162,3 +162,73 @@ that surplus and still afford its usual search?
   from the application limit. No timing,
   stack dev or locked test. Prefix `d28vh`,
   2026-12-30 Pacific.
+
+## Carry spare Python calls into search
+
+![Savings buy longer searches on later requests](../reports/learning-value-20261221/carry-saved-calls-into-search.png)
+
+**Put the surplus into the next search.**
+With a fixed application allowance for a
+stream, spending unused calls later improved
+solves over a fresh cap per request. The gain
+was 2.20 points [1.62, 2.81] on noisy lessons
+and 1.97 [1.39, 2.60] on clean ones. Actual
+usage increased. The policy still learns from
+anonymous solutions and knows the type
+signatures. Learning the names too did not
+clear the screen.
+
+| Savings rule | Noisy | Noisy 4+ | Spent | Clean | Clean 4+ | Spent |
+|---|---:|---:|---:|---:|---:|---:|
+| No carry | 36.70% | 5.70% | 70.09% | 37.71% | 6.89% | 69.54% |
+| Carry into search | 38.90% | 7.89% | 93.12% | 39.68% | 8.97% | 93.16% |
+| Learn up to 64, signatures | 38.87% | 8.17% | 94.11% | 39.65% | 9.16% | 93.79% |
+| Learn up to 64, leaders | 38.79% | 8.22% | 94.03% | 39.70% | 9.25% | 93.75% |
+| Learn with all savings | 36.91% | 6.92% | 96.24% | 38.16% | 8.06% | 95.90% |
+
+* Compared with spending all savings on
+  search, the primary learner changed noisy
+  solves by −0.11 points [−0.64, 0.41] and
+  clean by +0.02 [−0.71, 0.76]. Using ties
+  added −0.07 [−0.32, 0.18] and +0.05
+  [0.00, 0.16] to using signatures after
+  the same kind of learning. On noisy lessons
+  the primary learner trailed search in the
+  first half, 37.99% to 38.45%, and led in
+  the second, 39.60% to 39.35%.
+* Recomputed the paid tests, function
+  assignments and prices. Checked each
+  prefix budget, independently ran all
+  submitted answers and reproduced the
+  no-carry answers and charges. The noisy
+  learner spent 8.27% of its allowance on
+  identification, the clean learner 8.44%.
+  Intervals pair streams after averaging
+  masks. No timing, dev or locked test.
+  Registered in `f349f571`, 2026-12-30 Pacific.
+
+See `checkpoints/learning-value-20261221/`,
+`d28vh-frozen.json`, `d28vh-results.json`,
+`launch/d28vhgrid.py` and `launch/d28vhscore.py`.
+
+## Before reproducing votes through the public planner
+
+* Make every positive leader available to
+  callers of `DemandLearner`, separate from
+  the permanent choices. Let a planner
+  distribute its probability over typed
+  candidate sets and bind singletons. Keep
+  the existing behavior of ordinary binding.
+  In a tie the function still cannot appear
+  in executable templates.
+* Repeat the confirmed stack test trajectories
+  with the public learner and feed only its
+  leading guesses to the public planner.
+  Require exact choices, calls, interruptions,
+  templates and prices on every request before
+  claiming reproduction. Reuse the frozen
+  synthesis comparison. Include small tests
+  for aliases, missing labels, ties and
+  invalid options. No new timing, dev or
+  locked test. Prefix `d28vi`, 2026-12-30
+  Pacific.
