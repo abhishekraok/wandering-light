@@ -3338,6 +3338,7 @@ for a historical replay.
 | [Pricing the parts of a function](../hypotheses/traced-pricing-dependencies.md#the-same-credit-loses-ground-when-every-operation-is-known) | `d28tz-frozen.json`, `d28tz-results.json` | `d28tzgrid.py`, `d28tzentry.py`, `d28tzscore.py` |
 | [Learning through branches](../hypotheses/learning-shared-functions-from-tests.md#one-implementation-can-teach-two-roles-in-a-loop) | `d28ua-sources.json`, `d28ua-frozen.json`, `d28ua-results.json` | `d28uateach.py`, `d28ualearn.py`, `d28uascore.py` |
 | [Learning which names to specialize](../hypotheses/learning-shared-functions-from-tests.md#a-small-penalty-for-specialization-works-when-some-functions-change) | `d28ub-frozen.json`, `d28ub-results.json` | `d28ubteach.py`, `d28ublearn.py`, `d28ubscore.py` |
+| [Reusing earlier implementations](../hypotheses/learning-shared-functions-from-tests.md#starting-from-the-earlier-language-beats-charging-per-split) | `d28uc-periods.json`, `d28uc-frozen.json`, `d28uc-results.json` | `d28ucteach.py`, `d28uclearn.py`, `d28ucfix.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

@@ -656,3 +656,108 @@ simulated.
   vs sharing, to try a synthesis transfer.
   No tuning on dev or test. Prefix
   `d28uc`, 2026-12-30 Pacific.
+
+## Starting from the earlier language beats charging per split
+
+![Learning from earlier choices on changed names](../reports/learning-value-20261221/learning-functions-after-a-language-change.png)
+
+**Start from the previous implementations.**
+Revising them using just the later evidence
+recovered every operation in **90.32%** of
+excluded programs. The adaptive split rule
+reached 89.52%, down 0.80 points [0.17, 1.44]
+despite 8.76% more candidate applications.
+This misses the requirement for a synthesis
+comparison. The outcome measures identifying
+what earlier search programs did.
+
+* The simulated 25% change affected 30.78%
+  of observed names after rounding within
+  argument signature. Programs containing
+  a change accounted for 43.81% of the
+  evaluation. Specialization recovered
+  81.69% of these programs vs 84.32%
+  from the earlier choices. On unchanged
+  programs it reached 95.63% vs 95.00%.
+  Its detected changes were 98.99% correct,
+  but it identified only 24.69% of changed
+  names. It recovered 95.55% of individual
+  calls vs 95.90%.
+* Sharing without exceptions reached 75.34%.
+  Learning independently gave 78.37%.
+  Allowing random exceptions gave 77.41%.
+  Knowing where to allow exceptions gave
+  91.16%. The joint rule had a clear lead
+  over both fixed policies. It also recovered
+  94.58% on the earlier version vs 93.75%
+  for learning the earlier version alone.
+* With only 10% of eligible sources in the
+  later period, specialization reached 76.72%
+  vs 78.67% from the earlier choices. Without
+  a change and with a 25% later allocation,
+  shared choices gave 95.37%, specialization
+  94.94% and starting from earlier choices
+  94.17%. With all names reassigned, separate
+  learning won at 78.37% vs 75.51% from
+  earlier choices and 71.00% for specialization.
+* Verified the split, masked data and estimates
+  after freezing, including the choices and
+  work of ordinary shared fitting without any
+  language change. The first audit expected
+  every source to yield a program. Corrected
+  the coverage check to use only sources with
+  submissions and separately verified exclusion
+  of all held-out sources. No fits changed.
+  Paired 95% intervals by training source,
+  averaging observation draws first. No dev,
+  test or speed claim. Registered in
+  `c7df131a`, 2026-12-30 Pacific.
+
+See `checkpoints/learning-value-20261221/` for
+`d28uc-periods.json`, `d28uc-frozen.json`,
+`d28uc-results.json`, `d28uc.log`,
+`d28uclearn.log`, `d28ucscore.log`
+and `d28ucfix.log`. Under `launch/` see
+`d28ucteach.py`, `d28uclearn.py`,
+`d28ucscore.py` and `d28ucfix.py`.
+
+## Before giving new evidence priority over reuse
+
+In the [language change](#starting-from-the-earlier-language-beats-charging-per-split)
+the split penalty missed many actual changes.
+The smallest possible improvement in test
+accuracy may deserve priority. Can we apply
+a single rule to both this situation and
+[Python control flow](#a-small-penalty-for-specialization-works-when-some-functions-change)?
+
+* Prefer fewer distinct implementations only
+  among equal scores, keeping the current
+  choice when it is already optimal on both
+  criteria. With integer scores this is the
+  previous update with a half-test cost.
+  Verify against direct lexicographic
+  maximization. Do not search over weights.
+* Repeat the registered stack and Python
+  comparisons with the same test data and
+  starts. Focus on the same mixed primary
+  settings with about a quarter changed,
+  also checking scarce evidence, unchanged
+  and full change. Reuse the archived
+  comparisons. Check whole-program recovery
+  against the warm start and the original
+  penalty on stack, and output accuracy vs
+  the original penalty and separate learning
+  for the Python domains.
+* Look for a positive lower paired 95% bound
+  vs charging one test on stack without
+  dropping more than half a point vs the
+  warm start. Require gains vs both fixed
+  policies in each mixed setting and at
+  most a one-point drop vs the original
+  penalty on either Python domain to
+  recommend the common rule. Report work
+  in candidate calls. A deployment test
+  on stack would require a positive change
+  vs warm start and at most 10% extra work
+  too. No dev or test. Prefix `d28ue`,
+  2026-12-30 Pacific.
