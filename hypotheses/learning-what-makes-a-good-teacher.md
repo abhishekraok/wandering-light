@@ -172,3 +172,52 @@ In `checkpoints/learning-value-20261221/`
 see `d28vv-choices.pkl`, `d28vv-frozen.json`
 and `d28vv-results.json`. Under `launch/`
 see `d28vvdeploy.py` and `d28vvcheck.py`.
+
+## Changing the price of old actions explains most of the loss
+
+![How a library swap can change search without a call](../reports/learning-value-20261221/when-a-new-function-changes-old-prices.png)
+
+**Test keeping the evidence for a computation
+even when a new function can replace it.** In
+the mean library effect on training tune, 73.17%
+of the net loss came from changing the prices
+of shared operations. This direction held for
+every teacher. The uncertainty is large and the
+longer programs give a different answer.
+
+| Intervention | Solve change | At length 4+ | Wrong change | Executions |
+|---|---:|---:|---:|---:|
+| Reorder slots | 0.00 | 0.00 | 0.00 | −0.01% |
+| Replace functions with their fitted prices | −0.19 | −0.49 | +0.11 | +1.19% |
+| Change prices of shared operations | −0.52 | −0.21 | +0.61 | +0.67% |
+| Total library effect | −0.70 | −0.69 | +0.72 | +1.85% |
+
+* Changes in percentage points except executions,
+  which use ordinary search as the denominator.
+  Nested averages reproduce the earlier library
+  contribution per problem, before rounding.
+  Paired 95% intervals by source were [−1.32, +0.11]
+  for changing shared prices and [−0.44, 0.00]
+  for replacement. At length 4+ the corresponding
+  intervals were [−0.81, +0.22] and [−1.13, 0.00].
+  These comparisons share an ordinary teacher.
+* In a follow-up split by submitted paths, −0.50
+  points of the shared-price effect came from
+  switches where neither answer used a replacement.
+  The corresponding contribution to the replacement
+  effect was −0.01. Indexed answers hide the calls
+  in their subqueries. Set those pairs aside as a
+  separate category, with zero net contribution.
+  An unused action can still cost search and affect
+  an early stopping decision. The split describes
+  outcomes after intervening.
+* Recovered the original endpoint records, checked
+  requested prices including subqueries, replayed
+  stopping decisions and regraded the frozen answers.
+  No timing, dev or locked test. Registration
+  `a2e7203d`, 2026-12-30 Pacific.
+
+In `checkpoints/learning-value-20261221/` see
+`d28vw-frozen.json`, `d28vw-results.json` and
+`d28vw-{checked,all,count,negative,both}-choices.pkl`.
+See `launch/d28vwgrid.py` and `launch/d28vwscore.py`.
