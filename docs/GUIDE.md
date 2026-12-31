@@ -3374,6 +3374,7 @@ for a historical replay.
 | [Paired Python function learner](../hypotheses/learning-shared-functions-from-tests.md#public-paired-inference-reproduces-every-choice) | `d28ud-frozen.json`, `d28ud-results.json` | `d28udpublic.py`, `experiments/function_tests.py` |
 | [Limiting intermediate sizes](../hypotheses/traced-learning-the-size-of-a-computation.md#limiting-intermediates-removes-useful-programs) | `d28ug-results.json` | `d28uglearn.py`, `d28uggrid.py`, `d28ugscore.py` |
 | [Learning a distance between requests](../hypotheses/learning-how-to-read-search-memory.md#better-predictions-fail-to-identify-the-best-search) | `d28uh-results.json` | `d28uhlayer.py`, `d28uhgrid.py`, `d28uhscore.py` |
+| [Retrieving old programs without the conditional model](../hypotheses/learning-how-to-read-search-memory.md#retrieval-loses-on-excluded-program-sources) | `d28ui-results.json` | `d28uilayer.py`, `d28uigrid.py`, `d28uiscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

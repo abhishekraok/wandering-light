@@ -310,6 +310,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Randomly continuing practice](../hypotheses/traced-sampling-deep-practice.md#inverse-weighting-helps-on-late-problems-and-hurts-the-full-policy) retained 95.43% of verified lessons. Doubling late examples helped on late labels and hurt overall.
 * [Correcting just the frequency prior](../hypotheses/traced-sampling-deep-practice.md#the-conditional-update-accounts-for-most-of-the-divergence) made little difference.
 * [Learning a distance between requests](../hypotheses/learning-how-to-read-search-memory.md#better-predictions-fail-to-identify-the-best-search) lowered held operation loss by 0.60% at 25% retrieval. With a marginal prior and 50% retrieval the 175k tune solve rate reached 78.35% despite higher loss.
+* [Retrieving old programs without the conditional model](../hypotheses/learning-how-to-read-search-memory.md#retrieval-loses-on-excluded-program-sources) lost on excluded sources, from 77.20% to 76.18% at 175k. Keep the conditional model.
 
 </details>
 

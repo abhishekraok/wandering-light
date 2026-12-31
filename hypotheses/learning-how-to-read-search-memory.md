@@ -151,3 +151,103 @@ in `checkpoints/learning-value-20261221/`.
   Preliminary timings here include unused
   parameters. No dev or locked test. Prefix
   `d28ui`, 2026-12-30 Pacific.
+
+## Retrieval loses on excluded program sources
+
+![Solve rates and execution costs for held-out sources](../reports/learning-value-20261221/retrieval-on-excluded-sources.png)
+
+**Keep the conditional model.** The marginal
+and retrieval mixture that gained 1.03 points
+at 175k on training tune lost 1.02 [−2.06, 0.00]
+on excluded training sources. At 10k it lost
+1.70 [−2.80, −0.63]. The 25% mix with the
+conditional model tied at 175k [−0.56, +0.57]
+but lost 0.85 points on longer problems.
+
+| Model | 10k solve | 10k 4+ | 175k solve | 175k 4+ | 175k wrong | 175k executions |
+|---|---:|---:|---:|---:|---:|---:|
+| Conditional | 73.16% | 56.32% | 77.20% | 64.61% | 18.27% | 100.00% |
+| Marginal and retrieval | 71.46% | 53.23% | 76.18% | 62.22% | 18.46% | 111.12% |
+| Common weight | 71.94% | 53.23% | 76.13% | 62.08% | 18.46% | 111.08% |
+| Shuffled weights | 71.55% | 53.79% | 76.28% | 62.64% | 18.51% | 116.52% |
+| Marginal alone | 68.92% | 46.77% | 76.04% | 61.24% | 18.31% | 130.46% |
+| Conditional and 25% retrieval | 72.82% | 55.48% | 77.20% | 63.76% | 18.27% | 98.28% |
+
+* With the marginal the learned distance saved
+  work against the marginal alone. At 10k the
+  gain over the marginal alone was 2.53 points
+  [1.33, 3.76]. A common weight sufficed.
+  On shared successes at 175k the mix used
+  20.46% more calls than the conditional model.
+  Overall deployment CPU rose 11.65% and elapsed
+  rose 11.27% before charging for practice
+  or fitting. Single order. No full-cost test.
+* Verified saved keys and counts, served
+  prices, disjoint sources, early stopping
+  and all grades. Loading the memory and
+  disabling retrieval reproduced all ordinary
+  decisions and work. No dev. Registration
+  `05a25e67`, 2026-12-30 Pacific.
+
+Under `checkpoints/learning-value-20261221/`
+see `d28ui-frozen.json`, `d28ui-results.json`,
+`launch/d28uilayer.py`, `launch/d28uientry.py`,
+`launch/d28uicell.sh`, `launch/d28uigrid.py`
+and `launch/d28uiscore.py`.
+
+## Before replacing the archive with questions about the inputs
+
+A distance gives every request its own weighted
+set of past solutions. Can the learner ask just
+a few questions, store the advice per group and
+then forget the examples? Test a version of
+[Breiman's random forests](https://www.stat.berkeley.edu/~breiman/randomforest2001.pdf)
+with counts from the search. A step can be a good
+guess for one group, or belong to a particular
+program that will never come up again.
+
+* Use the same programs, features, priors and
+  folds. For each node draw 16 standardized
+  coordinates without replacement. For each,
+  choose a threshold between a random pair
+  of different observed values and split
+  when both sides have at least four programs.
+  Use up to seven splits down any path. Train
+  32 trees without resampling rows. At the root
+  use the smoothed marginal. At each child add
+  the observed action counts to 32 units of the
+  parent's distribution and renormalize. Average
+  the resulting leaf probabilities at query time.
+* Choose the split that best predicts the actions
+  of each program from **the others** on its side.
+  Score the sum of log probabilities of occurrences,
+  removing that whole program from the local
+  counts and total, keeping the parent prior
+  fixed. Use the best admissible split. The
+  prior includes the removed program and the
+  splits themselves see the same targets.
+  Compare including the program, the first
+  admissible random split, and choosing with
+  counts shuffled between requests then counting
+  the real actions in each group.
+* Start with the pure forest and a 50% mixture
+  with the conditional predictor. Compare the
+  pure controls and 50% of the strongest simpler
+  procedure by excluded operation loss. Include
+  a single tree and the conditional predictor.
+  Check the deleted-program scores directly,
+  training counts, and predictions against
+  a traversal without original keys. Report
+  fit CPU, storage and work as well as prediction.
+* Test the same compiled solver on training tune
+  at 10k and 175k, then regrade independently.
+  Take a rule to excluded-source search for
+  1% lower held log loss with no more than
+  0.35 points lost on average or a mean gain
+  of 0.50 points with better 4+ and no more
+  than 0.35 points lost at 175k. Expect removal
+  to help the pure forest. Compare to keeping
+  self counts and random splits before giving
+  it credit. Charge for all learning and checking
+  before any dev comparison. No locked test.
+  Seed 0. Prefix `d28uj`, 2026-12-30 Pacific.
