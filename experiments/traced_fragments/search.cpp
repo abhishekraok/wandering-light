@@ -2,6 +2,7 @@
 // A word can use the top zero, one or two temporaries. Cache their effects on
 // every shown stack, so appending a program never replays its prefix.
 #include "effect.hpp"
+#include "loops.hpp"
 #include "table.hpp"
 
 #include <deque>
@@ -138,10 +139,11 @@ public:
     Search(Retained& state, Deadline& deadline, unsigned n, std::uint64_t budget,
            std::uint64_t reserved, const Extension* extension, Stats& stats, std::span<Fit> fits,
            const double* effect, Contrast* contrasts, Clock::time_point join_after,
-           bool lazy, bool cache_calls, bool refine, const std::uint8_t* blocked, std::uint64_t* work,
+           bool lazy, unsigned loop_options, bool refine, const std::uint8_t* blocked, std::uint64_t* work,
            bool synthesized, std::span<const InverseSpec> inverses, Action inverse_data,
            Accept accept)
-        : vm(state.vm), deadline(deadline), run(vm, deadline, cache_calls), n(n), limit(budget-reserved),
+        : vm(state.vm), deadline(deadline), run(vm, deadline, loop_options & 1, LoopCompiler(loop_options & 2)),
+          n(n), limit(budget-reserved),
           reserved(reserved), extension(extension), stats(stats), fits(fits), effect(effect), contrasts(contrasts),
           join_after(join_after), blocked(blocked), work(work),
           synthesized(synthesized), inverses(inverses), inverse_data(inverse_data),
@@ -1224,7 +1226,7 @@ private:
 
     FragmentVM& vm;
     Deadline& deadline;
-    WordVM<FragmentVM> run;
+    WordVM<FragmentVM, LoopCompiler> run;
     unsigned n;
     std::uint64_t limit;
     std::uint64_t reserved;
@@ -1279,7 +1281,7 @@ extern "C" int fragment_search_v13(const std::int64_t* wire, std::size_t length,
         unsigned nw, const Spec* specs, const std::uint8_t* data, std::size_t size,
         const unsigned* costs, std::uint64_t budget, std::uint64_t reserved, std::int64_t timeout_ns,
         unsigned* program, Stats* stats, Fit* fits, unsigned fit_capacity,
-        const double* effect, Contrast* contrasts, unsigned lazy, unsigned cache_calls,
+        const double* effect, Contrast* contrasts, unsigned lazy, unsigned loop_options,
         unsigned synthesized, const InverseSpec* inverses, std::size_t inverse_count,
         const std::uint8_t* inverse_data, std::size_t inverse_size,
         Retained* state, const unsigned* ids,
@@ -1287,6 +1289,8 @@ extern "C" int fragment_search_v13(const std::int64_t* wire, std::size_t length,
         std::int64_t join_after_ns, const std::uint8_t* blocked,
         std::uint64_t* work, const CallSite* sites, unsigned site_count, std::uint64_t repair_budget,
         OutputFit* fit, const std::uint8_t* predictions, Accept accept) {
+    // Loop options: bit 0 caches results, bit 1 compiles shared code.
+    if (loop_options > 3) return -2;
     if (accept && !early_joins) return -2;
     if (predictions && (!lazy || extension || blocked || synthesized || work ||
                         repair_budget || join_after_ns >= 0)) return -2;
@@ -1327,7 +1331,7 @@ extern "C" int fragment_search_v13(const std::int64_t* wire, std::size_t length,
         }
         WireReader reader(wire, length, state->vm, deadline);
         Search search(*state, deadline, n, budget, reserved, extension, *stats, {fits, fit_capacity},
-                      effect, contrasts, join_after, lazy, cache_calls, refine_joins, blocked, work,
+                      effect, contrasts, join_after, lazy, loop_options, refine_joins, blocked, work,
                       synthesized, {inverses, inverse_count}, {inverse_data, inverse_size}, accept);
         int status = search.solve(reader, nw, specs, Action(data, size), costs, program,
                                   early_joins, ids, sites, lazy == 2, repair_budget, predictions);

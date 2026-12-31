@@ -264,6 +264,7 @@ class Solver:
         blocked=None,
         profile=False,
         cache_calls=False,
+        compile_loops=False,
         inverses=None,
         early_joins=False,
         refine_joins=False,
@@ -282,6 +283,9 @@ class Solver:
 
         probe_types guesses result kinds before search. A wrong prediction
         can miss a solution. Costs and answers still use actual executions.
+
+        compile_loops translates inner calls to register code within each
+        search. It works with or without caching individual call results.
 
         Each inverse is (word index, unknown argument index, input types,
         mark-28 body, price). Indices refer to operands from deepest first.
@@ -307,6 +311,7 @@ class Solver:
         self.early_joins = early_joins
         self.lazy = lazy
         self.cache_calls = cache_calls
+        self.compile_loops = compile_loops
         self.search, self.opcodes = engine()
         self.words = vocabulary() if words is None else words
         self._menu = _Menu(self.words)
@@ -553,7 +558,7 @@ class Solver:
                     effect,
                     contrasts,
                     2 if self.delay_by_type else self.lazy,
-                    self.cache_calls,
+                    bool(self.cache_calls) | (bool(self.compile_loops) << 1),
                     synthesized,
                     inverse_specs,
                     len(inverse_specs) if synthesized else 0,

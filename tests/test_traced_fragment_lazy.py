@@ -123,11 +123,15 @@ def test_call_cache_respects_captures_and_is_local_to_one_question(
 ):
     words = solver_with(word).words
     clean = Solver(words, lazy=lazy)
-    cached = Solver(words, lazy=lazy, cache_calls=True)
+    variants = [
+        Solver(words, lazy=lazy, cache_calls=cache, compile_loops=compile_loops)
+        for cache, compile_loops in [(True, False), (False, True), (True, True)]
+    ]
     for x, y in [(inputs, outputs), (inputs[::-1], outputs[::-1])]:
         expected = clean.solve(x, y, attempts=20)
         assert expected["program"] and expected["actions"][-1] == word
-        assert cached.solve(x, y, attempts=20) == expected
+        for solver in variants:
+            assert solver.solve(x, y, attempts=20) == expected
 
 
 def test_repeated_calls_still_need_full_word_fuel():
@@ -143,4 +147,36 @@ def test_repeated_calls_still_need_full_word_fuel():
         q = ((seq(0, n),), (seq(8, n),))
         original = Solver([op]).solve(*q, attempts=1)
         assert bool(original["program"]) == (n == 80)
-        assert Solver([op], cache_calls=True).solve(*q, attempts=1) == original
+        for cache, compile_loops in [(True, False), (False, True), (True, True)]:
+            solver = Solver([op], cache_calls=cache, compile_loops=compile_loops)
+            assert solver.solve(*q, attempts=1) == original
+
+
+@pytest.mark.parametrize(
+    ("body", "given", "goal", "works"),
+    [
+        ("[ 0 lt? ] [ 0 swap sub ] [ 1 add ] ifte 1 add", "(-3 2 0)", "(4 4 2)", True),
+        ("dup [ 1 add ] dip mul", "(-3 0 2)", "(6 0 6)", True),
+        ("[ 1 add ] i", "(2 3)", "(3 4)", True),
+        ("[ 1 add ] map", "((2 3) () (0))", "((3 4) () (1))", True),
+        ("0 [ add ] fold", "((2 3) () (0))", "(5 0 0)", True),
+        ("[ 0 lt? ] filter", "((1 -3) (2))", "((-3) ())", True),
+        ("uncons swap drop", "((2 3) (4))", "(2 4)", True),
+        ("uncons swap drop", "((2 3) ())", "(2 4)", False),
+        ("0 1 sub 1 sub div", "(3 -3)", "(-2 1)", True),
+        ("1 add", "(9223372036854775807)", "(1)", False),
+        ("0 div", "(3)", "(1)", False),
+        # Different stack heights across branches force a return to interpretation.
+        ("[ 0 lt? ] [ dup ] [ 1 add ] ifte", "(0 2)", "(1 3)", True),
+    ],
+)
+def test_register_loops_match_interpretation(body, given, goal, works):
+    from experiments.traced_fragments.words import Word
+
+    words = [Word("loop", "l", 3, ("[", *body.split(), "]", "map"), False)]
+    request = (given,), (goal,)
+    expected = Solver(words).solve(*request, attempts=1)
+    assert bool(expected["program"]) is works
+    for cache in (False, True):
+        fast = Solver(words, compile_loops=True, cache_calls=cache)
+        assert fast.solve(*request, attempts=1) == expected

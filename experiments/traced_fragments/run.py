@@ -472,6 +472,7 @@ def _solve_student(tasks, words, model):
         words,
         lazy=CONFIG.lazy,
         cache_calls=CONFIG.cache_calls,
+        compile_loops=getattr(CONFIG, "compile_loops", False),
         refine_joins=getattr(CONFIG, "refine_joins", False),
         delay_by_type=getattr(CONFIG, "delay_by_type", False),
     )
@@ -577,6 +578,7 @@ def _learn(batches, meta, moments, deferred=None, journal=None):
                 lazy=config.lazy,
                 profile=previous is not None,
                 cache_calls=getattr(config, "cache_calls", False),
+                compile_loops=getattr(config, "compile_loops", False),
                 **options,
             )
             if previous is not None:
@@ -810,6 +812,12 @@ def main():
         "--cache-calls",
         action="store_true",
         help="reuse repeated inner map, filter and fold calls within a search",
+    )
+    parser.add_argument(
+        "--compile-loops",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help="translate repeated loop bodies to register code within each search",
     )
     parser.add_argument("--skip-solved", type=Path, nargs="+")
     parser.add_argument(
@@ -1222,6 +1230,8 @@ def main():
         meta["unavailable_inverses"] = len(rules) - len(options["inverses"])
     if args.cache_calls:
         options["cache_calls"] = True
+    if getattr(args, "compile_loops", False):
+        options["compile_loops"] = True
     if args.record_work:
         options["profile"] = True
     if getattr(args, "early_joins", False):

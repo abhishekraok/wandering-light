@@ -233,6 +233,26 @@ The switch works during mining and with `--lazy`, including the
 list subproblems. Use the same flag on both solvers to compare
 learning at the same execution speed.
 
+To reuse **code** across different arguments, add
+`--compile-loops` to both `fragment_run run` commands
+in the [short run](#run-the-one-pass-learner-on-training-tune).
+Leave the policy and audit commands unchanged. In Python use
+`Solver(words, compile_loops=True)`. It works with or without
+`--cache-calls`. After a result cache miss the solver can
+translate a loop body to register instructions once within
+the current search. A captured argument such as the addend
+in a map can change between calls. The result cache still
+checks the full program and inputs.
+
+The [translator](../experiments/traced_fragments/loops.hpp)
+shares integer operations and nested control flow with
+the ordinary VM. Unsupported programs, full tables and deep
+calls fall back to interpretation. A translated call still
+pays the original fuel. Compare at fixed attempts with enough
+time to finish, since a time limit can stop a faster solver
+at a different point. The [training comparison](../hypotheses/traced-specializing-execution.md#sharing-code-across-captured-values-repays-translation)
+includes separate build times.
+
 For the [single-pass comparison](../hypotheses/traced-counterexample-teacher.md#one-pass-and-a-larger-deployment-on-excluded-sources),
 start with the lifted vocabulary and backward joins. Search
 each mining request once. Keep verified first submissions,

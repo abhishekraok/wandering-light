@@ -10,8 +10,10 @@
 #include <span>
 #include <stdexcept>
 #include <tuple>
+#include <type_traits>
 #include <unordered_map>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -274,22 +276,28 @@ public:
         switch (word) {
         case swap: return stacks.push(stacks.push(second.rest, top.value), second.value);
         case over: return stacks.push(stack, second.value);
+        default: return stacks.push(second.rest, binary(word, second.value, top.value));
+        }
+    }
+
+    Id binary(Word word, Id x, Id y) {
+        switch (word) {
         case cons:
-            if (values[second.value].kind != Kind::list) {
+            if (values[x].kind != Kind::list) {
                 return bad;
             }
-            return stacks.push(second.rest, values.prepend(second.value, top.value));
+            return values.prepend(x, y);
         case cat:
-            if (values[second.value].kind != Kind::list || values[top.value].kind != Kind::list) {
+            if (values[x].kind != Kind::list || values[y].kind != Kind::list) {
                 return bad;
             }
-            return stacks.push(second.rest, values.concat(second.value, top.value));
-        case eq: return stacks.push(second.rest, Values::boolean(second.value == top.value));
+            return values.concat(x, y);
+        case eq: return Values::boolean(x == y);
         default: break;
         }
 
-        const auto& left = values[second.value];
-        const auto& right = values[top.value];
+        const auto& left = values[x];
+        const auto& right = values[y];
         if (left.kind != Kind::integer || right.kind != Kind::integer) {
             return bad;
         }
@@ -315,10 +323,10 @@ public:
                 --number;  // Python div rounds toward negative infinity.
             }
             break;
-        case lt: return stacks.push(second.rest, Values::boolean(a < b));
+        case lt: return Values::boolean(a < b);
         default: return bad;
         }
-        return stacks.push(second.rest, values.integer(number));
+        return values.integer(number);
     }
 
     Arena values;
@@ -413,7 +421,9 @@ struct PackedStep {
 };
 using PackedAction = std::vector<PackedStep>;
 
-template<class Machine>
+struct Interpreted {};
+
+template<class Machine, class Loops = Interpreted>
 class WordVM {
     struct Call {
         Id quotation = bad, left = bad, right = bad, value = bad;
@@ -425,8 +435,8 @@ class WordVM {
     static constexpr unsigned slots = 4096;
 
 public:
-    WordVM(Machine& vm, Deadline& deadline, bool cache_calls = false)
-        : vm_(vm), deadline_(deadline), memo_(cache_calls ? slots : 0) {}
+    WordVM(Machine& vm, Deadline& deadline, bool cache_calls = false, Loops loops = {})
+        : vm_(vm), deadline_(deadline), memo_(cache_calls ? slots : 0), loops_(std::move(loops)) {}
 
     Id run(const PackedAction& action, Id stack, unsigned* spent = nullptr) {
         unsigned fuel = word_fuel;
@@ -465,6 +475,7 @@ public:
             packed.push_back(PackedStep{op, bad, 1});
             ++index;
         }
+        if constexpr (!std::is_same_v<Loops, Interpreted>) loops_.prepared(vm_.values.size());
         return packed;
     }
 
@@ -553,6 +564,13 @@ private:
     }
 
     Id run_isolated(Id quotation, Id left, Id right, unsigned& fuel, unsigned depth) {
+        if constexpr (!std::is_same_v<Loops, Interpreted>) {
+            const auto nested = [this](Word op, Id stack, unsigned& remaining, unsigned level) {
+                return control(op, stack, remaining, level);
+            };
+            auto output = loops_.run(vm_, deadline_, quotation, left, right, fuel, depth, nested);
+            if (output) return *output;  // An executed failure (bad) also counts.
+        }
         Id stack = vm_.stacks.push(0, left);
         if (right != bad) stack = vm_.stacks.push(stack, right);
         const Id result = body(quotation, stack, fuel, depth);
@@ -653,6 +671,7 @@ private:
     Machine& vm_;
     Deadline& deadline_;
     std::vector<Call> memo_;
+    [[no_unique_address]] Loops loops_;
 };
 
 using AuthorVM = WordVM<VM>;
