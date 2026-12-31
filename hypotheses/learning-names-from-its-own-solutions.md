@@ -238,3 +238,59 @@ In `checkpoints/learning-value-20261221/`
 see `d28vl-frozen.json`, `d28vl-merged-frozen.json`
 and `d28vl-results.json`. Under `launch/`
 see `d28vlgrid.py` and `d28vlscore.py`.
+
+## Before transferring evidence relative to an existing solver
+
+The stack solver's fixed word prices carry
+useful information. Replacing them with
+anonymous frequencies throws this away.
+Try transferring only how a request changes
+the predicted use of an operation. That
+change may carry over between machines even
+when their vocabularies and overall use differ.
+
+* Repeat the earlier excluded-source stack
+  streams with no paid tests, using the same
+  forecasts, resets, limits, smoothing and
+  forecast-based dictionary update. Do not
+  consult a native submission until the next
+  request. For each request let p be the
+  forecast after mapping through today's
+  dictionary, q the mapped training prior
+  through that same dictionary, and b the
+  distribution proportional to exp(−cost/2)
+  from the fixed native costs.
+* Primary rule multiplies b by p/q then
+  renormalizes. Charge each original cost
+  minus twice the log of the change in
+  normalized probability. Retain original
+  costs when the ratio is one, even if the
+  fixed costs by themselves do not describe
+  normalized probabilities. Keep rounding
+  and clipping. Check the same rule without
+  any dictionary updates and with the
+  within-signature count update instead.
+  Also try omitting the signature channel
+  altogether. Start with all entries uniform
+  and allow every name to explain each call.
+* Compare with a geometric mean of b and p,
+  normalized and priced in the same way. Use
+  the evolving forecast-based dictionary.
+  Replay the fixed, anonymous and plain
+  dictionary results. Compare to the earlier
+  paid tests as context. Rebuild updates,
+  prices and grades independently.
+* Expect the primary rule to beat fixed by
+  at least one point at 10k with a positive
+  stream-paired 95% lower bound against
+  fixed and the plain dictionary, no loss
+  at 100k or at 4+, at most 0.5 points more
+  wrong and no more executions than fixed.
+  Require a positive lower bound against
+  frozen mapping and counts to credit the
+  alignment update. Compare to the geometric
+  mean to attribute the gain to using changes
+  relative to the prior. Keep no
+  special method unless it beats the simpler
+  controls. No timing, dev or locked test.
+  Prefix `d28vo`, 2026-12-30 Pacific.
