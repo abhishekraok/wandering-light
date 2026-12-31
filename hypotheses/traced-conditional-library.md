@@ -354,3 +354,49 @@ its own best candidates.
   fit and the selection before dev. No dev
   or locked test. Prefix `d28wa`,
   2026-12-30 Pacific.
+
+## A fixed limit captures most of the benefit
+
+![Allocation by uncertainty against fixed limits](../reports/learning-value-20261221/how-many-functions-to-offer.png)
+
+**Choose the functions by predicted use. A
+fixed limit is enough here.** Covering 90%
+of learned-call probability solved 76.98%
+on training tune in the mean over teachers.
+The gain over a fixed capacity was 0.06
+points [0.00, +0.18], much smaller than the
+gain of 0.63 [+0.06, +1.38] over giving each
+request another request's capacity.
+
+| Limit rule | Active | Own limit | Fixed mean | Shifted | Reversed |
+|---|---:|---:|---:|---:|---:|
+| 90% probability | 32.65% | 76.98% | 76.92% | 76.35% | 76.80% |
+| 95% probability | 47.88% | 77.09% | 77.09% | 77.15% | 77.15% |
+| exp(entropy) | 24.90% | 76.80% | 76.86% | 76.35% | 76.29% |
+
+* Active is the average fraction of learned
+  functions offered by each adaptive rule.
+  Other columns give solve rates. A fixed
+  limit rounds the mean active width up within
+  each teacher. Shifted rotates limits between
+  problems. Reversed swaps the widest with
+  the narrowest. All controls retain the best
+  functions for the **current** question.
+* Relative to full 96, the primary had a mean
+  gain of 0.86 points [−0.64, +2.41] with
+  1.66% fewer executions. It tied with ordinary
+  practice at 77.32%. The other adaptive
+  rules reached 77.66% there. None cleared
+  the gate. Intervals pair sources across
+  all teachers on the same tune set.
+* Verified thresholds, membership, permutations,
+  reference deployments and stopping outcomes.
+  Regraded the frozen submissions. Reused
+  identical searches within each request for
+  identical limits. No timing, dev or locked
+  test. Registration `68c70a61`, 2026-12-30 Pacific.
+
+Under `checkpoints/learning-value-20261221/`,
+see `d28wa-frozen.json`, `d28wa-choices.pkl`,
+`d28wa-results.json`, `launch/d28wagrid.py`
+and `launch/d28wascore.py`.
