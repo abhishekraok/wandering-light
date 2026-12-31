@@ -1110,3 +1110,54 @@ resolve the uncertainty about solves?
   This checks reinvestment with the same
   models and training requests. No dev or
   test. Prefix `d28td`, 2026-12-30 Pacific.
+
+## Repeated corrections beat longer search after reinvesting the savings
+
+![Full costs and paired changes at the selected limit](../reports/learning-value-20261221/what-an-imperfect-program-can-teach.png)
+
+**The learner solved 75.34% vs 73.70% with
+fixed search**, up 1.64 points [0.51, 2.77].
+Wrong answers fell from 20.12% to 18.33%,
+down 1.79 [0.73, 2.87]. At four or more
+steps it solved 60.86% vs 58.01%, up 2.86
+[0.81, 4.94], with 3.60 points fewer wrong
+[1.65, 5.60]. CPU fell 14.51% and elapsed
+time fell 1.59%.
+
+* Learning used anonymous calls, their
+  connections and one fresh desired pair per
+  submitted practice program. It used the
+  same models and charged actual practice,
+  observation and fit costs from the [primary
+  comparison](#at-full-cost-the-clearest-benefit-is-fewer-wrong-answers).
+  For new requests use ordinary search with
+  the inferred library and prices.
+* The last affordable deployment against
+  650k fixed search was 150k. At 175k elapsed
+  exceeded the budget by 1.67%. All repeats
+  fit both clocks at 150k, with a closest
+  elapsed margin of 0.63%. New lesson draws
+  gave 75.26% to 75.45%. Against the primary
+  100k learner this gained 0.63 points
+  [0.39, 0.90] with a possible rise in wrong
+  answers of 0.21 [−0.03, 0.47].
+* Reinvestment was registered separately after
+  observing the 100k comparison. Selected the
+  new limit using costs alone. Verified every
+  bill and independent regrade. Averaged by
+  request then paired 95% intervals by source.
+  Reused training exclusions, no dev or test.
+  This establishes a gain over **spending the
+  budget on fixed search**. It leaves the
+  recommendation for access to original
+  programs and grades unchanged. The verified
+  learner solved 75.74% at 100k in the
+  [earlier comparison](#better-guesses-help-solve-new-requests).
+  Registration `f80346ce`, 2026-12-30 Pacific.
+
+See `checkpoints/learning-value-20261221/` for
+`d28td-bills.json`, `d28td-results.json`,
+`d28td.log`, `d28tdscore.log`,
+`audit-d28td0-audit.json` and the other fold
+audits. Under `launch/` see `d28tdgrid.py`
+and `d28tdscore.py`.

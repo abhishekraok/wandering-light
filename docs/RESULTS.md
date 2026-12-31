@@ -40,6 +40,31 @@ types throughout. This measures translation on training
 workloads. [Costs and controls](../hypotheses/traced-teaching-between-machines.md#a-course-pays-for-itself-on-one-translation-job)
 and [an example](../reports/learning-value-20261221/teaching-between-machines.png).
 
+## Learning from unreliable anonymous programs
+
+**Learning solved 75.34% vs 73.70% with longer
+fixed search** on excluded training sources of
+`stack_pbe_traced_v1`. Wrong answers fell from
+20.12% to 18.33%. CPU fell 14.51% and elapsed
+time fell 1.59% including practice, fitting
+and grading. The solve gain was 1.64 points
+[0.51, 2.77]. The stronger verified learner
+remains the choice when programs and grades
+are available.
+
+The learner receives the connections between
+calls, stable anonymous names and one desired
+input and output per practice submission. That
+example can contradict the program. It tests
+one replacement at a time and applies improving
+changes together. Repeating this learned enough
+functions to invent a library and prioritize
+search on new tasks. The same update also
+[learns from Python tests](../hypotheses/learning-shared-functions-from-tests.md#opaque-python-tests-can-teach-the-functions-inside-them).
+See the [cost comparison](../hypotheses/learning-from-unreliable-callers.md#repeated-corrections-beat-longer-search-after-reinvesting-the-savings),
+[figure](../reports/learning-value-20261221/what-an-imperfect-program-can-teach.png)
+and [example](GUIDE.md#learn-functions-from-noisy-python-tests).
+
 ## Learning search from unordered call counts
 
 **Partial answers can make the next search much

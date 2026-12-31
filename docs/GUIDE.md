@@ -3188,6 +3188,7 @@ for a historical replay.
 | [Time saved by repeating changes](../hypotheses/learning-from-unreliable-callers.md#dropping-the-initial-search-saves-another-61-on-all-lessons) | `d28ta-results.json`, `d28ta-bills.json` | `d28tafit.py`, `d28tagrid.py`, `d28tascore.py` |
 | [One desired example at full cost](../hypotheses/learning-from-unreliable-callers.md#at-full-cost-the-clearest-benefit-is-fewer-wrong-answers) | `d28tc-bills.json`, `d28tc-results.json` | `d28tcpractice.py`, `d28tcteach.py`, `d28tclearn.py`, `d28tcgrid.py`, `d28tcscore.py` |
 | [Recover Python functions through pass or fail](../hypotheses/learning-shared-functions-from-tests.md#opaque-python-tests-can-teach-the-functions-inside-them) | `d28tb-results.json`, `d28tb-frozen.json` | `d28tbteach.py`, `d28tblearn.py`, `d28tbfit.py`, `d28tbscore.py` |
+| [Reinvesting after imperfect practice](../hypotheses/learning-from-unreliable-callers.md#repeated-corrections-beat-longer-search-after-reinvesting-the-savings) | `d28td-results.json`, `d28td-bills.json` | `d28tdgrid.py`, `d28tdscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
