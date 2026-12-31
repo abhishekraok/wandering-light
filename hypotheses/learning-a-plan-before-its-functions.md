@@ -82,3 +82,126 @@ own plans for tasks without sketches.
   No dev or locked test. Prefix `d28tt`
   under `checkpoints/learning-value-20261221/`,
   2026-12-30 Pacific.
+
+## Better functions improve a frozen search policy
+
+![Programs solved before and after revising assignments](../reports/learning-value-20261221/revising-functions-after-policy-training.png)
+
+**Learning when to call an operation can
+precede learning what it does.** Keep the
+policy and its invented expressions fixed.
+Substituting final guesses for the first
+ones raised solves at 100k from 72.51% to
+**74.81%**, up 2.29 points [1.63, 2.98].
+At four or more steps that was 56.10% to
+60.11%, up 4.01 [2.74, 5.33]. At 10k the
+overall gain was 3.46 [2.75, 4.19].
+
+* Shuffling the assignments within argument
+  type gave 61.75%. Using the original data
+  to invent functions and train prices again
+  with the final guesses gave 74.79%. The
+  frozen policy differed from this refit by
+  0.02 points [−0.21, 0.25]. The refit can
+  use commutativity and combine aliases
+  before learning. Named programs with
+  verification and all shown examples
+  reached 75.74% at the same cap.
+* Revising the guesses changed 22.45% of
+  names, touching 23.90% of the submissions.
+  Neither policy fitting nor template
+  invention consulted those guesses. Each
+  template compiles again with the new
+  meanings. At prediction the probability
+  of a concrete action sums over all names
+  currently assigned to it.
+* Storing weights as signed bytes reached
+  **74.75%**, down 0.06 points [−0.14, 0.01].
+  It kept 99.13% of the refit's gain over
+  fixed search. It preserved 99.47% of rounded
+  prices but all prices on only 25.24% of
+  requests. It used 99.38% of the refit's
+  attempts.
+* **No general storage win.** The compact
+  policy and leads took 32.93% of the bytes
+  of the original tests and refit choices,
+  from 32.54% to 33.22% across runs. After
+  compressing both sides with zlib level 9
+  the ratio became **120.68%**. With double
+  precision the corresponding ratios were
+  388.58% and 705.30%. Count serialized
+  policies including templates and the
+  evidence needed for assignments. The
+  learner still needs the full data once
+  and access to the routines it may call.
+* Audited assignment histories, exclusions,
+  models, template translation, earlier
+  controls and regraded submissions. The
+  terminal detached during grading. The
+  capped service finished with exit status
+  zero and a complete record. Paired 95%
+  intervals by generating source, averaged
+  over orders and draws first. Training
+  only at equal deployment caps. Registered
+  in `e26bdf5f`, 2026-12-30 Pacific.
+
+See `checkpoints/learning-value-20261221/`
+for `d28tt-plans.json`, `d28tt-names.json`,
+`d28tt-models.json`, `d28tt-frozen.json`,
+`d28tt-results.json`, `d28tt.log`,
+`d28ttnames.log`, `d28ttbind.log`,
+`d28ttgrid.log` and `d28ttscore.log`.
+Under `launch/` see `d28ttplan.py`,
+`d28ttnames.py`, `d28ttbind.py`,
+`d28ttgrid.py` and `d28ttscore.py`.
+
+## Before charging for the compact learner
+
+* Repeat [the full job](learning-from-unreliable-callers.md#before-paying-for-discovery-through-deployment)
+  from scratch with compiled loops on both
+  sides. Include ungraded 100k practice on
+  the training complement, creation of one
+  masked lesson per submission with calls,
+  function identification using the leads
+  in forward batch order, library and policy
+  training, deployment and grading. Keep
+  the earlier complement-specific sampling
+  and rotating seeds 941270 through 941272.
+* Fit the compact policy independently
+  of identification. These computations
+  can overlap. Fit once, then give the
+  deployment process just the signed-byte
+  policy with templates and the assignments.
+  Charge compilation against this process.
+  Track the separate cost of a control that
+  uses the same guesses to refit on all
+  original lessons. Both learners pay the
+  whole practice and export bill.
+* Start with 100k attempts in deployment
+  vs 650k fixed search without learning.
+  If either learner exceeds that budget,
+  increase the fixed limit by 100k up to
+  1.05M and double thereafter until both
+  median CPU and elapsed sums cover both
+  learners. For each learner independently
+  add 25k to deployment until its first
+  overrun, doubling beyond 200k. Choose the
+  last affordable cap from clocks alone.
+  Also show the stricter decision requiring
+  both clocks in every corresponding repeat.
+  Freeze limits before reading any grades.
+* Use fresh processes, warm builds and no
+  simultaneous experiments. Independently
+  reproduce the examples, assignments and
+  policies and audit all grades outside the
+  comparison. Pair by source after averaging
+  repeats. Require half a point overall
+  over longer fixed search, positive on
+  long tasks, no more wrong and a positive
+  lower 95% bound overall for a clear gain.
+  Seek at most half a point behind refitting.
+  Do not claim faster learning unless total
+  costs fall on both clocks at the same cap.
+  These are training exclusions again. No
+  dev or test. Prefix `d28tv`, 2026-12-30
+  Pacific.

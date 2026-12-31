@@ -3271,6 +3271,7 @@ for a historical replay.
 | [Use the public Python learner](../hypotheses/learning-which-changes-to-remember.md#the-public-python-learner-reproduces-the-stored-choices-and-work) | `d28ts-results.json` | `d28tsgrid.py` |
 | [Separate memory for replay and price training](../hypotheses/learning-which-changes-to-remember.md#a-good-memory-for-testing-is-a-poor-sample-for-teaching-search) | `d28tr-frozen.json`, `d28tr-results.json` | `d28trrun.py`, `d28trfit.py`, `d28trgrid.py`, `d28trscore.py` |
 | [Count different uses of an operation](../hypotheses/traced-pricing-by-variety-of-use.md#different-surrounding-programs-do-not-improve-the-prior) | `d28tu-frozen.json`, `d28tu-results.json` | `d28tugrid.py`, `d28tuscore.py` |
+| [Fit before assigning meanings](../hypotheses/learning-a-plan-before-its-functions.md#better-functions-improve-a-frozen-search-policy) | `d28tt-plans.json`, `d28tt-names.json`, `d28tt-results.json` | `d28ttplan.py`, `d28ttnames.py`, `d28ttbind.py`, `d28ttgrid.py`, `d28ttscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
