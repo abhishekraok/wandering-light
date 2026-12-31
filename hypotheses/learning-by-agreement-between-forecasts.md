@@ -75,3 +75,48 @@ the same history of local answers.
   This comparison excludes fitting and update
   time. No tune, dev or test. Prefix `d28wl`,
   2026-12-30 Pacific.
+
+## Before reversing transfer and comparing a sum with a mean
+
+[Earlier Python search](learning-to-use-a-foreign-policy.md#counting-local-python-calls-beats-advice-from-the-stack)
+benefited from local counts. Multiplying
+the mean similarity by the same local count
+gives the **sum** of those similarities,
+including the initial unit. This removes
+the division per action. A normalized
+sum with uniform local costs predicts
+actions by a kernel average, implementable
+by the same ordering of matrix products as
+[linear attention](https://proceedings.mlr.press/v119/katharopoulos20a.html).
+A mean instead estimates how much
+the *current* request resembles the history
+of a given action, independent of how
+much history it has.
+
+* Before seeing the previous comparison,
+  commit to this test on Python regardless
+  of the result on the stack. Keep the old
+  anonymous stack donor trained on ungraded
+  submissions. Use the identical typed Python
+  streams of distinct roots, at 256 attempted
+  applications per request. Verify equal
+  costs, counting and the old translation.
+  Compare averaging and summing against each,
+  using both the donor prior and uniform
+  reference. Primary sums with the prior.
+* Repeat with the original probabilities
+  assigned by the ranks from shuffled labels
+  or permuted axes. Compare with uniform
+  reference on all three. Check direct
+  summation, the application charge and
+  every returned program. Compare predictive
+  lift on equal-price paths and report solve
+  and work with the learner's own updates.
+* Seek 0.5 points over counting, a positive
+  stream-paired 95% lower bound, a gain on
+  long paths and no higher application use.
+  Require an advantage over both scrambled
+  rankings to credit training the donor.
+  This test charges no time for the initial
+  donor or online updates. No stack dev
+  or test. Prefix `d28wm`, 2026-12-30 Pacific.
