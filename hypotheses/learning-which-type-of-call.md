@@ -90,3 +90,118 @@ competition for probability inside the group.
   bound and no loss at 4+ on both sets.
   No dev, locked test or timing. Prefix
   `d28vc`, 2026-12-30 Pacific.
+
+## Predicting the totals qualifies on short stack search alone
+
+![Separating the roles of signatures and operation identities](../reports/learning-value-20261221/how-much-types-explain.png)
+
+**Check replacing the group totals on excluded
+stack sources.** Predict the probability of an
+interface, but divide its probability among
+operations according to the ordinary model.
+This gained 1.03 points [−0.70, 2.86] with
+10k attempts and 0.00 [−1.39, 1.36] at 175k
+on training tune. The point screen passes
+narrowly. The primary method, fitting both
+parts separately, lost at both limits.
+
+| Rule | 10k | 4+ | 175k | 4+ | Change in prediction loss |
+|---|---:|---:|---:|---:|---:|
+| Ordinary flat | 73.20% | 61.06% | 77.32% | 69.03% | — |
+| Separate fits | 72.51% | 61.06% | 75.95% | 67.26% | +0.35% |
+| Replace group totals | 74.23% | 62.83% | 77.32% | 68.14% | +0.30% |
+| Replace inside groups | 73.54% | 61.95% | 77.32% | 69.03% | +0.05% |
+| Uniform inside groups | 67.35% | 52.21% | 72.85% | 62.83% | +34.78% |
+| Prior inside groups | 71.13% | 56.64% | 74.23% | 63.72% | +13.83% |
+| Separate by inputs | 72.85% | 61.95% | 77.66% | 69.91% | +0.66% |
+| Shuffled groups | 71.48% | 57.52% | 76.63% | 69.03% | +3.30% |
+
+* Replacing totals changed VM executions by
+  −2.06% and +3.54% in budget order. Wrong
+  answers changed from 17.18% to 16.49% and
+  from 17.87% to 18.21%. The screening average
+  gives equal weight to the two budgets.
+* Prediction loss uses priced calls in verified
+  practice on excluded training sources, recoded
+  in the vocabulary learned without each
+  source. Loss changed by +0.30% [−0.32%, 0.91%]
+  with new totals. Intervals pair generating
+  programs. Verified all fits, recalculated
+  normalized probabilities and prices, regraded
+  solutions and reproduced ordinary decisions.
+
+## Type totals alone help Python but can lose to anonymous identities
+
+With 256 applications for Python search, type
+totals distributed uniformly within each class
+gained 1.68 points [0.90, 2.49] over equal prices
+on noisy lessons and 4.20 [3.19, 5.27] on clean
+lessons. Retaining anonymous identities during
+learning did better by 1.45 points [0.91, 2.03]
+on noisy data. The accuracy threshold against
+that learner failed.
+
+| Learner | Noisy | Noisy 4+ | Clean | Clean 4+ |
+|---|---:|---:|---:|---:|
+| Equal prices | 33.56% | 1.58% | 33.56% | 1.58% |
+| Type frequencies | 36.10% | 3.79% | 36.17% | 3.99% |
+| Predict type totals | 35.25% | 4.54% | 37.77% | 7.06% |
+| Anonymous flat | 36.70% | 5.70% | 37.71% | 6.89% |
+| Named flat | 38.03% | 8.83% | 39.73% | 9.80% |
+| Named separate fits | 36.99% | 7.20% | 40.21% | 10.63% |
+| Replace group totals | 36.58% | 7.42% | 40.11% | 10.47% |
+| Replace inside groups | 38.71% | 9.11% | 39.63% | 9.72% |
+| Shuffled groups | 37.20% | 8.14% | 40.05% | 10.47% |
+
+* With named calls, separate fits changed solves
+  by −1.05 [−1.68, −0.42] on noisy lessons
+  and +0.48 [−0.16, 1.11] on clean ones.
+  Neither beat shuffled groups reliably.
+  Fitting within each interface while keeping
+  the original totals gained 0.67 points
+  [0.25, 1.11] on noisy data and slipped on
+  clean data. Keep the flat classifier.
+* Obtained the anonymous prices without
+  the identity key. Recovered the same type
+  totals with named fitting. Reproduced the
+  previous fixed and anonymous answers and
+  charges, and verified every returned program
+  with the independent executor. Intervals pair
+  whole streams. Work is shared between
+  identical searches and billed in full.
+
+Both studies registered in `8a03b728`,
+2026-12-30 Pacific. No timing, dev or locked
+test. Under `checkpoints/learning-value-20261221/`
+see `d28vb-learn.json`, `d28vb-frozen.json`,
+`d28vb-results.json`, `d28vc-anon.json`,
+`d28vc-prices.json`, `d28vc-frozen.json`
+and `d28vc-results.json`. Under `launch/` see
+`d28vbcore.py`, `d28vbgrid.py`, `d28vbentry.py`,
+`d28vbcell.sh`, `d28vbscore.py`, `d28vclearn.py`,
+`d28vcnamed.py`, `d28vcgrid.py` and `d28vcscore.py`.
+
+## Before transferring just the group totals
+
+* Use the same stack policies trained for
+  the forecasts. Use the ordinary solver at
+  10k and 175k on each excluded training
+  partition with the original features,
+  library, stopping rule, compiler and
+  probes. Change only group totals. Apply
+  the same replacement to shuffled group
+  labels for a matched control. Include
+  the ordinary policy and verify parity
+  against the earlier excluded runs.
+* Expect a gain mainly at 10k. To continue
+  to whole-job time require at least 0.5
+  points at either limit with a positive
+  source-paired 95% lower bound over both
+  controls, no loss on 4+, wrong up at
+  most 0.5 points and at most 2% more
+  executions there. Require no loss of
+  more than 0.5 points at the other limit.
+  Measure the share of calls saved on
+  requests both solvers solved. No dev
+  or locked test. Prefix `d28vd`,
+  2026-12-30 Pacific.
