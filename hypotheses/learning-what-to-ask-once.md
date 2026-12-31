@@ -334,3 +334,93 @@ its type. Give everyone those answers.
   across languages. No timing, stack dev or
   locked test. Prefix `d28us`, 2026-12-30
   Pacific.
+
+## Learning on demand transfers to Python functions
+
+![Which tests teach useful operations on typed lists](../reports/learning-value-20261221/which-python-functions-to-test.png)
+
+**A learner can choose the tests by predicting
+which calls a new program may need.** With
+noisy lessons and 64 new applications per
+request, predicted demand per estimated cost
+identified 24.45% vs 17.85% by practice
+frequency per cost. This gained 6.59 points
+[4.85, 8.39]. Actual execution on new inputs
+gained 6.63 [4.89, 8.43] to 24.57%.
+Using only input and output types to predict
+demand sufficed here. The clean teacher gave
+a larger improvement and showed a benefit
+from relations between examples.
+
+| What to test | Noisy 64 | Noisy 128 | Clean 64 | Clean 128 |
+|---|---:|---:|---:|---:|
+| Free assignments from types | 5.67% | 5.67% | 5.91% | 5.91% |
+| Random name | 10.74% | 15.52% | 21.31% | 40.57% |
+| Shortest test | 13.71% | 22.52% | 32.81% | 62.24% |
+| Cheapest test | 13.27% | 21.87% | 32.21% | 61.24% |
+| Prior | 12.79% | 20.31% | 33.29% | 55.65% |
+| Prior per cost | 17.85% | 26.94% | 50.18% | 70.21% |
+| Use from types | 22.36% | 32.25% | 59.79% | 77.40% |
+| Use from types per cost | 24.49% | 33.41% | 63.73% | 79.86% |
+| Use from examples | 24.17% | 33.90% | 64.17% | 82.39% |
+| Use from examples per cost | 24.45% | 33.74% | 66.39% | 82.87% |
+| Full iterative learning | 76.04% | 76.04% | 98.07% | 98.07% |
+
+* Scores require every call to have the
+  correct implementation when the request
+  arrives. Under the noisy teacher at 64
+  the main rule gained 11.18 points [9.32,
+  13.09] over cheapest first. The estimated
+  cost itself added 0.28 [−0.99, +1.53]
+  vs using demand alone. With clean lessons,
+  the effect of richer features at fixed
+  cost weighting was +2.65 [0.36, 5.00],
+  vs −0.04 [−1.20, +1.18] with noisy ones.
+* The smaller budget used 1.38% of full
+  iterative learning calls for noisy lessons,
+  1.72% for clean. In the simulator each
+  test was charged up to the remaining
+  allowance and discarded if incomplete.
+  Identical calls shared work within a test.
+  A separate cache across simulations had
+  no effect on the charges. A real deployment
+  needs to stop before executing more than
+  the allowance.
+* Verified the held inputs, tests, choices,
+  per-test work and operator identities by
+  independent replay after freezing. Verified
+  the previous full control. The clean
+  observations match across draws. Resampled
+  entire streams, 95% intervals. This asks
+  about identifying a previously found chain,
+  distinct from solving a new problem.
+  Registration `7930af9f`, 2026-12-30 Pacific.
+
+In `checkpoints/learning-value-20261221/` see
+`d28us-shown.json`, `d28us-frozen.json` and
+`d28us-results.json`. Under `launch/` see
+`d28usteach.py`, `d28usactive.py`,
+`d28uslearn.py` and `d28usscore.py`.
+
+## Before making the learner reusable
+
+Keep a small implementation with explicit
+test dependencies, arbitrary pure Python
+functions, fixed choices after acceptance
+and a real cap on uncached applications.
+Allow a prior or a forecast to set demand.
+Use the same shortest eligible test and
+demand per cost by default. Carry any balance
+to the next request. The caller can shuffle
+tests once to vary tie breaks. Infer free
+singletons at initialization.
+
+* Repeat the Python clean and noisy streams
+  under both limits for predicted demand per
+  cost and prior per cost. Require identical
+  choices and bills at every request, including
+  incomplete trials. Verify the actual count
+  by wrapping the operations. Also check on
+  small examples with repeated calls, refusals
+  and wrong guesses. No new performance claim.
+  Prefix `d28ut`, 2026-12-30 Pacific.

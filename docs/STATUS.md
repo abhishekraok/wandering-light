@@ -475,6 +475,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Which functions to ask about](../hypotheses/learning-a-plan-before-its-functions.md#a-plan-can-tell-the-learner-which-names-to-ask-about) Request-specific priorities reached 72.58% vs 69.41% with a fixed list while asking about 12.53% of names. See the cumulative cost before applying this to a stream.
 * [Keep replies across requests](../hypotheses/learning-what-to-ask-once.md#remembering-replies-narrows-the-advantage-of-choosing-questions) Using demand solved 72.37% vs 71.67% for the fixed prior with 11.11% fewer replies. The gain is uncertain. Modeling calls inside templates still helped.
 * [Learn names from callers on demand](../hypotheses/learning-what-to-ask-once.md#demand-per-cost-learns-useful-names-early) With 8.55% of full identification work the policy recovered every call for 64.78% of earlier solutions vs 55.52% by prior. Most of the gain was early.
+* [Testing ordinary Python functions](../hypotheses/learning-what-to-ask-once.md#learning-on-demand-transfers-to-python-functions) Predicting demand per cost improved identification from 17.85% to 24.45% on noisy tests and 50.18% to 66.39% on clean ones.
 * [Pricing the parts of a function](../hypotheses/traced-pricing-dependencies.md#the-same-credit-loses-ground-when-every-operation-is-known) Sharing predictions with the components dropped ordinary 175k tune from 77.32% to 76.29%. Use those predictions to request bindings only.
 
 </details>
