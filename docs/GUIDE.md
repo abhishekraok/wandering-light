@@ -3269,6 +3269,7 @@ for a historical replay.
 | [Enable translation in the public solver](../hypotheses/traced-specializing-execution.md#the-public-loop-compiler-saves-time-even-after-a-build) | `d28tp-results.json`, `d28tp-verified.json` | `d28tpbuild.py`, `d28tpgrid.py`, `d28tprepeat.py`, `d28tpverify.py` |
 | [Transfer replay to stack programs](../hypotheses/learning-which-changes-to-remember.md#on-stack-programs-replaying-tests-of-individual-functions-matches-keeping-all-tests) | `d28tm-results.json` | `d28tmgrid.py`, `d28tmscore.py` |
 | [Use the public Python learner](../hypotheses/learning-which-changes-to-remember.md#the-public-python-learner-reproduces-the-stored-choices-and-work) | `d28ts-results.json` | `d28tsgrid.py` |
+| [Separate memory for replay and price training](../hypotheses/learning-which-changes-to-remember.md#a-good-memory-for-testing-is-a-poor-sample-for-teaching-search) | `d28tr-frozen.json`, `d28tr-results.json` | `d28trrun.py`, `d28trfit.py`, `d28trgrid.py`, `d28trscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

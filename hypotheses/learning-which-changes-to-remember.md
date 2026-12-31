@@ -616,3 +616,74 @@ See `checkpoints/learning-value-20261221/`
 for `d28ts-frozen.json`, `d28ts-results.json`,
 `d28tq-results.json`, `d28ts.log` and
 `launch/d28tsgrid.py`.
+
+## A good memory for testing is a poor sample for teaching search
+
+![What the solver learns from the retained tests](../reports/learning-value-20261221/which-demonstrations-teach-search.png)
+
+**Keeping only the most uncertain tests for
+both jobs erased the solve gain.** The
+learner solved 69.78% at 100k, vs 69.80%
+for fixed search. Keep the same guesses at
+function meanings and give it a uniform
+sample instead to learn the library and
+prices. That reached 71.16%, up 1.38 points
+[0.42, 2.33]. The corresponding 10k gain
+was 2.29 [1.33, 3.27].
+
+* With the whole archive available for
+  teaching search, selective replay reached
+  **74.79%** vs refitting at 74.78%, up
+  0.01 [−0.09, 0.10]. It beat keeping just
+  choices by 0.38 [0.19, 0.57] overall and
+  0.87 [0.43, 1.33] at four or more steps.
+  **Keeping only the leads** also solved
+  74.79%, gaining 0.38 [0.21, 0.56] over
+  choices. The extra function recovery from
+  replay did not buy more solves. The
+  verified learner with named programs
+  and the original shown pairs got 75.74%.
+* With a uniform sample for both jobs the
+  solver reached 71.19%, retaining only
+  27.90% of the full refit's gain. The
+  target was 75%. These learners received
+  12.51% of the original lessons to build
+  their library and prices. The uniform
+  sample recovered 4.05% of the full
+  library, the hard sample 7.06%. This
+  comparison changes both the library and
+  its training data. It cannot identify
+  which contributes more to the loss.
+* Hard replay for both decisions used 17.49%
+  of the final evidence bytes but required
+  35.35% more deployment attempts than the
+  refit. The extra uniform sample brought
+  saved evidence to 29.60% and the excess
+  attempts to 23.44%. Count the replay
+  record plus the serialized extra examples
+  with their keys, excluding overlaps. All
+  full-data fits need the original archive
+  again, shown as 100% regardless of extra
+  state. The deployed policy, temporary fit
+  storage and the experimental audit logs
+  are outside these percentages.
+* Checked fold exclusions, masked calls,
+  sample selection, archived controls and
+  independently reconstructed selected
+  fits. Regraded every frozen program. The
+  evaluation uses training sources excluded
+  from learning. Paired 95% intervals by
+  source after averaging orders and draws.
+  Deployment caps match. No claim about
+  total time. Registered in `0b62a596`,
+  2026-12-30 Pacific.
+
+Next try [learning the policy before binding
+the functions](learning-a-plan-before-its-functions.md).
+
+See `checkpoints/learning-value-20261221/`
+for `d28tr-models.json`, `d28tr-frozen.json`,
+`d28tr-results.json`, `d28tr.log`,
+`d28trscore.log` and under `launch/` see
+`d28trrun.py`, `d28trfit.py`, `d28trgrid.py`
+and `d28trscore.py`.
