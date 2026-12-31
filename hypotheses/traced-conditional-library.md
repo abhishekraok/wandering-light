@@ -144,3 +144,109 @@ to solve harder problems.
   No dev or locked test. Files under
   `checkpoints/learning-value-20261221/`,
   prefix `d28vy`. 2026-12-30 Pacific.
+
+## A quarter of the library covers most successful paths
+
+![Which functions a solver needs on each problem](../reports/learning-value-20261221/how-many-functions-need-to-be-active.png)
+
+**The active set can be small. Search still
+costs about as much.** Covering 90% of demand
+kept 33.32% of functions and covered 98.38%
+of correct paths with visible learned calls.
+It tied full deployment at 77.32% for the
+ordinary teacher with 0.68% fewer executions.
+No method passed the screen for cost testing.
+
+| Selection | Active | Covered | Ordinary solve | Updated solve | Mean solve | Mean 4+ | Executions |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Full | 100% | 100% | 77.32% | 75.88% | 76.12% | 67.70% | — |
+| Cover 90% of predicted demand | 33.32% | 98.38% | 77.32% | 76.15% | 76.35% | 68.29% | −2.70% |
+| Cover 90% by prior | 77.26% | 93.02% | 76.63% | 75.74% | 75.89% | 67.11% | −0.78% |
+| Another request's predicted set | 33.32% | 49.03% | 75.95% | 74.98% | 75.14% | 66.67% | +6.13% |
+| Cover from all matching labels | 35.20% | 96.43% | 76.98% | 76.29% | 76.40% | 68.88% | +0.60% |
+| First half by savings | 50% | 67.05% | 75.95% | 75.60% | 75.66% | 67.11% | +2.33% |
+| Top quarter by prior | 25% | 52.44% | 75.26% | 75.19% | 75.20% | 66.22% | +3.58% |
+| Top quarter by prediction | 25% | 95.29% | 77.32% | 76.29% | 76.46% | 69.03% | −2.89% |
+| No learned calls | 0% | 0% | 73.20% | 72.58% | 72.68% | 61.65% | +20.81% |
+
+* Updated averages the teachers whose prices
+  change over practice. Mean gives each teacher,
+  including ordinary, the same weight on the
+  same training tune requests. Coverage pools
+  successful paths that expose learned calls
+  and requires every such call in a path.
+  Indexed subqueries hide their calls.
+  Executions compare mean work to full.
+* Against full, the primary mean change was
+  +0.23 points [−0.06, +0.68]. The predicted
+  top quarter gained 0.34 [−0.35, +1.26].
+  With ordinary practice alone it tied overall
+  with +0.88 on 4+ and 1.86% fewer executions.
+  Intervals pair whole sources. These data
+  agree with the [earlier fixed-width study](#a-small-active-set-works-better-with-the-question-but-saves-little-time).
+* Reproduced full submissions and work,
+  checked all set choices and visible uses,
+  replayed stopping decisions and regraded.
+  No timing, dev or locked test. Registration
+  `1cef9130`, moved here at `c6ec40f0`.
+  2026-12-30 Pacific.
+
+Under `checkpoints/learning-value-20261221/`,
+see `d28vy-frozen.json`, `d28vy-choices.pkl`,
+`d28vy-results.json`, `launch/d28vygrid.py`
+and `launch/d28vyscore.py`.
+
+## Before growing the library at fixed active capacity
+
+The previous comparison suggests room to grow
+a solver's knowledge while keeping search
+small. The risk is dilution. Expanding a
+vocabulary changes the model's targets and
+the price of each old action. Can the extra
+calls pay for that shift? Earlier [retrieval
+from individual lessons](traced-retrieving-rare-functions.md)
+kept the original prices but found little gain
+from directly executing rare calls.
+
+* Fit from the same verified solutions with
+  limits 96, 192 and 384, taking fewer if
+  positive savings run out. Use the same
+  compression algorithm, PCG regularization
+  and stopping rule. Check that old definitions
+  remain an exact prefix. Keep all operations
+  in the fit and normalization. In each case
+  select the most likely 24, or 96, learned
+  functions for the current request. Keep
+  all primitives and use the usual subqueries
+  and 175k limit.
+* Separate more knowledge from a different
+  fit. Restrict each larger model to selecting
+  from its original 96. Also compare the first
+  24, full deployment, and using the original
+  policy unchanged for shared operations and
+  original functions, while still estimating
+  all prices for the new functions with the
+  larger fit. Rank a mixture by the unrounded
+  negative log probabilities under the
+  corresponding full models, no renormalization.
+  The mixture is a diagnostic that needs
+  both fits. Check work, submissions and
+  grades against the existing endpoints.
+* Primary comparison uses up to 384 with 24
+  active versus 96 with 24 active. Expect gains
+  of at least half a solve point on ordinary
+  training tune and on average over the
+  updated teachers. Require these, no loss
+  against full 96 with either set of teachers,
+  no 4+ loss in the overall mean and no more
+  than 0.25 points more wrong or 5% more
+  executions in that mean. Check the other
+  sizes and price choices by the same rule
+  at their respective active widths. Count how
+  often a correct answer uses an extra function
+  and improves over restricting the same fit.
+  Require a gain over that restriction for
+  evidence of useful access to new knowledge.
+  Check total cost on excluded sources before
+  any dev run. No dev or locked test.
+  Prefix `d28vz`, 2026-12-30 Pacific.

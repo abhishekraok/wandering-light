@@ -3517,6 +3517,7 @@ for a historical replay.
 | [Separate the effects of changing teachers](../hypotheses/learning-what-makes-a-good-teacher.md#changing-the-library-has-the-most-consistent-cost) | `d28vv-results.json` | `d28vvdeploy.py`, `d28vvcheck.py` |
 | [Separate new functions from new prices](../hypotheses/learning-what-makes-a-good-teacher.md#changing-the-price-of-old-actions-explains-most-of-the-loss) | `d28vw-results.json` | `d28vwgrid.py`, `d28vwscore.py` |
 | [Credit overlapping functions](../hypotheses/learning-from-overlapping-solutions.md#more-stable-prices-fail-to-improve-the-solver) | `d28vx-results.json` | `d28vxgrid.py`, `d28vxscore.py` |
+| [Select functions by predicted use](../hypotheses/traced-conditional-library.md#a-quarter-of-the-library-covers-most-successful-paths) | `d28vy-results.json` | `d28vygrid.py`, `d28vyscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
