@@ -551,3 +551,34 @@ the examples for the two decisions**.
   assignment separately from the inputs.
   Training only. Prefix `d28tr`, 2026-12-30
   Pacific.
+
+## Before reproducing replay through the public learner
+
+The sum of individual uncertainty gave the
+best stack recovery under the saved evidence
+limit. Check the same rule in the public
+Python learner with one optional replay
+budget. Without replay keep just the leads.
+Use fixed menus from the supplied interfaces.
+Do not guess unseen names for grading.
+
+* Repeat all original and fresh unreliable
+  multi-call streams, with the same draws,
+  orders, splits and random keys for ties.
+  Compare prefixes against the earlier
+  Python implementation. Check functions,
+  leads, stopping, calls including any last
+  refresh and which tests survived.
+  Require the same choices and work for
+  the lead rule. For replay check the same
+  too, and examine any effects of floating
+  point ties. The public sum must work for
+  names that cannot be sorted together.
+  Report any discrepancies.
+* Unit test control flow that reads a name
+  only after a proposed change, simultaneous
+  changes at the pass limit, transient
+  evidence and removal of replay votes.
+  This is a reproduction and code check.
+  No new accuracy claim, dev or locked
+  test. Prefix `d28ts`, 2026-12-30 Pacific.

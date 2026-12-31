@@ -2403,6 +2403,43 @@ guess. Prefer [hard constraints](#learn-shared-functions-from-final-answers)
 when every example is correct and you want
 only unambiguous answers.
 
+For a stream, keep the same menus and add
+one batch at a time. With `replay=0` the
+learner keeps each choice and its lead over
+the best alternative on discarded tests.
+A later batch can overturn that lead. It is
+an estimate, since changing other functions
+can invalidate the evidence.
+
+```bash
+uv run python - <<'PY'
+from operator import neg
+from experiments.function_tests import FunctionLearner
+
+def up(x):
+    return x + 1
+
+learner = FunctionLearner({"f": [neg, up], "g": [neg, up]}, replay=1)
+learner.update([lambda call: call("f", 0) > 0 and call("g", 1) == 2])
+result = learner.update([lambda call: call("g", 0) == 1])
+assert result.functions == {"f": up, "g": up}
+PY
+```
+
+The first test depends on `g` only while
+trying a replacement for `f`. Replaying it
+after a separate test teaches `g` lets the
+learner discover `f`. It keeps up to
+`replay` tests in `learner.retained`. The
+priority adds 1 / (1 + lead) over distinct
+names with alternatives, including those
+read on alternate branches. Ties use a
+fixed seed by default. Keep closures small
+so retaining a test does not retain an
+entire batch. The returned snapshot gives
+the work for the latest update, including
+any final pass to refresh the leads.
+
 #### Learn from unordered call profiles
 
 Use [`Choices.observe_profile`](../experiments/shared_choices.py)

@@ -3,7 +3,7 @@ from operator import neg
 
 import pytest
 
-from experiments.function_tests import infer
+from experiments.function_tests import FunctionLearner, infer
 
 
 def up(x):
@@ -109,3 +109,65 @@ def test_scores_match_independent_replay_for_branching_checks():
             if tuple(d.values()) in seen:
                 break
             seen.add(tuple(d.values()))
+
+
+def test_a_lead_survives_discarding_tests_until_enough_evidence_arrives():
+    def positive(call):
+        return call("f", 0) == 1
+
+    def negative(call):
+        return call("f", 0) == -1
+
+    learner = FunctionLearner({"f": [down, up]})
+    first = learner.update([positive, positive], passes=1)
+    assert first.functions == {"f": up} and not first.stable
+    assert first.applications == 8  # Includes refreshing after the final change.
+    assert not learner.retained
+    first.functions.clear()
+    assert learner.update(iter([negative, negative])).functions == {"f": up}
+    assert learner.update([negative]).functions == {"f": down}
+
+
+def test_replay_never_counts_a_test_twice():
+    def positive(call):
+        return call("f", 0) == 1
+
+    def negative(call):
+        return call("f", 0) == -1
+
+    learner = FunctionLearner({"f": [up, down]}, replay=1)
+    learner.update([positive])
+    assert learner.retained == (positive,)
+    assert learner.update([]).applications == 2
+    assert learner.update([negative, negative]).functions == {"f": down}
+    assert len(learner.retained) == 1
+
+
+def test_replay_can_keep_a_branch_seen_only_under_a_replacement():
+    def joint(call):
+        return call("f", 0) > 0 and call(1, 5) == 6
+
+    menus = {"f": [down, up], 1: [down, up], "fixed": [neg]}
+    learner = FunctionLearner(menus, replay=1)
+    assert learner.update([lambda c: c("fixed", 1) == -1, joint]).stable
+    assert learner.retained == (joint,)
+    second = learner.update([lambda c: c(1, 0) == 1])
+    assert second.stable and second.functions == {"f": up, 1: up, "fixed": neg}
+
+
+def test_replay_without_evictions_matches_cumulative_training_when_votes_agree():
+    menus = {"a": [down, up], "b": [down, up]}
+    tests = [
+        lambda c: c("a", 0) > 0,
+        lambda c: c("a", c("b", 0)) == 2,
+        lambda c: c("b", 1) > 1,
+    ]
+    learner = FunctionLearner(menus, replay=len(tests))
+    for i, check in enumerate(tests, start=1):
+        result = learner.update([check])
+        assert result.stable and result.functions == infer(menus, tests[:i]).functions
+        assert learner.retained == tuple(tests[:i])
+    with pytest.raises(ValueError):
+        FunctionLearner(menus, replay=-1)
+    with pytest.raises(ValueError):
+        learner.update([], passes=0)

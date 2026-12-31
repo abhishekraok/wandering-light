@@ -3,6 +3,8 @@
 from collections import Counter
 from dataclasses import dataclass
 from functools import cache
+from math import fsum
+from random import Random
 
 
 class _InvalidCallError(Exception):
@@ -58,6 +60,55 @@ def _trial(test, menus, current):
     return votes, dependencies, apply.cache_info().misses
 
 
+def _menus(candidates):
+    menus = {k: tuple(dict.fromkeys(v)) for k, v in candidates.items()}
+    if not all(menus.values()):
+        raise ValueError("expected a candidate for each name")
+    return menus
+
+
+def _fit(menus, tests, current, prior, passes, *, consolidate=False):
+    if type(passes) is not int or passes < 1:
+        raise ValueError("expected a positive pass limit")
+    seen = {tuple(current.values())}
+    previous = [(Counter(), None) for _ in tests]
+    votes = prior.copy()
+
+    def refresh(changed):
+        applications = 0
+        for i, test in enumerate(tests):
+            old, dependencies = previous[i]
+            # A name read only on a branch taken by a replacement matters too.
+            if dependencies is not None and dependencies.isdisjoint(changed):
+                continue
+            row, read, attempts = _trial(test, menus, current)
+            # Counter subtraction with - would drop negative deltas.
+            votes.subtract(old)
+            votes.update(row)
+            previous[i] = row, read
+            applications += attempts
+        return applications
+
+    changed = set()
+    applications = 0
+    for step in range(1, passes + 1):
+        applications += refresh(changed)
+        changed = set()
+        for name, fs in menus.items():
+            best = max(fs, key=lambda f: votes[name, f])
+            if votes[name, best] > votes[name, current[name]]:
+                current[name] = best
+                changed.add(name)
+        state = tuple(current.values())
+        if state in seen or step == passes:
+            break
+        seen.add(state)
+    if consolidate and changed:
+        # After a cycle or the pass limit the last votes can be stale.
+        applications += refresh(changed)
+    return Inference(current, applications, step, not changed), votes, previous
+
+
 def infer(candidates, tests, *, passes=8):
     """Try to make more tests pass by changing one implementation at a time.
 
@@ -74,38 +125,75 @@ def infer(candidates, tests, *, passes=8):
     simultaneously. They can interfere. Stop on a repeated assignment or
     after the pass limit. The result includes guesses for untested names.
     """
-    menus = {k: tuple(dict.fromkeys(v)) for k, v in candidates.items()}
-    if not all(menus.values()):
-        raise ValueError("expected a candidate for each name")
-    if type(passes) is not int or passes < 1:
-        raise ValueError("expected a positive pass limit")
+    menus = _menus(candidates)
     current = {k: v[0] for k, v in menus.items()}
-    seen = {tuple(current.values())}
-    tests = list(tests)
-    previous = [(Counter(), set()) for _ in tests]
-    changed = set()
-    applications = 0
-    votes = Counter()
-    for step in range(1, passes + 1):
-        for i, test in enumerate(tests):
-            old, dependencies = previous[i]
-            # A name read only on a branch taken by a replacement matters too.
-            if step > 1 and dependencies.isdisjoint(changed):
-                continue
-            row, read, attempts = _trial(test, menus, current)
-            # Keep negative deltas. Counter subtraction with - would drop them.
-            votes.subtract(old)
-            votes.update(row)
-            previous[i] = row, read
-            applications += attempts
-        changed = set()
-        for name, fs in menus.items():
-            best = max(fs, key=lambda f: votes[name, f])
-            if votes[name, best] > 0:
-                current[name] = best
-                changed.add(name)
-        state = tuple(current.values())
-        if state in seen:
-            break
-        seen.add(state)
-    return Inference(current, applications, step, not changed)
+    return _fit(menus, list(tests), current, Counter(), passes)[0]
+
+
+def _leads(menus, current, votes):
+    for name, fs in menus.items():
+        chosen = current[name]
+        if len(fs) > 1:
+            rival = max(votes[name, f] for f in fs if f != chosen)
+            yield name, max(0, votes[name, chosen] - rival)
+
+
+class FunctionLearner:
+    """Keep the current choices, their leads and at most `replay` tests.
+
+    Use the candidates and test protocol of infer(). Each update relearns
+    from the retained tests and one incoming batch. For discarded tests,
+    remember how many more tests the incumbent passes than its best
+    rival. This estimate can become stale when other functions change.
+
+    Replay favors tests that consult several uncertain choices, counting
+    branches visited only during substitutions too. Supply an RNG with a
+    random() method to vary tie breaks. By default ties use a fixed seed.
+    """
+
+    def __init__(self, candidates, *, replay=0, rng=None):
+        if type(replay) is not int or replay < 0:
+            raise ValueError("expected a nonnegative replay limit")
+        self._menus = _menus(candidates)
+        self._current = {k: v[0] for k, v in self._menus.items()}
+        self._prior = Counter()
+        self._limit = replay
+        self._rng = Random(0) if rng is None else rng
+        self._kept = []
+
+    @property
+    def retained(self):
+        """The tests still available for replay, in arrival order."""
+        return tuple(test for test, _ in self._kept)
+
+    def update(self, tests, *, passes=8):
+        """Return a snapshot. Applications include the final lead calculation."""
+        batch = self._kept + [
+            (test, self._rng.random() if self._limit else 0) for test in tests
+        ]
+        result, votes, rows = _fit(
+            self._menus,
+            [test for test, _ in batch],
+            self._current.copy(),
+            self._prior,
+            passes,
+            consolidate=True,
+        )
+        current = result.functions
+        if self._limit:
+            weights = {k: 1 / (1 + v) for k, v in _leads(self._menus, current, votes)}
+
+            def priority(i):
+                _, deps = rows[i]
+                return fsum(weights.get(k, 0) for k in deps), batch[i][1]
+
+            keep = sorted(range(len(batch)), key=priority, reverse=True)[: self._limit]
+            self._kept = [batch[i] for i in sorted(keep)]
+            for i in keep:
+                # A live test gets to vote again. Do not remember it twice.
+                votes.subtract(rows[i][0])
+        self._prior = Counter(
+            {(k, current[k]): v for k, v in _leads(self._menus, current, votes) if v}
+        )
+        self._current = current.copy()
+        return result
