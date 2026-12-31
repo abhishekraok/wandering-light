@@ -582,3 +582,37 @@ Do not guess unseen names for grading.
   This is a reproduction and code check.
   No new accuracy claim, dev or locked
   test. Prefix `d28ts`, 2026-12-30 Pacific.
+
+## The public Python learner reproduces the stored choices and work
+
+![Public replay on both discovery streams](../reports/learning-value-20261221/online-python-function-learner.png)
+
+[FunctionLearner](../experiments/function_tests.py)
+matched **100%** of previous prefix records
+for choices, leads, retained tests, uncached
+applications, passes and stability. This held
+for leads alone and for replay by the sum
+of individual uncertainties. The public
+implementation sums accurately without
+sorting the names. No tie changed the result.
+
+* The earlier multi-call recovery with replay
+  was 71.44% vs 69.84% on the original inputs
+  and 72.20% vs 70.19% on fresh observations.
+  Paired gains by root were 1.59 points
+  [0.94, 2.27] and 2.01 [1.29, 2.73].
+  The figure reuses the same trajectories
+  and the same tasks.
+* The public method gets fixed menus from
+  the interfaces. Unseen names retain their
+  default choice and are left unknown for
+  scoring. The [guide](../docs/GUIDE.md#learn-functions-from-noisy-python-tests)
+  includes a conditional example. The larger
+  reproduction covers unary chains only.
+  Code and registration `b1caf8e0`,
+  2026-12-30 Pacific.
+
+See `checkpoints/learning-value-20261221/`
+for `d28ts-frozen.json`, `d28ts-results.json`,
+`d28tq-results.json`, `d28ts.log` and
+`launch/d28tsgrid.py`.

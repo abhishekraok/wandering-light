@@ -450,6 +450,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Replay tests of uncertain functions](../hypotheses/learning-which-changes-to-remember.md#replaying-tests-of-uncertain-functions-improves-recovery) On unreliable tests the top batch of uncertain pairs recovered 71.99% vs 69.82% with random replay and 70.55% with the newest batch.
 * [Repeat selective replay on fresh observations](../hypotheses/learning-which-changes-to-remember.md#replay-gains-repeat-but-the-credit-for-uncertainty-does-not) The pair rule recovered 72.24% vs 70.86% with random replay, but shuffling margins within signatures reached 72.23%.
 * [Transfer replay to stack programs](../hypotheses/learning-which-changes-to-remember.md#on-stack-programs-replaying-tests-of-individual-functions-matches-keeping-all-tests) Summing individual uncertainty reached 95.46% recovery with 17.49% of saved evidence. Keeping all tests and updating affected ones matched it with fewer calls.
+* [Use the public Python learner](../hypotheses/learning-which-changes-to-remember.md#the-public-python-learner-reproduces-the-stored-choices-and-work) [Bounded replay](GUIDE.md#learn-functions-from-noisy-python-tests) reproduced every saved choice and call count on the original and fresh streams.
 
 </details>
 
