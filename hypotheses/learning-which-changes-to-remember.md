@@ -434,3 +434,120 @@ prefix of a stream.
   kept to learn the search policy.
   Training only. Prefix `d28tm`,
   2026-12-30 Pacific.
+
+## On stack programs replaying tests of individual functions matches keeping all tests
+
+![Recovery and evidence retained on anonymous stack programs](../reports/learning-value-20261221/remembering-which-stack-tests-to-keep.png)
+
+**Keep a lead per function and one batch of
+tests.** Rank tests by the sum, over distinct
+names, of one divided by one plus the lead.
+On all lessons this recovered 95.46% of
+whole programs on excluded sources and
+86.18% averaged over the stream. Keeping
+all tests and updating affected ones also
+gave 95.46% and 86.18%. Refitting at each
+update gave 95.37% and 86.03%. These are
+recovered identities. They do not measure
+success at solving new tasks.
+
+* At the end the gain was 4.09 points
+  [3.61, 4.60] over remembering only choices,
+  0.87 [0.58, 1.21] over keeping only leads,
+  0.69 [0.44, 0.97] over random replay and
+  0.53 [0.29, 0.79] over replaying the most
+  recent tests. Summing pair products gave
+  95.02%, just 0.09 [−0.14, 0.31] above
+  recent tests. The shuffled lead control
+  used pair products too. It does not isolate
+  lead assignment for the individual sum.
+* With multi-operation lessons alone the
+  individual sum recovered 94.58%, up 0.51
+  [0.29, 0.75] over random and 0.45
+  [0.23, 0.68] over recent. Refitting got
+  94.25%. Keeping the leads alone recovered
+  93.27%. On all lessons leads alone were
+  within a point of refitting, on average
+  and at the end. They qualify but missed
+  the half-point preference over replay.
+* On all lessons, replay used 17.49% of
+  final serialized evidence and 24.39% of
+  calls vs repeated refits. **If storage is
+  cheap, updating old tests uses fewer
+  calls** at 13.30%. Replay cost 13.38% more
+  calls than a single fit at the end. Leads
+  alone used 1.63% of evidence and 58.98%
+  of even that single fit's calls. The byte
+  comparison excludes temporary storage,
+  the search policy and its fitting data.
+* Audited submissions, masked wiring, desired
+  pairs, fold exclusions, retained indices
+  and the final refits against the previous
+  study. Paired 95% intervals by generating
+  source after averaging draws and orders.
+  Training only. Registered in `9e14e26e`,
+  2026-12-30 Pacific.
+
+See `checkpoints/learning-value-20261221/`
+for `d28tm-frozen.json`, `d28tm-results.json`,
+`d28tm.log`, `d28tmscore.log` and under
+`launch/` see `d28tmgrid.py` and
+`d28tmscore.py`.
+
+## Before using replay to teach a solver
+
+Keeping a difficult test can help decide
+which operation a name represents. It can
+also bias estimates of how often to use it.
+My prediction is that it pays to **separate
+the examples for the two decisions**.
+
+* Take the frozen all-lesson assignments
+  above. For a control with access to all
+  original training pairs, use the choices,
+  leads, uniform replay, individual sum and
+  final refit. Use only the same single pair
+  per submitted program. Learn up to 96
+  reusable functions and fit the same PCG
+  prices at penalty 16. This control requires
+  the original lessons again even if the
+  assignment learner discarded them.
+* For a learner with limited memory use
+  only the retained batch for both functions
+  and prices, with either uniform or
+  individual-sum replay. Also try fitting
+  from the uniform reservoir with the sum
+  learner's assignments or leads alone.
+  The uniform reservoir uses the very
+  same independent random keys as before.
+  Report combined serialized evidence
+  including any extra reservoir, counting
+  only one copy of shared records.
+* Keep the original observation draws and
+  stream orders. Use the stream's arrival
+  order to fit on retained lessons and
+  original order for the full-data control.
+  Freeze before grading. Compare with the
+  earlier ordinary and verified learners
+  and fixed search on excluded training
+  sources at 100k attempts. Average across
+  draws and orders before pairing by source.
+  Also check a shorter 10k deployment,
+  wrong answers, long programs and actual
+  work. This screen holds deployment caps
+  fixed. It does not compare total time.
+* Look for the sum with all lessons within
+  half a point of the final refit. Require
+  the lower paired 95% bound above zero for
+  a solve gain over remembering choices.
+  For limited memory seek at least 75% of
+  the full refit's solve gain over fixed
+  search with at most 35% of saved bytes.
+  Require a positive lower bound over using
+  the sum-selected batch for pricing to
+  claim a benefit from independent sampling.
+  If the smaller sample loses too much, try
+  storing the information needed for credit
+  assignment separately from the inputs.
+  Training only. Prefix `d28tr`, 2026-12-30
+  Pacific.

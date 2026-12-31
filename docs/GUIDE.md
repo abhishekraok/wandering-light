@@ -3230,6 +3230,7 @@ for a historical replay.
 | [Replay tests of uncertain functions](../hypotheses/learning-which-changes-to-remember.md#replaying-tests-of-uncertain-functions-improves-recovery) | `d28to-frozen.json`, `d28to-results.json` | `d28tocore.py`, `d28togrid.py`, `d28toscore.py` |
 | [Repeat selective replay on fresh observations](../hypotheses/learning-which-changes-to-remember.md#replay-gains-repeat-but-the-credit-for-uncertainty-does-not) | `d28tq-frozen.json`, `d28tq-results.json` | `d28tqteach.py`, `d28tqcore.py`, `d28tqgrid.py`, `d28tqscore.py` |
 | [Enable translation in the public solver](../hypotheses/traced-specializing-execution.md#the-public-loop-compiler-saves-time-even-after-a-build) | `d28tp-results.json`, `d28tp-verified.json` | `d28tpbuild.py`, `d28tpgrid.py`, `d28tprepeat.py`, `d28tpverify.py` |
+| [Transfer replay to stack programs](../hypotheses/learning-which-changes-to-remember.md#on-stack-programs-replaying-tests-of-individual-functions-matches-keeping-all-tests) | `d28tm-results.json` | `d28tmgrid.py`, `d28tmscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
