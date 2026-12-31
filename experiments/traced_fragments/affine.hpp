@@ -241,7 +241,7 @@ class Affine {
 public:
     Affine(const FragmentVM& v, unsigned count, OutputFit& result) : vm(v), n(count), out(result) {}
 
-    void fit(const Column& target, const std::deque<Fragment>& bank) {
+    void fit(const Column& target, const std::deque<Fragment>& bank, bool pairs = true) {
         out = {};
         out.y_list = sequence(target);
         if (!unpack(target, goal, offsets)) return;
@@ -262,7 +262,7 @@ public:
             for (unsigned i = 2; i <= n && aligned; ++i)
                 aligned = int(offsets[i] - offsets[i-1]) - int(ends[i] - ends[i-1]) == extra;
             if (aligned) single(f, x, ends, extra);
-            if (out.kind || goal.size() < 4 || pivot == dy.size()) continue;
+            if (!pairs || out.kind || goal.size() < 4 || pivot == dy.size()) continue;
             if (out.y_list && !seq) {
                 flat.clear();
                 for (unsigned i = 0; i < n; ++i)
@@ -270,6 +270,6 @@ public:
                 index(f, flat, key);
             } else if (aligned && !extra) index(f, x, key);
         }
-        if (!out.kind) for (auto& group : groups) combine(group);
+        if (pairs && !out.kind) for (auto& group : groups) combine(group);
     }
 };

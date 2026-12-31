@@ -224,6 +224,39 @@ def _early_decision(task, row):
     return None
 
 
+def _indexed(task, attempts, deadline=None):
+    run_body.cache_clear()
+    signal.signal(signal.SIGALRM, _alarm)
+    signal.alarm(GRADE_SECONDS)
+    try:
+        solver = SOLVER
+        if getattr(CONFIG, "predict_early", False) or getattr(
+            CONFIG, "early_completion", False
+        ):
+            # Only the original request uses the stopping rule and checkpoint.
+            solver = copy.copy(SOLVER)
+            solver.early_joins = False
+        return solve_indexed(
+            solver,
+            POLICY,
+            task.inputs,
+            task.outputs,
+            attempts=attempts,
+            joins=CONFIG.joins,
+            deadline=deadline,
+            timed_joins=CONFIG.timed_joins,
+        )
+    finally:
+        signal.alarm(0)
+        run_body.cache_clear()
+
+
+def _charge(total, part):
+    for key in ("attempts", "executions", "join_attempts", "retained", "skipped"):
+        total[key] = total.get(key, 0) + part.get(key, 0)
+    accumulate_early_joins(total, part)
+
+
 def solve_one(task, *, submit_only=False):
     ungraded = submit_only or getattr(CONFIG, "feedback", None) == "ungraded"
     if ungraded:
@@ -264,6 +297,19 @@ def solve_one(task, *, submit_only=False):
         if decompose:
             reserve = getattr(CONFIG, "indexed_reserve", 50)
             direct = max(1, direct * (100 - reserve) // 100)
+        reserved = CONFIG.attempts - direct
+        early = {}
+
+        def complete_early(fit):
+            if reserved:
+                early.update(_indexed(task, min(1000, reserved)))
+            else:
+                early.update(program=None, termination="budget")
+            if fit.kind == OutputFit.SINGLE:
+                affine.complete(early, fit, SOLVER.words, task.inputs, task.outputs)
+            # An interrupted subsearch must remain unscored.
+            return early["termination"] not in {"budget", "exhausted", "unsupported"}
+
         if getattr(CONFIG, "counterexamples", False):
             row.update(
                 solve_with_counterexamples(
@@ -291,40 +337,33 @@ def solve_one(task, *, submit_only=False):
                     effect=EFFECT,
                     output_fit=proposal,
                     accept_early=_early_decision(task, row),
+                    complete_early=complete_early
+                    if getattr(CONFIG, "early_completion", False)
+                    else None,
                 )
             )
+        if early:
+            if decompose:
+                paid = early["attempts"]
+                row.update(early_indexed_attempts=paid, indexed_attempts=paid)
+                reserved -= paid
+            if row["termination"] == "stopped":
+                _charge(early, row)
+                row.update(early)
+                row["early_completion"] = early.get("route", early.get("affine"))
+            else:
+                _charge(row, early)
         if decompose and (
             row["termination"] in {"budget", "exhausted"}
             or (allowance and row["termination"] == "timeout")
         ):
-            run_body.cache_clear()
-            signal.signal(signal.SIGALRM, _alarm)
-            signal.alarm(GRADE_SECONDS)
-            try:
-                solver = SOLVER
-                if getattr(CONFIG, "predict_early", False):
-                    # Only original requests have training labels for stopping.
-                    solver = copy.copy(SOLVER)
-                    solver.early_joins = False
-                fallback = solve_indexed(
-                    solver,
-                    POLICY,
-                    task.inputs,
-                    task.outputs,
-                    attempts=CONFIG.attempts - direct,
-                    joins=CONFIG.joins,
-                    deadline=start + allowance if allowance else None,
-                    timed_joins=CONFIG.timed_joins,
-                )
-            finally:
-                signal.alarm(0)
-                # Charge verification cleanup to this call on every route.
-                run_body.cache_clear()
-            row["indexed_attempts"] = fallback["attempts"]
-            for name in ("attempts", "executions", "join_attempts", "retained"):
-                fallback[name] += row[name]
-            fallback["skipped"] = row.get("skipped", 0) + fallback.get("skipped", 0)
-            accumulate_early_joins(fallback, row)
+            fallback = _indexed(
+                task, reserved, start + allowance if allowance else None
+            )
+            row["indexed_attempts"] = (
+                row.get("indexed_attempts", 0) + fallback["attempts"]
+            )
+            _charge(fallback, row)
             row.update(fallback)
         if proposal is not None:
             affine.complete(row, proposal, SOLVER.words, task.inputs, task.outputs)
@@ -744,6 +783,12 @@ def main():
         help="after a fifth of forward attempts, try joins with a fifth of their reserve",
     )
     parser.add_argument(
+        "--early-completion",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help="after an early join miss, try a small indexed search and a single-input formula",
+    )
+    parser.add_argument(
         "--repair",
         action="store_true",
         default=argparse.SUPPRESS,
@@ -1111,7 +1156,10 @@ def main():
             )
     verify = getattr(args, "verify_early", False)
     predict = getattr(args, "predict_early", False)
-    if verify or predict:
+    complete = getattr(args, "early_completion", False)
+    if complete and not (args.indexed and getattr(args, "affine", False)):
+        parser.error("--early-completion requires --indexed and --affine")
+    if verify or predict or complete:
         if (
             not getattr(args, "early_joins", False)
             or online
@@ -1239,6 +1287,11 @@ def main():
         meta["early_joins"] = (
             "early_join_attempts are included in join_attempts. early_joined means any accepted "
             "early hit, including subcalls superseded by indexed replay or correction."
+        )
+    if complete:
+        meta["early_completion"] = (
+            "early_indexed_attempts count toward indexed_attempts and total attempts. "
+            "early_completion names a successful early fallback before grading."
         )
     if getattr(args, "refine_joins", False):
         options["refine_joins"] = True

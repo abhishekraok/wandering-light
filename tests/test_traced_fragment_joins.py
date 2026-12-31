@@ -3,7 +3,7 @@ import pytest
 
 from experiments.traced_fragments.indexed import solve_indexed
 from experiments.traced_fragments.policy import Policy
-from experiments.traced_fragments.search import Solver
+from experiments.traced_fragments.search import OutputFit, Solver
 from experiments.traced_fragments.words import Word, vocabulary
 from wandering_light.stack_machine import parse_stack
 from wandering_light.stack_pbe import BASIS, run_program
@@ -36,9 +36,9 @@ def test_join_and_native_deadline_share_the_clock_after_encoding(
     calls = []
 
     def capture(*args):
-        forward, blocked, work, sites, count, repair, output_fit = args[-9:-2]
-        predictions, accept = args[-2:]
-        assert predictions is None and not accept
+        forward, blocked, work, sites, count, repair, output_fit = args[-10:-3]
+        predictions, accept, complete = args[-3:]
+        assert predictions is None and not accept and not complete
         assert output_fit is None
         assert repair == 0
         assert sites is None and count == 0
@@ -289,7 +289,13 @@ def test_early_decision_accept_reject_and_exception(probe):
         proposals.append((program, actions))
         return False
 
-    later = s.solve(*data, **opts, accept_early=decline)
+    checkpoints = []
+    later = s.solve(
+        *data, **opts, accept_early=decline, complete_early=checkpoints.append
+    )
+    assert len(checkpoints) == 1
+    assert s.solve(*data, **opts, complete_early=checkpoints.append) == eager
+    assert len(checkpoints) == 1
     assert proposals == [(eager["program"], eager["actions"])]
     assert not later["early_joined"]
     assert later["early_join_attempts"] == eager["early_join_attempts"]
@@ -306,3 +312,29 @@ def test_early_decision_accept_reject_and_exception(probe):
     assert s.solve(*data, **opts) == eager
     with pytest.raises(ValueError, match="early joins"):
         Solver([INC]).solve(*data, **opts, accept_early=decline)
+
+
+def test_early_completion_can_resume_stop_or_raise():
+    solver = Solver([INC, ADD._replace(cost=2)], lazy=True, early_joins=True)
+    data = (("10", "25", "30"), ("203", "503", "603"))
+    opts = {"attempts": 1000, "joins": 0.1}
+    ordinary = solver.solve(*data, **opts)
+    proposals = []
+    assert solver.solve(*data, **opts, complete_early=proposals.append) == ordinary
+    (fit,) = proposals
+    assert fit.kind == OutputFit.SINGLE
+    assert (fit.a, fit.offset, fit.denominator) == (20, 3, 1)
+    final = OutputFit()
+    row = solver.solve(*data, **opts, complete_early=lambda fit: True, output_fit=final)
+    assert row["termination"] == "stopped" and row["program"] is None
+    assert final.kind == 0
+    assert row["attempts"] == 180 + row["early_join_attempts"] < ordinary["attempts"]
+
+    def fail(fit):
+        raise RuntimeError("failed subsearch")
+
+    with pytest.raises(RuntimeError, match="failed subsearch"):
+        solver.solve(*data, **opts, complete_early=fail)
+    with pytest.raises(ValueError, match="early joins"):
+        Solver([INC]).solve(*data, **opts, complete_early=fail)
+    assert solver.solve(*data, **opts) == ordinary

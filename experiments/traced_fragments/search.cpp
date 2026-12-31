@@ -33,7 +33,7 @@ struct Retained {
 struct Spec {
     unsigned start, count, left, right, commutes;
 };
-// Nullable array in fragment_search_v13, in the same order as the wire pairs.
+// Nullable array in fragment_search_v14, in the same order as the wire pairs.
 // left is the deepest argument; right is zero for unary sites.
 struct CallSite {
     const std::uint8_t* before;
@@ -133,6 +133,7 @@ struct Fit {
 };
 
 using Accept = int (*)(const unsigned*, unsigned);
+using CompleteEarly = int (*)(const OutputFit*);
 
 class Search {
 public:
@@ -141,13 +142,14 @@ public:
            const double* effect, Contrast* contrasts, Clock::time_point join_after,
            bool lazy, unsigned loop_options, bool refine, const std::uint8_t* blocked, std::uint64_t* work,
            bool synthesized, std::span<const InverseSpec> inverses, Action inverse_data,
-           Accept accept)
+           Accept accept, CompleteEarly complete_early)
         : vm(state.vm), deadline(deadline), run(vm, deadline, loop_options & 1, LoopCompiler(loop_options & 2)),
           n(n), limit(budget-reserved),
           reserved(reserved), extension(extension), stats(stats), fits(fits), effect(effect), contrasts(contrasts),
           join_after(join_after), blocked(blocked), work(work),
           synthesized(synthesized), inverses(inverses), inverse_data(inverse_data),
-          pending(lazy ? std::make_unique<PendingLayers>() : nullptr), refine_joins(refine), memo(state.memo), accept(accept) {}
+          pending(lazy ? std::make_unique<PendingLayers>() : nullptr), refine_joins(refine), memo(state.memo),
+          accept(accept), complete_early(complete_early) {}
 
     void fit_output(OutputFit& fit) const { Affine(vm, n, fit).fit(target, bank); }
 
@@ -208,7 +210,7 @@ public:
         }
         bool spent = false;
         try {
-            if (forward(costs, delay_by_type)) return complete(out);
+            if (forward(costs, delay_by_type)) return completed_early ? -7 : complete(out);
         } catch (const BudgetSpent&) {
             if (!reserved && !repair_budget) throw;
             spent = true;
@@ -369,7 +371,14 @@ private:
         stats.retained = boundary;
         // Probe and replay attempts count against the reverse reserve only.
         limit = forward_limit + stats.join_attempts;
-        return false;
+        if (complete_early) {
+            // Only use expressions from the restored forward search. The
+            // caller may also solve a subquestion using a separate reserve.
+            OutputFit proposal{};
+            Affine(vm, n, proposal).fit(target, bank, false);
+            completed_early = complete_early(&proposal);
+        }
+        return completed_early;
     }
 
     bool valid_inverse(const InverseSpec& spec) const {
@@ -1257,6 +1266,8 @@ private:
     IdTable seen;
     IdTable& memo;
     Accept accept;
+    CompleteEarly complete_early;
+    bool completed_early = false;
     std::vector<Caller> callers;
 };
 }  // namespace
@@ -1277,7 +1288,7 @@ extern "C" void fragment_memory_info(const Retained* p, std::uint64_t* result) n
     result[2] = p->vm.values.storage_bytes() + p->memo.storage_bytes();
 }
 
-extern "C" int fragment_search_v13(const std::int64_t* wire, std::size_t length, unsigned n,
+extern "C" int fragment_search_v14(const std::int64_t* wire, std::size_t length, unsigned n,
         unsigned nw, const Spec* specs, const std::uint8_t* data, std::size_t size,
         const unsigned* costs, std::uint64_t budget, std::uint64_t reserved, std::int64_t timeout_ns,
         unsigned* program, Stats* stats, Fit* fits, unsigned fit_capacity,
@@ -1288,10 +1299,10 @@ extern "C" int fragment_search_v13(const std::int64_t* wire, std::size_t length,
         unsigned early_joins, unsigned refine_joins, const Extension* extension,
         std::int64_t join_after_ns, const std::uint8_t* blocked,
         std::uint64_t* work, const CallSite* sites, unsigned site_count, std::uint64_t repair_budget,
-        OutputFit* fit, const std::uint8_t* predictions, Accept accept) {
+        OutputFit* fit, const std::uint8_t* predictions, Accept accept, CompleteEarly complete_early) {
     // Loop options: bit 0 caches results, bit 1 compiles shared code.
     if (loop_options > 3) return -2;
-    if (accept && !early_joins) return -2;
+    if ((accept || complete_early) && !early_joins) return -2;
     if (predictions && (!lazy || extension || blocked || synthesized || work ||
                         repair_budget || join_after_ns >= 0)) return -2;
     if (repair_budget && (!lazy || extension || join_after_ns >= 0 || budget > UINT64_MAX - repair_budget))
@@ -1332,7 +1343,7 @@ extern "C" int fragment_search_v13(const std::int64_t* wire, std::size_t length,
         WireReader reader(wire, length, state->vm, deadline);
         Search search(*state, deadline, n, budget, reserved, extension, *stats, {fits, fit_capacity},
                       effect, contrasts, join_after, lazy, loop_options, refine_joins, blocked, work,
-                      synthesized, {inverses, inverse_count}, {inverse_data, inverse_size}, accept);
+                      synthesized, {inverses, inverse_count}, {inverse_data, inverse_size}, accept, complete_early);
         int status = search.solve(reader, nw, specs, Action(data, size), costs, program,
                                   early_joins, ids, sites, lazy == 2, repair_budget, predictions);
         if (fit && (status == -1 || status == -6)) search.fit_output(*fit);

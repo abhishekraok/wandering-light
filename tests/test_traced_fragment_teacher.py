@@ -376,6 +376,8 @@ def test_practice_only_changes_the_source_of_training_feedback(monkeypatch, teac
         ("--slice tune --early-joins --verify-early", "--selective-verification"),
         ("--slice mine --early-joins --verify-early", "--selective-verification"),
         ("--slice tune --early-joins --predict-early", "--model"),
+        ("--slice tune --early-joins --early-completion", "--indexed and --affine"),
+        ("--slice tune --indexed --affine --early-completion", "require --early-joins"),
         (
             "--slice mine --model not-read.npz --early-joins --predict-early",
             "outside practice",
@@ -508,3 +510,72 @@ def test_learned_decision_needs_only_visible_inputs(tmp_path, monkeypatch):
         assert result["decision"]["commit"] == trial["solved"]
     with pytest.raises(ValueError, match="no early labels"):
         stopping.fit(tasks[-1:], [path], policy.features)
+
+
+@pytest.mark.parametrize("probe", ["found", "budget", "indexed_safety_timeout"])
+def test_early_completion_charges_only_spent_attempts(monkeypatch, teacher, probe):
+    data, _, _ = teacher
+    data.outputs = ("(2)",)
+    cfg = run.CONFIG
+    cfg.counterexamples = cfg.timed_joins = cfg.trace = False
+    cfg.indexed = cfg.early_joins = cfg.early_completion = cfg.affine = True
+    cfg.attempts, cfg.indexed_reserve, cfg.fits = 20000, 10, 1
+    cfg.slice = "tune"
+    budgets = []
+
+    def direct(*args, attempts, complete_early, **kwargs):
+        assert attempts == 18000
+        stop = complete_early(run.OutputFit())
+        assert stop == (probe != "budget")
+        return naive_fit(None) | {
+            "termination": "stopped" if stop else "budget",
+            "early_join_attempts": 2,
+            "early_joined": False,
+            "join_attempts": 2,
+        }
+
+    def indexed(solver, *args, attempts, **kwargs):
+        assert not solver.early_joins and run.SOLVER.early_joins
+        budgets.append(attempts)
+        if len(budgets) > 1:
+            return naive_fit(None) | {"termination": "budget", "attempts": attempts}
+        if probe == "found":
+            return naive_fit(("nil", "cons")) | {"route": "indexed-map"}
+        return naive_fit(None) | {"termination": probe}
+
+    monkeypatch.setattr(
+        run, "SOLVER", SimpleNamespace(solve=direct, early_joins=True, words=[])
+    )
+    monkeypatch.setattr(run, "solve_indexed", indexed)
+    row = run.solve_one(data, submit_only=True)
+    assert row["early_indexed_attempts"] == 4
+    assert row["termination"] == probe
+    assert row["submitted"] == (probe == "found")
+    assert row["early_join_attempts"] == row["join_attempts"] == 2
+    assert row["attempts"] == row["indexed_attempts"] + 4
+    assert row["executions"] == 5 * (1 + len(budgets))
+    assert budgets == ([1000, 1996] if probe == "budget" else [1000])
+    if probe == "found":
+        assert row["early_completion"] == "indexed-map"
+
+
+def test_early_formula_can_submit_without_a_list_reserve(monkeypatch, teacher):
+    from experiments.traced_fragments.words import Word
+
+    data, _, _ = teacher
+    data.inputs = ("10", "25", "30")
+    data.outputs = ("203", "503", "603")
+    cfg = run.CONFIG
+    cfg.counterexamples = cfg.timed_joins = cfg.trace = False
+    cfg.indexed = cfg.early_joins = cfg.early_completion = cfg.affine = True
+    cfg.attempts, cfg.fits, cfg.slice = 1000, 1, "tune"
+    inc = Word("inc", "i", 1, ("1", "add"), False)
+    add = Word("add", "ii", 2, ("add",), True)
+    solver = run.Solver([inc, add], lazy=True, early_joins=True)
+    monkeypatch.setattr(run, "SOLVER", solver)
+    monkeypatch.setattr(run, "POLICY", None)
+    row = run.solve_one(data, submit_only=True)
+    assert row["submitted"] and row["early_completion"] == row["affine"] == "single"
+    assert "indexed_attempts" not in row
+    assert row["attempts"] == 180 + row["join_attempts"]
+    assert row["solved"] is None

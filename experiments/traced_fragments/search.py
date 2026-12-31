@@ -91,6 +91,9 @@ class OutputFit(ct.Structure):
     )
 
 
+_CompleteEarly = ct.CFUNCTYPE(ct.c_int, ct.POINTER(OutputFit))
+
+
 class InverseSpec(ct.Structure):
     _fields_ = tuple(
         (name, UINT)
@@ -105,7 +108,7 @@ def engine():
     opcode.argtypes = (UINT,)
     opcode.restype = ct.c_char_p
     opcodes = {opcode(i).decode("ascii"): i for i in range(len(MARK_OPS))}
-    search = library.fragment_search_v13
+    search = library.fragment_search_v14
     search.argtypes = (
         ct.POINTER(ct.c_int64),
         ct.c_size_t,
@@ -145,6 +148,7 @@ def engine():
         ct.POINTER(OutputFit),
         ct.POINTER(ct.c_uint8),
         _Accept,
+        _CompleteEarly,
     )
     search.restype = ct.c_int
     library.fragment_memory_new.argtypes = ()
@@ -412,6 +416,7 @@ class Solver:
         callers: list[CallSite] | None = None,
         output_fit: OutputFit | None = None,
         accept_early=None,
+        complete_early=None,
     ):
         """Find a fit, optionally using SearchMemory for a retry on the same examples.
 
@@ -421,7 +426,10 @@ class Solver:
         The fits limit counts proposals before whole-program replay.
         With callers, attempts=0 validates the invocation without proposing a body.
         When early joins are enabled, accept_early(program, actions) can decline
-        the early proposal. Search resumes with the probe attempts charged.
+        the early proposal. After a miss or decline, complete_early(output_fit)
+        can stop the search with termination "stopped" or return false to resume.
+        It receives a copy of the proposal without pair fitting. The caller
+        owns the alternative answer and accounts for any subsearch separately.
         """
         start_ns = time.monotonic_ns()
         if not 1 <= len(inputs) <= 16 or len(inputs) != len(outputs):
@@ -484,8 +492,10 @@ class Solver:
             self.delay_by_type or self.predictions is not None
         ) and forward_fraction is not None:
             raise ValueError("type delays are incompatible with timed joins")
-        if accept_early is not None and not self.early_joins:
-            raise ValueError("accept_early requires early joins")
+        if (
+            accept_early is not None or complete_early is not None
+        ) and not self.early_joins:
+            raise ValueError("early decisions require early joins")
         if self.repair and forward_fraction is not None:
             raise ValueError("repair requires an attempt-based join budget")
         repair_budget = attempts // 5 if self.repair else 0
@@ -515,6 +525,24 @@ class Solver:
                 try:
                     program, actions = expand_path(indices[:n], self.words, wire[0])
                     return int(bool(accept_early(program, actions)))
+                except BaseException as exc:
+                    failure = exc
+                    return 1
+
+        check = _CompleteEarly()
+        if complete_early is not None:
+
+            @_CompleteEarly
+            def check(proposal):
+                nonlocal failure
+                try:
+                    return int(
+                        bool(
+                            complete_early(
+                                OutputFit.from_buffer_copy(proposal.contents)
+                            )
+                        )
+                    )
                 except BaseException as exc:
                     failure = exc
                     return 1
@@ -580,6 +608,7 @@ class Solver:
                     output_fit,
                     self.predictions,
                     decide,
+                    check,
                 )
         finally:
             if memory is not None:
@@ -593,6 +622,7 @@ class Solver:
             -4: "unsupported",
             -5: "arena",
             -6: "budget",
+            -7: "stopped",
         }.get(length, "found")
         program = actions = None
         cost = stats[2]

@@ -476,6 +476,20 @@ fragment_run run "$train" "$out/combined-tune.json" --slice tune --attempts 1750
 fragment_run audit "$train" "$out/check-combined.json" "$out/combined-tune.json"
 ```
 
+To try [early completion](../hypotheses/traced-finding-an-output-transformation.md#a-formula-using-one-computed-value-passes-the-training-screen),
+add `--early-completion` to the combined deployment
+only. After a missed or declined early join, search
+tries the list subquestion with up to 1k attempts
+from its reserve, then a formula using one computed
+value. Both must pass the shown examples. On a miss,
+the main search resumes and any final list search
+uses the remaining reserve. The final formula can
+still combine two values. `early_indexed_attempts`
+is included in `indexed_attempts` and total attempts.
+`early_completion` names the route if it returned
+early. Compare with the same command without the
+option, changing the output path.
+
 #### Let a student finish practice
 
 Use [the short practice schedule](../hypotheses/traced-sampling-deep-practice.md#changing-teachers-saves-time-with-a-loss-on-longer-problems)
