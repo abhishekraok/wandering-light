@@ -66,3 +66,57 @@ was split into functions is better supervision.
   a simpler control within 0.10 points. Charge
   for fitting before any dev comparison. No
   test. Prefix `d28up`, 2026-12-30 Pacific.
+
+## Summing descriptions improves prediction more than search
+
+![Code lengths and solves under alternative ways of dividing credit](../reports/learning-value-20261221/descriptions-of-one-program.png)
+
+**Keep a shortest description.** The rule
+using global frequencies for uncertain calls
+cut code length on excluded solutions by
+0.45% [0.35%, 0.55%]. That was more than
+twice the saving using the conditional
+prediction. Neither cleared 1%. On training
+tune every rule solved the same 69.03% of
+long problems at 175k. The likeliest single
+description gained 0.69 points [0.00, 1.76]
+overall there but had no gain on long problems
+at either limit. No live exclusion or dev run.
+
+| Rule for a solved expression | Code length change | Prices changed | Solve 10k | Solve 175k | Wrong 175k |
+|---|---:|---:|---:|---:|---:|
+| A shortest description | — | — | 73.20% | 77.32% | 17.87% |
+| Most probable | +0.01% | 5.69% | 73.54% | 78.01% | 17.18% |
+| Average all shortest | −0.18% | 12.57% | 72.85% | 77.66% | 17.53% |
+| Average using the policy | −0.16% | 6.36% | 73.54% | 77.66% | 17.53% |
+| Average using frequencies | −0.45% | 15.01% | 73.88% | 77.32% | 17.87% |
+
+* On the full practice fit 39.57% of
+  solutions had multiple descriptions
+  but only 3.69% had ties for shortest.
+  Conditional averaging changed credits on
+  37.90% of solutions, yet the sum of
+  absolute differences was only 2.68% of
+  the original operation count. Reads
+  occupied 44.77% of the original paths.
+* Compared on the same practice logs and
+  fixed libraries. Verified the original
+  fit and lengths. Enumerated alternatives
+  independently within the same grammar
+  for small forests, checking mass, counts
+  and the maximum. Reproduced the original
+  searches on tune. Recomputed prices,
+  stopping decisions and all grades.
+  Price changes are measured on tune.
+  Code length uses the summed weight of
+  independently found solutions from
+  excluded sources. Its interval resamples
+  the generating programs. No time saving
+  claimed. Registered in `e30a6d05`,
+  2026-12-30 Pacific.
+
+In `checkpoints/learning-value-20261221/`
+see `d28up-learn.json`, `d28up-frozen.json`
+and `d28up-results.json`. Under `launch/`
+see `d28upcore.py`, `d28upgrid.py`,
+`d28updeploy.py` and `d28upscore.py`.
