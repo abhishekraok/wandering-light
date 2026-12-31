@@ -3542,6 +3542,7 @@ for a historical replay.
 | [Test early completion on reused dev](../hypotheses/traced-finding-an-output-transformation.md#early-completion-trades-away-solves-on-reused-dev) | `d28wh-results.json`, `d28wi-results.json` | `d28whgrid.py`, `d28whscore.py`, `d28wigrid.py`, `d28wiscore.py` |
 | [Change practice on fixed requests](../hypotheses/traced-finding-an-output-transformation.md#different-practice-on-identical-requests) | `d28wj-results.json` | `d28wjgrid.py`, `d28wjscore.py` |
 | [Balance predicted frequencies](../hypotheses/traced-conserving-action-counts.md#matching-practice-frequencies-makes-unseen-programs-less-likely) | `d28wk-predictive.json`, `d28wk-results.json` | `d28wkgrid.py`, `d28wkpred.py`, `d28wkscore.py` |
+| [Weight Python answers by stack agreement](../hypotheses/learning-by-agreement-between-forecasts.md#stronger-prediction-loses-to-counting-on-python) | `d28wm-results.json` | `d28wmfix.py`, `d28wmverify.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

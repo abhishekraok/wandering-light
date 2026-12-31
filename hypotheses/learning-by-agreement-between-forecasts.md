@@ -120,3 +120,92 @@ much history it has.
   This test charges no time for the initial
   donor or online updates. No stack dev
   or test. Prefix `d28wm`, 2026-12-30 Pacific.
+
+## Stronger prediction loses to counting on Python
+
+![Transfer to Python by adding or averaging similarities](../reports/learning-value-20261221/weighing-python-solutions-by-stack-agreement.png)
+
+**The strongest result came from the
+shuffled control.** Summing agreement
+relative to the donor prior gave 35.59%
+solved. It gained 2.02 points [1.37, 2.77]
+on equal prices but lost 0.27 [−0.21, 0.79]
+to counting. Averaging with uniform reference
+and ranks learned on shuffled targets
+beat counting by 0.53 [0.16, 0.95].
+This control was one of several comparisons.
+
+| Weights for previous calls | Solved | 4+ | Budget used | Forecast lift |
+|---|---:|---:|---:|---:|
+| Equal prices | 33.56% | 1.58% | 73.11% | 0.00% |
+| Count | 35.85% | 4.32% | 71.22% | 8.37% |
+| Translate | 34.95% | 3.65% | 71.65% | 16.53% |
+| Mean | 34.95% | 3.57% | 71.83% | 15.30% |
+| Sum | 35.59% | 4.07% | 71.07% | 20.35% |
+| Mean, uniform reference | 35.74% | 4.40% | 71.07% | 19.92% |
+| Mean, shuffled targets | 36.38% | 4.90% | 71.05% | 6.05% |
+| Mean, permuted axes | 35.53% | 4.40% | 71.13% | 11.50% |
+| Sum, uniform reference | 35.37% | 5.07% | 71.51% | 0.23% |
+| Sum, shuffled targets | 35.69% | 4.90% | 71.53% | −15.61% |
+| Sum, permuted axes | 35.80% | 5.32% | 71.43% | −8.90% |
+
+* The sum gained 0.64 points [0.10, 1.16]
+  over the mean using the donor prior. With
+  uniform reference the sum lost to both
+  scrambled rankings. Lift compares geometric
+  mean probability on fixed-solver calls to
+  equal prices. It favored the sum using the
+  prior. The best solve rate instead used a
+  weak predictor. Each learner consumed its
+  own answers during search.
+* Checked actual application charges, previous
+  controls, programs and updates using direct
+  summation. The first run tried to hash a
+  donor before writing it. Corrected before
+  deployment. Paired intervals by stream,
+  excluding donor and update costs.
+  Registered in `3960a26c`, 2026-12-30 Pacific.
+
+Under `checkpoints/learning-value-20261221/`
+see `d28wm-frozen.json`, `d28wm-results.json`,
+`launch/d28wmfix.py` and `launch/d28wmverify.py`.
+
+## Before discarding the external forecasts
+
+If every similarity equals c, the sum over
+earlier calls with the initial vote becomes
+1 + c n for n uses of a local function.
+The mean becomes (1 + c n) / (1 + n).
+A weak predictor can therefore give each
+used action a bounded discount. Does the
+first use of an action already tell us
+most of what we need?
+
+* Use the same Python streams and budgets.
+  Commit to c = 4 for the primary mean.
+  Compare c = 2 and 8, sums, ordinary
+  counts and equal prices. Replace n by a
+  single bit for ever used. At c = 4 the
+  first vote gives 2.5, so use that same
+  multiplier for every familiar function
+  in the one-bit variant. Test also a
+  shuffled mapping from recorded counts
+  to affected actions, fixed throughout
+  the stream. Seed 0 per block. Replay
+  all prices from histories and exposures.
+* Compare with the previous best scrambled
+  forecast, with ties judged on the simpler
+  rule. Predict the primary mean gains 0.4
+  points over counting, with a positive
+  paired 95% lower bound and at most 0.2
+  points behind the previous best. Expect
+  a gain on 4+ and no increase over counts
+  in the share of the application budget
+  used. Require a gain over shuffled
+  assignment. Compare later requests to
+  early ones within each stream. This
+  diagnoses the earlier result on the same
+  data. It cannot confirm a new best rate.
+  If a simple rule passes, price the updates
+  and repeat with a fresh order. No stack
+  dev or test. Prefix `d28wn`, 2026-12-30 Pacific.
