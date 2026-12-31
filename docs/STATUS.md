@@ -493,6 +493,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Learn names from ungraded answers](../hypotheses/learning-names-from-its-own-solutions.md#anonymous-stack-forecasts-can-learn-from-their-own-answers) on the stack to reach 68.03% at 100k versus 63.63% frozen and 69.80% with fixed prices. Forecasts added 1.12 points over counting.
 * [Transfer a change in forecast](../hypotheses/learning-names-from-its-own-solutions.md#keep-the-local-solver-and-transfer-a-change-in-forecast) to the original stack solver. At 100k it gained 1.22 points with 5.72% fewer executions, but wrong answers exceeded the limit at 10k.
 * [Learn from a Python policy on stack](../hypotheses/learning-to-use-a-foreign-policy.md#advice-from-python-helps-short-stack-searches) without shared operations. On shuffled streams at 10k, solves gained 1.19 points and wrong answers rose 0.85. The gain at 100k is uncertain.
+* [Match forecast concentration](../hypotheses/learning-to-use-a-foreign-policy.md#consistent-random-rankings-compete-with-learned-rankings) to separate learned rankings from a consistent map. At 100k the learned rankings gained an uncertain 0.05 points over a random projection.
 * [Pricing the parts of a function](../hypotheses/traced-pricing-dependencies.md#the-same-credit-loses-ground-when-every-operation-is-known) Sharing predictions with the components dropped ordinary 175k tune from 77.32% to 76.29%. Use those predictions to request bindings only.
 
 </details>

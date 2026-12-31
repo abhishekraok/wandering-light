@@ -233,3 +233,57 @@ come from advice or experience.
   No time claim, grades during updates, dev
   or locked test. Prefix `d28vr`,
   2026-12-30 Pacific.
+
+## Consistent random rankings compete with learned rankings
+
+![Matched probabilities on the stack](../reports/learning-value-20261221/the-order-of-anonymous-coordinates.png)
+
+**Keep the random projection control.** Matching
+the concentration of all forecasts weakened
+the case for learned rankings. Against a fixed
+Gaussian projection, keeping the learned order
+changed solves by −0.51 points [−1.22, 0.17]
+at 10k and 0.05 [−0.64, 0.78] at 100k. Even
+the original transfer with the donor prior
+gained only 0.44 [−0.39, 1.24] and −0.24
+[−1.24, 0.65] against the projection.
+
+| Ranking | Solve 10k | Wrong 10k | Solve 100k | 4+ at 100k | Wrong 100k | Executions vs fixed at 100k |
+|---|---:|---:|---:|---:|---:|---:|
+| Fixed solver | 60.20% | 14.52% | 69.80% | 51.83% | 18.36% | 100.00% |
+| Original with prior | 61.40% | 15.37% | 70.31% | 51.33% | 19.17% | 97.77% |
+| Learned | 60.45% | 15.29% | 70.60% | 51.33% | 18.66% | 92.65% |
+| Shuffled targets | 59.64% | 14.61% | 69.17% | 50.42% | 18.14% | 89.47% |
+| Permuted feature rows | 59.38% | 14.52% | 68.90% | 50.07% | 18.17% | 90.42% |
+| Fixed random projection | 60.96% | 14.76% | 70.56% | 51.90% | 18.29% | 93.43% |
+| Fresh random ranks | 59.50% | 14.83% | 69.12% | 50.00% | 18.97% | 106.01% |
+| Uniform on learned top eight | 59.69% | 15.68% | 68.68% | 49.65% | 19.58% | 99.29% |
+
+* With uniform reference and identical sorted
+  probabilities, keeping the same projection
+  throughout a stream beat fresh ranks by
+  1.46 points [0.63, 2.29] and 1.44
+  [0.33, 2.50] respectively. Its gains over
+  fixed prices, 0.75 [−0.05, 1.50] and 0.75
+  [−0.14, 1.66], remain uncertain. It used
+  the donor's scaling and sorted probabilities.
+  [Remove those next](learning-from-search-with-random-features.md).
+* Learned rankings beat both matched
+  permutations at 100k but neither clearly
+  at 10k. At 100k, geometric mean probability
+  on independent calls rose 38.33% with
+  learned rankings, 29.22% with random
+  projections and fell 4.30% with fresh ranks.
+* Recovered every policy, price and grade
+  including the previous search paths. The
+  first donor setup stopped at a local name
+  collision. Corrected it before deployment.
+  Intervals pair source-grouped blocks with
+  shuffled requests. No timing, dev or locked
+  test. Registration `218ad062`, 2026-12-30
+  Pacific.
+
+In `checkpoints/learning-value-20261221/` see
+`d28vq-donors.npz`, `d28vq-frozen.json`
+and `d28vq-results.json`. Under `launch/`
+see `d28vqdeploy.py` and `d28vqscore.py`.
