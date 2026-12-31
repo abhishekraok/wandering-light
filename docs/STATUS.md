@@ -609,6 +609,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Reinvest after compiling loops](../hypotheses/traced-specializing-execution.md#faster-loops-save-a-tenth-of-the-full-job-at-the-original-limit) At 225k identical programs cost 12.41% less CPU and 10.45% less elapsed with cached builds. At 300k solves rose from 77.35% to 77.40%.
 * [Reuse the loop compiler on dev](../hypotheses/traced-specializing-execution.md#on-reused-dev-the-faster-learner-keeps-the-same-successes) Identical 67.83% solved with 13.86% less CPU and 11.73% less elapsed at 175k. At 250k solves reached 68.00%, a gain consistent with zero.
 * [Translate exact programs during search](../hypotheses/traced-specializing-execution.md#translating-exact-programs-at-runtime-saves-little) Accumulating fuel saved only 1.01% CPU at 100k on training tune. Check whether passing captured values separately improves reuse.
+* [Pass captured data to shared code](../hypotheses/traced-specializing-execution.md#sharing-code-across-captured-values-repays-translation) A small cache saved 10.69% deployment CPU and 8.42% elapsed on training tune at 100k and 10.44% and 8.63% at 400k.
 * [Allowing changes across operations](../hypotheses/traced-optimizing-whole-programs.md#the-extra-freedom-buys-little-and-changes-answers) saved 2.00% unseen fuel but retained only 78.63% accuracy on changed programs. Keep the originals.
 
 </details>

@@ -681,3 +681,100 @@ must still check the complete program.
   pursuing the register interpreter if none
   clear the speed and build rule. Training
   tune only. Prefix `d28tn`, 2026-12-30 Pacific.
+
+## Sharing code across captured values repays translation
+
+![Costs and coverage when the same loop uses different inputs](../reports/learning-value-20261221/sharing-code-across-captured-inputs.png)
+
+**Pass captured data as an input.** With a
+small translation cache this saved 10.69%
+of deployment CPU and 8.42% elapsed at
+100k. At 400k the savings were 10.44%
+and 8.63%. Every rotation saved on both
+clocks. Building the interpreter took 4.74 s
+vs 4.48 s for stock, well below the earlier
+15.12 s for a native build.
+
+| Cache key | 100k fuel translated | 400k fuel translated | 100k CPU saved | 400k CPU saved |
+|---|---:|---:|---:|---:|
+| Exact program | 5.77% | 2.50% | 0.94% | −0.03% |
+| Prepared programs only | 23.29% | 23.04% | 8.59% | 8.50% |
+| Prepared or captured input | 29.10% | 28.21% | 10.69% | 10.44% |
+| Exact with larger cache | 27.03% | 17.53% | 8.08% | 5.86% |
+| Share with larger cache | **31.68%** | **31.33%** | **11.39%** | **11.81%** |
+
+* **Most of the speedup comes from avoiding
+  translations of transient data.** Skipping
+  new closures entirely already helped.
+  Translating the rest of the program with
+  the newly captured value in a register
+  reduced search CPU a further 4.33% and
+  3.58% respectively. At 100k the larger
+  cache also translated 7.75% of all fuel
+  through this extra register.
+* Use the smaller cache for the next check.
+  Increasing capacity eightfold bought at
+  most 1.56% CPU and 0.52% elapsed vs that
+  choice. The small version stayed within
+  1.70% on both clocks of the native build.
+  The exact control uses the same new hash
+  layout as the other runtime variations.
+  Capacity misses cost it 29.09% of fuel
+  at 100k and 31.86% at 400k.
+* Warm, training tune only. Includes grading
+  but excludes practice. Results and work
+  agreed on every search at 74.91% and
+  76.63% solved. Regraded and checked fuel,
+  depth, errors and changing captured values
+  against direct execution. Registration
+  `c9b2ef71`, 2026-12-30 Pacific.
+
+In `checkpoints/learning-value-20261221/`
+see `d28tn-build.json`, `d28tn-results.json`,
+`d28tn.log`, `d28tngrid.log`,
+`audit-d28tn0k100000.json` and
+`audit-d28tn0k400000.json`. Under `launch/`
+see `d28tnbuild.py`, `d28tncreate.py`,
+`d28tncode.hpp`, `d28tncheck.cpp`,
+`d28tngrid.py`, `d28tnentry.py` and
+`d28tncell.sh`.
+
+## Before making translation available in the public solver
+
+* Offer runtime translation as an option in
+  the fragment solver. Leave the ordinary
+  interpreter and result cache available
+  independently. Keep the smaller table,
+  share the VM's arithmetic and use one
+  translation per program, arity and presence
+  of a captured argument. Check depth, fuel,
+  integer extremes, branch joins, changing
+  captured values, nesting and unsupported
+  instructions. Include live search tests
+  with and without the result cache.
+* Check the public build against the research
+  implementation on training tune with the
+  same 100k policy and attempt limit. Require
+  the same work, submissions and independent
+  grades as stock. Compare the original build
+  from before the new option, ordinary
+  execution with the public code, and the
+  option enabled. Measure compilation times
+  and compare warm CPU and elapsed medians
+  in fresh rotated processes.
+* For 5% median savings on both job clocks
+  against both references and savings in
+  every order against current stock, check
+  the complete 175k learner on reused dev
+  without any further limit selection.
+  Repeat practice, fitting and deployment.
+  Count grading and, separately, one build
+  per job. Check that the frozen estimates
+  and decisions from the old run still match.
+  Compare both clock medians to simultaneous
+  stock and the original job above. Expect
+  at least 5% savings on both clocks from a
+  warm build, and savings even with a cold
+  build against simultaneous stock. Keep
+  the locked test closed. Prefix `d28tp`,
+  2026-12-30 Pacific.
