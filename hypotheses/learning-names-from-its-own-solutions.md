@@ -294,3 +294,61 @@ when their vocabularies and overall use differ.
   special method unless it beats the simpler
   controls. No timing, dev or locked test.
   Prefix `d28vo`, 2026-12-30 Pacific.
+
+## Keep the local solver and transfer a change in forecast
+
+![Relative forecasts improve search but lead to more wrong answers](../reports/learning-value-20261221/transfer-a-change-in-action-prices.png)
+
+**Keep the native prices as a starting point.**
+The main update gained 2.40 points [1.82, 2.89]
+over fixed at 10k and 1.22 [0.34, 1.93] at
+100k. It also saved 9.17% and 5.72% of
+executions respectively. But wrong answers
+rose by 1.02 and 0.41 points. The short search
+breached the 0.50-point limit. This is a useful
+transfer result with a tradeoff, and the named
+policy still leads.
+
+| Local prices and update | Solve 10k | Wrong 10k | Solve 100k | 4+ at 100k | Wrong 100k | Executions vs fixed at 100k |
+|---|---:|---:|---:|---:|---:|---:|
+| Fixed only | 60.20% | 14.52% | 69.80% | 51.83% | 18.36% | 100.00% |
+| Replace with translated forecast | 59.90% | 17.03% | 68.03% | 50.61% | 21.07% | 100.76% |
+| Transfer change, frozen translation | 61.13% | 15.39% | 69.75% | 50.98% | 19.37% | 98.26% |
+| Transfer change, counts by signature | 61.18% | 15.41% | 69.70% | 50.98% | 19.35% | 98.22% |
+| Transfer change, learned translation | 62.61% | 15.54% | 71.02% | 52.67% | 18.77% | 94.28% |
+| Same without signatures | 61.52% | 15.77% | 70.81% | 53.23% | 18.95% | 96.60% |
+| Geometric mean with translation | 61.88% | 15.02% | 70.45% | 52.67% | 18.79% | 97.48% |
+| [Paid tests with ties](learning-to-use-uncertain-functions.md#even-a-tied-vote-improves-stack-synthesis) | 67.14% | 17.03% | 73.34% | 58.52% | 19.03% | 76.46% |
+| Named learning | 70.87% | 15.64% | 75.74% | 61.52% | 17.29% | 69.98% |
+
+* At 10k the primary rule improved over
+  replacing prices by 2.71 points [1.45, 4.18],
+  freezing the translation by 1.48 [0.99, 1.93]
+  and counting by 1.43 [0.93, 1.91]. At 100k
+  those gains were 2.99 [1.62, 4.34], 1.27
+  [0.73, 1.75] and 1.32 [0.76, 1.81].
+  Gains over the geometric mean remain uncertain,
+  0.73 [−0.09, 1.67] and 0.57 [−0.11, 1.27].
+* With no shared signatures or names, the
+  learner still beat fixed by 1.32 points
+  [0.45, 2.13] at 10k and 1.01 [0.44, 1.59]
+  at 100k. It picked the correct function
+  only 11.60% of the time at the end of 100k
+  streams on ambiguous names. This motivates
+  [different source languages](learning-to-use-a-foreign-policy.md).
+* Matched the earlier controls and independently
+  checked all prices, assignments and grades.
+  The first two verifier drafts failed on a
+  syntax error and a shadowed variable. Fixed
+  them against unchanged frozen submissions.
+  Intervals pair whole source-grouped streams
+  after averaging the masked policies. All
+  use excluded training sources. Test calls,
+  learning and elapsed time are outside this
+  comparison. No dev or locked test.
+  Registration `fb9a2d3f`, 2026-12-30 Pacific.
+
+In `checkpoints/learning-value-20261221/`
+see `d28vo-frozen.json`, `d28vo-merged-frozen.json`
+and `d28vo-results.json`. Under `launch/`
+see `d28vogrid.py` and `d28voaudit.py`.
