@@ -846,3 +846,45 @@ other rotations. Under `launch/` see
 `d28tpcheck.cpp`, `d28tpgrid.py`,
 `d28tprepeat.py`, `d28tpverify.py`,
 `d28tpentry.py` and `d28tpcell.sh`.
+
+## Before translating the calls that contain loops
+
+The [straight-line screen](traced-optimizing-inventions.md#straight-line-calls-account-for-little-of-the-job)
+left out every program with control flow.
+After [translating loop bodies](#the-public-loop-compiler-saves-time-even-after-a-build),
+the caller still makes and consumes stacks.
+Can the same compiler remove that work, even
+when the caller is a new function built from
+successful practice? Treat the whole function
+as an expression in its arguments. Compile
+on first execution in a request. Fall back
+on unsupported control flow. Keep the loop
+compiler and the result caches in both arms.
+
+* Test all ordinary and invented definitions
+  on fresh inputs including short fuel,
+  failed calls, empty lists and extreme integers.
+  Compare results and fuel to the original VM
+  with the inner compiler on and off. Do not
+  count a fallback as a compiled call. Require
+  exact agreement.
+* Use the public combined procedure with
+  compiled loops in both arms. Pay for 100k
+  practice, fitting and 175k deployment on
+  training tune in fresh processes, alternating
+  order. Require the same trace, grades, fit
+  and decisions as ordinary calls, including
+  a recheck with the independent interpreter.
+  Time warm builds. Separate the cost of a
+  new build and measure coverage in an untimed
+  diagnostic. Check that calls to the newly
+  learned functions actually use translated
+  code. Include the cost of translating during
+  search in each timing.
+* Expect 5% saved on both whole-job clocks
+  in the median. Require at least this, savings
+  in each order, and unchanged results before
+  testing general use. A failure on practice
+  and deployment together ends the test here.
+  No dev or locked test. Prefix `d28uu`.
+  2026-12-30 Pacific.
