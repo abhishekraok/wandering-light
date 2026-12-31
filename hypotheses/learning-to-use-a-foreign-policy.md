@@ -69,3 +69,53 @@ native training answers or additional tests.
   are outside the attempt limit. No timing,
   dev or locked test. Prefix `d28vp`,
   2026-12-30 Pacific.
+
+## Before matching the concentration of the advice
+
+The anonymous donor forecasts may be useful
+simply because they are more concentrated.
+Even permuted training targets changed
+the solver's work, whereas a direct feature
+control rarely changed a price. Compare
+which coordinates get activated while
+holding the full distribution of probabilities
+fixed within each request.
+
+* Return to the shuffled stack streams, at
+  10k and 100k. Use the same two policies and
+  online updates. Keep the original rule for
+  comparison. Use a uniform reference across
+  donor coordinates in the main comparison.
+  This removes any cost for assigning a
+  particular meaning to a different coordinate.
+  When all names are equally likely there is
+  no price change.
+* Keep the sorted donor probabilities for
+  every request in every matched control.
+  Assign them in rank order according to the
+  policy trained with shuffled targets, the
+  policy with permuted weight rows, and
+  independent Gaussian projections of the
+  same standardized input. Add a control
+  that draws fresh random rankings on every
+  request with no consistent mapping. Use
+  seed 804115. Compare to preserving the
+  learned ranks and replacing probabilities
+  with a uniform distribution on the top
+  eight features. Apply the same independent
+  prediction test as before.
+* At 10k expect the learned rankings with a
+  uniform reference to gain at least half
+  a point over fixed and the consistent
+  random projection, with positive block-paired
+  95% lower bounds, no more executions than
+  fixed, no loss on 4+, and gains over both
+  matched permutations. Require a positive
+  lower bound against all consistent controls
+  to attribute the difference to the policy's
+  training. For adoption also require no loss
+  overall or at 4+ at 100k and no more than
+  0.5 points more wrong than fixed at either
+  limit. Check each price, update, previous
+  answer and grade. No dev, timing or locked
+  test. Prefix `d28vq`, 2026-12-30 Pacific.
