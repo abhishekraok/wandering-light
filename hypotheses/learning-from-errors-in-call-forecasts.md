@@ -56,3 +56,108 @@ new tests, graded examples or intermediate fits.
   update, price, submission and baseline against
   frozen evidence. No dev or locked test.
   Prefix `d28vm`, 2026-12-30 Pacific.
+
+## Better prediction of submitted calls with no clear gain in solves
+
+![Corrections change future answers on excluded sources](../reports/learning-value-20261221/calibrating-from-submissions.png)
+
+**Keep the existing named solver.** At 175k
+the gain from the full correction was 0.29
+points [−0.36, 1.01]. Half the correction
+gained 0.34 [−0.24, 1.00] with 1.21% fewer
+executions. Using the training prior instead
+gained 0.44 [−0.23, 1.16] but spent 2.57%
+more executions. No rule met the bar for
+a timed comparison.
+
+| Update after each answer | Solve 10k | Solve 175k | 4+ at 175k | Wrong at 175k | Executions vs frozen at 175k |
+|---|---:|---:|---:|---:|---:|
+| Frozen | 73.16% | 77.20% | 64.61% | 18.27% | 100.00% |
+| Observed vs forecast | 73.26% | 77.50% | 64.61% | 17.78% | 101.29% |
+| Observed vs prior | 73.16% | 77.64% | 64.75% | 17.78% | 102.57% |
+| Half the log correction | 73.45% | 77.55% | 64.75% | 17.83% | 98.79% |
+| Mixture by predictive odds | 73.11% | 77.35% | 64.19% | 18.07% | 100.09% |
+
+* For each priced call in the full learner's
+  submissions compare the unrounded probability
+  under its corrected and original distributions
+  before seeing the answer. The geometric mean
+  rose 5.28% at 175k, but the learner helped
+  choose those calls. It returned the same
+  programs as frozen on 86.60% including joint
+  abstentions. Wrong answers fell 0.49 points
+  [−1.45, 0.30].
+* At 175k the first half of each stream gained
+  1.17 points [0.51, 1.83] and the second
+  changed by −0.58 [−1.56, 0.43].
+  The order was packed by source size. Early
+  and late requests can differ in how often
+  a generating program reappears. A first
+  step is to separate this from the effect
+  of ever longer histories.
+* All price updates, including subqueries,
+  were checked from the frozen submissions.
+  Replayed grades and matched the earlier
+  baseline at both limits. Intervals pair
+  whole streams. No whole-job charge, dev
+  or locked test. Registration `a4edb611`,
+  2026-12-30 Pacific.
+
+In `checkpoints/learning-value-20261221/`
+see `d28vm-frozen.json` and `d28vm-results.json`.
+Under `launch/` see `d28vmgrid.py` and
+`d28vmscore.py`.
+
+## Before shortening memory and separating repeats
+
+An update that learns useful context should
+work when nearby requests share computations.
+A general improvement to the learner should
+also transfer to the first request from
+another source. Prediction of calls is easy
+to mistake for either if the learner picked
+the calls it measures itself on.
+
+* Use the same blocked excluded training
+  streams at 175k. Compare the original
+  order and a uniform shuffle of each block
+  with seed 436318. This preserves the
+  population, charge and pairing, disrupting
+  local runs of a source. Treat the original
+  order as exploratory. Expose no source
+  identities during learning.
+* Compare the original full correction,
+  retaining half of all earlier counts per
+  request before adding the next evidence,
+  and remembering only the immediately
+  preceding request. Leave the unit of
+  smoothing intact. Include the half-strength
+  log correction with the same decay as
+  well as frozen prices. Each solver uses
+  its own submissions. Check full and frozen
+  against the earlier study. Repeat grading
+  and price verification after freezing.
+* Report solves, wrong answers and executions,
+  separating each source's first request
+  from later occurrences. For an independent
+  prediction check use only the frozen
+  solver's path as both the source of updates
+  and target of prediction. Compare the
+  geometric mean probability of its calls
+  before each submission. No grades enter
+  updates or predictive scores.
+* Predict that halving older counts every
+  step will gain at least 0.5 points over
+  keeping all evidence on the original
+  order and that its advantage will shrink
+  on shuffled requests. Require positive
+  block-paired 95% lower bounds over both
+  full memory and frozen prices on the
+  shuffle, no loss at 4+ or on first requests,
+  at most 0.5 points more wrong and no more
+  than 2% extra executions vs frozen to
+  advance a method as general. If gains
+  concentrate on repeat encounters, keep
+  that distinction in future work. No
+  timing, dev or locked test. Prefix
+  `d28vn`, 2026-12-30 Pacific.

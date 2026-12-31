@@ -3505,6 +3505,7 @@ for a historical replay.
 | [Cache integer identities](../hypotheses/traced-specializing-execution.md#caching-integer-identities-does-not-improve-the-compiler) | `d28vj-build.json`, `d28vj-results.json` | `d28vjcreate.py`, `d28vjcheck.cpp`, `d28vjgrid.py`, `d28vjscore.py` |
 | [Learn from calls in earlier answers](../hypotheses/learning-names-from-its-own-solutions.md#native-frequencies-improve-python-search-without-buying-more-tests) | `d28vk-frozen.json`, `d28vk-results.json` | `d28vkprepare.py`, `d28vkgrid.py`, `d28vkscore.py` |
 | [Learn names from ungraded answers](../hypotheses/learning-names-from-its-own-solutions.md#anonymous-stack-forecasts-can-learn-from-their-own-answers) | `d28vl-results.json` | `d28vlgrid.py`, `d28vlscore.py` |
+| [Update from forecast errors](../hypotheses/learning-from-errors-in-call-forecasts.md#better-prediction-of-submitted-calls-with-no-clear-gain-in-solves) | `d28vm-results.json` | `d28vmgrid.py`, `d28vmscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
