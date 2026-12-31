@@ -558,3 +558,113 @@ to other programs.
   ingredient only against its removal. No
   timing, tune, dev or locked test.
   Prefix `d28uv`, 2026-12-30 Pacific.
+
+## Concentrating tests on leaders improves identification
+
+![Checking the leaders saves work and identifies more programs](../reports/learning-value-20261221/checking-the-leaders.png)
+
+**Save work on the alternatives and spend it
+on confirmation.** Testing the leaders first
+and checking a unique match again when possible
+raised identification from 64.78% to 75.85%,
+a gain of 11.07 points [9.52, 12.69]. The
+strongest variant, requiring a second vote
+even if no further test was available,
+reached 79.39% while cutting application
+costs by 32.97% relative to the original rule.
+
+| Demand per cost unless marked | Identified | Covered | 4+ | Correct assignments at end | Work vs full |
+|---|---:|---:|---:|---:|---:|
+| First unique leader | 64.78% | 81.30% | 54.38% | 93.98% | 8.55% |
+| Test leaders first | 67.97% | 85.72% | 59.89% | 93.96% | 5.99% |
+| Confirm when possible | 68.60% | 77.51% | 54.65% | 96.92% | 8.68% |
+| Both, practice prior per cost | 70.85% | 82.34% | 63.23% | 97.17% | 6.17% |
+| Both | 75.85% | 85.72% | 66.76% | 96.96% | 6.03% |
+| Both, always require confirmation | 79.39% | 85.14% | 70.91% | 97.92% | 5.73% |
+| Full iterative learning | 95.88% | 98.53% | 91.15% | 84.77% | 100.00% |
+
+* Among independently solved practice programs
+  from excluded sources, **covered** requires
+  a guess for every operation, **identified**
+  requires all the guesses to be correct.
+  Assess both at time of use. Correctness at
+  the end weights the names assigned by then,
+  including names absent from the requests.
+  Work counts actual function applications
+  within tests. Each stream starts over.
+* With both changes, removing the narrower
+  test lost 7.26 points [6.12, 8.42], skipping
+  confirmation lost 7.89 [6.43, 9.41] and
+  ignoring the request lost 5.00 [3.58, 6.44].
+  Always requiring confirmation gained another
+  3.54 [2.43, 4.68] while reducing coverage
+  by 0.58 points. It identified 75.47% in the
+  first half and 83.48% in the second half.
+  Intervals pair whole streams after averaging
+  the observation draws.
+* Reproduced the original trajectories and
+  checked the votes against unrestricted
+  replacements in every distinct test context.
+  Calls in a clipped test were charged even
+  though the test contributed no evidence.
+  A leader can pass again just because its
+  rivals were never tried on the new test.
+  No new search or timing. Registration
+  `2e58a40a`, 2026-12-30 Pacific.
+
+See `checkpoints/learning-value-20261221/`
+for `d28uv-frozen.json`, `d28uv-results.json`,
+`d28uv-*-chosen.json`, `launch/d28uvgrid.py`,
+`launch/d28uvone.cpp` and `launch/d28uvscore.py`.
+
+## Before measuring the cost of a mistaken name in search
+
+* Take all the frozen assignments from the
+  [leader comparison](#concentrating-tests-on-leaders-improves-identification)
+  into the [same synthesis test](#learning-the-requested-functions-helps-search-early).
+  Use the public planner and unchanged 10k and
+  100k limits on every excluded request. As
+  before, all primitive functions remain
+  available even if their names are unknown.
+  Missing assignments can prevent a template
+  from being available. Include the full
+  learner, verified practice and fixed search.
+  Reuse identical archived controls and check
+  the programs with the independent grader.
+* Primary is mandatory confirmation vs first
+  unique leader at 100k. Expect a point with
+  a positive paired 95% lower bound by stream,
+  no loss at 4+, no more than 0.5 points more
+  wrong and no growth in attempts or executions.
+  Check both halves, 10k and comparison to the
+  full learner. Credit an ingredient separately
+  only if confirming when possible beats the
+  corresponding ablation with positive lower
+  bound. Check all frozen application bills.
+  No clock claim. No tune, dev or locked test.
+  Prefix `d28uw`, 2026-12-30 Pacific.
+
+## Before trying confirmation with Python
+
+* Repeat the same policies on the [typed Python
+  streams](#learning-on-demand-transfers-to-python-functions)
+  at both allowances. Include certainty from
+  types for free. A known answer with no choice
+  needs no confirmation. Check the unchanged
+  baseline exactly and repeat with both clean
+  and noisy lessons. Freeze before grading,
+  compare tests to independent execution with
+  the named Python functions, pair by stream
+  and recheck work.
+* Primary is always requiring confirmation on
+  noisy lessons at 64 applications per request.
+  Expect at least two points more programs fully
+  identified with a positive lower bound over
+  the original rule, positive gain on execution
+  and no loss on clean problems. Check whether
+  relaxing the rule on the last test beats
+  requiring confirmation and compare to testing
+  only the leaders with no confirmation. Include
+  the prior in place of demand. Separate timing
+  and synthesis from this test. No dev or
+  locked test. Prefix `d28ux`, 2026-12-30 Pacific.
