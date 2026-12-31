@@ -65,6 +65,22 @@ See the [cost comparison](../hypotheses/learning-from-unreliable-callers.md#repe
 [figure](../reports/learning-value-20261221/what-an-imperfect-program-can-teach.png)
 and [example](GUIDE.md#learn-functions-from-noisy-python-tests).
 
+**The solver can train before it understands
+the operations.** With the policy frozen,
+changing just the assignments [raised solves
+from 72.51% to 74.81%](../hypotheses/learning-a-plan-before-its-functions.md#better-functions-improve-a-frozen-search-policy).
+In a [fresh comparison including practice](../hypotheses/learning-a-plan-before-its-functions.md#the-frozen-policy-beats-longer-search-on-the-full-bill),
+the byte policy solved 75.03% vs 73.70% for
+fixed search and 75.06% for refitting. In a
+separate storage comparison, the [public
+planner](GUIDE.md#learn-a-planner-before-identifying-the-calls)
+with three-bit weights [used 67.44% of the
+compact archive](../hypotheses/learning-a-plan-before-its-functions.md#the-public-planner-reproduces-both-complete-and-partial-assignments)
+and reproduced the inputs to the search
+that solved 74.73%. All on excluded training
+sources. The storage figure includes the
+templates and evidence for assignments.
+
 ## Learning search from unordered call counts
 
 **Partial answers can make the next search much

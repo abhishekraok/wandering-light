@@ -507,3 +507,44 @@ revising any comparison.
   New Python serialization headers can
   change stored size. Report it separately.
   Prefix `d28ty`, 2026-12-30 Pacific.
+
+## The public planner reproduces both complete and partial assignments
+
+![Price matches per representation and solve rates from the reference](../reports/learning-value-20261221/public-planning-without-implementations.png)
+
+**The [public planner](../docs/GUIDE.md#learn-a-planner-before-identifying-the-calls)
+matched 100% of the executable functions
+and rounded prices at each precision.**
+The check covered all final assignments
+and training exclusions, first and shuffled
+guesses at full precision, and the smaller
+request-specific selection with templates.
+Priority scores matched to numerical precision
+and selected names agreed exactly.
+
+* Refit from masked paths and a desired
+  example per path. Templates and decoded
+  coefficients were identical. Verified
+  assignments in a separate process without
+  any teaching examples. Cached each version's
+  deterministic feature computation during
+  the check. The solver and grader did not
+  change. The figure repeats the previously
+  graded outcomes for these inputs.
+* With the public Python representation,
+  zlib-compressed three-bit policies including
+  the leads use 67.44% of the compact archive,
+  from 66.11% to 68.90%. Plain four bits use
+  77.73%. These differ slightly from the
+  earlier tuple encodings. No timing claim.
+* The example in the guide and focused tests
+  passed, including unassigned calls, aliases,
+  repeated calls within templates and packing
+  signed weights across byte boundaries.
+  Implementation and registration in
+  `a4d0640a`, 2026-12-30 Pacific.
+
+See `checkpoints/learning-value-20261221/`
+for `d28ty-policies.json`, `d28ty-results.json`,
+`d28tyfit.log` and `d28tycheck.log`. Under
+`launch/` see `d28tyfit.py` and `d28tycheck.py`.
