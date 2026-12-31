@@ -1426,3 +1426,100 @@ Before testing on dev account for practice,
 training, grading and the build, then compare
 to extra search at matched or greater cost.
 Prefix `d28wg`, 2026-12-30 Pacific.
+
+## A formula using one computed value passes the training screen
+
+![Early decisions on the excluded training sources](../reports/learning-value-20261221/which-early-formulas-to-trust.png)
+
+**Try the 1k list subquestion, then accept
+only a formula using one computed value.**
+This reached 77.50% from 77.20%, a gain
+of 0.29 points [+0.10, +0.54] with no lost
+solves. At 4+ the gain was 0.42 points
+[0.00, 0.98]. The learned predictor for
+backward answers helped over taking every
+formula, but fell short of this simpler rule.
+It did not pass the transfer criterion.
+
+| After asking the subquestion | Solved | 4+ | Wrong | Executions | CPU | Elapsed |
+|---|---:|---:|---:|---:|---:|---:|
+| Public, no subquestion until the end | 77.20% | 64.61% | 18.27% | — | — | — |
+| Use the stopping predictor | 77.40% | 64.75% | 18.07% | −7.18% | −2.70% | −3.69% |
+| One computed value | **77.50%** | **65.03%** | **17.97%** | −5.42% | −1.08% | −3.00% |
+| Require both checks | 77.50% | 65.03% | 17.97% | −4.86% | −0.81% | −2.89% |
+| Accept either check | 77.40% | 64.75% | 18.07% | −7.74% | −2.17% | −4.11% |
+| Cheaper than literal outputs | 77.16% | 64.19% | 18.31% | −11.47% | −6.70% | −7.81% |
+
+* The chosen rule stopped on an early list
+  answer on 1.17% of requests and on a
+  formula on 0.78%. It spent 0.21% of
+  baseline attempts on the list probe and
+  used 7.04% fewer attempts overall. Most
+  of the gain was available from the list
+  probe alone. The constraint on the formula
+  limits how many values the solver can
+  combine to interpolate shown answers.
+* The predictor alone gained 0.19 points
+  [−0.05, +0.48] over public and 0.24 over
+  taking every formula. It and the literal
+  control missed the screen. Their clock
+  readings are single runs. Others use
+  medians over rotated orders with warm
+  builds, summing fresh deployments and
+  grading across folds. Reproduced the
+  decisions, work and grades on every repeat.
+  Shared practice and training. Intervals
+  pair by source. These are repeatedly used
+  training exclusions. No dev or locked test.
+  Registered in `33ecdabb` and `a1e4af15`,
+  2026-12-30 Pacific.
+
+Under `checkpoints/learning-value-20261221/`,
+see `d28wf-frozen.json`, `d28wf-results.json`,
+`d28wg-results.json` and `launch/` scripts
+`d28wfentry.py`, `d28wfgrid.py`, `d28wfscore.py`
+and `d28wgtime.py`.
+
+## Before offering early completion in the public solver
+
+* Add an opt-in checkpoint after a missed
+  or declined early backward answer. Ask
+  the existing indexed solver with up to 1k
+  attempts from its reserve. Accept a shown
+  fit. Otherwise try the formula using one
+  completed expression. On a miss, resume
+  the saved search. Leave its final formula
+  unrestricted. Reduce any later list
+  budget by the actual attempts spent.
+  Never recurse through the checkpoint.
+* Test the callback, continuation, accounting
+  and error paths. At 175k on the same
+  excluded training sources require exact
+  programs, work and grades against the
+  private single-column run and unchanged
+  baseline behavior with the option off.
+  Measure a new search build and repeat
+  warm deployment, rotating order. Require
+  both median clocks within 2% of public
+  with the option off to continue.
+* If this passes, compare on reused dev at
+  175k against the same learner without
+  the option and against 200k without it.
+  The latter buys more search than the
+  estimated savings. Use the public loop
+  compiler in all three. Hold practice at
+  100k, fit the same policy and stopping
+  rule. Pay for practice, fitting, grading,
+  startup and search, also show the cost
+  with one shared search build charged per
+  job. Rotate order, compare medians. Check
+  ordinary answers against the previous run.
+  Expect a small positive gain with at most
+  0.1 points more wrong. Change the default
+  recommendation only with a positive lower
+  95% bound on the paired gain against 175k,
+  no loss at 4+, no higher median cost on
+  either clock and no fewer solves than the
+  more expensive control. No other limits
+  or locked test. Prefixes `d28wh`, `d28wi`,
+  2026-12-30 Pacific.
