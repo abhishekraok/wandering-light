@@ -311,6 +311,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Correcting just the frequency prior](../hypotheses/traced-sampling-deep-practice.md#the-conditional-update-accounts-for-most-of-the-divergence) made little difference.
 * [Learning a distance between requests](../hypotheses/learning-how-to-read-search-memory.md#better-predictions-fail-to-identify-the-best-search) lowered held operation loss by 0.60% at 25% retrieval. With a marginal prior and 50% retrieval the 175k tune solve rate reached 78.35% despite higher loss.
 * [Retrieving old programs without the conditional model](../hypotheses/learning-how-to-read-search-memory.md#retrieval-loses-on-excluded-program-sources) lost on excluded sources, from 77.20% to 76.18% at 175k. Keep the conditional model.
+* [Replacing the memory with decision trees](../hypotheses/learning-how-to-read-search-memory.md#a-more-expensive-summary-misses-the-average-target) gained an uncertain 0.69 points at 175k and lost 0.34 points at 10k. Dense leaves made the model larger.
 
 </details>
 

@@ -251,3 +251,56 @@ program that will never come up again.
   it credit. Charge for all learning and checking
   before any dev comparison. No locked test.
   Seed 0. Prefix `d28uj`, 2026-12-30 Pacific.
+
+## A more expensive summary misses the average target
+
+![Learning a tree of search experience](../reports/learning-value-20261221/advice-through-tree-splits.png)
+
+**Keep the linear predictor.** Removing the current
+program from the counts when scoring splits
+reached 78.01% at 175k, up 0.69 points
+[−1.81, +3.16], and lost 0.34 points at 10k.
+The change averaged +0.17 points. Even using
+all targets for each split and mixing with the
+conditional predictor gained just 0.34 points
+on average with unchanged 4+ solves.
+
+| Rule | Held loss change | 10k solve | 175k solve | 4+ | Wrong | Executions |
+|---|---:|---:|---:|---:|---:|---:|
+| Conditional | — | 73.20% | 77.32% | 69.03% | 17.87% | 100.00% |
+| Remove each program | +11.23% | 72.85% | 78.01% | 70.80% | 17.18% | 96.78% |
+| Include it | +11.55% | 72.51% | 76.98% | 67.26% | 17.87% | 98.87% |
+| Random | +18.80% | 69.42% | 75.60% | 65.49% | 19.24% | 106.20% |
+| Shuffle for splits | +27.80% | 70.79% | 74.57% | 61.95% | 19.59% | 115.87% |
+| Remove and mix | +0.67% | 72.85% | 76.98% | 68.14% | 18.56% | 100.01% |
+| Include and mix | +0.92% | 73.54% | 77.66% | 69.03% | 17.53% | 99.29% |
+| Single tree | +47.93% | 69.42% | 73.20% | 61.95% | 20.27% | 122.20% |
+
+* Held loss uses the corresponding excluded
+  practice sources. The remaining columns use
+  training tune. The last three use 175k. At
+  that limit the primary rule needed 6.62%
+  more attempts but 3.22% fewer actual calls.
+  Single deployment timings were 4.28% lower
+  CPU and 4.84% lower elapsed. Its additional
+  fit took 1.95 CPU seconds before independent
+  checks.
+* The forest stores no practice keys at query
+  time. Compressed prediction parameters with
+  dense leaf distributions still took 1,075.83%
+  of the conditional predictor's space. The
+  first tree alone took 28.68%. These sizes
+  omit the common vocabulary and stopping
+  model. Timed files included unused conditional
+  weights. Verified split scores and counts,
+  independent traversal, ordinary solver
+  decisions, stopping and regrading.
+  No further comparisons. Registration
+  `86134cb7`, 2026-12-30 Pacific.
+
+See `d28uj-learn.json`, `d28uj-frozen.json`,
+`d28uj-results.json` and `launch/d28ujlaunch.py`,
+`launch/d28ujfit.py`, `launch/d28ujgrid.py`,
+`launch/d28ujlayer.py`, `launch/d28ujentry.py`,
+`launch/d28ujcell.sh` and `launch/d28ujscore.py`
+under `checkpoints/learning-value-20261221/`.
