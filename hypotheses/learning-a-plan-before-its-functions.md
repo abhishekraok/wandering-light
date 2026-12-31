@@ -205,3 +205,136 @@ Under `launch/` see `d28ttplan.py`,
   These are training exclusions again. No
   dev or test. Prefix `d28tv`, 2026-12-30
   Pacific.
+
+## The frozen policy beats longer search on the full bill
+
+![CPU, elapsed time and solve rates including practice](../reports/learning-value-20261221/the-cost-of-a-frozen-policy.png)
+
+**Freeze the policy before assigning meanings
+and keep just its byte weights, templates
+and final assignments for deployment.**
+At 125k it solved **75.03%** on excluded
+training sources against 73.70% for fixed
+650k, up 1.33 points [0.20, 2.46]. On
+programs of at least four operations that was
+60.49% vs 58.01%, up 2.48 [0.43, 4.57].
+Wrong submissions fell from 20.12% to
+18.18%, down 1.93 points [0.87, 3.03].
+Median CPU fell 18.01% and elapsed 3.55%.
+
+* Pay for fresh ungraded practice at 100k,
+  masking, choosing the desired example,
+  identifying functions, training prices,
+  learning reusable expressions, running
+  search and grading. The frozen learner
+  fits a policy in parallel with identifying
+  the functions. Both learners use the same
+  practice and examples and pay in full.
+  All searches used compiled loops on warm
+  builds. Replaying extra limit choices,
+  audits and the cost of developing this
+  method are outside each standalone bill.
+* Refitting on the entire archive once the
+  guesses were in gave 75.06% at 125k. The
+  frozen policy differed by −0.03 points
+  [−0.28, 0.21] while using 0.64% less CPU
+  and 3.37% less elapsed time. The small
+  timing advantage includes overlap of
+  learning with identification. It does
+  not isolate the effect of compression.
+* The median budget admitted 125k for both.
+  At 150k elapsed time ran over by 0.62%
+  for the frozen learner and 1.83% for the
+  refit. Requiring both clocks to fit every
+  repeat still admitted 125k for the frozen
+  policy. The refit dropped to 100k and
+  74.70%. Its worst 125k overrun was only
+  0.56% elapsed. At a common 100k the frozen
+  learner reached 74.65%, up 0.96 points
+  [−0.18, 2.09] vs fixed 650k. The extra
+  search matters to the conclusion.
+* Chose limits from costs before inspecting
+  scores. Audited clocks, training exclusions,
+  ungraded lessons, guesses, prices and every
+  submission. Paired 95% intervals by source
+  after averaging observation draws. These
+  describe task variation at the measured
+  limits, excluding timing noise. Registered
+  in `e3015958`, 2026-12-30 Pacific. Dev and
+  test stayed out. Keep the verified learner
+  for the ordinary named-program setting.
+
+See `checkpoints/learning-value-20261221/`
+for `d28tv-bills.json`, `d28tv-results.json`,
+`d28tv.log` and `d28tvscore.log`. Under
+`launch/` see `d28tvpractice.py`,
+`d28tcteach.py`, `d28tvlearn.py`,
+`d28tvgrid.py`, `d28tventry.py`,
+`d28tvcell.sh` and `d28tvscore.py`.
+
+## Before comparing compact policies with compact demonstrations
+
+The archive compressed well. Can a small
+policy retain useful preferences with less
+storage than keeping the demonstrations?
+This matters for a learner that has to
+correct its earlier understanding of the
+calls, after losing access to its original
+experience.
+
+* Use the same frozen policies on anonymous
+  names, leads and final implementations as
+  in [the first experiment](#better-functions-improve-a-frozen-search-policy).
+  Force all inference to start from bytes
+  actually decoded. Quantize each action's
+  coefficients with its own symmetric scale,
+  keeping the remaining parameters and
+  templates unchanged. Pack signed values
+  into 8, 4 or 3 bits. Drop rows rounded to
+  zero. Repeat the 8-bit predictions as a
+  check. Test both 10k and 100k, the latter
+  primary.
+* Beside nearest rounding try compensating for
+  errors at 3 and 4 bits, inspired by
+  [GPTQ](https://arxiv.org/abs/2210.17323).
+  Work in the original feature order. At
+  every rounding step adjust the unrounded
+  coefficients to minimize the change of the
+  predicted logits on just the anonymous
+  training lessons, with a diagonal penalty of
+  1% of the mean positive diagonal of their
+  second moment. Use the same scales. No
+  gradients from the solver or final grades.
+* Check both archive encodings. First keep
+  the earlier serialized records. Also
+  encode signatures once per name, store
+  only the referenced indices and output
+  type in each step, and remove the repeated
+  field names and singleton lists. Recover
+  all original lessons and choices exactly.
+  Compress both policies and archives with
+  zlib level 9. Include cues for translating
+  templates and the stored leads. Include
+  the final choices with the archive too.
+  Compare also to retaining just the compact
+  lessons, without choices. Report state
+  after learning, excluding transient memory,
+  metadata for audits and the common engine.
+* Look for at least 20% saving vs the
+  compressed compact archive while losing at
+  most 0.25 points vs double precision, no
+  more than half a point at four or more
+  steps and at most 2% more attempts at 100k.
+  Check sign and size of effects at 10k.
+  Prefer fewer bits, then nearest rounding
+  if both pass at the same width. Attribute
+  a benefit to compensation only with a
+  positive lower paired 95% bound on solves
+  or a clear improvement in price agreement,
+  distinguishing these outcomes.
+* Freeze before grading. Use the same
+  observation draws, folds and orders, pair
+  by source and independently replay all
+  programs. No total time claim or dev
+  comparison. Prefix `d28tw`, 2026-12-30
+  Pacific.
