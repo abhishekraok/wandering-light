@@ -3337,6 +3337,7 @@ for a historical replay.
 | [Which functions to ask about](../hypotheses/learning-a-plan-before-its-functions.md#a-plan-can-tell-the-learner-which-names-to-ask-about) | `d28tx-questions.json`, `d28tx-answers.json`, `d28tx-results.json` | `d28txask.py`, `d28txanswer.py`, `d28txfix.py`, `d28txscore.py` |
 | [Pricing the parts of a function](../hypotheses/traced-pricing-dependencies.md#the-same-credit-loses-ground-when-every-operation-is-known) | `d28tz-frozen.json`, `d28tz-results.json` | `d28tzgrid.py`, `d28tzentry.py`, `d28tzscore.py` |
 | [Learning through branches](../hypotheses/learning-shared-functions-from-tests.md#one-implementation-can-teach-two-roles-in-a-loop) | `d28ua-sources.json`, `d28ua-frozen.json`, `d28ua-results.json` | `d28uateach.py`, `d28ualearn.py`, `d28uascore.py` |
+| [Learning which names to specialize](../hypotheses/learning-shared-functions-from-tests.md#a-small-penalty-for-specialization-works-when-some-functions-change) | `d28ub-frozen.json`, `d28ub-results.json` | `d28ubteach.py`, `d28ublearn.py`, `d28ubscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

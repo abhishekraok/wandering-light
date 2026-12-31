@@ -529,3 +529,130 @@ and procedure as [above](#one-implementation-can-teach-two-roles-in-a-loop).
   even if the mixture works. No time or
   stack solve claim. Prefix `d28ub`,
   2026-12-30 Pacific.
+
+## A small penalty for specialization works when some functions change
+
+![When to use separate implementations of one shared function](../reports/learning-value-20261221/when-to-specialize-a-shared-call.png)
+
+**Maximize passing tests minus the number
+of names with different implementations.**
+A change away from sharing needs to gain
+more than one test. At a 25% chance that
+a name changed in the decision role, this
+reached **94.95% on numbers and 94.47% on
+text** on unseen programs. It used 88.05%
+and 90.15% of the candidate calls of always
+separating, with no information about which
+names changed.
+
+| At the primary training density | Numbers | Text |
+|---|---:|---:|
+| Gain vs sharing, points | +9.92 [8.76, 11.11] | +11.01 [9.82, 12.23] |
+| Gain vs separating, points | +3.92 [2.71, 5.18] | +3.41 [2.31, 4.52] |
+| Gain vs random splits, points | +8.39 [7.43, 9.35] | +8.97 [8.00, 9.95] |
+| Gap to knowing where to split, points | −2.50 [−3.16, −1.87] | −2.25 [−2.89, −1.65] |
+| Correct stopping position | 95.65% | 95.64% |
+| Correct output on wider inputs | 94.54% | 94.23% |
+
+* The learner correctly located 69.14%
+  and 66.36% of actual changes. Precision
+  was 98.25% and 99.17%. Some different
+  implementations make the same parity
+  decisions. The random control allows
+  independent choices at as many locations
+  as the adaptive rule split, but can still
+  end up using the same function twice.
+  The stricter penalty of two reached
+  92.24% and 90.81%.
+* On unchanged programs the rule reached
+  99.29% and 99.11% vs 99.43% and 99.04%
+  for sharing. With a 50% chance of change
+  the adaptive choices reached 91.13% and
+  91.17% vs 90.20% and 90.66% for separate
+  choices. **When all names changed**, the
+  penalty lost 8.16 points [6.85, 9.49]
+  and 8.99 [7.50, 10.51] against separating.
+* At half the primary density and a 25%
+  chance of change, adaptive choices
+  reached 80.15% and 77.89%. At twice
+  the density, 99.77% and 99.52% left
+  little scope over separating at 99.13%
+  and 99.14%. Results depend on how much
+  evidence is available for each role.
+* Checked local proposals against exhaustive
+  pair comparisons and recomputed scores
+  from scratch on a separate replay of the
+  first world per domain. Verified nesting,
+  outputs, splits and parity with the earlier
+  unchanged programs at the original density.
+  The 95% intervals resample worlds. The
+  conditional tests and changes of meaning
+  are synthetic. There is no new solver
+  or clock comparison. Registered in
+  `63fa09e5`, 2026-12-30 Pacific.
+
+See `checkpoints/learning-value-20261221/`
+for `d28ub-sources.json`, `d28ub-frozen.json`,
+`d28ub-results.json`, `d28ub.log`,
+`d28ublearn.log` and `d28ubscore.log`.
+Under `launch/` see `d28ubteach.py`,
+`d28ublearn.py` and `d28ubscore.py`.
+
+## Before learning changes of meaning in actual search programs
+
+Does the same penalty transfer from Python
+conditionals to [anonymous stack programs](learning-from-unreliable-callers.md#repeated-corrections-can-replace-the-initial-search)?
+Model a language update by reassigning a
+subset of names in the second period. The
+underlying submitted programs, imperfect
+outcomes and desired examples come from
+actual search. The language change is
+simulated.
+
+* Use the same masked programs, examples
+  and training exclusions. Hold out a
+  random 25% of the training sources in
+  each complement as the later period.
+  Also try 10%. Use the same partition
+  across methods, nested by seed. Within
+  each argument signature, rotate the
+  labels of a randomly ordered 25% of
+  primitives. Round up and skip singleton
+  rotations. Repeat with 0% and 100%.
+  No learner has the permutation.
+* Test each possible change to a name at
+  all its occurrences within a program.
+  Use one charge per differing assignment
+  as in [the Python comparison](#a-small-penalty-for-specialization-works-when-some-functions-change).
+  A program uses just one language version.
+  Separately force sharing or independence.
+  Also give an independent fit the earlier
+  choices as a starting point, keeping
+  them when no better evidence arrives.
+  Compare with knowing which names moved
+  and with a random subset of the same size
+  as the adaptive splits. Same limit of
+  eight passes per fit, charge both stages
+  when warm starting.
+* Primary is recovery of **every** call
+  in a program from an excluded source,
+  using the later language, 25% allocation
+  and 25% rotation. Keep unobserved names
+  wrong if absent from both periods. For
+  the independent fit initialize unseen
+  later names with the first legal choice
+  when the signature was observed earlier.
+  Check the unchanged and changed subsets,
+  individual calls, earlier period and
+  total work. Verify the no-change shared
+  case against the earlier fits. Average
+  across draws before pairing by source.
+* Seek at least a point and positive lower
+  95% bounds over sharing, separate fits
+  and random split locations. Require a
+  positive point change against the warm
+  start and no more than 10% more calls,
+  and at most a point lost under no change
+  vs sharing, to try a synthesis transfer.
+  No tuning on dev or test. Prefix
+  `d28uc`, 2026-12-30 Pacific.
