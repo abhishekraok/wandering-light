@@ -1015,3 +1015,90 @@ This is the rule called strict above.
   and task splits fixed. No new grading,
   timing, dev or locked test.
   Prefix `d28ve`, 2026-12-30 Pacific.
+
+## Public confirmation matches both languages
+
+**Use [`DemandLearner`](../docs/GUIDE.md#learn-the-functions-a-request-is-likely-to-use)
+with `confirm=True` for the masked stack
+study.** Keep the default for the Python
+study. The public implementations matched
+100% of the recorded decisions for each
+language. This reproduces both rules,
+including the one that performed worse in
+each setting.
+
+* Repeated every request in order. Compared
+  each test, target, interruption, assigned
+  implementation and charge. Counted actual
+  calls above the VM cache, checked balances
+  and matched the public planner's priorities
+  to the original stack forecasts. On Python
+  repeated both budgets and both teachers.
+* This verifies the learner apart from
+  search. A test can still be misleading
+  and a commitment is permanent. The option
+  has no effect on ordinary named search.
+
+Code, examples and registration in `c1b95ea8`,
+2026-12-30 Pacific. See
+`checkpoints/learning-value-20261221/`,
+`d28ve-results.json`, `d28ve-python.json`,
+`launch/d28vegrid.py`, `launch/d28vepy.py`
+and `launch/d28vetrace.py`.
+
+## Before asking for joint evidence
+
+The strict rule spent 66.05% of its
+allowance. It used everything for the
+first half of each full stream. By the
+end it had no eligible test on any full
+stream. A caller with several uncertain
+names can still disambiguate them. For
+example, each of two tests could leave a
+tie between two functions. Running their
+composition in a third test costs at most
+four combinations. One passing combination
+could settle both ties.
+
+* Use the same stack streams, 2k allowance
+  per request, frozen policy, single-name
+  checks and voting as the
+  [tentative answer study](#using-tentative-guesses-helps-a-little-on-both-machines).
+  Expose every unique leading guess at
+  answer time. A name becomes permanent when
+  it is the unique leader with two or more
+  votes. Keep the solo rule of reopening
+  the menu if the leaders fail.
+* For a test with multiple open names,
+  try combinations of current leaders.
+  A name without votes uses its full menu.
+  Skip products larger than 1,024 until
+  options narrow. Count every distinct call
+  inside the test once, including work on
+  an interrupted test. For each open name
+  give one vote per candidate supported by
+  any passing combination. Each test can
+  contribute only once and only if complete.
+  No reopening on a failed joint test.
+* Add tests in descending order of summed
+  demand on open names divided by test
+  length times product size. Break ties as
+  before. Compare to waiting until the solo
+  tests have run out, to requiring all but
+  one open name in a joint test to have a
+  unique lead, and to the old readout.
+  Compare to permanent assignments alone.
+  Check the votes and costs independently
+  and reproduce the earlier streams.
+* Expect early joint tests to improve
+  identification by one point over the
+  tentative readout with a positive
+  stream-paired 95% lower bound and no
+  loss on 4+. Require the same for the
+  late rule to favor using only the idle
+  budget. Look at both halves separately.
+  To continue to synthesis require at most
+  10% of full learning calls and a passing
+  rule. Charge application counts only.
+  No timing, dev or test. Prefix `d28vf`,
+  2026-12-30 Pacific.
