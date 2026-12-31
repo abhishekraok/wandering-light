@@ -306,6 +306,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Updating prices with early exits](../hypotheses/traced-learning-while-practising.md#cheaper-practice-lost-too-much-at-the-shorter-limit) saved 19.98% CPU and 12.29% elapsed against early exits alone and lost 0.80 points at 100k. Both solved 75.60% at 250k on tune.
 * [Pricing the whole attempt](../hypotheses/traced-pricing-whole-attempts.md#charging-for-the-rest-of-the-solution-recovers-long-answers) tied the square-root rule on tune at 74.91%.
 * [Bounding work inside a call](../hypotheses/traced-pricing-execution.md#scaling-a-call-limit-by-the-request-misses-expensive-solutions) saved 12.92% CPU on tune at the cost of 2.41 solve points. Keep the ordinary allowance.
+* [Limiting intermediate sizes](../hypotheses/traced-learning-the-size-of-a-computation.md#limiting-intermediates-removes-useful-programs) saved 15.83% of VM calls at 175k but lowered training tune from 77.32% to 74.23%.
 * [Randomly continuing practice](../hypotheses/traced-sampling-deep-practice.md#inverse-weighting-helps-on-late-problems-and-hurts-the-full-policy) retained 95.43% of verified lessons. Doubling late examples helped on late labels and hurt overall.
 * [Correcting just the frequency prior](../hypotheses/traced-sampling-deep-practice.md#the-conditional-update-accounts-for-most-of-the-divergence) made little difference.
 

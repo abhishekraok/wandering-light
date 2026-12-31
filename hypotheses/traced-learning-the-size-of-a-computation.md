@@ -58,3 +58,51 @@ between the inputs and the output of a solved problem.
   prefix `d28ug` under
   `checkpoints/learning-value-20261221/`.
   2026-12-30 Pacific.
+
+## Limiting intermediates removes useful programs
+
+![Cost and solves when reuse is limited by output size](../reports/learning-value-20261221/the-size-of-an-intermediate-result.png)
+
+**Keep large intermediates.** At 175k the
+95th percentile saved 15.83% of VM calls but
+lost 3.09 points of solves [−5.80, −0.68]
+on training tune. Wrong answers went up by
+4.12 points. The lighter 99th percentile
+changed 4.12% of submissions and missed
+both screens.
+
+| Limit | 10k solved | 175k solved | 4+ | Wrong | Attempts | Search CPU |
+|---|---:|---:|---:|---:|---:|---:|
+| Original | 73.20% | 77.32% | 69.03% | 17.87% | 100.00% | 100.00% |
+| 99th percentile | 72.51% | 76.98% | 68.14% | 18.90% | 105.67% | 95.13% |
+| 95th percentile | 71.13% | 74.23% | 65.49% | 21.99% | 112.37% | 90.65% |
+| 90th or no growth | 70.45% | 73.20% | 64.60% | 22.68% | 115.94% | 86.04% |
+| Absolute 95th | 71.13% | 75.26% | 66.37% | 19.93% | 117.04% | 87.96% |
+| Lists only, 95th | 71.82% | 75.95% | 66.37% | 18.90% | 108.29% | 98.06% |
+| Numbers only, 95th | 72.51% | 75.60% | 68.14% | 20.62% | 106.97% | 98.27% |
+
+* The last four columns use 175k. Attempts
+  and CPU are relative to the original.
+  The main rule allowed no growth for lists
+  and a factor of 1.5 for numbers. The two
+  limits together covered 92.28% of verified
+  practice programs. Even no growth covered
+  90.33%. The 99th percentiles were 2.8 and
+  about 7.06 respectively.
+* The main rule saved just 1.54% of full
+  deployment CPU and 1.10% elapsed. Single
+  timings exclude practice and the 4.38 CPU
+  seconds spent replaying and checking paths.
+  Disabled filtering and both equivalent
+  limits agreed on all decisions and work.
+  Independent regrading agreed throughout.
+  No repeat or dev. Registration `b835d11b`,
+  2026-12-30 Pacific.
+
+In `checkpoints/learning-value-20261221/` see
+`d28ug-learn.json`, `d28ug-frozen.json`,
+`d28ug-results.json`, `audit-d28ug10000.json`
+and `audit-d28ug175000.json`. Under `launch/`
+see `d28uglearn.py`, `d28uggrid.py`,
+`d28ugcreate.py`, `d28ugcpp.hpp`, `d28ugentry.py`,
+`d28ugcell.sh` and `d28ugscore.py`.
