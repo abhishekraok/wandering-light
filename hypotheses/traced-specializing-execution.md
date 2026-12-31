@@ -929,3 +929,46 @@ and `d28uuscore.log`. Under `launch/`, see
 `d28uucreate.py`, `d28uubuild.py`,
 `d28uucheck.cpp`, `d28uuentry.py`, `d28uucell.sh`,
 `d28uugrid.py` and `d28uuscore.py`.
+
+## Before caching scalar identities inside the compiler
+
+**Try a cheaper representation for repeated
+results.** A compiled expression still looks
+up the identity of every integer it creates.
+An arithmetic loop can produce the same value
+as a completely different operation. Test a
+small front table that remembers the last
+integer seen in each slot, learns without a
+profile and discards everything at the next
+request. Unlike [reuse across requests](traced-selective-reuse.md#executing-fewer-instructions-costs-more-cpu-2026-12-25-pacific)
+this caches neither computations nor programs.
+
+* Combine it with the [caller compiler](#compiling-callers-narrowly-misses-on-elapsed-time).
+  Index by the low nine bits. Compare
+  the stored integer before using its ID.
+  On a miss consult the ordinary index and
+  remember the result. Compare a table of
+  the same size covering just the signed
+  nine-bit interval, callers without a front
+  table and the public loop compiler.
+* Before timing, stress the tables on
+  collisions, repetitions and signed limits.
+  Require identical identities, arena size,
+  answer and fuel charges on ordinary and
+  invented definitions. Use the same public
+  practice, fit, 175k training tune deployment,
+  regrading and rotating warm timings as the
+  caller study. Separate a one-time search
+  build. Verify every decision, fit and grade.
+* Expect at least 2% median whole-job CPU
+  and elapsed savings for remembering recent
+  values over callers alone. Require the same
+  over the fixed interval to favor adaptation.
+  Test further only with an incremental gain
+  on both clocks, at least 5% median savings
+  over the public compiler and improvement
+  in each order over public. If the fixed
+  interval also qualifies, keep it unless
+  adaptation earns the difference. No dev
+  or locked test. Prefix `d28vj`, 2026-12-30
+  Pacific.
