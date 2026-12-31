@@ -287,3 +287,56 @@ In `checkpoints/learning-value-20261221/` see
 `d28vq-donors.npz`, `d28vq-frozen.json`
 and `d28vq-results.json`. Under `launch/`
 see `d28vqdeploy.py` and `d28vqscore.py`.
+
+## Counting local Python calls beats advice from the stack
+
+![The reverse transfer and matched rankings](../reports/learning-value-20261221/stack-advice-for-python-search.png)
+
+**Start with local counts on Python.** They
+gained 2.29 points [1.59, 3.07] over equal
+prices, including 2.74 [1.59, 3.89] at 4+.
+Stack advice improved on equal prices by 1.38
+[0.70, 2.02] with 1.46 points less of the
+budget spent. It lost 0.90 points [0.11, 1.70]
+to local counts. Combining the two changed
+solves by −0.05 [−0.54, 0.42] over counting.
+
+| Update | Solves | 4+ | Application budget used | Prediction lift |
+|---|---:|---:|---:|---:|
+| Equal costs | 33.56% | 1.58% | 73.11% | 0.00% |
+| Count local calls | 35.85% | 4.32% | 71.22% | 8.37% |
+| Transfer from stack | 34.95% | 3.65% | 71.65% | 16.53% |
+| Shuffled stack targets | 33.94% | 1.83% | 72.79% | 2.85% |
+| Permuted weight rows | 34.26% | 2.57% | 72.32% | 6.50% |
+| Counts and advice | 35.80% | 3.99% | 71.03% | 22.07% |
+| Uniform reference | 35.96% | 4.49% | 70.94% | 22.60% |
+| Same probabilities, shuffled target ranks | 36.28% | 4.65% | 70.93% | 11.57% |
+| Same probabilities, permuted weight ranks | 36.17% | 4.98% | 70.98% | 14.61% |
+
+* The last two controls only scramble the
+  ordering. Learned ranks changed solves
+  by −0.32 points [−0.74, 0.11] and −0.21
+  [−0.70, 0.26] against these controls.
+  The strongest scrambled control beat
+  counts by 0.43 [0.11, 0.75]. It still
+  benefits from the original probabilities.
+* Prediction lift measures the geometric
+  mean probability of the equal-price
+  solver's chosen calls given its own earlier
+  choices. The ranking of these gains differs
+  from the ranking by solves. Actions the
+  search can already reach cheaply can tell
+  us little about how to reach a harder goal.
+* Fixed outcomes, work, donor fit, updates
+  and programs replayed. Every request had
+  a fresh 256-application allowance, counting
+  failed calls. The intervals pair whole
+  streams of distinct roots. Training and
+  updates are outside the application cap.
+  No timing, dev or locked test. Registration
+  `49dcd13b`, 2026-12-30 Pacific.
+
+In `checkpoints/learning-value-20261221/` see
+`d28vr-donor.npz`, `d28vr-frozen.json`
+and `d28vr-results.json`. Under `launch/`
+see `d28vrgrid.py` and `d28vrscore.py`.

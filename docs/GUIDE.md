@@ -3510,6 +3510,7 @@ for a historical replay.
 | [Transfer a change in forecast](../hypotheses/learning-names-from-its-own-solutions.md#keep-the-local-solver-and-transfer-a-change-in-forecast) | `d28vo-results.json` | `d28vogrid.py`, `d28voaudit.py` |
 | [Learn from a Python policy on stack](../hypotheses/learning-to-use-a-foreign-policy.md#advice-from-python-helps-short-stack-searches) | `d28vp-results.json` | `d28vpgrid.py`, `d28vpscore.py` |
 | [Match forecast concentration](../hypotheses/learning-to-use-a-foreign-policy.md#consistent-random-rankings-compete-with-learned-rankings) | `d28vq-results.json` | `d28vqdeploy.py`, `d28vqscore.py` |
+| [Reverse the transfer](../hypotheses/learning-to-use-a-foreign-policy.md#counting-local-python-calls-beats-advice-from-the-stack) | `d28vr-results.json` | `d28vrgrid.py`, `d28vrscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
