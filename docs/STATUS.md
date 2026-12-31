@@ -440,6 +440,7 @@ dev for a frozen comparison. The locked test remains closed.
 * [Reinvesting after imperfect practice](../hypotheses/learning-from-unreliable-callers.md#repeated-corrections-beat-longer-search-after-reinvesting-the-savings) With 150k deployment the one-pair learner reached 75.34% vs 73.70% with 650k fixed search at 14.51% less CPU and 1.59% less elapsed.
 * [Learn functions from noisy Python tests](GUIDE.md#learn-functions-from-noisy-python-tests) by changing one choice at a time. The learner tracks branches used only during a trial too.
 * [Recover Python functions through pass or fail](../hypotheses/learning-shared-functions-from-tests.md#opaque-python-tests-can-teach-the-functions-inside-them) With 53.78% of multi-call programs wrong on their new example, repeated changes raised identification from 45.28% to 73.38% on other inputs.
+* [Check only changes suggested by failures](../hypotheses/learning-shared-functions-from-tests.md#passing-tests-can-veto-changes-without-considering-all-proposals) Saved 41.93% of applications on clean multi-call lessons, 16.15% on noisy ones, with identical decisions.
 
 </details>
 

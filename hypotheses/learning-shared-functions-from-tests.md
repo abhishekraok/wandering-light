@@ -212,3 +212,82 @@ successes to check only promising candidates.
   deciding on a public change. No new truth
   or tuning data. Prefix `d28te`,
   2026-12-30 Pacific.
+
+## Passing tests can veto changes without considering all proposals
+
+![Savings from sparse checking of successful executions](../reports/learning-value-20261221/when-success-can-veto-a-change.png)
+
+**The shortcut saved 41.93% of applications
+on clean typed multi-call lessons, but only
+16.15% on the unreliable ones.** That misses
+the noisy target of 25%. It preserved every
+assignment and stopping point. There is no
+change in recovery and no speed claim.
+
+* Ignoring replacements that solve no failure
+  saved 41.76% on full vectors but only 7.61%
+  on unreliable lessons. Stop checking once
+  too many successes would be lost and the
+  respective savings rise to 41.93% and
+  16.15%. Single-position clean lessons saved
+  38.45% with both rules.
+* The method skipped at least one alternative
+  on 94.84% and 85.68% of visits to passing
+  tests on clean full vectors and different
+  examples. With unreliable evidence the
+  failures themselves cost much of the work.
+  Without type hints the two rules saved 50.72% and
+  20.77% vs the corresponding full checks.
+  The shuffled order on the first draw also
+  saved work without changing the answers.
+* Checked the output of every pass against
+  the existing procedure on conditional Python
+  tests. Repeated on the discovery streams
+  and compared the final assignments, convergence
+  and number of updates. Measured applications
+  including refusals. Keep the public code
+  while checking simpler alternatives.
+  Registration `2f2bff84`, 2026-12-30 Pacific.
+
+See `checkpoints/learning-value-20261221/` for
+`d28te-results.json`, `d28te-frozen.json`,
+`d28te.log`, `d28tescore.log` and under
+`launch/` see `d28tecore.py`, `d28telearn.py`
+and `d28tescore.py`.
+
+## Before sharing candidate results across tests and passes
+
+The expensive part of noisy inference may be
+the repeated tests of the same call with the
+same arguments. A new assignment can reopen
+a test without changing every call in it.
+Many lessons can share those calls as well.
+
+* Time separate fresh Python learners on the
+  multi-call lessons with known signatures.
+  Include the original public code, the method
+  that stops checking when losses rule out
+  improvement, and each with a single bounded
+  cache for the fit. Cache by function and
+  arguments, including refusals. Allow 8192
+  entries and evict the least recently used.
+  No clearing between passes, no sharing
+  between fits. Do not cache the tests.
+* Use both the full clean and unreliable
+  panels, original order, seeds and roots.
+  Rotate policies within draw and fold.
+  Charge process launch, reading, inference
+  and writing choices. Count actual executions.
+  Compare every final result and number of
+  passes against the original and check all
+  work counts of the uncached controls.
+  Measure both clocks for each panel by
+  summing across each draw and then overall.
+* Look for at least 25% reductions in both
+  CPU and elapsed, plus 25% fewer applications
+  on both panels. Prefer simple sharing if
+  a combination saves less than another 10%
+  of both clocks on either panel. Keep the
+  public learner unchanged if the work units
+  and times disagree. Discovery streams only,
+  prefix `d28tf`, 2026-12-30 Pacific.
