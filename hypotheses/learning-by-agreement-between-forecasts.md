@@ -209,3 +209,130 @@ most of what we need?
   If a simple rule passes, price the updates
   and repeat with a fresh order. No stack
   dev or test. Prefix `d28wn`, 2026-12-30 Pacific.
+
+## Similar Python forecasts improve stack search
+
+![Comparing agreement to translation and counting](../reports/learning-value-20261221/agreement-between-foreign-forecasts.png)
+
+**On stack the solver learned from a policy
+whose function names it could ignore.** At
+100k the mean similarity relative to the
+Python prior raised solves by 1.02 points
+[0.34, 1.76] with 4.07% fewer executions.
+At 4+ the gain was 0.63 [−0.45, 1.81].
+Wrong answers rose 0.05 points [−0.47,
+0.54]. At 10k the gain was only 0.73
+[0.03, 1.50]. Wrong answers rose 0.54
+points [0.11, 1.05]. This misses the short
+search criteria. Measure the bill at 100k
+before making an efficiency claim.
+
+| Stack search | 10k | 100k | 4+ at 100k | Wrong at 100k | Executions at 100k |
+|---|---:|---:|---:|---:|---:|
+| Fixed | 60.20% | 69.80% | 51.83% | 18.36% | — |
+| Translate with uniform reference | 60.45% | 70.60% | 51.33% | 18.66% | −7.35% |
+| Mean using prior | **60.94%** | **70.82%** | **52.46%** | 18.41% | −4.07% |
+| Mean using uniform reference | 60.81% | 70.65% | 51.54% | 18.63% | −7.41% |
+| Uniform, shuffled targets | 59.86% | 69.63% | 51.83% | 18.31% | −10.51% |
+| Uniform, permuted axes | 59.91% | 69.63% | 51.05% | 18.27% | −10.90% |
+| Native probability times one plus local count | 57.92% | 67.27% | 47.47% | 18.17% | −14.25% |
+
+* At 10k with uniform reference, learned
+  ranks gained 0.95 points [0.20, 1.68]
+  over shuffling targets and 0.90 [0.10,
+  1.78] over permuting axes. At 100k these
+  gains were 1.02 [−0.14, 2.24] and 1.02
+  [0.15, 1.85]. The advantage of using the
+  prior over translation is uncertain at
+  both limits. Geometric prediction lift on
+  fixed paths at 100k was 21.60% with the
+  prior and 38.33% with translation.
+* Checked every price against explicit sums,
+  including splitting coordinates and reversing
+  stored observations. The original comparison
+  updated translation probabilities within a
+  solution. Independent replay caught the
+  discrepancy. Restored simultaneous updates
+  and reran. All other methods reproduced
+  every decision and the repaired translation
+  matched the earlier study. Regraded after
+  freezing. Averages over donors before
+  pairing by stream. No dev, test or timing.
+  Registered in `4bbd38d4`, 2026-12-30 Pacific.
+
+Under `checkpoints/learning-value-20261221/`
+see `d28wlscore.log` for the failed check,
+`d28wlr-frozen.json`, `d28wlr-results.json`,
+`launch/d28wlrgrid.py` and `launch/d28wlrscore.py`.
+
+## Remembering only past use nearly matches counting on Python
+
+**The first use matters but does not explain
+the full gain from the scrambled forecast.**
+The bounded discount reached 35.85% solved,
+a tie with counting [−0.42, +0.37 points].
+It spent 71.47% of the application allowance
+versus 71.22%, and lost 0.53 points [0.21,
+0.90] to the earlier scrambled forecast.
+The difference from shuffling the actions
+was 0.85 [0.00, 1.80]. Solves went from
+35.60% to 36.10% between the early and
+late portions of the streams, compared to
+35.71% to 36.00% for counts.
+
+| Method | Solved | 4+ | Budget used |
+|---|---:|---:|---:|
+| Equal prices | 33.56% | 1.58% | 73.11% |
+| Count | 35.85% | 4.32% | 71.22% |
+| Mean with c = 2 | 35.64% | 4.07% | 71.77% |
+| Mean with c = 4 | 35.85% | 4.32% | 71.47% |
+| Mean with c = 8 | 35.59% | 4.15% | 71.29% |
+| Sum with c = 2 | 35.85% | 4.24% | 71.10% |
+| Sum with c = 4 | 35.96% | 4.65% | 71.31% |
+| Sum with c = 8 | 35.69% | 5.07% | 71.58% |
+| One bit per action | 35.69% | 4.32% | 71.60% |
+| Shuffled assignment | 35.00% | 2.91% | 72.18% |
+
+One bit per action gained 2.13 points
+[1.39, 2.88] on equal prices. No rule passed.
+Recomputed ranks, prices and calls from
+histories and verified returned programs.
+The earlier scrambled result is reused only
+for solves and work. Registration `c9f3005d`,
+2026-12-30 Pacific. See `d28wn-frozen.json`,
+`d28wn-results.json`, `launch/d28wngrid.py`
+and `launch/d28wnscore.py` in the same directory.
+
+## Before paying for forecast agreement
+
+* At 100k on the same shuffled stack streams,
+  compare fixed search to mean agreement using
+  the Python prior. Reproduce the programs,
+  decisions, work and grades with separate
+  fresh processes. Include startup, features,
+  online updates, input loading, search,
+  grading and output. Use warm native builds
+  and rotate the order of fixed and both
+  donors. Average donor costs within each
+  rotation before taking medians.
+* Distinguish receiving a trained policy,
+  fitting from a previous log, and also
+  charging for the Python search that
+  produced that log. Time the fit anew,
+  checking exact agreement. Add the archived
+  source-search cost separately. It is a
+  historical comparison on the same machine.
+* Predict a gain at 100k if a forecast is
+  available and a loss if acquiring the log.
+  Compare both CPU and elapsed to fixed 100k,
+  then 125k, 175k, 250k, doubling thereafter,
+  stopping at the first limit covering both
+  clocks for each bill. Freeze these margins
+  before grading the alternative limits.
+  To recommend an option require a positive
+  lower 95% bound over the covering fixed
+  solver with no loss on 4+ and no more than
+  0.5 points more wrong. Compare times by
+  rotation and flag narrow differences.
+  No dev or test. Prefix `d28wo`,
+  2026-12-30 Pacific.
