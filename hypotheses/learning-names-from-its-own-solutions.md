@@ -174,3 +174,67 @@ is a frozen forecast with hidden action names.
   Reconstruct the updates and prices, grade
   all programs independently. No dev, test
   or timing. Prefix `d28vl`, 2026-12-30 Pacific.
+
+## Anonymous stack forecasts can learn from their own answers
+
+![A dictionary improves over counts but still trails fixed prices](../reports/learning-value-20261221/names-from-live-stack-programs.png)
+
+**The forecast matters more here than in Python.**
+At 10k, using both the forecast and dictionary
+gained 1.67 points [1.04, 2.30] over counting
+within signatures and 0.89 [0.50, 1.30] over
+using the prior. But at 100k fixed prices
+still beat this strongest update by 1.77
+points [0.30, 3.28] with fewer wrong answers.
+
+| Available signal | Solve 10k | Solve 100k | 4+ at 100k | Wrong at 100k | Executions vs fixed at 100k | Name accuracy at 100k |
+|---|---:|---:|---:|---:|---:|---:|
+| Anonymous | 54.23% | 63.63% | 42.88% | 20.86% | 121.79% | 3.47% |
+| Native counts alone | 57.28% | 67.02% | 49.44% | 20.85% | 114.49% | — |
+| Within-signature counts | 58.22% | 66.91% | 48.31% | 20.93% | 105.83% | 4.38% |
+| Prior and dictionary | 59.00% | 67.15% | 49.02% | 21.19% | 105.94% | 4.34% |
+| Forecast alone for credit | 59.65% | 67.93% | 50.28% | 20.98% | 101.34% | 11.80% |
+| Forecast and dictionary | 59.90% | 68.03% | 50.61% | 21.07% | 100.76% | 16.28% |
+| Fixed | 60.20% | 69.80% | 51.83% | 18.36% | 100.00% | — |
+| [Paid tests and ties](learning-to-use-uncertain-functions.md#even-a-tied-vote-improves-stack-synthesis) | 67.14% | 73.34% | 58.52% | 19.03% | 76.46% | — |
+| Full tests | 69.05% | 74.78% | 60.07% | 18.05% | 70.42% | — |
+| Named policy | 70.87% | 75.74% | 61.52% | 17.29% | 69.98% | — |
+
+* At 10k the simple within-signature update
+  gained 3.99 points [2.85, 5.14] over frozen
+  and 6.37 [4.04, 8.76] at 4+ with 9.30% fewer
+  executions. It failed the comparison with
+  native counts alone, +0.94 [−0.11, 2.01],
+  and lost to fixed by 1.98 points.
+* At 100k, using the forecast and dictionary
+  gained 4.40 points [3.10, 5.78] over frozen
+  with 17.27% fewer executions and 25.15%
+  fewer attempts. The gain was 1.12 points
+  [0.59, 1.64] over counting within signatures,
+  0.88 [0.63, 1.15] over the prior and 0.10
+  [−0.13, 0.35] over forecast credit alone.
+  Use the forecast. Feedback through the
+  dictionary itself looks less valuable.
+* Accuracy on ambiguous names gives shared
+  credit for ties. Mean probability on the
+  correct name improved from 3.47% to 9.34%.
+  Both weight names then completed streams
+  equally. The learner can only reinforce
+  functions it already found useful.
+* All prices, updates, fixed outputs and
+  grades replayed. Intervals pair whole
+  blocks with sources kept together and
+  renamings averaged first. Tests and
+  preparation are outside the execution
+  column. The paid, full and named rows
+  are earlier comparisons with access to
+  additional information, including executable
+  learned templates. This study covers excluded
+  training sources. No dev, locked test or
+  timing. Registration `2c867f22`, 2026-12-30
+  Pacific.
+
+In `checkpoints/learning-value-20261221/`
+see `d28vl-frozen.json`, `d28vl-merged-frozen.json`
+and `d28vl-results.json`. Under `launch/`
+see `d28vlgrid.py` and `d28vlscore.py`.
