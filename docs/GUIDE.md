@@ -3440,6 +3440,7 @@ for a historical replay.
 | [Share credit among descriptions](../hypotheses/learning-from-several-descriptions-of-one-program.md#summing-descriptions-improves-prediction-more-than-search) | `d28up-learn.json`, `d28up-results.json` | `d28upcore.py`, `d28upgrid.py`, `d28updeploy.py`, `d28upscore.py` |
 | [Learn names from callers on demand](../hypotheses/learning-what-to-ask-once.md#demand-per-cost-learns-useful-names-early) | `d28uq-results.json`, `d28uq-frozen.json` | `d28uqone.cpp`, `d28uqgrid.py`, `d28uqscore.py` |
 | [Testing ordinary Python functions](../hypotheses/learning-what-to-ask-once.md#learning-on-demand-transfers-to-python-functions) | `d28us-frozen.json`, `d28us-results.json` | `d28usteach.py`, `d28usactive.py`, `d28uslearn.py`, `d28usscore.py` |
+| [Solving with functions learned on demand](../hypotheses/learning-what-to-ask-once.md#learning-the-requested-functions-helps-search-early) | `d28ur-results.json`, `d28ut-results.json` | `d28urmore.py`, `d28urasks.py`, `d28urgrid.py`, `d28urscore.py`, `d28utrun.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before

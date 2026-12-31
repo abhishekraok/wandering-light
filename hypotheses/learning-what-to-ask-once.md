@@ -424,3 +424,88 @@ singletons at initialization.
   small examples with repeated calls, refusals
   and wrong guesses. No new performance claim.
   Prefix `d28ut`, 2026-12-30 Pacific.
+
+## Learning the requested functions helps search early
+
+![Live searches with a common allowance for identification](../reports/learning-value-20261221/how-learning-functions-helps-search.png)
+
+**The forecast helped, but the primary gain
+fell short of one point.** At 100k, prioritizing
+predicted use per estimated cost raised solves
+from 70.29% by prior to 70.99%, up 0.70 points
+[0.08, 1.33]. It gained 1.58 [0.48, 2.71] in
+the first half of streams and lost 0.20 [−0.69,
++0.26] later. On long programs it gained 0.94
+[−0.05, +1.99]. Search used 4.05% fewer
+attempts and 5.49% fewer executions.
+
+| Rule for deciding which test to run | 10k solved | 100k solved | 100k long | 100k wrong |
+|---|---:|---:|---:|---:|
+| Random name | 60.01% | 68.52% | 51.08% | 21.17% |
+| Shortest test | 62.41% | 69.88% | 53.18% | 20.51% |
+| Cheapest test | 61.73% | 69.61% | 51.69% | 20.54% |
+| Prior | 62.74% | 70.29% | 53.75% | 20.39% |
+| Prior per cost | 63.18% | 70.17% | 53.51% | 20.44% |
+| Direct use | 63.73% | 70.74% | 54.54% | 20.59% |
+| Direct use per cost | 63.70% | 70.40% | 53.75% | 20.56% |
+| Predicted use | 64.21% | 70.86% | 54.35% | 20.54% |
+| Predicted use per cost | 64.26% | 70.99% | 54.68% | 20.54% |
+| Full identification up front | 69.05% | 74.78% | 60.07% | 18.05% |
+| Fixed search | 60.20% | 69.80% | 51.83% | 18.36% |
+| Named verified training | 70.87% | 75.74% | 61.52% | 17.29% |
+
+* The short search gained 1.53 points
+  [0.84, 2.24] over prior. At 100k with cost
+  adjustment on both sides, predicted use
+  gained 0.81 [0.28, 1.38] over prior and
+  0.58 [0.19, 1.01] over counting only direct
+  calls. The cost adjustment itself gave
+  0.13 [−0.15, +0.42] vs predicted use alone.
+* The main rule used 8.55% of the full
+  learner's identification work per stream,
+  but 17.14% more proposals and 22.92% more
+  executions at 100k. Its wrong answers were
+  also higher. **Use the full learner when
+  possible.** No end-to-end timing claim.
+  These are the training exclusions with
+  anonymous operations. Keep the ordinary
+  named solver for traced dev.
+* Checked every assignment and budget,
+  independently verified tests for the added
+  controls, verified available templates and
+  regraded all programs including the old
+  references. Intervals resample streams
+  after averaging draws. Registration
+  `b54988a4`, 2026-12-30 Pacific.
+
+In `checkpoints/learning-value-20261221/` see
+`d28ur-extra.json`, `d28ur-answers.json`,
+`d28ur-frozen.json` and `d28ur-results.json`.
+Under `launch/` see `d28urmore.py`,
+`d28urasks.py`, `d28urgrid.py` and
+`d28urscore.py`.
+
+## The public learner enforces the actual call budget
+
+[DemandLearner](../docs/GUIDE.md#learn-the-functions-a-request-is-likely-to-use)
+in [function_tests.py](../experiments/function_tests.py)
+reproduced **100% of choices and charges**
+on the Python streams. Replayed demand per
+cost and prior per cost under both budgets
+for the noisy and clean teachers. The code
+stops before an application that would exceed
+the remaining balance. Wrapped every operation
+to check the counter and checked every
+request's remaining balance.
+
+Single implementations are assigned for
+free. A test declares all names it could call.
+A bad binding can persist, and the algorithm
+cannot start if every test depends on several
+unknown names. See [tests](../tests/test_function_tests.py)
+for partial trials, ties, repeated calls,
+refusals, blocked tests and incorrect choices.
+Code `8d328287`, registration `e314ad04`,
+2026-12-30 Pacific. Evidence in
+`checkpoints/learning-value-20261221/` under
+`d28ut-results.json` and `launch/d28utrun.py`.
