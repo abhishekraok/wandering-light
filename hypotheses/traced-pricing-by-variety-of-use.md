@@ -66,3 +66,45 @@ same program was discovered.
   Training only. Prefix `d28tu` under
   `checkpoints/learning-value-20261221/`,
   2026-12-30 Pacific.
+
+## Different surrounding programs do not improve the prior
+
+![Solves and changes from the original prior](../reports/learning-value-20261221/counting-different-call-contexts.png)
+
+**Keep counting calls.** At 175k, giving
+half credit to context variety solved 76.98%
+vs 77.32% with the original frequencies.
+The change was −0.34 points [−1.90, 1.07].
+Using variety alone gave the same score.
+Both tied the original 69.03% at four or
+more steps and increased errors from 17.87%
+to 18.21%. They needed 1.54% and 2.69%
+more attempts, respectively.
+
+* Full substitution changed 75.41% of
+  rounded prices and 8.25% of submissions.
+  At 10k it tied the original 73.20%, while
+  the halfway version gave 72.85%.
+* The different uses counted for 45.96%
+  of the original occurrences. Shuffling
+  within argument signatures raised that to
+  51.36%. At 175k those shuffled counts
+  reached 78.01%, up 0.69 [−0.67, 2.08]
+  over the original. Matching only the
+  entropy gave 77.66%. No evidence here
+  that actual program contexts help.
+* Reconstructed the counts independently.
+  Matched the original prices and functions,
+  the reference programs and decisions at
+  175k and a separate 10k run without the
+  compiler. Regraded all submissions.
+  Paired 95% intervals by generating source.
+  Training tune only. No clock comparison or
+  dev follow-up. Registered in `7c255859`,
+  2026-12-30 Pacific.
+
+See `checkpoints/learning-value-20261221/`
+for `d28tu-frozen.json`, `d28tu-results.json`,
+`d28tu.log`, `d28tuscore.log` and under
+`launch/` see `d28tugrid.py` and
+`d28tuscore.py`.
