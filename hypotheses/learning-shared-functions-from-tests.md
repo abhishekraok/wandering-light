@@ -404,3 +404,128 @@ new programs?
   No stack grades or held-out corpus in
   this experiment. Prefix `d28ua`,
   2026-12-30 Pacific.
+
+## One implementation can teach two roles in a loop
+
+![Learning conditional Python callers from noisy tests](../reports/learning-value-20261221/function-sharing-across-control-flow.png)
+
+**When the same function controls a branch
+and sometimes produces a final value, sharing
+the implementation helped both roles.** On
+unseen combinations of names and fresh
+arguments the shared learner was right
+**91.52%** of the time on numbers and
+**91.08%** on text. The corresponding rates
+with separate implementations were 60.33%
+and 63.77%. That is a gain of 31.18 points
+[28.84, 33.51] and 27.31 [25.01, 29.72].
+Neither learner observed which branch to take.
+
+* Supervision came from the last value only.
+  Replacing labels with outputs from other
+  programs introduced 27.65% disagreement on
+  numbers and 27.31% on text. Stopping at the
+  correct argument or falling through correctly
+  improved by 24.44 points [22.73, 26.20]
+  and 21.69 [19.85, 23.62]. After only one
+  pass the shared learner had reached 52.36%
+  and 54.75% output accuracy.
+* Changing a function can make a test call
+  another function it normally ignores.
+  Refreshing only on changes to the original
+  execution lost 1.15 points [0.51, 1.90]
+  and 1.63 [0.75, 2.65]. The public learner
+  tracked the alternatives too and matched
+  exhaustive updates on every pass. It used
+  68.22% and 66.13% of their candidate calls.
+  Separate slots used 71.45% and 67.70%.
+* With longer loops over a wider alphabet,
+  shared choices still reached 90.67% and
+  90.89%, vs 57.60% and 64.07% separately.
+  With clean supervision and the original
+  input distribution the shared choices
+  gave 98.61% and 98.37% vs 83.99% and
+  83.89%. Clean learning used 73.36% and
+  73.75% of exhaustive calls.
+* **Sharing is true by construction.**
+  The new tests wrap Python functions from
+  earlier search in synthetic control flow.
+  Selection kept 99.21% and 98.44% of
+  integer-valued candidates after requiring
+  valid outputs throughout and distinct
+  varying behavior on training arguments.
+  Training and test arguments are disjoint.
+  Re-executed the source chains, checked
+  splits and labels and scored by independent
+  evaluation. Paired 95% intervals across
+  random worlds conditional on the function
+  and argument pools. Calls count local
+  cache misses on precomputed values.
+  No timing or stack solve claim. Registered
+  in `371fef63`, 2026-12-30 Pacific.
+
+See `checkpoints/learning-value-20261221/`
+for `d28ua-sources.json`, `d28ua-frozen.json`,
+`d28ua-results.json`, `d28ua.log`,
+`d28ualearn.log` and `d28uascore.log`.
+Under `launch/` see `d28uateach.py`,
+`d28ualearn.py` and `d28uascore.py`.
+
+## Before deciding whether two roles need different code
+
+Can tests indicate when to specialize?
+Sometimes the predicate comes from a fork
+of the original function. Keep the same
+candidate lists and the same hidden
+implementation for computing actual values.
+Independently for each name, sometimes
+replace the predicate implementation with
+a uniformly chosen other candidate. The
+learner sees no change flags. Evaluate the
+resulting control flow with the same tests
+and procedure as [above](#one-implementation-can-teach-two-roles-in-a-loop).
+
+* Use 25% probability of a fork, also
+  checking 0%, 50% and 100%. Primary is
+  twice the earlier training density with
+  noisy answers. Include the original and
+  quadruple densities as diagnostics.
+  Build nested training sets without using
+  a held-out combination of names. Keep
+  the old probes and verify the 0% case at
+  the old density. Reuse the same wrong
+  programs to generate noisy labels.
+* Optimize passed tests minus one per
+  specialized name. At each update add the
+  scores for each candidate across both
+  roles. Compare the best shared choice to
+  the sum of the two best independent
+  scores, less the penalty. Keep a current
+  optimum, then prefer sharing on ties.
+  A test cannot read the same name in
+  both roles, so the sums give exact local
+  differences. Make simultaneous updates
+  as before. Also try a penalty of two.
+* Compare to always sharing, always
+  separating and knowing which names were
+  forked, without knowing their values.
+  Include a random control with the same
+  number of splits as the adaptive learner
+  but random locations, frozen during
+  training. Verify proposals against a
+  separate calculation. Use the same
+  limits and charge all training calls.
+* Predict the adaptive policy beats both
+  fixed policies by two points on program
+  outputs at 25% forks. Require positive
+  lower 95% bounds against each and the
+  random allocation in both domains. Seek
+  an improvement on stopping decisions
+  vs full sharing, no more than 10% extra
+  candidate calls vs separate learning,
+  and at most two points lost when every
+  name should be shared. Check the wider
+  panel. Report errors at the extremes
+  even if the mixture works. No time or
+  stack solve claim. Prefix `d28ub`,
+  2026-12-30 Pacific.
