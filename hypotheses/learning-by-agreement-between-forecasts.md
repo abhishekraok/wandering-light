@@ -336,3 +336,72 @@ and `launch/d28wnscore.py` in the same directory.
   rotation and flag narrow differences.
   No dev or test. Prefix `d28wo`,
   2026-12-30 Pacific.
+
+## Before learning from surprising calls in similar solutions
+
+A solver already trained on its own
+language may be able to use its own forecasts
+instead of needing a foreign one. The
+[previous update](learning-names-from-its-own-solutions.md)
+counted what earlier solutions used and a
+[recent-memory comparison](learning-from-errors-in-call-forecasts.md#short-memory-helps-on-repeats-and-loses-the-effect-after-shuffling)
+motivates asking which solutions should count.
+Giving extra weight to an action that the
+policy already expected can reinforce the
+very bias that led the search to it.
+
+* Keep the stronger 175k combined learner
+  with its own learned functions, 100k verified
+  practice, stopping rule, early joins,
+  extra questions and compiled loops. Keep
+  early completion off. Use the shuffled
+  streams from the previous stack study as
+  primary. Also check the related requests
+  together, using the same excluded sources
+  and fits. All updates use the solver's
+  own submitted paths without grades.
+* Each request has an original probability
+  vector p over the local vocabulary before
+  adaptation. Use it as the forecast. Use
+  the model prior as reference. On the
+  next question compute similarities K to
+  previous forecasts r. If a submission used
+  action a a total of y_a times, over m
+  priced calls, update expected use by m r_a.
+  Multiply the original probability of a
+  by the ratio
+
+      (1 + sum K y_a) / (1 + sum K m r_a).
+
+  Normalize before rounding. Evaluate K at
+  each question including subquestions. Learn
+  once per submission, using its original
+  request forecast. Input reads and unknown
+  actions contribute no observations.
+* Compare frozen, K = 1, the earlier mean
+  similarity with actual counts in the
+  denominator, and a control renormalizing
+  the similarities to average one over past
+  calls. For a null, randomly permute the
+  observed solutions and their expected counts
+  together among previous forecasts before
+  weighting (seed 0, only observations with
+  priced calls). This preserves the set of
+  similarities. Compare to a uniform reference
+  and include a second forecast from each
+  Python donor using the same expectation
+  correction. Verify by direct summation
+  of the history and compare to earlier
+  frozen and unweighted submissions.
+* Predict a gain of at least 0.5 points over
+  frozen on shuffled streams, at most 0.2
+  more points wrong, no loss on longer
+  requests, no increase over 2% in executions,
+  and an advantage against uniform weighting
+  and shuffling. Measure geometric mean probability on
+  actions from frozen histories too.
+  Compare by whole streams. Before timing,
+  repeat a qualifying gain on the same
+  training tune requests under different
+  fits. No dev or locked test. Prefix
+  `d28wp`, 2026-12-30 Pacific.
