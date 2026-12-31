@@ -484,3 +484,106 @@ under `checkpoints/learning-value-20261221/`.
   before claiming transfer generalizes.
   No dev or locked test. Prefix `d28wq`,
   2026-12-30 Pacific.
+
+## The trained solver benefits mainly on nearby related requests
+
+![Online updates on shuffled and related requests](../reports/learning-value-20261221/learning-from-related-requests.png)
+
+**The primary test failed.** Using a
+trained local policy to predict what calls
+to expect in similar solutions lost 0.10
+points [−0.63, +0.54] on shuffled streams.
+The change was −0.10 [−0.51, +0.28]
+against ignoring similarity and −0.05
+[−0.48, +0.36] against permuting it.
+The simpler mean similarity divided
+by actual past use gained 0.15 [−0.29,
++0.61] over frozen and lost 0.28 points
+on 4+. Keep the trained policy frozen.
+
+| 175k solver on shuffled streams | Solved | 4+ | Wrong | Executions vs frozen | Predictive lift |
+|---|---:|---:|---:|---:|---:|
+| Frozen | 77.20% | 64.61% | 18.27% | — | — |
+| Expected use without similarity | 77.20% | 63.48% | 18.17% | −0.15% | −1.55% |
+| Expected use on similar requests | 77.11% | 63.62% | 18.36% | +0.59% | −3.14% |
+| Mean similarity using actual use | 77.35% | 64.33% | 18.02% | +1.82% | −0.70% |
+| Rescaled similarities | 77.11% | 63.48% | 18.41% | +1.02% | −2.70% |
+| Permuted similarities | 77.16% | 63.48% | 18.17% | −0.43% | −4.89% |
+| Uniform reference | 76.38% | 62.64% | 18.90% | +3.45% | −16.99% |
+| First Python policy | 77.11% | 63.20% | 18.46% | +0.96% | −5.29% |
+| Second Python policy | 76.96% | 63.20% | 18.41% | +0.29% | −5.29% |
+
+* The secondary order keeps questions from
+  the same source together. Here the simpler
+  rule raised solves from 77.20% to 78.03%
+  [+0.33, +1.32 points] and reduced wrong
+  submissions from 18.27% to 17.39%
+  [−1.51, −0.30 points]. Executions rose
+  0.80%. The effect was +0.27 points
+  [−0.27, +0.81] on a source's first
+  request and +2.24 [+1.14, +3.61] on later
+  ones. The comparison with unweighted
+  expected use was +0.54 [−0.15, +1.22].
+  This exploratory result resembles the
+  [earlier short memory effect](learning-from-errors-in-call-forecasts.md#short-memory-helps-on-repeats-and-loses-the-effect-after-shuffling).
+* Predictive lift measures the change in
+  geometric mean probability assigned to
+  calls on the frozen solver's paths, using
+  frozen submissions for history too. On
+  the secondary order mean similarity lost
+  0.37% overall but gained 10.80% on later
+  requests. This suggests testing whether
+  identical inputs account for reuse.
+* Verified prices on all requests and
+  subquestions by directly summing over
+  earlier paths. Checked the previous frozen
+  and unweighted paths and regraded the
+  programs. Paired by whole stream. No
+  timing, dev or test. Registration
+  `98f20700`, 2026-12-30 Pacific.
+
+See `d28wp-frozen.json`, `d28wp-results.json`,
+`launch/d28wpgrid.py` and `launch/d28wpscore.py`
+under `checkpoints/learning-value-20261221/`.
+
+## Before separating a shared problem from mere proximity
+
+The original stream groups requests by
+source, and its construction also tends to
+pack larger groups first. To tell an order
+effect from remembering related solutions,
+hold fixed which member of each group
+comes first and intervene on the history
+available to a request.
+
+* Use the 175k trained solver above. On
+  shuffled requests compare the simpler
+  mean similarity to keeping **only** the
+  earlier submissions with identical
+  visible inputs or **only** those with
+  different inputs. Index by the full ordered
+  input table of the top-level question,
+  including for the costs of subquestions.
+  No source identity or grades enter the
+  learner. Predict that same-input history
+  will gain at least 0.5 points over frozen
+  with a positive lower 95% bound paired
+  by stream, no loss at 4+, at most
+  0.2 points more wrong and at most 2%
+  extra executions. Require a gain over
+  using all and over different-input
+  history to consider timing.
+* Also shuffle **groups** of identical
+  inputs within a stream, preserving each
+  group's internal order from the original
+  stream. Reproduce the original and
+  shuffled outcomes with all history.
+  Compare all, same and different on the
+  original stream, and all and same with
+  reshuffled groups. Same-input submissions
+  should be identical under rearranging
+  groups. Use the public memory for all
+  and same. Check every price against
+  direct sums. Separate first and later
+  visits by inputs. No dev or test. Prefix
+  `d28wr`, 2026-12-30 Pacific.

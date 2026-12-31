@@ -3570,6 +3570,7 @@ for a historical replay.
 | [Weight Python answers by stack agreement](../hypotheses/learning-by-agreement-between-forecasts.md#stronger-prediction-loses-to-counting-on-python) | `d28wm-results.json` | `d28wmfix.py`, `d28wmverify.py` |
 | [Transfer by forecast agreement](../hypotheses/learning-by-agreement-between-forecasts.md#similar-python-forecasts-improve-stack-search) | `d28wlr-results.json`, `d28wn-results.json` | `d28wlrgrid.py`, `d28wlrscore.py`, `d28wngrid.py`, `d28wnscore.py` |
 | [Paying for forecast agreement](../hypotheses/learning-by-agreement-between-forecasts.md#the-transfer-advantage-narrows-when-fixed-search-gets-the-time-back) | `d28wo-frozen.json`, `d28wo-results.json` | `d28wofit.py`, `d28wocell.py`, `d28wogrid.py`, `d28woscore.py` |
+| [Learning from nearby requests](../hypotheses/learning-by-agreement-between-forecasts.md#the-trained-solver-benefits-mainly-on-nearby-related-requests) | `d28wp-frozen.json`, `d28wp-results.json` | `d28wpgrid.py`, `d28wpscore.py` |
 
 The `planned-*` scripts are historical drafts. Some have already
 run. Inspect existing outputs and the hypothesis record before
