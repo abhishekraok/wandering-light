@@ -243,3 +243,55 @@ See `d28uk-frozen.json`, `d28uk-checked.json`,
 `launch/d28ukgrid.py`, `launch/d28ukgrade.py`
 and `launch/d28ukscore.py` in
 `checkpoints/learning-value-20261221/`.
+
+## Before asking which inputs a program ignored
+
+The [input-use learner](traced-learning-input-dependencies.md#strong-input-prediction-made-little-difference-to-search)
+had trouble changing a whole search. Instead,
+let it decide between already matching answers.
+If both appear plausible, an answer that ignores
+a required input may be an accidental match.
+But the first search might have that same bias.
+Try learning which dependencies are more typical
+of **correct than incorrect** practice submissions.
+
+* Use the continuations on excluded training
+  sources at 128 and 512 extra attempts. Keep
+  the shorter and relative limits as diagnostics.
+  Each program has a binary vector marking
+  every distinct read in its path. This is a
+  syntactic approximation to dependence. Compare
+  the variables with the true inputs and outputs
+  on displayed examples only, as in the previous
+  logistic fit. Use the original 100k practice
+  submissions in each training complement. Fit
+  one input-use predictor to successes, another
+  to errors, giving each program equal weight
+  and using penalty 16.
+* Among the visible fits, maximize the difference
+  in the two predicted log probabilities of that
+  vector, assuming independent bits. This reduces
+  to summing differences in logits over the
+  variables used. Check that identity. Compare
+  predicting use on successes alone, types only,
+  shuffled training grades, reversing the order of
+  variables at query time, simply preferring more
+  variables, and the original first program.
+  Break ties in favor of earlier proposals.
+  Also try requiring log odds above one nat
+  relative to the first before switching.
+* Freeze before rejoining outcomes. Report
+  actual gains and losses, switches, wrong
+  answers and 4+, paired by source program.
+  Also measure potential repairs and spoils
+  among options with different dependencies.
+  Attribute a preference to errors only if it
+  beats positive evidence alone and the grade
+  shuffle. Prefer simpler rules within 0.10
+  points. Expect a gain concentrated on requests
+  with more than one input. Require 0.50 points
+  with positive lower bound and a positive
+  4+ change at either primary limit before
+  timing vs longer search. No extra query for
+  training. No tune, dev or test. Prefix `d28ul`,
+  2026-12-30 Pacific.
