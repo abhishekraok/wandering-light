@@ -1173,3 +1173,48 @@ recovered nothing.
   `d28ht-prior.json`, `d28ht-frozen.json`,
   `d28ht-checked.json` and `d28ht-results.json`.
   2026-12-29 Pacific.
+
+## Before moving the specialized solver earlier
+
+[Early proposals on training tune](traced-nested-languages.md#stable-early-answers-leave-little-work-to-save)
+suggest a potential saving on expensive
+requests. A formula fitted from a short search
+was rare but often sufficient. Does this
+replicate away from tune? This asks when to
+invoke a faster specialist during a general
+search. The earlier [comparison on answered
+questions](#keep-existing-answers-when-a-simple-formula-also-fits)
+tested whether to change a final answer.
+
+* Use the previously frozen 10k and 175k
+  `d28ui` reference searches with compiled
+  loops, early prediction, indexed and affine
+  proposals on excluded training sources.
+  Regrade. Apply the frozen stopping model
+  from each training complement to each 10k
+  formula. Simulate adopting it when that model
+  accepts and using the full 175k answer
+  otherwise. Compare all formulas and only
+  single-column formulas, with and without
+  the risk check. As a comparison also try
+  accepting answers to inferred subquestions
+  on the same terms and the union of the routes.
+* Give the decision **free access** to the
+  early proposal. Substitute its measured search
+  cost where accepted and leave others unchanged.
+  This is a diagnostic of the opportunity for
+  a single search with suspension, not timing
+  that implementation. Also report the cost
+  of running a fresh short search for everyone.
+  Track selected fraction, changes on the same
+  requests, attempts, executions and recorded
+  search CPU. Pair 95% intervals by source.
+* Expect at least 4% of executions saved at
+  no net solve loss with the accepted formulas.
+  Require that plus 3% of recorded search CPU,
+  at most 0.1 points lost at length 4+ and
+  at most 0.1 points more wrong before a live
+  prototype. Check the same rule on the other
+  selections. No dev or locked test. Evidence
+  in `checkpoints/learning-value-20261221/`,
+  prefix `d28wd`, 2026-12-30 Pacific.
